@@ -2,6 +2,12 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Công cụ: skill Claude Code (2026-12-01)
+
+### Thay đổi
+- `.claude/`: chọn lọc bản chép từ Claude Code Game Studios (MIT). Giữ và viết lại `balance-check`, `art-bible`, `asset-spec`, `gdscript-review`; thêm skill `checkpoint` của dự án; xóa agent, rules và tài liệu tham khảo không dùng; gỡ lệnh tự chạy và quyền Bash. Ghi nguồn ở `.claude/CREDITS.md`.
+- CLAUDE.md mục 10 trỏ tới skill `checkpoint` thay vì chép quy trình.
+
 ## [Chưa phát hành] — Giai đoạn 2 (Vertical Slice), VS-E1: Ngọn Lửa Gốc
 
 ### Thêm

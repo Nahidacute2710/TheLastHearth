@@ -35,6 +35,7 @@ Tài liệu gốc nằm ở `the-last-hearth/docs/`:
 ```
 TheLastHearth/                 ← gốc repo Git (file này ở đây)
 ├── CLAUDE.md
+├── .claude/                  ← skill cho Claude Code (checkpoint, balance-check, art-bible, asset-spec, gdscript-review); xem .claude/CREDITS.md
 ├── .gitignore
 └── the-last-hearth/           ← PROJECT GODOT (res://), chứa project.godot
     ├── assets/  characters enemies environments tilesets items ui effects audio/{music,sfx} fonts
@@ -111,7 +112,7 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 - **Sau MỖI mốc:** chạy `--import`, `--quit-after 120` và `run_all.gd`; đọc output tìm `ERROR` / `SCRIPT ERROR` / `Parse Error` / `WARNING` / `FAIL`.
 - Mỗi mốc mới phải thêm test cho phần logic kiểm tra được.
 - **Quy tắc từ BUG-001 (chủ dự án chốt 2026-11-28):** mọi test làm thay đổi trạng thái game (ngày, vàng, túi, kho, máu, buff, vũ khí, save/load, chơi mới...) phải kiểm tra **cả HUD/UI hiển thị đúng**, không chỉ kiểm tra dữ liệu trong bộ nhớ. Lý do: BUG-001 có dữ liệu và file save đúng nhưng HUD sai, test chỉ kiểm tra dữ liệu nên không bắt được.
-- `run_all.gd` đánh trượt test có `ERROR` / `SCRIPT ERROR` (TECH-009). Lỗi cố ý trong test phải tránh hoặc dùng API không in lỗi.
+- `run_all.gd` đánh trượt test có `ERROR` / `SCRIPT ERROR` (TECH-009). Lỗi engine cố ý gây ra trong test phải khai báo trong `allowed_errors` của test đó.
 - Test không được đụng save thật: `test_case.gd` đặt `SaveManager.save_dir` về `user://test_saves/`.
 - Test viết ở `tests/test_<đối tượng>.gd`, kế thừa `res://tests/test_case.gd`, mỗi hàm test tên `test_*`. Trong test, truy cập autoload qua `tree.root.get_node("SceneRouter")` (hàm `router()`), không dùng tên autoload trực tiếp.
 - Unit test: bộ chạy tự viết `tests/run_all.gd` (không addon). GUT chưa cài; cài phải được duyệt.
@@ -140,11 +141,7 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 
 Trước mọi thay đổi lớn (nhiều file, kiến trúc mới): **trình bày kế hoạch và chờ xác nhận.**
 
-**Quy trình checkpoint (từ 2026-11-27):** làm lần lượt các mốc trong checkpoint, mỗi mốc 1 commit, không chờ duyệt giữa các mốc. Sau mỗi mốc: kiểm tra tĩnh + headless, cập nhật tài liệu, ghi quyết định nhỏ vào `docs/DECISION_LOG.md`, push (chỉ fast-forward). Được tự quyết tên node, cấu trúc scene, thông số khởi đầu (🧪), placeholder, UI tạm; được sửa `project.godot` khi thuộc checkpoint nhưng phải ghi trong báo cáo. Được thêm phím debug chỉ hoạt động khi `OS.is_debug_build()`.
-
-**Chỉ dừng giữa checkpoint khi:** (1) cần đổi kiến trúc đã chốt hoặc làm khác GDD/MVP_SPECIFICATION; (2) cần addon/dependency; (3) cần xóa file không phải placeholder hoặc viết lại hệ thống đã có; (4) headless lỗi mà sửa 2 lần không được; (5) quyết định thiết kế ảnh hưởng cảm giác chơi mà tài liệu chưa nói tới.
-
-**Cuối checkpoint báo cáo:** commit (hash + message), trích DECISION_LOG, lệnh headless PowerShell (có `&` ở đầu), một danh sách chơi thử ≤ 10 bước, rủi ro và thông số 🧪. Rồi dừng chờ kết quả.
+**Quy trình checkpoint:** làm theo `.claude/skills/checkpoint/SKILL.md` (chia mốc, mỗi mốc 1 commit kèm test, kiểm tra headless, DECISION_LOG, 5 điều kiện dừng, mẫu báo cáo cuối). Skill đó là chuẩn; không chép lại ở đây.
 
 ## 11. Cập nhật tài liệu
 

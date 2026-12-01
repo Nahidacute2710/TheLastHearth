@@ -1,208 +1,113 @@
 ---
 name: balance-check
-description: "Find balance outliers, broken progressions, degenerate strategies, economy imbalances in formulas and data. 'Check game balance'."
-argument-hint: "[system-name|path-to-data-file]"
+description: "Kiểm tra cân bằng THE LAST HEARTH (kinh tế, tiến trình Ngọn Lửa Gốc, combat, loot) trên dữ liệu .tres thật, đối chiếu mục tiêu trong docs. Chỉ báo cáo; không sửa số khi chưa được duyệt."
+argument-hint: "[economy|progression|combat|loot|đường-dẫn-file-data]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(bash "*/.claude/skills/balance-check/../../hooks/yaml-helper.sh" resolve_config *)
-model: sonnet
 ---
-
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation`
 
 # Balance Check
 
+Chuyển thể từ skill `balance-check` của Claude Code Game Studios (MIT, xem `.claude/CREDITS.md`).
+`CLAUDE.md` thắng mọi chỗ mâu thuẫn với file này.
 
+**Skill này chỉ đọc và báo cáo.** Không sửa file `.tres`, không đổi giá, không đổi test cho đến khi chủ dự án duyệt từng thay đổi. Mọi số đề xuất đánh dấu 🧪.
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+## 0. Thiếu dữ liệu thì nói "chưa đánh giá được"
 
-## Insufficient input — check this before producing any report
+1. Liệt kê các nguồn skill cần đọc (mục 2), ghi `CÓ` hoặc `KHÔNG CÓ` cho từng nguồn. Không giả định nguồn có sẵn.
+2. Phần nào thiếu nguồn bắt buộc thì ghi **`CHƯA ĐÁNH GIÁ — THIẾU DỮ LIỆU`**, nêu tên file thiếu. Không ước đoán thay.
+3. Giá trị không có mục tiêu ở đâu cả thì không phải "đạt" cũng không phải "lệch": ghi `chưa có mục tiêu — không đánh giá`.
 
-**If the inputs this skill needs do not exist, the answer is "could not run" —
-not a filled-in report.** Check first, and stop if the check fails.
+Một lần quét không tìm thấy gì vì không có file để quét thì chưa kiểm chứng được gì. Phải nói rõ là trường hợp nào.
 
-1. List the inputs this skill reads (data files, prior reports, profiler output,
-   test results, registries, source code).
-2. For each, record `FOUND` or `ABSENT` — not "assumed present".
-3. If any input required for a section is ABSENT, that section is
-   **`NOT ASSESSED — NO DATA`**. Do not estimate it, do not infer it from an
-   adjacent artifact, and do not leave a mandated cell to be filled by whoever
-   reads the template next.
-4. If **every** required input is ABSENT, stop and report
-   **`NOT ASSESSED — NO DATA`** as the whole verdict, naming what was missing and
-   which skill produces it.
+## 1. Xác định mảng
 
-**A verdict of `NOT ASSESSED` is a success.** It is the correct, useful answer to
-"what does the data say?" when there is no data. The failure mode this prevents is
-specific: a report whose verdict enum has no "could not run" state produces
-**false clean passes** — an asset audit returning COMPLIANT on a project with no
-assets and no standards, or a performance profile reporting ">99% headroom against
-a 16.67ms budget" with zero profiler data and no budget ever set.
+Từ tham số:
+- **economy:** nguồn thu và chỗ tiêu vàng, Than Hồng, nấm, giá Súp, số khách mỗi ngày.
+- **progression:** nhịp lên cấp Ngọn Lửa Gốc, máu tối đa, nâng cấp né.
+- **combat:** máu, sát thương, thời gian lấy đà và hồi chiêu của player và quái.
+- **loot:** tỉ lệ rơi, số rơi mỗi chuyến, sức chứa túi và kho.
+- **đường dẫn file:** đọc file đó và suy ra mảng.
 
-**Absence of evidence is never evidence of absence.** A scan that finds no
-matches because there are no files to scan has not verified anything. Say which of
-the two happened — a reader cannot tell from a green result.
+Không có tham số thì chạy economy + progression (hai mảng đang có mục tiêu bằng số).
 
----
+## 2. Nguồn đọc (theo cấu trúc trong `CLAUDE.md` mục 4)
 
-## Phase 1: Identify Balance Domain
+Dữ liệu (`the-last-hearth/`):
+- `data/hearth/hearth_levels.tres`: giá và hiệu ứng từng cấp lửa.
+- `data/customers/*.tres`: tiền khách trả. `data/recipes/*.tres`: công thức, thời gian nấu.
+- `data/items/*.tres`, `data/enemies/*.tres` (bảng `loot`), `data/characters/innkeeper.tres`.
+- `scenes/dungeon/abandoned_mine.tscn` + `.gd`: số nấm mọc sẵn, số quái, chỗ vỉa, `min_veins`/`max_veins`.
+- `scenes/dungeon/ore_vein.tscn`: máu vỉa, số Than Hồng rơi.
+- `scripts/core/game_state.gd`: kích thước túi và kho, luật chết.
 
-Determine the balance domain from `$ARGUMENTS` — the whole string, since a data-file path may contain spaces:
+Mục tiêu (`the-last-hearth/docs/`):
+- `ECONOMY_BALANCING.md`: bảng giá, nhịp mục tiêu, giả định 3 cách chơi.
+- `GAMEPLAY_SYSTEMS.md`, `VERTICAL_SLICE_PLAN.md`, `DECISION_LOG.md`: quyết định đã chốt và thông số 🧪.
 
-- **Combat** → weapon/ability DPS, time-to-kill, damage type interactions
-- **Economy** → resource faucets/sinks, acquisition rates, item pricing
-- **Progression** → XP/power curves, dead zones, power spikes
-- **Loot** → rarity distribution, pity timers, inventory pressure
-- **File path given** → load that file directly and infer domain from content
+Công cụ có sẵn:
+- `scripts/debug/economy_sim.gd` (`EconomySim`): mô phỏng giá trị trung bình của vòng ngày trên dữ liệu thật.
+- `tests/economy_report.gd`: in bảng nhịp cho mọi profile:
+  `godot --headless --path the-last-hearth -s res://tests/economy_report.gd`
+- `tests/test_economy.gd`: test giữ nhịp mục tiêu.
 
-If no argument, ask the user which system to check.
+Ghi lại mọi file đã đọc; chúng vào mục "Nguồn dữ liệu" của báo cáo.
 
----
+## 3. Phân tích
 
-## Phase 2: Read Data Files
+**Mọi mảng:** so từng giá trị có tên với mục tiêu của nó. Giá trị nằm ngoài mục tiêu là một dòng trong bảng "Giá trị lệch".
 
-Read relevant files from `assets/data/` (`data/` in a web game) and `design/balance/` for the identified domain.
-Note every file read — they will appear in the Data Sources section of the report.
+**Economy:**
+- Lập bảng nguồn thu và chỗ tiêu, kèm tốc độ mỗi ngày / mỗi chuyến.
+- Chạy `economy_report.gd`, lấy ngày đạt từng cấp cho cả 3 profile, so với `ECONOMY_BALANCING.md`.
+- Tìm vòng lặp tài nguyên vô hạn, thứ không bao giờ đáng mua, tài nguyên tích mãi không có chỗ tiêu (nhất là sau cấp tối đa).
+- Xác định yếu tố chặn nhịp (vàng, than hay nấm) cho từng profile.
 
----
+**Progression:**
+- Khoảng ngày giữa các cấp: có quãng "chết" (không có gì mới quá lâu) không?
+- Bước nhảy sức mạnh đột ngột (ví dụ +1 máu so với 5 máu gốc là +20%).
+- Chơi "cày" hoặc chơi giỏi có phá nhịp không? Chơi chậm có kẹt không?
 
-## Phase 3: Read Design Document
+**Combat:** máu player so với sát thương quái (số đòn chịu được), thời gian giết quái, cửa sổ né so với thời gian lấy đà của quái.
 
-**Registry first.** If `design/registry/entities.yaml` exists, read it before the
-GDD. Its `constants` and `formulas` sections hold the cross-GDD named values and
-output ranges — the balance targets — already distilled, each with a `source:`
-GDD and any `revised:` date:
-```
-Grep pattern="^  - name:" path="design/registry/entities.yaml" output_mode="content" -A 6
-```
-Take the intended values from the registry for any constant or formula it lists
-(the `constants:` and `formulas:` blocks); these are the authoritative cross-doc
-figures a GDD must not contradict. **If `design/registry/entities.yaml` does not
-exist or has no entries** (it ships as an empty stub until `/design-system`
-populates it), skip this and use the GDD alone.
+**Loot:** số chuyến để đủ một mốc, áp lực túi/kho so với tốc độ nhặt.
 
-Then read the GDD for the system from `design/gdd/` to understand intended design
-targets, tuning knobs, and expected value ranges — for anything the registry did
-not already supply. This is the baseline for "correct" behaviour. Read it by section:
-find the headings you need with the Grep tool (pattern `^#`, content mode) and
-Read those ranges with offset and limit.
+Số liệu phải tính từ dữ liệu thật hoặc output của `EconomySim`, không lấy từ trí nhớ. Nếu đổi giả định profile để thử, ghi rõ giả định mới và đừng sửa `PROFILES` trong code.
 
-If the data files are FOUND but neither source gives targets for this domain,
-the sections that judge against targets (Outliers Detected, and Progression
-Analysis where the domain has a curve) are `NOT ASSESSED — NO DATA`. Each one names what was missing — the
-GDD it looked for in `design/gdd/`, and whether the registry was absent or empty
-— and names `/design-system`, which writes both.
-
----
-
-## Phase 4: Perform Analysis
-
-**Every domain: compare each value with its target.** For each named value in the
-data files, take its target from Phase 3 — a registry constant's `value`, a
-registry formula's `output_range`, or the range the GDD states — and compare. A
-value outside its target is a row in Outliers Detected (`player_damage_base` 140
-against 90–110). A value with no target anywhere is neither in range nor an
-outlier: list it under Values That Need Attention as `no stated range — not judged`.
-
-Then run domain-specific checks:
-
-**Combat balance:**
-- Calculate DPS for all weapons/abilities at each power tier
-- Check time-to-kill at each tier
-- Identify any options that dominate all others (strictly better)
-- Check if defensive options can create unkillable states
-- Verify damage type/resistance interactions are balanced
-
-**Economy balance:**
-- Map all resource faucets and sinks with flow rates
-- Project resource accumulation over time
-- Check for infinite resource loops
-- Verify gold sinks scale with gold generation
-- Check if any items are never worth purchasing
-
-**Progression balance:**
-- Plot the XP curve and power curve
-- Check for dead zones (no meaningful progression for too long)
-- Check for power spikes (sudden jumps in capability)
-- Verify content gates align with expected player power
-- Check if skip/grind strategies break intended pacing
-
-**Loot balance:**
-- Calculate expected time to acquire each rarity tier
-- Check pity timer math
-- Verify no loot is strictly useless at any stage
-- Check inventory pressure vs acquisition rate
-
----
-
-## Phase 5: Output the Analysis
+## 4. Báo cáo (tiếng Việt)
 
 ```
-## Balance Check: [System Name]
+## Balance Check: [mảng]
 
-### Data Sources Analyzed
-- [List of files read]
+### Nguồn dữ liệu
+- [file đã đọc, lệnh đã chạy]
 
-### Health Summary: [NOT ASSESSED / HEALTHY / CONCERNS / CRITICAL ISSUES]
+### Kết luận: [CHƯA ĐÁNH GIÁ / ỔN / CẦN CHÚ Ý / VẤN ĐỀ NGHIÊM TRỌNG]
 
-### Outliers Detected
-| Item/Value | Expected Range | Actual | Issue |
-|-----------|---------------|--------|-------|
+### Giá trị lệch
+| Giá trị | Mục tiêu | Thực tế | Vấn đề |
 
-### Degenerate Strategies Found
-- [Strategy description and why it is problematic]
+### Chiến thuật lệch (degenerate)
+- [mô tả và vì sao có hại]
 
-### Progression Analysis
-[Graph description or table showing progression curve health]
+### Phân tích tiến trình
+[bảng ngày đạt cấp theo profile, yếu tố chặn]
 
-### Recommendations
-| Priority | Issue | Suggested Fix | Impact |
-|----------|-------|--------------|--------|
+### Đề xuất (🧪, chưa áp dụng)
+| Ưu tiên | Vấn đề | Đề xuất sửa | Ảnh hưởng |
 
-### Values That Need Attention
-[Specific values with suggested adjustments and rationale]
+### Giá trị cần để ý
+[giá trị chưa có mục tiêu, giả định mô phỏng đáng nghi]
 ```
 
-Choose the Health Summary by the worst finding, first match wins:
-- **CRITICAL ISSUES** — a degenerate strategy (one choice dominates every
-  alternative), a progression that stalls or cannot be completed, or an economy
-  loop with no sink
-- **CONCERNS** — outliers or curve problems a tuning pass can fix, with no
-  finding of the critical kind
-- **NOT ASSESSED** — nothing to analyze (the no-data path above), a section that
-  needs targets is `NOT ASSESSED — NO DATA`, or a value had no stated range to
-  judge it against; name which. It ranks below the two finding verdicts, because
-  a measured problem is more actionable than a gap, and above HEALTHY
-- **HEALTHY** — every value judged against a stated target, no outliers, no
-  degenerate strategies, progression within the stated targets
+Chọn kết luận theo phát hiện nặng nhất:
+- **VẤN ĐỀ NGHIÊM TRỌNG:** một lựa chọn áp đảo mọi lựa chọn khác, tiến trình không thể hoàn thành, hoặc vòng tài nguyên không có chỗ tiêu.
+- **CẦN CHÚ Ý:** giá trị lệch hay đường cong có vấn đề mà một lần chỉnh số sửa được.
+- **CHƯA ĐÁNH GIÁ:** thiếu dữ liệu hoặc thiếu mục tiêu cho một phần; nêu phần nào.
+- **ỔN:** mọi giá trị đã so với mục tiêu, không lệch, không chiến thuật lệch.
 
----
+## 5. Sau báo cáo
 
-## Phase 6: Fix & Verify Cycle
-
-After presenting the report, use `AskUserQuestion`:
-- Prompt: "Balance check complete. What would you like to do next?"
-- Options:
-  - `[A] Fix highest-priority issue now — walk me through it`
-  - `[B] Save report to design/balance/balance-check-[system]-[date].md`
-  - `[C] Stop here — I'll review the findings manually`
-
-**Run as a subagent?** `game-designer` preloads this skill, and a subagent has
-no `AskUserQuestion`. End your reply with the question and these three options
-as a short list, and stop: whoever called you asks the user and passes the
-answer back.
-
-If [A]:
-- Ask which issue to address first (refer to the Recommendations table by priority row)
-- Guide the user to update the relevant data file in `assets/data/` (`data/config.json` in a web game) or formula in `design/balance/`
-- After each fix, offer to re-run the relevant balance checks to verify no new outliers were introduced
-- If the fix changes a tuning knob defined in a GDD or referenced by an ADR, remind the user:
-  > "This value is defined in a design document. Run `/propagate-design-change [path]` on the affected GDD to find downstream impacts before committing."
-
-If [B]:
-- Write the report to `design/balance/balance-check-[system]-[date].md` (create the directory if needed). Use the current date for [date] in YYYY-MM-DD format.
-- Confirm the file was written, then end with: "Re-run `/balance-check` after fixes to verify."
-
-If [C]:
-- Summarize open issues and end with: "Re-run `/balance-check` after fixes to verify."
+- Dừng ở báo cáo. Không tự sửa số.
+- Khi chủ dự án duyệt một đề xuất: sửa trong file `.tres` (không hard-code), chạy lại `economy_report.gd` và `run_all.gd`, cập nhật `ECONOMY_BALANCING.md` (bảng + lịch sử thay đổi) và ghi `DECISION_LOG.md`. Làm theo skill `checkpoint`.
+- Muốn lưu báo cáo thì thêm vào `ECONOMY_BALANCING.md` (mục mới), không tạo thư mục `design/`.
