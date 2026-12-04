@@ -3,7 +3,8 @@ extends Control
 ## Hearth Flame panel, opened from the fireplace. Shows the level, the next level's cost (gold and
 ## Ember Coal in the stash: have / need), what it unlocks and a Kindle button that is disabled, with
 ## the reason, until the cost is met. At the max level it says so. Below: the parts of the previous
-## owner's letter revealed so far, newest last. Pauses the world; Esc (pause) or Close closes it.
+## owner's letter revealed so far, newest last. Below the cost: a Trade button that buys one Ember
+## Coal for gold, a few times a day (HearthTable.trade_*), shown until the max level. Pauses the world; Esc (pause) or Close closes it.
 
 const LETTER_GAP: int = 6
 
@@ -15,6 +16,8 @@ const LETTER_GAP: int = 6
 @onready var _ember_label: Label = %EmberLabel
 @onready var _kindle_button: Button = %KindleButton
 @onready var _block_label: Label = %BlockLabel
+@onready var _trade_button: Button = %TradeButton
+@onready var _trade_label: Label = %TradeLabel
 @onready var _max_label: Label = %MaxLabel
 @onready var _letter_scroll: ScrollContainer = %LetterScroll
 @onready var _letter_list: VBoxContainer = %LetterList
@@ -29,6 +32,8 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_state_changed)
 	GameState.stash.changed.connect(_refresh)
 	_kindle_button.pressed.connect(_on_kindle_pressed)
+	_trade_button.pressed.connect(_on_trade_pressed)
+	EventBus.day_changed.connect(_on_state_changed)
 	_close_button.pressed.connect(close)
 
 
@@ -95,6 +100,19 @@ func is_max_level_shown() -> bool:
 	return _max_label.visible
 
 
+func get_trade_text() -> String:
+	return _trade_label.text if _next_box.visible else ""
+
+
+func is_trade_enabled() -> bool:
+	return _next_box.visible and not _trade_button.disabled
+
+
+func press_trade() -> void:
+	if not _trade_button.disabled:
+		_trade_button.pressed.emit()
+
+
 func get_letter_texts() -> PackedStringArray:
 	var texts: PackedStringArray = []
 	for child: Node in _letter_list.get_children():
@@ -113,6 +131,14 @@ func _on_kindle_pressed() -> void:
 		_refresh()
 		_scroll_to_newest_letter()
 		_close_button.grab_focus()
+
+
+func _on_trade_pressed() -> void:
+	if GameState.buy_ember():
+		EventBus.sfx_requested.emit(&"coin")
+		_refresh()
+		if _trade_button.disabled:
+			_close_button.grab_focus()
 
 
 func _on_state_changed(_value: int) -> void:
@@ -139,7 +165,17 @@ func _refresh() -> void:
 		var block: StringName = GameState.get_kindle_block()
 		_kindle_button.disabled = block != GameState.KINDLE_OK
 		_block_label.text = _block_text(block)
+		_refresh_trade(table)
 	_fill_letters()
+
+
+func _refresh_trade(table: HearthTable) -> void:
+	var left: int = GameState.get_ember_trades_left()
+	_trade_button.disabled = not GameState.can_buy_ember()
+	if left <= 0:
+		_trade_label.text = tr(&"HEARTH_TRADE_NONE_LEFT")
+	else:
+		_trade_label.text = tr(&"HEARTH_TRADE") % [table.trade_gold_per_ember, tr(table.cost_item.name_key), left, table.trade_max_per_day]
 
 
 func _block_text(block: StringName) -> String:

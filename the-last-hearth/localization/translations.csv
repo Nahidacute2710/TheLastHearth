@@ -78,6 +78,9 @@ HEARTH_MAX_LEVEL,The Hearth burns as bright as it can.,Ngọn Lửa Gốc đã c
 HEARTH_LETTER_TITLE,The letter,Lá thư
 HEARTH_NO_LETTER,Kindle the fire to read more of the letter.,Nhóm lửa để đọc tiếp lá thư.
 HEARTH_CLOSE,Close,Đóng
+HEARTH_TRADE,"Trade %d gold for 1 %s (%d / %d left today)","Đổi %d vàng lấy 1 %s (còn %d / %d lượt hôm nay)"
+HEARTH_TRADE_BUTTON,Trade,Đổi
+HEARTH_TRADE_NONE_LEFT,No trades left today,Hôm nay đã hết lượt đổi
 TOAST_HEARTH_KINDLED,The Hearth reached level %d: %s,Ngọn Lửa Gốc lên cấp %d: %s
 HEARTH_UNLOCK_1,A faint fire,Ngọn lửa le lói
 HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster","Bếp nấu 2 món một lần, nhanh hơn"

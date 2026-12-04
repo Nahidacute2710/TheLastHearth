@@ -22,5 +22,5 @@ func _run() -> void:
 		print("%s: %.2f mushrooms + %.2f coal per run; level day: 2=%s 3=%s 4=%s 5=%s" % [name, per_run["mushrooms"], per_run["coal"],
 			level_day.get(2, "-"), level_day.get(3, "-"), level_day.get(4, "-"), level_day.get(5, "-")])
 		for row: Dictionary in result["days"]:
-			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d" % [row["day"], row["earned"], row["gold"], row["coal"], row["level"]])
+			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d  bought %d" % [row["day"], row["earned"], row["gold"], row["coal"], row["level"], row["trades"]])
 	quit()

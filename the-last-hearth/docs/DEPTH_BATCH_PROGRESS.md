@@ -1,0 +1,33 @@
+# THE LAST HEARTH — Tiến độ Lô Chiều Sâu (L0–L5)
+
+> File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi L. Yêu cầu gốc: chủ dự án, 2026-12-04 (`DECISION_LOG.md`, mục "Lô chiều sâu").
+> Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Riêng lô này: điều kiện dừng 5 được nới (tự chốt thông số cảm giác chơi, đánh 🧪, ghi DECISION_LOG); chỉ dừng với điều kiện 1–4. Chủ dự án chơi thử **một lần** ở cuối lô.
+
+## Trạng thái
+
+| Phần | Nhánh | Trạng thái | Commit cuối trên main |
+|---|---|---|---|
+| L0 — Cân bằng + đổi vàng lấy than | `depth/l0-balance` | ✅ Xong | (xem `git log`) |
+| L1 — Mỏ ngẫu nhiên (VS-C) | `depth/l1-random-mine` | ○ Chưa làm | |
+| L2 — 3 quái mới | `depth/l2-enemies` | ○ Chưa làm | |
+| L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ○ Chưa làm | |
+| L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ○ Chưa làm | |
+| L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ○ Chưa làm | |
+| Cuối lô — balance-check, phím debug, báo cáo | `main` | ○ Chưa làm | |
+
+## Yêu cầu tóm tắt (để không phải đọc lại tin nhắn)
+
+- **L0:** ≥ 3 vỉa mỗi chuyến; cấp 5 cần 25 than; 5 nấm mọc sẵn; panel lò sưởi đổi vàng lấy than (~15 vàng/than, ≤ 3/ngày, vào kho, lưu số lần trong ngày). Giá Súp giữ 30.
+- **L1:** ~8 phòng mẫu làm tay + 1 phòng đầu cố định (có thang); mỗi chuyến ghép 4–6 phòng theo seed, in seed ra log; test nhiều seed: đi được từ thang tới mọi phòng và quay về. Một phòng "giàu than" (nhiều vỉa, nhiều quái). Nấm, vỉa, quái phân bố theo phòng. NavigationRegion2D/NavigationAgent2D; quái chỉ thấy player khi có tầm nhìn (raycast layer World); mất dấu → tới vị trí cuối cùng thấy → quay về; test không nhìn xuyên tường. Camera giới hạn theo bố cục ghép; chưa cần minimap.
+- **L2:** Dơi Tro (nhanh, ít máu, bầy 3–4, lượn rồi lao có báo trước, rơi Cánh Dơi), Kẻ Ném Đá Rỗng (giữ khoảng cách, vệt ngắm, ném đá là projectile có hitbox, né được, tường chặn, lùi khi player tới gần), Bọ Giáp Than (trâu, chậm, lấy đà rồi húc thẳng, đâm tường thì choáng, rơi 2–3 Than Hồng). Dữ liệu trong EnemyData, dùng chung component; mỗi phòng tổ hợp quái khác nhau; lấy đà thấy và nghe được.
+- **L3:** đòn tụ lực cho mọi vũ khí (giữ chuột trái, báo hiệu hình + âm, thả ra mạnh/rộng/đẩy xa hơn, đi chậm khi tụ; bấm nhanh = đòn thường). WeaponData: Cuốc Chim (cân bằng), Dao Phay Bếp (nhanh, ngắn, yếu, đào chậm), Búa Thợ Rèn (chậm, rộng, đẩy mạnh, đào nhanh). Giá treo vũ khí = mua bằng vàng + chọn 1 mang xuống; đã mua giữ vĩnh viễn, lưu, reset khi Chơi mới; chết không mất vũ khí.
+- **L4:** phòng boss cố định, luôn sâu nhất, cửa có báo hiệu, có thể quay về trước khi vào. 2 pha (< 50% máu); đập đất (vòng tròn), lao thẳng, gọi 2 Thợ Mỏ Rỗng, đều có báo trước; pha 2 nhanh hơn và kết hợp đòn; thanh máu boss. Hạ lần đầu: công thức mới + đoạn thư mới (gợi tầng hầm) + nhiều than; lần sau chỉ than; lưu trạng thái.
+- **L5:** nguyên liệu Cánh Dơi, Rêu Phát Sáng (mọc trong mỏ); 4–5 công thức, mỗi món 1 buff cho chuyến sau (Súp +2 máu; sát thương; tốc độ chạy; hồi máu trong mỏ hoặc giảm hồi chiêu né; món từ boss); 1 món mỗi chuyến; bếp chọn công thức. 3 loại khách (Lữ Khách + 2 mới), thích món khác nhau, giá khác nhau, xuất hiện theo cấp lửa. Chữ mới EN + VI.
+- **Cuối lô:** balance-check toàn bộ (nhịp lửa ~2/5/8/12, người giỏi nhanh hơn rõ, vàng luôn có chỗ tiêu), chỉnh số, ghi ECONOMY_BALANCING. Phím debug cho mọi thứ mới. Báo cáo theo skill checkpoint, MỘT danh sách chơi thử ≤ 15 bước như buổi chơi 30–40 phút, kèm 3–4 câu hỏi cảm nhận.
+
+## Nhật ký
+
+### L0 — ✅ (2026-12-04)
+- Đã làm: 3 vỉa mỗi chuyến, 5 nấm, cấp 5 = 25 than, nút Đổi ở panel lò sưởi (15 vàng/than, 3 lần/ngày, lưu), mô phỏng có đổi than, test `test_ember_trade.gd`. `run_all.gd` nhận `-- <tên file>`.
+- Nhịp mô phỏng: bình thường 2/5/8/12, chậm 3/5/8/13, giỏi 2/5/8/12.
+- Còn nợ cho cuối lô: người giỏi chưa nhanh hơn (chờ L5 có khách/món mới); than dư ở người chơi bình thường/giỏi (chờ L3–L5 có chỗ dùng).

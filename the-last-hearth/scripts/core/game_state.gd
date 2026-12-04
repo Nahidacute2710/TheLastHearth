@@ -28,6 +28,9 @@ var customer_served_day: Dictionary[StringName, int] = {}
 var hearth_level: int = 1
 ## Letter parts revealed so far (translation keys), in the order they were revealed.
 var hearth_letters: Array[StringName] = []
+## Gold -> Ember Coal trades at the hearth: how many were made on `ember_trade_day`.
+var ember_trade_count: int = 0
+var ember_trade_day: int = 0
 
 var _last_level_id: StringName = &""
 
@@ -125,6 +128,32 @@ func kindle_hearth(free: bool = false) -> bool:
 	return true
 
 
+## Gold -> Ember Coal trades still allowed today.
+func get_ember_trades_left() -> int:
+	var used: int = ember_trade_count if ember_trade_day == day else 0
+	return maxi(HEARTH_TABLE.trade_max_per_day - used, 0)
+
+
+func can_buy_ember() -> bool:
+	return get_ember_trades_left() > 0 and gold >= HEARTH_TABLE.trade_gold_per_ember \
+		and stash.can_add(HEARTH_TABLE.cost_item, 1)
+
+
+## Buys one Ember Coal with gold, straight into the stash. Returns false and changes nothing
+## when no trade is left today, gold is short or the stash is full.
+func buy_ember() -> bool:
+	if not can_buy_ember():
+		return false
+	if ember_trade_day != day:
+		ember_trade_day = day
+		ember_trade_count = 0
+	ember_trade_count += 1
+	stash.add(HEARTH_TABLE.cost_item, 1)
+	add_gold(-HEARTH_TABLE.trade_gold_per_ember)
+	EventBus.autosave_requested.emit()
+	return true
+
+
 func get_cook_batch_size() -> int:
 	return HEARTH_TABLE.cook_batch_size(hearth_level)
 
@@ -190,6 +219,8 @@ func _clear_session() -> void:
 	max_health_buff = 0
 	hearth_level = 1
 	hearth_letters.clear()
+	ember_trade_count = 0
+	ember_trade_day = 0
 	_last_level_id = &""
 
 
@@ -248,6 +279,8 @@ func to_dict() -> Dictionary:
 		"max_health_buff": max_health_buff,
 		"hearth_level": hearth_level,
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
+		"ember_trade_day": ember_trade_day,
+		"ember_trade_count": ember_trade_count,
 	}
 
 
@@ -270,6 +303,9 @@ func from_dict(data: Dictionary) -> void:
 		var letter: StringName = StringName(str(key))
 		if not hearth_letters.has(letter):
 			hearth_letters.append(letter)
+	# Saves from before L0 have no trade fields: no trade made yet.
+	ember_trade_day = maxi(int(data.get("ember_trade_day", 0)), 0)
+	ember_trade_count = clampi(int(data.get("ember_trade_count", 0)), 0, HEARTH_TABLE.trade_max_per_day)
 	# Every level reached reveals its letter part, even if the saved list missed it.
 	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
 		if not hearth_letters.has(letter):

@@ -7,7 +7,7 @@ const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(4, 6)
 
 func test_normal_play_hits_the_target_days() -> void:
 	var sim: EconomySim = EconomySim.new()
-	check_eq(sim.preplaced_mushrooms, 4, "sim reads the 4 pre-placed mushrooms")
+	check_eq(sim.preplaced_mushrooms, 5, "sim reads the 5 pre-placed mushrooms")
 	check_eq(sim.miners, 10, "sim reads the 10 miners")
 	var level_day: Dictionary = sim.simulate(EconomySim.PROFILES[&"normal"])["level_day"]
 	for level: int in TARGETS:

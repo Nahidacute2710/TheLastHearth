@@ -1,8 +1,8 @@
 extends Level
 ## Abandoned Mine graybox. Four rooms (R1–R4), each with one possible coal vein spot.
-## Every visit keeps a random 2–3 of those veins, so the veins are always in different rooms.
+## Every visit keeps a random 3 of those veins (min_veins–max_veins), so the veins are always in different rooms.
 
-@export var min_veins: int = 2
+@export var min_veins: int = 3
 @export var max_veins: int = 3
 
 

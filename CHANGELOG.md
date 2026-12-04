@@ -2,6 +2,13 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô chiều sâu (L0–L5)
+
+### L0 — Cân bằng (2026-12-04)
+- Mỗi chuyến có 3 vỉa than; 5 nấm mọc sẵn; Ngọn Lửa Gốc cấp 5 cần 25 Than Hồng.
+- Panel lò sưởi: đổi 15 vàng lấy 1 Than Hồng, tối đa 3 lần mỗi ngày, lưu vào save.
+- Mô phỏng kinh tế tính cả việc đổi than; `run_all.gd` chạy được một phần test (`-- <tên file>`).
+
 ## [Chưa phát hành] — Công cụ: skill Claude Code (2026-12-01)
 
 ### Thay đổi

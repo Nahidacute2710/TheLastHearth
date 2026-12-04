@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless test runner (no addons).
 ## Usage (from the-last-hearth/): godot --headless --path . -s res://tests/run_all.gd
+## Only some files: add `-- <part of file name> ...` (e.g. `-- hearth save`), for re-running failures.
 ## Runs every res://tests/test_*.gd. Each test file extends res://tests/test_case.gd and
 ## defines methods named test_*. Exit code is 1 when any test fails.
 ## A test also fails when it logs an engine or script error (a SCRIPT ERROR would otherwise
@@ -22,6 +23,9 @@ func _run() -> void:
 		if file_name.begins_with("test_") and file_name.ends_with(".gd"):
 			files.append(file_name)
 	files.sort()
+	var only: PackedStringArray = OS.get_cmdline_user_args()
+	if not only.is_empty():
+		files = PackedStringArray(Array(files).filter(func(f: String) -> bool: return Array(only).any(func(p: String) -> bool: return f.contains(p))))
 	var passed: int = 0
 	var failed: int = 0
 	for file_name: String in files:

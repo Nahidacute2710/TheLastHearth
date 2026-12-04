@@ -2,7 +2,8 @@ extends Node
 ## Reads and writes the JSON save (one slot). Writes go to a .tmp file first, then replace the save.
 ## A save that cannot be read (bad JSON, empty, missing fields, unknown save_version) is renamed to
 ## .bak and reported, never applied, and never crashes the game.
-## Saved: day, gold, stash, equipped weapon, served customers, food buff. Not saved: player position, bag.
+## Saved: day, gold, stash, equipped weapon, served customers, food buff, hearth level and letters,
+## gold -> coal trades made today. Not saved: player position, bag.
 ## Player settings (language, volumes, fullscreen, keys) live apart in user://settings.cfg (GameSettings),
 ## so "New Game" never resets them. Saves from before VS-A kept the language in "settings.locale":
 ## it is read once, when no settings file exists yet, and moved to settings.cfg.
@@ -234,6 +235,9 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.has("hearth_letters") and not state["hearth_letters"] is Array:
 		return false
+	for key: String in ["ember_trade_day", "ember_trade_count"]:
+		if state.has(key) and not (state[key] is float or state[key] is int):
+			return false
 	return true
 
 

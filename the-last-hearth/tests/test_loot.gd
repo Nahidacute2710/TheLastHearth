@@ -33,7 +33,7 @@ func test_mine_has_preplaced_mushrooms_outside_walls() -> void:
 			count += 1
 			var cell: Vector2i = walls.local_to_map(walls.to_local((child as Node2D).global_position))
 			check_eq(walls.get_cell_source_id(cell), -1, "%s is not inside a wall" % child.name)
-	check_eq(count, 4, "four mushrooms grow in the mine")
+	check_eq(count, 5, "five mushrooms grow in the mine")
 
 
 func test_walking_over_pickup_adds_to_bag_and_hud() -> void:

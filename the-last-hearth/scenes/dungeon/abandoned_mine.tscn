@@ -51,6 +51,10 @@ item = ExtResource("8_mushroom")
 position = Vector2(700, 660)
 item = ExtResource("8_mushroom")
 
+[node name="MushroomR3b" parent="Entities" instance=ExtResource("7_pickup")]
+position = Vector2(260, 590)
+item = ExtResource("8_mushroom")
+
 [node name="VeinR1" parent="Entities" instance=ExtResource("9_vein")]
 position = Vector2(330, 300)
 room = &"R1"

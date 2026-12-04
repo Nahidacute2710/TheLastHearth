@@ -63,7 +63,8 @@ func run_yield(profile: Dictionary) -> Dictionary:
 
 ## Day loop: day 1 starts in the tavern with nothing; each later day starts after a run.
 ## In the tavern: cook every stew possible, serve each open seat, eat one spare stew, kindle when
-## both costs are met. Returns {"level_day": {level: day}, "days": [per-day rows]}.
+## both costs are met. When only coal is missing and gold is left over, trade gold for coal at the
+## hearth (up to the daily limit). Returns {"level_day": {level: day}, "days": [per-day rows]}.
 func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 	var per_run: Dictionary = run_yield(profile)
 	var gold: float = 0.0
@@ -82,14 +83,31 @@ func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 		gold += earned
 		if bool(profile["eat_stew"]) and stews >= 1.0 and day > 1:
 			stews -= 1.0
+		var wallet: Array[float] = [gold, coal]
+		level = _kindle_all(level, day, level_day, wallet)
+		var trades: int = 0
 		var next: HearthLevelData = table.get_level(level + 1)
-		while next != null and gold >= next.gold_cost and coal >= next.ember_cost:
-			gold -= next.gold_cost
-			coal -= next.ember_cost
-			level = next.level
-			level_day[level] = day
-			next = table.get_level(level + 1)
-		rows.append({"day": day, "earned": earned, "gold": gold, "coal": coal, "level": level})
+		while next != null and trades < table.trade_max_per_day and wallet[1] < next.ember_cost \
+				and wallet[0] - table.trade_gold_per_ember >= next.gold_cost:
+			wallet[0] -= table.trade_gold_per_ember
+			wallet[1] += 1.0
+			trades += 1
+		level = _kindle_all(level, day, level_day, wallet)
+		gold = wallet[0]
+		coal = wallet[1]
+		rows.append({"day": day, "earned": earned, "gold": gold, "coal": coal, "level": level, "trades": trades})
 		if level >= table.max_level():
 			break
 	return {"level_day": level_day, "days": rows}
+
+
+## Kindles every level that `wallet` ([gold, coal]) can pay for, today. Returns the new level.
+func _kindle_all(level: int, day: int, level_day: Dictionary[int, int], wallet: Array[float]) -> int:
+	var next: HearthLevelData = table.get_level(level + 1)
+	while next != null and wallet[0] >= next.gold_cost and wallet[1] >= next.ember_cost:
+		wallet[0] -= next.gold_cost
+		wallet[1] -= next.ember_cost
+		level = next.level
+		level_day[level] = day
+		next = table.get_level(level + 1)
+	return level
