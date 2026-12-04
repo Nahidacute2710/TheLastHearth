@@ -111,6 +111,14 @@ func tap(action: StringName) -> void:
 	await tree.process_frame
 
 
+## With the stove's CookPanel open, presses Cook on row `index` (0 = Mushroom Stew).
+func cook_in_panel(index: int = 0) -> void:
+	var panel: Node = main.find_child("CookPanel", true, false)
+	check(panel.call("is_open"), "cook panel is open")
+	panel.call("press_cook", index)
+	await tree.process_frame
+
+
 func hold(action: StringName, seconds: float) -> void:
 	Input.action_press(action)
 	await wait(seconds)

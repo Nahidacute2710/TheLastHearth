@@ -102,7 +102,7 @@ func test_level_2_cooks_two_stews_faster() -> void:
 	check_eq(stove.call("get_batch_size"), 1, "level 1 cooks one bowl")
 	_state().call("kindle_hearth", true)
 	check_eq(stove.call("get_batch_size"), 2, "level 2 cooks two bowls")
-	stove.get_node("Interactable").call("interact", player())
+	check(stove.call("cook", load("res://data/recipes/mushroom_stew.tres")), "cooking starts")
 	check_eq(_stash().count_of(mushroom), 0, "4 mushrooms used")
 	var base_time: float = (load("res://data/recipes/mushroom_stew.tres") as RecipeData).cook_time
 	await wait(base_time * 0.75)

@@ -19,6 +19,7 @@ func test_closing_in_tavern_saves_including_a_pot_mid_cook() -> void:
 	player().global_position = Vector2(520, 110)
 	await wait_physics(5)
 	await tap(&"interact")
+	await cook_in_panel(0)
 	await _close_window()
 	var saved: Dictionary = _saved_state()
 	check_eq(int(saved["gold"]), 9, "gold saved on close")

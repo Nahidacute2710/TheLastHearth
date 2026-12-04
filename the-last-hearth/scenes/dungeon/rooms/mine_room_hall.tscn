@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_tiles"]
 [ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="3_cave_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="4_ore_vein"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_bat_flock.tscn" id="5_ash_bat_flock"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="6_hollow_miner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="7_hollow_thrower"]
-[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="8_pickup"]
+[ext_resource type="Resource" path="res://data/items/glow_moss.tres" id="4_glow_moss"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="5_ore_vein"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_bat_flock.tscn" id="6_ash_bat_flock"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="7_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="8_hollow_thrower"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="9_pickup"]
 
 [node name="MineRoom_hall" type="Node2D"]
 script = ExtResource("1_script")
@@ -24,18 +25,23 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Thrower1" parent="Entities" instance=ExtResource("7_hollow_thrower")]
+[node name="Thrower1" parent="Entities" instance=ExtResource("8_hollow_thrower")]
 position = Vector2(184, 76)
 
-[node name="Mushroom1" parent="Entities" instance=ExtResource("8_pickup")]
+[node name="Mushroom1" parent="Entities" instance=ExtResource("9_pickup")]
 position = Vector2(184, 104)
 item = ExtResource("3_cave_mushroom")
 
-[node name="Bats1" parent="Entities" instance=ExtResource("5_ash_bat_flock")]
+[node name="Bats1" parent="Entities" instance=ExtResource("6_ash_bat_flock")]
 position = Vector2(104, 140)
 
-[node name="Vein1" parent="Entities" instance=ExtResource("4_ore_vein")]
+[node name="Vein1" parent="Entities" instance=ExtResource("5_ore_vein")]
 position = Vector2(248, 172)
 
-[node name="Miner1" parent="Entities" instance=ExtResource("6_hollow_miner")]
+[node name="Miner1" parent="Entities" instance=ExtResource("7_hollow_miner")]
 position = Vector2(184, 204)
+
+[node name="Moss1" parent="Entities" instance=ExtResource("9_pickup")]
+position = Vector2(328, 216)
+item = ExtResource("4_glow_moss")
+count = 2

@@ -53,3 +53,13 @@ offset_right = 93.0
 offset_bottom = 25.0
 auto_translate_mode = 2
 theme_type_variation = &"HudLabel"
+
+[node name="FoodIcon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 74.0
+offset_top = 11.0
+offset_right = 90.0
+offset_bottom = 27.0
+mouse_filter = 2

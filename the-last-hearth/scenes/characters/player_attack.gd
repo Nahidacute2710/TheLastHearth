@@ -110,7 +110,7 @@ func _swing(weapon: WeaponData, direction: Vector2, charged: bool) -> void:
 	var radius: float = weapon.hit_radius * (weapon.charged_size_factor if charged else 1.0)
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
 	_hitbox.position = Vector2(weapon.reach + radius - weapon.hit_radius, 0.0)
-	_hitbox.damage = weapon.charged_damage if charged else weapon.damage
+	_hitbox.damage = (weapon.charged_damage if charged else weapon.damage) + GameState.get_food_damage_bonus()
 	_hitbox.mining_damage = weapon.mining_damage * (weapon.charged_mining_factor if charged else 1)
 	_hitbox.knockback_force = weapon.charged_knockback if charged else weapon.knockback
 	_hitbox.activate(weapon.hit_active_time)

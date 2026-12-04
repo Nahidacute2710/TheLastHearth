@@ -4,13 +4,18 @@
 [ext_resource type="Texture2D" path="res://assets/environments/tavern/env_stove_placeholder.png" id="2_stove"]
 [ext_resource type="Script" path="res://scripts/components/interactable.gd" id="3_interactable"]
 [ext_resource type="Resource" path="res://data/recipes/mushroom_stew.tres" id="4_recipe"]
+[ext_resource type="Resource" path="res://data/recipes/bat_wing_skewer.tres" id="5_skewer"]
+[ext_resource type="Resource" path="res://data/recipes/glow_moss_tea.tres" id="6_tea"]
+[ext_resource type="Resource" path="res://data/recipes/moss_cake.tres" id="7_cake"]
+[ext_resource type="Resource" path="res://data/recipes/ember_hotpot.tres" id="8_hotpot"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="9_recipe_data"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_range"]
 radius = 18.0
 
 [node name="CookingStation" type="Node2D"]
 script = ExtResource("1_script")
-recipe = ExtResource("4_recipe")
+recipes = Array[ExtResource("9_recipe_data")]([ExtResource("4_recipe"), ExtResource("5_skewer"), ExtResource("6_tea"), ExtResource("7_cake"), ExtResource("8_hotpot")])
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_stove")

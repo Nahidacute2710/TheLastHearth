@@ -22,6 +22,8 @@ var _state_time_left: float = 0.0
 var _dodge_cooldown_left: float = 0.0
 var _dodge_velocity: Vector2 = Vector2.ZERO
 var _blink_time: float = 0.0
+## Seconds toward the next food-buff heal in the mine (L5).
+var _regen_time: float = 0.0
 
 @onready var _camera: Camera2D = %Camera
 @onready var _attack: PlayerAttack = %WeaponPivot
@@ -44,6 +46,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_time_left = maxf(_state_time_left - delta, 0.0)
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	_regenerate(delta)
 	match state:
 		State.NORMAL:
 			_move(delta)
@@ -111,7 +114,7 @@ func dodge(direction: Vector2) -> bool:
 	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor()
 	state = State.DODGE
 	_state_time_left = data.dodge_duration
-	_dodge_cooldown_left = data.dodge_cooldown
+	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor()
 	_hurtbox.start_invulnerability(data.dodge_invulnerability)
 	EventBus.sfx_requested.emit(&"dodge")
 	return true
@@ -153,7 +156,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-	var speed: float = data.max_speed
+	var speed: float = data.max_speed * GameState.get_food_speed_factor()
 	if _attack.is_swinging() and GameState.equipped_weapon != null:
 		speed *= GameState.equipped_weapon.swing_move_factor
 	elif _attack.is_charging() and GameState.equipped_weapon != null:
@@ -162,6 +165,19 @@ func _move(delta: float) -> void:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, data.friction * delta)
+
+
+## Food buff (L5): heals 1 health every few seconds, only in the mine and only when hurt.
+func _regenerate(delta: float) -> void:
+	var interval: float = GameState.get_food_regen_interval()
+	if interval <= 0.0 or state == State.DEAD or SceneRouter.current_level_id != SceneRouter.DUNGEON \
+			or _health.current_health >= _health.max_health:
+		_regen_time = 0.0
+		return
+	_regen_time += delta
+	if _regen_time >= interval:
+		_regen_time = 0.0
+		_health.heal(1)
 
 
 func _update_visual(delta: float) -> void:

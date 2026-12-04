@@ -162,6 +162,7 @@ func test_menu_from_tavern_mid_cook_keeps_the_dish_in_the_save() -> void:
 	player().global_position = Vector2(520, 110)
 	await wait_physics(5)
 	await tap(&"interact")
+	await cook_in_panel(0)
 	check(level().find_child("CookingStation", true, false).call("is_cooking"), "cooking started")
 	await _back_to_menu()
 	var stash: Array = _saves().call("read_save")["data"]["game_state"]["stash"]

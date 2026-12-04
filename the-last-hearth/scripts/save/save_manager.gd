@@ -239,6 +239,10 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.has("foreman_defeated") and not state["foreman_defeated"] is bool:
 		return false
+	if state.has("food_buff") and not state["food_buff"] is String:
+		return false
+	if state.get("food_buff", "") != "" and not ItemDB.has_item(StringName(state["food_buff"])):
+		return false
 	for key: String in ["ember_trade_day", "ember_trade_count"]:
 		if state.has(key) and not (state[key] is float or state[key] is int):
 			return false

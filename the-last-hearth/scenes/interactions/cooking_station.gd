@@ -1,6 +1,7 @@
 extends Node2D
-## Stove in the tavern. Interacting cooks the recipe from the tavern stash; the dish goes back into the stash.
-## Shows a placeholder progress bar while cooking. Leaving the tavern mid-cook finishes the dish at once.
+## Stove in the tavern. Interacting opens the CookPanel (L5) to pick one of `recipes`; cooking takes
+## the ingredients from the tavern stash and puts the dish back into the stash. Shows a placeholder
+## progress bar while cooking. Leaving the tavern mid-cook finishes the dish at once.
 ## Does not start when the stash has no room for the dish.
 
 const BAR_SIZE: Vector2 = Vector2(24.0, 3.0)
@@ -8,7 +9,11 @@ const BAR_OFFSET: Vector2 = Vector2(-12.0, -38.0)
 const BAR_BACK: Color = Color(0.0862745, 0.0784314, 0.109804)
 const BAR_FILL: Color = Color(0.95, 0.69, 0.29)
 
-@export var recipe: RecipeData
+## Recipes shown on the stove, in this order (locked ones are shown greyed out).
+@export var recipes: Array[RecipeData] = []
+
+## Recipe being cooked (null when idle).
+var recipe: RecipeData = null
 
 var _time_left: float = 0.0
 var _cook_time: float = 1.0
@@ -46,19 +51,45 @@ func get_progress() -> float:
 	return 1.0 - _time_left / _cook_time if _cooking else 0.0
 
 
-## Dishes the stove would cook now: up to the Hearth Flame batch size, limited by ingredients
-## and stash space. At least 1 when anything can be cooked.
-func get_batch_size() -> int:
+## Dishes the stove would cook now with `for_recipe` (default: the first recipe): up to the Hearth
+## Flame batch size, limited by ingredients and stash space. 0 when nothing can be cooked.
+func get_batch_size(for_recipe: RecipeData = null) -> int:
+	var chosen: RecipeData = for_recipe if for_recipe != null else (recipes[0] if not recipes.is_empty() else null)
+	if chosen == null:
+		return 0
 	var batch: int = 0
 	var limit: int = GameState.get_cook_batch_size()
-	while batch < limit and _has_ingredients_for(batch + 1) \
-			and GameState.stash.can_add(recipe.result, recipe.result_count * (batch + 1)):
+	while batch < limit and _has_ingredients_for(chosen, batch + 1) \
+			and GameState.stash.can_add(chosen.result, chosen.result_count * (batch + 1)):
 		batch += 1
 	return batch
 
 
-func _has_ingredients_for(batches: int) -> bool:
-	for ingredient: RecipeIngredient in recipe.ingredients:
+## Starts cooking `chosen` (from the CookPanel). Returns true when cooking started.
+func cook(chosen: RecipeData) -> bool:
+	if _cooking or chosen == null or not chosen.is_unlocked():
+		return false
+	if not GameState.stash.can_add(chosen.result, chosen.result_count):
+		EventBus.toast_requested.emit(tr(&"TOAST_STASH_FULL"))
+		return false
+	if not chosen.can_cook(GameState.stash):
+		var first: RecipeIngredient = chosen.ingredients[0]
+		EventBus.toast_requested.emit(tr(&"TOAST_MISSING_INGREDIENTS") % [first.count, tr(first.item.name_key)])
+		return false
+	recipe = chosen
+	_batch = maxi(get_batch_size(chosen), 1)
+	for i: int in _batch:
+		chosen.take_ingredients(GameState.stash)
+	_cooking = true
+	_cook_time = chosen.cook_time * GameState.get_cook_time_factor()
+	_time_left = _cook_time
+	_interactable.enabled = false
+	queue_redraw()
+	return true
+
+
+func _has_ingredients_for(chosen: RecipeData, batches: int) -> bool:
+	for ingredient: RecipeIngredient in chosen.ingredients:
 		if GameState.stash.count_of(ingredient.item) < ingredient.count * batches:
 			return false
 	return true
@@ -72,23 +103,9 @@ func _draw() -> void:
 
 
 func _on_interacted(_actor: Node2D) -> void:
-	if _cooking or recipe == null:
+	if _cooking or recipes.is_empty():
 		return
-	if not GameState.stash.can_add(recipe.result, recipe.result_count):
-		EventBus.toast_requested.emit(tr(&"TOAST_STASH_FULL"))
-		return
-	if not recipe.can_cook(GameState.stash):
-		var first: RecipeIngredient = recipe.ingredients[0]
-		EventBus.toast_requested.emit(tr(&"TOAST_MISSING_INGREDIENTS") % [first.count, tr(first.item.name_key)])
-		return
-	_batch = maxi(get_batch_size(), 1)
-	for i: int in _batch:
-		recipe.take_ingredients(GameState.stash)
-	_cooking = true
-	_cook_time = recipe.cook_time * GameState.get_cook_time_factor()
-	_time_left = _cook_time
-	_interactable.enabled = false
-	queue_redraw()
+	EventBus.cook_panel_requested.emit(self)
 
 
 ## `announce` is false when the tavern is being unloaded (no toast or sound then).

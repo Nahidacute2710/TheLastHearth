@@ -32,7 +32,7 @@ func _interact_at(at: Vector2) -> void:
 func _mushroom_pickups() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for child: Node in level().get_node("Entities").get_children():
-		if child is Pickup and not child.is_queued_for_deletion():
+		if child is Pickup and not child.is_queued_for_deletion() and (child as Pickup).item.id == &"cave_mushroom":
 			found.append(child as Node2D)
 	return found
 
@@ -97,8 +97,10 @@ func test_full_mvp_loop() -> void:
 
 	# Cook two stews.
 	await _interact_at(STOVE_POS)
+	await cook_in_panel(0)
 	await wait(1.7)
 	await tap(&"interact")
+	await cook_in_panel(0)
 	await wait(1.7)
 	check_eq(_state().get("stash").call("count_of", stew), 2, "2 stews cooked")
 	check_eq(_state().get("stash").call("count_of", mushroom), 0, "4 mushrooms used")

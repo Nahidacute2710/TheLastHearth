@@ -111,7 +111,12 @@ func test_stove_refuses_when_stash_has_no_room_for_the_dish() -> void:
 	player().global_position = Vector2(520, 110)
 	await wait_physics(5)
 	await tap(&"interact")
+	var panel: Node = main.find_child("CookPanel", true, false)
+	check(not panel.call("is_button_enabled", 0), "cook button disabled with a full stash")
+	check_eq(panel.call("get_button_text", 0), "Stash full", "button says the stash is full")
+	panel.call("close")
 	var stove: Node = level().find_child("CookingStation", true, false)
+	check(not stove.call("cook", load("res://data/recipes/mushroom_stew.tres")), "cook() refuses too")
 	check(not stove.call("is_cooking"), "does not cook with a full stash")
 	check_eq(stash.call("count_of", mushroom), 2, "ingredients are kept")
 	var messages: PackedStringArray = main.find_child("Toast", true, false).call("get_messages")
@@ -125,6 +130,7 @@ func test_dish_is_never_lost_when_stash_fills_during_cooking() -> void:
 	player().global_position = Vector2(520, 110)
 	await wait_physics(5)
 	await tap(&"interact")
+	await cook_in_panel(0)
 	var filler: Resource = load("res://data/items/rusty_pickaxe.tres")
 	while stash.call("add", filler, 1) == 0:
 		pass

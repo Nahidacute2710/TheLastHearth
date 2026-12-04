@@ -1,6 +1,7 @@
 extends Control
-## Minimal HUD: health pips (top-left; pips from the food buff are drawn in another colour) and the
-## Cave Mushroom and Ember Coal counts in the bag. No words, so nothing to translate.
+## Minimal HUD: health pips (top-left; pips from the food buff are drawn in another colour), the
+## Cave Mushroom and Ember Coal counts in the bag and (L5) the icon of the dish eaten for this run.
+## No words, so nothing to translate.
 
 const PIP_SIZE: Vector2 = Vector2(7.0, 7.0)
 const PIP_GAP: float = 2.0
@@ -24,12 +25,15 @@ var buff_pips: int = 0
 @onready var _item_count: Label = %ItemCount
 @onready var _coal_icon: TextureRect = %CoalIcon
 @onready var _coal_count: Label = %CoalCount
+@onready var _food_icon: TextureRect = %FoodIcon
 
 
 func _ready() -> void:
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.max_health_buff_changed.connect(_on_buff_changed)
 	buff_pips = GameState.max_health_buff
+	EventBus.food_buff_changed.connect(_on_food_buff_changed)
+	_on_food_buff_changed(GameState.food_buff)
 	GameState.bag.changed.connect(_refresh_item_count)
 	_item_icon.texture = tracked_item.icon if tracked_item != null else null
 	_coal_icon.texture = coal_item.icon if coal_item != null else null
@@ -42,6 +46,17 @@ func get_item_count_text() -> String:
 
 func get_coal_count_text() -> String:
 	return _coal_count.text
+
+
+## Id of the dish shown as this run's food buff (&"" = none shown).
+func get_food_icon_id() -> StringName:
+	return _food_icon.get_meta(&"item_id", &"") if _food_icon.visible else &""
+
+
+func _on_food_buff_changed(item: ItemData) -> void:
+	_food_icon.visible = item != null
+	_food_icon.texture = item.icon if item != null else null
+	_food_icon.set_meta(&"item_id", item.id if item != null else &"")
 
 
 func _draw() -> void:

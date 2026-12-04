@@ -23,7 +23,10 @@ var day: int = 1
 var gold: int = 0
 ## Extra max health from food eaten in the tavern, for the next dungeon run (0 = none).
 ## Cleared when the player comes back to the tavern (safe or dead). One meal per run.
+## Mirrors food_buff.buff_max_health (kept as its own field: HUD, player and old saves use it).
 var max_health_buff: int = 0
+## L5: the dish eaten for the next dungeon run (null = none). All its buffs apply in the mine.
+var food_buff: ItemData = null
 ## Customer id -> last day it was served.
 var customer_served_day: Dictionary[StringName, int] = {}
 ## Hearth Flame level, 1 (start) to HEARTH_TABLE.max_level().
@@ -89,7 +92,7 @@ func mark_customer_served(customer_id: StringName) -> void:
 ## True when `item` can be eaten now: it is food, it is in the stash, the player is in the tavern
 ## and has not eaten this run yet.
 func can_eat(item: ItemData) -> bool:
-	return item != null and item.buff_max_health > 0 and max_health_buff == 0 \
+	return item != null and item.is_food() and food_buff == null \
 		and SceneRouter.current_level_id == SceneRouter.TAVERN and stash.count_of(item) > 0
 
 
@@ -97,16 +100,44 @@ func can_eat(item: ItemData) -> bool:
 func eat_from_stash(item: ItemData) -> bool:
 	if not can_eat(item) or not stash.remove(item, 1):
 		return false
-	_set_max_health_buff(item.buff_max_health)
+	_set_food_buff(item)
 	EventBus.autosave_requested.emit()
 	return true
 
 
-func _set_max_health_buff(amount: int) -> void:
-	if max_health_buff == amount:
+func has_food_buff() -> bool:
+	return food_buff != null
+
+
+## Extra weapon damage from the dish eaten for this run.
+func get_food_damage_bonus() -> int:
+	return food_buff.buff_damage if food_buff != null else 0
+
+
+## Move speed multiplier from the dish eaten for this run.
+func get_food_speed_factor() -> float:
+	return 1.0 + food_buff.buff_speed_percent / 100.0 if food_buff != null else 1.0
+
+
+## Dodge cooldown multiplier from the dish eaten for this run.
+func get_food_dodge_cooldown_factor() -> float:
+	return maxf(1.0 - food_buff.buff_dodge_cooldown_percent / 100.0, 0.1) if food_buff != null else 1.0
+
+
+## Seconds per healed health point in the mine (0 = no healing).
+func get_food_regen_interval() -> float:
+	return food_buff.buff_regen_interval if food_buff != null else 0.0
+
+
+func _set_food_buff(item: ItemData) -> void:
+	if food_buff == item:
 		return
-	max_health_buff = amount
-	EventBus.max_health_buff_changed.emit(max_health_buff)
+	food_buff = item
+	EventBus.food_buff_changed.emit(food_buff)
+	var amount: int = item.buff_max_health if item != null else 0
+	if max_health_buff != amount:
+		max_health_buff = amount
+		EventBus.max_health_buff_changed.emit(max_health_buff)
 
 
 func get_hearth_table() -> HearthTable:
@@ -254,6 +285,7 @@ func _clear_session() -> void:
 	gold = 0
 	customer_served_day.clear()
 	max_health_buff = 0
+	food_buff = null
 	hearth_level = 1
 	hearth_letters.clear()
 	ember_trade_count = 0
@@ -268,6 +300,7 @@ func _notify_session_changed() -> void:
 	EventBus.gold_changed.emit(gold)
 	EventBus.weapon_equipped.emit(equipped_weapon)
 	EventBus.max_health_buff_changed.emit(max_health_buff)
+	EventBus.food_buff_changed.emit(food_buff)
 	EventBus.hearth_level_changed.emit(hearth_level)
 
 
@@ -276,7 +309,7 @@ func _on_level_changed(level_id: StringName) -> void:
 	_last_level_id = level_id
 	if from_dungeon and level_id == SceneRouter.TAVERN:
 		_report_stored(_store_and_count())
-		_set_max_health_buff(0)
+		_set_food_buff(null)
 		advance_day()
 		EventBus.autosave_requested.emit()
 
@@ -300,7 +333,7 @@ func _report_stored(moved: Dictionary[ItemData, int]) -> void:
 
 func _on_player_died() -> void:
 	apply_death_penalty()
-	_set_max_health_buff(0)
+	_set_food_buff(null)
 
 
 ## Saved data (see SaveManager). The bag is not saved: saves only happen in the tavern, where it is empty.
@@ -316,6 +349,7 @@ func to_dict() -> Dictionary:
 		"stash": stash.to_array(),
 		"customer_served_day": served,
 		"max_health_buff": max_health_buff,
+		"food_buff": String(food_buff.id) if food_buff != null else "",
 		"hearth_level": hearth_level,
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
 		"ember_trade_day": ember_trade_day,
@@ -344,6 +378,12 @@ func from_dict(data: Dictionary) -> void:
 	for customer_id: Variant in served:
 		customer_served_day[StringName(str(customer_id))] = int(served[customer_id])
 	max_health_buff = maxi(int(data.get("max_health_buff", 0)), 0)
+	# Saves from before L5 only have max_health_buff: that was always the Mushroom Stew.
+	var food_id: StringName = StringName(str(data.get("food_buff", "")))
+	if food_id == &"" and max_health_buff > 0:
+		food_id = &"mushroom_stew"
+	food_buff = ItemDB.get_item(food_id) if food_id != &"" else null
+	max_health_buff = food_buff.buff_max_health if food_buff != null else 0
 	# Saves from before VS-E1 have no hearth fields: level 1, no letters.
 	hearth_level = clampi(int(data.get("hearth_level", 1)), 1, HEARTH_TABLE.max_level())
 	for key: Variant in data.get("hearth_letters", []) as Array:

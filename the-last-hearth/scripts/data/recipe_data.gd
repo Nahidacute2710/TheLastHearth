@@ -8,6 +8,12 @@ extends Resource
 @export var result_count: int = 1
 ## Seconds to cook.
 @export var cook_time: float = 1.5
+## L5: shown locked on the stove until the Hollow Foreman has been defeated once.
+@export var requires_foreman: bool = false
+
+
+func is_unlocked() -> bool:
+	return not requires_foreman or GameState.foreman_defeated
 
 
 func can_cook(from: Inventory) -> bool:

@@ -35,6 +35,10 @@ signal autosave_requested
 
 ## Extra max health from food changed (player, HUD). 0 = no buff.
 signal max_health_buff_changed(amount: int)
+## L5: the dish eaten for the next run changed (null = none).
+signal food_buff_changed(item: ItemData)
+## The player used the stove (CookPanel opens).
+signal cook_panel_requested(stove: Node2D)
 
 ## Hearth Flame level changed: kindled, new game or loaded save (player, cooking, customers, HUD).
 signal hearth_level_changed(level: int)

@@ -187,13 +187,13 @@ func _show_item(item: ItemData) -> void:
 func _update_eat_button() -> void:
 	var item: ItemData = _selected_item()
 	var in_stash: bool = _selected_slot != null and _selected_slot.get_parent() == _stash_grid
-	_eat_button.visible = item != null and in_stash and item.buff_max_health > 0
+	_eat_button.visible = item != null and in_stash and item.is_food()
 	if not _eat_button.visible:
 		return
 	_eat_button.disabled = not GameState.can_eat(item)
 	if not _eat_button.disabled:
-		_eat_button.text = tr(&"UI_EAT_FOOD") % item.buff_max_health
-	elif GameState.max_health_buff > 0:
+		_eat_button.text = tr(&"UI_EAT_FOOD") % item.get_buff_text()
+	elif GameState.has_food_buff():
 		_eat_button.text = tr(&"UI_EAT_ALREADY")
 	else:
 		_eat_button.text = tr(&"UI_EAT_TAVERN_ONLY")
@@ -202,5 +202,5 @@ func _update_eat_button() -> void:
 func _on_eat_pressed() -> void:
 	var item: ItemData = _selected_item()
 	if item != null and GameState.eat_from_stash(item):
-		EventBus.toast_requested.emit(tr(&"TOAST_ATE_FOOD") % [tr(item.name_key), item.buff_max_health])
+		EventBus.toast_requested.emit(tr(&"TOAST_ATE_FOOD") % [tr(item.name_key), item.get_buff_text()])
 	_refresh()

@@ -14,7 +14,7 @@ ITEM_CAVE_MUSHROOM_NAME,Cave Mushroom,Nấm Hang
 UI_INVENTORY_BAG,Bag (lost on death),Túi (mất khi chết)
 UI_INVENTORY_STASH,Tavern stash,Kho quán
 ITEM_MUSHROOM_STEW_NAME,Mushroom Stew,Súp Nấm
-PROMPT_COOK_STEW,Cook Mushroom Stew,Nấu Súp Nấm
+PROMPT_COOK_STEW,Use the stove,Nấu ăn
 TOAST_MISSING_INGREDIENTS,Need %d %s in the stash,Cần %d %s trong kho
 TOAST_DISH_COOKED,Cooked %s,Đã nấu xong %s
 CUSTOMER_WEARY_TRAVELER_NAME,Weary Traveler,Lữ Khách
@@ -36,10 +36,10 @@ MENU_NO,No,Không
 PAUSE_TITLE,Paused,Tạm dừng
 PAUSE_RESUME,Resume,Tiếp tục
 PAUSE_MAIN_MENU,Main menu,Về menu chính
-UI_EAT_FOOD,Eat (+%d max health next run),Ăn (+%d máu tối đa chuyến tới)
+UI_EAT_FOOD,Eat (%s next run),Ăn (%s chuyến tới)
 UI_EAT_ALREADY,Already ate this run,Đã ăn cho chuyến này
 UI_EAT_TAVERN_ONLY,Eat in the tavern,Chỉ ăn được ở quán
-TOAST_ATE_FOOD,Ate %s: +%d max health next run,Đã ăn %s: +%d máu tối đa chuyến tới
+TOAST_ATE_FOOD,Ate %s: %s next run,Đã ăn %s: %s chuyến tới
 MENU_SETTINGS,Settings,Cài đặt
 SETTINGS_TITLE,Settings,Cài đặt
 SETTINGS_LANGUAGE,Language,Ngôn ngữ
@@ -112,3 +112,25 @@ BOSS_WARNING,"Heavy footsteps beyond this door. Turn back if you are not ready."
 BOSS_FIRST_KILL,"The Hollow Foreman falls. A folded letter page slips from his coat.","Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta."
 BOSS_KILL,"The Hollow Foreman falls again. Only coal is left in the dust.","Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than."
 LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."
+ITEM_GLOW_MOSS_NAME,Glowing Moss,Rêu Phát Sáng
+ITEM_BAT_WING_SKEWER_NAME,Bat Wing Skewer,Xiên Cánh Dơi
+ITEM_GLOW_MOSS_TEA_NAME,Glowmoss Tea,Trà Rêu Sáng
+ITEM_MOSS_CAKE_NAME,Toasted Moss Cake,Bánh Rêu Nướng
+ITEM_EMBER_HOTPOT_NAME,Ember Hotpot,Lẩu Than Hồng
+BUFF_MAX_HEALTH,+%d max health,+%d máu tối đa
+BUFF_DAMAGE,+%d damage,+%d sát thương
+BUFF_SPEED,+%d%% move speed,+%d%% tốc độ chạy
+BUFF_DODGE,dodge ready %d%% sooner,né hồi nhanh hơn %d%%
+BUFF_REGEN,heal 1 every %d s in the mine,hồi 1 máu mỗi %d giây trong mỏ
+COOK_TITLE,Stove,Bếp
+COOK_NEEDS,Needs: %s,Cần: %s
+COOK_INGREDIENT,%d %s (have %d),%d %s (có %d)
+COOK_BUFF,Eat before a run: %s,Ăn trước khi xuống mỏ: %s
+COOK_BUTTON,Cook,Nấu
+COOK_BUTTON_BATCH,Cook ×%d,Nấu ×%d
+COOK_MISSING,Missing,Thiếu
+COOK_STASH_FULL,Stash full,Kho đầy
+COOK_BUSY,Cooking…,Đang nấu…
+COOK_LOCKED_NAME,???,???
+COOK_LOCKED,Defeat the Hollow Foreman to learn this dish,Hạ Quản Đốc Rỗng để học món này
+COOK_HINT,"Dishes go to the stash. Eat one per run (Tab) or serve it for gold.","Món ăn vào kho. Mỗi chuyến ăn 1 món (Tab), hoặc bán cho khách."

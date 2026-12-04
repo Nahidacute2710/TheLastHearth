@@ -7,7 +7,39 @@ extends Resource
 @export var icon: Texture2D
 @export var max_stack: int = 99
 @export var sell_price: int = 0
-## Eating it in the tavern gives this much extra max health for the next dungeon run (0 = not food).
-@export var buff_max_health: int = 0
 ## Quest items survive death (kept in the bag).
 @export var is_quest_item: bool = false
+
+@export_group("Food buff (next dungeon run)")
+## Eating it in the tavern gives this much extra max health for the next dungeon run.
+@export var buff_max_health: int = 0
+## Extra weapon damage (normal and charged swings) for the next run (L5).
+@export var buff_damage: int = 0
+## Extra move speed in percent for the next run (L5).
+@export var buff_speed_percent: int = 0
+## Dodge cooldown shorter by this percent for the next run (L5).
+@export var buff_dodge_cooldown_percent: int = 0
+## Heals 1 health every this many seconds in the mine during the next run (0 = no healing) (L5).
+@export var buff_regen_interval: float = 0.0
+
+
+## True when eating it gives a buff.
+func is_food() -> bool:
+	return buff_max_health > 0 or buff_damage > 0 or buff_speed_percent > 0 \
+		or buff_dodge_cooldown_percent > 0 or buff_regen_interval > 0.0
+
+
+## The buff in words, for example "+2 max health" (translated, parts joined by ", ").
+func get_buff_text() -> String:
+	var parts: PackedStringArray = []
+	if buff_max_health > 0:
+		parts.append(TranslationServer.translate(&"BUFF_MAX_HEALTH") % buff_max_health)
+	if buff_damage > 0:
+		parts.append(TranslationServer.translate(&"BUFF_DAMAGE") % buff_damage)
+	if buff_speed_percent > 0:
+		parts.append(TranslationServer.translate(&"BUFF_SPEED") % buff_speed_percent)
+	if buff_dodge_cooldown_percent > 0:
+		parts.append(TranslationServer.translate(&"BUFF_DODGE") % buff_dodge_cooldown_percent)
+	if buff_regen_interval > 0.0:
+		parts.append(TranslationServer.translate(&"BUFF_REGEN") % roundi(buff_regen_interval))
+	return ", ".join(parts)

@@ -205,6 +205,10 @@ ROOMS["boss"] = (False, [
     "########################",
 ])
 
+# L5: Glowing Moss grows in some rooms (one clump each). Kept apart from the ASCII so the room
+# shapes stay easy to read; each spot must be floor.
+MOSS_SPOTS = {"hall": (20, 13), "cavern": (2, 6), "ring": (3, 13), "nooks": (2, 2)}
+
 DOOR_CELLS = [(x, 1) for x in range(10, 14)] + [(x, H - 2) for x in range(10, 14)] \
     + [(1, y) for y in range(6, 10)] + [(W - 2, y) for y in range(6, 10)]
 
@@ -218,6 +222,8 @@ ENTITY_SCENES = {
     "C": ("beetle", "res://scenes/enemies/coal_beetle.tscn"),
     "F": ("foreman", "res://scenes/enemies/hollow_foreman.tscn"),
 }
+# Moss clumps hold 2 (about 4 moss per run with 4 of 8 rooms growing it) 🧪.
+ITEM_COUNTS = {"G": 2}
 ITEMS = {"M": "res://data/items/cave_mushroom.tres", "G": "res://data/items/glow_moss.tres"}
 NAMES = {"M": "Mushroom", "G": "Moss", "V": "Vein", "E": "Miner", "B": "Bats", "T": "Thrower", "C": "Beetle", "F": "Foreman"}
 
@@ -249,6 +255,10 @@ def check(room_id, rows):
 
 def write_room(room_id, coal_rich, rows):
     check(room_id, rows)
+    if room_id in MOSS_SPOTS:
+        mx, my = MOSS_SPOTS[room_id]
+        assert rows[my][mx] == ".", (room_id, "moss spot is not floor", mx, my)
+        rows = rows[:my] + [rows[my][:mx] + "G" + rows[my][mx + 1:]] + rows[my + 1:]
     floor, walls, entities = [], [], []
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
@@ -283,6 +293,8 @@ def write_room(room_id, coal_rich, rows):
         lines.append('position = Vector2(%d, %d)' % (px, py))
         if ch in ITEMS:
             lines.append('item = ExtResource("%s")' % ext[ITEMS[ch]])
+            if ch in ITEM_COUNTS:
+                lines.append('count = %d' % ITEM_COUNTS[ch])
         lines.append('')
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "mine_room_%s.tscn" % room_id), "w", newline="\n") as f:
