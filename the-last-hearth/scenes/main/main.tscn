@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/cook_panel.tscn" id="16_cook_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/forge_panel.tscn" id="17_forge_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="18_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hint_banner.tscn" id="19_hints"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -38,6 +39,8 @@ layer = 10
 [node name="BossBar" parent="UILayer" instance=ExtResource("15_boss_bar")]
 
 [node name="Toast" parent="UILayer" instance=ExtResource("5_toast")]
+
+[node name="HintBanner" parent="UILayer" instance=ExtResource("19_hints")]
 
 [node name="InventoryPanel" parent="UILayer" instance=ExtResource("6_inventory")]
 

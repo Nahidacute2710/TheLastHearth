@@ -3,6 +3,7 @@ extends StaticBody2D
 ## The tavern fireplace: the Hearth Flame (Ngọn Lửa Gốc). Interacting opens the HearthPanel.
 ## The fire and its light grow with the Hearth level (placeholder: flame sprite size and brightness,
 ## a PointLight2D). Kindling plays a sound, flares the fire and shows a toast with the new unlock.
+## S4: cold and dark on a new game until the intro lights it (story flag `hearth_lit`).
 
 const FLARE_TIME: float = 0.6
 const FLARE_SCALE: float = 1.6
@@ -25,11 +26,15 @@ func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
 	EventBus.hearth_level_changed.connect(_on_level_changed)
 	EventBus.hearth_kindled.connect(_on_kindled)
+	EventBus.story_flag_set.connect(_on_story_flag_set)
 	_apply_level(GameState.hearth_level)
+	_apply_lit()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not _apply_lit():
+		return
 	_flare = maxf(_flare - delta / FLARE_TIME, 0.0)
 	var index: int = _level_index(GameState.hearth_level)
 	var flicker: float = 1.0 + 0.06 * sin(_time * 9.0) + 0.03 * sin(_time * 23.0)
@@ -39,6 +44,10 @@ func _process(delta: float) -> void:
 
 
 ## Current look values, for tests.
+func is_lit() -> bool:
+	return _flame.visible and _light.enabled
+
+
 func get_flame_scale() -> float:
 	return flame_scales[_level_index(GameState.hearth_level)]
 
@@ -54,6 +63,14 @@ func _apply_level(level: int) -> void:
 	_light.texture_scale = light_scales[index]
 
 
+## Shows or hides the fire (dark until the intro lights it). Returns whether it burns.
+func _apply_lit() -> bool:
+	var lit: bool = GameState.is_hearth_lit()
+	_flame.visible = lit
+	_light.enabled = lit
+	return lit
+
+
 func _level_index(level: int) -> int:
 	return clampi(level - 1, 0, flame_scales.size() - 1)
 
@@ -64,6 +81,13 @@ func _on_interacted(_actor: Node2D) -> void:
 
 func _on_level_changed(level: int) -> void:
 	_apply_level(level)
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	if flag == GameState.HEARTH_LIT_FLAG:
+		_apply_lit()
+		_flare = 1.0
+		EventBus.sfx_requested.emit(&"hearth_kindle")
 
 
 func _on_kindled(level: int) -> void:

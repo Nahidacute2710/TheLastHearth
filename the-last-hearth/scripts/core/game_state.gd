@@ -7,6 +7,14 @@ extends Node
 const BAG_SLOTS: int = 12
 const STASH_SLOTS: int = 30
 const HEARTH_TABLE: HearthTable = preload("res://data/hearth/hearth_levels.tres")
+## S4 intro flags and the letter Maren reads in the intro.
+const INTRO_SEEN_FLAG: StringName = &"intro_seen"
+const HEARTH_LIT_FLAG: StringName = &"hearth_lit"
+const INTRO_LETTER: StringName = &"LETTER_INTRO"
+## S4: first-play hint ids (flag `hint_<id>` once shown).
+const HINT_IDS: Array[StringName] = [
+	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
+]
 
 ## Why the Hearth Flame cannot be kindled (see get_kindle_block()).
 const KINDLE_OK: StringName = &""
@@ -402,6 +410,26 @@ func has_flag(flag: StringName) -> bool:
 func set_flag(flag: StringName) -> void:
 	if flag != &"" and not story_flags.has(flag):
 		story_flags.append(flag)
+		EventBus.story_flag_set.emit(flag)
+
+
+## Removes every flag that starts with `prefix` (debug key: show the first-play hints again).
+func clear_flags_with_prefix(prefix: String) -> void:
+	story_flags = story_flags.filter(func(flag: StringName) -> bool: return not String(flag).begins_with(prefix))
+
+
+## S4: the intro is over (watched, skipped, or not played). Lights the Hearth Flame. `add_letter`
+## keeps the intro letter at the hearth (only when the intro was actually shown).
+func mark_intro_seen(add_letter: bool) -> void:
+	set_flag(INTRO_SEEN_FLAG)
+	set_flag(HEARTH_LIT_FLAG)
+	if add_letter and not hearth_letters.has(INTRO_LETTER):
+		hearth_letters.insert(0, INTRO_LETTER)
+
+
+## The fireplace burns once the intro lit it (or any save past level 1).
+func is_hearth_lit() -> bool:
+	return has_flag(HEARTH_LIT_FLAG) or hearth_level > 1
 
 
 ## Records a Hollow Foreman kill. The first one also reveals `letter_key` (a letter part shown at
@@ -617,6 +645,11 @@ func from_dict(data: Dictionary) -> void:
 	# Saves from before S1 have no story flags.
 	for flag: Variant in data.get("story_flags", []) as Array:
 		set_flag(StringName(str(flag)))
+	# Saves from before S4 never saw the intro or the hints: the fire is already lit.
+	if not has_flag(INTRO_SEEN_FLAG):
+		mark_intro_seen(false)
+		for hint: StringName in HINT_IDS:
+			set_flag(StringName("hint_" + String(hint)))
 	# Every level reached reveals its letter part, even if the saved list missed it.
 	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
 		if not hearth_letters.has(letter):

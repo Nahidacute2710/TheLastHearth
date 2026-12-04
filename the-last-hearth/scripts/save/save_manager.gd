@@ -91,6 +91,11 @@ func set_fullscreen(enabled: bool) -> void:
 	save_settings()
 
 
+func set_show_hints(enabled: bool) -> void:
+	settings.show_hints = enabled
+	save_settings()
+
+
 ## Returns the action already using the input (nothing changed), or &"" when the binding was saved.
 func rebind_action(action: StringName, event: InputEvent) -> StringName:
 	var conflict: StringName = settings.rebind(action, event)

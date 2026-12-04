@@ -13,6 +13,7 @@ extends Node
 ## Ctrl+F5: clear this run's food buff (eat again)
 ## Ctrl+F6: forge the carried weapon one level up for free (S0)
 ## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
+## Ctrl+F9: show the first-play hints again (clears the hint flags) · Ctrl+F10: replay the intro (S4)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -150,6 +151,12 @@ func _handle_ctrl_key(keycode: Key) -> void:
 			elif not GameState.has_quest_item(quest):
 				GameState.bag.add(quest.item, 1)
 				print("Debug: mail bag in the bag")
+		KEY_F9:
+			GameState.clear_flags_with_prefix("hint_")
+			print("Debug: first-play hints reset")
+		KEY_F10:
+			get_parent().call(&"play_intro")
+			print("Debug: intro replayed")
 		KEY_F6:
 			if GameState.upgrade_weapon(GameState.equipped_weapon, true):
 				print("Debug: carried weapon forged to level %d" % GameState.get_weapon_level(GameState.equipped_weapon.id))

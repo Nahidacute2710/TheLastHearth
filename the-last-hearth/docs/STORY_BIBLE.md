@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.6 · Cập nhật: 2026-12-04
+> Phiên bản: 0.7 · Cập nhật: 2026-12-04
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
@@ -138,6 +138,21 @@ Túi thư nằm ở một phòng ngẫu nhiên trong mỏ (không phải phòng 
 
 Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư ở lò sưởi (đọc lại được). Ý đồ: chủ cũ biết tên Maren từ trước (mở câu hỏi quan hệ giữa hai người, mục 3); chìa khóa "mở thứ nằm bên dưới ngọn lửa" nối với `LETTER_FOREMAN` (tầng hầm, đá ấm).
 
+## 2e. Cảnh mở đầu (BẢN NHÁP, S4)
+
+✏️ **Bản nháp 2026-12-04, Claude viết, chờ chủ dự án duyệt.** Phát khi bấm Chơi mới, trên nền quán thật (lò sưởi tắt, không lửa, không ánh sáng). Esc bỏ qua cả cảnh, lửa vẫn được nhóm. File `data/dialogue/intro.tres`, khóa `INTRO_*` và `LETTER_INTRO`.
+
+- (dẫn truyện) Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn.
+- (dẫn truyện) Cửa không hề khóa. Bên trong, lò sưởi lạnh tanh, và một lá thư nằm chờ trên bệ lò.
+- Maren: Có người đã đi vội. Ghế còn kéo ra. Tro phủ lên mọi thứ.
+- (lá thư) **Maren. Quán giờ là của cô. Trước mọi việc, hãy nhóm Ngọn Lửa Gốc và giữ cho nó cháy. Thứ ngủ bên dưới chỉ yên chừng nào lửa còn.**
+- Maren: Không ký tên. Chỉ dặn phải làm gì.
+- Maren chọn: "Nhóm lửa." / "Đọc lại lá thư." (quay lại đọc lá thư).
+- (dẫn truyện) Củi bén lửa. Hơi ấm len dần vào căn phòng, và đâu đó dưới sàn, có thứ gì lặng đi. ← lửa bén ở đây (cờ `hearth_lit`)
+- Maren: Được rồi. Một món vũ khí, một cái bếp, một tầng hầm. Xem quán này cần gì.
+
+Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (đọc lại được). Ý đồ: "thứ ngủ bên dưới chỉ yên chừng nào lửa còn" là lời hứa của cả game (giữ lửa, xuống mỏ). Câu "có thứ gì lặng đi" dưới sàn nối với tầng hầm và Quản Đốc Rỗng. Cửa không khóa, khớp với `LETTER_MAIL_BAG` ("chiếc chìa khóa không mở cửa quán").
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -148,6 +163,7 @@ Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư �
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.7 | Cảnh mở đầu và lá thư `LETTER_INTRO` (bản nháp, S4) |
 | 2026-12-04 | 0.6 | Nhiệm vụ túi thư và lá thư `LETTER_MAIL_BAG` (bản nháp, S3) |
 | 2026-12-04 | 0.5 | Mốc thân thiết với khách (bản nháp, S2) |
 | 2026-12-04 | 0.4 | Lời thoại khách (bản nháp, S1) |

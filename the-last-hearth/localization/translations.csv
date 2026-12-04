@@ -230,3 +230,21 @@ QUEST_LOST_MAIL_BAG_RETURN_1,"You found it. The seal is still whole. Here, for y
 QUEST_LOST_MAIL_BAG_RETURN_2,"The envelope is old. The hand is the same as in the letter by the hearth.","Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi."
 LETTER_MAIL_BAG,"Maren. If this reaches you, I did not come back in time. The key does not open the inn's door. It opens what lies beneath the fire. Do not go down alone, and never while the fire is weak.","Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu."
 QUEST_LOST_MAIL_BAG_RETURN_3,...He knew my name before he ever wrote to me.,...Ông ấy đã biết tên mình trước cả khi viết thư cho mình.
+SETTINGS_SHOW_HINTS,Show hints,Hiện gợi ý
+HINT_TAKE_WEAPON,Take a weapon from the rack by the wall ({interact}).,Lấy vũ khí trên giá cạnh tường ({interact}).
+HINT_GO_DOWN,The cellar ladder leads down into the mine ({interact}).,Thang tầng hầm dẫn xuống mỏ ({interact}).
+HINT_PICK_UP,"Walk over mushrooms and loot to pick them up. Strike the glowing coal veins until they break.","Đi qua nấm và đồ rơi để nhặt. Đập mạch than hồng đang sáng cho tới khi vỡ."
+HINT_RETURN,"Climb a ladder back up to keep your bag. Fall down here and the bag is lost.","Leo thang về quán để giữ túi đồ. Gục dưới này thì mất túi."
+HINT_COOK,"Your finds are in the stash. Cook at the stove ({interact}), then serve the guests.","Đồ nhặt được đã vào kho. Nấu ở bếp ({interact}), rồi mời khách."
+HINT_KINDLE,You can kindle the Hearth now: use the fireplace ({interact}).,Đã đủ để nhóm Ngọn Lửa Gốc: dùng lò sưởi ({interact}).
+HINT_CHARGE,Hold {attack} to charge a heavy blow.,Giữ {attack} để tụ lực đòn nặng.
+HINT_DODGE,Press {dodge} to dash through attacks.,Bấm {dodge} để lướt né đòn.
+INTRO_1,"Three days on the Ash Road. At its end, an inn with no light in the windows.","Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn."
+INTRO_2,"The door is not even locked. Inside, the hearth is cold, and a letter waits on the mantel.","Cửa không hề khóa. Bên trong, lò sưởi lạnh tanh, và một lá thư nằm chờ trên bệ lò."
+INTRO_3,"Someone left in a hurry. Chairs still pulled out. Ash on everything.","Có người đã đi vội. Ghế còn kéo ra. Tro phủ lên mọi thứ."
+LETTER_INTRO,"Maren. The inn is yours now. Light the Hearth before anything else, and keep it burning. What sleeps below stays quiet only while the fire does not.","Maren. Quán giờ là của cô. Trước mọi việc, hãy nhóm Ngọn Lửa Gốc và giữ cho nó cháy. Thứ ngủ bên dưới chỉ yên chừng nào lửa còn."
+INTRO_4,No name at the bottom. Only what to do.,Không ký tên. Chỉ dặn phải làm gì.
+INTRO_C_LIGHT,Light the Hearth.,Nhóm lửa.
+INTRO_C_REREAD,Read the letter again.,Đọc lại lá thư.
+INTRO_5,"The kindling takes. Warmth creeps back into the room, and somewhere beneath the floor, something goes still.","Củi bén lửa. Hơi ấm len dần vào căn phòng, và đâu đó dưới sàn, có thứ gì lặng đi."
+INTRO_6,"Right. A weapon, a stove, a cellar. Let's see what this place needs.","Được rồi. Một món vũ khí, một cái bếp, một tầng hầm. Xem quán này cần gì."

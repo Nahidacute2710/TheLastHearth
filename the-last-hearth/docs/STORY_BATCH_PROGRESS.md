@@ -12,7 +12,7 @@
 | S1 — Hệ thống hội thoại | `story/s1-dialogue` | ✅ Xong |
 | S2 — Thân thiết với khách | `story/s2-affinity` | ✅ Xong |
 | S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ✅ Xong |
-| S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ○ Chưa làm |
+| S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ✅ Xong |
 | S5 — Hết bản demo + đếm giờ chơi | `story/s5-demo-end` | ○ Chưa làm |
 | Cuối lô — báo cáo, 1 danh sách chơi thử ≤ 20 bước (gộp 13 bước lô chiều sâu), ≤ 6 câu hỏi cảm nhận, danh sách phím debug | — | ○ |
 
@@ -49,3 +49,8 @@
 - `QuestData`, `QuestBook`, `GameState.quest_states/start_quest/complete_quest`, `CustomerData.quest`, hội thoại Người Đưa Thư có nhận/trả nhiệm vụ.
 - Túi Thư Thất Lạc (`data/items/lost_mail_bag.tres`, vật phẩm nhiệm vụ) đặt ở phòng ngẫu nhiên (`AbandonedMine._place_quest_items`). Thưởng 40 vàng, +3 thân thiết, lá thư `LETTER_MAIL_BAG`.
 - Sổ nhiệm vụ trong panel túi đồ. Ctrl+F7. Test mới: `tests/test_quest.gd` (5).
+
+### S4 — ✅ (2026-12-04)
+- Cảnh mở đầu `data/dialogue/intro.tres` (STORY_BIBLE mục 2e), `Main.start_new_game(with_intro)`, `play_intro()`, `GameState.mark_intro_seen`, lò sưởi tối tới khi lửa bén (`HearthFlame.is_lit()`), `EventBus.story_flag_set`.
+- `HintBanner` 8 gợi ý, `GameSettings.show_hints` + công tắc trong Cài đặt. Ctrl+F9, Ctrl+F10.
+- Test mới: `tests/test_intro.gd` (4), `tests/test_hints.gd` (4); `test_full_loop` bỏ qua cảnh mở đầu, `test_dialogue` sửa kiểm tra cờ.

@@ -43,6 +43,10 @@ func test_full_mvp_loop() -> void:
 	await boot_to_menu()
 	(_find("NewGameButton") as Button).pressed.emit()
 	await wait(0.4)
+	# S4: the intro plays first; Esc-skip it.
+	check(dialogue_box().call("is_open"), "intro on New Game")
+	dialogue_box().call("skip")
+	await tree.process_frame
 	var hud: Node = _find("HUD")
 	var display: Node = _find("DayGoldDisplay")
 	check_eq(display.call("get_day_text"), "Day 1", "start: day 1")

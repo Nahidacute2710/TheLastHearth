@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.16 · Cập nhật: 2026-12-04
+> Phiên bản: 0.17 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -167,7 +167,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 ## 6.1 Cài đặt người chơi (✅ VS-A, 2026-11-28)
 
 - File riêng `user://settings.cfg` (ConfigFile), không nằm trong save ván chơi. Chơi mới không đổi cài đặt.
-- Nội dung: ngôn ngữ, âm lượng 3 bus (Master/Music/SFX, tuyến tính 0..1, 0 = tắt), toàn màn hình, phím đã đổi của 8 action gameplay (`pause` cố định).
+- Nội dung: ngôn ngữ, âm lượng 3 bus (Master/Music/SFX, tuyến tính 0..1, 0 = tắt), toàn màn hình, hiện gợi ý (S4, `general/show_hints`), phím đã đổi của 8 action gameplay (`pause` cố định).
 - Lớp dữ liệu `GameSettings` (`scripts/save/game_settings.gd`, RefCounted); `SaveManager` đọc/ghi và áp dụng (`load_settings`, `set_locale`, `set_volume`, `set_fullscreen`, `rebind_action`, `reset_key_bindings`). Không thêm autoload.
 - File hỏng hoặc giá trị sai: dùng mặc định cho phần sai, không crash.
 - Toàn màn hình dùng `Window.MODE_FULLSCREEN`; integer scaling giữ nguyên (1080p → 3×, 1366×768 → 2× có viền).
@@ -234,6 +234,13 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `GameState.quest_states`, `get_quest_state`, `get_quests(state)`, `has_quest_item` (túi hoặc kho), `start_quest`, `complete_quest` (lấy vật phẩm, vàng, đoạn thư vào `hearth_letters`, cờ, `EventBus.quest_changed`, tự lưu). Điểm thân thiết do `customer.gd` cộng (tránh `QuestData` ↔ `CustomerData` tham chiếu vòng).
 - Mỏ: `AbandonedMine._place_quest_items(seed)` sau khi chọn vỉa; phòng chọn bằng RNG theo seed (bỏ phòng 0 và `layout.boss_room`); `_free_spot(rect)` lấy ô sàn có khối 3×3 không tường gần giữa phòng. `get_quest_pickups()` cho test/debug.
 - Sổ nhiệm vụ: `InventoryPanel.get_quest_log_text()`.
+
+## 6.10 Mở đầu và gợi ý lần đầu (✅ S4, 2026-12-04)
+
+- `Main.start_new_game(with_intro)`; nút Chơi mới nối `start_new_game.bind(true)`. `play_intro()` phát `data/dialogue/intro.tres` qua `EventBus.dialogue_requested`; `Main` nghe `dialogue_finished` (id `intro`) → `GameState.mark_intro_seen(true)` (cờ `intro_seen`, `hearth_lit`, thêm `LETTER_INTRO` đầu `hearth_letters`) → lưu.
+- `GameState.set_flag` phát `EventBus.story_flag_set` lần đầu đặt cờ. `HearthFlame` tối khi `!GameState.is_hearth_lit()` (cờ `hearth_lit` hoặc cấp lửa > 1), bùng lửa + tiếng khi cờ được đặt.
+- `HintBanner` (`scenes/ui/hint_banner.tscn`, trong `Main/UILayer`, chạy cả khi dừng game để tự ẩn): hàng đợi id, cờ `hint_<id>`, nghe `level_changed`, `weapon_equipped`, `items_stored`, `enemy_died`, `player_health_changed`, `gold_changed`, `bag.changed`, `stash.changed`. Danh sách id: `GameState.HINT_IDS`. Tên phím: `HintBanner.key_label(action)` (`GameSettings.describe_event`).
+- `from_dict`: save chưa có `intro_seen` → đặt cờ mở đầu + mọi cờ gợi ý (người chơi cũ).
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -343,6 +350,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.17 | S4: mục 6.10 mở đầu + gợi ý, `show_hints` trong settings.cfg |
 | 2026-12-04 | 0.16 | S3: mục 6.9 nhiệm vụ, `quests` trong save |
 | 2026-12-04 | 0.15 | S2: thân thiết (`affinity`, `forge_discount_percent` trong save) |
 | 2026-12-04 | 0.14 | S1: mục 6.7 hội thoại, `story_flags` trong save |

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("2_line")
+text_key = &"INTRO_1"
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+text_key = &"INTRO_2"
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker_key = &"CHAR_MAREN_NAME"
+text_key = &"INTRO_3"
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker_key = &"HEARTH_LETTER_TITLE"
+text_key = &"LETTER_INTRO"
+
+[sub_resource type="Resource" id="Choice_4_0"]
+script = ExtResource("3_choice")
+text_key = &"INTRO_C_LIGHT"
+next = 5
+
+[sub_resource type="Resource" id="Choice_4_1"]
+script = ExtResource("3_choice")
+text_key = &"INTRO_C_REREAD"
+next = 3
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker_key = &"CHAR_MAREN_NAME"
+text_key = &"INTRO_4"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_4_0"), SubResource("Choice_4_1")])
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+text_key = &"INTRO_5"
+set_flag = &"hearth_lit"
+
+[sub_resource type="Resource" id="Line_6"]
+script = ExtResource("2_line")
+speaker_key = &"CHAR_MAREN_NAME"
+text_key = &"INTRO_6"
+
+[resource]
+script = ExtResource("1_data")
+id = &"intro"
+lines = Array[ExtResource("2_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6")])

@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Settings: language, bus volumes, fullscreen and key bindings. Opened from the main menu or the pause
+## Settings: language, bus volumes, fullscreen, first-play hints (S4) and key bindings. Opened from the main menu or the pause
 ## menu (which it hides and shows again on close). Every change is applied at once and written to
 ## settings.cfg through SaveManager. Esc (pause) closes it, or cancels a key capture first.
 ## Runs while the tree is paused. Rows are built in code from GameSettings.
@@ -22,6 +22,7 @@ const VOLUME_ROWS: Dictionary[StringName, StringName] = {
 @onready var _language_button: Button = %LanguageButton
 @onready var _volume_grid: GridContainer = %VolumeGrid
 @onready var _fullscreen_check: CheckButton = %FullscreenCheck
+@onready var _hints_check: CheckButton = %HintsCheck
 @onready var _key_grid: GridContainer = %KeyGrid
 @onready var _reset_keys_button: Button = %ResetKeysButton
 @onready var _back_button: Button = %BackButton
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_build_key_rows()
 	_language_button.pressed.connect(_on_language_pressed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
+	_hints_check.toggled.connect(SaveManager.set_show_hints)
 	_reset_keys_button.pressed.connect(_on_reset_keys_pressed)
 	_back_button.pressed.connect(close)
 
@@ -113,6 +115,14 @@ func set_fullscreen_check(enabled: bool) -> void:
 	_fullscreen_check.button_pressed = enabled
 
 
+func set_hints_check(enabled: bool) -> void:
+	_hints_check.button_pressed = enabled
+
+
+func is_hints_checked() -> bool:
+	return _hints_check.button_pressed
+
+
 func start_rebind(action: StringName) -> void:
 	_key_buttons[action].pressed.emit()
 
@@ -173,6 +183,7 @@ func _refresh() -> void:
 		_sliders[bus].set_value_no_signal(settings.volumes.get(bus, 1.0))
 		_volume_labels[bus].text = "%d%%" % roundi(settings.volumes.get(bus, 1.0) * 100.0)
 	_fullscreen_check.set_pressed_no_signal(settings.fullscreen)
+	_hints_check.set_pressed_no_signal(settings.show_hints)
 	for action: StringName in _key_buttons:
 		if action == _capturing:
 			_key_buttons[action].text = tr(&"SETTINGS_PRESS_KEY")

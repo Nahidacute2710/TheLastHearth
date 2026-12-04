@@ -69,6 +69,8 @@ signal dialogue_finished(dialogue_id: StringName, skipped: bool)
 
 ## S3: a quest started or was turned in (state = QuestData.State).
 signal quest_changed(quest_id: StringName, state: int)
+## S4: a story flag was set for the first time (e.g. `hearth_lit` during the intro).
+signal story_flag_set(flag: StringName)
 ## S2: affinity of a customer changed (total points).
 signal affinity_changed(customer_id: StringName, points: int)
 

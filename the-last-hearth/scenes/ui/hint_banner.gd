@@ -1,0 +1,160 @@
+class_name HintBanner
+extends PanelContainer
+## S4: first-play hints at the top of the screen, one at a time. Each hint shows once per save
+## (story flag `hint_<id>`, set when it appears). Nothing shows while the "Show hints" setting is off.
+## Hidden while the game is paused (menus, panels, dialogue); its timer waits meanwhile.
+## Triggers come from EventBus and the bag/stash; key names follow the player's bindings.
+
+## Seconds on screen 🧪.
+const SHOW_TIME: float = 6.0
+const FADE_TIME: float = 0.4
+
+var _queue: Array[StringName] = []
+var _current: StringName = &""
+var _time_left: float = 0.0
+
+@onready var _label: Label = %Text
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hide()
+	EventBus.level_changed.connect(_on_level_changed)
+	EventBus.weapon_equipped.connect(_on_weapon_equipped)
+	EventBus.items_stored.connect(_on_items_stored)
+	EventBus.enemy_died.connect(_on_enemy_died)
+	EventBus.player_health_changed.connect(_on_health_changed)
+	EventBus.gold_changed.connect(_on_gold_changed)
+	GameState.bag.changed.connect(_on_bag_changed)
+	GameState.stash.changed.connect(_check_kindle)
+
+
+func _process(delta: float) -> void:
+	if not SaveManager.settings.show_hints or SceneRouter.current_level_id == &"":
+		clear()
+		return
+	if _current == &"":
+		_show_next()
+		if _current == &"":
+			return
+	visible = not get_tree().paused
+	if not visible:
+		return
+	_time_left -= delta
+	modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
+	if _time_left <= 0.0:
+		_current = &""
+		hide()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _current != &"":
+		_refresh_text()
+
+
+## Queues a hint unless it was already shown in this save, is queued, or hints are off.
+func request(id: StringName) -> bool:
+	if not SaveManager.settings.show_hints or GameState.has_flag(flag_for(id)):
+		return false
+	if _current == id or _queue.has(id):
+		return false
+	_queue.append(id)
+	return true
+
+
+static func flag_for(id: StringName) -> StringName:
+	return StringName("hint_" + String(id))
+
+
+## Name of the first key or button bound to `action`.
+static func key_label(action: StringName) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		return GameSettings.describe_event(event)
+	return "?"
+
+
+func clear() -> void:
+	_queue.clear()
+	_current = &""
+	hide()
+
+
+func get_current() -> StringName:
+	return _current
+
+
+func get_queue() -> Array[StringName]:
+	return _queue.duplicate()
+
+
+func get_text() -> String:
+	return _label.text
+
+
+func is_showing() -> bool:
+	return visible and _current != &""
+
+
+func _show_next() -> void:
+	if _queue.is_empty():
+		hide()
+		return
+	_current = _queue.pop_front()
+	GameState.set_flag(flag_for(_current))
+	_time_left = SHOW_TIME
+	modulate.a = 1.0
+	_refresh_text()
+
+
+func _refresh_text() -> void:
+	var keys: Dictionary = {
+		"interact": key_label(&"interact"),
+		"attack": key_label(&"attack"),
+		"dodge": key_label(&"dodge"),
+	}
+	_label.text = tr(StringName("HINT_" + String(_current).to_upper())).format(keys)
+
+
+func _in(level_id: StringName) -> bool:
+	return SceneRouter.current_level_id == level_id
+
+
+func _on_level_changed(level_id: StringName) -> void:
+	if level_id == SceneRouter.TAVERN:
+		if GameState.equipped_weapon == null:
+			request(&"take_weapon")
+		_check_kindle()
+	elif level_id == SceneRouter.DUNGEON:
+		request(&"pick_up")
+
+
+func _on_weapon_equipped(weapon: WeaponData) -> void:
+	if weapon != null and _in(SceneRouter.TAVERN):
+		request(&"go_down")
+
+
+func _on_bag_changed() -> void:
+	if _in(SceneRouter.DUNGEON) and not GameState.bag.is_empty():
+		request(&"return")
+
+
+func _on_items_stored(_item: ItemData, _count: int) -> void:
+	request(&"cook")
+
+
+func _on_enemy_died(_data: EnemyData, _position: Vector2) -> void:
+	request(&"charge")
+
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	if _in(SceneRouter.DUNGEON) and current > 0 and current < maximum:
+		request(&"dodge")
+
+
+func _on_gold_changed(_gold: int) -> void:
+	_check_kindle()
+
+
+func _check_kindle() -> void:
+	if _in(SceneRouter.TAVERN) and GameState.get_kindle_block() == GameState.KINDLE_OK:
+		request(&"kindle")

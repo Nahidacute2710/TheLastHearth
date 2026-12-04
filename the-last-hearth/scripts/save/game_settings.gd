@@ -1,7 +1,7 @@
 class_name GameSettings
 extends RefCounted
 ## Player settings, kept apart from the game save (user://settings.cfg, read and written by SaveManager):
-## language, bus volumes, fullscreen and key bindings. "New Game" never touches them.
+## language, bus volumes, fullscreen, first-play hints and key bindings. "New Game" never touches them.
 ## Key bindings are stored as plain dictionaries ({"type": "key", "physical_keycode": n} or
 ## {"type": "mouse", "button_index": n}); nothing else in the file is turned into an object.
 
@@ -18,6 +18,8 @@ const FIXED_ACTIONS: Array[StringName] = [&"pause"]
 var locale: String = "en"
 var volumes: Dictionary[StringName, float] = {}
 var fullscreen: bool = false
+## S4: first-play hints on screen.
+var show_hints: bool = true
 ## Only actions that differ from the defaults are stored here.
 var bindings: Dictionary[StringName, Array] = {}
 
@@ -36,6 +38,7 @@ func reset_to_defaults() -> void:
 	for bus: StringName in BUSES:
 		volumes[bus] = 1.0
 	fullscreen = false
+	show_hints = true
 	bindings.clear()
 
 
@@ -125,6 +128,7 @@ func to_config() -> ConfigFile:
 	for bus: StringName in BUSES:
 		config.set_value("audio", String(bus).to_lower(), volumes.get(bus, 1.0))
 	config.set_value("display", "fullscreen", fullscreen)
+	config.set_value("general", "show_hints", show_hints)
 	for action: StringName in bindings:
 		var list: Array = []
 		for event: InputEvent in get_events(action):
@@ -146,6 +150,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_fullscreen: Variant = config.get_value("display", "fullscreen", false)
 	if saved_fullscreen is bool:
 		fullscreen = saved_fullscreen
+	var saved_hints: Variant = config.get_value("general", "show_hints", true)
+	if saved_hints is bool:
+		show_hints = saved_hints
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
 			var action: StringName = StringName(key)
