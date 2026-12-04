@@ -11,8 +11,12 @@ extends Resource
 @export var move_speed: float = 38.0
 ## Starts chasing when the target is closer than this (px).
 @export var detection_radius: float = 120.0
-## Gives up when the target is farther than this (px).
+## Stops seeing the target when it is farther than this (px).
 @export var lose_interest_radius: float = 200.0
+## Out of sight this long (s): walk to where it was last seen (L1).
+@export var lose_sight_time: float = 0.6
+## Looks around at the last seen spot this long (s) before walking home.
+@export var search_time: float = 1.5
 ## Starts the wind-up when the target is closer than this (px, feet to feet).
 @export var attack_range: float = 22.0
 ## Visible wind-up before the hit (s). The only way this enemy deals damage.
