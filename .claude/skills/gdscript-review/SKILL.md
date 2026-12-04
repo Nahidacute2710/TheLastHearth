@@ -51,7 +51,7 @@ Chuyển thể từ skill `code-review` và `references/lens-engine.md` của Cl
 - Chuyển động/hẹn giờ trong `_process`/`_physics_process` nhân `delta`; vật lý trong `_physics_process`.
 - Không cấp phát mỗi frame (tạo Array/Dictionary/String lớn, `load()` trong vòng lặp; dùng `preload` hoặc cache).
 - Signal nối một lần (`_ready`), không nối lại mỗi lần mở panel; kiểm tra `is_connected` nếu cần; ngắt khi node sống lâu hơn nguồn.
-- `is_instance_valid()` trước khi dùng node có thể đã `queue_free()`; không giữ tham chiếu node sau khi đổi scene.
+- `is_instance_valid()` trước khi dùng node có thể đã `queue_free()`; không giữ tham chiếu node sau khi đổi scene. Mảng giữ node: không `filter`/`map`/vòng `for x: T` có khai kiểu trên phần tử có thể đã free, không gán kết quả `filter` vào `Array[T]` (BUG-002).
 - `get_node` / `$` trong `_process` → chuyển sang `@onready`.
 - Dịch chuyển tức thời (đổi phòng, hồi sinh) gọi `reset_physics_interpolation()` (physics interpolation đang bật).
 - `Tween`/`Timer` không bị tạo chồng khi hành động lặp lại; tween cũ được kill.

@@ -85,8 +85,15 @@ func is_stunned() -> bool:
 	return state == State.STUNNED
 
 
+## Summoned miners still alive. Freed miners leave `_minions` through `tree_exiting`; the loop
+## below also drops dead or already freed ones (untyped, `is_instance_valid` first: a typed lambda
+## or loop variable cannot take a freed object, BUG-002).
 func get_alive_minions() -> int:
-	_minions = _minions.filter(func(m: Node2D) -> bool: return is_instance_valid(m) and not m.call(&"is_dead"))
+	var alive: Array[Node2D] = []
+	for minion: Variant in _minions:
+		if is_instance_valid(minion) and not (minion as Node2D).call(&"is_dead"):
+			alive.append(minion as Node2D)
+	_minions = alive
 	return _minions.size()
 
 
@@ -272,6 +279,12 @@ func _summon_minion(at: Vector2) -> void:
 		minion.global_position = at
 		minion.set_target(target)
 	_minions.append(minion)
+	minion.tree_exiting.connect(_on_minion_exiting.bind(minion), CONNECT_ONE_SHOT)
+
+
+## A summoned miner leaves the tree (freed after its death fade, or removed): drop it at once.
+func _on_minion_exiting(minion: Node2D) -> void:
+	_minions.erase(minion)
 
 
 func _clear_line_to(point: Vector2) -> bool:
@@ -326,9 +339,9 @@ func _on_died() -> void:
 	if _engaged:
 		_engaged = false
 	EventBus.boss_fight_ended.emit(true)
-	for minion: Node2D in _minions:
-		if is_instance_valid(minion) and not minion.call(&"is_dead"):
-			(minion.call(&"get_health") as HealthComponent).take_damage(999)
+	for minion: Variant in _minions.duplicate():
+		if is_instance_valid(minion) and not (minion as Node2D).call(&"is_dead"):
+			((minion as Node2D).call(&"get_health") as HealthComponent).take_damage(999)
 	var first: bool = GameState.record_foreman_kill(_boss.first_kill_letter_key)
 	var level: Level = SceneRouter.get_current_level()
 	if first and level != null and _boss.loot.size() > 0:

@@ -22,6 +22,7 @@ Quy trình riêng của dự án (chủ dự án chốt 2026-11-27, bổ sung đ
    - Test làm đổi trạng thái game (ngày, vàng, túi, kho, máu, buff, cấp lửa, save/load, chơi mới...) phải kiểm tra **cả HUD/UI hiển thị**, không chỉ dữ liệu (quy tắc BUG-001).
    - Test cho một bug phải được thấy **fail trước khi sửa**.
    - Lỗi engine cố ý gây ra trong test: thêm chuỗi con vào `allowed_errors`.
+   - Mọi danh sách giữ tham chiếu node (minion, mục tiêu, ứng viên tương tác...) phải có test "node trong danh sách bị free giữa chừng" rồi chạy tiếp vài khung hình (BUG-002). Không lọc mảng node bằng lambda/vòng lặp có tham số khai kiểu; kiểm tra `is_instance_valid` trước.
 2. Chạy 3 lệnh (từ `the-last-hearth/`), đọc toàn bộ output:
    ```powershell
    & "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --import

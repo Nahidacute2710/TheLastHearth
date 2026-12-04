@@ -92,3 +92,27 @@ func _circle(radius: float) -> CollisionShape2D:
 	circle.radius = radius
 	shape.shape = circle
 	return shape
+
+
+## BUG-002 rule: a hurtbox in the "already hit" list is freed in the middle of an activation.
+func test_hurtbox_freed_mid_activation_does_not_break_the_next_hit() -> void:
+	var parts: Array[Node] = _build_arena()
+	var hitbox: Area2D = parts[0] as Area2D
+	var first: Area2D = parts[1] as Area2D
+	var health2: Node = HealthComponentScript.new()
+	health2.set("max_health", 5)
+	_arena.add_child(health2)
+	var second: Area2D = HurtboxScript.new() as Area2D
+	second.collision_layer = 16
+	second.collision_mask = 0
+	second.monitoring = false
+	second.set("health", health2)
+	second.add_child(_circle(8.0))
+	second.position = Vector2(200, 0)
+	_arena.add_child(second)
+	hitbox.call("activate", 0.3)
+	await wait_physics(4)
+	first.free()
+	second.position = Vector2(4, 0)
+	await wait_physics(6)
+	check_eq(health2.get("current_health"), 4, "the next hurtbox is still hit")
