@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
+### L2 — Ba quái mới (2026-12-04)
+- Dơi Tro (bầy 3–4, lượn rồi lao, rơi Cánh Dơi), Kẻ Ném Đá Rỗng (giữ khoảng cách, vệt ngắm, đá bị tường chặn), Bọ Giáp Than (có giáp, húc tường thì choáng, rơi 2–3 Than Hồng); mỗi quái có tiếng lấy đà riêng.
+- Mỗi phòng mẫu có tổ hợp quái riêng; phím debug F5 bầy dơi, F6 Kẻ Ném, F7 Bọ Giáp.
+
 ### L1 — Mỏ ngẫu nhiên, VS-C (2026-12-04)
 - Mỗi chuyến ghép phòng đầu (có thang) với 4–6 trong 8 phòng mẫu theo seed (in ra log); phòng Vỉa Than Giàu có nhiều vỉa và nhiều quái.
 - Quái chỉ thấy player khi không có tường chắn, đuổi bằng navigation, mất dấu thì tìm ở chỗ thấy cuối rồi về chỗ cũ.

@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.8 · Cập nhật: 2026-12-04
+> Phiên bản: 0.9 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -83,6 +83,11 @@
 - **Đã làm ở B3 (Thợ Mỏ Rỗng):** `Idle → Chase → WindUp → Attack → Recover`, cộng `Hurt` và `Dead`. Chạm thân **không** gây sát thương (✅ chốt); chỉ đòn sau khi lấy đà mới gây sát thương. Lúc lấy đà, quái đứng yên và nháy đỏ cam; hướng đòn khóa từ lúc bắt đầu lấy đà nên người chơi né sang bên được. Bị đánh trúng thì ngắt lấy đà, bị đẩy lùi, nháy trắng. Chết thì emit `EventBus.enemy_died`, mờ dần rồi bị xóa. Mỏ có 10 con: R1 2, R2 3, R4 3, R3 2 (đã chơi thử 2026-11-28).
 - **MVP:** ✅ 1 loại quái cận chiến, đuổi theo khi thấy player, tấn công khi lại gần. ❌ Pathfinding phức tạp (MVP dùng di chuyển thẳng hoặc `NavigationAgent2D` cơ bản).
 - **L1 (2026-12-04):** mọi quái dùng chung lớp `Enemy`: chỉ **thấy** player khi trong bán kính phát hiện VÀ không có tường (layer World) chắn đường nhìn; đuổi theo bằng đường đi tìm trên lưới navigation của mỏ. Mất dấu 0,6 s 🧪 thì tới chỗ thấy player lần cuối, đứng nhìn quanh 1,5 s 🧪, rồi đi về chỗ cũ và đứng yên. Bị đánh từ chỗ không thấy thì quay về phía cú đánh. Trạng thái thêm: `Search`, `Return`.
+- **L2 (2026-12-04), 3 quái mới** (thông số trong `data/enemies/*.tres`, đều 🧪; mỗi quái có tiếng lấy đà riêng):
+  - **Dơi Tro** (`AshBat`, bầy 3–4 `AshBatFlock`): 1 máu, nhanh; lượn quanh player vài giây, rồi đứng nháy + rít và lao thẳng (thân gây sát thương lúc lao). Rơi Cánh Dơi 60%.
+  - **Kẻ Ném Đá Rỗng** (`HollowThrower`): giữ khoảng cách, lùi khi player lại gần; ngắm có vệt đỏ rồi ném đá (`ThrownRock`) bay thẳng, tường chặn, né được. Rơi Nấm Hang 50%.
+  - **Bọ Giáp Than** (`CoalBeetle`): trâu, chậm, có giáp (đánh không ngắt, không đẩy lùi); lấy đà có vệt đường húc rồi húc thẳng; đâm tường thì choáng 1,8 s và nhận gấp đôi sát thương. Rơi 2–3 Than Hồng.
+  - Trạng thái thêm `Stunned`. Mỗi phòng mẫu có tổ hợp quái khác nhau; phòng Vỉa Than Giàu đông nhất.
 
 ### 3.3 Rơi đồ (Loot)
 - **Chi tiết:** `EnemyData.loot_table` gồm các cặp `{item, chance, min_qty, max_qty}`. Khi chết, sinh `Pickup` trên mặt đất; player chạm vào thì nhặt.
@@ -164,6 +169,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.9 | L2: Dơi Tro, Kẻ Ném Đá Rỗng, Bọ Giáp Than; tổ hợp quái theo phòng |
 | 2026-12-04 | 0.8 | L1: mỏ ghép ngẫu nhiên từ phòng mẫu theo seed, tầm nhìn và tìm đường của quái |
 | 2026-12-04 | 0.7 | L0: 3 vỉa, 5 nấm, cấp 5 cần 25 than, đổi vàng lấy than |
 | 2026-11-28 | 0.6 | VS-E1: Ngọn Lửa Gốc 5 cấp, Than Hồng, khách thứ hai, giá Súp 30 |

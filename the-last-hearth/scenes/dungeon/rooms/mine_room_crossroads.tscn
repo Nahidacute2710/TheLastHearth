@@ -4,8 +4,10 @@
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_tiles"]
 [ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="3_cave_mushroom"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="4_ore_vein"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="5_hollow_miner"]
-[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="6_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_bat_flock.tscn" id="5_ash_bat_flock"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/coal_beetle.tscn" id="6_coal_beetle"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="7_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="8_pickup"]
 
 [node name="MineRoom_crossroads" type="Node2D"]
 script = ExtResource("1_script")
@@ -22,18 +24,18 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Mushroom1" parent="Entities" instance=ExtResource("6_pickup")]
+[node name="Mushroom1" parent="Entities" instance=ExtResource("8_pickup")]
 position = Vector2(184, 72)
 item = ExtResource("3_cave_mushroom")
 
-[node name="Miner1" parent="Entities" instance=ExtResource("5_hollow_miner")]
+[node name="Bats1" parent="Entities" instance=ExtResource("5_ash_bat_flock")]
 position = Vector2(184, 108)
 
-[node name="Miner2" parent="Entities" instance=ExtResource("5_hollow_miner")]
+[node name="Miner1" parent="Entities" instance=ExtResource("7_hollow_miner")]
 position = Vector2(88, 140)
 
 [node name="Vein1" parent="Entities" instance=ExtResource("4_ore_vein")]
 position = Vector2(184, 204)
 
-[node name="Miner3" parent="Entities" instance=ExtResource("5_hollow_miner")]
+[node name="Beetle1" parent="Entities" instance=ExtResource("6_coal_beetle")]
 position = Vector2(232, 220)

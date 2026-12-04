@@ -56,7 +56,11 @@ func test_full_mvp_loop() -> void:
 	player().call("set_god_mode", true)
 
 	# Kill the first miner (drop forced so the test is deterministic).
-	var miner: Node2D = tree.get_nodes_in_group(&"enemies")[0] as Node2D
+	var miner: Node2D = null
+	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
+		if (enemy.get("data") as Resource).get("id") == &"hollow_miner":
+			miner = enemy as Node2D
+			break
 	var data: Resource = (miner.get("data") as Resource).duplicate(true)
 	(data.get("loot") as Array)[0].set("chance", 1.0)
 	miner.set("data", data)

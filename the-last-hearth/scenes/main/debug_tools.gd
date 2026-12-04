@@ -2,6 +2,7 @@ extends Node
 ## Debug-only hotkeys for quick playtesting. Freed immediately in release builds.
 ## F1: toggle EN/VI · F2: go to the mine · F3: go to the tavern
 ## F4: heal to full · F9: kill the player · F10: spawn a Hollow Miner next to the player · F11: toggle god mode
+## F5: spawn an Ash Bat flock · F6: spawn a Hollow Thrower · F7: spawn a Coal Beetle (next to the player)
 ## Shift+F1: +5 Cave Mushroom in the bag · Shift+F2: +5 in the stash · Shift+F3: next day · Shift+F4: +50 gold
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
 ## Shift+F11: raise the Hearth Flame to the next level for free
@@ -9,6 +10,10 @@ extends Node
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
+const BAT_FLOCK_SCENE: PackedScene = preload("res://scenes/enemies/ash_bat_flock.tscn")
+const THROWER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_thrower.tscn")
+const BEETLE_SCENE: PackedScene = preload("res://scenes/enemies/coal_beetle.tscn")
+const FAR_SPAWN_OFFSET: Vector2 = Vector2(90.0, 0.0)
 const SPAWN_OFFSET: Vector2 = Vector2(40.0, 0.0)
 const MUSHROOM: ItemData = preload("res://data/items/cave_mushroom.tres")
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
@@ -52,10 +57,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if player != null:
 				player.get_health().take_damage(9999)
 		KEY_F10:
-			var level: Level = SceneRouter.get_current_level()
-			var player: Player = _get_player()
-			if level != null and player != null:
-				level.add_enemy(MINER_SCENE.instantiate() as Node2D, player.global_position + SPAWN_OFFSET)
+			_spawn_enemy(MINER_SCENE, SPAWN_OFFSET)
+		KEY_F5:
+			_spawn_enemy(BAT_FLOCK_SCENE, FAR_SPAWN_OFFSET)
+		KEY_F6:
+			_spawn_enemy(THROWER_SCENE, FAR_SPAWN_OFFSET)
+		KEY_F7:
+			_spawn_enemy(BEETLE_SCENE, FAR_SPAWN_OFFSET)
 		KEY_F11:
 			var player: Player = _get_player()
 			if player != null:
@@ -95,3 +103,11 @@ func _handle_ctrl_key(keycode: Key) -> void:
 			MineScript.set("next_seed", seed_value)
 			print("Debug: mine again with seed %d" % seed_value)
 			SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")
+
+
+## Adds an enemy (or a flock) beside the player, in the current level.
+func _spawn_enemy(scene: PackedScene, offset: Vector2) -> void:
+	var level: Level = SceneRouter.get_current_level()
+	var player: Player = _get_player()
+	if level != null and player != null:
+		level.add_enemy(scene.instantiate() as Node2D, player.global_position + offset)

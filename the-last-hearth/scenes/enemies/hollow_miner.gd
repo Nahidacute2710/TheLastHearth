@@ -24,8 +24,7 @@ func _start_attack_from_chase() -> void:
 	if _attack_direction == Vector2.ZERO:
 		_attack_direction = Vector2.RIGHT
 	_attack_pivot.rotation = _attack_direction.angle()
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"enemy_windup")
+	_begin_windup()
 
 
 func _process_attack(_delta: float) -> void:

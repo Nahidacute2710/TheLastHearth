@@ -67,7 +67,7 @@ Khi một nhân vật/quái có từ 3 file trở lên thì tạo thư mục con
 - SFX: **WAV** 16-bit 44,1 kHz (ngắn, cần độ trễ thấp).
 - Nhạc: **OGG Vorbis** (dài, cần nén). Bật **Loop** trong import cho nhạc nền.
 - Chuẩn hóa âm lượng: SFX đỉnh khoảng −3 dBFS, nhạc khoảng −14 LUFS.
-- SFX gọi bằng id qua bảng `data/audio/sfx_library.tres` (swing, hit, enemy_windup, dodge, pickup, cook_done, coin, ui_click; VS-E1 thêm ore_hit, ore_break, hearth_kindle). Thay âm thật: đặt file vào `assets/audio/sfx/`, đổi đường dẫn của id trong bảng, ghi giấy phép vào `CREDITS.md`; không sửa code.
+- SFX gọi bằng id qua bảng `data/audio/sfx_library.tres` (swing, hit, enemy_windup, dodge, pickup, cook_done, coin, ui_click; VS-E1 thêm ore_hit, ore_break, hearth_kindle; L2 thêm bat_screech, thrower_aim, rock_throw, beetle_windup, beetle_crash). Thay âm thật: đặt file vào `assets/audio/sfx/`, đổi đường dẫn của id trong bảng, ghi giấy phép vào `CREDITS.md`; không sửa code.
 - SFX tạm `sfx_<id>_placeholder.wav` sinh bằng `tools/gen_placeholder_sfx.py` (ở gốc repo, chỉ dùng thư viện chuẩn Python, kết quả cố định). Không phát hành.
 
 ### 4.3 Font

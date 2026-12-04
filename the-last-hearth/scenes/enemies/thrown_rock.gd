@@ -1,0 +1,52 @@
+class_name ThrownRock
+extends Node2D
+## A rock thrown by a Hollow Thrower. Flies straight; its hitbox hits the player hurtbox once
+## (dodge i-frames let it pass). Breaks on the first World wall in its way (raycast per step), when
+## it hits, or after projectile_range.
+
+const WORLD_MASK: int = 1
+
+var direction: Vector2 = Vector2.RIGHT
+var speed: float = 0.0
+var distance_left: float = 0.0
+
+@onready var _hitbox: HitboxComponent = %Hitbox
+
+
+func _ready() -> void:
+	_hitbox.hit_landed.connect(_on_hit_landed)
+
+
+func launch(from: Vector2, toward: Vector2, data: EnemyData, thrower: Node2D) -> void:
+	global_position = from
+	reset_physics_interpolation()
+	direction = toward.normalized()
+	speed = data.projectile_speed
+	distance_left = data.projectile_range
+	_hitbox.attacker = self
+	_hitbox.damage = data.attack_damage
+	_hitbox.knockback_force = data.attack_knockback
+	_hitbox.activate(data.projectile_range / maxf(speed, 1.0) + 0.1)
+	set_meta(&"thrower", thrower)
+
+
+func _physics_process(delta: float) -> void:
+	var step: Vector2 = direction * minf(speed * delta, distance_left)
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, global_position + step, WORLD_MASK)
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		_break()
+		return
+	global_position += step
+	distance_left -= step.length()
+	if distance_left <= 0.0:
+		_break()
+
+
+func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:
+	_break()
+
+
+func _break() -> void:
+	_hitbox.deactivate()
+	set_physics_process(false)
+	queue_free()

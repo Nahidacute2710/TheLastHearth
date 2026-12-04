@@ -9,7 +9,7 @@
 |---|---|---|---|
 | L0 — Cân bằng + đổi vàng lấy than | `depth/l0-balance` | ✅ Xong | (xem `git log`) |
 | L1 — Mỏ ngẫu nhiên (VS-C) | `depth/l1-random-mine` | ✅ Xong | (xem `git log`) |
-| L2 — 3 quái mới | `depth/l2-enemies` | ○ Chưa làm | |
+| L2 — 3 quái mới | `depth/l2-enemies` | ✅ Xong | (xem `git log`) |
 | L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ○ Chưa làm | |
 | L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ○ Chưa làm | |
 | L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ○ Chưa làm | |
@@ -37,3 +37,9 @@
 - Test mới: `test_mine_layout.gd` (40 seed đi được từ thang tới mọi ô sàn và về; cùng seed cùng mỏ; navigation tới mọi phòng; camera), `test_enemy_sight.gd` (không nhìn xuyên tường, thấy qua cửa, tìm rồi về, bị đánh thì quay lại).
 - Dành sẵn cho sau: ký tự `B`, `T`, `C`, `G` trong `gen_mine_rooms.py` cho quái L2 và Rêu Phát Sáng L5; `layout.deepest_room()` cho phòng boss L4.
 - Ghi chú: 17 Thợ Mỏ/chuyến trung bình; L2 sẽ thay một phần bằng quái mới.
+
+### L2 — ✅ (2026-12-04)
+- Đã làm: Dơi Tro (`AshBat`, bầy `AshBatFlock` 3–4 con, lượn rồi lao), Kẻ Ném Đá Rỗng (`HollowThrower` giữ khoảng cách + vệt ngắm, `ThrownRock` bị tường chặn), Bọ Giáp Than (`CoalBeetle` có giáp, húc tường thì choáng, ×2 sát thương khi choáng, rơi 2–3 than). Cánh Dơi (`bat_wing`) trong ItemDB. 5 tiếng tạm mới, sprite tạm phân biệt hình + màu. Tổ hợp quái riêng cho từng phòng mẫu. Phím debug F5/F6/F7.
+- Test mới: `test_new_enemies.gd` (9 test: hình/tiếng/tên riêng, tổ hợp phòng, bầy 3–4, lượn → lấy đà → lao, ném + vệt ngắm + lùi, đá bị tường chặn + né được, bọ húc tường choáng, giáp + rơi than, rơi Cánh Dơi).
+- Mô phỏng sau L2: mỗi chuyến trung bình 13,3 dơi, 5 Kẻ Ném, 4,4 Thợ Mỏ, 3,8 Bọ Giáp. Bình thường 7,9 nấm + 16,2 than/chuyến; giỏi 10,2 nấm + 20,8 than. **Than dư nhiều** (do Bọ Giáp) → xử lý ở cuối lô khi đã có giá vũ khí và món mới.
+- Dành sẵn cho L5: Cánh Dơi chưa có công thức dùng (chỉ nhặt, cất kho, mất khi chết như nấm).

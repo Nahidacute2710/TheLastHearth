@@ -32,3 +32,26 @@ extends Resource
 @export var hurt_stun_time: float = 0.25
 ## Deceleration of knockback (px/s²).
 @export var knockback_friction: float = 900.0
+## Sound played when the wind-up starts (each enemy has its own, L2).
+@export var windup_sfx: StringName = &"enemy_windup"
+
+@export_group("Special moves (L2)")
+## Ash Bat: circling distance around the target. Hollow Thrower: preferred throwing distance (px).
+@export var keep_distance: float = 0.0
+## Hollow Thrower: backs off when the target is closer than this (px).
+@export var retreat_distance: float = 0.0
+## Ash Bat: seconds of circling before a dash (random between min and max).
+@export var circle_time_min: float = 0.0
+@export var circle_time_max: float = 0.0
+## Ash Bat dash / Coal Beetle charge: speed (px/s) and longest duration (s).
+@export var dash_speed: float = 0.0
+@export var dash_time: float = 0.0
+## Hollow Thrower rock: speed (px/s) and longest flight (px).
+@export var projectile_speed: float = 0.0
+@export var projectile_range: float = 0.0
+## Coal Beetle: stunned this long after charging into a wall (s).
+@export var wall_stun_time: float = 0.0
+## Damage taken is multiplied by this while stunned (the moment to strike).
+@export var stunned_damage_factor: int = 1
+## Hits do not interrupt it or push it back, except while stunned.
+@export var super_armor: bool = false

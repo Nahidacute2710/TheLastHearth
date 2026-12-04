@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 1.0
+min_count = 2
+max_count = 3
+
+[resource]
+script = ExtResource("1_script")
+id = &"coal_beetle"
+name_key = &"ENEMY_COAL_BEETLE_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 6
+move_speed = 22.0
+detection_radius = 120.0
+lose_interest_radius = 200.0
+attack_range = 110.0
+windup_time = 0.9
+attack_recover_time = 0.9
+attack_damage = 2
+attack_knockback = 220.0
+hurt_stun_time = 0.3
+windup_sfx = &"beetle_windup"
+dash_speed = 190.0
+dash_time = 1.0
+wall_stun_time = 1.8
+stunned_damage_factor = 2
+super_armor = true

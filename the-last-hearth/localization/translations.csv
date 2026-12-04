@@ -5,6 +5,10 @@ PROMPT_RETURN_TAVERN,Return to the tavern,Về quán
 PROMPT_TAKE_PICKAXE,Take the pickaxe,Lấy Cuốc Chim
 ITEM_RUSTY_PICKAXE_NAME,Pickaxe,Cuốc Chim
 ENEMY_HOLLOW_MINER_NAME,Hollow Miner,Thợ Mỏ Rỗng
+ENEMY_ASH_BAT_NAME,Ash Bat,Dơi Tro
+ENEMY_HOLLOW_THROWER_NAME,Hollow Thrower,Kẻ Ném Đá Rỗng
+ENEMY_COAL_BEETLE_NAME,Coal Beetle,Bọ Giáp Than
+ITEM_BAT_WING_NAME,Bat Wing,Cánh Dơi
 TOAST_ITEMS_STORED,Stored %d %s,Đã cất %d %s
 ITEM_CAVE_MUSHROOM_NAME,Cave Mushroom,Nấm Hang
 UI_INVENTORY_BAG,Bag (lost on death),Túi (mất khi chết)

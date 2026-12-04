@@ -161,6 +161,60 @@ def hearth_kindle(rng):
     return out
 
 
+def bat_screech(rng):
+    # L2: high, wavering chirps that climb: the Ash Bat is about to dash.
+    length = 0.4
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        freq = 1800 + 1400 * (t / length) + 300 * math.sin(2 * math.pi * 30 * t)
+        chirp = 1.0 if (t * 12) % 1.0 < 0.7 else 0.2
+        out.append(math.sin(2 * math.pi * freq * t) * chirp * envelope(t, length, 0.01, 0.05) * 0.35)
+    return out
+
+
+def thrower_aim(rng):
+    # L2: a creaking string pulled tight, rising: the Hollow Thrower is aiming.
+    length = 0.7
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        freq = 220 + 260 * (t / length) ** 2
+        phase += freq / RATE
+        saw = 2.0 * (phase % 1.0) - 1.0
+        creak = 0.7 + 0.3 * math.sin(2 * math.pi * 9 * t)
+        out.append(saw * creak * envelope(t, length, 0.05, 0.05) * 0.3)
+    return lowpass(out, 0.25)
+
+
+def rock_throw(rng):
+    # L2: short low whoosh of a thrown stone.
+    length = 0.18
+    return lowpass([noise(rng) * envelope(i / RATE, length, 0.01, 0.12) * 0.8 for i in range(int(length * RATE))], 0.12)
+
+
+def beetle_windup(rng):
+    # L2: grinding, stamping rumble getting louder: the Coal Beetle is about to charge.
+    length = 0.8
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        stamp = 1.0 if (t * 6) % 1.0 < 0.35 else 0.35
+        grind = 0.6 * math.sin(2 * math.pi * 55 * t) + 0.4 * noise(rng)
+        out.append(grind * stamp * (0.4 + 0.6 * t / length) * envelope(t, length, 0.02, 0.05) * 0.7)
+    return lowpass(out, 0.2)
+
+
+def beetle_crash(rng):
+    # L2: heavy thud and rattle when the Coal Beetle hits a wall and is stunned.
+    length = 0.45
+    return [
+        (0.9 * math.sin(2 * math.pi * (90 - 60 * t) * t) * math.exp(-t * 9) + 0.4 * noise(rng) * math.exp(-t * 14))
+        * envelope(t, length, 0.002, 0.2)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -173,6 +227,11 @@ SOUNDS = {
     "ore_hit": ore_hit,
     "ore_break": ore_break,
     "hearth_kindle": hearth_kindle,
+    "bat_screech": bat_screech,
+    "thrower_aim": thrower_aim,
+    "rock_throw": rock_throw,
+    "beetle_windup": beetle_windup,
+    "beetle_crash": beetle_crash,
 }
 
 

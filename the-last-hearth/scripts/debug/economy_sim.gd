@@ -108,8 +108,8 @@ func _room_content(scene: PackedScene) -> Dictionary:
 			content["veins"] += 1
 		elif child.get("data") is EnemyData:
 			var data: EnemyData = child.get("data") as EnemyData
-			var group_size: int = int(child.get("flock_size")) if child.get("flock_size") != null else 1
-			content["enemies"][data] = content["enemies"].get(data, 0) + group_size
+			var group_size: float = float(child.call("expected_count")) if child.has_method("expected_count") else 1.0
+			content["enemies"][data] = content["enemies"].get(data, 0.0) + group_size
 	room.free()
 	return content
 

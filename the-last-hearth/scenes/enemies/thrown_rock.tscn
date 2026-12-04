@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/thrown_rock.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/effects/vfx_thrown_rock_placeholder.png" id="2_sprite"]
+[ext_resource type="Script" path="res://scripts/components/hitbox_component.gd" id="3_hitbox"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rock"]
+radius = 4.0
+
+[node name="ThrownRock" type="Node2D"]
+z_index = 4
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+
+[node name="Hitbox" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("3_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("CircleShape2D_rock")

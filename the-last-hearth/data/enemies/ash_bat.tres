@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/bat_wing.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.6
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_bat"
+name_key = &"ENEMY_ASH_BAT_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 1
+move_speed = 64.0
+detection_radius = 130.0
+lose_interest_radius = 200.0
+attack_range = 0.0
+windup_time = 0.45
+attack_recover_time = 0.7
+attack_damage = 1
+attack_knockback = 120.0
+hurt_stun_time = 0.2
+knockback_friction = 600.0
+windup_sfx = &"bat_screech"
+keep_distance = 44.0
+circle_time_min = 1.2
+circle_time_max = 2.2
+dash_speed = 210.0
+dash_time = 0.32

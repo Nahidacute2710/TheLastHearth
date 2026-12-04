@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.8 · Cập nhật: 2026-12-04
+> Phiên bản: 0.9 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -199,6 +199,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `AbandonedMine.build(seed)` (`scenes/dungeon/abandoned_mine.gd`): chép tile của từng phòng vào `%Floor`/`%Walls` của level (lệch theo ô lưới), chuyển entity sang `%Entities` (gắn meta `room_index`), mở cửa giữa các phòng nối, lấp đá ô trống, chọn vỉa, rồi bake navigation. `static var next_seed` (test, phím debug Ctrl+F2 dùng `last_seed`). `rooms` lưu `{id, rect, coal_rich, depth}`; `layout.deepest_room()` cho phòng boss (L4).
 - Navigation: `%Navigation` (NavigationRegion2D). Polygon bake lúc chạy bằng `NavigationServer2D.bake_from_source_geometry_data`: mỗi phòng là vùng đi được, tường (gộp theo hàng) và vỉa là vật cản, `agent_radius` 6.
 - `Enemy` (`scripts/enemies/enemy.gd`, kế thừa 1 tầng): trạng thái chung `IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, STUNNED`; tầm nhìn bằng raycast `PhysicsRayQueryParameters2D` trên layer World (1) từ ngang mắt (y −8); đi bằng `NavigationAgent2D` `%Agent`, nơi không có navigation thì đi thẳng. Lớp con chỉ viết đòn đánh: `_start_attack_from_chase()`, `_process_attack()`, `_cancel_attack()`, có thể ghi đè `_process_chase()`, `_after_move()`. Thông số mới trong `EnemyData`: `lose_sight_time`, `search_time`.
+- **L2:** `_begin_windup()` vào WINDUP và phát `EnemyData.windup_sfx`; `_flinches()` (mặc định: không có `super_armor` hoặc đang STUNNED) quyết định bị ngắt + đẩy lùi khi trúng đòn; đang STUNNED thì nhân `stunned_damage_factor`. Quái mới ở `scenes/enemies/`: `AshBat` + `AshBatFlock` (Node2D sinh 3–4 dơi lúc vào cây, `expected_count()` cho mô phỏng), `HollowThrower` (`%AimLine`), `ThrownRock` (Node2D + `HitboxComponent`, raycast World mỗi bước, không cần layer mới), `CoalBeetle` (`%ChargeLine`, va tường lúc húc → STUNNED). Thân lao/húc dùng `HitboxComponent` `%BodyHitbox` bật trong lúc đánh.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -308,6 +309,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.9 | L2: `windup_sfx`, `super_armor`/STUNNED, 3 quái mới, `ThrownRock` |
 | 2026-12-04 | 0.8 | L0: đổi vàng lấy than; L1: mục 6.5 mỏ ghép theo seed, navigation bake lúc chạy, lớp `Enemy` có tầm nhìn |
 | 2026-11-28 | 0.7 | VS-E1: mục 6.4 Ngọn Lửa Gốc, vỉa than, mô phỏng kinh tế; save thêm `hearth_level`, `hearth_letters` |
 | 2026-11-28 | 0.6 | VS-A: mục 6.1 cài đặt, 6.2 âm thanh, 6.3 theme; bỏ `settings` khỏi save; `allowed_errors`, physics interpolation |

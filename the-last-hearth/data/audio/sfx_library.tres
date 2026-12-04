@@ -12,6 +12,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ore_hit_placeholder.wav" id="10_ore_hit"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ore_break_placeholder.wav" id="11_ore_break"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hearth_kindle_placeholder.wav" id="12_hearth_kindle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_bat_screech_placeholder.wav" id="13_bat_screech"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_thrower_aim_placeholder.wav" id="14_thrower_aim"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rock_throw_placeholder.wav" id="15_rock_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_windup_placeholder.wav" id="16_beetle_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_crash_placeholder.wav" id="17_beetle_crash"]
 
 [resource]
 script = ExtResource("1_script")
@@ -26,6 +31,11 @@ sounds = Dictionary[StringName, AudioStream]({
 &"ui_click": ExtResource("9_ui_click"),
 &"ore_hit": ExtResource("10_ore_hit"),
 &"ore_break": ExtResource("11_ore_break"),
-&"hearth_kindle": ExtResource("12_hearth_kindle")
+&"hearth_kindle": ExtResource("12_hearth_kindle"),
+&"bat_screech": ExtResource("13_bat_screech"),
+&"thrower_aim": ExtResource("14_thrower_aim"),
+&"rock_throw": ExtResource("15_rock_throw"),
+&"beetle_windup": ExtResource("16_beetle_windup"),
+&"beetle_crash": ExtResource("17_beetle_crash")
 })
 volume_db = Dictionary[StringName, float]({})

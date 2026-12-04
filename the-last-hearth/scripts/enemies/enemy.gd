@@ -157,6 +157,17 @@ func _is_telegraphing() -> bool:
 	return state == State.WINDUP
 
 
+## Starts the wind-up: state, and the enemy's own wind-up sound (seen AND heard).
+func _begin_windup() -> void:
+	_change_state(State.WINDUP)
+	EventBus.sfx_requested.emit(data.windup_sfx)
+
+
+## A hit interrupts and pushes back, unless the enemy has super armor and is not stunned.
+func _flinches() -> bool:
+	return not data.super_armor or state == State.STUNNED
+
+
 ## Updates last_seen_position while the target is visible. Switches to SEARCH (and returns false)
 ## once it has been out of sight for lose_sight_time, or out of reach.
 func _keep_tracking(delta: float) -> bool:
@@ -209,16 +220,26 @@ func _update_tint() -> void:
 		_sprite.modulate = Color.WHITE
 
 
-func _on_hurt(_damage: int, knockback: Vector2, source: Node2D) -> void:
+func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	_flash_time_left = HURT_FLASH_TIME
-	_cancel_attack()
-	velocity = knockback
+	if state == State.STUNNED and data.stunned_damage_factor > 1:
+		_health.take_damage(damage * (data.stunned_damage_factor - 1))
+		if state == State.DEAD:
+			return
 	if source != null and is_instance_valid(source):
 		last_seen_position = source.global_position
 	elif target != null and is_instance_valid(target):
 		last_seen_position = target.global_position
+	if not _flinches():
+		# Armoured: keeps attacking; an unaware one turns toward the hit.
+		if state == State.IDLE or state == State.SEARCH or state == State.RETURN:
+			_unseen_time = 0.0
+			_change_state(State.CHASE)
+		return
+	_cancel_attack()
+	velocity = knockback
 	_change_state(State.HURT)
 
 
