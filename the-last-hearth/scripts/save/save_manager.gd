@@ -3,7 +3,7 @@ extends Node
 ## A save that cannot be read (bad JSON, empty, missing fields, unknown save_version) is renamed to
 ## .bak and reported, never applied, and never crashes the game.
 ## Saved: day, gold, stash, equipped weapon, served customers, food buff, hearth level and letters,
-## gold -> coal trades made today. Not saved: player position, bag.
+## weapon forge levels. Not saved: player position, bag.
 ## Player settings (language, volumes, fullscreen, keys) live apart in user://settings.cfg (GameSettings),
 ## so "New Game" never resets them. Saves from before VS-A kept the language in "settings.locale":
 ## it is read once, when no settings file exists yet, and moved to settings.cfg.
@@ -243,6 +243,13 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.get("food_buff", "") != "" and not ItemDB.has_item(StringName(state["food_buff"])):
 		return false
+	if state.has("weapon_levels"):
+		if not state["weapon_levels"] is Dictionary:
+			return false
+		for level: Variant in (state["weapon_levels"] as Dictionary).values():
+			if not (level is float or level is int):
+				return false
+	# Old (pre-S0) trade counters are still accepted, then ignored.
 	for key: String in ["ember_trade_day", "ember_trade_count"]:
 		if state.has(key) and not (state[key] is float or state[key] is int):
 			return false

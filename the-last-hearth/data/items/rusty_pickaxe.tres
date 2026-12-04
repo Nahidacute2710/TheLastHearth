@@ -2,6 +2,33 @@
 
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/items/itm_rusty_pickaxe_placeholder.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
+
+[sub_resource type="Resource" id="Upgrade_1"]
+script = ExtResource("9_upgrade")
+gold_cost = 45
+coal_cost = 10
+min_hearth_level = 3
+description_key = &"FORGE_RUSTY_PICKAXE_1"
+damage = 1
+
+[sub_resource type="Resource" id="Upgrade_2"]
+script = ExtResource("9_upgrade")
+gold_cost = 90
+coal_cost = 18
+min_hearth_level = 4
+description_key = &"FORGE_RUSTY_PICKAXE_2"
+cooldown_factor = 0.9
+mining_damage = 1
+
+[sub_resource type="Resource" id="Upgrade_3"]
+script = ExtResource("9_upgrade")
+gold_cost = 135
+coal_cost = 26
+min_hearth_level = 5
+description_key = &"FORGE_RUSTY_PICKAXE_3"
+damage = 1
+charged_damage = 2
 
 [resource]
 script = ExtResource("1_script")
@@ -28,3 +55,4 @@ id = &"rusty_pickaxe"
 name_key = &"ITEM_RUSTY_PICKAXE_NAME"
 icon = ExtResource("2_icon")
 max_stack = 1
+upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResource("Upgrade_2"), SubResource("Upgrade_3")])

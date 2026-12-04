@@ -86,9 +86,6 @@ HEARTH_MAX_LEVEL,The Hearth burns as bright as it can.,Ngọn Lửa Gốc đã c
 HEARTH_LETTER_TITLE,The letter,Lá thư
 HEARTH_NO_LETTER,Kindle the fire to read more of the letter.,Nhóm lửa để đọc tiếp lá thư.
 HEARTH_CLOSE,Close,Đóng
-HEARTH_TRADE,"Trade %d gold for 1 %s (%d / %d left today)","Đổi %d vàng lấy 1 %s (còn %d / %d lượt hôm nay)"
-HEARTH_TRADE_BUTTON,Trade,Đổi
-HEARTH_TRADE_NONE_LEFT,No trades left today,Hôm nay đã hết lượt đổi
 TOAST_HEARTH_KINDLED,The Hearth reached level %d: %s,Ngọn Lửa Gốc lên cấp %d: %s
 HEARTH_UNLOCK_1,A faint fire,Ngọn lửa le lói
 HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster; the Old Miner visits","Bếp nấu 2 món một lần, nhanh hơn; Thợ Mỏ Già ghé quán"
@@ -111,6 +108,29 @@ WEAPON_RACK_EQUIP,Carry,Mang theo
 WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
 WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Hold the attack button to charge a strong blow.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Giữ chuột trái để tụ lực đánh mạnh."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
+PROMPT_FORGE,Use the forge,Dùng lò rèn
+FORGE_TITLE,Forge,Lò Rèn
+FORGE_LEVEL,%s · level %d/%d,%s · cấp %d/%d
+FORGE_NEXT,Next: %s,Cấp sau: %s
+FORGE_MAX_LEVEL,Fully forged.,Đã rèn tối đa.
+FORGE_COST,%d gold + %d %s (have %d),%d vàng + %d %s (có %d)
+FORGE_BUTTON,Upgrade,Nâng cấp
+FORGE_BUTTON_MAX,Max,Tối đa
+FORGE_NOT_OWNED,Not owned,Chưa có
+FORGE_NEED_HEARTH,Hearth level %d,Cần lửa cấp %d
+FORGE_NEED_GOLD,Not enough gold,Thiếu vàng
+FORGE_NEED_EMBER,Not enough coal,Thiếu than
+FORGE_UPGRADED,%s forged to level %d,%s đã rèn lên cấp %d
+FORGE_HINT,"Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.","Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao."
+FORGE_RUSTY_PICKAXE_1,+1 damage,+1 sát thương
+FORGE_RUSTY_PICKAXE_2,"Faster swings, +1 mining","Vung nhanh hơn, +1 đào quặng"
+FORGE_RUSTY_PICKAXE_3,"+1 damage, +2 charged damage","+1 sát thương, +2 sát thương tụ lực"
+FORGE_KITCHEN_CLEAVER_1,15% chance of a critical hit (×2),15% cơ hội chí mạng (×2)
+FORGE_KITCHEN_CLEAVER_2,"Faster swings, +10% critical chance","Vung nhanh hơn, +10% chí mạng"
+FORGE_KITCHEN_CLEAVER_3,"+1 damage, +10% critical chance","+1 sát thương, +10% chí mạng"
+FORGE_SMITH_HAMMER_1,"+1 damage, stronger knockback","+1 sát thương, đẩy lùi mạnh hơn"
+FORGE_SMITH_HAMMER_2,"+2 charged damage, charged blow knocks back further","+2 sát thương tụ lực, đòn tụ lực đẩy xa hơn"
+FORGE_SMITH_HAMMER_3,"+1 damage, wider swing","+1 sát thương, vung rộng hơn"
 ENEMY_HOLLOW_FOREMAN_NAME,The Hollow Foreman,Quản Đốc Rỗng
 BOSS_WARNING,"Heavy footsteps beyond this door. Turn back if you are not ready.","Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại."
 BOSS_FIRST_KILL,"The Hollow Foreman falls. A folded letter page slips from his coat.","Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta."

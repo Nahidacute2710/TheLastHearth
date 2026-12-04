@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Cân bằng kinh tế
 
-> Phiên bản: 0.4 · Cập nhật: 2026-12-04 · Phạm vi: VS-E1 (Ngọn Lửa Gốc) + lô chiều sâu L0–L5 (mục 6 là bản mới nhất)
+> Phiên bản: 0.5 · Cập nhật: 2026-12-04 · Phạm vi: VS-E1 (Ngọn Lửa Gốc) + lô chiều sâu L0–L5 (mục 6) + Lò Rèn S0 (mục 7, bản mới nhất)
 > Mọi con số ở đây là 🧪 (giá trị thử, chỉnh sau khi chơi thử).
 > Số liệu lấy từ file dữ liệu thật; bảng nhịp do `scripts/debug/economy_sim.gd` tính.
 
@@ -17,7 +17,7 @@
 | Vỉa than mỗi chuyến | **3** vỉa (trước L0: 2–3; 4 chỗ có thể có, mỗi phòng 1, chọn ngẫu nhiên) | `abandoned_mine.gd` (`min_veins`, `max_veins`) |
 | Than Hồng mỗi vỉa | 2–3, vỡ sau 3 cú Cuốc Chim | `scenes/dungeon/ore_vein.tscn` |
 | Số khách mỗi ngày | 1, cấp lửa 3 trở lên: 2 | `data/hearth/hearth_levels.tres` |
-| Đổi vàng lấy Than Hồng (panel lò sưởi) | **15 vàng / 1 than, tối đa 3 lần mỗi ngày**, than vào thẳng kho; ẩn ở cấp tối đa | `hearth_levels.tres` (`trade_gold_per_ember`, `trade_max_per_day`) |
+| ~~Đổi vàng lấy Than Hồng (panel lò sưởi)~~ | **Đã bỏ ở S0** (chủ dự án quyết 2026-12-04), thay bằng Lò Rèn (mục 7) | — |
 
 ## 2. Các cấp Ngọn Lửa Gốc
 
@@ -147,10 +147,45 @@ Bảng ngày của cách chơi bình thường:
 - **Cánh Dơi 10% có thể cảm thấy keo kiệt** khi chơi (đánh cả bầy dơi mà không rơi gì). Đây là câu hỏi cảm nhận trong lần chơi thử.
 - Mô hình chưa tính boss (than lần đầu 10 + 4–5 mỗi lần, chỉ làm than dư thêm) và giá trị buff của món ăn.
 
-## 7. Lịch sử thay đổi
+### 6.5 Đã giải quyết ở S0
+
+- Than dư và vàng sau cấp 5 không có chỗ tiêu: chủ dự án quyết bỏ nút đổi vàng lấy than, thêm **Lò Rèn** (mục 7).
+
+## 7. Lò Rèn (S0, 2026-12-04)
+
+### 7.1 Giá nâng cấp 🧪
+
+Mỗi vũ khí rèn được 3 cấp. Cấp n cần Ngọn Lửa Gốc ≥ n + 2 (cấp 1 rèn từ lửa 3, cấp 3 rèn từ lửa 5), để việc rèn không giành vàng của các cấp lửa đầu. Giá lấy vàng + Than Hồng trong kho. Dữ liệu: `upgrades` trong `data/items/<vũ khí>.tres`.
+
+| Vũ khí | Cấp 1 (lửa 3) | Cấp 2 (lửa 4) | Cấp 3 (lửa 5) | Tổng |
+|---|---|---|---|---|
+| Cuốc Chim (cân bằng) | 45 vàng + 10 than: +1 sát thương | 90 + 18: vung nhanh hơn 10%, +1 đào | 135 + 26: +1 sát thương, +2 tụ lực | 270 + 54 |
+| Dao Phay Bếp (nhanh, chí mạng) | 45 + 10: 15% chí mạng (×2) | 90 + 18: vung nhanh hơn 15%, +10% chí mạng | 135 + 26: +1 sát thương, +10% chí mạng | 270 + 54 |
+| Búa Thợ Rèn (sát thương, đẩy lùi) | 55 + 12: +1 sát thương, đẩy +60 | 110 + 20: +2 tụ lực, tụ lực đẩy +100 | 165 + 30: +1 sát thương, vòng đánh +2 px | 330 + 62 |
+| **Cả 3 vũ khí** | | | | **870 vàng + 170 than** (+ 60 vàng mua Dao nếu chưa có) |
+
+Chỉ số gốc của vũ khí (lô chiều sâu) không đổi; nâng cấp cộng thêm lên một bản sao (`GameState.get_active_weapon()`).
+
+### 7.2 Mô phỏng
+
+- Sau khi lên cấp lửa 5 và mua xong Búa, người chơi mua vũ khí còn thiếu (Dao Phay Bếp) rồi rèn hết 9 cấp, cấp rẻ trước (`EconomySim.forge_plan`). Mô hình giả định không rèn trước cấp lửa 5 (người chơi rèn sớm sẽ lên cấp lửa chậm hơn).
+- Nhịp cấp lửa không đổi so với mục 6 (bình thường 2/4/8/11, giỏi 2/3/7/9, chậm 2/4/9/12).
+
+| Cách chơi | Cấp lửa 5 | Rèn xong cả 3 | Số ngày sau cấp 5 | Giới hạn bởi | Than còn lúc xong |
+|---|---|---|---|---|---|
+| **Mục tiêu** | | | **8–10** | | |
+| Bình thường | ngày 11 | ngày 20 | **9** | vàng (98/ngày) | khoảng 80 |
+| Giỏi | ngày 9 | ngày 18 | **9** | vàng (110/ngày) | khoảng 125 |
+| Chậm | ngày 12 | ngày 24 | 12 | than (10/chuyến) | khoảng 7 |
+
+- Test: `tests/test_economy.gd::test_forging_everything_takes_8_to_10_days_after_level_5` (bình thường và giỏi trong 8–10 ngày, chậm cũng xong).
+- **Than:** người bình thường vẫn dư khoảng 80 than khi rèn xong (lúc đạt cấp 5 có sẵn khoảng 100, mỗi chuyến thêm 16). Lò Rèn hút khoảng 170 than, nên than dư ngừng tăng trong 9 ngày rèn, nhưng không về 0. Người chơi chậm thì than là giới hạn. Muốn hút hết than của người bình thường cần giá than gần gấp đôi, khi đó người chậm mất khoảng 20 ngày; chưa làm, là câu hỏi cảm nhận khi chơi thử.
+
+## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.5 | S0: bỏ đổi vàng lấy than; Lò Rèn 3 cấp mỗi vũ khí, mô phỏng rèn sau cấp 5, mục 7 |
 | 2026-12-04 | 0.4 | Cuối lô chiều sâu: mô phỏng có 3 khách, 5 món, rêu, Cánh Dơi, vũ khí; Cánh Dơi 10%, rêu 1/bụi, Thợ Mỏ Già 50, Người Đưa Thư 20; mục 7 |
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |
 | 2026-12-04 | 0.3 | L1: mô phỏng lấy trung bình 400 bố cục mỏ ngẫu nhiên |

@@ -55,6 +55,10 @@ signal boss_fight_ended(defeated: bool)
 signal foreman_defeated(first: bool)
 ## The player used the weapon rack in the tavern (WeaponPanel opens with these weapons).
 signal weapon_rack_requested(weapons: Array[WeaponData])
+## S0: the player used the forge in the tavern (ForgePanel opens with these weapons).
+signal forge_panel_requested(weapons: Array[WeaponData])
+## S0: a weapon was upgraded at the forge to `level` (1..3).
+signal weapon_upgraded(weapon: WeaponData, level: int)
 
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
 signal sfx_requested(id: StringName)

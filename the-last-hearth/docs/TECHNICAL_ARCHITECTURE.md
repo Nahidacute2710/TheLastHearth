@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.12 · Cập nhật: 2026-12-04
+> Phiên bản: 0.13 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -151,12 +151,12 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
       "stash": [ { "id": "cave_mushroom", "count": 3 } ],
       "customer_served_day": { "weary_traveler": 2 },
       "max_health_buff": 0, "hearth_level": 2, "hearth_letters": ["LETTER_HEARTH_2"],
-      "ember_trade_day": 2, "ember_trade_count": 1,
+      "weapon_levels": { "rusty_pickaxe": 1 },
       "owned_weapons": ["rusty_pickaxe", "kitchen_cleaver"]
     }
   }
   ```
-- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
+- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
@@ -192,7 +192,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Hệ thống đọc hiệu ứng qua `GameState`: bếp (`get_cook_batch_size`, `get_cook_time_factor`), khách (`get_customer_slots`, biến `seat` trong `scenes/tavern/customer.gd`), player (`get_hearth_max_health_bonus`, `get_dodge_distance_factor`).
 - Lò sưởi `HearthFlame` (`scenes/tavern/hearth_flame.tscn`) phát `EventBus.hearth_panel_requested`; `HearthPanel` trong `Main/UILayer` mở panel. Lúc lên cấp, `HearthFlame` phát âm, thông báo và làm lửa bùng lên.
 - Vỉa than `OreVein` (`scenes/dungeon/ore_vein.tscn`): StaticBody2D, hurtbox riêng trên layer EnemyHurtbox, không phải quái. Từ L1, chỗ vỉa nằm trong phòng mẫu; `abandoned_mine.gd` chọn vỉa (mục 6.5).
-- L0: đổi vàng lấy Than Hồng: `GameState.buy_ember()`, `get_ember_trades_left()`; giá và giới hạn trong `HearthTable` (`trade_gold_per_ember`, `trade_max_per_day`); save thêm `ember_trade_day`, `ember_trade_count` (tùy chọn, save cũ vẫn đọc được).
+- L0 có đổi vàng lấy Than Hồng ở panel lò sưởi; **đã bỏ ở S0**, thay bằng Lò Rèn (mục 6.6).
 - Mô phỏng kinh tế: `scripts/debug/economy_sim.gd`, test `tests/test_economy.gd`, báo cáo `tests/economy_report.gd`. Từ L1, mô phỏng lấy trung bình nội dung của 400 bố cục mỏ (seed 1–400).
 
 ## 6.5 Mỏ ghép ngẫu nhiên và AI quái (✅ L1, 2026-12-04)
@@ -206,6 +206,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **L3 (vũ khí):** `PlayerAttack` có `begin_charge()` / `release_charge(direction)` / `cancel_charge()`; `Player` gọi chúng khi nhấn/thả action `attack` (`attack_towards()` vẫn là đòn thường ngay, dùng trong test). Hitbox co giãn theo `WeaponData.reach`/`hit_radius` (scale đều Area2D, bán kính gốc 11). `HitboxComponent.mining_damage` dùng cho hurtbox có `takes_mining_damage` (vỉa than). `ChargeIndicator` (Node2D vẽ bằng `_draw`) trên đầu player. `GameState.owned_weapons` + `buy_weapon()`; `EventBus.weapon_rack_requested(weapons)` mở `WeaponPanel` (UILayer, dừng game như HearthPanel).
 - **L4 (boss):** `MineLayout.generate(..., with_boss = true)` gắn phòng `BOSS_TEMPLATE` (−2) sau cùng, `boss_room` là chỉ số của nó. `AbandonedMine._setup_boss()` đặt `HollowForeman.arena` (Rect2 toàn cục của phòng, thu vào 24 px) và `BossGate` ở cửa. `HollowForeman` (kế thừa `Enemy`, dữ liệu `BossData extends EnemyData`) ghi đè `can_see_target()` = player trong arena; `GroundMarker` (Node2D `_draw`) vẽ vòng báo trước. HUD: `BossBar` nghe `EventBus.boss_fight_started / boss_health_changed / boss_fight_ended`. Phần thưởng: `GameState.record_foreman_kill(letter_key)` (đặt `foreman_defeated`, thêm đoạn thư, phát `EventBus.foreman_defeated(first)`); save thêm `foreman_defeated` (không bắt buộc).
 - **L5 (món và khách):** `ItemData` có nhóm "Food buff" (`buff_max_health`, `buff_damage`, `buff_speed_percent`, `buff_dodge_cooldown_percent`, `buff_regen_interval`, `is_food()`, `get_buff_text()`). `GameState.food_buff` + `get_food_*()` được `Player` (tốc độ, hồi né, hồi máu trong mỏ) và `PlayerAttack` (sát thương) đọc; `max_health_buff` vẫn giữ, đồng bộ theo món. `EventBus.food_buff_changed(item)` cho HUD (`%FoodIcon`), `EventBus.cook_panel_requested(stove)` cho `CookPanel` (UILayer của Main). Bếp: `recipes: Array[RecipeData]`, `cook(recipe) -> bool`, `get_batch_size(recipe)`. `RecipeData.requires_foreman` + `is_unlocked()`. Khách: `CustomerData.min_hearth_level`, `prompt_key`; node `OldMiner`, `AshCourier` trong `tavern_main_hall.tscn`.
+
+## 6.6 Lò Rèn (✅ S0, 2026-12-04)
+
+- Dữ liệu: `WeaponUpgrade` (`scripts/data/weapon_upgrade.gd`: giá vàng, giá than, cấp lửa tối thiểu, khóa dịch mô tả, các bonus cộng thêm, `cooldown_factor` nhân). `WeaponData.upgrades` (3 sub-resource trong `.tres` của vũ khí), `crit_chance` (gốc 0), `crit_multiplier` (2), `get_upgrade(level)`, `max_forge_level()`.
+- Trạng thái: `GameState.weapon_levels: Dictionary[StringName, int]`. `get_upgrade_block(weapon)` trả lý do (`UPGRADE_NOT_OWNED`, `UPGRADE_MAX_LEVEL`, `UPGRADE_NEED_HEARTH`, `UPGRADE_NEED_GOLD`, `UPGRADE_NEED_EMBER`); `upgrade_weapon(weapon, free)` trừ vàng + than trong kho, phát `EventBus.weapon_upgraded`, tự lưu.
+- Combat đọc `GameState.get_active_weapon()`: bản sao đã cộng nâng cấp (`forged_weapon(weapon, level)`, có cache), hoặc chính resource khi chưa rèn. `equipped_weapon` vẫn là resource gốc (giá vũ khí, save, so sánh). `forged_weapon` nằm trong `GameState` chứ không trong `WeaponData` vì script nhắc tới class của chính nó bị rò resource lúc thoát.
+- `PlayerAttack._swing` tung chí mạng bằng `crit_rng` (test gieo seed được), `last_swing_crit`.
+- Scene: `scenes/interactions/forge.tscn` (phát `EventBus.forge_panel_requested(weapons)`), `scenes/ui/forge_panel.tscn` trong `Main/UILayer`. Panel nghe `gold_changed`, `weapon_upgraded`, `GameState.stash.changed`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -315,6 +323,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.13 | S0: mục 6.6 Lò Rèn, `weapon_levels` trong save, bỏ đổi vàng lấy than |
 | 2026-12-04 | 0.12 | L5: `food_buff` trong save, buff món trong `ItemData`, `CookPanel`, khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss trong `MineLayout`, `HollowForeman`, `BossBar`, `foreman_defeated` trong save |
 | 2026-12-04 | 0.10 | L3: đòn tụ lực, `mining_damage`, `owned_weapons` trong save, `WeaponPanel` |

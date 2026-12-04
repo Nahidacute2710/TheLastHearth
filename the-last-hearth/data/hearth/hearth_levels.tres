@@ -51,7 +51,5 @@ dodge_distance_factor = 1.45
 
 [resource]
 script = ExtResource("1_table")
-trade_gold_per_ember = 15
-trade_max_per_day = 3
 levels = Array[ExtResource("2_level")]([SubResource("Resource_level_1"), SubResource("Resource_level_2"), SubResource("Resource_level_3"), SubResource("Resource_level_4"), SubResource("Resource_level_5")])
 cost_item = ExtResource("3_coal")

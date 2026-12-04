@@ -41,8 +41,26 @@ extends ItemData
 ## Ore damage multiplier of the charged swing.
 @export var charged_mining_factor: int = 2
 
+@export_group("Forge")
+## Chance (0..1) that a swing is critical: its damage is multiplied by crit_multiplier. 0 on every
+## base weapon; forge upgrades add it (S0).
+@export var crit_chance: float = 0.0
+@export var crit_multiplier: float = 2.0
+## Forge levels, in order (S0). Level n = the first n upgrades.
+@export var upgrades: Array[WeaponUpgrade] = []
+
 @export_group("Rack")
 ## Gold to buy it at the tavern weapon rack (0 = free).
 @export var price: int = 0
 ## Short description shown on the weapon rack.
 @export var description_key: StringName = &""
+
+
+func max_forge_level() -> int:
+	return upgrades.size()
+
+
+## Upgrade bought at forge level `level` + 1 (`level` = current level), or null at the maximum.
+func get_upgrade(level: int) -> WeaponUpgrade:
+	return upgrades[level] if level >= 0 and level < upgrades.size() else null
+

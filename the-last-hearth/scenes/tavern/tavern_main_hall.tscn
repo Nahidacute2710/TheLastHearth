@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tavern/hearth_flame.tscn" id="10_hearth"]
 [ext_resource type="Resource" path="res://data/customers/old_miner.tres" id="20_old_miner"]
 [ext_resource type="Resource" path="res://data/customers/ash_courier.tres" id="21_ash_courier"]
+[ext_resource type="PackedScene" path="res://scenes/interactions/forge.tscn" id="22_forge"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -43,6 +44,9 @@ position = Vector2(708, 376)
 
 [node name="CookingStation" parent="Entities" instance=ExtResource("8_stove")]
 position = Vector2(520, 100)
+
+[node name="Forge" parent="Entities" instance=ExtResource("22_forge")]
+position = Vector2(592, 384)
 
 [node name="WearyTraveler" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(430, 330)

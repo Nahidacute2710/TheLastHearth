@@ -2,6 +2,13 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
+
+### S0 — Lò Rèn (2026-12-04)
+- Bỏ nút đổi vàng lấy Than Hồng ở panel lò sưởi (save cũ vẫn đọc được).
+- Lò Rèn trong quán: mỗi vũ khí rèn được 3 cấp hợp tính cách (Cuốc Chim cân bằng, Dao Phay Bếp nhanh + chí mạng, Búa Thợ Rèn sát thương + đẩy lùi), giá vàng + Than Hồng, cấp cao cần Ngọn Lửa Gốc cao hơn. Cấp rèn được lưu, Chơi mới xóa.
+- Mô phỏng kinh tế tính cả việc rèn: rèn hết cả 3 vũ khí khoảng 9 ngày sau cấp lửa 5. Phím debug Ctrl+F6 rèn vũ khí đang mang miễn phí.
+
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
 ### Cuối lô — cân bằng kinh tế (2026-12-04)

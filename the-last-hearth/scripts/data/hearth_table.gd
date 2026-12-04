@@ -6,10 +6,6 @@ extends Resource
 @export var levels: Array[HearthLevelData] = []
 ## Item paid with gold to kindle a level (Ember Coal).
 @export var cost_item: ItemData
-## Hearth panel trade: gold paid for one `cost_item` (DECISION_LOG, L0).
-@export var trade_gold_per_ember: int = 15
-## Trades allowed per day.
-@export var trade_max_per_day: int = 3
 
 
 func max_level() -> int:

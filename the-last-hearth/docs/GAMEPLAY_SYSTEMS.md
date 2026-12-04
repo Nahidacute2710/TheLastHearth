@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.12 · Cập nhật: 2026-12-04
+> Phiên bản: 0.13 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -123,10 +123,12 @@
 - **Chi tiết:** Tiền (`gold`) trong `GameState`. Nguồn thu: phục vụ khách, bán vật phẩm. Chi: mua nguyên liệu, nâng cấp, trang bị.
 - **MVP:** ✅ Chỉ thu tiền từ khách, hiển thị trên HUD. ❌ Cửa hàng, nâng cấp. **Đã làm ở C5:** HUD góc trên phải hiện ngày và vàng.
 - **VS-E1:** chỗ tiêu vàng là Ngọn Lửa Gốc (mục 5.1). Bảng giá và nhịp: `ECONOMY_BALANCING.md`.
+- **S0 (2026-12-04):** Lò Rèn là chỗ tiêu vàng + Than Hồng sau cấp lửa 5 (mục 4.4). Nút đổi vàng lấy than của L0 đã bỏ.
 
 ### 4.4 Chế tạo (Crafting)
 - **Chi tiết:** Tương tự nấu ăn nhưng ra trang bị/vật phẩm. Dùng chung khung `RecipeData` với trường `station_type` để phân biệt bếp/lò rèn.
 - **MVP:** ❌
+- **S0 — Lò Rèn (2026-12-04):** trạm trong quán, nâng cấp vũ khí đã có (không chế tạo đồ mới). Mỗi vũ khí 3 cấp hợp tính cách (Cuốc Chim cân bằng, Dao Phay Bếp tốc độ + chí mạng, Búa Thợ Rèn sát thương + đẩy lùi); giá vàng + Than Hồng tăng dần; cấp n cần lửa ≥ n + 2. Dữ liệu `WeaponUpgrade` trong `upgrades` của `WeaponData`. Cấp rèn lưu trong save, Chơi mới xóa. Giá và nhịp: `ECONOMY_BALANCING.md` mục 7.
 
 ### 4.5 Nhân viên (Staff)
 - **Chi tiết:** Thuê NPC tự động phục vụ/nấu ăn, có chỉ số, có lương. Vận hành quán khi player ở dungeon, tạo thu nhập thụ động.
@@ -175,6 +177,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.13 | S0: Lò Rèn (nâng cấp vũ khí, chí mạng), bỏ đổi vàng lấy than |
 | 2026-12-04 | 0.12 | L5: Rêu Phát Sáng, 5 công thức + bảng chọn món, buff theo món, 3 loại khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss, Quản Đốc Rỗng |
 | 2026-12-04 | 0.10 | L3: đòn tụ lực, Dao Phay Bếp, Búa Thợ Rèn, giá vũ khí |

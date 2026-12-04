@@ -11,6 +11,7 @@ extends Node
 ## Shift+F6: +5 Bat Wing and +5 Glowing Moss in the stash · Shift+F7: one of every dish in the stash
 ## Ctrl+F4: mark the Hollow Foreman as beaten (unlocks the Ember Hotpot recipe, no reward)
 ## Ctrl+F5: clear this run's food buff (eat again)
+## Ctrl+F6: forge the carried weapon one level up for free (S0)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -140,6 +141,9 @@ func _handle_ctrl_key(keycode: Key) -> void:
 		KEY_F5:
 			GameState.call(&"_set_food_buff", null)
 			print("Debug: food buff cleared")
+		KEY_F6:
+			if GameState.upgrade_weapon(GameState.equipped_weapon, true):
+				print("Debug: carried weapon forged to level %d" % GameState.get_weapon_level(GameState.equipped_weapon.id))
 
 
 ## Adds an enemy (or a flock) beside the player, in the current level.

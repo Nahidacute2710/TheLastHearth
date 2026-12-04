@@ -14,6 +14,14 @@ const KINDLE_MAX_LEVEL: StringName = &"max_level"
 const KINDLE_NEED_GOLD: StringName = &"need_gold"
 const KINDLE_NEED_EMBER: StringName = &"need_ember"
 
+## Why a weapon cannot be upgraded at the forge (see get_upgrade_block()).
+const UPGRADE_OK: StringName = &""
+const UPGRADE_NOT_OWNED: StringName = &"not_owned"
+const UPGRADE_MAX_LEVEL: StringName = &"max_level"
+const UPGRADE_NEED_HEARTH: StringName = &"need_hearth"
+const UPGRADE_NEED_GOLD: StringName = &"need_gold"
+const UPGRADE_NEED_EMBER: StringName = &"need_ember"
+
 var equipped_weapon: WeaponData = null
 ## Weapons bought (or taken) at the rack: kept for good, also after death. Ids, in order of getting them.
 var owned_weapons: Array[StringName] = []
@@ -33,13 +41,16 @@ var customer_served_day: Dictionary[StringName, int] = {}
 var hearth_level: int = 1
 ## Letter parts revealed so far (translation keys), in the order they were revealed.
 var hearth_letters: Array[StringName] = []
-## Gold -> Ember Coal trades at the hearth: how many were made on `ember_trade_day`.
-var ember_trade_count: int = 0
-var ember_trade_day: int = 0
 ## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
 var foreman_defeated: bool = false
+## S0: forge level per weapon id (missing = 0, not upgraded).
+var weapon_levels: Dictionary[StringName, int] = {}
 
 var _last_level_id: StringName = &""
+## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
+var _active_weapon: WeaponData = null
+var _active_source: WeaponData = null
+var _active_level: int = -1
 
 
 func _ready() -> void:
@@ -184,30 +195,80 @@ func kindle_hearth(free: bool = false) -> bool:
 	return true
 
 
-## Gold -> Ember Coal trades still allowed today.
-func get_ember_trades_left() -> int:
-	var used: int = ember_trade_count if ember_trade_day == day else 0
-	return maxi(HEARTH_TABLE.trade_max_per_day - used, 0)
+func get_weapon_level(id: StringName) -> int:
+	return weapon_levels.get(id, 0)
 
 
-func can_buy_ember() -> bool:
-	return get_ember_trades_left() > 0 and gold >= HEARTH_TABLE.trade_gold_per_ember \
-		and stash.can_add(HEARTH_TABLE.cost_item, 1)
+## The next forge upgrade of `weapon`, or null at its maximum level.
+func get_next_upgrade(weapon: WeaponData) -> WeaponUpgrade:
+	return weapon.get_upgrade(get_weapon_level(weapon.id)) if weapon != null else null
 
 
-## Buys one Ember Coal with gold, straight into the stash. Returns false and changes nothing
-## when no trade is left today, gold is short or the stash is full.
-func buy_ember() -> bool:
-	if not can_buy_ember():
+## UPGRADE_OK when the next upgrade of `weapon` can be paid now, else the first reason it cannot
+## (not owned, max level, Hearth Flame level, gold, then Ember Coal in the stash).
+func get_upgrade_block(weapon: WeaponData) -> StringName:
+	if weapon == null or not owns_weapon(weapon.id):
+		return UPGRADE_NOT_OWNED
+	var next: WeaponUpgrade = get_next_upgrade(weapon)
+	if next == null:
+		return UPGRADE_MAX_LEVEL
+	if hearth_level < next.min_hearth_level:
+		return UPGRADE_NEED_HEARTH
+	if gold < next.gold_cost:
+		return UPGRADE_NEED_GOLD
+	if stash.count_of(HEARTH_TABLE.cost_item) < next.coal_cost:
+		return UPGRADE_NEED_EMBER
+	return UPGRADE_OK
+
+
+## Pays the next forge upgrade of `weapon` (gold + Ember Coal from the stash) and raises its level.
+## `free` skips the cost and the hearth requirement (debug key), not ownership. Returns false and
+## changes nothing when it cannot.
+func upgrade_weapon(weapon: WeaponData, free: bool = false) -> bool:
+	var next: WeaponUpgrade = get_next_upgrade(weapon)
+	if next == null or not owns_weapon(weapon.id):
 		return false
-	if ember_trade_day != day:
-		ember_trade_day = day
-		ember_trade_count = 0
-	ember_trade_count += 1
-	stash.add(HEARTH_TABLE.cost_item, 1)
-	add_gold(-HEARTH_TABLE.trade_gold_per_ember)
+	if not free:
+		if get_upgrade_block(weapon) != UPGRADE_OK:
+			return false
+		stash.remove(HEARTH_TABLE.cost_item, next.coal_cost)
+		add_gold(-next.gold_cost)
+	weapon_levels[weapon.id] = get_weapon_level(weapon.id) + 1
+	EventBus.weapon_upgraded.emit(weapon, weapon_levels[weapon.id])
 	EventBus.autosave_requested.emit()
 	return true
+
+
+## The carried weapon with its forge upgrades applied (null when nothing is carried). Combat reads
+## this; `equipped_weapon` stays the plain resource (rack, save, HUD compare by it).
+func get_active_weapon() -> WeaponData:
+	if equipped_weapon == null:
+		return null
+	var level: int = get_weapon_level(equipped_weapon.id)
+	if level <= 0:
+		return equipped_weapon
+	if _active_source != equipped_weapon or _active_level != level or _active_weapon == null:
+		_active_weapon = forged_weapon(equipped_weapon, level)
+		_active_source = equipped_weapon
+		_active_level = level
+	return _active_weapon
+
+
+## A copy of `weapon` with its first `level` forge upgrades applied; `weapon` is never changed.
+## (Lives here, not in WeaponData: a script naming its own class leaks at exit.)
+func forged_weapon(weapon: WeaponData, level: int) -> WeaponData:
+	var copy: WeaponData = weapon.duplicate() as WeaponData
+	for i: int in mini(level, weapon.max_forge_level()):
+		var upgrade: WeaponUpgrade = weapon.get_upgrade(i)
+		copy.damage += upgrade.damage
+		copy.charged_damage += upgrade.charged_damage
+		copy.attack_cooldown *= upgrade.cooldown_factor
+		copy.knockback += upgrade.knockback
+		copy.charged_knockback += upgrade.charged_knockback
+		copy.hit_radius += upgrade.hit_radius
+		copy.crit_chance += upgrade.crit_chance
+		copy.mining_damage += upgrade.mining_damage
+	return copy
 
 
 ## Records a Hollow Foreman kill. The first one also reveals `letter_key` (a letter part shown at
@@ -288,9 +349,11 @@ func _clear_session() -> void:
 	food_buff = null
 	hearth_level = 1
 	hearth_letters.clear()
-	ember_trade_count = 0
-	ember_trade_day = 0
 	foreman_defeated = false
+	weapon_levels.clear()
+	_active_weapon = null
+	_active_source = null
+	_active_level = -1
 	_last_level_id = &""
 
 
@@ -352,9 +415,8 @@ func to_dict() -> Dictionary:
 		"food_buff": String(food_buff.id) if food_buff != null else "",
 		"hearth_level": hearth_level,
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
-		"ember_trade_day": ember_trade_day,
-		"ember_trade_count": ember_trade_count,
 		"foreman_defeated": foreman_defeated,
+		"weapon_levels": _weapon_levels_to_dict(),
 	}
 
 
@@ -390,12 +452,25 @@ func from_dict(data: Dictionary) -> void:
 		var letter: StringName = StringName(str(key))
 		if not hearth_letters.has(letter):
 			hearth_letters.append(letter)
-	# Saves from before L0 have no trade fields: no trade made yet.
-	ember_trade_day = maxi(int(data.get("ember_trade_day", 0)), 0)
-	ember_trade_count = clampi(int(data.get("ember_trade_count", 0)), 0, HEARTH_TABLE.trade_max_per_day)
+	# ember_trade_day / ember_trade_count (L0 trade, removed in S0) in old saves are ignored.
+	# Saves from before S0 have no forge levels: nothing upgraded. Unknown weapons are dropped.
+	var levels: Dictionary = data.get("weapon_levels", {}) as Dictionary
+	for key: Variant in levels:
+		var weapon: WeaponData = ItemDB.get_item(StringName(str(key))) as WeaponData
+		if weapon != null:
+			var level: int = clampi(int(levels[key]), 0, weapon.max_forge_level())
+			if level > 0:
+				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
 	# Every level reached reveals its letter part, even if the saved list missed it.
 	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
 		if not hearth_letters.has(letter):
 			hearth_letters.append(letter)
 	_notify_session_changed()
+
+
+func _weapon_levels_to_dict() -> Dictionary:
+	var result: Dictionary = {}
+	for id: StringName in weapon_levels:
+		result[String(id)] = weapon_levels[id]
+	return result

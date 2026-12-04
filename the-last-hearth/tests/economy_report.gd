@@ -27,13 +27,14 @@ func _run() -> void:
 		var per_run: Dictionary = sim.call("run_yield", profile)
 		var result: Dictionary = sim.call("simulate", profile)
 		var level_day: Dictionary = result["level_day"]
-		print("%s: per run %.2f mushrooms, %.2f moss, %.2f wings, %.2f coal; level day: 2=%s 3=%s 4=%s 5=%s; weapons %s" % [name,
+		print("%s: per run %.2f mushrooms, %.2f moss, %.2f wings, %.2f coal; level day: 2=%s 3=%s 4=%s 5=%s; weapons %s; all forged day %s (%.0f gold, %.0f coal)" % [name,
 			per_run[sim.get("mushroom")], per_run[sim.get("moss")], per_run[sim.get("wing")], per_run[sim.get("coal")],
-			level_day.get(2, "-"), level_day.get(3, "-"), level_day.get(4, "-"), level_day.get(5, "-"), str(result["weapon_day"])])
+			level_day.get(2, "-"), level_day.get(3, "-"), level_day.get(4, "-"), level_day.get(5, "-"), str(result["weapon_day"]), result["forge_day"],
+			result["forge_spent"][0], result["forge_spent"][1]])
 		for row: Dictionary in result["days"]:
 			var served: Array[String] = []
 			for id: StringName in row["served"]:
 				served.append("%s %.2f" % [id, row["served"][id]])
-			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d  bought %d  ate %.2f  served %s" % [row["day"], row["earned"],
-				row["gold"], row["coal"], row["level"], row["trades"], row["ate"], ", ".join(served)])
+			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d  ate %.2f  served %s" % [row["day"], row["earned"],
+				row["gold"], row["coal"], row["level"], row["ate"], ", ".join(served)])
 	quit()

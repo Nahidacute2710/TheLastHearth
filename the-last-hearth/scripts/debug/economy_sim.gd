@@ -30,6 +30,8 @@ const LAYOUT_SAMPLES: int = 400
 ## eat: eats one dish before each run when ingredients are left after serving (stew first).
 ## weapons: weapon ids bought, in order, once the Hearth Flame is at `weapon_level` or higher and the
 ## player saves for it before the next level (the same for every profile, so the pacing compares fairly).
+## S0: once the Hearth Flame is at its maximum and those weapons are bought, every profile buys the
+## remaining weapons and forges all of them (FORGE_WEAPONS), cheapest upgrade first.
 const PROFILES: Dictionary[StringName, Dictionary] = {
 	&"normal": {"kill_rate": 0.6, "vein_rate": 1.0, "pick_rate": 0.9, "death_rate": 0.1, "eat": true,
 			"weapons": [&"smith_hammer"], "weapon_level": 3},
@@ -38,6 +40,9 @@ const PROFILES: Dictionary[StringName, Dictionary] = {
 	&"skilled": {"kill_rate": 0.9, "vein_rate": 1.0, "pick_rate": 1.0, "death_rate": 0.0, "eat": true,
 			"weapons": [&"smith_hammer"], "weapon_level": 3},
 }
+
+## Weapons forged after the last Hearth level (S0), in the order they hang on the rack.
+const FORGE_WEAPONS: Array[StringName] = [&"rusty_pickaxe", &"kitchen_cleaver", &"smith_hammer"]
 
 var table: HearthTable = load("res://data/hearth/hearth_levels.tres") as HearthTable
 var customers: Array[CustomerData] = []
@@ -178,9 +183,10 @@ func customers_at(level: int) -> Array[CustomerData]:
 ## Day loop: day 1 starts in the tavern with nothing; each later day starts after a run.
 ## In the tavern: serve every customer present (highest payment first) by cooking their dish when
 ## the stash has the ingredients (a fraction of a dish when short), eat one dish for the next run,
-## buy the profile's weapon / kindle (see `_spend`), and trade
-## gold for coal when only coal is missing. Returns {"level_day", "weapon_day", "days"}.
-func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
+## buy the profile's weapon / kindle (see `_spend`), then forge (see `forge_plan`).
+## Returns {"level_day", "weapon_day", "forge_day" (day the last forge upgrade was paid, 0 = not
+## within max_days), "forge_spent" ([gold, coal]), "days"}.
+func simulate(profile: Dictionary, max_days: int = 40) -> Dictionary:
 	var per_run: Dictionary = run_yield(profile)
 	var stock: Dictionary[ItemData, float] = {mushroom: 0.0, moss: 0.0, wing: 0.0, coal: 0.0}
 	var gold: float = 0.0
@@ -188,6 +194,9 @@ func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 	var level_day: Dictionary[int, int] = {1: 1}
 	var weapon_day: Dictionary[StringName, int] = {}
 	var to_buy: Array = (profile.get("weapons", []) as Array).duplicate()
+	var forge: Array[Dictionary] = []
+	var forge_day: int = 0
+	var forge_spent: Array[float] = [0.0, 0.0]
 	var rows: Array[Dictionary] = []
 	for day: int in range(1, max_days + 1):
 		if day > 1:
@@ -205,21 +214,46 @@ func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 			ate = _cook(recipes[_stew], stock, 1.0)
 		var wallet: Array[float] = [gold, stock[coal]]
 		level = _spend(level, day, level_day, wallet, to_buy, weapon_day, int(profile.get("weapon_level", 1)))
-		var trades: int = 0
-		var next: HearthLevelData = table.get_level(level + 1)
-		while next != null and trades < table.trade_max_per_day and wallet[1] < next.ember_cost \
-				and wallet[0] - table.trade_gold_per_ember >= next.gold_cost:
-			wallet[0] -= table.trade_gold_per_ember
-			wallet[1] += 1.0
-			trades += 1
-		level = _spend(level, day, level_day, wallet, to_buy, weapon_day, int(profile.get("weapon_level", 1)))
+		if level >= table.max_level() and to_buy.is_empty():
+			if forge.is_empty() and forge_day == 0:
+				forge = forge_plan(weapon_day.keys())
+			while not forge.is_empty() and wallet[0] >= forge[0]["gold"] and wallet[1] >= forge[0]["coal"]:
+				var step: Dictionary = forge.pop_front()
+				wallet[0] -= step["gold"]
+				wallet[1] -= step["coal"]
+				forge_spent[0] += step["gold"]
+				forge_spent[1] += step["coal"]
+				if step["buy"] != &"":
+					weapon_day[step["buy"]] = day
+				if forge.is_empty():
+					forge_day = day
 		gold = wallet[0]
 		stock[coal] = wallet[1]
 		rows.append({"day": day, "earned": earned, "gold": gold, "coal": stock[coal], "level": level,
-				"trades": trades, "served": served, "ate": ate})
-		if level >= table.max_level() and to_buy.is_empty():
+				"served": served, "ate": ate})
+		if forge_day > 0:
 			break
-	return {"level_day": level_day, "weapon_day": weapon_day, "days": rows}
+	return {"level_day": level_day, "weapon_day": weapon_day, "forge_day": forge_day,
+			"forge_spent": forge_spent, "days": rows}
+
+
+## Forge purchases after the last Hearth level: first the FORGE_WEAPONS not owned yet (rack price,
+## the pickaxe is free), then every upgrade of every weapon, cheapest first (lower level first on a
+## tie). Each step: {"gold", "coal", "buy" (weapon id bought, or &"")}.
+func forge_plan(owned: Array) -> Array[Dictionary]:
+	var steps: Array[Dictionary] = []
+	var upgrades: Array[Dictionary] = []
+	for id: StringName in FORGE_WEAPONS:
+		var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
+		if not owned.has(id) and weapon.price > 0:
+			steps.append({"gold": float(weapon.price), "coal": 0.0, "buy": id})
+		for i: int in weapon.max_forge_level():
+			var upgrade: WeaponUpgrade = weapon.get_upgrade(i)
+			upgrades.append({"gold": float(upgrade.gold_cost), "coal": float(upgrade.coal_cost), "buy": &"", "tier": i})
+	upgrades.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a["tier"] < b["tier"] if a["gold"] == b["gold"] else a["gold"] < b["gold"])
+	steps.append_array(upgrades)
+	return steps
 
 
 ## Cooks up to `amount` of `recipe` from `stock` (fractions allowed). Returns the amount cooked.
