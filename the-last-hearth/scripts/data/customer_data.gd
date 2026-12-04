@@ -13,5 +13,16 @@ extends Resource
 @export var prompt_key: StringName = &"PROMPT_SERVE_STEW"
 ## Hearth Flame level from which this customer visits the tavern (L5).
 @export_range(1, 5) var min_hearth_level: int = 1
-## S1: dialogue opened with E. Choices with the action &"serve" hand over the dish.
+## S1: dialogue opened with E. Choices with the action &"serve" hand over the dish,
+## &"serve_other" another dish from the stash (S2).
 @export var dialogue: DialogueData
+
+@export_group("Affinity (S2)")
+## Affinity points for being served the wanted dish 🧪.
+@export var favorite_points: int = 3
+## Affinity points for any other dish 🧪.
+@export var other_points: int = 1
+## Share of `payment` paid for another dish, in percent (rounded up) 🧪.
+@export_range(0, 100) var other_pay_percent: int = 50
+## Bond milestones, lowest points first.
+@export var milestones: Array[AffinityMilestone] = []

@@ -4,6 +4,32 @@
 [ext_resource type="Texture2D" path="res://assets/characters/customers/chr_weary_traveler_placeholder.png" id="2_sprite"]
 [ext_resource type="Resource" path="res://data/items/mushroom_stew.tres" id="3_stew"]
 [ext_resource type="Resource" path="res://data/dialogue/customer_weary_traveler.tres" id="9_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/affinity_milestone.gd" id="10_milestone"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_weary_traveler_1.tres" id="11_bond"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="20_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_weary_traveler_2.tres" id="12_bond"]
+[ext_resource type="Resource" path="res://data/items/mushroom_stew.tres" id="21_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_weary_traveler_3.tres" id="13_bond"]
+
+[sub_resource type="Resource" id="Milestone_1"]
+script = ExtResource("10_milestone")
+points = 6
+dialogue = ExtResource("11_bond")
+reward_item = ExtResource("20_reward")
+reward_count = 4
+
+[sub_resource type="Resource" id="Milestone_2"]
+script = ExtResource("10_milestone")
+points = 18
+dialogue = ExtResource("12_bond")
+reward_item = ExtResource("21_reward")
+reward_count = 2
+
+[sub_resource type="Resource" id="Milestone_3"]
+script = ExtResource("10_milestone")
+points = 36
+dialogue = ExtResource("13_bond")
+reward_gold = 30
 
 [resource]
 script = ExtResource("1_script")
@@ -13,3 +39,4 @@ sprite = ExtResource("2_sprite")
 wanted_item = ExtResource("3_stew")
 payment = 30
 dialogue = ExtResource("9_dialogue")
+milestones = Array[ExtResource("10_milestone")]([SubResource("Milestone_1"), SubResource("Milestone_2"), SubResource("Milestone_3")])

@@ -43,6 +43,10 @@ var hearth_level: int = 1
 var hearth_letters: Array[StringName] = []
 ## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
 var foreman_defeated: bool = false
+## S2: affinity points per customer id (not per seat).
+var affinity: Dictionary[StringName, int] = {}
+## S2: forge gold costs lower by this percent (a bond reward).
+var forge_discount_percent: int = 0
 ## S1: story flags set by dialogues and events, in the order they were set.
 var story_flags: Array[StringName] = []
 ## S0: forge level per weapon id (missing = 0, not upgraded).
@@ -216,7 +220,7 @@ func get_upgrade_block(weapon: WeaponData) -> StringName:
 		return UPGRADE_MAX_LEVEL
 	if hearth_level < next.min_hearth_level:
 		return UPGRADE_NEED_HEARTH
-	if gold < next.gold_cost:
+	if gold < get_upgrade_gold_cost(next):
 		return UPGRADE_NEED_GOLD
 	if stash.count_of(HEARTH_TABLE.cost_item) < next.coal_cost:
 		return UPGRADE_NEED_EMBER
@@ -234,7 +238,7 @@ func upgrade_weapon(weapon: WeaponData, free: bool = false) -> bool:
 		if get_upgrade_block(weapon) != UPGRADE_OK:
 			return false
 		stash.remove(HEARTH_TABLE.cost_item, next.coal_cost)
-		add_gold(-next.gold_cost)
+		add_gold(-get_upgrade_gold_cost(next))
 	weapon_levels[weapon.id] = get_weapon_level(weapon.id) + 1
 	EventBus.weapon_upgraded.emit(weapon, weapon_levels[weapon.id])
 	EventBus.autosave_requested.emit()
@@ -271,6 +275,71 @@ func forged_weapon(weapon: WeaponData, level: int) -> WeaponData:
 		copy.crit_chance += upgrade.crit_chance
 		copy.mining_damage += upgrade.mining_damage
 	return copy
+
+
+## Gold price of a forge upgrade after the bond discount (S2), rounded up.
+func get_upgrade_gold_cost(upgrade: WeaponUpgrade) -> int:
+	return ceili(upgrade.gold_cost * (100 - forge_discount_percent) / 100.0)
+
+
+func get_affinity(customer_id: StringName) -> int:
+	return affinity.get(customer_id, 0)
+
+
+## Milestones of `customer` reached so far (0..3).
+func get_bond_level(customer: CustomerData) -> int:
+	var reached: int = 0
+	for milestone: AffinityMilestone in customer.milestones:
+		if get_affinity(customer.id) >= milestone.points:
+			reached += 1
+	return reached
+
+
+## Story flag set when milestone `index` (0-based) of `customer_id` is reached / its dialogue seen.
+static func bond_flag(customer_id: StringName, index: int, seen: bool = false) -> StringName:
+	return StringName("bond_%s_%d%s" % [customer_id, index + 1, "_seen" if seen else ""])
+
+
+## Adds affinity points; every milestone reached for the first time gives its reward now (items to the
+## stash, gold, forge discount), sets its flag and shows a toast. Returns the indexes newly reached.
+func add_affinity(customer: CustomerData, points: int) -> Array[int]:
+	var before: int = get_bond_level(customer)
+	affinity[customer.id] = get_affinity(customer.id) + maxi(points, 0)
+	var reached: Array[int] = []
+	for i: int in range(before, get_bond_level(customer)):
+		if has_flag(bond_flag(customer.id, i)):
+			continue
+		set_flag(bond_flag(customer.id, i))
+		_give_bond_reward(customer, customer.milestones[i])
+		reached.append(i)
+	EventBus.affinity_changed.emit(customer.id, get_affinity(customer.id))
+	return reached
+
+
+## The first milestone of `customer` reached but whose dialogue was not seen yet (-1 = none).
+func get_unseen_bond(customer: CustomerData) -> int:
+	for i: int in customer.milestones.size():
+		if has_flag(bond_flag(customer.id, i)) and not has_flag(bond_flag(customer.id, i, true)):
+			return i
+	return -1
+
+
+func _give_bond_reward(customer: CustomerData, milestone: AffinityMilestone) -> void:
+	var parts: PackedStringArray = []
+	if milestone.reward_item != null and milestone.reward_count > 0:
+		if stash.can_add(milestone.reward_item, milestone.reward_count):
+			stash.add(milestone.reward_item, milestone.reward_count)
+		else:
+			stash.add_ignoring_limit(milestone.reward_item, milestone.reward_count)
+		parts.append("%d %s" % [milestone.reward_count, tr(milestone.reward_item.name_key)])
+	if milestone.reward_gold > 0:
+		add_gold(milestone.reward_gold)
+		parts.append(tr(&"BOND_REWARD_GOLD") % milestone.reward_gold)
+	if milestone.forge_discount_percent > forge_discount_percent:
+		forge_discount_percent = milestone.forge_discount_percent
+		parts.append(tr(&"BOND_REWARD_FORGE") % forge_discount_percent)
+	EventBus.toast_requested.emit(tr(&"BOND_REWARD") % [tr(customer.name_key), ", ".join(parts)])
+	EventBus.sfx_requested.emit(&"hearth_kindle")
 
 
 func has_flag(flag: StringName) -> bool:
@@ -364,6 +433,8 @@ func _clear_session() -> void:
 	foreman_defeated = false
 	weapon_levels.clear()
 	story_flags.clear()
+	affinity.clear()
+	forge_discount_percent = 0
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -430,6 +501,8 @@ func to_dict() -> Dictionary:
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
 		"foreman_defeated": foreman_defeated,
 		"weapon_levels": _weapon_levels_to_dict(),
+		"affinity": _affinity_to_dict(),
+		"forge_discount_percent": forge_discount_percent,
 		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
 	}
 
@@ -476,6 +549,11 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	# Saves from before S2 have no affinity.
+	var bonds: Dictionary = data.get("affinity", {}) as Dictionary
+	for key: Variant in bonds:
+		affinity[StringName(str(key))] = maxi(int(bonds[key]), 0)
+	forge_discount_percent = clampi(int(data.get("forge_discount_percent", 0)), 0, 50)
 	# Saves from before S1 have no story flags.
 	for flag: Variant in data.get("story_flags", []) as Array:
 		set_flag(StringName(str(flag)))
@@ -490,4 +568,11 @@ func _weapon_levels_to_dict() -> Dictionary:
 	var result: Dictionary = {}
 	for id: StringName in weapon_levels:
 		result[String(id)] = weapon_levels[id]
+	return result
+
+
+func _affinity_to_dict() -> Dictionary:
+	var result: Dictionary = {}
+	for id: StringName in affinity:
+		result[String(id)] = affinity[id]
 	return result

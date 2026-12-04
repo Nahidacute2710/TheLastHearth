@@ -10,7 +10,7 @@
 |---|---|---|
 | S0 — Lò Rèn (bỏ đổi vàng lấy than) | `story/s0-forge` | ✅ Xong |
 | S1 — Hệ thống hội thoại | `story/s1-dialogue` | ✅ Xong |
-| S2 — Thân thiết với khách | `story/s2-affinity` | ○ Chưa làm |
+| S2 — Thân thiết với khách | `story/s2-affinity` | ✅ Xong |
 | S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ○ Chưa làm |
 | S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ○ Chưa làm |
 | S5 — Hết bản demo + đếm giờ chơi | `story/s5-demo-end` | ○ Chưa làm |
@@ -39,3 +39,8 @@
 - `DialogueData/Line/Choice` (`scripts/data/`), `DialogueBox` trong `Main/UILayer`, `EventBus.dialogue_requested/finished`, `GameState.story_flags` (lưu, reset).
 - 3 hội thoại khách `data/dialogue/customer_*.tres` (chào, Đưa món, Hỏi chuyện dưới mỏ, Thôi, cảm ơn). Bản nháp ở STORY_BIBLE mục 2b.
 - Test mới: `tests/test_dialogue.gd` (5); test cũ phục vụ khách dùng `serve_in_dialogue()` (`test_case.gd`).
+
+### S2 — ✅ (2026-12-04)
+- `AffinityMilestone`, `CustomerData.milestones` (3 mỗi khách), `GameState.affinity/add_affinity/forge_discount_percent`, lựa chọn "Mời món khác" (nửa giá, +1).
+- 9 hội thoại mốc `data/dialogue/bond_*.tres` (STORY_BIBLE mục 2c). Lò rèn dùng `get_upgrade_gold_cost` (giảm giá từ Thợ Mỏ Già).
+- Test mới: `tests/test_affinity.gd` (6).

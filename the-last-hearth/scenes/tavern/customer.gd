@@ -4,10 +4,15 @@ extends Node2D
 ## Customer types come with the Hearth Flame (`CustomerData.min_hearth_level`, L5).
 ## S1: interacting opens the customer's dialogue; its "serve" choice hands over the dish (greyed out
 ## while the stash has none).
+## S2: another dish can be served instead (less gold, fewer affinity points). Affinity milestones give
+## a reward at once and play their own dialogue right after the thank-you line (or on the next talk).
 
 @export var data: CustomerData
 ## Seat number. Seat 1 is always open; higher seats open with the Hearth Flame (level 3: seat 2).
 @export var seat: int = 1
+
+## Set when a dish was served from the dialogue: the bond dialogue follows when it closes.
+var _bond_after_dialogue: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _interactable: Interactable = $Interactable
@@ -32,26 +37,90 @@ func get_visit_id() -> StringName:
 
 
 func _on_interacted(_actor: Node2D) -> void:
+	if open_bond_dialogue():
+		return
+	EventBus.dialogue_requested.emit(data.dialogue, get_dialogue_args(), _on_dialogue_action)
+
+
+## Format args of the customer dialogue (name, bond, dish, other dish) and the greyed-out actions.
+func get_dialogue_args() -> Dictionary:
 	var have: int = GameState.stash.count_of(data.wanted_item)
-	var args: Dictionary = {"dish": tr(data.wanted_item.name_key), "have": str(have), "price": str(data.payment)}
+	var other: ItemData = get_other_dish()
+	var args: Dictionary = {
+		"name": tr(data.name_key),
+		"bond": str(GameState.get_bond_level(data)),
+		"bonds": str(data.milestones.size()),
+		"dish": tr(data.wanted_item.name_key),
+		"have": str(have),
+		"other": tr(other.name_key) if other != null else tr(&"DIALOGUE_NO_OTHER_DISH"),
+		"other_have": str(GameState.stash.count_of(other)) if other != null else "0",
+	}
+	var disabled: Array[StringName] = []
 	if have <= 0:
-		args["disabled_actions"] = [&"serve"]
-	EventBus.dialogue_requested.emit(data.dialogue, args, _on_dialogue_action)
+		disabled.append(&"serve")
+	if other == null:
+		disabled.append(&"serve_other")
+	args["disabled_actions"] = disabled
+	return args
+
+
+## Another dish in the stash this customer would take (the one the stash holds most of), or null.
+func get_other_dish() -> ItemData:
+	var best: ItemData = null
+	var totals: Dictionary[ItemData, int] = GameState.stash.get_totals()
+	for item: ItemData in totals:
+		if item != data.wanted_item and item.is_food() and (best == null or totals[item] > totals[best]):
+			best = item
+	return best
+
+
+## Plays the dialogue of a milestone reached but not seen yet. Returns false when there is none.
+func open_bond_dialogue() -> bool:
+	var index: int = GameState.get_unseen_bond(data)
+	if index < 0 or data.milestones[index].dialogue == null:
+		return false
+	GameState.set_flag(GameState.bond_flag(data.id, index, true))
+	EventBus.dialogue_requested.emit(data.milestones[index].dialogue, {"name": tr(data.name_key)}, Callable())
+	return true
 
 
 func _on_dialogue_action(action: StringName) -> void:
+	var served: bool = false
 	if action == &"serve":
-		serve()
+		served = serve()
+	elif action == &"serve_other":
+		served = serve_other()
+	if served and GameState.get_unseen_bond(data) >= 0 and not _bond_after_dialogue:
+		_bond_after_dialogue = true
+		EventBus.dialogue_finished.connect(_on_dialogue_finished, CONNECT_ONE_SHOT)
 
 
-## Hands over one dish from the stash. Returns false (and changes nothing) without one.
+func _on_dialogue_finished(_id: StringName, _skipped: bool) -> void:
+	_bond_after_dialogue = false
+	open_bond_dialogue.call_deferred()
+
+
+## Hands over the wanted dish from the stash. Returns false (and changes nothing) without one.
 func serve() -> bool:
-	if not is_present() or not GameState.stash.remove(data.wanted_item, 1):
+	return _serve(data.wanted_item, data.payment, data.favorite_points)
+
+
+## Hands over another dish (get_other_dish) for part of the price. Returns false without one.
+func serve_other() -> bool:
+	var other: ItemData = get_other_dish()
+	if other == null:
 		return false
-	GameState.add_gold(data.payment)
+	return _serve(other, ceili(data.payment * data.other_pay_percent / 100.0), data.other_points)
+
+
+func _serve(dish: ItemData, price: int, points: int) -> bool:
+	if not is_present() or not GameState.stash.remove(dish, 1):
+		return false
+	GameState.add_gold(price)
 	EventBus.sfx_requested.emit(&"coin")
 	GameState.mark_customer_served(get_visit_id())
-	EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), data.payment])
+	EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
+	GameState.add_affinity(data, points)
 	_refresh()
 	return true
 

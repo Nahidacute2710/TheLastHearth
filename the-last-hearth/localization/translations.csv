@@ -171,3 +171,42 @@ DIALOGUE_OLD_MINER_MINE,"Ash Bats roost where the ceiling is high. Strike the fl
 DIALOGUE_ASH_COURIER_GREET,"Ash on the road again. {dish}, please. It clears the throat.","Tro lại phủ đường. Cho tôi {dish}, nó làm thông cổ."
 DIALOGUE_ASH_COURIER_THANKS,"You carried letters once, didn't you? You have the walk.","Cô từng đưa thư phải không? Nhìn dáng đi là biết."
 DIALOGUE_ASH_COURIER_MINE,Glow moss grows on the damp walls. Pick it before the Hollowed tread on it.,Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên.
+DIALOGUE_CUSTOMER_SPEAKER,{name} · bond {bond}/{bonds},{name} · thân thiết {bond}/{bonds}
+DIALOGUE_SERVE_OTHER,Offer {other} instead (have {other_have}),Mời {other} thay (có {other_have})
+DIALOGUE_NO_OTHER_DISH,another dish,món khác
+BOND_REWARD,%s gives you: %s,%s tặng bạn: %s
+BOND_REWARD_GOLD,%d gold,%d vàng
+BOND_REWARD_FORGE,forge gold costs -%d%%,giá vàng ở lò rèn -%d%%
+BOND_WEARY_TRAVELER_1_1,Strange. At other inns they ask my name. You never do.,Lạ thật. Ở các quán khác người ta hỏi tên tôi. Cô thì không bao giờ hỏi.
+BOND_WEARY_TRAVELER_1_2,"...I knew it once. It is somewhere on the north road, under the ash.","...Tôi từng biết. Nó nằm đâu đó trên con đường phía bắc, dưới lớp tro."
+BOND_WEARY_TRAVELER_1_3,Yes. Here you only need the fire.,Phải. Ở đây chỉ cần lửa.
+BOND_WEARY_TRAVELER_1_C1,What is your name?,Tên anh là gì?
+BOND_WEARY_TRAVELER_1_C2,"Here, nobody needs one.",Ở đây không ai cần tên.
+BOND_WEARY_TRAVELER_2_1,"I have crossed Vael three times. The first time, the mines were lit all night. The second, there was only the sound of picks.","Tôi đã đi qua Vael ba lần. Lần đầu, mỏ sáng đèn suốt đêm. Lần thứ hai, chỉ còn tiếng cuốc."
+BOND_WEARY_TRAVELER_2_2,This time there is only ash falling. Not a sound.,Lần này chỉ có tro rơi. Không một tiếng động.
+BOND_WEARY_TRAVELER_2_3,Some people on the road just stand still and face the mountain. As if someone were calling them.,"Có những người trên đường cứ đứng yên, nhìn về phía núi. Như thể có ai đang gọi họ."
+BOND_WEARY_TRAVELER_3_1,The keeper before you never asked my name either.,Người giữ quán trước cô cũng chưa bao giờ hỏi tên tôi.
+BOND_WEARY_TRAVELER_3_2,"The last night I saw him, he stood at the top of the cellar stairs for a long time. He said the fire was talking to him.","Đêm cuối tôi gặp ông, ông đứng ở đầu cầu thang tầng hầm rất lâu. Ông bảo lửa đang nói chuyện với ông."
+BOND_WEARY_TRAVELER_3_3,"He never told me. He only asked: if someone came in his place, stay a few nights. So the inn would hear voices.","Ông không kể. Ông chỉ dặn: nếu có ai đến thay ông, hãy ở lại vài đêm. Để quán còn nghe tiếng người."
+BOND_WEARY_TRAVELER_3_C1,What did it say?,Lửa nói gì?
+BOND_WEARY_TRAVELER_3_C2,Thank you for telling me.,Cảm ơn anh đã kể.
+BOND_OLD_MINER_1_1,That pickaxe... it hung on that rack back when the old keeper was here.,"Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây."
+BOND_OLD_MINER_1_2,He was no miner. But he went down more often than any of us.,Ông ấy không phải thợ mỏ. Nhưng ông xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
+BOND_OLD_MINER_2_1,"Before the ash, we followed the red coal seams. The deeper we dug, the warmer the coal. Warm as if something down there were breathing.","Trước khi tro rơi, bọn tôi đào theo mạch than đỏ. Càng xuống sâu, than càng ấm. Ấm như có thứ gì dưới đó đang thở."
+BOND_OLD_MINER_2_2,"Then one night shift, the crew on the lower level stopped swinging. Nobody screamed. It just went... quiet.","Rồi một ca đêm, cả đội ở tầng dưới ngừng gõ cuốc. Không ai kêu. Chỉ là... im lặng."
+BOND_OLD_MINER_2_3,"I did. They were still there, picks in hand. But they no longer knew who I was.","Có. Họ vẫn ở đó, tay vẫn cầm cuốc. Nhưng họ không còn nhận ra tôi là ai."
+BOND_OLD_MINER_2_4,Don't be. Just keep the fire burning.,Đừng. Cứ giữ lửa cháy là được.
+BOND_OLD_MINER_2_C1,Did you go down to find them?,Ông có xuống tìm họ không?
+BOND_OLD_MINER_2_C2,I'm sorry.,Tôi rất tiếc.
+BOND_OLD_MINER_3_1,Our foreman kept the keys to every shaft. If you have met him down there... then you know what he is now.,Quản đốc của bọn tôi giữ chìa khóa mọi đường hầm. Nếu cô đã gặp hắn dưới đó... thì cô biết hắn giờ ra sao rồi.
+BOND_OLD_MINER_3_2,"That forge, I built it for the old keeper. Use it. I'll see that the smith's price is gentler for you.",Cái lò rèn kia là tôi dựng cho chủ cũ. Cứ dùng. Tôi sẽ lo để cô được giá rèn nhẹ hơn.
+BOND_ASH_COURIER_1_1,The south road is closed. Ash covers every signpost. I walk it from memory.,Tuyến phía nam đóng rồi. Tro phủ kín mọi biển chỉ đường. Tôi đi bằng trí nhớ.
+BOND_ASH_COURIER_1_2,"You walked that road too, didn't you? Do you remember the bakery at Hollin crossing?","Cô cũng từng đi tuyến đó, phải không? Cô có nhớ lò bánh ở ngã ba Hollin không?"
+BOND_ASH_COURIER_1_3,It is gone now. But I am glad someone still remembers it.,Giờ nó không còn nữa. Nhưng tôi mừng là vẫn có người nhớ.
+BOND_ASH_COURIER_1_4,Then the ash has touched you already. Only a little. Stay near the fire.,Vậy là tro đã chạm tới cô rồi. Chỉ một chút thôi. Ở gần lửa đi.
+BOND_ASH_COURIER_1_C1,I remember.,Tôi nhớ.
+BOND_ASH_COURIER_1_C2,No... I don't.,Không... tôi không nhớ.
+BOND_ASH_COURIER_2_1,"Some letters I could not deliver. The people were still there, but when I read their names aloud, they did not turn around.","Có những lá thư tôi không giao được. Người nhận vẫn còn đó, nhưng khi tôi đọc tên họ, họ không quay lại."
+BOND_ASH_COURIER_2_2,I keep them all. Someone has to remember those names.,Tôi vẫn giữ hết. Phải có ai đó nhớ những cái tên ấy.
+BOND_ASH_COURIER_3_1,A letter came for this inn before you did. No name on it. Only: “For the next one who keeps the fire.”,Có một lá thư gửi tới quán này trước khi cô đến. Không ghi tên người nhận. Chỉ ghi: “Cho người giữ lửa tiếp theo.”
+BOND_ASH_COURIER_3_2,"I delivered it myself. You are holding it, aren't you?","Chính tôi đã giao nó. Cô đang giữ nó, phải không?"

@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
+### S2 — Thân thiết với khách (2026-12-04)
+- Điểm thân thiết: đúng món thích +3, món khác +1 (mời món khác thì khách trả nửa giá). Tên khách trong hội thoại hiện mức thân thiết.
+- 3 mốc mỗi khách: quà nhỏ (nguyên liệu, món, vàng, giảm 15% giá vàng lò rèn) và một đoạn hội thoại riêng gợi về Vael, Tro Lặng và người chủ cũ (bản nháp).
+
 ### S1 — Hội thoại (2026-12-04)
 - Hộp thoại ở đáy màn hình: tên người nói, chữ chạy, click/E để tiếp, Esc bỏ qua, 2–3 lựa chọn, cờ cốt truyện được lưu.
 - Bấm E vào khách mở hội thoại (chào, Đưa món, Hỏi chuyện dưới mỏ, Thôi) thay câu "đang chờ món". Lời thoại bản nháp ở STORY_BIBLE.

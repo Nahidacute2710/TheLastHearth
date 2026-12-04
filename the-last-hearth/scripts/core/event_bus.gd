@@ -67,5 +67,8 @@ signal dialogue_requested(dialogue: DialogueData, args: Dictionary, on_action: C
 ## The DialogueBox closed `dialogue_id`; skipped = closed early with Esc.
 signal dialogue_finished(dialogue_id: StringName, skipped: bool)
 
+## S2: affinity of a customer changed (total points).
+signal affinity_changed(customer_id: StringName, points: int)
+
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
 signal sfx_requested(id: StringName)

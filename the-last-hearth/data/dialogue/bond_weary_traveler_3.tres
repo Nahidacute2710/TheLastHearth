@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_WEARY_TRAVELER_NAME"
+text_key = &"BOND_WEARY_TRAVELER_3_1"
+
+[sub_resource type="Resource" id="Choice_1_0"]
+script = ExtResource("3_choice")
+text_key = &"BOND_WEARY_TRAVELER_3_C1"
+next = 2
+
+[sub_resource type="Resource" id="Choice_1_1"]
+script = ExtResource("3_choice")
+text_key = &"BOND_WEARY_TRAVELER_3_C2"
+next = 2
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_WEARY_TRAVELER_NAME"
+text_key = &"BOND_WEARY_TRAVELER_3_2"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_1_0"), SubResource("Choice_1_1")])
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_WEARY_TRAVELER_NAME"
+text_key = &"BOND_WEARY_TRAVELER_3_3"
+next = -2
+
+[resource]
+script = ExtResource("1_data")
+id = &"bond_weary_traveler_3"
+lines = Array[ExtResource("2_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])

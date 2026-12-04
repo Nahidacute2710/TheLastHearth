@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.4 · Cập nhật: 2026-12-04
+> Phiên bản: 0.5 · Cập nhật: 2026-12-04
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
@@ -52,6 +52,74 @@ Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu c
 
 Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Người Đưa Thư nối với quá khứ Maren (từng đưa thư), mở đường cho nhiệm vụ túi thư (S3).
 
+## 2c. Mốc thân thiết với khách (BẢN NHÁP, S2)
+
+✏️ **Bản nháp 2026-12-04, Claude viết, chờ chủ dự án duyệt.** Mỗi khách có 3 mốc. Đưa đúng món khách thích +3 điểm, món khác +1 điểm (và chỉ trả nửa giá) 🧪. Tới mốc: nhận quà ngay (thông báo), rồi khách kể một đoạn ngay sau câu cảm ơn (nếu lỡ thì lần bấm E sau). Giọng trầm, gợi về Vael, Tro Lặng, người chủ cũ, không giải thích hết. Dữ liệu: `milestones` trong `data/customers/<id>.tres`, hội thoại `data/dialogue/bond_<id>_<n>.tres`, khóa `BOND_<ID>_<n>_<k>` (lựa chọn của Maren: `_C<k>`).
+
+### Lữ Khách
+
+**Mốc 6 điểm: 4 Nấm Hang.**
+
+- Lạ thật. Ở các quán khác người ta hỏi tên tôi. Cô thì không bao giờ hỏi.
+- ...Tôi từng biết. Nó nằm đâu đó trên con đường phía bắc, dưới lớp tro.
+- Phải. Ở đây chỉ cần lửa.
+- Maren chọn: “Tên anh là gì?” / “Ở đây không ai cần tên.” (mỗi lựa chọn dẫn tới một câu cuối khác ở trên, trừ khi cùng một câu).
+
+**Mốc 18 điểm: 2 Súp Nấm.**
+
+- Tôi đã đi qua Vael ba lần. Lần đầu, mỏ sáng đèn suốt đêm. Lần thứ hai, chỉ còn tiếng cuốc.
+- Lần này chỉ có tro rơi. Không một tiếng động.
+- Có những người trên đường cứ đứng yên, nhìn về phía núi. Như thể có ai đang gọi họ.
+
+**Mốc 36 điểm: 30 vàng.**
+
+- Người giữ quán trước cô cũng chưa bao giờ hỏi tên tôi.
+- Đêm cuối tôi gặp ông, ông đứng ở đầu cầu thang tầng hầm rất lâu. Ông bảo lửa đang nói chuyện với ông.
+- Ông không kể. Ông chỉ dặn: nếu có ai đến thay ông, hãy ở lại vài đêm. Để quán còn nghe tiếng người.
+- Maren chọn: “Lửa nói gì?” / “Cảm ơn anh đã kể.” (mỗi lựa chọn dẫn tới một câu cuối khác ở trên, trừ khi cùng một câu).
+
+### Thợ Mỏ Già
+
+**Mốc 3 điểm: 6 Than Hồng.**
+
+- Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây.
+- Ông ấy không phải thợ mỏ. Nhưng ông xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
+
+**Mốc 9 điểm: 3 Cánh Dơi.**
+
+- Trước khi tro rơi, bọn tôi đào theo mạch than đỏ. Càng xuống sâu, than càng ấm. Ấm như có thứ gì dưới đó đang thở.
+- Rồi một ca đêm, cả đội ở tầng dưới ngừng gõ cuốc. Không ai kêu. Chỉ là... im lặng.
+- Có. Họ vẫn ở đó, tay vẫn cầm cuốc. Nhưng họ không còn nhận ra tôi là ai.
+- Đừng. Cứ giữ lửa cháy là được.
+- Maren chọn: “Ông có xuống tìm họ không?” / “Tôi rất tiếc.” (mỗi lựa chọn dẫn tới một câu cuối khác ở trên, trừ khi cùng một câu).
+
+**Mốc 18 điểm: giá vàng ở lò rèn −15%.**
+
+- Quản đốc của bọn tôi giữ chìa khóa mọi đường hầm. Nếu cô đã gặp hắn dưới đó... thì cô biết hắn giờ ra sao rồi.
+- Cái lò rèn kia là tôi dựng cho chủ cũ. Cứ dùng. Tôi sẽ lo để cô được giá rèn nhẹ hơn.
+
+### Người Đưa Thư Đường Tro
+
+**Mốc 3 điểm: 4 Rêu Phát Sáng.**
+
+- Tuyến phía nam đóng rồi. Tro phủ kín mọi biển chỉ đường. Tôi đi bằng trí nhớ.
+- Cô cũng từng đi tuyến đó, phải không? Cô có nhớ lò bánh ở ngã ba Hollin không?
+- Giờ nó không còn nữa. Nhưng tôi mừng là vẫn có người nhớ.
+- Vậy là tro đã chạm tới cô rồi. Chỉ một chút thôi. Ở gần lửa đi.
+- Maren chọn: “Tôi nhớ.” / “Không... tôi không nhớ.” (mỗi lựa chọn dẫn tới một câu cuối khác ở trên, trừ khi cùng một câu).
+
+**Mốc 12 điểm: 2 Trà Rêu Sáng.**
+
+- Có những lá thư tôi không giao được. Người nhận vẫn còn đó, nhưng khi tôi đọc tên họ, họ không quay lại.
+- Tôi vẫn giữ hết. Phải có ai đó nhớ những cái tên ấy.
+
+**Mốc 24 điểm: 40 vàng.**
+
+- Có một lá thư gửi tới quán này trước khi cô đến. Không ghi tên người nhận. Chỉ ghi: “Cho người giữ lửa tiếp theo.”
+- Chính tôi đã giao nó. Cô đang giữ nó, phải không?
+
+Ý đồ: Lữ Khách quên tên mình (Tro Lặng làm người ta quên tên, GDD mục 4) và là người cuối cùng thấy chủ cũ đứng ở cầu thang tầng hầm. Thợ Mỏ Già biết mạch than ấm dưới sâu và đội thợ "im lặng" thành Kẻ Rỗng; ông dựng lò rèn cho chủ cũ. Người Đưa Thư thử trí nhớ của Maren (lựa chọn "không nhớ" gợi rằng tro đã chạm tới cô) và là người đã giao lá thư "cho người giữ lửa tiếp theo". Ngã ba Hollin là địa danh mới (bản nháp).
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -62,6 +130,7 @@ Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Ngư
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.5 | Mốc thân thiết với khách (bản nháp, S2) |
 | 2026-12-04 | 0.4 | Lời thoại khách (bản nháp, S1) |
 | 2026-12-04 | 0.3 | Đoạn thư `LETTER_FOREMAN` (bản nháp) khi hạ boss lần đầu |
 | 2026-11-28 | 0.2 | Bản nháp lá thư người chủ cũ (4 đoạn, mở theo cấp Ngọn Lửa Gốc) |

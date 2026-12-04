@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.14 · Cập nhật: 2026-12-04
+> Phiên bản: 0.15 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -119,6 +119,8 @@
 - **MVP:** ✅ 1 khách, xuất hiện cố định mỗi ngày, yêu cầu 1 món. ❌ Kiên nhẫn, danh tiếng, nhiều khách. **Đã làm ở C5:** `CustomerData` + `weary_traveler.tres`; Lữ Khách mỗi ngày 1 lần, chưa có món thì đứng chờ mãi; giao Súp Nấm từ kho nhận 15 vàng (đã chơi thử 2026-11-28). **VS-E1:** giá lên 30 vàng 🧪; Ngọn Lửa Gốc cấp 3 mở chỗ cho Lữ Khách thứ hai ở bàn khác (`seat = 2`).
 - **L5 (2026-12-04):** 3 loại khách, mỗi loại 1 lần mỗi ngày: Lữ Khách (Súp Nấm, 30 vàng, từ cấp 1), Thợ Mỏ Già (Xiên Cánh Dơi, 50 vàng, từ cấp lửa 2, đứng ở quầy), Người Đưa Thư Đường Tro (Trà Rêu Sáng, 20 vàng, từ cấp lửa 4) 🧪. Cánh Dơi hiếm (10% mỗi con dơi) nên Thợ Mỏ Già là phần thưởng cho người đánh giỏi (xem `ECONOMY_BALANCING.md` mục 6). `CustomerData.min_hearth_level`, `prompt_key`. Mỗi món vừa bán được vừa ăn được: bán lấy vàng hay ăn lấy buff là lựa chọn của người chơi.
 
+- **S2 (2026-12-04):** thân thiết với khách: đúng món thích +3 điểm, món khác +1 (khách trả nửa giá). 3 mốc mỗi khách, mỗi mốc một đoạn hội thoại riêng + quà nhỏ (nguyên liệu, món, vàng; Thợ Mỏ Già mốc 3 giảm 15% giá vàng lò rèn). Lưu trong save. Số mốc: `DECISION_LOG.md`, lời thoại: `STORY_BIBLE.md` mục 2c.
+
 ### 4.3 Kinh tế (Economy)
 - **Chi tiết:** Tiền (`gold`) trong `GameState`. Nguồn thu: phục vụ khách, bán vật phẩm. Chi: mua nguyên liệu, nâng cấp, trang bị.
 - **MVP:** ✅ Chỉ thu tiền từ khách, hiển thị trên HUD. ❌ Cửa hàng, nâng cấp. **Đã làm ở C5:** HUD góc trên phải hiện ngày và vàng.
@@ -152,7 +154,7 @@
   - Cấp 4 (150 + 18): +1 máu tối đa vĩnh viễn.
   - Cấp 5 (250 + 25, L0; trước đó 28): né lướt xa hơn.
   - Mỗi cấp mở 1 đoạn thư của người chủ cũ (`STORY_BIBLE.md` mục 2). Ánh lửa to và sáng dần theo cấp. Dữ liệu: `data/hearth/hearth_levels.tres`. Cấp và đoạn thư được lưu; Chơi mới về cấp 1.
-  - **L0 (2026-12-04):** panel có nút **Đổi vàng lấy Than Hồng**: 15 vàng / 1 than 🧪, tối đa 3 lần mỗi ngày 🧪, than vào thẳng kho, số lần đã đổi trong ngày được lưu. Ẩn ở cấp tối đa. Đây cũng là chỗ tiêu vàng cho người chơi đào ít than.
+  - **L0 (2026-12-04):** panel có nút **Đổi vàng lấy Than Hồng**: 15 vàng / 1 than 🧪, tối đa 3 lần mỗi ngày 🧪, than vào thẳng kho, số lần đã đổi trong ngày được lưu. Ẩn ở cấp tối đa. Đây cũng là chỗ tiêu vàng cho người chơi đào ít than. **Đã bỏ ở S0**, thay bằng Lò Rèn (mục 4.4).
 
 ### 5.2 Nhiệm vụ (Quests)
 - **Chi tiết:** `QuestData` với các mục tiêu (giết X, thu thập Y, mang Z cho NPC). Theo dõi qua signal `EventBus`.
@@ -178,6 +180,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.15 | S2: thân thiết với khách |
 | 2026-12-04 | 0.14 | S1: hệ thống hội thoại, khách nói chuyện khi bấm E |
 | 2026-12-04 | 0.13 | S0: Lò Rèn (nâng cấp vũ khí, chí mạng), bỏ đổi vàng lấy than |
 | 2026-12-04 | 0.12 | L5: Rêu Phát Sáng, 5 công thức + bảng chọn món, buff theo món, 3 loại khách theo cấp lửa |

@@ -159,7 +159,7 @@ func _refresh() -> void:
 		_next_labels[i].text = tr(&"FORGE_MAX_LEVEL") if next == null else tr(&"FORGE_NEXT") % tr(next.description_key)
 		_cost_labels[i].visible = next != null
 		if next != null:
-			_cost_labels[i].text = tr(&"FORGE_COST") % [next.gold_cost, next.coal_cost, tr(coal.name_key), coal_have]
+			_cost_labels[i].text = tr(&"FORGE_COST") % [GameState.get_upgrade_gold_cost(next), next.coal_cost, tr(coal.name_key), coal_have]
 			var short: bool = block == GameState.UPGRADE_NEED_GOLD or block == GameState.UPGRADE_NEED_EMBER
 			_cost_labels[i].modulate = SHORT_COLOR if short else Color.WHITE
 		var button: Button = _buttons[i]
