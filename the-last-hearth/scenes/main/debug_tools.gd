@@ -5,7 +5,7 @@ extends Node
 ## F5: spawn an Ash Bat flock · F6: spawn a Hollow Thrower · F7: spawn a Coal Beetle (next to the player)
 ## Shift+F1: +5 Cave Mushroom in the bag · Shift+F2: +5 in the stash · Shift+F3: next day · Shift+F4: +50 gold
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
-## Shift+F11: raise the Hearth Flame to the next level for free
+## Shift+F11: raise the Hearth Flame to the next level for free · Shift+F5: own every weapon
 ## Ctrl+F2: go to the mine again with the same layout (seed of the last mine, printed in the log)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
@@ -84,6 +84,13 @@ func _handle_shift_key(keycode: Key) -> void:
 		KEY_F9:
 			SaveManager.delete_save()
 			print("Debug: save deleted (%s)" % SaveManager.get_save_path())
+		KEY_F5:
+			for id: StringName in ItemDB.ITEM_PATHS:
+				var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
+				if weapon != null and not GameState.owns_weapon(id):
+					GameState.owned_weapons.append(id)
+			GameState.equip_weapon(GameState.equipped_weapon)
+			print("Debug: all weapons owned")
 		KEY_F10:
 			GameState.stash.add(EMBER_COAL, DEBUG_COAL_AMOUNT)
 		KEY_F11:

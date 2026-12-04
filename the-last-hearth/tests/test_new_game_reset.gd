@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 const MUSHROOM_PATH: String = "res://data/items/cave_mushroom.tres"
 const STEW_PATH: String = "res://data/items/mushroom_stew.tres"
-const RACK_POS: Vector2 = Vector2(736, 386)
+const RACK_POS: Vector2 = Vector2(708, 386)
 
 
 func _state() -> Node:
@@ -86,8 +86,10 @@ func test_new_game_after_playing_resets_everything() -> void:
 	check_eq(_hud().get("max_health"), 5, "HUD health back to 5 pips")
 	check_eq(_hud().get("buff_pips"), 0, "HUD shows no buff pips")
 	var rack: Node = level().find_child("WeaponRack", true, false)
-	check(rack.get_node("WeaponSprite").get("visible"), "rack shows the pickaxe again")
-	check(rack.get_node("Interactable").get("enabled"), "pickaxe can be taken again")
+	check(rack.call("is_on_rack", &"rusty_pickaxe"), "rack shows the pickaxe again")
+	check(not rack.call("is_shown_as_owned", &"rusty_pickaxe"), "rack shows nothing as owned")
+	check_eq(rack.call("get_prompt_key"), &"PROMPT_TAKE_PICKAXE", "pickaxe can be taken again")
+	check((state.get("owned_weapons") as Array).is_empty(), "owned weapons reset")
 	check(level().find_child("WearyTraveler", true, false).call("is_present"), "traveler is back")
 	check_eq(_display().call("get_day_text"), "Ngày 1", "HUD day reset (locale kept)")
 	check_eq(_display().call("get_gold_text"), "0 vàng", "HUD gold reset")
@@ -136,7 +138,7 @@ func test_continue_after_menu_replaces_state_with_the_save() -> void:
 	check_eq(_display().call("get_day_text"), "Day 3", "HUD day matches the save")
 	check_eq(_display().call("get_gold_text"), "65 gold", "HUD gold matches the save")
 	check_eq(_hud().call("get_item_count_text"), "×0", "HUD bag count matches")
-	check(not level().find_child("WeaponRack", true, false).get_node("Interactable").get("enabled"), "rack empty: saved weapon equipped")
+	check(not level().find_child("WeaponRack", true, false).call("is_on_rack", &"rusty_pickaxe"), "rack without the pickaxe: saved weapon equipped")
 
 
 func test_continue_after_new_game_in_same_session() -> void:

@@ -42,6 +42,8 @@ signal hearth_level_changed(level: int)
 signal hearth_kindled(level: int)
 ## The player used the hearth in the tavern (HearthPanel opens).
 signal hearth_panel_requested
+## The player used the weapon rack in the tavern (WeaponPanel opens with these weapons).
+signal weapon_rack_requested(weapons: Array[WeaponData])
 
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
 signal sfx_requested(id: StringName)

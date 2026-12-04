@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_smith_hammer_placeholder.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+damage = 4
+attack_cooldown = 0.7
+knockback = 300.0
+hit_active_time = 0.12
+swing_duration = 0.22
+swing_move_factor = 0.25
+hit_stop_time = 0.08
+reach = 16.0
+hit_radius = 15.0
+swing_tint = Color(1, 0.7, 0.45, 1)
+mining_damage = 3
+charge_time = 0.8
+charge_move_factor = 0.35
+charged_damage = 7
+charged_knockback = 480.0
+charged_size_factor = 1.5
+charged_mining_factor = 2
+price = 150
+id = &"smith_hammer"
+name_key = &"ITEM_SMITH_HAMMER_NAME"
+icon = ExtResource("2_icon")
+max_stack = 1
+description_key = &"WEAPON_SMITH_HAMMER_DESC"

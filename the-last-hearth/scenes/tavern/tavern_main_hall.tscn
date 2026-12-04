@@ -37,7 +37,7 @@ unique_name_in_owner = true
 y_sort_enabled = true
 
 [node name="WeaponRack" parent="Entities" instance=ExtResource("7_rack")]
-position = Vector2(736, 376)
+position = Vector2(708, 376)
 
 [node name="CookingStation" parent="Entities" instance=ExtResource("8_stove")]
 position = Vector2(520, 100)

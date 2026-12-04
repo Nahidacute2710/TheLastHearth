@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.9 · Cập nhật: 2026-12-04
+> Phiên bản: 0.10 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -73,6 +73,7 @@
   - Đòn đánh theo **hướng chuột** (✅ ĐÃ CHỐT 2026-11-27). **Đã làm ở B2:** `WeaponPivot` (script `PlayerAttack`) xoay theo hướng chuột, hiện vệt vung placeholder và bật hitbox trong `hit_active_time`. Lấy Cuốc Chim ở giá treo cạnh nắp hầm (`GameState.equipped_weapon`). Trúng đòn thì hit-stop: `Level.hit_stop()` tắt xử lý `%Entities` trong thời gian ngắn, không dùng `Engine.time_scale` nên fade và UI không bị ảnh hưởng. Không rung màn hình ở MVP (✅ chốt).
   - Có cooldown, knockback, i-frames ngắn sau khi bị đánh. **Đã làm ở B4:** player 5 máu, bị đánh thì bất tử 0,8 s (nhấp nháy) và bị đẩy lùi 0,15 s (đã chơi thử 2026-11-28); HUD ô máu góc trên trái. Quái không gây sát thương khi chạm thân.
   - Phản hồi: nháy trắng, hitstop, rung camera.
+- **L3 (2026-12-04), đòn tụ lực + 3 vũ khí:** nhấn giữ chuột trái để tụ lực (thanh nhỏ trên đầu, tiếng ngân lên; đầy thì thanh vàng cam nhấp nháy + tiếng "ting"); thả ra khi đầy = đòn tụ lực (sát thương cao hơn, vòng đánh to hơn, đẩy xa hơn, đào ×2), thả sớm = đòn thường. Khi tụ đi chậm; né hoặc bị đánh thì mất lực. Đòn thường ra lúc thả chuột. Máu quái và sát thương nhân đôi (Cuốc Chim 2). Ba vũ khí trong `data/items/`: **Cuốc Chim** (cân bằng, miễn phí), **Dao Phay Bếp** (nhanh, ngắn, nhẹ, đào chậm, 60 vàng 🧪), **Búa Thợ Rèn** (chậm, rộng, đẩy mạnh, đào nhanh, 150 vàng 🧪). Giá vũ khí trong quán: lần đầu lấy Cuốc Chim, sau đó mở bảng mua / chọn vũ khí mang theo. Vũ khí đã mua giữ mãi (cả khi chết), lưu trong save, mất khi Chơi mới.
 - **Đầu vào:** `WeaponData`. **Đầu ra:** Signal chết → rơi đồ, nhiệm vụ.
 - **MVP:** ✅ 1 vũ khí cận chiến, đánh 1 hướng. ❌ Combo, kỹ năng, vũ khí tầm xa.
 - **Khi player chết (✅ ĐÃ CHỐT):** màn hình fade, tỉnh dậy trong quán với máu đầy, áp dụng bảng mất/giữ ở GDD mục 6. Không thêm hình phạt khác khi chưa được duyệt. **Đã làm ở B4:** chờ 0,6 s, fade, tỉnh dậy ở điểm `default` trong quán, giữ vũ khí đã trang bị; bảng mất đồ làm ở CP-C.
@@ -169,6 +170,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.10 | L3: đòn tụ lực, Dao Phay Bếp, Búa Thợ Rèn, giá vũ khí |
 | 2026-12-04 | 0.9 | L2: Dơi Tro, Kẻ Ném Đá Rỗng, Bọ Giáp Than; tổ hợp quái theo phòng |
 | 2026-12-04 | 0.8 | L1: mỏ ghép ngẫu nhiên từ phòng mẫu theo seed, tầm nhìn và tìm đường của quái |
 | 2026-12-04 | 0.7 | L0: 3 vỉa, 5 nấm, cấp 5 cần 25 than, đổi vàng lấy than |

@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
+### L3 — Đòn tụ lực và 3 vũ khí, VS-D phần 1 (2026-12-04)
+- Giữ chuột trái để tụ lực (thanh trên đầu + âm báo), thả ra đánh mạnh, rộng, đẩy xa hơn; bấm nhanh vẫn là đòn thường.
+- Dao Phay Bếp (nhanh, ngắn, đào chậm) và Búa Thợ Rèn (chậm, rộng, đẩy mạnh, đào nhanh) mua ở giá vũ khí trong quán; vũ khí đã mua giữ mãi và được lưu.
+- Máu quái và sát thương vũ khí nhân đôi (số cú đánh với Cuốc Chim không đổi); phím debug Shift+F5 sở hữu mọi vũ khí.
+
 ### L2 — Ba quái mới (2026-12-04)
 - Dơi Tro (bầy 3–4, lượn rồi lao, rơi Cánh Dơi), Kẻ Ném Đá Rỗng (giữ khoảng cách, vệt ngắm, đá bị tường chặn), Bọ Giáp Than (có giáp, húc tường thì choáng, rơi 2–3 Than Hồng); mỗi quái có tiếng lấy đà riêng.
 - Mỗi phòng mẫu có tổ hợp quái riêng; phím debug F5 bầy dơi, F6 Kẻ Ném, F7 Bọ Giáp.

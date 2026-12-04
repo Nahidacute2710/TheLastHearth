@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 
 const HurtboxScript: Script = preload("res://scripts/components/hurtbox_component.gd")
 const HealthComponentScript: Script = preload("res://scripts/components/health_component.gd")
-const RACK_POS: Vector2 = Vector2(736, 386)
+const RACK_POS: Vector2 = Vector2(708, 386)
 
 
 func _game_state() -> Node:
@@ -21,8 +21,9 @@ func test_rack_equips_pickaxe_once() -> void:
 	await tap(&"interact")
 	var weapon: Resource = _game_state().get("equipped_weapon")
 	check(weapon != null and weapon.get("id") == &"rusty_pickaxe", "rack equips the rusty pickaxe")
-	var rack_area: Area2D = level().find_child("WeaponRack", true, false).get_node("Interactable") as Area2D
-	check(not rack_area.get("enabled"), "rack is empty after taking the pickaxe")
+	var rack: Node = level().find_child("WeaponRack", true, false)
+	check(not rack.call("is_on_rack", &"rusty_pickaxe"), "the pickaxe left the rack")
+	check_eq(rack.call("get_prompt_key"), &"PROMPT_WEAPON_RACK", "the rack now opens the weapon panel")
 
 
 func test_swing_hits_in_aim_direction_only_and_respects_cooldown() -> void:

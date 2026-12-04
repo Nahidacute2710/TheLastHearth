@@ -15,6 +15,8 @@ const KINDLE_NEED_GOLD: StringName = &"need_gold"
 const KINDLE_NEED_EMBER: StringName = &"need_ember"
 
 var equipped_weapon: WeaponData = null
+## Weapons bought (or taken) at the rack: kept for good, also after death. Ids, in order of getting them.
+var owned_weapons: Array[StringName] = []
 var bag: Inventory = Inventory.new(BAG_SLOTS)
 var stash: Inventory = Inventory.new(STASH_SLOTS)
 var day: int = 1
@@ -40,14 +42,35 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 
 
+## Carries `weapon` (and owns it from now on).
 func equip_weapon(weapon: WeaponData) -> void:
 	equipped_weapon = weapon
+	if weapon != null and not owned_weapons.has(weapon.id):
+		owned_weapons.append(weapon.id)
 	EventBus.weapon_equipped.emit(weapon)
 
 
-## True when the item is equipped, in the bag or in the stash.
+func owns_weapon(id: StringName) -> bool:
+	return owned_weapons.has(id)
+
+
+func can_buy_weapon(weapon: WeaponData) -> bool:
+	return weapon != null and not owns_weapon(weapon.id) and gold >= weapon.price
+
+
+## Pays for `weapon` and carries it. Returns false and changes nothing when it is owned or gold is short.
+func buy_weapon(weapon: WeaponData) -> bool:
+	if not can_buy_weapon(weapon):
+		return false
+	add_gold(-weapon.price)
+	equip_weapon(weapon)
+	EventBus.autosave_requested.emit()
+	return true
+
+
+## True when the item is an owned weapon, in the bag or in the stash.
 func owns_item_id(id: StringName) -> bool:
-	if equipped_weapon != null and equipped_weapon.id == id:
+	if owns_weapon(id) or (equipped_weapon != null and equipped_weapon.id == id):
 		return true
 	return bag.has_item_id(id) or stash.has_item_id(id)
 
@@ -211,6 +234,7 @@ func start_new_game() -> void:
 ## Any new session field must be cleared here (a test checks the common ones).
 func _clear_session() -> void:
 	equipped_weapon = null
+	owned_weapons.clear()
 	bag.clear()
 	stash.clear()
 	day = 1
@@ -274,6 +298,7 @@ func to_dict() -> Dictionary:
 		"day": day,
 		"gold": gold,
 		"equipped_weapon": String(equipped_weapon.id) if equipped_weapon != null else "",
+		"owned_weapons": owned_weapons.map(func(id: StringName) -> String: return String(id)),
 		"stash": stash.to_array(),
 		"customer_served_day": served,
 		"max_health_buff": max_health_buff,
@@ -292,6 +317,13 @@ func from_dict(data: Dictionary) -> void:
 	gold = maxi(int(data["gold"]), 0)
 	var weapon_id: StringName = StringName(str(data["equipped_weapon"]))
 	equipped_weapon = ItemDB.get_item(weapon_id) as WeaponData if weapon_id != &"" else null
+	# Saves from before L3 have no owned list: the equipped weapon is the only one owned.
+	for id: Variant in data.get("owned_weapons", []) as Array:
+		var owned_id: StringName = StringName(str(id))
+		if ItemDB.get_item(owned_id) is WeaponData and not owned_weapons.has(owned_id):
+			owned_weapons.append(owned_id)
+	if equipped_weapon != null and not owned_weapons.has(equipped_weapon.id):
+		owned_weapons.append(equipped_weapon.id)
 	stash.load_array(data["stash"] as Array)
 	var served: Dictionary = data.get("customer_served_day", {}) as Dictionary
 	for customer_id: Variant in served:

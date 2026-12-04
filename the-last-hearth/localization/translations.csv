@@ -95,3 +95,15 @@ LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows y
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
 LETTER_HEARTH_4,"I dug too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã đào quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
 LETTER_HEARTH_5,The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
+ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
+ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
+WEAPON_RUSTY_PICKAXE_DESC,"Balanced. Mines a vein in 3 swings.","Cân bằng. Đào vỉa than 3 cú."
+WEAPON_KITCHEN_CLEAVER_DESC,"Fast and short, light hits. Mines slowly.","Nhanh, tầm ngắn, đòn nhẹ. Đào chậm."
+WEAPON_SMITH_HAMMER_DESC,"Slow and wide, knocks enemies far. Mines fast.","Chậm, đánh rộng, đẩy quái văng xa. Đào nhanh."
+WEAPON_RACK_TITLE,Weapon Rack,Giá Vũ Khí
+WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
+WEAPON_RACK_EQUIPPED,Carrying,Đang mang
+WEAPON_RACK_EQUIP,Carry,Mang theo
+WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
+WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Hold the attack button to charge a strong blow.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Giữ chuột trái để tụ lực đánh mạnh."
+PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí

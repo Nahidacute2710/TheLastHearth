@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## The whole MVP loop through real input where possible, checking data AND what the HUD shows:
 ## new game → pickaxe → mine → kill a miner → pick mushrooms → back → cook → eat → serve → save → reload.
 
-const RACK_POS: Vector2 = Vector2(736, 386)
+const RACK_POS: Vector2 = Vector2(708, 386)
 const HATCH_POS: Vector2 = Vector2(688, 418)
 const LADDER_POS: Vector2 = Vector2(64, 44)
 const STOVE_POS: Vector2 = Vector2(520, 110)
@@ -140,5 +140,5 @@ func test_full_mvp_loop() -> void:
 	check_eq(hud.get("max_health"), 7, "HUD 7 pips after reload")
 	check_eq(hud.get("buff_pips"), 2, "HUD buff pips after reload")
 	check_eq(hud.call("get_item_count_text"), "×0", "HUD bag count after reload")
-	check(not level().find_child("WeaponRack", true, false).get_node("Interactable").get("enabled"), "rack empty after reload")
+	check(not level().find_child("WeaponRack", true, false).call("is_on_rack", &"rusty_pickaxe"), "pickaxe not on the rack after reload")
 	check(not level().find_child("WearyTraveler", true, false).call("is_present"), "traveler gone until tomorrow")

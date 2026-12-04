@@ -235,6 +235,8 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.has("hearth_letters") and not state["hearth_letters"] is Array:
 		return false
+	if state.has("owned_weapons") and not state["owned_weapons"] is Array:
+		return false
 	for key: String in ["ember_trade_day", "ember_trade_count"]:
 		if state.has(key) and not (state[key] is float or state[key] is int):
 			return false
