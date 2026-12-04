@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.11 · Cập nhật: 2026-12-04
+> Phiên bản: 0.12 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -156,7 +156,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
     }
   }
   ```
-- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4).
+- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
@@ -205,6 +205,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **L2:** `_begin_windup()` vào WINDUP và phát `EnemyData.windup_sfx`; `_flinches()` (mặc định: không có `super_armor` hoặc đang STUNNED) quyết định bị ngắt + đẩy lùi khi trúng đòn; đang STUNNED thì nhân `stunned_damage_factor`. Quái mới ở `scenes/enemies/`: `AshBat` + `AshBatFlock` (Node2D sinh 3–4 dơi lúc vào cây, `expected_count()` cho mô phỏng), `HollowThrower` (`%AimLine`), `ThrownRock` (Node2D + `HitboxComponent`, raycast World mỗi bước, không cần layer mới), `CoalBeetle` (`%ChargeLine`, va tường lúc húc → STUNNED). Thân lao/húc dùng `HitboxComponent` `%BodyHitbox` bật trong lúc đánh.
 - **L3 (vũ khí):** `PlayerAttack` có `begin_charge()` / `release_charge(direction)` / `cancel_charge()`; `Player` gọi chúng khi nhấn/thả action `attack` (`attack_towards()` vẫn là đòn thường ngay, dùng trong test). Hitbox co giãn theo `WeaponData.reach`/`hit_radius` (scale đều Area2D, bán kính gốc 11). `HitboxComponent.mining_damage` dùng cho hurtbox có `takes_mining_damage` (vỉa than). `ChargeIndicator` (Node2D vẽ bằng `_draw`) trên đầu player. `GameState.owned_weapons` + `buy_weapon()`; `EventBus.weapon_rack_requested(weapons)` mở `WeaponPanel` (UILayer, dừng game như HearthPanel).
 - **L4 (boss):** `MineLayout.generate(..., with_boss = true)` gắn phòng `BOSS_TEMPLATE` (−2) sau cùng, `boss_room` là chỉ số của nó. `AbandonedMine._setup_boss()` đặt `HollowForeman.arena` (Rect2 toàn cục của phòng, thu vào 24 px) và `BossGate` ở cửa. `HollowForeman` (kế thừa `Enemy`, dữ liệu `BossData extends EnemyData`) ghi đè `can_see_target()` = player trong arena; `GroundMarker` (Node2D `_draw`) vẽ vòng báo trước. HUD: `BossBar` nghe `EventBus.boss_fight_started / boss_health_changed / boss_fight_ended`. Phần thưởng: `GameState.record_foreman_kill(letter_key)` (đặt `foreman_defeated`, thêm đoạn thư, phát `EventBus.foreman_defeated(first)`); save thêm `foreman_defeated` (không bắt buộc).
+- **L5 (món và khách):** `ItemData` có nhóm "Food buff" (`buff_max_health`, `buff_damage`, `buff_speed_percent`, `buff_dodge_cooldown_percent`, `buff_regen_interval`, `is_food()`, `get_buff_text()`). `GameState.food_buff` + `get_food_*()` được `Player` (tốc độ, hồi né, hồi máu trong mỏ) và `PlayerAttack` (sát thương) đọc; `max_health_buff` vẫn giữ, đồng bộ theo món. `EventBus.food_buff_changed(item)` cho HUD (`%FoodIcon`), `EventBus.cook_panel_requested(stove)` cho `CookPanel` (UILayer của Main). Bếp: `recipes: Array[RecipeData]`, `cook(recipe) -> bool`, `get_batch_size(recipe)`. `RecipeData.requires_foreman` + `is_unlocked()`. Khách: `CustomerData.min_hearth_level`, `prompt_key`; node `OldMiner`, `AshCourier` trong `tavern_main_hall.tscn`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -314,6 +315,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.12 | L5: `food_buff` trong save, buff món trong `ItemData`, `CookPanel`, khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss trong `MineLayout`, `HollowForeman`, `BossBar`, `foreman_defeated` trong save |
 | 2026-12-04 | 0.10 | L3: đòn tụ lực, `mining_damage`, `owned_weapons` trong save, `WeaponPanel` |
 | 2026-12-04 | 0.9 | L2: `windup_sfx`, `super_armor`/STUNNED, 3 quái mới, `ThrownRock` |

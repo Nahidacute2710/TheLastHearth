@@ -12,7 +12,7 @@
 | L2 — 3 quái mới | `depth/l2-enemies` | ✅ Xong | (xem `git log`) |
 | L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ✅ Xong | (xem `git log`) |
 | L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ✅ Xong | (xem `git log`) |
-| L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ○ Chưa làm | |
+| L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ✅ Xong | (xem `git log`) |
 | Cuối lô — balance-check, phím debug, báo cáo | `main` | ○ Chưa làm | |
 
 ## Yêu cầu tóm tắt (để không phải đọc lại tin nhắn)
@@ -53,3 +53,8 @@
 - Đã làm: phòng boss gắn sau phòng sâu nhất (`MineLayout.boss_room`), cổng cảnh báo (`BossGate`: 2 lò lửa, thông báo, tù và), `HollowForeman` (đập đất / lao / gọi 2 Thợ Mỏ, pha 2, giáp, choáng khi đâm tường), `BossBar` trên HUD, phần thưởng lần đầu (10 than + `LETTER_FOREMAN` + `foreman_defeated`), lần sau 4–5 than; 6 tiếng tạm boss; Ctrl+F3 tới cửa boss.
 - Test mới: `test_boss.gd` (10 test: 300 seed boss sâu nhất 1 cửa, cổng cảnh báo + boss không ra ngoài, thanh máu vào/ra, đập đất, lao + choáng, gọi quân, pha 2 + combo, thưởng lần đầu/lần sau, lưu/chơi mới + đoạn thư ở lò sưởi, phím debug).
 - Dành cho L5: `GameState.foreman_defeated` / `EventBus.foreman_defeated` để mở công thức từ boss. Mô phỏng kinh tế bỏ qua phòng boss (chưa tính than boss).
+
+### L5 — ✅ (2026-12-04)
+- L5a+b: Rêu Phát Sáng (4/8 phòng, 2 rêu/bụi), 4 món mới + `ItemData` nhóm buff, `GameState.food_buff` (1 món/chuyến, lưu, save cũ → Súp), `CookPanel` chọn món ở bếp, icon món trên HUD, Lẩu Than Hồng khóa tới khi hạ boss. Test `test_food_dishes.gd` (11 test); test bếp cũ chuyển sang bấm nút trong bảng (`cook_in_panel()` trong `test_case.gd`).
+- L5c: Thợ Mỏ Già (Xiên, 45 vàng, cấp 2), Người Đưa Thư Đường Tro (Trà, 40 vàng, cấp 4); `CustomerData.min_hearth_level`, `prompt_key`. Phím debug Shift+F6/F7, Ctrl+F4/F5. Test `test_customer_types.gd` (5 test).
+- Còn nợ cuối lô: đưa món mới, khách mới, rêu, giá vũ khí và than từ boss vào mô phỏng kinh tế; kiểm tra nhịp 2/5/8/12 và người giỏi nhanh hơn.

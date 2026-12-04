@@ -28,7 +28,7 @@ func test_panel_shows_cost_and_why_it_cannot_kindle() -> void:
 	check(_panel().call("is_open"), "interacting opens the panel")
 	check(tree.paused, "the world is paused")
 	check_eq(_panel().call("get_level_text"), "Level 1 / 5", "level text")
-	check_eq(_panel().call("get_unlock_text"), "Unlocks: The stove cooks 2 dishes at once, faster", "unlock text")
+	check_eq(_panel().call("get_unlock_text"), "Unlocks: The stove cooks 2 dishes at once, faster; the Old Miner visits", "unlock text")
 	check_eq(_panel().call("get_gold_text"), "Gold: 0 / 30", "gold have / need")
 	check_eq(_panel().call("get_ember_text"), "Ember Coal in stash: 0 / 5", "coal have / need")
 	check(not _panel().call("is_kindle_enabled"), "Kindle disabled")
@@ -69,7 +69,7 @@ func test_kindling_from_the_panel() -> void:
 	await tap(&"pause")
 	await wait(0.1)
 	var messages: PackedStringArray = main.find_child("Toast", true, false).call("get_messages")
-	check(messages.has("The Hearth reached level 2: The stove cooks 2 dishes at once, faster"), "toast (%s)" % str(messages))
+	check(messages.has("The Hearth reached level 2: The stove cooks 2 dishes at once, faster; the Old Miner visits"), "toast (%s)" % str(messages))
 	check(int(tree.root.get_node("SaveManager").call("read_save")["data"]["game_state"]["hearth_level"]) == 2, "kindling autosaves")
 
 

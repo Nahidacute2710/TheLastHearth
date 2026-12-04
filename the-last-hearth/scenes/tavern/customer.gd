@@ -1,6 +1,7 @@
 extends Node2D
 ## A customer who visits once per day and waits (forever) for one dish from the tavern stash.
 ## Whether today's visit is done is stored in GameState, so it survives level reloads.
+## Customer types come with the Hearth Flame (`CustomerData.min_hearth_level`, L5).
 
 @export var data: CustomerData
 ## Seat number. Seat 1 is always open; higher seats open with the Hearth Flame (level 3: seat 2).
@@ -12,6 +13,7 @@ extends Node2D
 
 func _ready() -> void:
 	_sprite.texture = data.sprite
+	_interactable.prompt_key = data.prompt_key
 	_interactable.interacted.connect(_on_interacted)
 	EventBus.day_changed.connect(_on_day_changed)
 	EventBus.hearth_level_changed.connect(_on_day_changed)
@@ -43,6 +45,7 @@ func _on_day_changed(_day: int) -> void:
 
 
 func _refresh() -> void:
-	var present: bool = seat <= GameState.get_customer_slots() and not GameState.is_customer_served_today(get_visit_id())
+	var present: bool = seat <= GameState.get_customer_slots() and GameState.hearth_level >= data.min_hearth_level \
+			and not GameState.is_customer_served_today(get_visit_id())
 	visible = present
 	_interactable.enabled = present

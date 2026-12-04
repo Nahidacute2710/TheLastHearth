@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.11 · Cập nhật: 2026-12-04
+> Phiên bản: 0.12 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -112,10 +112,12 @@
 - **Mục đích:** Biến tài nguyên dungeon thành giá trị (tiền + buff).
 - **Chi tiết:** Tương tác với bếp → chọn công thức có đủ nguyên liệu → trừ nguyên liệu → sau `cook_time` nhận món. Dữ liệu từ `RecipeData`.
 - **MVP:** ✅ 1 công thức, 1 bếp, nấu xong ngay hoặc chờ vài giây. **Đã làm ở C4:** `RecipeData` (`ingredients: Array[RecipeIngredient]`, `result`, `cook_time`), `data/recipes/mushroom_stew.tres` (2 Nấm Hang → 1 Súp Nấm, 1,5 s (đã chơi thử 2026-11-28)). Nguyên liệu lấy từ kho quán, món nằm trong kho đến khi giao.
+- **L5 (2026-12-04):** bếp mở bảng chọn món (`CookPanel`, dừng game) với 5 công thức: Súp Nấm (2 Nấm Hang), Xiên Cánh Dơi (2 Cánh Dơi + 1 Nấm), Trà Rêu Sáng (2 Rêu Phát Sáng), Bánh Rêu Nướng (1 Rêu + 2 Nấm), Lẩu Than Hồng (2 Nấm + 1 Cánh Dơi + 2 Than Hồng; hiện "???" cho tới khi hạ Quản Đốc Rỗng) 🧪. Mỗi dòng ghi cần gì, kho đang có bao nhiêu, buff khi ăn; nút ghi "Thiếu" / "Kho đầy" khi không nấu được. Rêu Phát Sáng mọc sẵn ở 4/8 phòng mẫu (2 rêu mỗi bụi) 🧪.
 
 ### 4.2 Khách hàng (Customers)
 - **Chi tiết:** Khách đến, ngồi vào chỗ, yêu cầu món. Player mang món đến (tương tác) → nhận tiền. Khách có độ kiên nhẫn; hết kiên nhẫn thì bỏ đi.
 - **MVP:** ✅ 1 khách, xuất hiện cố định mỗi ngày, yêu cầu 1 món. ❌ Kiên nhẫn, danh tiếng, nhiều khách. **Đã làm ở C5:** `CustomerData` + `weary_traveler.tres`; Lữ Khách mỗi ngày 1 lần, chưa có món thì đứng chờ mãi; giao Súp Nấm từ kho nhận 15 vàng (đã chơi thử 2026-11-28). **VS-E1:** giá lên 30 vàng 🧪; Ngọn Lửa Gốc cấp 3 mở chỗ cho Lữ Khách thứ hai ở bàn khác (`seat = 2`).
+- **L5 (2026-12-04):** 3 loại khách, mỗi loại 1 lần mỗi ngày: Lữ Khách (Súp Nấm, 30 vàng, từ cấp 1), Thợ Mỏ Già (Xiên Cánh Dơi, 45 vàng, từ cấp lửa 2, đứng ở quầy), Người Đưa Thư Đường Tro (Trà Rêu Sáng, 40 vàng, từ cấp lửa 4) 🧪. `CustomerData.min_hearth_level`, `prompt_key`. Mỗi món vừa bán được vừa ăn được: bán lấy vàng hay ăn lấy buff là lựa chọn của người chơi.
 
 ### 4.3 Kinh tế (Economy)
 - **Chi tiết:** Tiền (`gold`) trong `GameState`. Nguồn thu: phục vụ khách, bán vật phẩm. Chi: mua nguyên liệu, nâng cấp, trang bị.
@@ -161,6 +163,7 @@
 ### 5.4 Buff từ món ăn
 - **Chi tiết:** Ăn món trước khi xuống dungeon → buff tạm thời trong chuyến đi (ví dụ +máu tối đa).
 - **MVP:** ✅ Đã làm ở D3 (2026-11-28): ở quán, chọn Súp Nấm trong kho (panel túi đồ) → "Ăn" → +2 máu tối đa (`ItemData.buff_max_health`) cho chuyến xuống mỏ kế tiếp; HUD thêm 2 ô màu vàng cam; mất khi về quán hoặc khi chết; mỗi chuyến 1 lần; có trong save (`max_health_buff`). Món duy nhất của MVP vừa bán được vừa ăn được.
+- **L5 (2026-12-04):** mọi món đều ăn được, **1 món mỗi chuyến** (`GameState.food_buff`): Súp Nấm +2 máu tối đa; Xiên Cánh Dơi +1 sát thương mỗi đòn; Trà Rêu Sáng +20% tốc độ chạy; Bánh Rêu Nướng né hồi nhanh hơn 40%; Lẩu Than Hồng +1 máu tối đa và hồi 1 máu mỗi 10 s khi ở trong mỏ 🧪. HUD có icon món đang hiệu lực cạnh ô máu. Mất khi về quán hoặc khi chết.
 
 ### 5.5 Ngôn ngữ (Localization)
 - **✅ ĐÃ CHỐT:** hỗ trợ tiếng Anh và tiếng Việt. Mọi văn bản hiển thị (UI, tên vật phẩm, thoại) dùng khóa dịch, không viết cứng trong script. Kiến trúc ở TECHNICAL_ARCHITECTURE.md mục 5.1.
@@ -172,6 +175,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.12 | L5: Rêu Phát Sáng, 5 công thức + bảng chọn món, buff theo món, 3 loại khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss, Quản Đốc Rỗng |
 | 2026-12-04 | 0.10 | L3: đòn tụ lực, Dao Phay Bếp, Búa Thợ Rèn, giá vũ khí |
 | 2026-12-04 | 0.9 | L2: Dơi Tro, Kẻ Ném Đá Rỗng, Bọ Giáp Than; tổ hợp quái theo phòng |

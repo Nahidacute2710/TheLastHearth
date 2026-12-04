@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
+### L5 — Quán sâu hơn, VS-E2 (2026-12-04)
+- Rêu Phát Sáng mọc trong mỏ; bếp có bảng chọn 5 món (Súp Nấm, Xiên Cánh Dơi, Trà Rêu Sáng, Bánh Rêu Nướng, Lẩu Than Hồng mở sau khi hạ boss).
+- Mỗi món cho 1 buff ở chuyến sau (máu, sát thương, tốc độ, hồi né, hồi máu trong mỏ); mỗi chuyến ăn 1 món; HUD hiện icon món đang có hiệu lực; buff được lưu.
+- Thợ Mỏ Già (cấp lửa 2, thích Xiên Cánh Dơi, 45 vàng) và Người Đưa Thư Đường Tro (cấp lửa 4, thích Trà Rêu Sáng, 40 vàng) ghé quán.
+- Phím debug: Shift+F6 +5 Cánh Dơi và +5 Rêu vào kho, Shift+F7 mỗi món 1 phần vào kho, Ctrl+F4 coi như đã hạ boss, Ctrl+F5 xóa buff món.
+
 ### L4 — Boss Quản Đốc Rỗng, VS-D phần 2 (2026-12-04)
 - Phòng boss luôn là phòng sâu nhất, cửa có lò lửa đỏ và lời cảnh báo; boss chỉ đánh trong phòng của nó.
 - Ba đòn có báo trước (đập đất, lao thẳng, gọi 2 Thợ Mỏ Rỗng), pha 2 khi còn nửa máu (nhanh hơn, nối đòn), thanh máu boss.

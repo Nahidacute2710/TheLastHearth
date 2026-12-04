@@ -19,6 +19,10 @@ TOAST_MISSING_INGREDIENTS,Need %d %s in the stash,Cần %d %s trong kho
 TOAST_DISH_COOKED,Cooked %s,Đã nấu xong %s
 CUSTOMER_WEARY_TRAVELER_NAME,Weary Traveler,Lữ Khách
 PROMPT_SERVE_STEW,Serve Mushroom Stew,Mang Súp Nấm ra
+CUSTOMER_OLD_MINER_NAME,Old Miner,Thợ Mỏ Già
+CUSTOMER_ASH_COURIER_NAME,Ash Road Courier,Người Đưa Thư Đường Tro
+PROMPT_SERVE_SKEWER,Serve Bat Wing Skewer,Mang Xiên Cánh Dơi ra
+PROMPT_SERVE_TEA,Serve Glowmoss Tea,Mang Trà Rêu Sáng ra
 TOAST_CUSTOMER_WAITING,%s is waiting for %s,%s đang chờ %s
 TOAST_CUSTOMER_PAID,%s paid %d gold,%s trả %d vàng
 HUD_DAY,Day %d,Ngày %d
@@ -87,9 +91,9 @@ HEARTH_TRADE_BUTTON,Trade,Đổi
 HEARTH_TRADE_NONE_LEFT,No trades left today,Hôm nay đã hết lượt đổi
 TOAST_HEARTH_KINDLED,The Hearth reached level %d: %s,Ngọn Lửa Gốc lên cấp %d: %s
 HEARTH_UNLOCK_1,A faint fire,Ngọn lửa le lói
-HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster","Bếp nấu 2 món một lần, nhanh hơn"
+HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster; the Old Miner visits","Bếp nấu 2 món một lần, nhanh hơn; Thợ Mỏ Già ghé quán"
 HEARTH_UNLOCK_3,A second traveler comes each day,Mỗi ngày có thêm một Lữ Khách
-HEARTH_UNLOCK_4,"+1 max health, for good",+1 máu tối đa vĩnh viễn
+HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits","+1 máu tối đa vĩnh viễn; Người Đưa Thư Đường Tro ghé quán"
 HEARTH_UNLOCK_5,Your dodge dashes further,Né lướt xa hơn
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."

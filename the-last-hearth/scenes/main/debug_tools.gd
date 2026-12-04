@@ -8,6 +8,9 @@ extends Node
 ## Shift+F11: raise the Hearth Flame to the next level for free · Shift+F5: own every weapon
 ## Ctrl+F2: go to the mine again with the same layout (seed of the last mine, printed in the log)
 ## Ctrl+F3: go to the boss door (Hollow Foreman) of the current mine, or of a new mine from the tavern
+## Shift+F6: +5 Bat Wing and +5 Glowing Moss in the stash · Shift+F7: one of every dish in the stash
+## Ctrl+F4: mark the Hollow Foreman as beaten (unlocks the Ember Hotpot recipe, no reward)
+## Ctrl+F5: clear this run's food buff (eat again)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -18,6 +21,10 @@ const FAR_SPAWN_OFFSET: Vector2 = Vector2(90.0, 0.0)
 const SPAWN_OFFSET: Vector2 = Vector2(40.0, 0.0)
 const MUSHROOM: ItemData = preload("res://data/items/cave_mushroom.tres")
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
+const INGREDIENTS: Array[ItemData] = [
+	preload("res://data/items/bat_wing.tres"),
+	preload("res://data/items/glow_moss.tres"),
+]
 const DEBUG_ITEM_AMOUNT: int = 5
 const DEBUG_COAL_AMOUNT: int = 10
 const DEBUG_GOLD_AMOUNT: int = 50
@@ -94,6 +101,14 @@ func _handle_shift_key(keycode: Key) -> void:
 			print("Debug: all weapons owned")
 		KEY_F10:
 			GameState.stash.add(EMBER_COAL, DEBUG_COAL_AMOUNT)
+		KEY_F6:
+			for item: ItemData in INGREDIENTS:
+				GameState.stash.add(item, DEBUG_ITEM_AMOUNT)
+		KEY_F7:
+			for id: StringName in ItemDB.ITEM_PATHS:
+				var item: ItemData = ItemDB.get_item(id)
+				if item.is_food():
+					GameState.stash.add(item, 1)
 		KEY_F11:
 			if GameState.kindle_hearth(true):
 				print("Debug: Hearth Flame level %d" % GameState.hearth_level)
@@ -119,6 +134,12 @@ func _handle_ctrl_key(keycode: Key) -> void:
 				MineScript.set("start_at_boss_gate", true)
 				SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")
 			print("Debug: boss door")
+		KEY_F4:
+			GameState.foreman_defeated = true
+			print("Debug: Hollow Foreman marked as beaten")
+		KEY_F5:
+			GameState.call(&"_set_food_buff", null)
+			print("Debug: food buff cleared")
 
 
 ## Adds an enemy (or a flock) beside the player, in the current level.
