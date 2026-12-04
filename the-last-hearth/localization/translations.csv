@@ -23,7 +23,6 @@ CUSTOMER_OLD_MINER_NAME,Old Miner,Thợ Mỏ Già
 CUSTOMER_ASH_COURIER_NAME,Ash Road Courier,Người Đưa Thư Đường Tro
 PROMPT_SERVE_SKEWER,Serve Bat Wing Skewer,Mang Xiên Cánh Dơi ra
 PROMPT_SERVE_TEA,Serve Glowmoss Tea,Mang Trà Rêu Sáng ra
-TOAST_CUSTOMER_WAITING,%s is waiting for %s,%s đang chờ %s
 TOAST_CUSTOMER_PAID,%s paid %d gold,%s trả %d vàng
 HUD_DAY,Day %d,Ngày %d
 HUD_GOLD,%d gold,%d vàng
@@ -158,3 +157,17 @@ COOK_BUSY,Cooking…,Đang nấu…
 COOK_LOCKED_NAME,???,???
 COOK_LOCKED,Defeat the Hollow Foreman to learn this dish,Hạ Quản Đốc Rỗng để học món này
 COOK_HINT,"Dishes go to the stash. Eat one per run (Tab) or serve it for gold.","Món ăn vào kho. Mỗi chuyến ăn 1 món (Tab), hoặc bán cho khách."
+DIALOGUE_HINT,Click / E to continue · Esc to skip,Click / E để tiếp · Esc để bỏ qua
+DIALOGUE_SERVE,Serve {dish} (have {have}),Đưa {dish} (có {have})
+DIALOGUE_ASK_MINE,Ask about the mine,Hỏi chuyện dưới mỏ
+DIALOGUE_LEAVE,Leave,Thôi
+CHAR_MAREN_NAME,Maren,Maren
+DIALOGUE_WEARY_TRAVELER_GREET,The road was long. Anything warm? A {dish} would do.,Đường dài quá. Có gì nóng không? Một bát {dish} là đủ.
+DIALOGUE_WEARY_TRAVELER_THANKS,Warm all the way down. Thank you.,Ấm tới tận bụng. Cảm ơn cô.
+DIALOGUE_WEARY_TRAVELER_MINE,"Mushrooms grow in the dark corners down there. They don't mind the ash. Maybe they're the only ones.","Nấm mọc ở mấy góc tối dưới đó. Chúng chẳng ngại tro. Có lẽ chỉ có chúng là không ngại."
+DIALOGUE_OLD_MINER_GREET,"Hm. One {dish}, if the bats were kind to you today.","Hừm. Cho một {dish}, nếu hôm nay lũ dơi chịu thua cô."
+DIALOGUE_OLD_MINER_THANKS,Tastes like the old shifts. Before the ash.,Vị như mấy ca mỏ ngày xưa. Hồi chưa có tro.
+DIALOGUE_OLD_MINER_MINE,"Ash Bats roost where the ceiling is high. Strike the flock, not the one. Few of them drop a wing whole.","Dơi Tro đậu chỗ trần cao. Đánh cả bầy, đừng đuổi một con. Hiếm con nào rơi lại nguyên cánh."
+DIALOGUE_ASH_COURIER_GREET,"Ash on the road again. {dish}, please. It clears the throat.","Tro lại phủ đường. Cho tôi {dish}, nó làm thông cổ."
+DIALOGUE_ASH_COURIER_THANKS,"You carried letters once, didn't you? You have the walk.","Cô từng đưa thư phải không? Nhìn dáng đi là biết."
+DIALOGUE_ASH_COURIER_MINE,Glow moss grows on the damp walls. Pick it before the Hollowed tread on it.,Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên.

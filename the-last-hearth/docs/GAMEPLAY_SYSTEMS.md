@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.13 · Cập nhật: 2026-12-04
+> Phiên bản: 0.14 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -161,6 +161,7 @@
 ### 5.3 Hội thoại (Dialogue)
 - **Chi tiết:** Dữ liệu hội thoại ở `data/dialogues/`. Cân nhắc addon Dialogue Manager ❓ hoặc tự viết hệ thống đơn giản.
 - **MVP:** ❌ Chỉ hộp thoại 1 dòng khi tương tác với khách.
+- **S1 (2026-12-04):** ✅ hộp thoại dưới đáy màn hình (tên người nói, chữ chạy, click/E để tiếp, Esc bỏ qua, 2–3 lựa chọn, đặt cờ cốt truyện). Dữ liệu `DialogueData` trong `data/dialogue/`. Bấm E vào khách: chào, Đưa món / Hỏi chuyện dưới mỏ / Thôi. Cờ lưu trong save.
 
 ### 5.4 Buff từ món ăn
 - **Chi tiết:** Ăn món trước khi xuống dungeon → buff tạm thời trong chuyến đi (ví dụ +máu tối đa).
@@ -177,6 +178,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.14 | S1: hệ thống hội thoại, khách nói chuyện khi bấm E |
 | 2026-12-04 | 0.13 | S0: Lò Rèn (nâng cấp vũ khí, chí mạng), bỏ đổi vàng lấy than |
 | 2026-12-04 | 0.12 | L5: Rêu Phát Sáng, 5 công thức + bảng chọn món, buff theo món, 3 loại khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss, Quản Đốc Rỗng |

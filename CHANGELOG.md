@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
+### S1 — Hội thoại (2026-12-04)
+- Hộp thoại ở đáy màn hình: tên người nói, chữ chạy, click/E để tiếp, Esc bỏ qua, 2–3 lựa chọn, cờ cốt truyện được lưu.
+- Bấm E vào khách mở hội thoại (chào, Đưa món, Hỏi chuyện dưới mỏ, Thôi) thay câu "đang chờ món". Lời thoại bản nháp ở STORY_BIBLE.
+
 ### S0 — Lò Rèn (2026-12-04)
 - Bỏ nút đổi vàng lấy Than Hồng ở panel lò sưởi (save cũ vẫn đọc được).
 - Lò Rèn trong quán: mỗi vũ khí rèn được 3 cấp hợp tính cách (Cuốc Chim cân bằng, Dao Phay Bếp nhanh + chí mạng, Búa Thợ Rèn sát thương + đẩy lùi), giá vàng + Than Hồng, cấp cao cần Ngọn Lửa Gốc cao hơn. Cấp rèn được lưu, Chơi mới xóa.

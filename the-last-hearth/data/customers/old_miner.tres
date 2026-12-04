@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/customer_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/characters/customers/chr_old_miner_placeholder.png" id="2_sprite"]
 [ext_resource type="Resource" path="res://data/items/bat_wing_skewer.tres" id="3_dish"]
+[ext_resource type="Resource" path="res://data/dialogue/customer_old_miner.tres" id="9_dialogue"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,3 +14,4 @@ wanted_item = ExtResource("3_dish")
 payment = 50
 prompt_key = &"PROMPT_SERVE_SKEWER"
 min_hearth_level = 2
+dialogue = ExtResource("9_dialogue")

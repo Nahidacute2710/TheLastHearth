@@ -48,6 +48,7 @@ func _play_a_while() -> void:
 	player().global_position = Vector2(430, 340)
 	await wait_physics(5)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	state.get("stash").call("add", load(MUSHROOM_PATH), 7)
 	state.call("advance_day")
 	state.call("advance_day")

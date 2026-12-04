@@ -126,10 +126,10 @@ func test_level_3_opens_a_second_traveler() -> void:
 	check(second.call("is_present"), "second traveler appears at level 3")
 	_stash().add(load(STEW_PATH), 2)
 	var gold_before: int = _state().get("gold")
-	first.get_node("Interactable").call("interact", player())
+	check(first.call("serve"), "serve the first")
 	check(not first.call("is_present"), "first traveler served")
 	check(second.call("is_present"), "second traveler still waiting")
-	second.get_node("Interactable").call("interact", player())
+	check(second.call("serve"), "serve the second")
 	check(not second.call("is_present"), "second traveler served")
 	var payment: int = (load("res://data/customers/weary_traveler.tres") as CustomerData).payment
 	check_eq(int(_state().get("gold")) - gold_before, payment * 2, "both paid")

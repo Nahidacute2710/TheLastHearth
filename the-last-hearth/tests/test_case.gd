@@ -119,6 +119,25 @@ func cook_in_panel(index: int = 0) -> void:
 	await tree.process_frame
 
 
+## S1: the open DialogueBox (null when Main is not loaded).
+func dialogue_box() -> Node:
+	return main.find_child("DialogueBox", true, false) if main != null else null
+
+
+## With a customer's dialogue open (after interact): picks "serve" (choice 1) and reads to the end.
+## Closes the dialogue anyway when serving is greyed out.
+func serve_in_dialogue() -> void:
+	var box: Node = dialogue_box()
+	check(box.call("is_open"), "customer dialogue is open")
+	box.call("reveal")
+	box.call("choose", 0)
+	box.call("reveal")
+	box.call("advance")
+	if box.call("is_open"):
+		box.call("skip")
+	await tree.process_frame
+
+
 func hold(action: StringName, seconds: float) -> void:
 	Input.action_press(action)
 	await wait(seconds)

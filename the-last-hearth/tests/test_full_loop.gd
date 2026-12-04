@@ -117,6 +117,7 @@ func test_full_mvp_loop() -> void:
 
 	# Serve the traveler.
 	await _interact_at(TRAVELER_POS)
+	await serve_in_dialogue()
 	check_eq(_state().get("gold"), 30, "paid 30 gold")
 	check_eq(display.call("get_gold_text"), "30 gold", "HUD gold")
 	check_eq(_state().get("stash").call("count_of", stew), 0, "both stews used")

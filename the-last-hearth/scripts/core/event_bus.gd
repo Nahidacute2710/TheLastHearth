@@ -60,5 +60,12 @@ signal forge_panel_requested(weapons: Array[WeaponData])
 ## S0: a weapon was upgraded at the forge to `level` (1..3).
 signal weapon_upgraded(weapon: WeaponData, level: int)
 
+## S1: show `dialogue` in the DialogueBox. `args` fills `{name}` placeholders (Strings) and may hold
+## "disabled_actions" (Array of action ids shown greyed out). `on_action` (may be empty) is called
+## with the action of each choice the player picks.
+signal dialogue_requested(dialogue: DialogueData, args: Dictionary, on_action: Callable)
+## The DialogueBox closed `dialogue_id`; skipped = closed early with Esc.
+signal dialogue_finished(dialogue_id: StringName, skipped: bool)
+
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
 signal sfx_requested(id: StringName)

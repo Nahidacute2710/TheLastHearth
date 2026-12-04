@@ -96,6 +96,7 @@ func test_autosave_on_return_from_mine_and_after_serving_not_in_mine() -> void:
 	player().global_position = Vector2(430, 340)
 	await wait_physics(5)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	saved = _saves().call("read_save")["data"]
 	check_eq(int(saved["game_state"]["gold"]), 30, "autosave after serving the traveler")
 

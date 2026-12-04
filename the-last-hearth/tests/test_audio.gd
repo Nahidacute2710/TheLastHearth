@@ -94,6 +94,7 @@ func test_world_events_play_sounds() -> void:
 	player().global_position = Vector2(430, 340)
 	await wait_physics(5)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	check(_played().has(&"coin"), "coin sound when the customer pays")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)

@@ -9,7 +9,7 @@
 | Phần | Nhánh | Trạng thái |
 |---|---|---|
 | S0 — Lò Rèn (bỏ đổi vàng lấy than) | `story/s0-forge` | ✅ Xong |
-| S1 — Hệ thống hội thoại | `story/s1-dialogue` | ○ Chưa làm |
+| S1 — Hệ thống hội thoại | `story/s1-dialogue` | ✅ Xong |
 | S2 — Thân thiết với khách | `story/s2-affinity` | ○ Chưa làm |
 | S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ○ Chưa làm |
 | S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ○ Chưa làm |
@@ -34,3 +34,8 @@
 - Lò Rèn ở (592, 384) trong quán + `ForgePanel`. Giá 45/90/135 + 10/18/26 than (Búa 55/110/165 + 12/20/30), cấp n cần lửa n + 2.
 - Mô phỏng: rèn hết 9 ngày sau cấp 5 (bình thường, giỏi), chậm 12. `ECONOMY_BALANCING.md` mục 7.
 - Test mới: `tests/test_forge.gd` (7), `test_economy.gd` +1. Phím debug Ctrl+F6.
+
+### S1 — ✅ (2026-12-04)
+- `DialogueData/Line/Choice` (`scripts/data/`), `DialogueBox` trong `Main/UILayer`, `EventBus.dialogue_requested/finished`, `GameState.story_flags` (lưu, reset).
+- 3 hội thoại khách `data/dialogue/customer_*.tres` (chào, Đưa món, Hỏi chuyện dưới mỏ, Thôi, cảm ơn). Bản nháp ở STORY_BIBLE mục 2b.
+- Test mới: `tests/test_dialogue.gd` (5); test cũ phục vụ khách dùng `serve_in_dialogue()` (`test_case.gd`).

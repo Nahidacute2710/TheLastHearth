@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.3 · Cập nhật: 2026-12-04
+> Phiên bản: 0.4 · Cập nhật: 2026-12-04
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
@@ -40,6 +40,18 @@ Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu c
 
 Ý đồ: đoạn 3 nối với GDD (người nhiễm Tro Lặng quên tên nhau); đoạn 4 gợi nguồn Tro Lặng ở dưới sâu (GDD mục 4, câu hỏi mở); đoạn 5 gợi "Ngọn Lửa Gốc kháng cự vì đang canh giữ một thứ", để ngỏ cho VS-F.
 
+## 2b. Lời thoại của khách (BẢN NHÁP, S1)
+
+✏️ **Bản nháp 2026-12-04, Claude viết, chờ chủ dự án duyệt.** Bấm E vào khách mở hội thoại: lời chào (nhắc món họ muốn), rồi 3 lựa chọn: **Đưa món (có N)** (mờ khi kho không có), **Hỏi chuyện dưới mỏ** (một câu mẹo chơi, giọng nhân vật), **Thôi**. Đưa món xong khách nói một câu cảm ơn. Dữ liệu: `data/dialogue/customer_<id>.tres`, khóa `DIALOGUE_<ID>_GREET / _THANKS / _MINE`. `{dish}` là tên món.
+
+| Khách | Lời chào | Cảm ơn | Chuyện dưới mỏ |
+|---|---|---|---|
+| Lữ Khách | Đường dài quá. Có gì nóng không? Một bát {dish} là đủ. | Ấm tới tận bụng. Cảm ơn cô. | Nấm mọc ở mấy góc tối dưới đó. Chúng chẳng ngại tro. Có lẽ chỉ có chúng là không ngại. |
+| Thợ Mỏ Già | Hừm. Cho một {dish}, nếu hôm nay lũ dơi chịu thua cô. | Vị như mấy ca mỏ ngày xưa. Hồi chưa có tro. | Dơi Tro đậu chỗ trần cao. Đánh cả bầy, đừng đuổi một con. Hiếm con nào rơi lại nguyên cánh. |
+| Người Đưa Thư Đường Tro | Tro lại phủ đường. Cho tôi {dish}, nó làm thông cổ. | Cô từng đưa thư phải không? Nhìn dáng đi là biết. | Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên. |
+
+Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Người Đưa Thư nối với quá khứ Maren (từng đưa thư), mở đường cho nhiệm vụ túi thư (S3).
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -50,6 +62,7 @@ Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu c
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.4 | Lời thoại khách (bản nháp, S1) |
 | 2026-12-04 | 0.3 | Đoạn thư `LETTER_FOREMAN` (bản nháp) khi hạ boss lần đầu |
 | 2026-11-28 | 0.2 | Bản nháp lá thư người chủ cũ (4 đoạn, mở theo cấp Ngọn Lửa Gốc) |
 | 2026-11-28 | 0.1 | Bản khởi tạo: nhân vật chính Maren (bản đầu) |

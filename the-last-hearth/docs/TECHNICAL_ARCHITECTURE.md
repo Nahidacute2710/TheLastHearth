@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.13 · Cập nhật: 2026-12-04
+> Phiên bản: 0.14 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -156,7 +156,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
     }
   }
   ```
-- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
+- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
@@ -214,6 +214,13 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Combat đọc `GameState.get_active_weapon()`: bản sao đã cộng nâng cấp (`forged_weapon(weapon, level)`, có cache), hoặc chính resource khi chưa rèn. `equipped_weapon` vẫn là resource gốc (giá vũ khí, save, so sánh). `forged_weapon` nằm trong `GameState` chứ không trong `WeaponData` vì script nhắc tới class của chính nó bị rò resource lúc thoát.
 - `PlayerAttack._swing` tung chí mạng bằng `crit_rng` (test gieo seed được), `last_swing_crit`.
 - Scene: `scenes/interactions/forge.tscn` (phát `EventBus.forge_panel_requested(weapons)`), `scenes/ui/forge_panel.tscn` trong `Main/UILayer`. Panel nghe `gold_changed`, `weapon_upgraded`, `GameState.stash.changed`.
+
+## 6.7 Hội thoại (✅ S1, 2026-12-04)
+
+- Dữ liệu: `DialogueData` (`id`, `lines`), `DialogueLine` (`speaker_key`, `text_key`, `choices`, `next`: -1 = dòng sau, -2 = hết, `set_flag`), `DialogueChoice` (`text_key`, `action`, `next`: -1 = hết, `set_flag`, `requires_flag`, `hidden_by_flag`) trong `scripts/data/`. Instance ở `data/dialogue/`.
+- Mở: `EventBus.dialogue_requested(dialogue, args, on_action)`. `args` điền `{tên}` trong chữ (`String.format`) và có thể có `"disabled_actions"`. `on_action` (Callable, có thể rỗng) nhận action của lựa chọn; Callable của node đã free thì bỏ qua (`is_valid`). Đóng: `EventBus.dialogue_finished(id, skipped)`.
+- `DialogueBox` (`scenes/ui/dialogue_box.tscn`, trong `Main/UILayer`): dừng game, `PROCESS_MODE_ALWAYS`, xử lý trong `_input` (Esc đóng và nuốt phím nên menu tạm dừng không mở). Truy cập cho test: `reveal`, `advance`, `choose(i)`, `skip`, `get_text`, `get_speaker_text`, `get_choice_count`, `is_choice_enabled`.
+- Cờ: `GameState.story_flags`, `has_flag`, `set_flag`. Khách: `CustomerData.dialogue`; `customer.gd` gửi `{dish, have, price}` và tắt action `serve` khi kho không có món; `serve()` dùng chung cho test.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -323,6 +330,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.14 | S1: mục 6.7 hội thoại, `story_flags` trong save |
 | 2026-12-04 | 0.13 | S0: mục 6.6 Lò Rèn, `weapon_levels` trong save, bỏ đổi vàng lấy than |
 | 2026-12-04 | 0.12 | L5: `food_buff` trong save, buff món trong `ItemData`, `CookPanel`, khách theo cấp lửa |
 | 2026-12-04 | 0.11 | L4: phòng boss trong `MineLayout`, `HollowForeman`, `BossBar`, `foreman_defeated` trong save |

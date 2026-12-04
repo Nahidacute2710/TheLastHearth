@@ -25,8 +25,13 @@ func test_traveler_waits_without_stew() -> void:
 	player().global_position = TRAVELER_POS
 	await wait_physics(5)
 	await tap(&"interact")
+	var box: Node = dialogue_box()
+	check(box.call("is_open"), "talking opens the dialogue")
+	box.call("reveal")
+	check_eq(box.call("get_choice_text", 0), "1. Serve Mushroom Stew (have 0)", "serve choice shows the stash")
+	check(not box.call("is_choice_enabled", 0), "cannot serve without stew")
+	await serve_in_dialogue()
 	check(_traveler().call("is_present"), "traveler keeps waiting")
-	check(_messages().has("Weary Traveler is waiting for Mushroom Stew"), "waiting message (%s)" % str(_messages()))
 	check_eq(_state().get("gold"), 0, "no gold")
 
 
@@ -39,6 +44,7 @@ func test_serving_stew_pays_gold_and_traveler_returns_next_day() -> void:
 	player().global_position = TRAVELER_POS
 	await wait_physics(5)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	check_eq(_state().get("gold"), 30, "traveler pays 30 gold")
 	check_eq(_state().get("stash").call("count_of", stew), 1, "one stew taken from the stash")
 	check(not _traveler().call("is_present"), "traveler leaves after being served")

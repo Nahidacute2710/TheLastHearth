@@ -43,6 +43,8 @@ var hearth_level: int = 1
 var hearth_letters: Array[StringName] = []
 ## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
 var foreman_defeated: bool = false
+## S1: story flags set by dialogues and events, in the order they were set.
+var story_flags: Array[StringName] = []
 ## S0: forge level per weapon id (missing = 0, not upgraded).
 var weapon_levels: Dictionary[StringName, int] = {}
 
@@ -271,6 +273,16 @@ func forged_weapon(weapon: WeaponData, level: int) -> WeaponData:
 	return copy
 
 
+func has_flag(flag: StringName) -> bool:
+	return story_flags.has(flag)
+
+
+## Sets a story flag (no-op for an empty or already set flag).
+func set_flag(flag: StringName) -> void:
+	if flag != &"" and not story_flags.has(flag):
+		story_flags.append(flag)
+
+
 ## Records a Hollow Foreman kill. The first one also reveals `letter_key` (a letter part shown at
 ## the hearth). Returns true for the first kill.
 func record_foreman_kill(letter_key: StringName) -> bool:
@@ -351,6 +363,7 @@ func _clear_session() -> void:
 	hearth_letters.clear()
 	foreman_defeated = false
 	weapon_levels.clear()
+	story_flags.clear()
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -417,6 +430,7 @@ func to_dict() -> Dictionary:
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
 		"foreman_defeated": foreman_defeated,
 		"weapon_levels": _weapon_levels_to_dict(),
+		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
 	}
 
 
@@ -462,6 +476,9 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	# Saves from before S1 have no story flags.
+	for flag: Variant in data.get("story_flags", []) as Array:
+		set_flag(StringName(str(flag)))
 	# Every level reached reveals its letter part, even if the saved list missed it.
 	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
 		if not hearth_letters.has(letter):

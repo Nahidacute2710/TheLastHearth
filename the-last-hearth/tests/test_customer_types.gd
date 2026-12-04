@@ -31,6 +31,7 @@ func _serve_at(at: Vector2) -> void:
 	player().global_position = at
 	await wait_physics(5)
 	await tap(&"interact")
+	await serve_in_dialogue()
 
 
 func test_customer_types_differ() -> void:
@@ -71,10 +72,10 @@ func test_old_miner_pays_50_for_a_skewer() -> void:
 	check_eq((_customer("OldMiner").get_node("Interactable") as Interactable).prompt_key, &"PROMPT_SERVE_SKEWER", "prompt names the skewer")
 	_state().get("stash").call("add", load("res://data/items/mushroom_stew.tres"), 1)
 	await _serve_at(MINER_POS)
-	check(_messages().has("Old Miner is waiting for Bat Wing Skewer"), "waits for his own dish (%s)" % str(_messages()))
 	check_eq(_state().get("gold"), 0, "stew is not accepted")
 	_state().get("stash").call("add", skewer, 1)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	check_eq(_state().get("gold"), 50, "paid 50")
 	check_eq(_display().call("get_gold_text"), "50 gold", "HUD gold")
 	check(_messages().has("Old Miner paid 50 gold"), "paid toast")
@@ -93,10 +94,10 @@ func test_courier_pays_20_for_tea_or_the_tea_can_be_eaten() -> void:
 	# Eat it instead of selling it: the courier then has nothing to buy.
 	check(_state().call("eat_from_stash", tea), "ate the tea")
 	await _serve_at(COURIER_POS)
-	check(_messages().has("Ash Road Courier is waiting for Glowmoss Tea"), "courier waits (%s)" % str(_messages()))
 	check_eq(_state().get("gold"), 0, "no gold for an eaten dish")
 	_state().get("stash").call("add", tea, 1)
 	await tap(&"interact")
+	await serve_in_dialogue()
 	check_eq(_state().get("gold"), 20, "paid 20")
 	check_eq(_display().call("get_gold_text"), "20 gold", "HUD gold")
 	var saved: Dictionary = tree.root.get_node("SaveManager").call("read_save")["data"]["game_state"]

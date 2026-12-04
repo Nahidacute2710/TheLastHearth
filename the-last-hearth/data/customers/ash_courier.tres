@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/customer_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/characters/customers/chr_ash_courier_placeholder.png" id="2_sprite"]
 [ext_resource type="Resource" path="res://data/items/glow_moss_tea.tres" id="3_dish"]
+[ext_resource type="Resource" path="res://data/dialogue/customer_ash_courier.tres" id="9_dialogue"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,3 +14,4 @@ wanted_item = ExtResource("3_dish")
 payment = 20
 prompt_key = &"PROMPT_SERVE_TEA"
 min_hearth_level = 4
+dialogue = ExtResource("9_dialogue")
