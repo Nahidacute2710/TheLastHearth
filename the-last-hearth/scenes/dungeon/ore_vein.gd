@@ -3,6 +3,7 @@ extends StaticBody2D
 ## A coal vein in the mine. Solid like a rock; the pickaxe hits its own hurtbox (EnemyHurtbox layer,
 ## so the player's weapon reaches it, but enemy attacks, which only look at PlayerHurtbox, never do).
 ## Hitting a vein only damages the vein: it is not an enemy, emits no enemy signal and drops no enemy loot.
+## Health 6; each swing deals the weapon's mining damage (Pickaxe 2 = 3 swings).
 ## Breaks after a few hits and drops its loot (Ember Coal) as single pickups around it.
 
 const PICKUP_SCENE: PackedScene = preload("res://scenes/items/pickup.tscn")
@@ -39,6 +40,7 @@ func _process(delta: float) -> void:
 		_sprite.position = Vector2.ZERO
 
 
+## Health left (not swings: a swing takes WeaponData.mining_damage).
 func get_hits_left() -> int:
 	return _health.current_health
 

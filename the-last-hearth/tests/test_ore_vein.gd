@@ -102,7 +102,7 @@ func test_three_swings_break_the_vein_and_drop_two_or_three_coal() -> void:
 	await wait_physics(2)
 	player().call("attack_towards", Vector2.RIGHT)
 	await wait(0.45)
-	check_eq(vein.call("get_hits_left"), 2, "one swing takes one hit")
+	check_eq(vein.call("get_hits_left"), 4, "one Pickaxe swing takes 2 of 6 health")
 	check(played.has(&"ore_hit"), "ore_hit sound on a hit")
 	check(not played.has(&"hit"), "no flesh hit sound on the vein")
 	var swings: int = 1 + await _mine(vein, 5)

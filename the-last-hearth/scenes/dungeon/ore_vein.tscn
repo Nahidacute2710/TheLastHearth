@@ -40,7 +40,7 @@ shape = SubResource("RectangleShape2D_base")
 [node name="Health" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3_health")
-max_health = 3
+max_health = 6
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
 unique_name_in_owner = true
@@ -49,6 +49,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("4_hurtbox")
 health = NodePath("../Health")
+takes_mining_damage = true
 hit_sfx = &"ore_hit"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]

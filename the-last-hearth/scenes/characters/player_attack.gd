@@ -2,11 +2,25 @@ class_name PlayerAttack
 extends Node2D
 ## Weapon pivot of the player. Rotates toward the aim direction, shows the swing placeholder
 ## and drives the hitbox using the equipped WeaponData from GameState.
+## L3: holding the attack button charges; releasing after WeaponData.charge_time swings a charged
+## attack (more damage, bigger circle, more knockback), releasing earlier swings a normal attack.
 
 signal attack_landed(hurtbox: HurtboxComponent)
 
+## Hit circle radius in player.tscn (WeaponData.hit_radius scales from it).
+const BASE_HIT_RADIUS: float = 11.0
+## The swing arc is drawn this far behind the hit circle centre.
+const SWING_SPRITE_BACK: float = 4.0
+const CHARGED_TINT_BOOST: float = 1.4
+const CHARGED_SWING_TIME_FACTOR: float = 1.4
+
+## True when the last swing was a charged one.
+var last_swing_charged: bool = false
+
 var _cooldown_left: float = 0.0
 var _swing_left: float = 0.0
+## Seconds the attack has been held; negative when not charging.
+var _charge_held: float = -1.0
 
 @onready var _hitbox: HitboxComponent = $Hitbox
 @onready var _swing_sprite: Sprite2D = $SwingSprite
@@ -24,26 +38,91 @@ func _physics_process(delta: float) -> void:
 		_swing_left -= delta
 		if _swing_left <= 0.0:
 			_swing_sprite.visible = false
+	if _charge_held >= 0.0:
+		var weapon: WeaponData = GameState.equipped_weapon
+		if weapon == null:
+			cancel_charge()
+			return
+		var was_full: bool = _charge_held >= weapon.charge_time
+		_charge_held += delta
+		if not was_full and _charge_held >= weapon.charge_time:
+			EventBus.sfx_requested.emit(&"charge_ready")
 
 
-## Returns true when a swing started.
+## Normal swing right away. Returns true when a swing started.
 func attack_towards(direction: Vector2) -> bool:
 	var weapon: WeaponData = GameState.equipped_weapon
 	if weapon == null or _cooldown_left > 0.0:
 		return false
-	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
-	_hitbox.damage = weapon.damage
-	_hitbox.knockback_force = weapon.knockback
-	_hitbox.activate(weapon.hit_active_time)
-	_swing_left = weapon.swing_duration
-	_swing_sprite.visible = true
-	_cooldown_left = weapon.attack_cooldown
-	EventBus.sfx_requested.emit(&"swing")
+	_swing(weapon, direction, false)
 	return true
+
+
+## Starts charging (attack button pressed). Returns true when charging started.
+func begin_charge() -> bool:
+	if GameState.equipped_weapon == null or _charge_held >= 0.0 or _cooldown_left > 0.0:
+		return false
+	_charge_held = 0.0
+	EventBus.sfx_requested.emit(&"charge_up")
+	return true
+
+
+## Attack button released: charged swing when held long enough, else a normal swing.
+## Returns true when a swing started.
+func release_charge(direction: Vector2) -> bool:
+	var weapon: WeaponData = GameState.equipped_weapon
+	if _charge_held < 0.0 or weapon == null:
+		cancel_charge()
+		return false
+	var full: bool = _charge_held >= weapon.charge_time
+	_charge_held = -1.0
+	_swing(weapon, direction, full)
+	return true
+
+
+func cancel_charge() -> void:
+	_charge_held = -1.0
+
+
+func is_charging() -> bool:
+	return _charge_held >= 0.0
+
+
+## 0..1 while charging (1 = a release now gives a charged swing), 0 otherwise.
+func get_charge_ratio() -> float:
+	var weapon: WeaponData = GameState.equipped_weapon
+	if _charge_held < 0.0 or weapon == null:
+		return 0.0
+	return clampf(_charge_held / maxf(weapon.charge_time, 0.01), 0.0, 1.0)
 
 
 func is_swinging() -> bool:
 	return _swing_left > 0.0
+
+
+## Radius of the hit circle of the last swing (for tests and debug).
+func get_hit_radius() -> float:
+	return BASE_HIT_RADIUS * _hitbox.scale.x
+
+
+func _swing(weapon: WeaponData, direction: Vector2, charged: bool) -> void:
+	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
+	var radius: float = weapon.hit_radius * (weapon.charged_size_factor if charged else 1.0)
+	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
+	_hitbox.position = Vector2(weapon.reach + radius - weapon.hit_radius, 0.0)
+	_hitbox.damage = weapon.charged_damage if charged else weapon.damage
+	_hitbox.mining_damage = weapon.mining_damage * (weapon.charged_mining_factor if charged else 1)
+	_hitbox.knockback_force = weapon.charged_knockback if charged else weapon.knockback
+	_hitbox.activate(weapon.hit_active_time)
+	_swing_sprite.position = Vector2(_hitbox.position.x - SWING_SPRITE_BACK, 0.0)
+	_swing_sprite.scale = _hitbox.scale
+	_swing_sprite.modulate = weapon.swing_tint * (CHARGED_TINT_BOOST if charged else 1.0)
+	_swing_sprite.modulate.a = 1.0
+	_swing_sprite.visible = true
+	_swing_left = weapon.swing_duration * (CHARGED_SWING_TIME_FACTOR if charged else 1.0)
+	_cooldown_left = weapon.attack_cooldown
+	last_swing_charged = charged
+	EventBus.sfx_requested.emit(&"swing_heavy" if charged else &"swing")
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:

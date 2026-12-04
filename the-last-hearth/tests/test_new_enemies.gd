@@ -192,7 +192,7 @@ func test_beetle_shrugs_off_hits_and_drops_coal() -> void:
 	await wait_physics(2)
 	check(int(beetle.get("state")) != Enemy.State.HURT, "a hit does not stun it (super armor)")
 	check((beetle as CharacterBody2D).velocity.length() < 100.0, "no knockback")
-	check_eq(int(beetle.call("get_health").get("current_health")), 5, "the hit still deals damage")
+	check_eq(int(beetle.call("get_health").get("current_health")), 11, "the hit still deals damage")
 	var at: Vector2 = beetle.global_position
 	beetle.call("get_health").call("take_damage", 99)
 	await wait(0.4)
@@ -211,7 +211,7 @@ func test_bat_drops_bat_wing() -> void:
 	bat.set("data", data)
 	level().call("add_enemy", bat, Vector2(300, 60))
 	await wait_physics(2)
-	bat.call("get_health").call("take_damage", 1)
+	bat.call("get_health").call("take_damage", 2)
 	await wait(0.4)
 	var wings: int = 0
 	for child: Node in level().get_node("Entities").get_children():

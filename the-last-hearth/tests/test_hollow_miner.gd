@@ -72,7 +72,7 @@ func test_killed_miner_emits_and_is_removed() -> void:
 	tree.root.get_node("EventBus").connect("enemy_died", on_died)
 	var hurtbox: Node = miner.get_node("%Hurtbox")
 	for i: int in 3:
-		hurtbox.call("receive_hit", 1, Vector2.ZERO, null)
+		hurtbox.call("receive_hit", 2, Vector2.ZERO, null)
 	await wait(0.5)
 	tree.root.get_node("EventBus").disconnect("enemy_died", on_died)
 	check_eq(died, [&"hollow_miner"] as Array[StringName], "enemy_died emitted once with the data id")

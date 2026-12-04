@@ -215,6 +215,35 @@ def beetle_crash(rng):
     ]
 
 
+def charge_up(rng):
+    # L3: soft rising hum while the attack charges.
+    length = 0.35
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (220 + 260 * t / length) / RATE
+        out.append(math.sin(2 * math.pi * phase) * (0.2 + 0.8 * t / length) * envelope(t, length, 0.02, 0.06) * 0.3)
+    return out
+
+
+def charge_ready(rng):
+    # L3: bright double ping: the charged swing is ready.
+    return notes([(1175, 0.05), (1568, 0.12)], volume=0.35, decay=14.0)
+
+
+def swing_heavy(rng):
+    # L3: longer, lower whoosh with a thump for the charged swing.
+    length = 0.24
+    raw = render(length, lambda t: noise(rng))
+    out, last = [], 0.0
+    for i, s in enumerate(raw):
+        t = i / RATE
+        last += (0.03 + 0.25 * (t / length)) * (s - last)
+        thump = 0.6 * math.sin(2 * math.pi * 70 * t) * math.exp(-t * 18)
+        out.append((last * 1.4 + thump) * envelope(t, length, 0.03, 0.12) * 0.9)
+    return out
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -232,6 +261,9 @@ SOUNDS = {
     "rock_throw": rock_throw,
     "beetle_windup": beetle_windup,
     "beetle_crash": beetle_crash,
+    "charge_up": charge_up,
+    "charge_ready": charge_ready,
+    "swing_heavy": swing_heavy,
 }
 
 

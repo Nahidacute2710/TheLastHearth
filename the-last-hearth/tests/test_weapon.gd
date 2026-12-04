@@ -36,13 +36,13 @@ func test_swing_hits_in_aim_direction_only_and_respects_cooldown() -> void:
 	await wait_physics(2)
 	check(body.call("attack_towards", Vector2.RIGHT), "swing starts")
 	await wait(0.15)
-	check_eq(front.get("current_health"), 4, "target in front is hit once")
+	check_eq(front.get("current_health"), 3, "target in front is hit once")
 	check_eq(back.get("current_health"), 5, "target behind is not hit")
 	check(not body.call("attack_towards", Vector2.RIGHT), "cooldown blocks an immediate second swing")
 	await wait(0.4)
 	check(body.call("attack_towards", Vector2.LEFT), "swing again after cooldown")
 	await wait(0.15)
-	check_eq(back.get("current_health"), 4, "aiming left hits the target behind")
+	check_eq(back.get("current_health"), 3, "aiming left hits the target behind")
 
 
 func test_landing_a_hit_triggers_hit_stop() -> void:

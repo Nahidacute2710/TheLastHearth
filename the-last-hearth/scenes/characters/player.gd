@@ -28,6 +28,7 @@ var _blink_time: float = 0.0
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _health: HealthComponent = %Health
 @onready var _hurtbox: HurtboxComponent = %Hurtbox
+@onready var _charge_indicator: ChargeIndicator = %ChargeIndicator
 
 
 func _ready() -> void:
@@ -64,7 +65,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DEAD:
 		return
 	if event.is_action_pressed(&"attack"):
-		attack_towards(get_global_mouse_position() - _attack.global_position)
+		begin_charge()
+	elif event.is_action_released(&"attack"):
+		release_attack(get_global_mouse_position() - _attack.global_position)
 	elif event.is_action_pressed(&"dodge"):
 		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if direction == Vector2.ZERO:
@@ -79,12 +82,32 @@ func attack_towards(direction: Vector2) -> bool:
 	return _attack.attack_towards(direction)
 
 
+## Attack button pressed: starts charging. Returns true when charging started.
+func begin_charge() -> bool:
+	if state != State.NORMAL:
+		return false
+	return _attack.begin_charge()
+
+
+## Attack button released: a charged swing if held long enough, else a normal one.
+func release_attack(direction: Vector2) -> bool:
+	if state != State.NORMAL:
+		_attack.cancel_charge()
+		return false
+	return _attack.release_charge(direction)
+
+
+func is_charging() -> bool:
+	return _attack.is_charging()
+
+
 ## Short dash with i-frames. Returns true when the dodge started.
 func dodge(direction: Vector2) -> bool:
 	if state != State.NORMAL or _dodge_cooldown_left > 0.0:
 		return false
 	var dash_direction: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
 	# Hearth Flame level 5: faster dash for the same time, so it goes further.
+	_attack.cancel_charge()
 	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor()
 	state = State.DODGE
 	_state_time_left = data.dodge_duration
@@ -133,6 +156,8 @@ func _move(delta: float) -> void:
 	var speed: float = data.max_speed
 	if _attack.is_swinging() and GameState.equipped_weapon != null:
 		speed *= GameState.equipped_weapon.swing_move_factor
+	elif _attack.is_charging() and GameState.equipped_weapon != null:
+		speed *= GameState.equipped_weapon.charge_move_factor
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:
@@ -141,6 +166,7 @@ func _move(delta: float) -> void:
 
 func _update_visual(delta: float) -> void:
 	_blink_time += delta
+	_charge_indicator.show_progress(_attack.get_charge_ratio(), _attack.is_charging(), delta)
 	if state == State.DEAD:
 		_sprite.modulate = DEAD_TINT
 	elif state == State.DODGE:
@@ -167,6 +193,7 @@ func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	EventBus.sfx_requested.emit(&"hit")
+	_attack.cancel_charge()
 	_hurtbox.start_invulnerability(data.hurt_invulnerability)
 	velocity = knockback
 	state = State.KNOCKBACK
@@ -182,6 +209,7 @@ func _on_max_health_buff_changed(_amount: int) -> void:
 
 func _on_died() -> void:
 	state = State.DEAD
+	_attack.cancel_charge()
 	_sprite.rotation_degrees = 90.0
 	_hurtbox.set_deferred(&"monitorable", false)
 	died.emit()

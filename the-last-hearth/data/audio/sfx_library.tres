@@ -17,6 +17,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rock_throw_placeholder.wav" id="15_rock_throw"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_windup_placeholder.wav" id="16_beetle_windup"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_crash_placeholder.wav" id="17_beetle_crash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_charge_up_placeholder.wav" id="18_charge_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_charge_ready_placeholder.wav" id="19_charge_ready"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_swing_heavy_placeholder.wav" id="20_swing_heavy"]
 
 [resource]
 script = ExtResource("1_script")
@@ -36,6 +39,9 @@ sounds = Dictionary[StringName, AudioStream]({
 &"thrower_aim": ExtResource("14_thrower_aim"),
 &"rock_throw": ExtResource("15_rock_throw"),
 &"beetle_windup": ExtResource("16_beetle_windup"),
-&"beetle_crash": ExtResource("17_beetle_crash")
+&"beetle_crash": ExtResource("17_beetle_crash"),
+&"charge_up": ExtResource("18_charge_up"),
+&"charge_ready": ExtResource("19_charge_ready"),
+&"swing_heavy": ExtResource("20_swing_heavy")
 })
 volume_db = Dictionary[StringName, float]({})

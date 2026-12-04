@@ -9,6 +9,8 @@ signal hurt(damage: int, knockback: Vector2, source: Node2D)
 @export var health: HealthComponent
 ## Sound the attacker plays when its hit lands here (an ore vein clinks instead of the flesh hit).
 @export var hit_sfx: StringName = &"hit"
+## Ore veins: weapons deal their mining damage here instead of their combat damage.
+@export var takes_mining_damage: bool = false
 
 ## Debug god mode: never takes damage, independent of i-frames.
 var debug_invulnerable: bool = false
