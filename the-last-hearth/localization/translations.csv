@@ -210,3 +210,23 @@ BOND_ASH_COURIER_2_1,"Some letters I could not deliver. The people were still th
 BOND_ASH_COURIER_2_2,I keep them all. Someone has to remember those names.,Tôi vẫn giữ hết. Phải có ai đó nhớ những cái tên ấy.
 BOND_ASH_COURIER_3_1,A letter came for this inn before you did. No name on it. Only: “For the next one who keeps the fire.”,Có một lá thư gửi tới quán này trước khi cô đến. Không ghi tên người nhận. Chỉ ghi: “Cho người giữ lửa tiếp theo.”
 BOND_ASH_COURIER_3_2,"I delivered it myself. You are holding it, aren't you?","Chính tôi đã giao nó. Cô đang giữ nó, phải không?"
+ITEM_LOST_MAIL_BAG_NAME,Lost Mail Bag,Túi Thư Thất Lạc
+QUEST_LOST_MAIL_BAG_TITLE,The Lost Mail Bag,Túi thư thất lạc
+QUEST_LOST_MAIL_BAG_SUMMARY,Find the courier's mail bag somewhere in the mine and bring it back.,Tìm túi thư của Người Đưa Thư đâu đó trong mỏ và mang về.
+QUEST_LOST_MAIL_BAG_DONE,returned,đã trả
+QUEST_STARTED,New quest: %s,Nhiệm vụ mới: %s
+QUEST_DONE,Quest done: %s (+%d gold),Xong nhiệm vụ: %s (+%d vàng)
+QUEST_ITEM_FOUND,(found),(đã tìm thấy)
+QUEST_LOG_TITLE,Quests,Nhiệm vụ
+QUEST_LOG_EMPTY,No quests yet.,Chưa có nhiệm vụ.
+DIALOGUE_ASH_COURIER_QUEST_ASK,You look worried.,Anh có vẻ lo lắng.
+DIALOGUE_ASH_COURIER_QUEST_GIVE,Give back the mail bag,Trả túi thư
+QUEST_LOST_MAIL_BAG_OFFER_1,"I cut through the old mine on my way here. Something came out of the dark, and I ran. My mail bag stayed behind.","Trên đường tới đây tôi đi tắt qua mỏ cũ. Có thứ gì đó bước ra từ bóng tối, và tôi chạy. Túi thư thì ở lại."
+QUEST_LOST_MAIL_BAG_OFFER_2,"There are letters in it for people who may still be waiting. One of them is for this inn.","Trong đó có thư của những người có lẽ vẫn đang chờ. Một lá gửi cho quán này."
+QUEST_LOST_MAIL_BAG_ACCEPT,I'll find it.,Tôi sẽ tìm nó.
+QUEST_LOST_MAIL_BAG_LATER,Not now.,Để sau.
+QUEST_LOST_MAIL_BAG_OFFER_3,"Thank you. Brown leather, a red ash seal. It will be lying where I dropped it, not with the stones.","Cảm ơn cô. Túi da nâu, có dấu niêm tro đỏ. Nó vẫn nằm chỗ tôi đánh rơi, không lẫn với đá đâu."
+QUEST_LOST_MAIL_BAG_RETURN_1,"You found it. The seal is still whole. Here, for your trouble. And this one is yours.","Cô tìm được rồi. Dấu niêm vẫn còn nguyên. Đây, tiền công của cô. Còn lá này là của cô."
+QUEST_LOST_MAIL_BAG_RETURN_2,"The envelope is old. The hand is the same as in the letter by the hearth.","Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi."
+LETTER_MAIL_BAG,"Maren. If this reaches you, I did not come back in time. The key does not open the inn's door. It opens what lies beneath the fire. Do not go down alone, and never while the fire is weak.","Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu."
+QUEST_LOST_MAIL_BAG_RETURN_3,...He knew my name before he ever wrote to me.,...Ông ấy đã biết tên mình trước cả khi viết thư cho mình.

@@ -12,6 +12,7 @@ extends Node
 ## Ctrl+F4: mark the Hollow Foreman as beaten (unlocks the Ember Hotpot recipe, no reward)
 ## Ctrl+F5: clear this run's food buff (eat again)
 ## Ctrl+F6: forge the carried weapon one level up for free (S0)
+## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -141,6 +142,14 @@ func _handle_ctrl_key(keycode: Key) -> void:
 		KEY_F5:
 			GameState.call(&"_set_food_buff", null)
 			print("Debug: food buff cleared")
+		KEY_F7:
+			var quest: QuestData = QuestBook.get_quest(&"lost_mail_bag")
+			if GameState.get_quest_state(quest.id) == QuestData.State.NONE:
+				GameState.start_quest(quest)
+				print("Debug: quest started")
+			elif not GameState.has_quest_item(quest):
+				GameState.bag.add(quest.item, 1)
+				print("Debug: mail bag in the bag")
 		KEY_F6:
 			if GameState.upgrade_weapon(GameState.equipped_weapon, true):
 				print("Debug: carried weapon forged to level %d" % GameState.get_weapon_level(GameState.equipped_weapon.id))

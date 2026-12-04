@@ -139,6 +139,7 @@ func build(seed_value: int) -> void:
 	_fill_empty_cells()
 	_setup_boss()
 	_choose_veins(spots, seed_value)
+	_place_quest_items(seed_value)
 	_bake_navigation()
 	print("Mine layout seed %d: %s" % [seed_value, ", ".join(rooms.map(func(r: Dictionary) -> String: return String(r["id"])))])
 
@@ -248,6 +249,61 @@ func _choose_veins(spots: Dictionary[int, Array], seed_value: int) -> void:
 			if not keep.has(vein):
 				_entities.remove_child(vein)
 				vein.queue_free()
+
+
+## S3: for every active quest whose item the player does not have, drops the item in a random room
+## (never the start room or the boss room) on a free floor spot near the room centre.
+func _place_quest_items(seed_value: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value + 104729
+	var candidates: Array[int] = []
+	for i: int in range(1, rooms.size()):
+		if i != layout.boss_room:
+			candidates.append(i)
+	if candidates.is_empty():
+		return
+	for quest: QuestData in GameState.get_quests(QuestData.State.ACTIVE):
+		if quest.item == null or GameState.has_quest_item(quest):
+			continue
+		var index: int = candidates[rng.randi_range(0, candidates.size() - 1)]
+		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup
+		pickup.item = quest.item
+		pickup.count = 1
+		pickup.position = _free_spot(rooms[index]["rect"] as Rect2)
+		pickup.set_meta(&"room_index", index)
+		pickup.set_meta(&"quest_id", quest.id)
+		_entities.add_child(pickup)
+
+
+## Centre of the floor cell nearest the centre of `rect` whose 3x3 block has no wall.
+func _free_spot(rect: Rect2) -> Vector2:
+	var first: Vector2i = Vector2i(rect.position / TILE_SIZE)
+	var size: Vector2i = Vector2i(rect.size / TILE_SIZE)
+	var centre: Vector2 = Vector2(size) * 0.5
+	var best: Vector2i = first + size / 2
+	var best_distance: float = INF
+	for x: int in range(2, size.x - 2):
+		for y: int in range(2, size.y - 2):
+			var cell: Vector2i = first + Vector2i(x, y)
+			var free: bool = true
+			for dx: int in range(-1, 2):
+				for dy: int in range(-1, 2):
+					if _walls.get_cell_source_id(cell + Vector2i(dx, dy)) != -1:
+						free = false
+			var distance: float = Vector2(x, y).distance_squared_to(centre)
+			if free and distance < best_distance:
+				best = cell
+				best_distance = distance
+	return (Vector2(best) + Vector2(0.5, 0.5)) * TILE_SIZE
+
+
+## The quest item pickups lying in this mine (tests, debug).
+func get_quest_pickups() -> Array[Pickup]:
+	var found: Array[Pickup] = []
+	for child: Node in _entities.get_children():
+		if child is Pickup and child.has_meta(&"quest_id") and not child.is_queued_for_deletion():
+			found.append(child as Pickup)
+	return found
 
 
 func _shuffle(values: Array, rng: RandomNumberGenerator) -> void:

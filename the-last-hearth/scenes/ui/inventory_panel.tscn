@@ -62,3 +62,15 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 auto_translate_mode = 2
+
+[node name="QuestTitle" type="Label" parent="Center/Frame/Rows"]
+layout_mode = 2
+text = "QUEST_LOG_TITLE"
+
+[node name="QuestLog" type="Label" parent="Center/Frame/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(218, 0)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.8)
+auto_translate_mode = 2
+autowrap_mode = 3

@@ -60,6 +60,8 @@ func get_dialogue_args() -> Dictionary:
 		disabled.append(&"serve")
 	if other == null:
 		disabled.append(&"serve_other")
+	if data.quest == null or not GameState.has_quest_item(data.quest):
+		disabled.append(&"quest_turn_in")
 	args["disabled_actions"] = disabled
 	return args
 
@@ -90,6 +92,12 @@ func _on_dialogue_action(action: StringName) -> void:
 		served = serve()
 	elif action == &"serve_other":
 		served = serve_other()
+	elif action == &"quest_accept" and data.quest != null:
+		GameState.start_quest(data.quest)
+	elif action == &"quest_turn_in" and data.quest != null:
+		if GameState.complete_quest(data.quest):
+			GameState.add_affinity(data, data.quest.reward_affinity)
+			served = true
 	if served and GameState.get_unseen_bond(data) >= 0 and not _bond_after_dialogue:
 		_bond_after_dialogue = true
 		EventBus.dialogue_finished.connect(_on_dialogue_finished, CONNECT_ONE_SHOT)

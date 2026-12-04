@@ -4,6 +4,7 @@ extends Control
 ## reaches GUI focus navigation (TECH-006). No control in the panel can take focus.
 ## Hovering or clicking a slot shows the item name below the grids. Selecting food in the stash
 ## (in the tavern) shows an Eat button.
+## S3: below, a minimal quest log: active quests (title + what to do), then done ones.
 
 const SLOT_SIZE: Vector2 = Vector2(20.0, 20.0)
 const SLOT_COLOR: Color = Color(0.16, 0.13, 0.15)
@@ -13,6 +14,7 @@ const SLOT_BORDER: Color = Color(0.0862745, 0.0784314, 0.109804)
 @onready var _stash_grid: GridContainer = %StashGrid
 @onready var _item_name: Label = %ItemName
 @onready var _eat_button: Button = %EatButton
+@onready var _quest_log: Label = %QuestLog
 
 var _selected_slot: Control = null
 var _slot_items: Dictionary[Control, ItemData] = {}
@@ -71,6 +73,18 @@ func _refresh() -> void:
 	_fill(_stash_grid, GameState.stash)
 	_show_item(_selected_item())
 	_update_eat_button()
+	_quest_log.text = get_quest_log_text()
+
+
+## Quest log text: "• title: summary" per active quest, then "✓ title" per done quest.
+func get_quest_log_text() -> String:
+	var lines: PackedStringArray = []
+	for quest: QuestData in GameState.get_quests(QuestData.State.ACTIVE):
+		var found: String = " " + tr(&"QUEST_ITEM_FOUND") if GameState.has_quest_item(quest) else ""
+		lines.append("- %s: %s%s" % [tr(quest.title_key), tr(quest.summary_key), found])
+	for quest: QuestData in GameState.get_quests(QuestData.State.DONE):
+		lines.append("- %s (%s)" % [tr(quest.title_key), tr(quest.done_key)])
+	return "\n".join(lines) if not lines.is_empty() else tr(&"QUEST_LOG_EMPTY")
 
 
 func _fill(grid: GridContainer, inventory: Inventory) -> void:

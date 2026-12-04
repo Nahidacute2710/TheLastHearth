@@ -43,6 +43,8 @@ var hearth_level: int = 1
 var hearth_letters: Array[StringName] = []
 ## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
 var foreman_defeated: bool = false
+## S3: quest id -> QuestData.State (missing = NONE).
+var quest_states: Dictionary[StringName, int] = {}
 ## S2: affinity points per customer id (not per seat).
 var affinity: Dictionary[StringName, int] = {}
 ## S2: forge gold costs lower by this percent (a bond reward).
@@ -342,6 +344,56 @@ func _give_bond_reward(customer: CustomerData, milestone: AffinityMilestone) -> 
 	EventBus.sfx_requested.emit(&"hearth_kindle")
 
 
+func get_quest_state(id: StringName) -> int:
+	return quest_states.get(id, QuestData.State.NONE)
+
+
+## Quests in the given state, in QuestBook order (for the quest log and the mine).
+func get_quests(state: int) -> Array[QuestData]:
+	var result: Array[QuestData] = []
+	for quest: QuestData in QuestBook.all():
+		if get_quest_state(quest.id) == state:
+			result.append(quest)
+	return result
+
+
+## True when the player carries the quest's item (bag or stash).
+func has_quest_item(quest: QuestData) -> bool:
+	return quest.item != null and (bag.count_of(quest.item) > 0 or stash.count_of(quest.item) > 0)
+
+
+## Starts `quest` (no-op unless not started yet). Sets the flag quest_<id>_started.
+func start_quest(quest: QuestData) -> bool:
+	if get_quest_state(quest.id) != QuestData.State.NONE:
+		return false
+	quest_states[quest.id] = QuestData.State.ACTIVE
+	set_flag(StringName("quest_%s_started" % quest.id))
+	EventBus.toast_requested.emit(tr(&"QUEST_STARTED") % tr(quest.title_key))
+	EventBus.quest_changed.emit(quest.id, QuestData.State.ACTIVE)
+	EventBus.autosave_requested.emit()
+	return true
+
+
+## Turns `quest` in: takes its item (bag first, then stash), gives the gold and the letter part.
+## The giver adds the affinity. Returns false and changes nothing when it is not active or the item
+## is missing.
+func complete_quest(quest: QuestData) -> bool:
+	if get_quest_state(quest.id) != QuestData.State.ACTIVE or not has_quest_item(quest):
+		return false
+	if not bag.remove(quest.item, 1):
+		stash.remove(quest.item, 1)
+	quest_states[quest.id] = QuestData.State.DONE
+	set_flag(StringName("quest_%s_done" % quest.id))
+	add_gold(quest.reward_gold)
+	if quest.letter_key != &"" and not hearth_letters.has(quest.letter_key):
+		hearth_letters.append(quest.letter_key)
+	EventBus.toast_requested.emit(tr(&"QUEST_DONE") % [tr(quest.title_key), quest.reward_gold])
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.quest_changed.emit(quest.id, QuestData.State.DONE)
+	EventBus.autosave_requested.emit()
+	return true
+
+
 func has_flag(flag: StringName) -> bool:
 	return story_flags.has(flag)
 
@@ -434,6 +486,7 @@ func _clear_session() -> void:
 	weapon_levels.clear()
 	story_flags.clear()
 	affinity.clear()
+	quest_states.clear()
 	forge_discount_percent = 0
 	_active_weapon = null
 	_active_source = null
@@ -502,6 +555,7 @@ func to_dict() -> Dictionary:
 		"foreman_defeated": foreman_defeated,
 		"weapon_levels": _weapon_levels_to_dict(),
 		"affinity": _affinity_to_dict(),
+		"quests": _quests_to_dict(),
 		"forge_discount_percent": forge_discount_percent,
 		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
 	}
@@ -549,6 +603,12 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	# Saves from before S3 have no quests. Unknown quest ids are dropped.
+	var quests: Dictionary = data.get("quests", {}) as Dictionary
+	for key: Variant in quests:
+		var quest: QuestData = QuestBook.get_quest(StringName(str(key)))
+		if quest != null:
+			quest_states[quest.id] = clampi(int(quests[key]), QuestData.State.NONE, QuestData.State.DONE)
 	# Saves from before S2 have no affinity.
 	var bonds: Dictionary = data.get("affinity", {}) as Dictionary
 	for key: Variant in bonds:
@@ -575,4 +635,11 @@ func _affinity_to_dict() -> Dictionary:
 	var result: Dictionary = {}
 	for id: StringName in affinity:
 		result[String(id)] = affinity[id]
+	return result
+
+
+func _quests_to_dict() -> Dictionary:
+	var result: Dictionary = {}
+	for id: StringName in quest_states:
+		result[String(id)] = quest_states[id]
 	return result

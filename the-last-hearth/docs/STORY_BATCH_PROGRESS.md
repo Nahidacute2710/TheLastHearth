@@ -11,7 +11,7 @@
 | S0 — Lò Rèn (bỏ đổi vàng lấy than) | `story/s0-forge` | ✅ Xong |
 | S1 — Hệ thống hội thoại | `story/s1-dialogue` | ✅ Xong |
 | S2 — Thân thiết với khách | `story/s2-affinity` | ✅ Xong |
-| S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ○ Chưa làm |
+| S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ✅ Xong |
 | S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ○ Chưa làm |
 | S5 — Hết bản demo + đếm giờ chơi | `story/s5-demo-end` | ○ Chưa làm |
 | Cuối lô — báo cáo, 1 danh sách chơi thử ≤ 20 bước (gộp 13 bước lô chiều sâu), ≤ 6 câu hỏi cảm nhận, danh sách phím debug | — | ○ |
@@ -44,3 +44,8 @@
 - `AffinityMilestone`, `CustomerData.milestones` (3 mỗi khách), `GameState.affinity/add_affinity/forge_discount_percent`, lựa chọn "Mời món khác" (nửa giá, +1).
 - 9 hội thoại mốc `data/dialogue/bond_*.tres` (STORY_BIBLE mục 2c). Lò rèn dùng `get_upgrade_gold_cost` (giảm giá từ Thợ Mỏ Già).
 - Test mới: `tests/test_affinity.gd` (6).
+
+### S3 — ✅ (2026-12-04)
+- `QuestData`, `QuestBook`, `GameState.quest_states/start_quest/complete_quest`, `CustomerData.quest`, hội thoại Người Đưa Thư có nhận/trả nhiệm vụ.
+- Túi Thư Thất Lạc (`data/items/lost_mail_bag.tres`, vật phẩm nhiệm vụ) đặt ở phòng ngẫu nhiên (`AbandonedMine._place_quest_items`). Thưởng 40 vàng, +3 thân thiết, lá thư `LETTER_MAIL_BAG`.
+- Sổ nhiệm vụ trong panel túi đồ. Ctrl+F7. Test mới: `tests/test_quest.gd` (5).

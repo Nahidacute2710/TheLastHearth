@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
+### S3 — Nhiệm vụ đầu tiên (2026-12-04)
+- Người Đưa Thư Đường Tro nhờ tìm túi thư thất lạc trong mỏ (phòng ngẫu nhiên, không mất khi chết). Trả túi: 40 vàng, +3 thân thiết và một lá thư của chủ cũ gửi Maren (đọc lại ở lò sưởi).
+- Sổ nhiệm vụ trong panel túi đồ. Hệ thống nhiệm vụ dùng lại được. Phím debug Ctrl+F7.
+
 ### S2 — Thân thiết với khách (2026-12-04)
 - Điểm thân thiết: đúng món thích +3, món khác +1 (mời món khác thì khách trả nửa giá). Tên khách trong hội thoại hiện mức thân thiết.
 - 3 mốc mỗi khách: quà nhỏ (nguyên liệu, món, vàng, giảm 15% giá vàng lò rèn) và một đoạn hội thoại riêng gợi về Vael, Tro Lặng và người chủ cũ (bản nháp).

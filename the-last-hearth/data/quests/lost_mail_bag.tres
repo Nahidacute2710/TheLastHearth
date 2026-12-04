@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/lost_mail_bag.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lost_mail_bag"
+title_key = &"QUEST_LOST_MAIL_BAG_TITLE"
+summary_key = &"QUEST_LOST_MAIL_BAG_SUMMARY"
+done_key = &"QUEST_LOST_MAIL_BAG_DONE"
+item = ExtResource("2_item")
+reward_gold = 40
+reward_affinity = 3
+letter_key = &"LETTER_MAIL_BAG"

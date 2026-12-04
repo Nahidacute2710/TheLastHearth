@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.15 · Cập nhật: 2026-12-04
+> Phiên bản: 0.16 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -159,6 +159,7 @@
 ### 5.2 Nhiệm vụ (Quests)
 - **Chi tiết:** `QuestData` với các mục tiêu (giết X, thu thập Y, mang Z cho NPC). Theo dõi qua signal `EventBus`.
 - **MVP:** ❌ (Yêu cầu món của khách đóng vai trò "nhiệm vụ" đơn giản nhất.)
+- **S3 (2026-12-04):** ✅ hệ thống nhiệm vụ "tìm vật phẩm trong mỏ, mang về cho khách" (`QuestData`, `QuestBook`). Nhiệm vụ đầu: Người Đưa Thư nhờ tìm Túi Thư Thất Lạc (phòng ngẫu nhiên, không mất khi chết); trả túi được 40 vàng, +3 thân thiết, một lá thư của chủ cũ. Sổ nhiệm vụ ở panel túi đồ.
 
 ### 5.3 Hội thoại (Dialogue)
 - **Chi tiết:** Dữ liệu hội thoại ở `data/dialogues/`. Cân nhắc addon Dialogue Manager ❓ hoặc tự viết hệ thống đơn giản.
@@ -180,6 +181,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.16 | S3: nhiệm vụ đầu tiên, sổ nhiệm vụ |
 | 2026-12-04 | 0.15 | S2: thân thiết với khách |
 | 2026-12-04 | 0.14 | S1: hệ thống hội thoại, khách nói chuyện khi bấm E |
 | 2026-12-04 | 0.13 | S0: Lò Rèn (nâng cấp vũ khí, chí mạng), bỏ đổi vàng lấy than |

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/glow_moss_tea.tres" id="3_dish"]
 [ext_resource type="Resource" path="res://data/dialogue/customer_ash_courier.tres" id="9_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/affinity_milestone.gd" id="10_milestone"]
+[ext_resource type="Resource" path="res://data/quests/lost_mail_bag.tres" id="30_quest"]
 [ext_resource type="Resource" path="res://data/dialogue/bond_ash_courier_1.tres" id="11_bond"]
 [ext_resource type="Resource" path="res://data/items/glow_moss.tres" id="20_reward"]
 [ext_resource type="Resource" path="res://data/dialogue/bond_ash_courier_2.tres" id="12_bond"]
@@ -41,4 +42,5 @@ payment = 20
 prompt_key = &"PROMPT_SERVE_TEA"
 min_hearth_level = 4
 dialogue = ExtResource("9_dialogue")
+quest = ExtResource("30_quest")
 milestones = Array[ExtResource("10_milestone")]([SubResource("Milestone_1"), SubResource("Milestone_2"), SubResource("Milestone_3")])

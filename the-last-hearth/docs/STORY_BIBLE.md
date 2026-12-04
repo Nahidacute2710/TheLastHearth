@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.5 · Cập nhật: 2026-12-04
+> Phiên bản: 0.6 · Cập nhật: 2026-12-04
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
@@ -120,6 +120,24 @@ Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Ngư
 
 Ý đồ: Lữ Khách quên tên mình (Tro Lặng làm người ta quên tên, GDD mục 4) và là người cuối cùng thấy chủ cũ đứng ở cầu thang tầng hầm. Thợ Mỏ Già biết mạch than ấm dưới sâu và đội thợ "im lặng" thành Kẻ Rỗng; ông dựng lò rèn cho chủ cũ. Người Đưa Thư thử trí nhớ của Maren (lựa chọn "không nhớ" gợi rằng tro đã chạm tới cô) và là người đã giao lá thư "cho người giữ lửa tiếp theo". Ngã ba Hollin là địa danh mới (bản nháp).
 
+## 2d. Nhiệm vụ đầu tiên: Túi thư thất lạc (BẢN NHÁP, S3)
+
+✏️ **Bản nháp 2026-12-04, Claude viết, chờ chủ dự án duyệt.** Người Đưa Thư Đường Tro (có từ cấp lửa 4). Trong hội thoại có lựa chọn "Anh có vẻ lo lắng." (chỉ hiện khi chưa nhận nhiệm vụ).
+
+- Người Đưa Thư: Trên đường tới đây tôi đi tắt qua mỏ cũ. Có thứ gì đó bước ra từ bóng tối, và tôi chạy. Túi thư thì ở lại.
+- Người Đưa Thư: Trong đó có thư của những người có lẽ vẫn đang chờ. Một lá gửi cho quán này.
+- Maren chọn: "Tôi sẽ tìm nó." (nhận) / "Để sau." (để sau).
+- Người Đưa Thư: Cảm ơn cô. Túi da nâu, có dấu niêm tro đỏ. Nó vẫn nằm chỗ tôi đánh rơi, không lẫn với đá đâu.
+
+Túi thư nằm ở một phòng ngẫu nhiên trong mỏ (không phải phòng có thang, không phải phòng boss), là vật phẩm nhiệm vụ (chết không mất). Mang về, chọn "Trả túi thư":
+
+- Người Đưa Thư: Cô tìm được rồi. Dấu niêm vẫn còn nguyên. Đây, tiền công của cô. Còn lá này là của cô.
+- (dẫn truyện) Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi.
+- (lá thư) **Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu.**
+- Maren: ...Ông ấy đã biết tên mình trước cả khi viết thư cho mình.
+
+Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư ở lò sưởi (đọc lại được). Ý đồ: chủ cũ biết tên Maren từ trước (mở câu hỏi quan hệ giữa hai người, mục 3); chìa khóa "mở thứ nằm bên dưới ngọn lửa" nối với `LETTER_FOREMAN` (tầng hầm, đá ấm).
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -130,6 +148,7 @@ Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Ngư
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.6 | Nhiệm vụ túi thư và lá thư `LETTER_MAIL_BAG` (bản nháp, S3) |
 | 2026-12-04 | 0.5 | Mốc thân thiết với khách (bản nháp, S2) |
 | 2026-12-04 | 0.4 | Lời thoại khách (bản nháp, S1) |
 | 2026-12-04 | 0.3 | Đoạn thư `LETTER_FOREMAN` (bản nháp) khi hạ boss lần đầu |

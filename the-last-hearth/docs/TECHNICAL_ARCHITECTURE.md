@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.15 · Cập nhật: 2026-12-04
+> Phiên bản: 0.16 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -156,7 +156,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
     }
   }
   ```
-- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `affinity` (S2: id khách → điểm), `forge_discount_percent` (S2), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
+- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `quests` (S3: id nhiệm vụ → 0/1/2; id lạ bị bỏ; không phải Dictionary số = save hỏng), `affinity` (S2: id khách → điểm), `forge_discount_percent` (S2), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
@@ -227,6 +227,13 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Dữ liệu: `CustomerData.favorite_points`, `other_points`, `other_pay_percent`, `milestones: Array[AffinityMilestone]` (`points`, `dialogue`, `reward_item`/`reward_count`, `reward_gold`, `forge_discount_percent`).
 - `GameState.affinity`, `add_affinity(customer, points)` (trao quà mốc mới, đặt cờ `bond_<id>_<n>`, phát `EventBus.affinity_changed`), `get_bond_level`, `get_unseen_bond`, `bond_flag(id, i, seen)`, `forge_discount_percent` + `get_upgrade_gold_cost(upgrade)` (lò rèn dùng).
 - `customer.gd`: `serve()`, `serve_other()`, `get_other_dish()`, `get_dialogue_args()`, `open_bond_dialogue()`. Sau khi đưa món từ hội thoại, nối một lần `EventBus.dialogue_finished` (CONNECT_ONE_SHOT) để mở đoạn mốc bằng `call_deferred`; node khách bị free thì kết nối tự mất.
+
+## 6.9 Nhiệm vụ (✅ S3, 2026-12-04)
+
+- Dữ liệu: `QuestData` (`scripts/data/quest_data.gd`, enum `State { NONE, ACTIVE, DONE }`, `item`, `reward_gold`, `reward_affinity`, `letter_key`), danh sách `QuestBook.QUEST_PATHS` (mọi file trong `data/quests/` phải có mặt, test kiểm tra).
+- `GameState.quest_states`, `get_quest_state`, `get_quests(state)`, `has_quest_item` (túi hoặc kho), `start_quest`, `complete_quest` (lấy vật phẩm, vàng, đoạn thư vào `hearth_letters`, cờ, `EventBus.quest_changed`, tự lưu). Điểm thân thiết do `customer.gd` cộng (tránh `QuestData` ↔ `CustomerData` tham chiếu vòng).
+- Mỏ: `AbandonedMine._place_quest_items(seed)` sau khi chọn vỉa; phòng chọn bằng RNG theo seed (bỏ phòng 0 và `layout.boss_room`); `_free_spot(rect)` lấy ô sàn có khối 3×3 không tường gần giữa phòng. `get_quest_pickups()` cho test/debug.
+- Sổ nhiệm vụ: `InventoryPanel.get_quest_log_text()`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -336,6 +343,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.16 | S3: mục 6.9 nhiệm vụ, `quests` trong save |
 | 2026-12-04 | 0.15 | S2: thân thiết (`affinity`, `forge_discount_percent` trong save) |
 | 2026-12-04 | 0.14 | S1: mục 6.7 hội thoại, `story_flags` trong save |
 | 2026-12-04 | 0.13 | S0: mục 6.6 Lò Rèn, `weapon_levels` trong save, bỏ đổi vàng lấy than |

@@ -17,6 +17,9 @@ extends Resource
 ## &"serve_other" another dish from the stash (S2).
 @export var dialogue: DialogueData
 
+## S3: quest this customer gives (dialogue actions &"quest_accept" / &"quest_turn_in"), or null.
+@export var quest: QuestData
+
 @export_group("Affinity (S2)")
 ## Affinity points for being served the wanted dish 🧪.
 @export var favorite_points: int = 3

@@ -67,6 +67,8 @@ signal dialogue_requested(dialogue: DialogueData, args: Dictionary, on_action: C
 ## The DialogueBox closed `dialogue_id`; skipped = closed early with Esc.
 signal dialogue_finished(dialogue_id: StringName, skipped: bool)
 
+## S3: a quest started or was turned in (state = QuestData.State).
+signal quest_changed(quest_id: StringName, state: int)
 ## S2: affinity of a customer changed (total points).
 signal affinity_changed(customer_id: StringName, points: int)
 

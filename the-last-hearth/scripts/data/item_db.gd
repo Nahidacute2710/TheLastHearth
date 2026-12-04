@@ -16,6 +16,7 @@ const ITEM_PATHS: Dictionary[StringName, String] = {
 	&"glow_moss_tea": "res://data/items/glow_moss_tea.tres",
 	&"moss_cake": "res://data/items/moss_cake.tres",
 	&"ember_hotpot": "res://data/items/ember_hotpot.tres",
+	&"lost_mail_bag": "res://data/items/lost_mail_bag.tres",
 }
 
 
