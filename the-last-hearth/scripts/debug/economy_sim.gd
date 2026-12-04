@@ -1,19 +1,22 @@
 class_name EconomySim
 extends RefCounted
 ## Expected-value simulation of the day loop, used to check the Hearth Flame pacing (VS-E1).
-## Reads the real data: Hearth levels, Weary Traveler payment, the stew recipe, the mine layout
-## (pre-placed mushrooms, miners, vein spots), miner loot and vein loot. Only the player behaviour
+## Reads the real data: Hearth levels, Weary Traveler payment, the stew recipe, the mine room
+## templates averaged over many random layouts (mushrooms, enemies, veins), enemy loot and vein loot. Only the player behaviour
 ## is assumed (a profile). Numbers are averages, not a random playthrough.
 ## Report: godot --headless --path . -s res://tests/economy_report.gd   (docs/ECONOMY_BALANCING.md)
 
+const MINE_SCRIPT: String = "res://scenes/dungeon/abandoned_mine.gd"
 const MINE_SCENE: String = "res://scenes/dungeon/abandoned_mine.tscn"
 const CUSTOMER_PATH: String = "res://data/customers/weary_traveler.tres"
 const RECIPE_PATH: String = "res://data/recipes/mushroom_stew.tres"
-const ENEMY_PATH: String = "res://data/enemies/hollow_miner.tres"
 const VEIN_SCENE: String = "res://scenes/dungeon/ore_vein.tscn"
+const COAL_PATH: String = "res://data/items/ember_coal.tres"
+## Mine layouts averaged (seeds 1..N) for the expected content of a run.
+const LAYOUT_SAMPLES: int = 400
 
 ## Player behaviour per run.
-## kill_rate: share of the miners killed. vein_rate: share of the veins broken.
+## kill_rate: share of the enemies killed. vein_rate: share of the veins broken.
 ## death_rate: chance a run ends in death (the bag is lost). eat_stew: eats one spare stew per run.
 const PROFILES: Dictionary[StringName, Dictionary] = {
 	&"normal": {"kill_rate": 0.6, "vein_rate": 1.0, "death_rate": 0.1, "eat_stew": true},
@@ -24,40 +27,99 @@ const PROFILES: Dictionary[StringName, Dictionary] = {
 var table: HearthTable = load("res://data/hearth/hearth_levels.tres") as HearthTable
 var payment: int = 0
 var mushrooms_per_stew: int = 0
-var preplaced_mushrooms: int = 0
-var miners: int = 0
-var miner_mushroom_drop: float = 0.0
+## Averages over LAYOUT_SAMPLES random mine layouts.
+var preplaced_mushrooms: float = 0.0
 var avg_veins: float = 0.0
+## Enemy data -> average count per run.
+var enemies: Dictionary[EnemyData, float] = {}
 var avg_coal_per_vein: float = 0.0
+
+var _mushroom: ItemData = null
+var _coal: ItemData = null
 
 
 func _init() -> void:
 	payment = (load(CUSTOMER_PATH) as CustomerData).payment
 	var recipe: RecipeData = load(RECIPE_PATH) as RecipeData
 	mushrooms_per_stew = recipe.ingredients[0].count / recipe.result_count
-	var mushroom: ItemData = recipe.ingredients[0].item
-	for entry: LootEntry in (load(ENEMY_PATH) as EnemyData).loot:
-		if entry.item == mushroom:
-			miner_mushroom_drop += entry.chance * (entry.min_count + entry.max_count) / 2.0
-	var mine: Node = (load(MINE_SCENE) as PackedScene).instantiate()
-	for child: Node in mine.get_node("Entities").get_children():
-		if child is Pickup and (child as Pickup).item == mushroom:
-			preplaced_mushrooms += (child as Pickup).count
-		elif child.name.begins_with("Miner"):
-			miners += 1
-	var vein_spots: int = mine.get_node("Entities").get_children().filter(func(c: Node) -> bool: return c is OreVein).size()
-	avg_veins = minf((int(mine.get("min_veins")) + int(mine.get("max_veins"))) / 2.0, vein_spots)
-	mine.free()
+	_mushroom = recipe.ingredients[0].item
+	_coal = load(COAL_PATH) as ItemData
 	var vein: OreVein = (load(VEIN_SCENE) as PackedScene).instantiate() as OreVein
-	avg_coal_per_vein = vein.loot.chance * (vein.loot.min_count + vein.loot.max_count) / 2.0
+	avg_coal_per_vein = vein.loot.expected_count()
 	vein.free()
+	_average_layouts()
+
+
+## Average number of enemies of every kind per run (all kinds together).
+func total_enemies() -> float:
+	var total: float = 0.0
+	for data: EnemyData in enemies:
+		total += enemies[data]
+	return total
+
+
+## Expected drops of `item` from all the enemies of a run, if `kill_rate` of them are killed.
+func enemy_drops(item: ItemData, kill_rate: float) -> float:
+	var total: float = 0.0
+	for data: EnemyData in enemies:
+		for entry: LootEntry in data.loot:
+			if entry.item == item:
+				total += enemies[data] * kill_rate * entry.expected_count()
+	return total
+
+
+func _average_layouts() -> void:
+	var mine_script: GDScript = load(MINE_SCRIPT) as GDScript
+	var mine: Node = (load(MINE_SCENE) as PackedScene).instantiate()
+	var settings: Dictionary = {}
+	for key: String in ["min_rooms", "max_rooms", "min_veins", "max_veins", "coal_rich_veins"]:
+		settings[key] = int(mine.get(key))
+	mine.free()
+	var start: Dictionary = _room_content(mine_script.get("START_ROOM") as PackedScene)
+	var pool: Array[Dictionary] = []
+	for scene: PackedScene in mine_script.get("ROOM_POOL"):
+		pool.append(_room_content(scene))
+	for sample: int in range(1, LAYOUT_SAMPLES + 1):
+		var layout: MineLayout = MineLayout.generate(sample, pool.size(), settings["min_rooms"], settings["max_rooms"])
+		var normal_with_veins: int = 0
+		for i: int in layout.room_count():
+			var room: Dictionary = start if i == 0 else pool[layout.templates[i]]
+			preplaced_mushrooms += room["mushrooms"]
+			for data: EnemyData in room["enemies"]:
+				enemies[data] = enemies.get(data, 0.0) + room["enemies"][data]
+			if room["coal_rich"]:
+				avg_veins += mini(settings["coal_rich_veins"], room["veins"])
+			elif room["veins"] > 0:
+				normal_with_veins += 1
+		avg_veins += mini(settings["min_veins"], normal_with_veins) * 0.5 + mini(settings["max_veins"], normal_with_veins) * 0.5
+	preplaced_mushrooms /= LAYOUT_SAMPLES
+	avg_veins /= LAYOUT_SAMPLES
+	for data: EnemyData in enemies:
+		enemies[data] /= LAYOUT_SAMPLES
+
+
+func _room_content(scene: PackedScene) -> Dictionary:
+	var room: MineRoom = scene.instantiate() as MineRoom
+	var content: Dictionary = {"mushrooms": 0, "veins": 0, "coal_rich": room.coal_rich, "enemies": {}}
+	for child: Node in room.get_entities().get_children():
+		if child is Pickup and (child as Pickup).item == _mushroom:
+			content["mushrooms"] += (child as Pickup).count
+		elif child is OreVein:
+			content["veins"] += 1
+		elif child.get("data") is EnemyData:
+			var data: EnemyData = child.get("data") as EnemyData
+			var group_size: int = int(child.get("flock_size")) if child.get("flock_size") != null else 1
+			content["enemies"][data] = content["enemies"].get(data, 0) + group_size
+	room.free()
+	return content
 
 
 ## Mushrooms and coal brought back per run on average (deaths included).
 func run_yield(profile: Dictionary) -> Dictionary:
 	var kept: float = 1.0 - float(profile["death_rate"])
-	var mushrooms: float = (preplaced_mushrooms + miners * float(profile["kill_rate"]) * miner_mushroom_drop) * kept
-	var coal: float = avg_veins * float(profile["vein_rate"]) * avg_coal_per_vein * kept
+	var kill: float = float(profile["kill_rate"])
+	var mushrooms: float = (preplaced_mushrooms + enemy_drops(_mushroom, kill)) * kept
+	var coal: float = (avg_veins * float(profile["vein_rate"]) * avg_coal_per_vein + enemy_drops(_coal, kill)) * kept
 	return {"mushrooms": mushrooms, "coal": coal}
 
 

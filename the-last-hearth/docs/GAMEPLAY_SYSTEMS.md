@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.7 · Cập nhật: 2026-12-04
+> Phiên bản: 0.8 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -82,6 +82,7 @@
 - **Chi tiết:** State machine đơn giản: `Idle → Chase → Attack → Hurt → Dead`. Chỉ số lấy từ `EnemyData`.
 - **Đã làm ở B3 (Thợ Mỏ Rỗng):** `Idle → Chase → WindUp → Attack → Recover`, cộng `Hurt` và `Dead`. Chạm thân **không** gây sát thương (✅ chốt); chỉ đòn sau khi lấy đà mới gây sát thương. Lúc lấy đà, quái đứng yên và nháy đỏ cam; hướng đòn khóa từ lúc bắt đầu lấy đà nên người chơi né sang bên được. Bị đánh trúng thì ngắt lấy đà, bị đẩy lùi, nháy trắng. Chết thì emit `EventBus.enemy_died`, mờ dần rồi bị xóa. Mỏ có 10 con: R1 2, R2 3, R4 3, R3 2 (đã chơi thử 2026-11-28).
 - **MVP:** ✅ 1 loại quái cận chiến, đuổi theo khi thấy player, tấn công khi lại gần. ❌ Pathfinding phức tạp (MVP dùng di chuyển thẳng hoặc `NavigationAgent2D` cơ bản).
+- **L1 (2026-12-04):** mọi quái dùng chung lớp `Enemy`: chỉ **thấy** player khi trong bán kính phát hiện VÀ không có tường (layer World) chắn đường nhìn; đuổi theo bằng đường đi tìm trên lưới navigation của mỏ. Mất dấu 0,6 s 🧪 thì tới chỗ thấy player lần cuối, đứng nhìn quanh 1,5 s 🧪, rồi đi về chỗ cũ và đứng yên. Bị đánh từ chỗ không thấy thì quay về phía cú đánh. Trạng thái thêm: `Search`, `Return`.
 
 ### 3.3 Rơi đồ (Loot)
 - **Chi tiết:** `EnemyData.loot_table` gồm các cặp `{item, chance, min_qty, max_qty}`. Khi chết, sinh `Pickup` trên mặt đất; player chạm vào thì nhặt.
@@ -89,7 +90,8 @@
 
 ### 3.4 Sinh dungeon
 - **Chi tiết dài hạn:** Ghép các phòng thiết kế sẵn (room templates) theo graph, có phòng chiến đấu, phòng thưởng, phòng boss.
-- **MVP:** ❌ Chỉ 1 khu vực thiết kế tay. **Đã làm ở A4:** Mỏ Bỏ Hoang graybox gồm 4 phòng 24×21 tile xếp 2×2, nối nhau bằng lối đi rộng 3 tile theo đường R1 → R2 → R4 → R3; có cột đá; thang ở phòng đầu là lối vào và lối ra về quán (đã chơi thử 2026-11-28).
+- **✅ L1 / VS-C (2026-12-04):** mỗi chuyến ghép **phòng đầu cố định** (có thang) với **4–6 phòng mẫu** chọn từ 8 phòng thiết kế tay (`scenes/dungeon/rooms/`), xếp trên lưới (mỗi phòng 24×16 tile), mọc dần từ một phòng đã đặt nên các phòng tạo thành cây (giữa 2 phòng chỉ có 1 đường). Cửa rộng 4 tile ở giữa cạnh, chỉ mở giữa 2 phòng được nối. Seed in ra log (`Mine layout seed N: ...`), cùng seed ra cùng mỏ (cả vỉa). Ô lưới trống trong khung bố cục là đá đặc. Mỗi phòng có quái, 1 nấm và chỗ vỉa riêng. Vỉa: 3 phòng thường giữ 1 vỉa mỗi phòng; **Vỉa Than Giàu** (`coal_seam`) giữ 3 trong 4 chỗ vỉa nhưng có 5 Thợ Mỏ (thưởng cho người chơi giỏi). Camera giới hạn theo khung bố cục. Phòng sâu nhất (nhiều cửa nhất tính từ phòng đầu) dành cho boss ở L4.
+- **MVP (cũ):** ❌ Chỉ 1 khu vực thiết kế tay. **Đã làm ở A4:** Mỏ Bỏ Hoang graybox gồm 4 phòng 24×21 tile xếp 2×2, nối nhau bằng lối đi rộng 3 tile theo đường R1 → R2 → R4 → R3; có cột đá; thang ở phòng đầu là lối vào và lối ra về quán (đã chơi thử 2026-11-28).
 
 ### 3.5 Boss
 - **MVP:** ❌ (Vertical Slice).
@@ -162,6 +164,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.8 | L1: mỏ ghép ngẫu nhiên từ phòng mẫu theo seed, tầm nhìn và tìm đường của quái |
 | 2026-12-04 | 0.7 | L0: 3 vỉa, 5 nấm, cấp 5 cần 25 than, đổi vàng lấy than |
 | 2026-11-28 | 0.6 | VS-E1: Ngọn Lửa Gốc 5 cấp, Than Hồng, khách thứ hai, giá Súp 30 |
 | 2026-11-27 | 0.1 | Bản khởi tạo |

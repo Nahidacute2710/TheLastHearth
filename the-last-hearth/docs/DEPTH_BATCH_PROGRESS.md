@@ -8,7 +8,7 @@
 | Phần | Nhánh | Trạng thái | Commit cuối trên main |
 |---|---|---|---|
 | L0 — Cân bằng + đổi vàng lấy than | `depth/l0-balance` | ✅ Xong | (xem `git log`) |
-| L1 — Mỏ ngẫu nhiên (VS-C) | `depth/l1-random-mine` | ○ Chưa làm | |
+| L1 — Mỏ ngẫu nhiên (VS-C) | `depth/l1-random-mine` | ✅ Xong | (xem `git log`) |
 | L2 — 3 quái mới | `depth/l2-enemies` | ○ Chưa làm | |
 | L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ○ Chưa làm | |
 | L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ○ Chưa làm | |
@@ -31,3 +31,9 @@
 - Đã làm: 3 vỉa mỗi chuyến, 5 nấm, cấp 5 = 25 than, nút Đổi ở panel lò sưởi (15 vàng/than, 3 lần/ngày, lưu), mô phỏng có đổi than, test `test_ember_trade.gd`. `run_all.gd` nhận `-- <tên file>`.
 - Nhịp mô phỏng: bình thường 2/5/8/12, chậm 3/5/8/13, giỏi 2/5/8/12.
 - Còn nợ cho cuối lô: người giỏi chưa nhanh hơn (chờ L5 có khách/món mới); than dư ở người chơi bình thường/giỏi (chờ L3–L5 có chỗ dùng).
+
+### L1 — ✅ (2026-12-04)
+- Đã làm: `MineLayout` (seed → bố cục cây trên lưới), 8 phòng mẫu + phòng đầu (`scenes/dungeon/rooms/`, nguồn ASCII `tools/gen_mine_rooms.py`), `AbandonedMine.build()` (chép tile, mở cửa, lấp đá, chọn vỉa, bake navigation), seed in ra log + Ctrl+F2 vào lại cùng seed. Lớp `Enemy` dùng chung: tầm nhìn raycast qua World, đuổi bằng NavigationAgent2D, mất dấu → tới chỗ thấy cuối → về chỗ cũ. `HollowMiner` kế thừa `Enemy`. Mô phỏng kinh tế lấy trung bình 400 bố cục.
+- Test mới: `test_mine_layout.gd` (40 seed đi được từ thang tới mọi ô sàn và về; cùng seed cùng mỏ; navigation tới mọi phòng; camera), `test_enemy_sight.gd` (không nhìn xuyên tường, thấy qua cửa, tìm rồi về, bị đánh thì quay lại).
+- Dành sẵn cho sau: ký tự `B`, `T`, `C`, `G` trong `gen_mine_rooms.py` cho quái L2 và Rêu Phát Sáng L5; `layout.deepest_room()` cho phòng boss L4.
+- Ghi chú: 17 Thợ Mỏ/chuyến trung bình; L2 sẽ thay một phần bằng quái mới.

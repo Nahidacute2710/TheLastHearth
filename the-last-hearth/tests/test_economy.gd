@@ -7,8 +7,9 @@ const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(4, 6)
 
 func test_normal_play_hits_the_target_days() -> void:
 	var sim: EconomySim = EconomySim.new()
-	check_eq(sim.preplaced_mushrooms, 5, "sim reads the 5 pre-placed mushrooms")
-	check_eq(sim.miners, 10, "sim reads the 10 miners")
+	check(sim.preplaced_mushrooms >= 5.0, "at least 5 mushrooms grow in an average mine (%.2f)" % sim.preplaced_mushrooms)
+	check(sim.total_enemies() > 8.0, "the sim reads the enemies of the room templates (%.2f)" % sim.total_enemies())
+	check(sim.avg_veins >= 3.0, "at least 3 veins per run on average (%.2f)" % sim.avg_veins)
 	var level_day: Dictionary = sim.simulate(EconomySim.PROFILES[&"normal"])["level_day"]
 	for level: int in TARGETS:
 		var day: int = level_day.get(level, 999)

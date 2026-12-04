@@ -5,7 +5,9 @@ extends Node
 ## Shift+F1: +5 Cave Mushroom in the bag · Shift+F2: +5 in the stash · Shift+F3: next day · Shift+F4: +50 gold
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
 ## Shift+F11: raise the Hearth Flame to the next level for free
+## Ctrl+F2: go to the mine again with the same layout (seed of the last mine, printed in the log)
 
+const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
 const SPAWN_OFFSET: Vector2 = Vector2(40.0, 0.0)
 const MUSHROOM: ItemData = preload("res://data/items/cave_mushroom.tres")
@@ -28,6 +30,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if key.shift_pressed:
 		_handle_shift_key(key.physical_keycode)
+		return
+	if key.ctrl_pressed:
+		_handle_ctrl_key(key.physical_keycode)
 		return
 	match key.physical_keycode:
 		KEY_F1:
@@ -81,3 +86,12 @@ func _handle_shift_key(keycode: Key) -> void:
 func _get_player() -> Player:
 	var level: Level = SceneRouter.get_current_level()
 	return level.get_player() if level != null else null
+
+
+func _handle_ctrl_key(keycode: Key) -> void:
+	match keycode:
+		KEY_F2:
+			var seed_value: int = int(MineScript.get("last_seed"))
+			MineScript.set("next_seed", seed_value)
+			print("Debug: mine again with seed %d" % seed_value)
+			SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")

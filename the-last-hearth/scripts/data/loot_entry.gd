@@ -13,3 +13,8 @@ func roll(rng: RandomNumberGenerator) -> int:
 	if item == null or rng.randf() >= chance:
 		return 0
 	return rng.randi_range(min_count, max_count)
+
+
+## Average number dropped per roll (chance × mean count).
+func expected_count() -> float:
+	return chance * (min_count + max_count) / 2.0

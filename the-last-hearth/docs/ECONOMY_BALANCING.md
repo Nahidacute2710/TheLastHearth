@@ -80,6 +80,10 @@ Bảng ngày của cách chơi bình thường:
 - L0: người chơi chậm không còn bị than chặn lâu; vàng dư được đổi thành than (chỗ tiêu vàng). Cách chơi bình thường và giỏi giờ dư than, sẽ dùng cho các mục sau của lô chiều sâu (vũ khí, boss, món mới).
 - Cấp 2 ở ngày 2 cần mang về ít nhất 5 than ngay chuyến đầu. Với 3 vỉa (6–9 than) gần như luôn đủ, trừ khi chết.
 
+### Sau L1 (mỏ ghép ngẫu nhiên, 2026-12-04)
+
+Mô phỏng giờ lấy trung bình 400 bố cục mỏ: 6,0 nấm mọc sẵn, 4,9 vỉa, 17 Thợ Mỏ mỗi chuyến. Bình thường mang về 10 nấm + 11 than, chậm 7 + 7,4, giỏi 13,6 + 12,3. Nhịp lửa vẫn 2/5/8/12 cho cả 3 cách chơi (vàng chặn, khách là trần thu nhập). Than và nấm dư nhiều: cân bằng lại ở cuối lô, khi đã có vũ khí, món và khách mới.
+
 ## 5. Kiểm tra tự động
 
 - `tests/test_economy.gd`: chạy mô phỏng trên dữ liệu thật. Cách chơi bình thường phải đạt cấp 2 ở ngày 2–3, cấp 3 ở ngày 4–6, cấp 4 ở ngày 7–9, cấp 5 ở ngày 11–13. Đổi giá hay số rơi mà lệch nhịp thì test báo đỏ.
@@ -91,4 +95,5 @@ Bảng ngày của cách chơi bình thường:
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |
+| 2026-12-04 | 0.3 | L1: mô phỏng lấy trung bình 400 bố cục mỏ ngẫu nhiên |
 | 2026-12-04 | 0.2 | L0: 3 vỉa mỗi chuyến, 5 nấm mọc sẵn, cấp 5 cần 25 than, đổi 15 vàng lấy 1 than (3 lần/ngày); mô phỏng có đổi than |

@@ -11,8 +11,12 @@ func _run() -> void:
 	# Loaded at run time: the autoloads the game scripts use exist only once the tree runs.
 	var sim_script: GDScript = load("res://scripts/debug/economy_sim.gd")
 	var sim: RefCounted = sim_script.new()
-	print("payment %d, %d mushrooms per stew, %d pre-placed mushrooms, %d miners (%.2f mushroom each), %.1f veins x %.1f coal" % [
-		sim.get("payment"), sim.get("mushrooms_per_stew"), sim.get("preplaced_mushrooms"), sim.get("miners"), sim.get("miner_mushroom_drop"), sim.get("avg_veins"), sim.get("avg_coal_per_vein")])
+	var enemy_counts: Array[String] = []
+	var enemies: Dictionary = sim.get("enemies")
+	for data: Resource in enemies:
+		enemy_counts.append("%s %.2f" % [data.get("id"), enemies[data]])
+	print("payment %d, %d mushrooms per stew; per run on average: %.2f mushrooms on the floor, %.2f veins x %.1f coal, enemies: %s" % [
+		sim.get("payment"), sim.get("mushrooms_per_stew"), sim.get("preplaced_mushrooms"), sim.get("avg_veins"), sim.get("avg_coal_per_vein"), ", ".join(enemy_counts)])
 	var profiles: Dictionary = sim_script.get("PROFILES")
 	for name: StringName in profiles:
 		var profile: Dictionary = profiles[name]

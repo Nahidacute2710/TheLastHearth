@@ -5,6 +5,7 @@ const COAL_PATH: String = "res://data/items/ember_coal.tres"
 const MINE_SCENE: String = "res://scenes/dungeon/abandoned_mine.tscn"
 const MINER_SCENE: String = "res://scenes/enemies/hollow_miner.tscn"
 const PICKAXE_PATH: String = "res://data/items/rusty_pickaxe.tres"
+const AbandonedMineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 
 
 func _state() -> Node:
@@ -28,7 +29,7 @@ func _go_to_mine_without_miners() -> void:
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	for child: Node in level().get_node("Entities").get_children():
-		if child.name.begins_with("Miner"):
+		if child.is_in_group(&"enemies"):
 			child.queue_free()
 	player().call("set_god_mode", true)
 	_state().call("equip_weapon", load(PICKAXE_PATH))
@@ -56,41 +57,39 @@ func test_ember_coal_item() -> void:
 	check_eq(tr(coal.get("name_key")), "Ember Coal", "translated name")
 
 
-func test_every_vein_spot_is_reachable_and_in_its_own_room() -> void:
-	var mine: Node2D = (load(MINE_SCENE) as PackedScene).instantiate() as Node2D
-	mine.set("min_veins", 4)
-	mine.set("max_veins", 4)
-	tree.root.add_child(mine)
-	await tree.process_frame
-	var walls: TileMapLayer = mine.get_node("Walls") as TileMapLayer
-	var rooms: Array[StringName] = []
-	for vein: Node in _veins(mine):
-		var at: Vector2 = (vein as Node2D).global_position
-		for offset: Vector2 in [Vector2.ZERO, Vector2(-12, 0), Vector2(12, 0), Vector2(0, -16), Vector2(-24, 0)]:
-			var cell: Vector2i = walls.local_to_map(walls.to_local(at + offset))
-			check_eq(walls.get_cell_source_id(cell), -1, "%s (and the spot to mine it from) is not in a wall" % vein.name)
-		rooms.append(vein.get("room"))
-	check_eq(rooms.size(), 4, "one vein spot per room")
-	for room: StringName in rooms:
-		check_eq(rooms.count(room), 1, "room %s has one spot" % room)
-	mine.queue_free()
-	await tree.process_frame
+func test_every_vein_spot_can_be_mined_from_the_floor() -> void:
+	for scene: PackedScene in AbandonedMineScript.ROOM_POOL:
+		var room: MineRoom = scene.instantiate() as MineRoom
+		var walls: TileMapLayer = room.get_walls()
+		for child: Node in room.get_entities().get_children():
+			if child is OreVein:
+				var at: Vector2 = (child as Node2D).position
+				for offset: Vector2 in [Vector2.ZERO, Vector2(-12, 0), Vector2(12, 0), Vector2(0, -16), Vector2(-24, 0)]:
+					var cell: Vector2i = walls.local_to_map(at + offset)
+					check_eq(walls.get_cell_source_id(cell), -1, "%s/%s (and the spot to mine it from) is not in a wall" % [room.room_id, child.name])
+		room.free()
 
 
-func test_each_visit_has_two_or_three_veins_in_different_rooms() -> void:
+func test_each_run_has_three_or_more_veins_in_different_rooms() -> void:
 	await start_main()
-	var counts: Array[int] = []
-	for visit: int in 4:
+	var saw_coal_rich: bool = false
+	for seed_value: int in [11, 12, 13, 14, 15, 16]:
+		AbandonedMineScript.set("next_seed", seed_value)
 		router().call("go_to", &"dungeon", &"entrance")
 		await wait(0.8)
 		var veins: Array[Node] = _veins(level())
-		counts.append(veins.size())
-		check(veins.size() >= 2 and veins.size() <= 3, "2–3 veins (got %d)" % veins.size())
-		var rooms: Array = veins.map(func(v: Node) -> StringName: return v.get("room"))
-		for room: Variant in rooms:
-			check_eq(rooms.count(room), 1, "veins are in different rooms")
+		check(veins.size() >= 3, "seed %d: 3+ veins (got %d)" % [seed_value, veins.size()])
+		var normal_rooms: Array = []
+		for vein: Node in veins:
+			var room: Dictionary = (level().get("rooms") as Array)[int(vein.get_meta(&"room_index"))]
+			if room["coal_rich"]:
+				saw_coal_rich = true
+			else:
+				check(not normal_rooms.has(room), "seed %d: one vein per normal room" % seed_value)
+				normal_rooms.append(room)
 		router().call("go_to", &"tavern", &"cellar_door")
 		await wait(0.8)
+	check(saw_coal_rich, "some of these runs have the coal-rich room with its extra veins")
 
 
 func test_three_swings_break_the_vein_and_drop_two_or_three_coal() -> void:

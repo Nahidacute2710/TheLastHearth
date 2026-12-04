@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.5 · Cập nhật: 2026-11-27
+> Phiên bản: 0.8 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -188,8 +188,17 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Trạng thái trong `GameState`: `hearth_level`, `hearth_letters`. `kindle_hearth(free)` trừ vàng và Than Hồng trong kho, phát `EventBus.hearth_level_changed` và `EventBus.hearth_kindled`, rồi yêu cầu tự lưu. `get_kindle_block()` trả lý do không nhóm được.
 - Hệ thống đọc hiệu ứng qua `GameState`: bếp (`get_cook_batch_size`, `get_cook_time_factor`), khách (`get_customer_slots`, biến `seat` trong `scenes/tavern/customer.gd`), player (`get_hearth_max_health_bonus`, `get_dodge_distance_factor`).
 - Lò sưởi `HearthFlame` (`scenes/tavern/hearth_flame.tscn`) phát `EventBus.hearth_panel_requested`; `HearthPanel` trong `Main/UILayer` mở panel. Lúc lên cấp, `HearthFlame` phát âm, thông báo và làm lửa bùng lên.
-- Vỉa than `OreVein` (`scenes/dungeon/ore_vein.tscn`): StaticBody2D, hurtbox riêng trên layer EnemyHurtbox, không phải quái. `abandoned_mine.gd` giữ ngẫu nhiên 2–3 trong 4 chỗ (mỗi phòng 1).
-- Mô phỏng kinh tế: `scripts/debug/economy_sim.gd`, test `tests/test_economy.gd`, báo cáo `tests/economy_report.gd`.
+- Vỉa than `OreVein` (`scenes/dungeon/ore_vein.tscn`): StaticBody2D, hurtbox riêng trên layer EnemyHurtbox, không phải quái. Từ L1, chỗ vỉa nằm trong phòng mẫu; `abandoned_mine.gd` chọn vỉa (mục 6.5).
+- L0: đổi vàng lấy Than Hồng: `GameState.buy_ember()`, `get_ember_trades_left()`; giá và giới hạn trong `HearthTable` (`trade_gold_per_ember`, `trade_max_per_day`); save thêm `ember_trade_day`, `ember_trade_count` (tùy chọn, save cũ vẫn đọc được).
+- Mô phỏng kinh tế: `scripts/debug/economy_sim.gd`, test `tests/test_economy.gd`, báo cáo `tests/economy_report.gd`. Từ L1, mô phỏng lấy trung bình nội dung của 400 bố cục mỏ (seed 1–400).
+
+## 6.5 Mỏ ghép ngẫu nhiên và AI quái (✅ L1, 2026-12-04)
+
+- `MineLayout` (`scripts/core/mine_layout.gd`): dữ liệu thuần (không node) của một bố cục: ô lưới, phòng mẫu, cặp phòng nối cửa, độ sâu. `generate(seed, pool_size, min_rooms, max_rooms)`: cùng seed ra cùng bố cục. Test chạy trên nhiều seed.
+- Phòng mẫu: scene `scenes/dungeon/rooms/mine_room_<id>.tscn`, gốc `MineRoom` (`scenes/dungeon/mine_room.gd`, `room_id`, `coal_rich`), con `Floor`, `Walls` (TileMapLayer), `Entities` (pickup, `OreVein`, quái). Kích thước 24×16 tile; vùng cửa bên trong phải để trống. Tạo lần đầu bằng `tools/gen_mine_rooms.py` (sơ đồ ASCII); sau đó file `.tscn` là nguồn chính (chạy lại script sẽ ghi đè chỉnh sửa trong editor).
+- `AbandonedMine.build(seed)` (`scenes/dungeon/abandoned_mine.gd`): chép tile của từng phòng vào `%Floor`/`%Walls` của level (lệch theo ô lưới), chuyển entity sang `%Entities` (gắn meta `room_index`), mở cửa giữa các phòng nối, lấp đá ô trống, chọn vỉa, rồi bake navigation. `static var next_seed` (test, phím debug Ctrl+F2 dùng `last_seed`). `rooms` lưu `{id, rect, coal_rich, depth}`; `layout.deepest_room()` cho phòng boss (L4).
+- Navigation: `%Navigation` (NavigationRegion2D). Polygon bake lúc chạy bằng `NavigationServer2D.bake_from_source_geometry_data`: mỗi phòng là vùng đi được, tường (gộp theo hàng) và vỉa là vật cản, `agent_radius` 6.
+- `Enemy` (`scripts/enemies/enemy.gd`, kế thừa 1 tầng): trạng thái chung `IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, STUNNED`; tầm nhìn bằng raycast `PhysicsRayQueryParameters2D` trên layer World (1) từ ngang mắt (y −8); đi bằng `NavigationAgent2D` `%Agent`, nơi không có navigation thì đi thẳng. Lớp con chỉ viết đòn đánh: `_start_attack_from_chase()`, `_process_attack()`, `_cancel_attack()`, có thể ghi đè `_process_chase()`, `_after_move()`. Thông số mới trong `EnemyData`: `lose_sight_time`, `search_time`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -299,6 +308,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.8 | L0: đổi vàng lấy than; L1: mục 6.5 mỏ ghép theo seed, navigation bake lúc chạy, lớp `Enemy` có tầm nhìn |
 | 2026-11-28 | 0.7 | VS-E1: mục 6.4 Ngọn Lửa Gốc, vỉa than, mô phỏng kinh tế; save thêm `hearth_level`, `hearth_letters` |
 | 2026-11-28 | 0.6 | VS-A: mục 6.1 cài đặt, 6.2 âm thanh, 6.3 theme; bỏ `settings` khỏi save; `allowed_errors`, physics interpolation |
 | 2026-11-27 | 0.1 | Bản khởi tạo |

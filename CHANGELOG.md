@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
+### L1 — Mỏ ngẫu nhiên, VS-C (2026-12-04)
+- Mỗi chuyến ghép phòng đầu (có thang) với 4–6 trong 8 phòng mẫu theo seed (in ra log); phòng Vỉa Than Giàu có nhiều vỉa và nhiều quái.
+- Quái chỉ thấy player khi không có tường chắn, đuổi bằng navigation, mất dấu thì tìm ở chỗ thấy cuối rồi về chỗ cũ.
+- Camera giới hạn theo bố cục; phím debug Ctrl+F2 vào lại mỏ với seed trước.
+
 ### L0 — Cân bằng (2026-12-04)
 - Mỗi chuyến có 3 vỉa than; 5 nấm mọc sẵn; Ngọn Lửa Gốc cấp 5 cần 25 Than Hồng.
 - Panel lò sưởi: đổi 15 vàng lấy 1 Than Hồng, tối đa 3 lần mỗi ngày, lưu vào save.

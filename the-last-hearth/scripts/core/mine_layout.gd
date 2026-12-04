@@ -1,0 +1,89 @@
+class_name MineLayout
+extends RefCounted
+## Layout of one mine run (L1, VS-C): which room template sits in which grid cell and which rooms
+## are joined by a door. Pure data, no nodes, so it can be tested over many seeds.
+## Room 0 is the fixed start room (with the ladder) at cell (0, 0). The others grow one at a
+## time from a random placed room, so the rooms form a tree: exactly one way between two rooms.
+## The same seed always gives the same layout.
+
+const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+const MAX_ATTEMPTS: int = 400
+
+var seed_value: int = 0
+## Grid cell of each room. Index 0 is the start room.
+var cells: Array[Vector2i] = []
+## Index in the template pool of each room; -1 for the start room.
+var templates: Array[int] = []
+## Pairs of room indices joined by a door (x = the older room, y = the newer one).
+var links: Array[Vector2i] = []
+## Number of doors between each room and the start room.
+var depths: Array[int] = []
+
+
+## `pool_size` templates, of which min_rooms..max_rooms are used once each (not counting the start).
+static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms: int) -> MineLayout:
+	var layout: MineLayout = MineLayout.new()
+	layout.seed_value = seed_value
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var wanted: int = mini(rng.randi_range(min_rooms, max_rooms), pool_size)
+	var pool: Array[int] = []
+	for i: int in pool_size:
+		pool.append(i)
+	for i: int in range(pool.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var swap: int = pool[i]
+		pool[i] = pool[j]
+		pool[j] = swap
+	layout._add_room(Vector2i.ZERO, -1, -1)
+	var attempts: int = 0
+	while layout.cells.size() < wanted + 1 and attempts < MAX_ATTEMPTS:
+		attempts += 1
+		var from: int = rng.randi_range(0, layout.cells.size() - 1)
+		var direction: Vector2i = DIRECTIONS[rng.randi_range(0, DIRECTIONS.size() - 1)]
+		# The ladder hangs on the start room's top wall: nothing above it.
+		if from == 0 and direction == Vector2i.UP:
+			continue
+		var cell: Vector2i = layout.cells[from] + direction
+		if layout.cells.has(cell):
+			continue
+		layout._add_room(cell, pool[layout.cells.size() - 1], from)
+	return layout
+
+
+func room_count() -> int:
+	return cells.size()
+
+
+## Room with the most doors from the start (the first one found on a tie). L4: boss room.
+func deepest_room() -> int:
+	var best: int = 0
+	for i: int in depths.size():
+		if depths[i] > depths[best]:
+			best = i
+	return best
+
+
+## Directions (DIRECTIONS) in which `room` has a door.
+func door_directions(room: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for link: Vector2i in links:
+		if link.x == room:
+			result.append(cells[link.y] - cells[link.x])
+		elif link.y == room:
+			result.append(cells[link.x] - cells[link.y])
+	return result
+
+
+func room_at_cell(cell: Vector2i) -> int:
+	return cells.find(cell)
+
+
+func _add_room(cell: Vector2i, template: int, from: int) -> void:
+	cells.append(cell)
+	templates.append(template)
+	if from < 0:
+		depths.append(0)
+	else:
+		links.append(Vector2i(from, cells.size() - 1))
+		depths.append(depths[from] + 1)
