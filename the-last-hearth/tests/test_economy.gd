@@ -22,7 +22,7 @@ func test_skilled_is_faster_and_slow_is_slower_but_finishes() -> void:
 	var normal: Dictionary = sim.simulate(EconomySim.PROFILES[&"normal"])["level_day"]
 	var skilled: Dictionary = sim.simulate(EconomySim.PROFILES[&"skilled"])["level_day"]
 	var slow: Dictionary = sim.simulate(EconomySim.PROFILES[&"slow"])["level_day"]
-	check(int(skilled.get(5, 999)) <= int(normal.get(5, 999)), "skilled reaches level 5 no later")
+	check(int(skilled.get(5, 999)) <= int(normal.get(5, 999)) - 2, "skilled reaches level 5 at least 2 days sooner (%s vs %s)" % [skilled.get(5, "-"), normal.get(5, "-")])
 	check(int(slow.get(5, 999)) >= int(normal.get(5, 999)), "slow reaches level 5 no earlier")
 	check(int(slow.get(5, 999)) <= 20, "slow play still reaches level 5 within 20 days (day %s)" % slow.get(5, "-"))
 
@@ -30,5 +30,20 @@ func test_skilled_is_faster_and_slow_is_slower_but_finishes() -> void:
 func test_mushrooms_cover_two_customers_and_a_meal() -> void:
 	var sim: EconomySim = EconomySim.new()
 	var per_run: Dictionary = sim.run_yield(EconomySim.PROFILES[&"normal"])
-	var stews: float = float(per_run["mushrooms"]) / sim.mushrooms_per_stew
+	var stews: float = float(per_run["mushrooms"]) / 2.0
 	check(stews >= 3.0, "normal run gives enough for 2 travelers + 1 meal (%.2f stews)" % stews)
+
+
+func test_sim_reads_the_l5_customers_dishes_and_weapons() -> void:
+	var sim: EconomySim = EconomySim.new()
+	check_eq(sim.customers.size(), 3, "three customer types")
+	check_eq(sim.customers_at(1).size(), 1, "level 1: one traveler")
+	check_eq(sim.customers_at(2).size(), 2, "level 2: + old miner")
+	check_eq(sim.customers_at(4).size(), 4, "level 4: 2 travelers + old miner + courier")
+	check(sim.preplaced.get(sim.moss, 0.0) > 1.0, "moss grows in the mine (%.2f)" % sim.preplaced.get(sim.moss, 0.0))
+	var result: Dictionary = sim.simulate(EconomySim.PROFILES[&"normal"])
+	check(result["weapon_day"].has(&"smith_hammer"), "the normal player buys the hammer before level 5")
+	var served_miner: bool = false
+	for row: Dictionary in result["days"]:
+		served_miner = served_miner or row["served"].get(&"old_miner", 0.0) > 0.0
+	check(served_miner, "the old miner gets skewers")

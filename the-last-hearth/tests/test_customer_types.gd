@@ -40,7 +40,7 @@ func test_customer_types_differ() -> void:
 	check_eq(traveler.wanted_item.id, &"mushroom_stew", "traveler wants stew")
 	check_eq(miner.wanted_item.id, &"bat_wing_skewer", "old miner wants the skewer")
 	check_eq(courier.wanted_item.id, &"glow_moss_tea", "courier wants tea")
-	check_eq([traveler.payment, miner.payment, courier.payment], [30, 45, 40], "different prices")
+	check_eq([traveler.payment, miner.payment, courier.payment], [30, 50, 20], "different prices")
 	check_eq([traveler.min_hearth_level, miner.min_hearth_level, courier.min_hearth_level], [1, 2, 4], "arrive by hearth level")
 	check(miner.sprite != traveler.sprite and courier.sprite != traveler.sprite, "own sprites")
 
@@ -64,7 +64,7 @@ func test_new_customers_arrive_with_the_hearth_flame() -> void:
 	check(_customer("AshCourier").call("is_present"), "courier after reloading the tavern")
 
 
-func test_old_miner_pays_45_for_a_skewer() -> void:
+func test_old_miner_pays_50_for_a_skewer() -> void:
 	await start_main()
 	_kindle_to(2)
 	var skewer: Resource = load("res://data/items/bat_wing_skewer.tres")
@@ -75,9 +75,9 @@ func test_old_miner_pays_45_for_a_skewer() -> void:
 	check_eq(_state().get("gold"), 0, "stew is not accepted")
 	_state().get("stash").call("add", skewer, 1)
 	await tap(&"interact")
-	check_eq(_state().get("gold"), 45, "paid 45")
-	check_eq(_display().call("get_gold_text"), "45 gold", "HUD gold")
-	check(_messages().has("Old Miner paid 45 gold"), "paid toast")
+	check_eq(_state().get("gold"), 50, "paid 50")
+	check_eq(_display().call("get_gold_text"), "50 gold", "HUD gold")
+	check(_messages().has("Old Miner paid 50 gold"), "paid toast")
 	check(not _customer("OldMiner").call("is_present"), "leaves after eating")
 	check(_customer("WearyTraveler").call("is_present"), "the traveler still waits")
 	_state().call("advance_day")
@@ -85,7 +85,7 @@ func test_old_miner_pays_45_for_a_skewer() -> void:
 	check(_customer("OldMiner").call("is_present"), "back the next day")
 
 
-func test_courier_pays_40_for_tea_or_the_tea_can_be_eaten() -> void:
+func test_courier_pays_20_for_tea_or_the_tea_can_be_eaten() -> void:
 	await start_main()
 	_kindle_to(4)
 	var tea: Resource = load("res://data/items/glow_moss_tea.tres")
@@ -97,8 +97,8 @@ func test_courier_pays_40_for_tea_or_the_tea_can_be_eaten() -> void:
 	check_eq(_state().get("gold"), 0, "no gold for an eaten dish")
 	_state().get("stash").call("add", tea, 1)
 	await tap(&"interact")
-	check_eq(_state().get("gold"), 40, "paid 40")
-	check_eq(_display().call("get_gold_text"), "40 gold", "HUD gold")
+	check_eq(_state().get("gold"), 20, "paid 20")
+	check_eq(_display().call("get_gold_text"), "20 gold", "HUD gold")
 	var saved: Dictionary = tree.root.get_node("SaveManager").call("read_save")["data"]["game_state"]
 	check_eq(int(saved["customer_served_day"]["ash_courier"]), 1, "served day saved")
 

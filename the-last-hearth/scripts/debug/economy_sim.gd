@@ -1,53 +1,81 @@
 class_name EconomySim
 extends RefCounted
-## Expected-value simulation of the day loop, used to check the Hearth Flame pacing (VS-E1).
-## Reads the real data: Hearth levels, Weary Traveler payment, the stew recipe, the mine room
-## templates averaged over many random layouts (mushrooms, enemies, veins), enemy loot and vein loot. Only the player behaviour
-## is assumed (a profile). Numbers are averages, not a random playthrough.
+## Expected-value simulation of the day loop, used to check the Hearth Flame pacing (VS-E1, L5).
+## Reads the real data: Hearth levels, the customers (dish, payment, from which Hearth level), the
+## stove recipes, the mine room templates averaged over many random layouts (mushrooms, moss,
+## enemies, veins), enemy loot, vein loot and weapon prices. Only the player behaviour is assumed
+## (a profile). Numbers are averages (fractions of a dish are allowed), not a random playthrough.
 ## Report: godot --headless --path . -s res://tests/economy_report.gd   (docs/ECONOMY_BALANCING.md)
 
 const MINE_SCRIPT: String = "res://scenes/dungeon/abandoned_mine.gd"
 const MINE_SCENE: String = "res://scenes/dungeon/abandoned_mine.tscn"
-const CUSTOMER_PATH: String = "res://data/customers/weary_traveler.tres"
-const RECIPE_PATH: String = "res://data/recipes/mushroom_stew.tres"
+const STOVE_SCENE: String = "res://scenes/interactions/cooking_station.tscn"
+const CUSTOMER_PATHS: Array[String] = [
+	"res://data/customers/weary_traveler.tres",
+	"res://data/customers/old_miner.tres",
+	"res://data/customers/ash_courier.tres",
+]
 const VEIN_SCENE: String = "res://scenes/dungeon/ore_vein.tscn"
+const MUSHROOM_PATH: String = "res://data/items/cave_mushroom.tres"
 const COAL_PATH: String = "res://data/items/ember_coal.tres"
+const WING_PATH: String = "res://data/items/bat_wing.tres"
+const MOSS_PATH: String = "res://data/items/glow_moss.tres"
+const STEW_PATH: String = "res://data/items/mushroom_stew.tres"
 ## Mine layouts averaged (seeds 1..N) for the expected content of a run.
 const LAYOUT_SAMPLES: int = 400
 
 ## Player behaviour per run.
-## kill_rate: share of the enemies killed. vein_rate: share of the veins broken.
-## death_rate: chance a run ends in death (the bag is lost). eat_stew: eats one spare stew per run.
+## kill_rate: share of the enemies killed. vein_rate: share of the veins broken. pick_rate: share
+## of the mushrooms/moss on the floor picked up. death_rate: chance a run ends in death (bag lost).
+## eat: eats one dish before each run when ingredients are left after serving (stew first).
+## weapons: weapon ids bought, in order, once the Hearth Flame is at `weapon_level` or higher and the
+## player saves for it before the next level (the same for every profile, so the pacing compares fairly).
 const PROFILES: Dictionary[StringName, Dictionary] = {
-	&"normal": {"kill_rate": 0.6, "vein_rate": 1.0, "death_rate": 0.1, "eat_stew": true},
-	&"slow": {"kill_rate": 0.4, "vein_rate": 0.8, "death_rate": 0.25, "eat_stew": true},
-	&"skilled": {"kill_rate": 0.9, "vein_rate": 1.0, "death_rate": 0.0, "eat_stew": true},
+	&"normal": {"kill_rate": 0.6, "vein_rate": 1.0, "pick_rate": 0.9, "death_rate": 0.1, "eat": true,
+			"weapons": [&"smith_hammer"], "weapon_level": 3},
+	&"slow": {"kill_rate": 0.4, "vein_rate": 0.8, "pick_rate": 0.7, "death_rate": 0.25, "eat": true,
+			"weapons": [&"smith_hammer"], "weapon_level": 3},
+	&"skilled": {"kill_rate": 0.9, "vein_rate": 1.0, "pick_rate": 1.0, "death_rate": 0.0, "eat": true,
+			"weapons": [&"smith_hammer"], "weapon_level": 3},
 }
 
 var table: HearthTable = load("res://data/hearth/hearth_levels.tres") as HearthTable
-var payment: int = 0
-var mushrooms_per_stew: int = 0
+var customers: Array[CustomerData] = []
+## Wanted dish -> recipe that cooks it.
+var recipes: Dictionary[ItemData, RecipeData] = {}
 ## Averages over LAYOUT_SAMPLES random mine layouts.
-var preplaced_mushrooms: float = 0.0
+var preplaced: Dictionary[ItemData, float] = {}
 var avg_veins: float = 0.0
 ## Enemy data -> average count per run.
 var enemies: Dictionary[EnemyData, float] = {}
 var avg_coal_per_vein: float = 0.0
 
-var _mushroom: ItemData = null
-var _coal: ItemData = null
+var mushroom: ItemData = load(MUSHROOM_PATH) as ItemData
+var coal: ItemData = load(COAL_PATH) as ItemData
+var wing: ItemData = load(WING_PATH) as ItemData
+var moss: ItemData = load(MOSS_PATH) as ItemData
+var _stew: ItemData = load(STEW_PATH) as ItemData
 
 
 func _init() -> void:
-	payment = (load(CUSTOMER_PATH) as CustomerData).payment
-	var recipe: RecipeData = load(RECIPE_PATH) as RecipeData
-	mushrooms_per_stew = recipe.ingredients[0].count / recipe.result_count
-	_mushroom = recipe.ingredients[0].item
-	_coal = load(COAL_PATH) as ItemData
+	for path: String in CUSTOMER_PATHS:
+		customers.append(load(path) as CustomerData)
+	# Highest payment first: that is who the player serves first when ingredients are short.
+	customers.sort_custom(func(a: CustomerData, b: CustomerData) -> bool: return a.payment > b.payment)
+	var stove: Node = (load(STOVE_SCENE) as PackedScene).instantiate()
+	for recipe: RecipeData in stove.get(&"recipes"):
+		recipes[recipe.result] = recipe
+	stove.free()
 	var vein: OreVein = (load(VEIN_SCENE) as PackedScene).instantiate() as OreVein
 	avg_coal_per_vein = vein.loot.expected_count()
 	vein.free()
 	_average_layouts()
+
+
+## Kept for the report and tests: mushrooms on the floor of an average mine.
+var preplaced_mushrooms: float:
+	get:
+		return preplaced.get(mushroom, 0.0)
 
 
 ## Average number of enemies of every kind per run (all kinds together).
@@ -86,7 +114,8 @@ func _average_layouts() -> void:
 			if layout.templates[i] == MineLayout.BOSS_TEMPLATE:
 				continue
 			var room: Dictionary = start if i == 0 else pool[layout.templates[i]]
-			preplaced_mushrooms += room["mushrooms"]
+			for item: ItemData in room["pickups"]:
+				preplaced[item] = preplaced.get(item, 0.0) + room["pickups"][item]
 			for data: EnemyData in room["enemies"]:
 				enemies[data] = enemies.get(data, 0.0) + room["enemies"][data]
 			if room["coal_rich"]:
@@ -94,18 +123,20 @@ func _average_layouts() -> void:
 			elif room["veins"] > 0:
 				normal_with_veins += 1
 		avg_veins += mini(settings["min_veins"], normal_with_veins) * 0.5 + mini(settings["max_veins"], normal_with_veins) * 0.5
-	preplaced_mushrooms /= LAYOUT_SAMPLES
 	avg_veins /= LAYOUT_SAMPLES
+	for item: ItemData in preplaced:
+		preplaced[item] /= LAYOUT_SAMPLES
 	for data: EnemyData in enemies:
 		enemies[data] /= LAYOUT_SAMPLES
 
 
 func _room_content(scene: PackedScene) -> Dictionary:
 	var room: MineRoom = scene.instantiate() as MineRoom
-	var content: Dictionary = {"mushrooms": 0, "veins": 0, "coal_rich": room.coal_rich, "enemies": {}}
+	var content: Dictionary = {"pickups": {}, "veins": 0, "coal_rich": room.coal_rich, "enemies": {}}
 	for child: Node in room.get_entities().get_children():
-		if child is Pickup and (child as Pickup).item == _mushroom:
-			content["mushrooms"] += (child as Pickup).count
+		if child is Pickup:
+			var pickup: Pickup = child as Pickup
+			content["pickups"][pickup.item] = content["pickups"].get(pickup.item, 0) + pickup.count
 		elif child is OreVein:
 			content["veins"] += 1
 		elif child.get("data") is EnemyData:
@@ -116,39 +147,64 @@ func _room_content(scene: PackedScene) -> Dictionary:
 	return content
 
 
-## Mushrooms and coal brought back per run on average (deaths included).
+## Items brought back per run on average (deaths included): {ItemData: amount}, plus the keys
+## "mushrooms" and "coal" (floats) for the report.
 func run_yield(profile: Dictionary) -> Dictionary:
 	var kept: float = 1.0 - float(profile["death_rate"])
 	var kill: float = float(profile["kill_rate"])
-	var mushrooms: float = (preplaced_mushrooms + enemy_drops(_mushroom, kill)) * kept
-	var coal: float = (avg_veins * float(profile["vein_rate"]) * avg_coal_per_vein + enemy_drops(_coal, kill)) * kept
-	return {"mushrooms": mushrooms, "coal": coal}
+	var pick: float = float(profile["pick_rate"])
+	var items: Dictionary = {}
+	items[mushroom] = (preplaced.get(mushroom, 0.0) * pick + enemy_drops(mushroom, kill)) * kept
+	items[moss] = (preplaced.get(moss, 0.0) * pick + enemy_drops(moss, kill)) * kept
+	items[wing] = enemy_drops(wing, kill) * kept
+	items[coal] = (avg_veins * float(profile["vein_rate"]) * avg_coal_per_vein + enemy_drops(coal, kill)) * kept
+	items["mushrooms"] = items[mushroom]
+	items["coal"] = items[coal]
+	return items
+
+
+## Customers in the tavern at `level` (one entry per open seat).
+func customers_at(level: int) -> Array[CustomerData]:
+	var present: Array[CustomerData] = []
+	for customer: CustomerData in customers:
+		if level < customer.min_hearth_level:
+			continue
+		var seats: int = table.customer_slots(level) if customer.id == &"weary_traveler" else 1
+		for seat: int in seats:
+			present.append(customer)
+	return present
 
 
 ## Day loop: day 1 starts in the tavern with nothing; each later day starts after a run.
-## In the tavern: cook every stew possible, serve each open seat, eat one spare stew, kindle when
-## both costs are met. When only coal is missing and gold is left over, trade gold for coal at the
-## hearth (up to the daily limit). Returns {"level_day": {level: day}, "days": [per-day rows]}.
+## In the tavern: serve every customer present (highest payment first) by cooking their dish when
+## the stash has the ingredients (a fraction of a dish when short), eat one dish for the next run,
+## buy the profile's weapon / kindle (see `_spend`), and trade
+## gold for coal when only coal is missing. Returns {"level_day", "weapon_day", "days"}.
 func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 	var per_run: Dictionary = run_yield(profile)
+	var stock: Dictionary[ItemData, float] = {mushroom: 0.0, moss: 0.0, wing: 0.0, coal: 0.0}
 	var gold: float = 0.0
-	var coal: float = 0.0
-	var stews: float = 0.0
 	var level: int = 1
 	var level_day: Dictionary[int, int] = {1: 1}
+	var weapon_day: Dictionary[StringName, int] = {}
+	var to_buy: Array = (profile.get("weapons", []) as Array).duplicate()
 	var rows: Array[Dictionary] = []
 	for day: int in range(1, max_days + 1):
 		if day > 1:
-			stews += float(per_run["mushrooms"]) / mushrooms_per_stew
-			coal += float(per_run["coal"])
-		var served: float = minf(table.customer_slots(level), stews)
-		stews -= served
-		var earned: float = served * payment
+			for item: ItemData in stock:
+				stock[item] += float(per_run[item])
+		var earned: float = 0.0
+		var served: Dictionary[StringName, float] = {}
+		for customer: CustomerData in customers_at(level):
+			var portion: float = _cook(recipes[customer.wanted_item], stock, 1.0)
+			earned += portion * customer.payment
+			served[customer.id] = served.get(customer.id, 0.0) + portion
 		gold += earned
-		if bool(profile["eat_stew"]) and stews >= 1.0 and day > 1:
-			stews -= 1.0
-		var wallet: Array[float] = [gold, coal]
-		level = _kindle_all(level, day, level_day, wallet)
+		var ate: float = 0.0
+		if bool(profile["eat"]):
+			ate = _cook(recipes[_stew], stock, 1.0)
+		var wallet: Array[float] = [gold, stock[coal]]
+		level = _spend(level, day, level_day, wallet, to_buy, weapon_day, int(profile.get("weapon_level", 1)))
 		var trades: int = 0
 		var next: HearthLevelData = table.get_level(level + 1)
 		while next != null and trades < table.trade_max_per_day and wallet[1] < next.ember_cost \
@@ -156,22 +212,44 @@ func simulate(profile: Dictionary, max_days: int = 30) -> Dictionary:
 			wallet[0] -= table.trade_gold_per_ember
 			wallet[1] += 1.0
 			trades += 1
-		level = _kindle_all(level, day, level_day, wallet)
+		level = _spend(level, day, level_day, wallet, to_buy, weapon_day, int(profile.get("weapon_level", 1)))
 		gold = wallet[0]
-		coal = wallet[1]
-		rows.append({"day": day, "earned": earned, "gold": gold, "coal": coal, "level": level, "trades": trades})
-		if level >= table.max_level():
+		stock[coal] = wallet[1]
+		rows.append({"day": day, "earned": earned, "gold": gold, "coal": stock[coal], "level": level,
+				"trades": trades, "served": served, "ate": ate})
+		if level >= table.max_level() and to_buy.is_empty():
 			break
-	return {"level_day": level_day, "days": rows}
+	return {"level_day": level_day, "weapon_day": weapon_day, "days": rows}
 
 
-## Kindles every level that `wallet` ([gold, coal]) can pay for, today. Returns the new level.
-func _kindle_all(level: int, day: int, level_day: Dictionary[int, int], wallet: Array[float]) -> int:
-	var next: HearthLevelData = table.get_level(level + 1)
-	while next != null and wallet[0] >= next.gold_cost and wallet[1] >= next.ember_cost:
+## Cooks up to `amount` of `recipe` from `stock` (fractions allowed). Returns the amount cooked.
+func _cook(recipe: RecipeData, stock: Dictionary[ItemData, float], amount: float) -> float:
+	var portion: float = amount
+	for ingredient: RecipeIngredient in recipe.ingredients:
+		portion = minf(portion, stock.get(ingredient.item, 0.0) / ingredient.count)
+	portion = maxf(portion, 0.0)
+	for ingredient: RecipeIngredient in recipe.ingredients:
+		stock[ingredient.item] -= portion * ingredient.count
+	return portion
+
+
+## Spends `wallet` ([gold, coal]) today: from `weapon_level` on, the next weapon in `to_buy` comes
+## first (the player saves for it); otherwise kindles every level it can pay for. Returns the level.
+func _spend(level: int, day: int, level_day: Dictionary[int, int], wallet: Array[float], to_buy: Array,
+		weapon_day: Dictionary[StringName, int], weapon_level: int) -> int:
+	while true:
+		if not to_buy.is_empty() and level >= weapon_level:
+			var price: int = (ItemDB.get_item(to_buy[0]) as WeaponData).price
+			if wallet[0] < price:
+				return level
+			wallet[0] -= price
+			weapon_day[to_buy.pop_front()] = day
+			continue
+		var next: HearthLevelData = table.get_level(level + 1)
+		if next == null or wallet[0] < next.gold_cost or wallet[1] < next.ember_cost:
+			return level
 		wallet[0] -= next.gold_cost
 		wallet[1] -= next.ember_cost
 		level = next.level
 		level_day[level] = day
-		next = table.get_level(level + 1)
 	return level

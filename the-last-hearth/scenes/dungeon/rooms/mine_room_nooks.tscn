@@ -27,7 +27,7 @@ tile_set = ExtResource("2_tiles")
 [node name="Moss1" parent="Entities" instance=ExtResource("8_pickup")]
 position = Vector2(40, 40)
 item = ExtResource("4_glow_moss")
-count = 2
+count = 1
 
 [node name="Vein1" parent="Entities" instance=ExtResource("5_ore_vein")]
 position = Vector2(56, 60)

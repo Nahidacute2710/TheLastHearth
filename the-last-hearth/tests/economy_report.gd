@@ -15,16 +15,25 @@ func _run() -> void:
 	var enemies: Dictionary = sim.get("enemies")
 	for data: Resource in enemies:
 		enemy_counts.append("%s %.2f" % [data.get("id"), enemies[data]])
-	print("payment %d, %d mushrooms per stew; per run on average: %.2f mushrooms on the floor, %.2f veins x %.1f coal, enemies: %s" % [
-		sim.get("payment"), sim.get("mushrooms_per_stew"), sim.get("preplaced_mushrooms"), sim.get("avg_veins"), sim.get("avg_coal_per_vein"), ", ".join(enemy_counts)])
+	var floor_items: Array[String] = []
+	var preplaced: Dictionary = sim.get("preplaced")
+	for item: Resource in preplaced:
+		floor_items.append("%s %.2f" % [item.get("id"), preplaced[item]])
+	print("per run on average: on the floor %s; %.2f veins x %.1f coal; enemies: %s" % [
+		", ".join(floor_items), sim.get("avg_veins"), sim.get("avg_coal_per_vein"), ", ".join(enemy_counts)])
 	var profiles: Dictionary = sim_script.get("PROFILES")
 	for name: StringName in profiles:
 		var profile: Dictionary = profiles[name]
 		var per_run: Dictionary = sim.call("run_yield", profile)
 		var result: Dictionary = sim.call("simulate", profile)
 		var level_day: Dictionary = result["level_day"]
-		print("%s: %.2f mushrooms + %.2f coal per run; level day: 2=%s 3=%s 4=%s 5=%s" % [name, per_run["mushrooms"], per_run["coal"],
-			level_day.get(2, "-"), level_day.get(3, "-"), level_day.get(4, "-"), level_day.get(5, "-")])
+		print("%s: per run %.2f mushrooms, %.2f moss, %.2f wings, %.2f coal; level day: 2=%s 3=%s 4=%s 5=%s; weapons %s" % [name,
+			per_run[sim.get("mushroom")], per_run[sim.get("moss")], per_run[sim.get("wing")], per_run[sim.get("coal")],
+			level_day.get(2, "-"), level_day.get(3, "-"), level_day.get(4, "-"), level_day.get(5, "-"), str(result["weapon_day"])])
 		for row: Dictionary in result["days"]:
-			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d  bought %d" % [row["day"], row["earned"], row["gold"], row["coal"], row["level"], row["trades"]])
+			var served: Array[String] = []
+			for id: StringName in row["served"]:
+				served.append("%s %.2f" % [id, row["served"][id]])
+			print("  day %2d  earned %5.1f  gold %6.1f  coal %5.1f  level %d  bought %d  ate %.2f  served %s" % [row["day"], row["earned"],
+				row["gold"], row["coal"], row["level"], row["trades"], row["ate"], ", ".join(served)])
 	quit()

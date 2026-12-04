@@ -222,8 +222,8 @@ ENTITY_SCENES = {
     "C": ("beetle", "res://scenes/enemies/coal_beetle.tscn"),
     "F": ("foreman", "res://scenes/enemies/hollow_foreman.tscn"),
 }
-# Moss clumps hold 2 (about 4 moss per run with 4 of 8 rooms growing it) 🧪.
-ITEM_COUNTS = {"G": 2}
+# Moss clumps hold 1 (about 2.5 moss per run with 4 of 8 rooms growing it) 🧪.
+ITEM_COUNTS = {"G": 1}
 ITEMS = {"M": "res://data/items/cave_mushroom.tres", "G": "res://data/items/glow_moss.tres"}
 NAMES = {"M": "Mushroom", "G": "Moss", "V": "Vein", "E": "Miner", "B": "Bats", "T": "Thrower", "C": "Beetle", "F": "Foreman"}
 

@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Cân bằng kinh tế
 
-> Phiên bản: 0.2 · Cập nhật: 2026-12-04 · Phạm vi: VS-E1 (Ngọn Lửa Gốc) + L0 cân bằng
+> Phiên bản: 0.4 · Cập nhật: 2026-12-04 · Phạm vi: VS-E1 (Ngọn Lửa Gốc) + lô chiều sâu L0–L5 (mục 6 là bản mới nhất)
 > Mọi con số ở đây là 🧪 (giá trị thử, chỉnh sau khi chơi thử).
 > Số liệu lấy từ file dữ liệu thật; bảng nhịp do `scripts/debug/economy_sim.gd` tính.
 
@@ -86,14 +86,72 @@ Mô phỏng giờ lấy trung bình 400 bố cục mỏ: 6,0 nấm mọc sẵn, 
 
 ## 5. Kiểm tra tự động
 
-- `tests/test_economy.gd`: chạy mô phỏng trên dữ liệu thật. Cách chơi bình thường phải đạt cấp 2 ở ngày 2–3, cấp 3 ở ngày 4–6, cấp 4 ở ngày 7–9, cấp 5 ở ngày 11–13. Đổi giá hay số rơi mà lệch nhịp thì test báo đỏ.
+- `tests/test_economy.gd`: chạy mô phỏng trên dữ liệu thật. Cách chơi bình thường phải đạt cấp 2 ở ngày 2–3, cấp 3 ở ngày 4–6, cấp 4 ở ngày 7–9, cấp 5 ở ngày 11–13; người giỏi đạt cấp 5 sớm hơn ít nhất 2 ngày; người chậm vẫn đạt cấp 5 trong 20 ngày; mô phỏng đọc đủ 3 loại khách và mua Búa. Đổi giá hay số rơi mà lệch nhịp thì test báo đỏ.
 - In bảng đầy đủ (PowerShell):
   `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\Godot_v4.7.2\TheLastHearth\the-last-hearth" -s res://tests/economy_report.gd`
 
-## 6. Lịch sử thay đổi
+## 6. Cuối lô chiều sâu (2026-12-04) — bản hiện hành
+
+Mục 1–4 ở trên là lịch sử VS-E1/L0. Từ L5 có thêm khách, món, vũ khí nên mô phỏng được viết lại (`scripts/debug/economy_sim.gd`).
+
+### 6.1 Nguồn thu và chi hiện tại
+
+| Mục | Giá trị 🧪 | File |
+|---|---|---|
+| Lữ Khách | Súp Nấm, **30 vàng**, từ cấp 1 (cấp 3: 2 Lữ Khách) | `data/customers/weary_traveler.tres` |
+| Thợ Mỏ Già | Xiên Cánh Dơi, **50 vàng**, từ cấp lửa **2** | `data/customers/old_miner.tres` |
+| Người Đưa Thư Đường Tro | Trà Rêu Sáng, **20 vàng**, từ cấp lửa **4** | `data/customers/ash_courier.tres` |
+| Công thức | Súp 2 nấm · Xiên 2 cánh dơi + 1 nấm · Trà 2 rêu · Bánh 1 rêu + 2 nấm · Lẩu 2 nấm + 1 cánh dơi + 2 than (sau boss) | `data/recipes/` |
+| Cánh Dơi | **10%** mỗi con Dơi Tro (trước: 60%) | `data/enemies/ash_bat.tres` |
+| Rêu Phát Sáng | 4/8 phòng mẫu, **1 rêu mỗi bụi** (trung bình 2,5/chuyến) | `tools/gen_mine_rooms.py` (`ITEM_COUNTS`) |
+| Vũ khí (chỗ tiêu vàng) | Dao Phay Bếp 60, Búa Thợ Rèn 150 (tổng 210) | `data/items/kitchen_cleaver.tres`, `smith_hammer.tres` |
+| Cấp lửa | giữ nguyên như chủ dự án đặt: 30+5, 80+10, 150+18, 250+25 | `data/hearth/hearth_levels.tres` |
+
+### 6.2 Mô hình
+
+- Lấy trung bình 400 bố cục mỏ (không tính phòng boss): 6,0 nấm và 2,5 rêu trên sàn, 4,9 vỉa, 13,3 dơi, 5 Kẻ Ném, 4,4 Thợ Mỏ, 3,8 Bọ Giáp mỗi chuyến.
+- Mỗi ngày ở quán: phục vụ khách trả nhiều nhất trước, nấu đúng món họ muốn nếu kho có đủ nguyên liệu (thiếu thì tính phần lẻ); sau đó ăn 1 Súp nếu còn nấm; từ cấp lửa 3 người chơi để dành mua **Búa Thợ Rèn** trước rồi mới nhóm lửa tiếp (cả 3 cách chơi như nhau để so cho công bằng); đổi vàng lấy than khi chỉ thiếu than.
+- Cách chơi: bình thường giết 60% quái, nhặt 90% đồ trên sàn, chết 10%; chậm 40% / 70% / 25%; giỏi 90% / 100% / 0%.
+
+| Cách chơi | Nấm / chuyến | Rêu | Cánh Dơi | Than | Cấp 2 | Cấp 3 | Cấp 4 | Cấp 5 | Mua Búa |
+|---|---|---|---|---|---|---|---|---|---|
+| **Mục tiêu** | | | | | 2–3 | khoảng 5 | khoảng 8 | khoảng 12 | |
+| Bình thường | 7,4 | 2,0 | 0,72 | 16,2 | **2** | **4** | **8** | **11** | ngày 6 |
+| Chậm | 4,6 | 1,3 | 0,40 | 10,2 | 2 | 4 | 9 | 12 | ngày 7 |
+| Giỏi | 10,2 | 2,5 | 1,20 | 20,8 | 2 | 3 | 7 | **9** | ngày 5 |
+
+Bảng ngày của cách chơi bình thường:
+
+| Ngày | Thu | Vàng còn | Than còn | Cấp | Khách được phục vụ |
+|---|---|---|---|---|---|
+| 2 | 30 | 0 | 11 | **2** | Lữ Khách |
+| 3 | 66 | 66 | 27 | 2 | Lữ Khách, Thợ Mỏ Già 0,72 |
+| 4 | 48 | 34 | 34 | **3** | Lữ Khách, Thợ Mỏ Già 0,36 |
+| 5–7 | 78/ngày | 112 → 40 (mua Búa ngày 6) → 118 | 50 → 82 | 3 | 2 Lữ Khách, Thợ Mỏ Già 0,36 |
+| 8 | 78 | 46 | 80 | **4** | như trên |
+| 9–10 | 98/ngày | 144 → 242 | 96 → 113 | 4 | + Người Đưa Thư |
+| 11 | 98 | 90 | 104 | **5** | như trên |
+
+### 6.3 Đã chỉnh và vì sao
+
+- **Lần đầu chạy mô phỏng sau L5 (giá thử 45/40 vàng, Cánh Dơi 60%, 2 rêu mỗi bụi):** cả 3 cách chơi lên cấp 5 ở ngày 8, vì Thợ Mỏ Già và Người Đưa Thư luôn được phục vụ đủ. Giá cấp lửa là của chủ dự án nên không đổi; chỉnh phía khách và nguyên liệu.
+- **Cánh Dơi 60% → 10%:** Xiên thành món "phải đánh giỏi mới có": bình thường đủ cho Thợ Mỏ Già khoảng 1 lần mỗi 3 ngày, giỏi 6 lần mỗi 10 ngày. Đây là chỗ duy nhất trong mô hình mà kỹ năng đổi ra vàng (khách mỗi ngày là trần thu nhập), nên người giỏi lên cấp 5 sớm hơn **2 ngày**.
+- **Thợ Mỏ Già 50 vàng:** đủ lớn để chênh lệch Cánh Dơi thành chênh lệch ngày.
+- **Người Đưa Thư 20 vàng, rêu 1 mỗi bụi:** rêu không phụ thuộc kỹ năng (chỉ cần nhặt), nên khách này phải rẻ để không kéo nhịp cấp 5 xuống dưới ngày 11.
+- **Giá vũ khí giữ 60/150:** Búa là chỗ tiêu vàng giữa cấp 3 và 4 (làm cấp 4 rơi vào ngày 8 thay vì 6–7).
+
+### 6.4 Còn lại (cần chủ dự án quyết)
+
+- **Than dư rất nhiều:** bình thường còn khoảng 100 than khi đạt cấp 5 (giỏi khoảng 110). Nguyên nhân là các quyết định đã duyệt: ≥ 3 vỉa mỗi chuyến (riêng vỉa đã khoảng 12 than/chuyến) và Bọ Giáp rơi 2–3 than, trong khi 4 cấp lửa chỉ cần tổng 58 than. Hệ quả: nút đổi vàng lấy than ở lò sưởi gần như không bao giờ cần dùng. Hướng có thể chọn: (a) tăng than cho cấp lửa, (b) thêm chỗ dùng than (món, nâng cấp quán), (c) giảm than từ vỉa/Bọ Giáp. Chưa làm vì đụng quyết định đã duyệt.
+- **Sau cấp 5 vàng không còn chỗ tiêu** ngoài Dao Phay Bếp (60). Hợp lý cho Vertical Slice (cấp 5 là đích), nhưng cần chỗ tiêu mới khi làm tiếp sau VS.
+- **Cánh Dơi 10% có thể cảm thấy keo kiệt** khi chơi (đánh cả bầy dơi mà không rơi gì). Đây là câu hỏi cảm nhận trong lần chơi thử.
+- Mô hình chưa tính boss (than lần đầu 10 + 4–5 mỗi lần, chỉ làm than dư thêm) và giá trị buff của món ăn.
+
+## 7. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.4 | Cuối lô chiều sâu: mô phỏng có 3 khách, 5 món, rêu, Cánh Dơi, vũ khí; Cánh Dơi 10%, rêu 1/bụi, Thợ Mỏ Già 50, Người Đưa Thư 20; mục 7 |
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |
 | 2026-12-04 | 0.3 | L1: mô phỏng lấy trung bình 400 bố cục mỏ ngẫu nhiên |
 | 2026-12-04 | 0.2 | L0: 3 vỉa mỗi chuyến, 5 nấm mọc sẵn, cấp 5 cần 25 than, đổi 15 vàng lấy 1 than (3 lần/ngày); mô phỏng có đổi than |

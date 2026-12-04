@@ -4,10 +4,14 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô chiều sâu (L0–L5)
 
+### Cuối lô — cân bằng kinh tế (2026-12-04)
+- Mô phỏng kinh tế tính cả 3 loại khách, 5 công thức, Rêu Phát Sáng, Cánh Dơi và giá vũ khí; người chơi mua Búa Thợ Rèn từ cấp lửa 3.
+- Cánh Dơi rơi 10% (trước 60%), mỗi bụi rêu 1 rêu (trước 2), Thợ Mỏ Già trả 50 vàng, Người Đưa Thư trả 20 vàng. Nhịp: bình thường 2/4/8/11, giỏi 2/3/7/9, chậm 2/4/9/12.
+
 ### L5 — Quán sâu hơn, VS-E2 (2026-12-04)
 - Rêu Phát Sáng mọc trong mỏ; bếp có bảng chọn 5 món (Súp Nấm, Xiên Cánh Dơi, Trà Rêu Sáng, Bánh Rêu Nướng, Lẩu Than Hồng mở sau khi hạ boss).
 - Mỗi món cho 1 buff ở chuyến sau (máu, sát thương, tốc độ, hồi né, hồi máu trong mỏ); mỗi chuyến ăn 1 món; HUD hiện icon món đang có hiệu lực; buff được lưu.
-- Thợ Mỏ Già (cấp lửa 2, thích Xiên Cánh Dơi, 45 vàng) và Người Đưa Thư Đường Tro (cấp lửa 4, thích Trà Rêu Sáng, 40 vàng) ghé quán.
+- Thợ Mỏ Già (cấp lửa 2, thích Xiên Cánh Dơi, 50 vàng) và Người Đưa Thư Đường Tro (cấp lửa 4, thích Trà Rêu Sáng, 20 vàng) ghé quán.
 - Phím debug: Shift+F6 +5 Cánh Dơi và +5 Rêu vào kho, Shift+F7 mỗi món 1 phần vào kho, Ctrl+F4 coi như đã hạ boss, Ctrl+F5 xóa buff món.
 
 ### L4 — Boss Quản Đốc Rỗng, VS-D phần 2 (2026-12-04)

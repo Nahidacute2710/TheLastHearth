@@ -13,7 +13,7 @@
 | L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ✅ Xong | (xem `git log`) |
 | L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ✅ Xong | (xem `git log`) |
 | L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ✅ Xong | (xem `git log`) |
-| Cuối lô — balance-check, phím debug, báo cáo | `main` | ○ Chưa làm | |
+| Cuối lô — balance-check, phím debug, báo cáo | `depth/end-balance` | ✅ Xong, chờ chơi thử | (xem `git log`) |
 
 ## Yêu cầu tóm tắt (để không phải đọc lại tin nhắn)
 
@@ -55,6 +55,11 @@
 - Dành cho L5: `GameState.foreman_defeated` / `EventBus.foreman_defeated` để mở công thức từ boss. Mô phỏng kinh tế bỏ qua phòng boss (chưa tính than boss).
 
 ### L5 — ✅ (2026-12-04)
-- L5a+b: Rêu Phát Sáng (4/8 phòng, 2 rêu/bụi), 4 món mới + `ItemData` nhóm buff, `GameState.food_buff` (1 món/chuyến, lưu, save cũ → Súp), `CookPanel` chọn món ở bếp, icon món trên HUD, Lẩu Than Hồng khóa tới khi hạ boss. Test `test_food_dishes.gd` (11 test); test bếp cũ chuyển sang bấm nút trong bảng (`cook_in_panel()` trong `test_case.gd`).
-- L5c: Thợ Mỏ Già (Xiên, 45 vàng, cấp 2), Người Đưa Thư Đường Tro (Trà, 40 vàng, cấp 4); `CustomerData.min_hearth_level`, `prompt_key`. Phím debug Shift+F6/F7, Ctrl+F4/F5. Test `test_customer_types.gd` (5 test).
+- L5a+b: Rêu Phát Sáng (4/8 phòng; cuối lô: 1 rêu/bụi), 4 món mới + `ItemData` nhóm buff, `GameState.food_buff` (1 món/chuyến, lưu, save cũ → Súp), `CookPanel` chọn món ở bếp, icon món trên HUD, Lẩu Than Hồng khóa tới khi hạ boss. Test `test_food_dishes.gd` (11 test); test bếp cũ chuyển sang bấm nút trong bảng (`cook_in_panel()` trong `test_case.gd`).
+- L5c: Thợ Mỏ Già (Xiên, cấp 2), Người Đưa Thư Đường Tro (Trà, cấp 4); giá chốt ở cuối lô: 50 và 20 vàng; `CustomerData.min_hearth_level`, `prompt_key`. Phím debug Shift+F6/F7, Ctrl+F4/F5. Test `test_customer_types.gd` (5 test).
 - Còn nợ cuối lô: đưa món mới, khách mới, rêu, giá vũ khí và than từ boss vào mô phỏng kinh tế; kiểm tra nhịp 2/5/8/12 và người giỏi nhanh hơn.
+
+### Cuối lô — ✅ (2026-12-04, chờ chủ dự án chơi thử)
+- Mô phỏng kinh tế viết lại cho 3 khách, 5 món, rêu, Cánh Dơi, giá vũ khí (`ECONOMY_BALANCING.md` mục 6). Chỉnh: Cánh Dơi 10%, 1 rêu/bụi, Thợ Mỏ Già 50 vàng, Người Đưa Thư 20 vàng. Nhịp: bình thường 2/4/8/11, giỏi 2/3/7/9, chậm 2/4/9/12. `test_economy.gd` kiểm tra người giỏi sớm hơn ≥ 2 ngày.
+- Còn mở cho chủ dự án: than dư khoảng 100 ở cấp 5 (do quyết định đã duyệt), sau cấp 5 vàng chỉ còn Dao Phay Bếp để tiêu, Cánh Dơi 10% có thể thấy keo kiệt.
+- Phím debug đầy đủ: `CLAUDE.md` mục 12 và đầu file `scenes/main/debug_tools.gd`.

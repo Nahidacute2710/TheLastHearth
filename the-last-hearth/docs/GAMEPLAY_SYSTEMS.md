@@ -85,7 +85,7 @@
 - **MVP:** ✅ 1 loại quái cận chiến, đuổi theo khi thấy player, tấn công khi lại gần. ❌ Pathfinding phức tạp (MVP dùng di chuyển thẳng hoặc `NavigationAgent2D` cơ bản).
 - **L1 (2026-12-04):** mọi quái dùng chung lớp `Enemy`: chỉ **thấy** player khi trong bán kính phát hiện VÀ không có tường (layer World) chắn đường nhìn; đuổi theo bằng đường đi tìm trên lưới navigation của mỏ. Mất dấu 0,6 s 🧪 thì tới chỗ thấy player lần cuối, đứng nhìn quanh 1,5 s 🧪, rồi đi về chỗ cũ và đứng yên. Bị đánh từ chỗ không thấy thì quay về phía cú đánh. Trạng thái thêm: `Search`, `Return`.
 - **L2 (2026-12-04), 3 quái mới** (thông số trong `data/enemies/*.tres`, đều 🧪; mỗi quái có tiếng lấy đà riêng):
-  - **Dơi Tro** (`AshBat`, bầy 3–4 `AshBatFlock`): 1 máu, nhanh; lượn quanh player vài giây, rồi đứng nháy + rít và lao thẳng (thân gây sát thương lúc lao). Rơi Cánh Dơi 60%.
+  - **Dơi Tro** (`AshBat`, bầy 3–4 `AshBatFlock`): 1 máu, nhanh; lượn quanh player vài giây, rồi đứng nháy + rít và lao thẳng (thân gây sát thương lúc lao). Rơi Cánh Dơi 10% (cuối lô chiều sâu, trước đó 60%) 🧪.
   - **Kẻ Ném Đá Rỗng** (`HollowThrower`): giữ khoảng cách, lùi khi player lại gần; ngắm có vệt đỏ rồi ném đá (`ThrownRock`) bay thẳng, tường chặn, né được. Rơi Nấm Hang 50%.
   - **Bọ Giáp Than** (`CoalBeetle`): trâu, chậm, có giáp (đánh không ngắt, không đẩy lùi); lấy đà có vệt đường húc rồi húc thẳng; đâm tường thì choáng 1,8 s và nhận gấp đôi sát thương. Rơi 2–3 Than Hồng.
   - Trạng thái thêm `Stunned`. Mỗi phòng mẫu có tổ hợp quái khác nhau; phòng Vỉa Than Giàu đông nhất.
@@ -112,12 +112,12 @@
 - **Mục đích:** Biến tài nguyên dungeon thành giá trị (tiền + buff).
 - **Chi tiết:** Tương tác với bếp → chọn công thức có đủ nguyên liệu → trừ nguyên liệu → sau `cook_time` nhận món. Dữ liệu từ `RecipeData`.
 - **MVP:** ✅ 1 công thức, 1 bếp, nấu xong ngay hoặc chờ vài giây. **Đã làm ở C4:** `RecipeData` (`ingredients: Array[RecipeIngredient]`, `result`, `cook_time`), `data/recipes/mushroom_stew.tres` (2 Nấm Hang → 1 Súp Nấm, 1,5 s (đã chơi thử 2026-11-28)). Nguyên liệu lấy từ kho quán, món nằm trong kho đến khi giao.
-- **L5 (2026-12-04):** bếp mở bảng chọn món (`CookPanel`, dừng game) với 5 công thức: Súp Nấm (2 Nấm Hang), Xiên Cánh Dơi (2 Cánh Dơi + 1 Nấm), Trà Rêu Sáng (2 Rêu Phát Sáng), Bánh Rêu Nướng (1 Rêu + 2 Nấm), Lẩu Than Hồng (2 Nấm + 1 Cánh Dơi + 2 Than Hồng; hiện "???" cho tới khi hạ Quản Đốc Rỗng) 🧪. Mỗi dòng ghi cần gì, kho đang có bao nhiêu, buff khi ăn; nút ghi "Thiếu" / "Kho đầy" khi không nấu được. Rêu Phát Sáng mọc sẵn ở 4/8 phòng mẫu (2 rêu mỗi bụi) 🧪.
+- **L5 (2026-12-04):** bếp mở bảng chọn món (`CookPanel`, dừng game) với 5 công thức: Súp Nấm (2 Nấm Hang), Xiên Cánh Dơi (2 Cánh Dơi + 1 Nấm), Trà Rêu Sáng (2 Rêu Phát Sáng), Bánh Rêu Nướng (1 Rêu + 2 Nấm), Lẩu Than Hồng (2 Nấm + 1 Cánh Dơi + 2 Than Hồng; hiện "???" cho tới khi hạ Quản Đốc Rỗng) 🧪. Mỗi dòng ghi cần gì, kho đang có bao nhiêu, buff khi ăn; nút ghi "Thiếu" / "Kho đầy" khi không nấu được. Rêu Phát Sáng mọc sẵn ở 4/8 phòng mẫu (1 rêu mỗi bụi, khoảng 2,5 rêu mỗi chuyến) 🧪.
 
 ### 4.2 Khách hàng (Customers)
 - **Chi tiết:** Khách đến, ngồi vào chỗ, yêu cầu món. Player mang món đến (tương tác) → nhận tiền. Khách có độ kiên nhẫn; hết kiên nhẫn thì bỏ đi.
 - **MVP:** ✅ 1 khách, xuất hiện cố định mỗi ngày, yêu cầu 1 món. ❌ Kiên nhẫn, danh tiếng, nhiều khách. **Đã làm ở C5:** `CustomerData` + `weary_traveler.tres`; Lữ Khách mỗi ngày 1 lần, chưa có món thì đứng chờ mãi; giao Súp Nấm từ kho nhận 15 vàng (đã chơi thử 2026-11-28). **VS-E1:** giá lên 30 vàng 🧪; Ngọn Lửa Gốc cấp 3 mở chỗ cho Lữ Khách thứ hai ở bàn khác (`seat = 2`).
-- **L5 (2026-12-04):** 3 loại khách, mỗi loại 1 lần mỗi ngày: Lữ Khách (Súp Nấm, 30 vàng, từ cấp 1), Thợ Mỏ Già (Xiên Cánh Dơi, 45 vàng, từ cấp lửa 2, đứng ở quầy), Người Đưa Thư Đường Tro (Trà Rêu Sáng, 40 vàng, từ cấp lửa 4) 🧪. `CustomerData.min_hearth_level`, `prompt_key`. Mỗi món vừa bán được vừa ăn được: bán lấy vàng hay ăn lấy buff là lựa chọn của người chơi.
+- **L5 (2026-12-04):** 3 loại khách, mỗi loại 1 lần mỗi ngày: Lữ Khách (Súp Nấm, 30 vàng, từ cấp 1), Thợ Mỏ Già (Xiên Cánh Dơi, 50 vàng, từ cấp lửa 2, đứng ở quầy), Người Đưa Thư Đường Tro (Trà Rêu Sáng, 20 vàng, từ cấp lửa 4) 🧪. Cánh Dơi hiếm (10% mỗi con dơi) nên Thợ Mỏ Già là phần thưởng cho người đánh giỏi (xem `ECONOMY_BALANCING.md` mục 6). `CustomerData.min_hearth_level`, `prompt_key`. Mỗi món vừa bán được vừa ăn được: bán lấy vàng hay ăn lấy buff là lựa chọn của người chơi.
 
 ### 4.3 Kinh tế (Economy)
 - **Chi tiết:** Tiền (`gold`) trong `GameState`. Nguồn thu: phục vụ khách, bán vật phẩm. Chi: mua nguyên liệu, nâng cấp, trang bị.
