@@ -13,7 +13,7 @@
 | S2 — Thân thiết với khách | `story/s2-affinity` | ✅ Xong |
 | S3 — Nhiệm vụ đầu tiên (túi thư) | `story/s3-quest` | ✅ Xong |
 | S4 — Mở đầu + gợi ý lần đầu | `story/s4-intro` | ✅ Xong |
-| S5 — Hết bản demo + đếm giờ chơi | `story/s5-demo-end` | ○ Chưa làm |
+| S5 — Hết bản demo + đếm giờ chơi | `story/s5-demo-end` | ✅ Xong |
 | Cuối lô — báo cáo, 1 danh sách chơi thử ≤ 20 bước (gộp 13 bước lô chiều sâu), ≤ 6 câu hỏi cảm nhận, danh sách phím debug | — | ○ |
 
 ## Yêu cầu tóm tắt (để không phải đọc lại tin nhắn)
@@ -54,3 +54,8 @@
 - Cảnh mở đầu `data/dialogue/intro.tres` (STORY_BIBLE mục 2e), `Main.start_new_game(with_intro)`, `play_intro()`, `GameState.mark_intro_seen`, lò sưởi tối tới khi lửa bén (`HearthFlame.is_lit()`), `EventBus.story_flag_set`.
 - `HintBanner` 8 gợi ý, `GameSettings.show_hints` + công tắc trong Cài đặt. Ctrl+F9, Ctrl+F10.
 - Test mới: `tests/test_intro.gd` (4), `tests/test_hints.gd` (4); `test_full_loop` bỏ qua cảnh mở đầu, `test_dialogue` sửa kiểm tra cờ.
+
+### S5 — ✅ (2026-12-04)
+- `GameState.play_time` (lưu, reset), `Main/PlayClock`, dòng giờ chơi ở `PauseMenu`.
+- `DemoEndScreen` (cờ `demo_end_seen`, chờ lúc yên trong quán), `GameState.should_show_demo_end/format_play_time`. Ctrl+F1.
+- Test mới: `tests/test_demo_end.gd` (4).

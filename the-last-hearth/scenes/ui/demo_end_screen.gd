@@ -1,0 +1,64 @@
+class_name DemoEndScreen
+extends Control
+## S5: "End of the demo" screen. Opens by itself once (story flag `demo_end_seen`) when, in the tavern
+## and with nothing else open, GameState.should_show_demo_end() is true: the Hollow Foreman beaten and
+## the Hearth at level 4 or more. Thanks, days and play time, a wishlist line (placeholder).
+## "Keep playing" or Esc closes it and the game goes on. Pauses the world while open.
+
+@onready var _summary: Label = %Summary
+@onready var _keep_playing_button: Button = %KeepPlayingButton
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hide()
+	_keep_playing_button.pressed.connect(close)
+
+
+func _process(_delta: float) -> void:
+	if visible or get_tree().paused or SceneRouter.is_transitioning():
+		return
+	if SceneRouter.current_level_id == SceneRouter.TAVERN and GameState.should_show_demo_end():
+		open()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"pause") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
+		_refresh()
+
+
+func open() -> void:
+	GameState.set_flag(GameState.DEMO_END_FLAG)
+	_refresh()
+	show()
+	get_tree().paused = true
+	_keep_playing_button.grab_focus()
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	if SceneRouter.current_level_id == SceneRouter.TAVERN:
+		SaveManager.save_game()
+
+
+func close() -> void:
+	hide()
+	get_tree().paused = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func get_summary_text() -> String:
+	return _summary.text
+
+
+func _refresh() -> void:
+	_summary.text = tr(&"DEMO_END_SUMMARY").format({
+		"days": GameState.day,
+		"time": GameState.format_play_time(GameState.play_time),
+	})

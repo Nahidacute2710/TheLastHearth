@@ -248,3 +248,9 @@ INTRO_C_LIGHT,Light the Hearth.,Nhóm lửa.
 INTRO_C_REREAD,Read the letter again.,Đọc lại lá thư.
 INTRO_5,"The kindling takes. Warmth creeps back into the room, and somewhere beneath the floor, something goes still.","Củi bén lửa. Hơi ấm len dần vào căn phòng, và đâu đó dưới sàn, có thứ gì lặng đi."
 INTRO_6,"Right. A weapon, a stove, a cellar. Let's see what this place needs.","Được rồi. Một món vũ khí, một cái bếp, một tầng hầm. Xem quán này cần gì."
+PAUSE_PLAY_TIME,Play time: {time},Thời gian chơi: {time}
+DEMO_END_TITLE,End of the demo,Hết bản demo
+DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Foreman has fallen and the inn is warm again, but the Ash Road goes on, and so does what lies beneath.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Quản Đốc đã gục, quán đã ấm trở lại, nhưng Đường Tro còn dài, và thứ nằm bên dưới vẫn còn đó."
+DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở quán: {days} · Thời gian chơi: {time}
+DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
+DEMO_END_CONTINUE,Keep playing,Chơi tiếp

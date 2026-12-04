@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/forge_panel.tscn" id="17_forge_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="18_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_banner.tscn" id="19_hints"]
+[ext_resource type="PackedScene" path="res://scenes/ui/demo_end_screen.tscn" id="20_demo_end"]
+[ext_resource type="Script" path="res://scenes/main/play_clock.gd" id="21_clock"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -54,6 +56,8 @@ layer = 10
 
 [node name="DialogueBox" parent="UILayer" instance=ExtResource("18_dialogue")]
 
+[node name="DemoEndScreen" parent="UILayer" instance=ExtResource("20_demo_end")]
+
 [node name="PauseMenu" parent="UILayer" instance=ExtResource("8_pause")]
 unique_name_in_owner = true
 
@@ -70,3 +74,6 @@ library = ExtResource("12_sfx")
 
 [node name="DebugTools" type="Node" parent="."]
 script = ExtResource("3_debug")
+
+[node name="PlayClock" type="Node" parent="."]
+script = ExtResource("21_clock")

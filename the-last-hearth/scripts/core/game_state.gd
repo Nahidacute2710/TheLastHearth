@@ -12,6 +12,10 @@ const INTRO_SEEN_FLAG: StringName = &"intro_seen"
 const HEARTH_LIT_FLAG: StringName = &"hearth_lit"
 const INTRO_LETTER: StringName = &"LETTER_INTRO"
 ## S4: first-play hint ids (flag `hint_<id>` once shown).
+## S5: the "End of demo" screen shows once, back in the tavern, after the first Foreman kill with
+## the Hearth at this level or more 🧪.
+const DEMO_END_HEARTH_LEVEL: int = 4
+const DEMO_END_FLAG: StringName = &"demo_end_seen"
 const HINT_IDS: Array[StringName] = [
 	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
 ]
@@ -61,6 +65,8 @@ var forge_discount_percent: int = 0
 var story_flags: Array[StringName] = []
 ## S0: forge level per weapon id (missing = 0, not upgraded).
 var weapon_levels: Dictionary[StringName, int] = {}
+## S5: seconds played in this save (counted by Main's PlayClock while a level is loaded).
+var play_time: float = 0.0
 
 var _last_level_id: StringName = &""
 ## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
@@ -432,6 +438,21 @@ func is_hearth_lit() -> bool:
 	return has_flag(HEARTH_LIT_FLAG) or hearth_level > 1
 
 
+## S5: the demo goal is reached (Foreman beaten, Hearth high enough) and its screen not shown yet.
+func should_show_demo_end() -> bool:
+	return foreman_defeated and hearth_level >= DEMO_END_HEARTH_LEVEL and not has_flag(DEMO_END_FLAG)
+
+
+## "12:05" under an hour, "1:02:03" from one hour.
+static func format_play_time(seconds: float) -> String:
+	var total: int = maxi(int(seconds), 0)
+	var hours: int = total / 3600
+	var minutes: int = (total / 60) % 60
+	if hours > 0:
+		return "%d:%02d:%02d" % [hours, minutes, total % 60]
+	return "%d:%02d" % [minutes, total % 60]
+
+
 ## Records a Hollow Foreman kill. The first one also reveals `letter_key` (a letter part shown at
 ## the hearth). Returns true for the first kill.
 func record_foreman_kill(letter_key: StringName) -> bool:
@@ -516,6 +537,7 @@ func _clear_session() -> void:
 	affinity.clear()
 	quest_states.clear()
 	forge_discount_percent = 0
+	play_time = 0.0
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -586,6 +608,7 @@ func to_dict() -> Dictionary:
 		"quests": _quests_to_dict(),
 		"forge_discount_percent": forge_discount_percent,
 		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
+		"play_time": snappedf(play_time, 0.1),
 	}
 
 
@@ -631,6 +654,8 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	# Saves from before S5 have no play time.
+	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)
 	# Saves from before S3 have no quests. Unknown quest ids are dropped.
 	var quests: Dictionary = data.get("quests", {}) as Dictionary
 	for key: Variant in quests:

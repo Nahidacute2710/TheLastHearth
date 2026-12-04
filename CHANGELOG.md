@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
+### S5 — Hết bản demo và giờ chơi (2026-12-04)
+- Đếm giờ chơi thật, lưu trong save, hiện ở menu tạm dừng.
+- Lần đầu hạ Quản Đốc khi Ngọn Lửa Gốc cấp 4 trở lên: màn "Hết bản demo" (cảm ơn, số ngày, giờ chơi, dòng wishlist tạm), rồi chơi tiếp. Phím debug Ctrl+F1.
+
 ### S4 — Mở đầu và gợi ý lần đầu (2026-12-04)
 - Chơi mới mở bằng cảnh ngắn: Maren tới quán lạnh, đọc lá thư, nhóm Ngọn Lửa Gốc. Esc bỏ qua. Lá thư mở đầu đọc lại được ở lò sưởi.
 - 8 gợi ý lần đầu theo ngữ cảnh (mỗi cái 1 lần mỗi ván), công tắc "Hiện gợi ý" trong Cài đặt. Phím debug Ctrl+F9 (hiện lại gợi ý), Ctrl+F10 (phát lại mở đầu).

@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.17 · Cập nhật: 2026-12-04
+> Phiên bản: 0.18 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -61,6 +61,7 @@
 ### 2.5 Chuyển cảnh & Thời gian
 - **Chi tiết:** `SceneRouter` đổi scene giữa Quán và Dungeon, có fade đen. Bộ đếm ngày nằm trong `GameState`.
 - **MVP:** ✅ Chuyển cảnh + fade. ✅ ĐÃ CHỐT: mỗi lần từ dungeon về quán (về an toàn hay bị đánh gục) là sang ngày mới. Kiến trúc: `Main` tồn tại suốt game, `SceneRouter` chỉ thay level trong `Main/LevelRoot`. ❌ Đồng hồ trong ngày. **Đã làm ở C1:** `GameState.day` bắt đầu từ 1, tăng khi `level_changed` đi từ mỏ vào quán.
+- **S5 (2026-12-04):** ✅ đếm giờ chơi thật (lưu, hiện ở menu tạm dừng). Lần đầu hạ Quản Đốc khi lửa ≥ 4: màn "Hết bản demo" (cảm ơn, số ngày, giờ chơi, dòng wishlist tạm) rồi chơi tiếp ván đó. Mục tiêu demo 20–30 phút.
 
 ---
 
@@ -185,6 +186,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.18 | S5: giờ chơi, màn hết bản demo |
 | 2026-12-04 | 0.17 | S4: cảnh mở đầu, gợi ý lần đầu |
 | 2026-12-04 | 0.16 | S3: nhiệm vụ đầu tiên, sổ nhiệm vụ |
 | 2026-12-04 | 0.15 | S2: thân thiết với khách |

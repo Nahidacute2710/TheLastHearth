@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kiến trúc kỹ thuật
 
-> Phiên bản: 0.17 · Cập nhật: 2026-12-04
+> Phiên bản: 0.18 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Engine: Godot 4.7.2 stable · Ngôn ngữ: GDScript (static typing)
 
@@ -156,7 +156,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
     }
   }
   ```
-- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `quests` (S3: id nhiệm vụ → 0/1/2; id lạ bị bỏ; không phải Dictionary số = save hỏng), `affinity` (S2: id khách → điểm), `forge_discount_percent` (S2), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
+- Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `play_time` (S5: số giây, không phải số = save hỏng, thiếu = 0), `quests` (S3: id nhiệm vụ → 0/1/2; id lạ bị bỏ; không phải Dictionary số = save hỏng), `affinity` (S2: id khách → điểm), `forge_discount_percent` (S2), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
@@ -241,6 +241,12 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `GameState.set_flag` phát `EventBus.story_flag_set` lần đầu đặt cờ. `HearthFlame` tối khi `!GameState.is_hearth_lit()` (cờ `hearth_lit` hoặc cấp lửa > 1), bùng lửa + tiếng khi cờ được đặt.
 - `HintBanner` (`scenes/ui/hint_banner.tscn`, trong `Main/UILayer`, chạy cả khi dừng game để tự ẩn): hàng đợi id, cờ `hint_<id>`, nghe `level_changed`, `weapon_equipped`, `items_stored`, `enemy_died`, `player_health_changed`, `gold_changed`, `bag.changed`, `stash.changed`. Danh sách id: `GameState.HINT_IDS`. Tên phím: `HintBanner.key_label(action)` (`GameSettings.describe_event`).
 - `from_dict`: save chưa có `intro_seen` → đặt cờ mở đầu + mọi cờ gợi ý (người chơi cũ).
+
+## 6.11 Giờ chơi và hết bản demo (✅ S5, 2026-12-04)
+
+- `GameState.play_time` (float giây, `to_dict` làm tròn 0,1). Node `Main/PlayClock` (`scenes/main/play_clock.gd`, chạy cả khi dừng) cộng `delta` khi `SceneRouter.current_level_id != ""` và menu tạm dừng / cài đặt không mở. `GameState.format_play_time(seconds)`.
+- `PauseMenu.refresh_play_time()` khi mở.
+- `DemoEndScreen` (`scenes/ui/demo_end_screen.tscn`, trong `Main/UILayer` trước `PauseMenu`): mỗi khung hình (chạy cả khi dừng) nếu chưa mở, game không dừng, không chuyển cảnh, đang ở quán và `GameState.should_show_demo_end()` (hạ Quản Đốc, lửa ≥ `DEMO_END_HEARTH_LEVEL` = 4, chưa có cờ `demo_end_seen`) thì mở: đặt cờ, dừng game, lưu. Kiểm tra bằng polling để không đè lên panel đang mở.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -350,6 +356,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.18 | S5: mục 6.11 giờ chơi + hết demo, `play_time` trong save |
 | 2026-12-04 | 0.17 | S4: mục 6.10 mở đầu + gợi ý, `show_hints` trong settings.cfg |
 | 2026-12-04 | 0.16 | S3: mục 6.9 nhiệm vụ, `quests` trong save |
 | 2026-12-04 | 0.15 | S2: thân thiết (`affinity`, `forge_discount_percent` trong save) |

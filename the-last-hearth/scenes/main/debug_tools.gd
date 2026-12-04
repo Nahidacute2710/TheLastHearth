@@ -14,6 +14,7 @@ extends Node
 ## Ctrl+F6: forge the carried weapon one level up for free (S0)
 ## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
 ## Ctrl+F9: show the first-play hints again (clears the hint flags) · Ctrl+F10: replay the intro (S4)
+## Ctrl+F1: reach the demo goal (Foreman beaten, Hearth level 4, screen not seen yet); the screen opens in the tavern (S5)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -151,6 +152,12 @@ func _handle_ctrl_key(keycode: Key) -> void:
 			elif not GameState.has_quest_item(quest):
 				GameState.bag.add(quest.item, 1)
 				print("Debug: mail bag in the bag")
+		KEY_F1:
+			GameState.foreman_defeated = true
+			while GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL and GameState.kindle_hearth(true):
+				pass
+			GameState.story_flags.erase(GameState.DEMO_END_FLAG)
+			print("Debug: demo goal reached")
 		KEY_F9:
 			GameState.clear_flags_with_prefix("hint_")
 			print("Debug: first-play hints reset")
