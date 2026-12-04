@@ -9,6 +9,7 @@ const IDS: Array[StringName] = [
 	&"ore_hit", &"ore_break", &"hearth_kindle",
 	&"bat_screech", &"thrower_aim", &"rock_throw", &"beetle_windup", &"beetle_crash",
 	&"charge_up", &"charge_ready", &"swing_heavy",
+	&"boss_slam_windup", &"boss_slam", &"boss_charge_windup", &"boss_summon", &"boss_roar", &"boss_warning",
 ]
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}

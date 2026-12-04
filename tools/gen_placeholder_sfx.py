@@ -244,6 +244,69 @@ def swing_heavy(rng):
     return out
 
 
+def boss_slam_windup(rng):
+    # L4: deep rising groan, the Foreman lifts its fists.
+    length = 0.85
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (45 + 70 * (t / length) ** 2) / RATE
+        saw = 2.0 * (phase % 1.0) - 1.0
+        out.append(saw * (0.3 + 0.7 * t / length) * envelope(t, length, 0.05, 0.05) * 0.55)
+    return lowpass(out, 0.15)
+
+
+def boss_slam(rng):
+    # L4: ground-shaking boom.
+    length = 0.6
+    return [
+        (math.sin(2 * math.pi * (60 - 35 * t) * t) * math.exp(-t * 6) + 0.5 * noise(rng) * math.exp(-t * 10))
+        * envelope(t, length, 0.002, 0.3) * 0.95
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def boss_charge_windup(rng):
+    # L4: scraping boots and a snort, rising: the Foreman is about to charge.
+    length = 0.75
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        scrape = noise(rng) * (0.5 + 0.5 * math.sin(2 * math.pi * 9 * t))
+        out.append((0.7 * scrape + 0.4 * math.sin(2 * math.pi * (80 + 120 * t) * t)) * (t / length) * envelope(t, length, 0.02, 0.05) * 0.7)
+    return lowpass(out, 0.3)
+
+
+def boss_summon(rng):
+    # L4: hollow knocking from below (three knocks, lower each time).
+    out = []
+    for freq in (150, 120, 95):
+        length = 0.16
+        out += [math.sin(2 * math.pi * freq * t) * math.exp(-t * 25) * 0.8 for t in (i / RATE for i in range(int(length * RATE)))]
+    return out
+
+
+def boss_roar(rng):
+    # L4: phase 2 roar, growl with noise.
+    length = 0.9
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (90 + 30 * math.sin(2 * math.pi * 7 * t)) / RATE
+        square = 1.0 if (phase % 1.0) < 0.5 else -1.0
+        out.append((0.6 * square + 0.4 * noise(rng)) * envelope(t, length, 0.08, 0.4) * 0.6)
+    return lowpass(out, 0.25)
+
+
+def boss_warning(rng):
+    # L4: distant low horn at the boss door.
+    length = 1.1
+    return [
+        (math.sin(2 * math.pi * 73 * t) + 0.5 * math.sin(2 * math.pi * 110 * t)) * envelope(t, length, 0.25, 0.5) * 0.45
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -264,6 +327,12 @@ SOUNDS = {
     "charge_up": charge_up,
     "charge_ready": charge_ready,
     "swing_heavy": swing_heavy,
+    "boss_slam_windup": boss_slam_windup,
+    "boss_slam": boss_slam,
+    "boss_charge_windup": boss_charge_windup,
+    "boss_summon": boss_summon,
+    "boss_roar": boss_roar,
+    "boss_warning": boss_warning,
 }
 
 

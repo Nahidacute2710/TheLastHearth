@@ -42,6 +42,13 @@ signal hearth_level_changed(level: int)
 signal hearth_kindled(level: int)
 ## The player used the hearth in the tavern (HearthPanel opens).
 signal hearth_panel_requested
+## L4 boss fight: the boss noticed the player in its room (the HUD shows its health bar).
+signal boss_fight_started(name_key: StringName, current: int, maximum: int)
+signal boss_health_changed(current: int, maximum: int)
+## The fight stopped: defeated = the boss died; false = the player left its room.
+signal boss_fight_ended(defeated: bool)
+## The Hollow Foreman died; first = the first time in this game.
+signal foreman_defeated(first: bool)
 ## The player used the weapon rack in the tavern (WeaponPanel opens with these weapons).
 signal weapon_rack_requested(weapons: Array[WeaponData])
 

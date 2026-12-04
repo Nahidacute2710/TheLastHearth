@@ -5,6 +5,7 @@ Each room is 24 x 16 tiles (16 px). Legend:
   #  wall            .  floor
   M  Cave Mushroom   V  coal vein spot   G  Glowing Moss (L5)
   E  Hollow Miner    B  Ash Bat (one flock of 3)   T  Hollow Thrower   C  Coal Beetle
+  F  Hollow Foreman (boss, only in the "boss" room, which the game adds behind the deepest room)
 Door zones must stay floor on the inside: row 1 and row 14 at columns 10-13, column 1 and
 column 22 at rows 6-9. The generator in the game opens the border wall there when a neighbour
 room is connected.
@@ -185,6 +186,25 @@ ROOMS = {
     ]),
 }
 
+ROOMS["boss"] = (False, [
+    "########################",
+    "#......................#",
+    "#......................#",
+    "#...##............##...#",
+    "#...##............##...#",
+    "#......................#",
+    "#......................#",
+    "#..........F...........#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#...##............##...#",
+    "#...##............##...#",
+    "#......................#",
+    "#......................#",
+    "########################",
+])
+
 DOOR_CELLS = [(x, 1) for x in range(10, 14)] + [(x, H - 2) for x in range(10, 14)] \
     + [(1, y) for y in range(6, 10)] + [(W - 2, y) for y in range(6, 10)]
 
@@ -196,9 +216,10 @@ ENTITY_SCENES = {
     "B": ("bats", "res://scenes/enemies/ash_bat_flock.tscn"),
     "T": ("thrower", "res://scenes/enemies/hollow_thrower.tscn"),
     "C": ("beetle", "res://scenes/enemies/coal_beetle.tscn"),
+    "F": ("foreman", "res://scenes/enemies/hollow_foreman.tscn"),
 }
 ITEMS = {"M": "res://data/items/cave_mushroom.tres", "G": "res://data/items/glow_moss.tres"}
-NAMES = {"M": "Mushroom", "G": "Moss", "V": "Vein", "E": "Miner", "B": "Bats", "T": "Thrower", "C": "Beetle"}
+NAMES = {"M": "Mushroom", "G": "Moss", "V": "Vein", "E": "Miner", "B": "Bats", "T": "Thrower", "C": "Beetle", "F": "Foreman"}
 
 
 def tile_bytes(cells):

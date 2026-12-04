@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/audio/sfx_library.tres" id="12_sfx"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hearth_panel.tscn" id="13_hearth"]
 [ext_resource type="PackedScene" path="res://scenes/ui/weapon_panel.tscn" id="14_weapon_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/boss_bar.tscn" id="15_boss_bar"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -30,6 +31,8 @@ layer = 10
 [node name="DayGoldDisplay" parent="UILayer" instance=ExtResource("7_daygold")]
 
 [node name="InteractionPrompt" parent="UILayer" instance=ExtResource("2_prompt")]
+
+[node name="BossBar" parent="UILayer" instance=ExtResource("15_boss_bar")]
 
 [node name="Toast" parent="UILayer" instance=ExtResource("5_toast")]
 

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/dungeon/boss_gate.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environments/mine/env_boss_brazier_placeholder.png" id="2_brazier"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(64, 64)
+
+[node name="BossGate" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BrazierLeft" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-8, -40)
+texture = ExtResource("2_brazier")
+offset = Vector2(0, -8)
+
+[node name="BrazierRight" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-8, 40)
+texture = ExtResource("2_brazier")
+offset = Vector2(0, -8)
+
+[node name="Trigger" type="Area2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-48, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Trigger"]
+shape = SubResource("RectangleShape2D_trigger")

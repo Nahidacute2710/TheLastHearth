@@ -7,6 +7,7 @@ extends Node
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
 ## Shift+F11: raise the Hearth Flame to the next level for free · Shift+F5: own every weapon
 ## Ctrl+F2: go to the mine again with the same layout (seed of the last mine, printed in the log)
+## Ctrl+F3: go to the boss door (Hollow Foreman) of the current mine, or of a new mine from the tavern
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
@@ -110,6 +111,14 @@ func _handle_ctrl_key(keycode: Key) -> void:
 			MineScript.set("next_seed", seed_value)
 			print("Debug: mine again with seed %d" % seed_value)
 			SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")
+		KEY_F3:
+			var level: Level = SceneRouter.get_current_level()
+			if level != null and level.has_method(&"move_player_to_boss_gate"):
+				level.call(&"move_player_to_boss_gate")
+			else:
+				MineScript.set("start_at_boss_gate", true)
+				SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")
+			print("Debug: boss door")
 
 
 ## Adds an enemy (or a flock) beside the player, in the current level.

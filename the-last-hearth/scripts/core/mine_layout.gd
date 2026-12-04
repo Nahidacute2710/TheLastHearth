@@ -8,6 +8,8 @@ extends RefCounted
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const MAX_ATTEMPTS: int = 400
+## Template value of the boss room (L4), attached last to the deepest room it fits next to.
+const BOSS_TEMPLATE: int = -2
 
 var seed_value: int = 0
 ## Grid cell of each room. Index 0 is the start room.
@@ -18,10 +20,14 @@ var templates: Array[int] = []
 var links: Array[Vector2i] = []
 ## Number of doors between each room and the start room.
 var depths: Array[int] = []
+## Index of the boss room, -1 when there is none.
+var boss_room: int = -1
 
 
 ## `pool_size` templates, of which min_rooms..max_rooms are used once each (not counting the start).
-static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms: int) -> MineLayout:
+## With `with_boss`, a boss room (BOSS_TEMPLATE) is then added behind the deepest room, so it is
+## always the deepest room and has a single door.
+static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms: int, with_boss: bool = true) -> MineLayout:
 	var layout: MineLayout = MineLayout.new()
 	layout.seed_value = seed_value
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -48,6 +54,8 @@ static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms:
 		if layout.cells.has(cell):
 			continue
 		layout._add_room(cell, pool[layout.cells.size() - 1], from)
+	if with_boss:
+		layout._attach_boss_room()
 	return layout
 
 
@@ -77,6 +85,25 @@ func door_directions(room: int) -> Array[Vector2i]:
 
 func room_at_cell(cell: Vector2i) -> int:
 	return cells.find(cell)
+
+
+## Tries the rooms from the deepest down; the first free neighbour cell (never above the start
+## room) becomes the boss room. Deterministic: same layout, same boss room.
+func _attach_boss_room() -> void:
+	var order: Array[int] = []
+	for i: int in cells.size():
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return depths[a] > depths[b] or (depths[a] == depths[b] and a > b))
+	for room: int in order:
+		for direction: Vector2i in DIRECTIONS:
+			if room == 0 and direction == Vector2i.UP:
+				continue
+			var cell: Vector2i = cells[room] + direction
+			if not cells.has(cell):
+				_add_room(cell, BOSS_TEMPLATE, room)
+				boss_room = cells.size() - 1
+				return
+	push_error("MineLayout: no free cell for the boss room (seed %d)." % seed_value)
 
 
 func _add_room(cell: Vector2i, template: int, from: int) -> void:

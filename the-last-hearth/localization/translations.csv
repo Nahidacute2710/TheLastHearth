@@ -107,3 +107,8 @@ WEAPON_RACK_EQUIP,Carry,Mang theo
 WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
 WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Hold the attack button to charge a strong blow.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Giữ chuột trái để tụ lực đánh mạnh."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
+ENEMY_HOLLOW_FOREMAN_NAME,The Hollow Foreman,Quản Đốc Rỗng
+BOSS_WARNING,"Heavy footsteps beyond this door. Turn back if you are not ready.","Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại."
+BOSS_FIRST_KILL,"The Hollow Foreman falls. A folded letter page slips from his coat.","Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta."
+BOSS_KILL,"The Hollow Foreman falls again. Only coal is left in the dust.","Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than."
+LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."

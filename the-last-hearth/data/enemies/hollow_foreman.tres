@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="4_minion"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 1.0
+min_count = 4
+max_count = 5
+
+[resource]
+script = ExtResource("1_script")
+id = &"hollow_foreman"
+name_key = &"ENEMY_HOLLOW_FOREMAN_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 60
+move_speed = 30.0
+detection_radius = 400.0
+lose_interest_radius = 400.0
+attack_range = 56.0
+windup_time = 0.8
+attack_recover_time = 1.0
+attack_damage = 2
+attack_knockback = 260.0
+hurt_stun_time = 0.2
+lose_sight_time = 0.4
+search_time = 0.5
+windup_sfx = &"boss_charge_windup"
+dash_speed = 230.0
+dash_time = 0.8
+wall_stun_time = 1.4
+stunned_damage_factor = 2
+super_armor = true
+minion_scene = ExtResource("4_minion")

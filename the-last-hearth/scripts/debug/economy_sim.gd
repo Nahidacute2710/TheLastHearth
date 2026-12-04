@@ -83,6 +83,8 @@ func _average_layouts() -> void:
 		var layout: MineLayout = MineLayout.generate(sample, pool.size(), settings["min_rooms"], settings["max_rooms"])
 		var normal_with_veins: int = 0
 		for i: int in layout.room_count():
+			if layout.templates[i] == MineLayout.BOSS_TEMPLATE:
+				continue
 			var room: Dictionary = start if i == 0 else pool[layout.templates[i]]
 			preplaced_mushrooms += room["mushrooms"]
 			for data: EnemyData in room["enemies"]:

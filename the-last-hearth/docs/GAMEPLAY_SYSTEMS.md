@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.10 · Cập nhật: 2026-12-04
+> Phiên bản: 0.11 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -97,12 +97,14 @@
 ### 3.4 Sinh dungeon
 - **Chi tiết dài hạn:** Ghép các phòng thiết kế sẵn (room templates) theo graph, có phòng chiến đấu, phòng thưởng, phòng boss.
 - **✅ L1 / VS-C (2026-12-04):** mỗi chuyến ghép **phòng đầu cố định** (có thang) với **4–6 phòng mẫu** chọn từ 8 phòng thiết kế tay (`scenes/dungeon/rooms/`), xếp trên lưới (mỗi phòng 24×16 tile), mọc dần từ một phòng đã đặt nên các phòng tạo thành cây (giữa 2 phòng chỉ có 1 đường). Cửa rộng 4 tile ở giữa cạnh, chỉ mở giữa 2 phòng được nối. Seed in ra log (`Mine layout seed N: ...`), cùng seed ra cùng mỏ (cả vỉa). Ô lưới trống trong khung bố cục là đá đặc. Mỗi phòng có quái, 1 nấm và chỗ vỉa riêng. Vỉa: 3 phòng thường giữ 1 vỉa mỗi phòng; **Vỉa Than Giàu** (`coal_seam`) giữ 3 trong 4 chỗ vỉa nhưng có 5 Thợ Mỏ (thưởng cho người chơi giỏi). Camera giới hạn theo khung bố cục. Phòng sâu nhất (nhiều cửa nhất tính từ phòng đầu) dành cho boss ở L4.
+- **✅ L4 (2026-12-04):** sau khi ghép xong, **phòng boss** (`mine_room_boss`) được gắn vào phòng sâu nhất còn ô trống bên cạnh, nên luôn là phòng sâu nhất và chỉ có 1 cửa. Cửa có 2 lò lửa đỏ; tới gần thì có thông báo + tiếng tù và (1 lần mỗi chuyến).
 - **MVP (cũ):** ❌ Chỉ 1 khu vực thiết kế tay. **Đã làm ở A4:** Mỏ Bỏ Hoang graybox gồm 4 phòng 24×21 tile xếp 2×2, nối nhau bằng lối đi rộng 3 tile theo đường R1 → R2 → R4 → R3; có cột đá; thang ở phòng đầu là lối vào và lối ra về quán (đã chơi thử 2026-11-28).
 
 ### 3.5 Boss
 - **MVP:** ❌ (Vertical Slice).
 
 ---
+- **✅ L4 (2026-12-04), Quản Đốc Rỗng** (`HollowForeman`, `data/enemies/hollow_foreman.tres`, thông số 🧪): chỉ đánh khi player ở trong phòng boss; ra khỏi phòng thì thôi đuổi (không hồi máu). Giáp: đòn đánh không ngắt được. Ba đòn có báo trước bằng hình + âm: **đập đất** (vòng đỏ trên sàn), **lao thẳng** (vệt đường lao; đâm tường thì choáng và nhận gấp đôi sát thương), **gọi 2 Thợ Mỏ Rỗng** (vòng nhỏ chỗ chúng mọc; không rơi đồ). **Pha 2** khi còn ≤ 50% máu: gầm, gọi quân ngay, nhanh hơn, lấy đà ngắn hơn, lao xong nối đập đất. Thanh máu boss ở giữa mép trên màn hình. Hạ lần đầu: thêm 10 Than Hồng + đoạn thư mới (gợi tầng hầm) + mở công thức ở L5; lần nào cũng rơi 4–5 Than Hồng. Trạng thái đã hạ được lưu.
 
 ## 4. Hệ thống Quán trọ
 
@@ -170,6 +172,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-04 | 0.11 | L4: phòng boss, Quản Đốc Rỗng |
 | 2026-12-04 | 0.10 | L3: đòn tụ lực, Dao Phay Bếp, Búa Thợ Rèn, giá vũ khí |
 | 2026-12-04 | 0.9 | L2: Dơi Tro, Kẻ Ném Đá Rỗng, Bọ Giáp Than; tổ hợp quái theo phòng |
 | 2026-12-04 | 0.8 | L1: mỏ ghép ngẫu nhiên từ phòng mẫu theo seed, tầm nhìn và tìm đường của quái |

@@ -6,12 +6,20 @@ extends Level
 ## entities into Entities, then navigation is baked for the whole layout.
 ## Veins: min_veins..max_veins normal rooms keep one of their vein spots (different rooms);
 ## a coal-rich room keeps coal_rich_veins of its spots.
+## L4: the boss room (Hollow Foreman) hangs behind the deepest room; a BossGate warns at its door
+## and the boss only fights inside its room (arena).
 
 const TILE_SIZE: int = 16
 const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
 const WALL_ATLAS: Vector2i = Vector2i(1, 0)
 const DOOR_WIDTH: int = 4
 const START_ROOM: PackedScene = preload("res://scenes/dungeon/rooms/mine_room_start.tscn")
+const BOSS_ROOM: PackedScene = preload("res://scenes/dungeon/rooms/mine_room_boss.tscn")
+const BOSS_GATE: PackedScene = preload("res://scenes/dungeon/boss_gate.tscn")
+## The boss fights only this far inside its room's outer edge (px): standing in the doorway is safe.
+const ARENA_MARGIN: float = 24.0
+## Where Ctrl+F3 puts the player: this far before the boss door (px).
+const GATE_APPROACH: float = 112.0
 const ROOM_POOL: Array[PackedScene] = [
 	preload("res://scenes/dungeon/rooms/mine_room_hall.tscn"),
 	preload("res://scenes/dungeon/rooms/mine_room_pillars.tscn"),
@@ -27,6 +35,8 @@ const ROOM_POOL: Array[PackedScene] = [
 static var next_seed: int = 0
 ## Seed of the last mine built (debug key Ctrl+F2 replays it).
 static var last_seed: int = 0
+## Debug (Ctrl+F3): the next mine places the player at the boss door instead of the ladder.
+static var start_at_boss_gate: bool = false
 
 @export var min_rooms: int = 4
 @export var max_rooms: int = 6
@@ -39,6 +49,8 @@ static var last_seed: int = 0
 var layout: MineLayout = null
 ## Per room: {"id": StringName, "rect": Rect2 (px), "coal_rich": bool, "depth": int}.
 var rooms: Array[Dictionary] = []
+var boss: HollowForeman = null
+var boss_gate: BossGate = null
 
 @onready var _walls: TileMapLayer = %Walls
 @onready var _navigation: NavigationRegion2D = %Navigation
@@ -66,6 +78,26 @@ func get_walls() -> TileMapLayer:
 	return _walls
 
 
+func place_player(spawn_id: StringName) -> void:
+	super.place_player(spawn_id)
+	if start_at_boss_gate:
+		start_at_boss_gate = false
+		move_player_to_boss_gate()
+
+
+## Puts the player a few tiles before the boss door (debug).
+func move_player_to_boss_gate() -> void:
+	if boss_gate == null:
+		return
+	_player.global_position = get_boss_gate_approach()
+	_player.velocity = Vector2.ZERO
+	_player.reset_physics_interpolation()
+
+
+func get_boss_gate_approach() -> Vector2:
+	return boss_gate.global_position - Vector2.RIGHT.rotated(boss_gate.global_rotation) * GATE_APPROACH
+
+
 ## Index of the room containing `at` (global px), or -1.
 func room_index_at(at: Vector2) -> int:
 	var local: Vector2 = to_local(at)
@@ -81,7 +113,11 @@ func build(seed_value: int) -> void:
 	rooms.clear()
 	var spots: Dictionary[int, Array] = {}
 	for i: int in layout.room_count():
-		var scene: PackedScene = START_ROOM if i == 0 else ROOM_POOL[layout.templates[i]]
+		var scene: PackedScene = START_ROOM
+		if layout.templates[i] == MineLayout.BOSS_TEMPLATE:
+			scene = BOSS_ROOM
+		elif i > 0:
+			scene = ROOM_POOL[layout.templates[i]]
 		var room: MineRoom = scene.instantiate() as MineRoom
 		var origin: Vector2i = layout.cells[i] * MineRoom.ROOM_SIZE
 		rooms.append({
@@ -101,6 +137,7 @@ func build(seed_value: int) -> void:
 		_open_door(link.x, layout.cells[link.y] - layout.cells[link.x])
 		_open_door(link.y, layout.cells[link.x] - layout.cells[link.y])
 	_fill_empty_cells()
+	_setup_boss()
 	_choose_veins(spots, seed_value)
 	_bake_navigation()
 	print("Mine layout seed %d: %s" % [seed_value, ", ".join(rooms.map(func(r: Dictionary) -> String: return String(r["id"])))])
@@ -125,6 +162,31 @@ func _move_entities(room: MineRoom, index: int, offset: Vector2) -> Array[OreVei
 			veins.append(child as OreVein)
 		_entities.add_child(child)
 	return veins
+
+
+## Gives the boss its arena and puts the warning gate at the boss room's door.
+func _setup_boss() -> void:
+	boss = null
+	boss_gate = null
+	if layout.boss_room < 0:
+		return
+	for child: Node in _entities.get_children():
+		if child is HollowForeman and int(child.get_meta(&"room_index", -1)) == layout.boss_room:
+			boss = child as HollowForeman
+	var rect: Rect2 = rooms[layout.boss_room]["rect"]
+	if boss != null:
+		boss.arena = Rect2(to_global(rect.position), rect.size).grow(-ARENA_MARGIN)
+	for link: Vector2i in layout.links:
+		if link.y != layout.boss_room:
+			continue
+		var direction: Vector2i = layout.cells[link.y] - layout.cells[link.x]
+		var room_rect: Rect2 = rooms[link.x]["rect"]
+		var half: Vector2 = room_rect.size * 0.5
+		var centre: Vector2 = room_rect.position + half
+		boss_gate = BOSS_GATE.instantiate() as BossGate
+		boss_gate.position = centre + Vector2(direction) * (half - Vector2(TILE_SIZE, TILE_SIZE) * 0.5)
+		boss_gate.rotation = Vector2(direction).angle()
+		_entities.add_child(boss_gate)
 
 
 ## Opens the border wall of room `index` on side `direction` (a door 4 tiles wide, centred).

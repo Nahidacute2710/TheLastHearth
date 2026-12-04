@@ -45,7 +45,7 @@ func test_layout_is_deterministic_and_well_formed() -> void:
 		var b: MineLayout = MineLayout.generate(seed_value, 8, 4, 6)
 		check_eq(a.cells, b.cells, "seed %d: same cells" % seed_value)
 		check_eq(a.templates, b.templates, "seed %d: same rooms" % seed_value)
-		check(a.room_count() >= 5 and a.room_count() <= 7, "seed %d: start + 4–6 rooms (%d)" % [seed_value, a.room_count()])
+		check(a.room_count() >= 6 and a.room_count() <= 8, "seed %d: start + 4–6 rooms + boss (%d)" % [seed_value, a.room_count()])
 		check_eq(a.links.size(), a.room_count() - 1, "seed %d: rooms form a tree" % seed_value)
 		var used: Array[int] = a.templates.slice(1)
 		for template: int in used:

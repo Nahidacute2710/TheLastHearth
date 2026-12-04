@@ -33,6 +33,8 @@ var hearth_letters: Array[StringName] = []
 ## Gold -> Ember Coal trades at the hearth: how many were made on `ember_trade_day`.
 var ember_trade_count: int = 0
 var ember_trade_day: int = 0
+## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
+var foreman_defeated: bool = false
 
 var _last_level_id: StringName = &""
 
@@ -177,6 +179,17 @@ func buy_ember() -> bool:
 	return true
 
 
+## Records a Hollow Foreman kill. The first one also reveals `letter_key` (a letter part shown at
+## the hearth). Returns true for the first kill.
+func record_foreman_kill(letter_key: StringName) -> bool:
+	var first: bool = not foreman_defeated
+	foreman_defeated = true
+	if first and letter_key != &"" and not hearth_letters.has(letter_key):
+		hearth_letters.append(letter_key)
+	EventBus.foreman_defeated.emit(first)
+	return first
+
+
 func get_cook_batch_size() -> int:
 	return HEARTH_TABLE.cook_batch_size(hearth_level)
 
@@ -245,6 +258,7 @@ func _clear_session() -> void:
 	hearth_letters.clear()
 	ember_trade_count = 0
 	ember_trade_day = 0
+	foreman_defeated = false
 	_last_level_id = &""
 
 
@@ -306,6 +320,7 @@ func to_dict() -> Dictionary:
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
 		"ember_trade_day": ember_trade_day,
 		"ember_trade_count": ember_trade_count,
+		"foreman_defeated": foreman_defeated,
 	}
 
 
@@ -338,6 +353,7 @@ func from_dict(data: Dictionary) -> void:
 	# Saves from before L0 have no trade fields: no trade made yet.
 	ember_trade_day = maxi(int(data.get("ember_trade_day", 0)), 0)
 	ember_trade_count = clampi(int(data.get("ember_trade_count", 0)), 0, HEARTH_TABLE.trade_max_per_day)
+	foreman_defeated = bool(data.get("foreman_defeated", false))
 	# Every level reached reveals its letter part, even if the saved list missed it.
 	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
 		if not hearth_letters.has(letter):

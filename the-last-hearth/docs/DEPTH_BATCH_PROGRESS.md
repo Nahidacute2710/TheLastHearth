@@ -11,7 +11,7 @@
 | L1 — Mỏ ngẫu nhiên (VS-C) | `depth/l1-random-mine` | ✅ Xong | (xem `git log`) |
 | L2 — 3 quái mới | `depth/l2-enemies` | ✅ Xong | (xem `git log`) |
 | L3 — Đòn tụ lực + 3 vũ khí (VS-D phần 1) | `depth/l3-weapons` | ✅ Xong | (xem `git log`) |
-| L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ○ Chưa làm | |
+| L4 — Boss Quản Đốc Rỗng (VS-D phần 2) | `depth/l4-boss` | ✅ Xong | (xem `git log`) |
 | L5 — Quán sâu hơn (VS-E2) | `depth/l5-tavern` | ○ Chưa làm | |
 | Cuối lô — balance-check, phím debug, báo cáo | `main` | ○ Chưa làm | |
 
@@ -48,3 +48,8 @@
 - L3a: đòn tụ lực (giữ/thả chuột trái, thanh + 3 tiếng tạm `charge_up`, `charge_ready`, `swing_heavy`, đi chậm, né/bị đánh mất lực); `WeaponData` thêm tầm, bán kính, màu vệt, `mining_damage`, chỉ số tụ lực, giá, mô tả; vỉa 6 máu; máu quái và sát thương ×2. Test `test_charge_attack.gd`.
 - L3b: Dao Phay Bếp (60 vàng) và Búa Thợ Rèn (150 vàng), giá vũ khí rộng 3 chỗ + bảng `WeaponPanel`, `GameState.owned_weapons` (lưu, giữ khi chết, mất khi Chơi mới), Shift+F5 sở hữu mọi vũ khí. Test `test_weapon_rack.gd`.
 - Còn nợ cuối lô: giá vũ khí là chỗ tiêu vàng mới (210 vàng tổng) → đưa vào mô phỏng kinh tế khi cân bằng.
+
+### L4 — ✅ (2026-12-04)
+- Đã làm: phòng boss gắn sau phòng sâu nhất (`MineLayout.boss_room`), cổng cảnh báo (`BossGate`: 2 lò lửa, thông báo, tù và), `HollowForeman` (đập đất / lao / gọi 2 Thợ Mỏ, pha 2, giáp, choáng khi đâm tường), `BossBar` trên HUD, phần thưởng lần đầu (10 than + `LETTER_FOREMAN` + `foreman_defeated`), lần sau 4–5 than; 6 tiếng tạm boss; Ctrl+F3 tới cửa boss.
+- Test mới: `test_boss.gd` (10 test: 300 seed boss sâu nhất 1 cửa, cổng cảnh báo + boss không ra ngoài, thanh máu vào/ra, đập đất, lao + choáng, gọi quân, pha 2 + combo, thưởng lần đầu/lần sau, lưu/chơi mới + đoạn thư ở lò sưởi, phím debug).
+- Dành cho L5: `GameState.foreman_defeated` / `EventBus.foreman_defeated` để mở công thức từ boss. Mô phỏng kinh tế bỏ qua phòng boss (chưa tính than boss).
