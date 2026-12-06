@@ -126,9 +126,11 @@ func dialogue_box() -> Node:
 
 ## With a customer's dialogue open (after interact): picks "serve" (choice 1) and reads to the end.
 ## Closes the dialogue anyway when serving is greyed out.
+## B0: with the wanted dish and nothing new to say, E already served it (quick serve, no dialogue).
 func serve_in_dialogue() -> void:
 	var box: Node = dialogue_box()
-	check(box.call("is_open"), "customer dialogue is open")
+	if not box.call("is_open"):
+		return
 	box.call("reveal")
 	box.call("choose", 0)
 	box.call("reveal")

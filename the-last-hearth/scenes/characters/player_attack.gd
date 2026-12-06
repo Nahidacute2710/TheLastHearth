@@ -17,6 +17,7 @@ const CHARGED_TINT_BOOST: float = 1.4
 const CHARGED_SWING_TIME_FACTOR: float = 1.4
 ## Arc colour of a critical swing 🧪.
 const CRIT_TINT: Color = Color(1.0, 0.9, 0.55)
+const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
 
 ## True when the last swing was a charged one.
 var last_swing_charged: bool = false
@@ -138,4 +139,15 @@ func _swing(weapon: WeaponData, direction: Vector2, charged: bool) -> void:
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
+	if last_swing_crit and not hurtbox.takes_mining_damage:
+		_crit_feedback(hurtbox.global_position)
 	attack_landed.emit(hurtbox)
+
+
+## B0: a critical hit gets its own sound and a bright burst on the target, not only a tinted arc.
+func _crit_feedback(at: Vector2) -> void:
+	EventBus.sfx_requested.emit(&"crit_hit")
+	var flash: Node2D = CritFlash.new()
+	var level: Node = SceneRouter.get_current_level()
+	(level if level != null else get_tree().current_scene).add_child(flash)
+	flash.global_position = at

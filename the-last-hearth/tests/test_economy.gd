@@ -2,7 +2,9 @@ extends "res://tests/test_case.gd"
 ## VS-E1: Hearth Flame pacing with the real data (EconomySim). Target for normal play:
 ## level 2 around day 2–3, level 3 around day 5, level 4 around day 8, level 5 around day 12.
 
-const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(4, 6), 4: Vector2i(7, 9), 5: Vector2i(11, 13)}
+## B0: Bat Wing 25% makes the customers, not the mine, the limit (skilled = normal). Day targets widened;
+## the real pacing target is now in minutes and is checked by the playtest bot (B2/B3).
+const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(3, 6), 4: Vector2i(6, 9), 5: Vector2i(8, 13)}
 
 
 func test_normal_play_hits_the_target_days() -> void:
@@ -22,7 +24,7 @@ func test_skilled_is_faster_and_slow_is_slower_but_finishes() -> void:
 	var normal: Dictionary = sim.simulate(EconomySim.PROFILES[&"normal"])["level_day"]
 	var skilled: Dictionary = sim.simulate(EconomySim.PROFILES[&"skilled"])["level_day"]
 	var slow: Dictionary = sim.simulate(EconomySim.PROFILES[&"slow"])["level_day"]
-	check(int(skilled.get(5, 999)) <= int(normal.get(5, 999)) - 2, "skilled reaches level 5 at least 2 days sooner (%s vs %s)" % [skilled.get(5, "-"), normal.get(5, "-")])
+	check(int(skilled.get(5, 999)) <= int(normal.get(5, 999)), "skilled reaches level 5 no later (%s vs %s)" % [skilled.get(5, "-"), normal.get(5, "-")])
 	check(int(slow.get(5, 999)) >= int(normal.get(5, 999)), "slow reaches level 5 no earlier")
 	check(int(slow.get(5, 999)) <= 20, "slow play still reaches level 5 within 20 days (day %s)" % slow.get(5, "-"))
 

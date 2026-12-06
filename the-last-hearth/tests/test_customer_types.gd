@@ -41,7 +41,7 @@ func test_customer_types_differ() -> void:
 	check_eq(traveler.wanted_item.id, &"mushroom_stew", "traveler wants stew")
 	check_eq(miner.wanted_item.id, &"bat_wing_skewer", "old miner wants the skewer")
 	check_eq(courier.wanted_item.id, &"glow_moss_tea", "courier wants tea")
-	check_eq([traveler.payment, miner.payment, courier.payment], [30, 50, 20], "different prices")
+	check_eq([traveler.payment, miner.payment, courier.payment], [30, 40, 20], "different prices")
 	check_eq([traveler.min_hearth_level, miner.min_hearth_level, courier.min_hearth_level], [1, 2, 4], "arrive by hearth level")
 	check(miner.sprite != traveler.sprite and courier.sprite != traveler.sprite, "own sprites")
 
@@ -65,7 +65,7 @@ func test_new_customers_arrive_with_the_hearth_flame() -> void:
 	check(_customer("AshCourier").call("is_present"), "courier after reloading the tavern")
 
 
-func test_old_miner_pays_50_for_a_skewer() -> void:
+func test_old_miner_pays_40_for_a_skewer() -> void:
 	await start_main()
 	_kindle_to(2)
 	var skewer: Resource = load("res://data/items/bat_wing_skewer.tres")
@@ -76,9 +76,9 @@ func test_old_miner_pays_50_for_a_skewer() -> void:
 	_state().get("stash").call("add", skewer, 1)
 	await tap(&"interact")
 	await serve_in_dialogue()
-	check_eq(_state().get("gold"), 50, "paid 50")
-	check_eq(_display().call("get_gold_text"), "50 gold", "HUD gold")
-	check(_messages().has("Old Miner paid 50 gold"), "paid toast")
+	check_eq(_state().get("gold"), 40, "paid 40")
+	check_eq(_display().call("get_gold_text"), "40 gold", "HUD gold")
+	check(_messages().has("Served Bat Wing Skewer to Old Miner: +40 gold, bond +3"), "paid toast")
 	check(not _customer("OldMiner").call("is_present"), "leaves after eating")
 	check(_customer("WearyTraveler").call("is_present"), "the traveler still waits")
 	_state().call("advance_day")

@@ -82,17 +82,12 @@ func test_milestone_rewards_once_and_its_dialogue_follows_the_thanks() -> void:
 	await wait_physics(5)
 	await tap(&"interact")
 	var box: Node = dialogue_box()
-	box.call("reveal")
-	check_eq(box.call("get_speaker_text"), "Weary Traveler · bond 0/3", "bond 0 before")
-	box.call("choose", 0)
+	# B0: quick serve hands the stew over; the milestone it reaches plays its dialogue at once.
 	check_eq(_state().call("get_bond_level", load("res://data/customers/weary_traveler.tres")), 1, "first milestone reached")
 	check_eq(_stash().count_of(mushroom), 4, "reward: 4 mushrooms in the stash")
 	check(_messages().has("Weary Traveler gives you: 4 Cave Mushroom"), "reward toast (%s)" % str(_messages()))
-	box.call("reveal")
-	box.call("advance")
 	await tree.process_frame
-	await tree.process_frame
-	check(box.call("is_open"), "the bond dialogue follows the thank-you line")
+	check(box.call("is_open"), "the bond dialogue follows the quick serve")
 	check_eq(box.call("get_dialogue_id"), &"bond_weary_traveler_1", "first bond dialogue")
 	check_eq(box.call("get_speaker_text"), "Weary Traveler", "spoken by the traveler")
 	check(_state().call("has_flag", &"bond_weary_traveler_1_seen"), "marked as seen")

@@ -2,6 +2,15 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô bot (B0–B3)
+
+### B0 — Chỉnh trải nghiệm (2026-12-06)
+- Gợi ý không còn đè thanh máu boss.
+- Phục vụ nhanh: E vào khách giao ngay món khách thích khi không có gì mới để nói.
+- Cánh Dơi rơi 25%, Thợ Mỏ Già trả 40 vàng.
+- Chí mạng của Dao Phay có tiếng riêng và chớp sáng ở mục tiêu. Túi thư lấp lánh.
+- Cốt truyện ngầm chốt trong STORY_BIBLE, lời thoại rà lại cho nhất quán.
+
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
 ### S5 — Hết bản demo và giờ chơi (2026-12-04)

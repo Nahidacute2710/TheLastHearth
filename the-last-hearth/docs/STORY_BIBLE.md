@@ -1,10 +1,33 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.7 · Cập nhật: 2026-12-04
+> Phiên bản: 0.8 · Cập nhật: 2026-12-06
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
 ---
+
+## 0. Cốt truyện ngầm (✅ ĐÃ CHỐT 2026-12-06, KHÔNG hé lộ trong demo)
+
+- Người chủ cũ là **bà Ysolde**, bà ngoại của Maren.
+- Maren lớn lên ở quán khi còn nhỏ, rời đi khi Tro Lặng xuất hiện lần đầu, và nhớ rất ít về thời đó.
+- Ysolde đã xuống tầng hầm để dùng Ngọn Lửa Gốc giữ Tro Lặng bị phong ấn. Lửa trong quán là thứ giữ phong ấn đó.
+
+**Luật viết trong demo:**
+- Chỉ **gợi ý**, không nói thẳng. Không ai gọi Ysolde là "bà ngoại", Maren không tự nhận ra.
+- Tên **Ysolde** chỉ xuất hiện ở **chữ ký cuối một lá thư** (`LETTER_MAIL_BAG`). Các lá thư khác không ký tên.
+- Người chủ cũ là nữ: tiếng Anh dùng she/her, tiếng Việt gọi là "bà" (khách) hoặc "chủ cũ". Thư gửi Maren vẫn xưng "tôi", gọi "cô" để giữ bí ẩn.
+
+**Các gợi ý đang có:**
+
+| Chỗ | Gợi ý |
+|---|---|
+| `INTRO_6` | Maren biết cái bếp nằm đâu trước khi nhìn thấy (từng sống ở đây) |
+| `LETTER_HEARTH_2` | "quán vẫn còn nhận ra cô" |
+| `LETTER_HEARTH_4`, `_5` | bà xuống tầng hầm; lửa đang "canh giữ" một thứ (phong ấn) |
+| `BOND_OLD_MINER_1_1` | một đứa nhỏ hay ngồi dưới giá vũ khí nhìn lửa (Maren lúc nhỏ) |
+| `BOND_ASH_COURIER_1_*` | lựa chọn "không nhớ": tro đã chạm tới trí nhớ của Maren |
+| `BOND_WEARY_TRAVELER_3_*` | bà đứng ở đầu cầu thang tầng hầm, "lửa đang nói chuyện với bà" |
+| `LETTER_MAIL_BAG` + `QUEST_LOST_MAIL_BAG_RETURN_3` | chữ ký "— Ysolde"; Maren thấy quen tên nhưng không nhớ từ đâu |
 
 ## 1. Nhân vật chính: Maren
 
@@ -25,13 +48,13 @@
 
 ✏️ **Bản nháp 2026-11-28, Claude viết, chờ chủ dự án duyệt. Còn sửa được đến hết VS-F.**
 
-Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu của lá thư. Giọng trầm, bí ẩn, gợi về Tro Lặng và tầng hầm, không giải thích hết. Người viết không ký tên. Khóa dịch nằm trong `localization/translations.csv`, cấp nào mở đoạn nào ghi ở `data/hearth/hearth_levels.tres`. Panel lò sưởi cho đọc lại mọi đoạn đã mở.
+Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu của lá thư. Giọng trầm, bí ẩn, gợi về Tro Lặng và tầng hầm, không giải thích hết. Người viết không ký tên, trừ lá thư trong túi thư (S3) ký "— Ysolde" (mục 0). Khóa dịch nằm trong `localization/translations.csv`, cấp nào mở đoạn nào ghi ở `data/hearth/hearth_levels.tres`. Panel lò sưởi cho đọc lại mọi đoạn đã mở.
 
 | Cấp | Khóa dịch | Tiếng Việt | English |
 |---|---|---|---|
 | 2 | `LETTER_HEARTH_2` | Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất. | Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired. |
 | 3 | `LETTER_HEARTH_3` | Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình. | More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names. |
-| 4 | `LETTER_HEARTH_4` | Tôi đã đào quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên. | I dug too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up. |
+| 4 | `LETTER_HEARTH_4` | Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên. | I dug too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up. |
 | 5 | `LETTER_HEARTH_5` | Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô. | The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key. |
 
 | Boss (L4) | `LETTER_FOREMAN` | Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm. | The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm. |
@@ -74,16 +97,16 @@ Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Ngư
 **Mốc 36 điểm: 30 vàng.**
 
 - Người giữ quán trước cô cũng chưa bao giờ hỏi tên tôi.
-- Đêm cuối tôi gặp ông, ông đứng ở đầu cầu thang tầng hầm rất lâu. Ông bảo lửa đang nói chuyện với ông.
-- Ông không kể. Ông chỉ dặn: nếu có ai đến thay ông, hãy ở lại vài đêm. Để quán còn nghe tiếng người.
+- Đêm cuối tôi gặp bà, bà đứng ở đầu cầu thang tầng hầm rất lâu. Bà bảo lửa đang nói chuyện với bà.
+- Bà không kể. Bà chỉ dặn: nếu có ai đến thay bà, hãy ở lại vài đêm. Để quán còn nghe tiếng người.
 - Maren chọn: “Lửa nói gì?” / “Cảm ơn anh đã kể.” (mỗi lựa chọn dẫn tới một câu cuối khác ở trên, trừ khi cùng một câu).
 
 ### Thợ Mỏ Già
 
 **Mốc 3 điểm: 6 Than Hồng.**
 
-- Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây.
-- Ông ấy không phải thợ mỏ. Nhưng ông xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
+- Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây. Có một đứa nhỏ hay ngồi dưới giá, nhìn lửa.
+- Bà ấy không phải thợ mỏ. Nhưng bà xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
 
 **Mốc 9 điểm: 3 Cánh Dơi.**
 
@@ -118,7 +141,7 @@ Bản tiếng Anh ở `localization/translations.csv`. Câu cảm ơn của Ngư
 - Có một lá thư gửi tới quán này trước khi cô đến. Không ghi tên người nhận. Chỉ ghi: “Cho người giữ lửa tiếp theo.”
 - Chính tôi đã giao nó. Cô đang giữ nó, phải không?
 
-Ý đồ: Lữ Khách quên tên mình (Tro Lặng làm người ta quên tên, GDD mục 4) và là người cuối cùng thấy chủ cũ đứng ở cầu thang tầng hầm. Thợ Mỏ Già biết mạch than ấm dưới sâu và đội thợ "im lặng" thành Kẻ Rỗng; ông dựng lò rèn cho chủ cũ. Người Đưa Thư thử trí nhớ của Maren (lựa chọn "không nhớ" gợi rằng tro đã chạm tới cô) và là người đã giao lá thư "cho người giữ lửa tiếp theo". Ngã ba Hollin là địa danh mới (bản nháp).
+Ý đồ: Lữ Khách quên tên mình (Tro Lặng làm người ta quên tên, GDD mục 4) và là người cuối cùng thấy chủ cũ (bà Ysolde, mục 0) đứng ở cầu thang tầng hầm. Thợ Mỏ Già nhớ "một đứa nhỏ" ngồi dưới giá vũ khí (Maren lúc nhỏ), biết mạch than ấm dưới sâu và đội thợ "im lặng" thành Kẻ Rỗng; ông dựng lò rèn cho chủ cũ. Người Đưa Thư thử trí nhớ của Maren (lựa chọn "không nhớ" gợi rằng tro đã chạm tới cô) và là người đã giao lá thư "cho người giữ lửa tiếp theo". Ngã ba Hollin là địa danh mới (bản nháp).
 
 ## 2d. Nhiệm vụ đầu tiên: Túi thư thất lạc (BẢN NHÁP, S3)
 
@@ -133,10 +156,10 @@ Túi thư nằm ở một phòng ngẫu nhiên trong mỏ (không phải phòng 
 
 - Người Đưa Thư: Cô tìm được rồi. Dấu niêm vẫn còn nguyên. Đây, tiền công của cô. Còn lá này là của cô.
 - (dẫn truyện) Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi.
-- (lá thư) **Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu.**
-- Maren: ...Ông ấy đã biết tên mình trước cả khi viết thư cho mình.
+- (lá thư) **Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu. — Ysolde**
+- Maren: ...Ysolde. Mình biết cái tên này. Chỉ không nhớ là từ đâu.
 
-Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư ở lò sưởi (đọc lại được). Ý đồ: chủ cũ biết tên Maren từ trước (mở câu hỏi quan hệ giữa hai người, mục 3); chìa khóa "mở thứ nằm bên dưới ngọn lửa" nối với `LETTER_FOREMAN` (tầng hầm, đá ấm).
+Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư ở lò sưởi (đọc lại được). Ý đồ: chữ ký "— Ysolde" là lần duy nhất tên chủ cũ xuất hiện; Maren thấy quen mà không nhớ (gợi quan hệ, mục 0, không nói thẳng); chìa khóa "mở thứ nằm bên dưới ngọn lửa" nối với `LETTER_FOREMAN` (tầng hầm, đá ấm).
 
 ## 2e. Cảnh mở đầu (BẢN NHÁP, S4)
 
@@ -149,20 +172,21 @@ Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư �
 - Maren: Không ký tên. Chỉ dặn phải làm gì.
 - Maren chọn: "Nhóm lửa." / "Đọc lại lá thư." (quay lại đọc lá thư).
 - (dẫn truyện) Củi bén lửa. Hơi ấm len dần vào căn phòng, và đâu đó dưới sàn, có thứ gì lặng đi. ← lửa bén ở đây (cờ `hearth_lit`)
-- Maren: Được rồi. Một món vũ khí, một cái bếp, một tầng hầm. Xem quán này cần gì.
+- Maren: Lạ thật. Mình biết cái bếp nằm đâu trước cả khi nhìn thấy. Vũ khí, bếp, tầng hầm. Xem quán này cần gì.
 
 Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (đọc lại được). Ý đồ: "thứ ngủ bên dưới chỉ yên chừng nào lửa còn" là lời hứa của cả game (giữ lửa, xuống mỏ). Câu "có thứ gì lặng đi" dưới sàn nối với tầng hầm và Quản Đốc Rỗng. Cửa không khóa, khớp với `LETTER_MAIL_BAG` ("chiếc chìa khóa không mở cửa quán").
 
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
-- ❓ Quan hệ giữa Maren và người chủ cũ (người quen, khách quen trên tuyến thư, hay người lạ?).
+- ✅ Quan hệ giữa Maren và người chủ cũ: đã chốt ở mục 0 (2026-12-06), chưa hé lộ trong demo.
 - ❓ Mạch nhiệm vụ ngắn của Vertical Slice (VS-F) gắn với Quản Đốc Rỗng thế nào.
 
 ## 4. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-06 | 0.8 | B0: mục 0 cốt truyện ngầm (Ysolde, bà ngoại Maren); rà lời thoại: chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde" |
 | 2026-12-04 | 0.7 | Cảnh mở đầu và lá thư `LETTER_INTRO` (bản nháp, S4) |
 | 2026-12-04 | 0.6 | Nhiệm vụ túi thư và lá thư `LETTER_MAIL_BAG` (bản nháp, S3) |
 | 2026-12-04 | 0.5 | Mốc thân thiết với khách (bản nháp, S2) |

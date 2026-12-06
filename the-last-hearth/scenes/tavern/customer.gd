@@ -4,6 +4,7 @@ extends Node2D
 ## Customer types come with the Hearth Flame (`CustomerData.min_hearth_level`, L5).
 ## S1: interacting opens the customer's dialogue; its "serve" choice hands over the dish (greyed out
 ## while the stash has none).
+## B0: E serves the wanted dish at once when there is nothing new to say (quick serve).
 ## S2: another dish can be served instead (less gold, fewer affinity points). Affinity milestones give
 ## a reward at once and play their own dialogue right after the thank-you line (or on the next talk).
 
@@ -36,10 +37,34 @@ func get_visit_id() -> StringName:
 	return data.id if seat <= 1 else StringName("%s_%d" % [data.id, seat])
 
 
+## B0: quick serve. With nothing new to say (no unseen bond, no quest step) and the wanted dish in
+## the stash, E hands it over at once (toast). Otherwise the dialogue opens (other dish, quest...).
 func _on_interacted(_actor: Node2D) -> void:
 	if open_bond_dialogue():
 		return
+	if not has_new_dialogue() and GameState.stash.count_of(data.wanted_item) > 0 and _serve(data.wanted_item, data.payment, data.favorite_points, true):
+		open_bond_dialogue()
+		return
+	if data.quest != null and GameState.get_quest_state(data.quest.id) == QuestData.State.NONE:
+		GameState.set_flag(_quest_offered_flag())
 	EventBus.dialogue_requested.emit(data.dialogue, get_dialogue_args(), _on_dialogue_action)
+
+
+## B0: something new to talk about: a bond milestone not seen yet, a quest offer not heard yet, or
+## the quest item to give back.
+func has_new_dialogue() -> bool:
+	if GameState.get_unseen_bond(data) >= 0:
+		return true
+	if data.quest == null:
+		return false
+	var state: int = GameState.get_quest_state(data.quest.id)
+	if state == QuestData.State.NONE:
+		return not GameState.has_flag(_quest_offered_flag())
+	return state == QuestData.State.ACTIVE and GameState.has_quest_item(data.quest)
+
+
+func _quest_offered_flag() -> StringName:
+	return StringName("quest_%s_offered" % data.quest.id)
 
 
 ## Format args of the customer dialogue (name, bond, dish, other dish) and the greyed-out actions.
@@ -121,13 +146,16 @@ func serve_other() -> bool:
 	return _serve(other, ceili(data.payment * data.other_pay_percent / 100.0), data.other_points)
 
 
-func _serve(dish: ItemData, price: int, points: int) -> bool:
+func _serve(dish: ItemData, price: int, points: int, quick: bool = false) -> bool:
 	if not is_present() or not GameState.stash.remove(dish, 1):
 		return false
 	GameState.add_gold(price)
 	EventBus.sfx_requested.emit(&"coin")
 	GameState.mark_customer_served(get_visit_id())
-	EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
+	if quick:
+		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_QUICK_SERVED") % [tr(dish.name_key), tr(data.name_key), price, points])
+	else:
+		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
 	GameState.add_affinity(data, points)
 	_refresh()
 	return true

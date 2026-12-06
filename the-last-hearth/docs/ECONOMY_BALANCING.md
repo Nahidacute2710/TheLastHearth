@@ -181,6 +181,19 @@ Chỉ số gốc của vũ khí (lô chiều sâu) không đổi; nâng cấp c�
 - Test: `tests/test_economy.gd::test_forging_everything_takes_8_to_10_days_after_level_5` (bình thường và giỏi trong 8–10 ngày, chậm cũng xong).
 - **Than:** người bình thường vẫn dư khoảng 80 than khi rèn xong (lúc đạt cấp 5 có sẵn khoảng 100, mỗi chuyến thêm 16). Lò Rèn hút khoảng 170 than, nên than dư ngừng tăng trong 9 ngày rèn, nhưng không về 0. Người chơi chậm thì than là giới hạn. Muốn hút hết than của người bình thường cần giá than gần gấp đôi, khi đó người chậm mất khoảng 20 ngày; chưa làm, là câu hỏi cảm nhận khi chơi thử.
 
+## 7b. Lô bot B0 (2026-12-06)
+
+| Thay đổi | Trước | Sau |
+|---|---|---|
+| Cánh Dơi rơi | 10% | 25% |
+| Thợ Mỏ Già trả | 50 | 40 |
+| Nhịp thường (ngày lên lửa 2/3/4/5) | 2/4/8/11 | 2/4/7/9 |
+| Nhịp chậm | 2/4/9/12 | 2/4/8/10 |
+| Nhịp giỏi | 2/3/7/9 | 2/4/7/9 |
+| Rèn hết (thường) | ngày 20 | ngày 17 |
+
+Với 25% Cánh Dơi, số khách mỗi ngày giới hạn thu nhập, nên kỹ năng không còn rút ngắn số ngày. Nhịp tính bằng phút thật do bot đo (B2, `docs/BOT_REPORT.md`) là mục tiêu chính từ lô này.
+
 ## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

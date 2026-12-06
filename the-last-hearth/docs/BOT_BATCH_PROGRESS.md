@@ -1,0 +1,33 @@
+# THE LAST HEARTH — Tiến độ LÔ BOT (B0–B3)
+
+> File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi phần. Yêu cầu gốc: chủ dự án, 2026-12-06 14:28 (`DECISION_LOG.md`, mục "Lô bot").
+> Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Mỗi phần một nhánh, mỗi mốc 1 commit kèm test, merge fast-forward vào main + push, không chờ giữa các phần.
+> **Từ lô này, Claude quyết định về trải nghiệm thay cho việc chủ dự án tự chơi thử.** Số liệu nhịp và độ khó lấy từ bot (B1–B2).
+
+## Trạng thái
+
+| Phần | Nhánh | Trạng thái |
+|---|---|---|
+| B0 — Chỉnh trải nghiệm | `bot/b0-feel` | ✅ Xong |
+| B1 — Bot chơi thử tự động | `bot/b1-bot` | ○ Chưa làm |
+| B2 — Bắt lỗi và đo nhịp, `docs/BOT_REPORT.md` | `bot/b2-report` | ○ Chưa làm |
+| B3 — Sửa theo bot, chỉnh nhịp | `bot/b3-fix` | ○ Chưa làm |
+| Cuối lô — báo cáo, "15 phút cảm nhận" (≤ 6 việc, 4 câu hỏi), tóm tắt BOT_REPORT | — | ○ |
+
+## Yêu cầu tóm tắt
+
+- **B0:** banner gợi ý không đè thanh máu boss (2× và 1080p); phục vụ nhanh khi không có hội thoại mới; Cánh Dơi 10% → 25% (nhanh quá thì Thợ Mỏ Già 50 → ~40, bot kiểm chứng); chí mạng Dao Phay có SFX riêng + chớp sáng ở mục tiêu; túi thư lấp lánh; STORY_BIBLE chốt cốt truyện ngầm (bà Ysolde, bà ngoại Maren), rà lời thoại chỉ gợi ý.
+- **B1:** bot trong `tests/bot/` điều khiển bằng input action giả lập (không gọi hàm game để làm hộ, chỉ đọc trạng thái). Chơi trọn từ Chơi mới. Kiểu chơi giỏi / thường / kém + CHAOS. Headless, tăng tốc, nhiều seed, ghi seed.
+- **B2:** báo lỗi (ERROR, kẹt, ra ngoài bản đồ/xuyên tường, bất biến, lưu → tải → so sánh mỗi ngày, khung hình chậm). Số liệu nhịp quy ra phút thật. Xuất `docs/BOT_REPORT.md`. Lệnh chạy nhanh + đầy đủ ghi vào CLAUDE.md và skill checkpoint.
+- **B3:** sửa lỗi bot tìm (test hồi quy fail trước khi sửa, BUG_TRACKER). Mục tiêu kiểu thường: demo 20–30 phút; boss 60–120 s; kiểu kém thắng boss trong ≤ 3 lần; chết mỗi chuyến < 20%. Chỉ chỉnh khi lệch rõ, ghi trước/sau.
+
+## Nhật ký
+
+### B0 — ✅ (2026-12-06)
+- `HintBanner.place()`: banner nằm dưới thanh máu boss khi thanh hiện (ảnh chụp 1280×720 và 1920×1080, cả hai cùng hiện).
+- Phục vụ nhanh: `customer.has_new_dialogue()` (mốc chưa xem, lời nhờ nhiệm vụ chưa nghe, có vật phẩm nhiệm vụ để trả); không có gì mới và có món khách thích → giao ngay + thông báo "Đã mời … +vàng, thân thiết +n". Cờ `quest_<id>_offered`.
+- Cánh Dơi 25%; Thợ Mỏ Già 40 vàng. Mô phỏng: thường 2/4/7/9 (trước B0: 2/4/8/11), giỏi = thường vì giờ khách là giới hạn. Mục tiêu ngày trong `test_economy.gd` nới ra; nhịp thật đo bằng phút ở B2/B3.
+- Chí mạng: SFX `crit_hit` (tạm, `tools/gen_placeholder_sfx.py`) + chớp sáng hình sao ở mục tiêu (`scenes/effects/crit_flash.gd`).
+- Vật phẩm nhiệm vụ trên sàn lấp lánh (hạt CPUParticles2D + sáng nhấp nháy) trong `Pickup`.
+- STORY_BIBLE 0.8: mục 0 cốt truyện ngầm; 8 câu thoại sửa (chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde").
+- Test mới: `tests/test_b0_feel.gd` (6). Test cũ: phục vụ khách nay đi qua phục vụ nhanh.

@@ -147,7 +147,6 @@ func test_customer_dialogue_serves_chats_or_leaves() -> void:
 	while int(_state().get("hearth_level")) < 2:
 		_state().call("kindle_hearth", true)
 	var skewer: Resource = load("res://data/items/bat_wing_skewer.tres")
-	_state().get("stash").call("add", skewer, 2)
 	player().global_position = MINER_POS
 	await wait_physics(5)
 	await tap(&"interact")
@@ -156,7 +155,8 @@ func test_customer_dialogue_serves_chats_or_leaves() -> void:
 	check_eq(box.call("get_speaker_text"), "Old Miner · bond 0/3", "speaker with the bond level")
 	box.call("reveal")
 	check_eq(box.call("get_choice_count"), 4, "serve / other dish / ask / leave")
-	check_eq(box.call("get_choice_text", 0), "1. Serve Bat Wing Skewer (have 2)", "serve choice")
+	check_eq(box.call("get_choice_text", 0), "1. Serve Bat Wing Skewer (have 0)", "serve choice")
+	check(not box.call("is_choice_enabled", 0), "no skewer: serving greyed out")
 	check(not box.call("is_choice_enabled", 1), "no other dish to offer")
 	box.call("choose", 2)
 	box.call("reveal")
@@ -169,19 +169,15 @@ func test_customer_dialogue_serves_chats_or_leaves() -> void:
 	box.call("choose", 3)
 	check(not box.call("is_open"), "leave closes")
 	check_eq(_state().get("gold"), 0, "leaving pays nothing")
+	# B0 quick serve: with the dish and nothing new to say, E serves at once.
+	_state().get("stash").call("add", skewer, 2)
 	await tap(&"interact")
-	box.call("reveal")
-	box.call("choose", 0)
-	check_eq(_state().get("gold"), 50, "served: paid 50")
+	check_eq(box.call("get_dialogue_id"), &"bond_old_miner_1", "quick serve: only the new bond dialogue opens")
+	check_eq(_state().get("gold"), 40, "served: paid 40")
 	check_eq(_state().get("stash").call("count_of", skewer), 1, "one skewer used")
-	check(box.call("is_open"), "a thank-you line follows")
-	box.call("reveal")
-	check_eq(box.call("get_text"), "Tastes like the old shifts. Before the ash.", "thanks")
-	box.call("advance")
-	check(not box.call("is_open"), "closed")
 	check(not level().find_child("OldMiner", true, false).call("is_present"), "leaves after eating")
 	var messages: PackedStringArray = main.find_child("Toast", true, false).call("get_messages")
-	check(messages.has("Old Miner paid 50 gold"), "paid toast still shown")
+	check(messages.has("Served Bat Wing Skewer to Old Miner: +40 gold, bond +3"), "quick serve toast (%s)" % str(messages))
 
 
 func test_every_dialogue_text_exists_in_both_languages() -> void:

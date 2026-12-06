@@ -26,6 +26,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_summon_placeholder.wav" id="24_boss_summon"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_roar_placeholder.wav" id="25_boss_roar"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_warning_placeholder.wav" id="26_boss_warning"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_crit_hit_placeholder.wav" id="27_crit_hit"]
 
 [resource]
 script = ExtResource("1_script")
@@ -54,6 +55,7 @@ sounds = Dictionary[StringName, AudioStream]({
 &"boss_charge_windup": ExtResource("23_boss_charge_windup"),
 &"boss_summon": ExtResource("24_boss_summon"),
 &"boss_roar": ExtResource("25_boss_roar"),
-&"boss_warning": ExtResource("26_boss_warning")
+&"boss_warning": ExtResource("26_boss_warning"),
+&"crit_hit": ExtResource("27_crit_hit")
 })
 volume_db = Dictionary[StringName, float]({})

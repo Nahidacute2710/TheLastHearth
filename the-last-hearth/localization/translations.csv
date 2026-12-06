@@ -93,7 +93,7 @@ HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits","+1 máu 
 HEARTH_UNLOCK_5,Your dodge dashes further,Né lướt xa hơn
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
-LETTER_HEARTH_4,"I dug too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã đào quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
+LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
 LETTER_HEARTH_5,The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
 ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
 ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
@@ -186,12 +186,12 @@ BOND_WEARY_TRAVELER_2_1,"I have crossed Vael three times. The first time, the mi
 BOND_WEARY_TRAVELER_2_2,This time there is only ash falling. Not a sound.,Lần này chỉ có tro rơi. Không một tiếng động.
 BOND_WEARY_TRAVELER_2_3,Some people on the road just stand still and face the mountain. As if someone were calling them.,"Có những người trên đường cứ đứng yên, nhìn về phía núi. Như thể có ai đang gọi họ."
 BOND_WEARY_TRAVELER_3_1,The keeper before you never asked my name either.,Người giữ quán trước cô cũng chưa bao giờ hỏi tên tôi.
-BOND_WEARY_TRAVELER_3_2,"The last night I saw him, he stood at the top of the cellar stairs for a long time. He said the fire was talking to him.","Đêm cuối tôi gặp ông, ông đứng ở đầu cầu thang tầng hầm rất lâu. Ông bảo lửa đang nói chuyện với ông."
-BOND_WEARY_TRAVELER_3_3,"He never told me. He only asked: if someone came in his place, stay a few nights. So the inn would hear voices.","Ông không kể. Ông chỉ dặn: nếu có ai đến thay ông, hãy ở lại vài đêm. Để quán còn nghe tiếng người."
+BOND_WEARY_TRAVELER_3_2,"The last night I saw her, she stood at the top of the cellar stairs for a long time. She said the fire was talking to her.","Đêm cuối tôi gặp bà, bà đứng ở đầu cầu thang tầng hầm rất lâu. Bà bảo lửa đang nói chuyện với bà."
+BOND_WEARY_TRAVELER_3_3,"She never told me. She only asked: if someone came in her place, stay a few nights. So the inn would hear voices.","Bà không kể. Bà chỉ dặn: nếu có ai đến thay bà, hãy ở lại vài đêm. Để quán còn nghe tiếng người."
 BOND_WEARY_TRAVELER_3_C1,What did it say?,Lửa nói gì?
 BOND_WEARY_TRAVELER_3_C2,Thank you for telling me.,Cảm ơn anh đã kể.
-BOND_OLD_MINER_1_1,That pickaxe... it hung on that rack back when the old keeper was here.,"Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây."
-BOND_OLD_MINER_1_2,He was no miner. But he went down more often than any of us.,Ông ấy không phải thợ mỏ. Nhưng ông xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
+BOND_OLD_MINER_1_1,That pickaxe... it hung on that rack back when the old keeper was here. A little one used to sit under it and watch the fire.,"Cái cuốc đó... nó từng treo trên giá kia, hồi chủ cũ còn ở đây. Có một đứa nhỏ hay ngồi dưới giá, nhìn lửa."
+BOND_OLD_MINER_1_2,She was no miner. But she went down more often than any of us.,Bà ấy không phải thợ mỏ. Nhưng bà xuống mỏ nhiều hơn bất kỳ ai trong bọn tôi.
 BOND_OLD_MINER_2_1,"Before the ash, we followed the red coal seams. The deeper we dug, the warmer the coal. Warm as if something down there were breathing.","Trước khi tro rơi, bọn tôi đào theo mạch than đỏ. Càng xuống sâu, than càng ấm. Ấm như có thứ gì dưới đó đang thở."
 BOND_OLD_MINER_2_2,"Then one night shift, the crew on the lower level stopped swinging. Nobody screamed. It just went... quiet.","Rồi một ca đêm, cả đội ở tầng dưới ngừng gõ cuốc. Không ai kêu. Chỉ là... im lặng."
 BOND_OLD_MINER_2_3,"I did. They were still there, picks in hand. But they no longer knew who I was.","Có. Họ vẫn ở đó, tay vẫn cầm cuốc. Nhưng họ không còn nhận ra tôi là ai."
@@ -228,8 +228,8 @@ QUEST_LOST_MAIL_BAG_LATER,Not now.,Để sau.
 QUEST_LOST_MAIL_BAG_OFFER_3,"Thank you. Brown leather, a red ash seal. It will be lying where I dropped it, not with the stones.","Cảm ơn cô. Túi da nâu, có dấu niêm tro đỏ. Nó vẫn nằm chỗ tôi đánh rơi, không lẫn với đá đâu."
 QUEST_LOST_MAIL_BAG_RETURN_1,"You found it. The seal is still whole. Here, for your trouble. And this one is yours.","Cô tìm được rồi. Dấu niêm vẫn còn nguyên. Đây, tiền công của cô. Còn lá này là của cô."
 QUEST_LOST_MAIL_BAG_RETURN_2,"The envelope is old. The hand is the same as in the letter by the hearth.","Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi."
-LETTER_MAIL_BAG,"Maren. If this reaches you, I did not come back in time. The key does not open the inn's door. It opens what lies beneath the fire. Do not go down alone, and never while the fire is weak.","Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu."
-QUEST_LOST_MAIL_BAG_RETURN_3,...He knew my name before he ever wrote to me.,...Ông ấy đã biết tên mình trước cả khi viết thư cho mình.
+LETTER_MAIL_BAG,"Maren. If this reaches you, I did not come back in time. The key does not open the inn's door. It opens what lies beneath the fire. Do not go down alone, and never while the fire is weak. — Ysolde","Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu. — Ysolde"
+QUEST_LOST_MAIL_BAG_RETURN_3,...Ysolde. I know that name. I just can't remember from where.,...Ysolde. Mình biết cái tên này. Chỉ không nhớ là từ đâu.
 SETTINGS_SHOW_HINTS,Show hints,Hiện gợi ý
 HINT_TAKE_WEAPON,Take a weapon from the rack by the wall ({interact}).,Lấy vũ khí trên giá cạnh tường ({interact}).
 HINT_GO_DOWN,The cellar ladder leads down into the mine ({interact}).,Thang tầng hầm dẫn xuống mỏ ({interact}).
@@ -247,10 +247,11 @@ INTRO_4,No name at the bottom. Only what to do.,Không ký tên. Chỉ dặn ph�
 INTRO_C_LIGHT,Light the Hearth.,Nhóm lửa.
 INTRO_C_REREAD,Read the letter again.,Đọc lại lá thư.
 INTRO_5,"The kindling takes. Warmth creeps back into the room, and somewhere beneath the floor, something goes still.","Củi bén lửa. Hơi ấm len dần vào căn phòng, và đâu đó dưới sàn, có thứ gì lặng đi."
-INTRO_6,"Right. A weapon, a stove, a cellar. Let's see what this place needs.","Được rồi. Một món vũ khí, một cái bếp, một tầng hầm. Xem quán này cần gì."
+INTRO_6,"Strange. I knew where the stove was before I saw it. A weapon, the stove, the cellar. Let's see what this place needs.","Lạ thật. Mình biết cái bếp nằm đâu trước cả khi nhìn thấy. Vũ khí, bếp, tầng hầm. Xem quán này cần gì."
 PAUSE_PLAY_TIME,Play time: {time},Thời gian chơi: {time}
 DEMO_END_TITLE,End of the demo,Hết bản demo
 DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Foreman has fallen and the inn is warm again, but the Ash Road goes on, and so does what lies beneath.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Quản Đốc đã gục, quán đã ấm trở lại, nhưng Đường Tro còn dài, và thứ nằm bên dưới vẫn còn đó."
 DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở quán: {days} · Thời gian chơi: {time}
 DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
 DEMO_END_CONTINUE,Keep playing,Chơi tiếp
+TOAST_CUSTOMER_QUICK_SERVED,"Served %s to %s: +%d gold, bond +%d","Đã mời %s cho %s: +%d vàng, thân thiết +%d"

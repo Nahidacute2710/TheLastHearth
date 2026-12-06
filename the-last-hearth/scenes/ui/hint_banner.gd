@@ -8,12 +8,16 @@ extends PanelContainer
 ## Seconds on screen 🧪.
 const SHOW_TIME: float = 6.0
 const FADE_TIME: float = 0.4
+## B0: normal top edge, and the gap kept below the boss health bar when that shows.
+const TOP: float = 38.0
+const BOSS_BAR_GAP: float = 4.0
 
 var _queue: Array[StringName] = []
 var _current: StringName = &""
 var _time_left: float = 0.0
 
 @onready var _label: Label = %Text
+@onready var _boss_bar: Control = get_parent().get_node_or_null(^"BossBar") as Control
 
 
 func _ready() -> void:
@@ -40,6 +44,7 @@ func _process(delta: float) -> void:
 	visible = not get_tree().paused
 	if not visible:
 		return
+	place()
 	_time_left -= delta
 	modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
 	if _time_left <= 0.0:
@@ -60,6 +65,14 @@ func request(id: StringName) -> bool:
 		return false
 	_queue.append(id)
 	return true
+
+
+## B0: never over the boss bar: sits below it while it shows.
+func place() -> void:
+	var top: float = TOP
+	if _boss_bar != null and _boss_bar.visible:
+		top = maxf(top, _boss_bar.get_global_rect().end.y + BOSS_BAR_GAP)
+	global_position.y = top
 
 
 static func flag_for(id: StringName) -> StringName:

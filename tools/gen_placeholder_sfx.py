@@ -307,6 +307,16 @@ def boss_warning(rng):
     ]
 
 
+def crit_hit(rng):
+    # B0: Kitchen Cleaver critical: a bright metallic ping over a short crack.
+    length = 0.22
+    return [
+        (0.55 * math.sin(2 * math.pi * 2093 * t) + 0.35 * math.sin(2 * math.pi * 3136 * t)) * math.exp(-t * 14)
+        * envelope(t, length, 0.002, 0.08) + 0.6 * noise(rng) * math.exp(-t * 90)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -333,6 +343,7 @@ SOUNDS = {
     "boss_summon": boss_summon,
     "boss_roar": boss_roar,
     "boss_warning": boss_warning,
+    "crit_hit": crit_hit,
 }
 
 

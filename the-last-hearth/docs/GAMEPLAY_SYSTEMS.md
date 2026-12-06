@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.18 · Cập nhật: 2026-12-04
+> Phiên bản: 0.19 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -166,6 +166,7 @@
 - **Chi tiết:** Dữ liệu hội thoại ở `data/dialogues/`. Cân nhắc addon Dialogue Manager ❓ hoặc tự viết hệ thống đơn giản.
 - **MVP:** ❌ Chỉ hộp thoại 1 dòng khi tương tác với khách.
 - **S1 (2026-12-04):** ✅ hộp thoại dưới đáy màn hình (tên người nói, chữ chạy, click/E để tiếp, Esc bỏ qua, 2–3 lựa chọn, đặt cờ cốt truyện). Dữ liệu `DialogueData` trong `data/dialogue/`. Bấm E vào khách: chào, Đưa món / Hỏi chuyện dưới mỏ / Thôi. Cờ lưu trong save.
+- **B0 (2026-12-06):** ✅ phục vụ nhanh: E vào khách giao luôn món khách thích nếu không có gì mới để nói (mốc thân thiết, nhiệm vụ); còn lại mới mở hộp thoại.
 - **S4 (2026-12-04):** ✅ cảnh mở đầu khi Chơi mới (hội thoại trên nền quán lạnh, Maren đọc thư và nhóm Ngọn Lửa Gốc lần đầu; Esc bỏ qua).
 
 ### 5.6 Gợi ý lần đầu (S4, ✅ 2026-12-04)
@@ -186,6 +187,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-06 | 0.19 | B0: phục vụ nhanh |
 | 2026-12-04 | 0.18 | S5: giờ chơi, màn hết bản demo |
 | 2026-12-04 | 0.17 | S4: cảnh mở đầu, gợi ý lần đầu |
 | 2026-12-04 | 0.16 | S3: nhiệm vụ đầu tiên, sổ nhiệm vụ |

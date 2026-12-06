@@ -49,7 +49,7 @@ func test_serving_stew_pays_gold_and_traveler_returns_next_day() -> void:
 	check_eq(_state().get("stash").call("count_of", stew), 1, "one stew taken from the stash")
 	check(not _traveler().call("is_present"), "traveler leaves after being served")
 	check_eq(_display().call("get_gold_text"), "30 gold", "HUD gold updates")
-	check(_messages().has("Weary Traveler paid 30 gold"), "payment message")
+	check(_messages().has("Served Mushroom Stew to Weary Traveler: +30 gold, bond +3"), "payment message")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	router().call("go_to", &"tavern", &"cellar_door")
