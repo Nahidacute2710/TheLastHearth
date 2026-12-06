@@ -10,6 +10,9 @@ extends EnemyData
 @export var slam_windup: float = 0.9
 @export var slam_damage: int = 2
 @export var slam_knockback: float = 260.0
+## Seconds after a slam before the boss may slam again (phase 2 scales it like other timings);
+## in between, a player in melee range gets free hits while it only walks.
+@export var slam_cooldown: float = 0.0
 
 @export_group("Charge")
 ## Charges only at targets at least this far (px), with a clear line.

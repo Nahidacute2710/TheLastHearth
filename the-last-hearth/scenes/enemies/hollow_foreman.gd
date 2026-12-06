@@ -31,6 +31,7 @@ var current_attack: Attack = Attack.NONE
 
 var _boss: BossData = null
 var _summon_cooldown_left: float = 0.0
+var _slam_cooldown_left: float = 0.0
 var _engaged: bool = false
 var _charge_direction: Vector2 = Vector2.RIGHT
 var _summon_spots: Array[Vector2] = []
@@ -74,7 +75,8 @@ func can_see_target(radius: float) -> bool:
 		return false
 	if target.has_method(&"is_dead") and target.call(&"is_dead"):
 		return false
-	return arena.has_point(target.global_position)
+	# Also within slam reach: a player in the doorway who hits the boss gets hit back (BUG-008).
+	return arena.has_point(target.global_position) or global_position.distance_to(target.global_position) <= _boss.slam_trigger_range
 
 
 func is_engaged() -> bool:
@@ -102,6 +104,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _engaged:
 		_summon_cooldown_left = maxf(_summon_cooldown_left - delta, 0.0)
+		_slam_cooldown_left = maxf(_slam_cooldown_left - delta, 0.0)
 	super._physics_process(delta)
 	_update_engaged()
 
@@ -114,7 +117,7 @@ func _process_chase(_delta: float) -> void:
 	var distance: float = global_position.distance_to(target.global_position)
 	if _summon_cooldown_left <= 0.0 and get_alive_minions() < _boss.max_minions:
 		_start_summon()
-	elif distance <= _boss.slam_trigger_range:
+	elif distance <= _boss.slam_trigger_range and _slam_cooldown_left <= 0.0:
 		_start_slam(false)
 	elif distance >= _boss.charge_min_distance and _clear_line_to(target.global_position):
 		_start_charge()
@@ -153,8 +156,11 @@ func _after_move(_delta: float) -> void:
 	if state != State.ATTACK or current_attack != Attack.CHARGE:
 		return
 	for i: int in get_slide_collision_count():
-		var collider: Object = get_slide_collision(i).get_collider()
-		if collider is TileMapLayer or collider is StaticBody2D:
+		var collision: KinematicCollision2D = get_slide_collision(i)
+		var collider: Object = collision.get_collider()
+		# Only a wall in front stops the charge: a wall it was already touching (behind or beside)
+		# also reports a collision while the body slides off it (BUG-004).
+		if (collider is TileMapLayer or collider is StaticBody2D) and collision.get_normal().dot(_charge_direction) < -0.5:
 			_end_charge(true)
 			return
 
@@ -178,6 +184,7 @@ func _cancel_attack() -> void:
 func _start_slam(combo: bool) -> void:
 	current_attack = Attack.SLAM
 	_combo_slam = combo
+	_slam_cooldown_left = _boss.slam_cooldown * _time_factor()
 	var circles: Array[Vector3] = [Vector3(0.0, -4.0, _boss.slam_radius)]
 	_marker.show_circles(circles)
 	_change_state(State.WINDUP)
@@ -213,14 +220,34 @@ func _start_summon() -> void:
 		var sign_value: float = 1.0 if i % 2 == 0 else -1.0
 		# In front of the boss (toward the player), to both sides: never hidden behind its body.
 		var spot: Vector2 = global_position + forward * SUMMON_FORWARD + side * SUMMON_SPREAD * sign_value * (1 + i / 2)
-		if not _clear_line_to(spot):
-			spot = global_position + Vector2(0, 14)
+		if not _clear_line_to(spot) or _spot_taken(spot):
+			spot = _free_summon_spot(forward)
+		if spot == Vector2.INF:
+			continue  # no free floor around the boss: fewer miners rather than one inside a wall (BUG-005)
 		_summon_spots.append(spot)
 		var local: Vector2 = spot - global_position
 		circles.append(Vector3(local.x, local.y, SUMMON_SPOT_RADIUS))
 	_marker.show_circles(circles)
 	_change_state(State.WINDUP)
 	EventBus.sfx_requested.emit(&"boss_summon")
+
+
+## A summon spot the boss has a clear line to and no other spot uses, closest to the player side
+## first, or Vector2.INF when every candidate is blocked.
+func _free_summon_spot(forward: Vector2) -> Vector2:
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, PI]:
+		for reach: float in [SUMMON_FORWARD, SUMMON_FORWARD * 0.7]:
+			var spot: Vector2 = global_position + forward.rotated(turn) * reach
+			if _clear_line_to(spot) and not _spot_taken(spot):
+				return spot
+	return Vector2.INF
+
+
+func _spot_taken(spot: Vector2) -> bool:
+	for other: Vector2 in _summon_spots:
+		if other.distance_to(spot) < SUMMON_SPOT_RADIUS * 2.0:
+			return true
+	return false
 
 
 ## Wind-up time of the current attack.

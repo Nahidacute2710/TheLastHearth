@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Hệ thống Gameplay
 
-> Phiên bản: 0.19 · Cập nhật: 2026-12-04
+> Phiên bản: 0.20 · Cập nhật: 2026-12-06
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Mỗi hệ thống ghi rõ: mục đích · đầu vào · đầu ra · liên kết · phạm vi MVP.
 
@@ -105,7 +105,7 @@
 - **MVP:** ❌ (Vertical Slice).
 
 ---
-- **✅ L4 (2026-12-04), Quản Đốc Rỗng** (`HollowForeman`, `data/enemies/hollow_foreman.tres`, thông số 🧪): chỉ đánh khi player ở trong phòng boss; ra khỏi phòng thì thôi đuổi (không hồi máu). Giáp: đòn đánh không ngắt được. Ba đòn có báo trước bằng hình + âm: **đập đất** (vòng đỏ trên sàn), **lao thẳng** (vệt đường lao; đâm tường thì choáng và nhận gấp đôi sát thương), **gọi 2 Thợ Mỏ Rỗng** (vòng nhỏ chỗ chúng mọc; không rơi đồ). **Pha 2** khi còn ≤ 50% máu: gầm, gọi quân ngay, nhanh hơn, lấy đà ngắn hơn, lao xong nối đập đất. Thanh máu boss ở giữa mép trên màn hình. Hạ lần đầu: thêm 10 Than Hồng + đoạn thư mới (gợi tầng hầm) + mở công thức ở L5; lần nào cũng rơi 4–5 Than Hồng. Trạng thái đã hạ được lưu.
+- **✅ L4 (2026-12-04), Quản Đốc Rỗng** (`HollowForeman`, `data/enemies/hollow_foreman.tres`, thông số 🧪): chỉ đánh khi player ở trong phòng boss; ra khỏi phòng thì thôi đuổi (không hồi máu). Giáp: đòn đánh không ngắt được. Ba đòn có báo trước bằng hình + âm: **đập đất** (vòng đỏ trên sàn), **lao thẳng** (vệt đường lao; đâm tường thì choáng và nhận gấp đôi sát thương), **gọi Thợ Mỏ Rỗng** (vòng nhỏ chỗ chúng mọc; không rơi đồ; chỉ mọc ở chỗ boss nhìn thẳng tới được, không có chỗ thì gọi ít hơn). **B3 (2026-12-06, theo bot):** 120 máu, đập đất và lao 1 sát thương, nghỉ 2,2 s sau mỗi đòn, đập đất xong 10 s mới đập lại (khoảng hở để áp sát đánh), gọi 1 Thợ Mỏ mỗi 20 s 🧪. Lao chỉ choáng khi đâm vào tường phía trước; cả sàn phòng boss tính là trong trận (đứng sát tường không làm boss mất dấu); người chơi đứng ở ô cửa mà trong tầm đập đất thì boss vẫn đập. **Pha 2** khi còn ≤ 50% máu: gầm, gọi quân ngay, nhanh hơn, lấy đà ngắn hơn, lao xong nối đập đất. Thanh máu boss ở giữa mép trên màn hình. Hạ lần đầu: thêm 10 Than Hồng + đoạn thư mới (gợi tầng hầm) + mở công thức ở L5; lần nào cũng rơi 4–5 Than Hồng. Trạng thái đã hạ được lưu.
 
 ## 4. Hệ thống Quán trọ
 
@@ -187,6 +187,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-06 | 0.20 | B3: chỉnh Quản Đốc Rỗng theo bot, sửa 6 lỗi bot tìm ra |
 | 2026-12-06 | 0.19 | B0: phục vụ nhanh |
 | 2026-12-04 | 0.18 | S5: giờ chơi, màn hết bản demo |
 | 2026-12-04 | 0.17 | S4: cảnh mở đầu, gợi ý lần đầu |

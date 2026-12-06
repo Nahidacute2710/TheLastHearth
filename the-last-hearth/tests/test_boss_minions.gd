@@ -62,11 +62,11 @@ func test_a_freed_minion_leaves_the_list_and_summons_continue() -> void:
 	await wait_physics(10)
 	check_eq(boss.get_alive_minions(), 0, "a removed miner leaves the list too")
 	boss.set("_summon_cooldown_left", 0.0)
-	for i: int in 180:
+	for i: int in 360:  # the boss may first finish an attack and its 1.5 s recovery
 		await tree.physics_frame
 		if boss.get_alive_minions() > 0:
 			break
-	check_eq(boss.get_alive_minions(), 2, "the next summon still works")
+	check_eq(boss.get_alive_minions(), (boss.get("_boss") as BossData).summon_count, "the next summon still works")
 
 
 func test_all_minions_dead() -> void:
@@ -86,7 +86,7 @@ func test_minion_freed_in_phase_two() -> void:
 	var boss: HollowForeman = await _in_arena()
 	boss.set("_summon_cooldown_left", 99.0)
 	var miners: Array[Node2D] = _summon(boss, 2)
-	boss.get_health().take_damage(30)
+	boss.get_health().take_damage(boss.get_health().max_health / 2)
 	check_eq(boss.phase, 2, "phase 2")
 	miners[1].free()
 	check_eq(boss.get_alive_minions(), 1, "one miner left in phase 2")

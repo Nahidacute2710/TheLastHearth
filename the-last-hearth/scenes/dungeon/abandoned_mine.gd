@@ -17,7 +17,8 @@ const START_ROOM: PackedScene = preload("res://scenes/dungeon/rooms/mine_room_st
 const BOSS_ROOM: PackedScene = preload("res://scenes/dungeon/rooms/mine_room_boss.tscn")
 const BOSS_GATE: PackedScene = preload("res://scenes/dungeon/boss_gate.tscn")
 ## The boss fights only this far inside its room's outer edge (px): standing in the doorway is safe.
-const ARENA_MARGIN: float = 24.0
+## The boss room minus its 1-tile border wall: every floor tile of the room counts (BUG-003).
+const ARENA_MARGIN: float = 16.0
 ## Where Ctrl+F3 puts the player: this far before the boss door (px).
 const GATE_APPROACH: float = 112.0
 const ROOM_POOL: Array[PackedScene] = [

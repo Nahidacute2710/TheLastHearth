@@ -45,3 +45,11 @@
 - Số liệu trước B3 (`docs/BOT_REPORT.md`, 3 kiểu × 8 seed + 4 CHAOS): thường hết demo 25,0 phút (20,5–34,0), chết 9%/chuyến, thắng boss trung vị ở lần 4,5; trận boss thắng chỉ 18 s; kém 3/8 ván tới hết demo trong 60 phút, chết 41%/chuyến; giỏi 16,0 phút.
 - Vấn đề bot thấy (sửa ở B3): thanh máu boss ẩn khi người chơi sát tường phòng boss (19 ván); trận boss kẹt mãi (boss chạm tường cứ lao là choáng, 1 ván); Thợ Mỏ do boss gọi ra nằm trong tường / ngoài bản đồ; đồ nhặt sau khi chết vẫn còn; phục vụ khách lưu trước khi cộng điểm thân thiết; bot giỏi đứng yên trong phòng boss khi boss ở xa > 120 px.
 - Test mới: `tests/test_bot_monitor.gd` (7).
+
+### B3 — ✅ (2026-12-06)
+- Sửa BUG-003 (thanh máu boss tắt khi sát tường), BUG-004 (boss kẹt sát tường, lao là choáng, trận không hết), BUG-005 (Thợ Mỏ do boss gọi mọc trong tường), BUG-006 (chết đè lên đồ vẫn nhặt), BUG-007 (giao món lưu trước khi cộng thân thiết), BUG-008 (đứng ở cửa phòng boss đánh mà boss không đánh lại). Test `tests/test_b3_fixes.gd` (7, mỗi cái fail trước khi sửa).
+- Quản Đốc Rỗng: 120 máu, đòn 1 sát thương, nghỉ 2,2 s, đập đất hồi chiêu 10 s (trường mới `BossData.slam_cooldown`), gọi 1 Thợ Mỏ mỗi 20 s.
+- Bot: chế độ thử boss (`trial=boss`, ghi đè thông số boss), né xong đứng ngoài vòng đập đất, đánh nốt boss sắp chết, chỉ bỏ chuyến boss khi máu ≤ một nửa. Bộ theo dõi: trận boss kẹt > 300 s, nguồn sát thương.
+- Kết quả (`docs/BOT_REPORT.md` mục 0): thường hết demo 26,4 phút, chết 9%/chuyến, trận boss 41,9 s (dưới mục tiêu, bot là mức sàn); kém thắng boss ở lần 2 (max 3).
+- Còn mở (nhẹ): bộ theo dõi báo quái nằm mép tường 7 lần / 28 ván (thân quái chạm ranh giới ô khi bị đẩy lùi), Dơi Tro đứng yên khi CHAOS.
+

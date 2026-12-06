@@ -55,7 +55,11 @@ var _last_swing: float = -99.0
 var _windups: Dictionary = {}
 var _visited: Dictionary = {}
 var _mine_time: float = 0.0
+## Boss health share below which every style stays to finish the fight 🧪.
+const BOSS_PUSH_RATIO: float = 0.3
 var _in_arena: bool = false
+## Entered the boss room on this trip (stepping out of it while dodging does not end the boss run).
+var _boss_started: bool = false
 ## Decided on entering the mine: this run heads for the boss.
 var _boss_run: bool = false
 var _dialogue_line: int = -1
@@ -485,6 +489,7 @@ func _on_level_entered(level_id: StringName) -> void:
 	input.release_all()
 	if level_id == SceneRouter.DUNGEON:
 		_visited.clear()
+		_boss_started = false
 		_mine_time = 0.0
 		_in_arena = false
 		_boss_run = false
@@ -510,12 +515,13 @@ func _mine(delta: float, level: Node) -> void:
 	var boss_room: int = (level.get(&"layout") as MineLayout).boss_room
 	var arena: bool = room == boss_room and room >= 0
 	if arena and not _in_arena:
+		_boss_started = _boss_started or _boss_run
 		boss_attempts += 1
 		logged.emit(&"boss_enter", {"attempt": boss_attempts})
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
 	_in_arena = arena
-	if _try_dodge(level, player):
+	if _try_dodge(level, player) or _keep_out_of_slam(player):
 		return
 	if _goal_age > 0.3 or _goal.is_empty() or not _goal_valid():
 		_goal = _choose_goal(level, player, boss_room)
@@ -553,8 +559,11 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	var hp: int = player.get_health().current_health
 	var ladder: Interactable = level.find_child("ExitLadder", true, false).find_child("Interactable", true, false) as Interactable
 	var exit_goal: Dictionary = {"kind": &"exit", "interactable": ladder, "at": ladder.global_position}
+	if _boss_run and not _in_arena and not _boss_started and hp <= player.get_max_health() / 2:
+		_boss_run = false  # badly hurt on the way: not worth entering the boss room like this
+		logged.emit(&"boss_run_abort", {"hp": hp})
 	var boss_ready: bool = _boss_run and not GameState.foreman_defeated
-	if hp <= int(_style["retreat_hp"]) and not (_in_arena and style_name == &"poor"):
+	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
 		return exit_goal
 	var enemy: Node2D = _nearest_enemy(level, player, boss_room, boss_ready)
 	if enemy != null and (not boss_ready or _in_arena or enemy.global_position.distance_to(player.global_position) < 70.0):
@@ -600,6 +609,15 @@ func _boss_ready(player: Player) -> bool:
 	return GameState.has_food_buff() or not bool(_style["boss_food"])
 
 
+## A player low on health still finishes a boss that is almost down instead of walking away.
+func _boss_nearly_dead(level: Node) -> bool:
+	var boss: Variant = level.get(&"boss")
+	if boss == null or not is_instance_valid(boss):
+		return false
+	var health: HealthComponent = (boss as HollowForeman).get_health()
+	return health.current_health <= ceili(health.max_health * BOSS_PUSH_RATIO)
+
+
 func _in_room(level: Node, at: Vector2, index: int) -> bool:
 	return index >= 0 and int(level.call(&"room_index_at", at)) == index
 
@@ -614,6 +632,8 @@ func _nearest_enemy(level: Node, player: Player, boss_room: int, boss_ready: boo
 		if not boss_ready and _in_room(level, enemy.global_position, boss_room):
 			continue
 		var d: float = enemy.global_position.distance_to(player.global_position)
+		if enemy is HollowForeman and _in_arena:
+			d = minf(d, ENGAGE_RANGE - 1.0)  # in the boss room the boss is always the target
 		if d < best_d:
 			best_d = d
 			best = enemy
@@ -706,6 +726,27 @@ func _try_dodge(level: Node, player: Player) -> bool:
 			continue
 		w["done"] = true
 		_dodge(player, rock.global_position)
+		return true
+	return false
+
+
+## After dodging the boss's slam, stay outside its ground marker until the slam has landed (the
+## marker shows where it hits; walking back in during the wind-up is what a player would not do).
+func _keep_out_of_slam(player: Player) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var boss: HollowForeman = node as HollowForeman
+		if boss == null or boss.is_dead() or boss.current_attack != HollowForeman.Attack.SLAM:
+			continue
+		if not boss.state in [Enemy.State.WINDUP, Enemy.State.ATTACK]:
+			continue
+		var w: Dictionary = _windups.get(boss.get_instance_id(), {})
+		if not w.get("done", false):
+			continue
+		var away: Vector2 = player.global_position - boss.global_position
+		if away.length() > (boss.data as BossData).slam_radius + 14.0:
+			input.stop()
+		else:
+			input.move(away.normalized())
 		return true
 	return false
 

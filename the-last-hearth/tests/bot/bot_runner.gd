@@ -4,12 +4,17 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=7 style=normal minutes=40
 ## Arguments: seed (int), style (good | normal | poor), chaos (0 | 1), minutes (cap in game minutes),
 ## out (log file, default user://bot_runs/<style>_<seed>.jsonl), verbose (0 | 1).
+## Boss tuning trial (B3): trial=boss skips the economy (on reaching the tavern: Hearth level 4, Smith
+## Hammer forged once, a stew buff for the poor style) so the bot goes straight for the boss; the game
+## ends at the first win or after 8 attempts. boss_hp / boss_slam / boss_charge / boss_minions (or
+## boss.<any BossData field>) override the Hollow Foreman data for that run only (in memory).
 ## --fixed-fps 60 makes every frame 1/60 s of game time, so the game's play clock reads real minutes
 ## while the run itself takes a fraction of that. Exit code 0 = reached the demo end screen.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
-var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0"}
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": ""}
+var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
 var _log: FileAccess = null
@@ -87,7 +92,9 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _done:
 		return true
-	if bot.get(&"finished") or _frames >= _limit_frames:
+	if args["trial"] == "boss" and (GameState.foreman_defeated or int(bot.get(&"boss_attempts")) >= 8) and SceneRouter.current_level_id == &"tavern":
+		_finish(GameState.foreman_defeated)
+	elif bot.get(&"finished") or _frames >= _limit_frames:
 		_finish(bot.get(&"finished"))
 	return false
 
@@ -101,11 +108,35 @@ func _on_day_changed(day: int) -> void:
 
 ## The next mine run uses a seed drawn from the run seed, so a run can be replayed.
 func _on_level_changed(level_id: StringName) -> void:
+	if level_id == &"tavern" and args["trial"] == "boss" and not _trial_ready:
+		_setup_boss_trial()
 	if level_id == &"tavern" or level_id == &"":
 		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 	elif level_id == &"dungeon":
 		var level: Node = SceneRouter.get_current_level()
 		_on_logged(&"mine_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})
+
+
+func _setup_boss_trial() -> void:
+	_trial_ready = true
+	var boss_data: Resource = load("res://data/enemies/hollow_foreman.tres")
+	for pair: Array in [["boss_hp", "max_health"], ["boss_slam", "slam_damage"], ["boss_charge", "attack_damage"], ["boss_minions", "summon_count"]]:
+		if args.has(pair[0]):
+			boss_data.set(pair[1], int(args[pair[0]]))
+	for key: String in args:
+		if key.begins_with("boss."):  # any other BossData field, e.g. boss.attack_recover_time=1.4
+			var field: String = key.trim_prefix("boss.")
+			boss_data.set(field, float(args[key]) if boss_data.get(field) is float else int(args[key]))
+	while GameState.hearth_level < 4 and GameState.kindle_hearth(true):
+		pass
+	var hammer: Resource = load("res://data/items/smith_hammer.tres")
+	if not GameState.owned_weapons.has(&"smith_hammer"):
+		GameState.owned_weapons.append(&"smith_hammer")
+	GameState.equip_weapon(hammer)
+	GameState.upgrade_weapon(hammer, true)
+	if args["style"] == "poor":
+		GameState.call(&"_set_food_buff", load("res://data/items/mushroom_stew.tres"))
+	_on_logged(&"trial", {"boss_hp": boss_data.get("max_health"), "slam": boss_data.get("slam_damage"), "charge": boss_data.get("attack_damage")})
 
 
 func _on_logged(kind: StringName, data: Dictionary) -> void:

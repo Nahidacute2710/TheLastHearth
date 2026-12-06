@@ -97,8 +97,9 @@ func test_entering_shows_the_bar_and_leaving_hides_it() -> void:
 	check(_bar().visible, "boss bar shows")
 	check_eq(_bar().call("get_name_text"), "The Hollow Foreman", "bar shows the boss name")
 	check_eq(_bar().call("get_ratio"), 1.0, "full health")
-	boss.get_health().take_damage(15)
-	check_eq(_bar().call("get_ratio"), 0.75, "bar follows the health")
+	var full: int = boss.get_health().max_health
+	boss.get_health().take_damage(full / 4)
+	check_eq(_bar().call("get_ratio"), float(full - full / 4) / full, "bar follows the health")
 	_teleport(outside)
 	await wait(3.5)
 	check(not boss.is_engaged(), "leaving the room ends the fight")
@@ -149,7 +150,8 @@ func test_charge_into_a_wall_stuns_and_doubles_damage() -> void:
 	check(boss.is_stunned(), "a hit does not end the stun (super armor)")
 
 
-func test_summon_brings_two_miners_without_loot() -> void:
+## B3: one miner per summon (was two) 🧪; the test follows the data.
+func test_summon_brings_miners_without_loot() -> void:
 	var boss: HollowForeman = await _at_boss_gate()
 	boss.set("_summon_cooldown_left", 0.0)
 	_played().clear()
@@ -159,12 +161,13 @@ func test_summon_brings_two_miners_without_loot() -> void:
 	for i: int in 120:
 		await tree.physics_frame
 		if boss.current_attack == HollowForeman.Attack.SUMMON and boss.state == Enemy.State.WINDUP:
-			saw_spots = saw_spots or marker.get_circles().size() == 2
+			saw_spots = saw_spots or marker.get_circles().size() == (boss.get("_boss") as BossData).summon_count
 		if boss.get_alive_minions() > 0:
 			break
-	check(saw_spots, "two circles show where the miners rise")
+	var count: int = (boss.get("_boss") as BossData).summon_count
+	check(saw_spots, "one circle per miner shows where it rises")
 	check(_played().has(&"boss_summon"), "summon sound")
-	check_eq(boss.get_alive_minions(), 2, "two Hollow Miners")
+	check_eq(boss.get_alive_minions(), count, "summon_count Hollow Miners")
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		if enemy is HollowMiner:
 			check((enemy.get("data") as EnemyData).loot.is_empty(), "summoned miners drop nothing")
@@ -177,7 +180,7 @@ func test_phase_two_under_half_health() -> void:
 	await wait(0.2)
 	boss.set("_summon_cooldown_left", 99.0)
 	_played().clear()
-	boss.get_health().take_damage(29)
+	boss.get_health().take_damage(boss.get_health().max_health / 2 - 1)
 	check_eq(boss.phase, 1, "phase 1 above half")
 	boss.get_health().take_damage(1)
 	check_eq(boss.phase, 2, "phase 2 at half health")

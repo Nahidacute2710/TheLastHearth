@@ -32,6 +32,7 @@ var _check_left: float = 0.0
 var _last_usec: int = 0
 var _skip_frames: int = 5
 var _level_instance: int = 0
+var _last_hit: String = "?"
 var _level_id: StringName = &""
 var _player_anchor: Vector2 = Vector2.INF
 var _player_anchor_time: float = 0.0
@@ -126,6 +127,10 @@ func _on_level_entered(level: Node) -> void:
 	_enemies.clear()
 	_player_anchor = Vector2.INF
 	_skip_frames = 5
+	_last_hit = "?"
+	var hurt_player: Node = level.call(&"get_player") if level.has_method(&"get_player") else null
+	if hurt_player != null and hurt_player.has_node(^"%Hurtbox"):
+		(hurt_player.get_node(^"%Hurtbox") as HurtboxComponent).hurt.connect(_on_player_hurt)
 	if previous == SceneRouter.DUNGEON and not _run.is_empty():
 		_end_run()
 	if _level_id == SceneRouter.DUNGEON:
@@ -342,12 +347,25 @@ func _on_boss_fight_ended(defeated: bool) -> void:
 	var player: Node2D = level.call(&"get_player")
 	if player == null or (player as Player).is_dead():
 		return
-	var boss_room: int = (level.get(&"layout") as MineLayout).boss_room
-	if int(level.call(&"room_index_at", player.global_position)) == boss_room:
+	# The boss's own arena (the room's floor; the doorway is outside it, so walking out ends the fight).
+	var boss: Variant = level.get(&"boss")
+	if boss != null and is_instance_valid(boss) and (boss as HollowForeman).arena.has_point(player.global_position):
 		_problem(&"boss_bar_hidden_in_arena", {"at": player.global_position}, "boss_bar %d" % _level_instance)
 
 
 # --- metrics -----------------------------------------------------------------------------------
+
+## What hit the player last (enemy id, and the boss's attack), for the damage-by-source metric.
+func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
+	_last_hit = "?"
+	if source == null or not is_instance_valid(source):
+		return
+	_last_hit = String(source.name)
+	if source is HollowForeman:
+		_last_hit = "boss_" + String(HollowForeman.Attack.keys()[(source as HollowForeman).current_attack]).to_lower()
+	elif source.get(&"data") is EnemyData:
+		_last_hit = String((source.get(&"data") as EnemyData).id)
+
 
 func _on_health_changed(current: int, _maximum: int) -> void:
 	if _hp >= 0 and current < _hp and _level_id == SceneRouter.DUNGEON and not _run.is_empty():
@@ -360,7 +378,8 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 				room = String((level.get(&"rooms") as Array)[index]["id"])
 		_run["damage"] = int(_run["damage"]) + _hp - current
 		(_run["rooms"] as Dictionary)[room] = true
-		logged.emit(&"hurt", {"amount": _hp - current, "room": room})
+		logged.emit(&"hurt", {"amount": _hp - current, "room": room, "by": _last_hit})
+		_last_hit = "?"
 	_hp = current
 
 

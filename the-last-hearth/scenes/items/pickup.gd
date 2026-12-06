@@ -60,8 +60,8 @@ func _add_sparkle() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body is Player or item == null:
-		return
+	if not body is Player or item == null or (body as Player).is_dead():
+		return  # a dead player lying on loot must not keep it past the death penalty (BUG-006)
 	var left: int = GameState.bag.add(item, count)
 	if left < count:
 		EventBus.sfx_requested.emit(&"pickup")

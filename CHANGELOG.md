@@ -11,6 +11,18 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 - Chí mạng của Dao Phay có tiếng riêng và chớp sáng ở mục tiêu. Túi thư lấp lánh.
 - Cốt truyện ngầm chốt trong STORY_BIBLE, lời thoại rà lại cho nhất quán.
 
+### B1 — Bot chơi thử tự động (2026-12-06)
+- Bot trong `tests/bot/` chơi từ menu chính bằng input giả lập: giỏi / thường / kém + CHAOS, nhiều seed song song, headless.
+- Người chơi nhắm theo vị trí chuột lấy từ sự kiện input (không đổi gì khi chơi bằng chuột thật).
+
+### B2 — Bắt lỗi và đo nhịp (2026-12-06)
+- Bộ theo dõi lỗi (ERROR, kẹt, xuyên tường, mất đồ, save/tải lệch, thanh boss, trận boss kẹt...) và `docs/BOT_REPORT.md`.
+- Lệnh chạy bot nhanh trước mỗi merge, bản đầy đủ khi đổi nhịp.
+
+### B3 — Sửa theo bot (2026-12-06)
+- Sửa BUG-003 (thanh máu boss tắt khi đứng sát tường phòng boss), BUG-004 (boss kẹt sát tường, lao là choáng, trận không hết), BUG-005 (Thợ Mỏ do boss gọi mọc trong tường), BUG-006 (chết đè lên đồ vẫn nhặt được), BUG-007 (giao món lưu trước khi cộng thân thiết), BUG-008 (đứng ở cửa phòng boss đánh mà boss không đánh lại).
+- Quản Đốc Rỗng: 60 → 120 máu, đòn 2 → 1 sát thương, nghỉ sau đòn 1,0 → 2,2 s, đập đất có hồi chiêu 10 s (mới), gọi 2 → 1 Thợ Mỏ, mỗi 12 → 20 s.
+
 ## [Chưa phát hành] — Lô câu chuyện & hậu kỳ (S0–S5)
 
 ### S5 — Hết bản demo và giờ chơi (2026-12-04)

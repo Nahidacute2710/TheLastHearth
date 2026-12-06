@@ -329,6 +329,8 @@ func add_affinity(customer: CustomerData, points: int) -> Array[int]:
 		_give_bond_reward(customer, customer.milestones[i])
 		reached.append(i)
 	EventBus.affinity_changed.emit(customer.id, get_affinity(customer.id))
+	# Serving saves before the points are added; save again so they and any gift are not lost (BUG-007).
+	EventBus.autosave_requested.emit()
 	return reached
 
 
