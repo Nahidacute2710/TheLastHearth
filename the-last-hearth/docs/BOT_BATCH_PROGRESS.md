@@ -9,7 +9,7 @@
 | Phần | Nhánh | Trạng thái |
 |---|---|---|
 | B0 — Chỉnh trải nghiệm | `bot/b0-feel` | ✅ Xong |
-| B1 — Bot chơi thử tự động | `bot/b1-bot` | ○ Chưa làm |
+| B1 — Bot chơi thử tự động | `bot/b1-bot` | ✅ Xong |
 | B2 — Bắt lỗi và đo nhịp, `docs/BOT_REPORT.md` | `bot/b2-report` | ○ Chưa làm |
 | B3 — Sửa theo bot, chỉnh nhịp | `bot/b3-fix` | ○ Chưa làm |
 | Cuối lô — báo cáo, "15 phút cảm nhận" (≤ 6 việc, 4 câu hỏi), tóm tắt BOT_REPORT | — | ○ |
@@ -31,3 +31,10 @@
 - Vật phẩm nhiệm vụ trên sàn lấp lánh (hạt CPUParticles2D + sáng nhấp nháy) trong `Pickup`.
 - STORY_BIBLE 0.8: mục 0 cốt truyện ngầm; 8 câu thoại sửa (chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde").
 - Test mới: `tests/test_b0_feel.gd` (6). Test cũ: phục vụ khách nay đi qua phục vụ nhanh.
+
+### B1 — ✅ (2026-12-06)
+- `tests/bot/bot_input.gd` (tay), `bot_player.gd` (não), `bot_runner.gd` (1 ván), `run_bots.gd` (nhiều ván song song, `preset=quick` / `preset=full`).
+- Bot chơi từ menu chính: Chơi mới, đọc cảnh mở đầu, lấy vũ khí, xuống mỏ (đi theo navigation tới quái, vỉa, đồ, túi thư, phòng chưa tới), đánh (cả tụ lực), né khi quái lấy đà và khi đá bay tới, về thang khi máu thấp; ở quán nấu, giao, ăn, nhóm lửa, mua, rèn, nhận và trả nhiệm vụ; đánh boss khi đủ mạnh. Gặp màn "Hết bản demo" thì dừng (CHAOS thì chơi tiếp).
+- Game sửa 1 chỗ: `Player.get_aim_position()` (nhắm theo sự kiện chuột).
+- Chạy thử: 1 ván thường ≈ 25–30 giây máy cho ≈ 25 phút chơi. Thường seed 1–2: hết demo ở 23,6–27,7 phút; giỏi seed 3: 17,6 phút; kém seed 2: chưa hạ boss sau 60 phút (9 lần vào phòng boss); CHAOS seed 5, 8, 9, 10 (40 phút): không lỗi script. Số liệu đầy đủ ở B2.
+- Test mới: `tests/test_bot.gd` (4: nhắm theo sự kiện chuột, nhấn/nhả, giữ phím 8 hướng, bot bấm Chơi mới vào cảnh mở đầu).

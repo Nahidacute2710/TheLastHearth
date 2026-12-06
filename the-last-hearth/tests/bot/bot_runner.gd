@@ -1,0 +1,126 @@
+extends SceneTree
+## B1: runs the playtest bot on the real game, headless and as fast as the CPU allows.
+## Usage (from the-last-hearth/):
+##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=7 style=normal minutes=40
+## Arguments: seed (int), style (good | normal | poor), chaos (0 | 1), minutes (cap in game minutes),
+## out (log file, default user://bot_runs/<style>_<seed>.jsonl), verbose (0 | 1).
+## --fixed-fps 60 makes every frame 1/60 s of game time, so the game's play clock reads real minutes
+## while the run itself takes a fraction of that. Exit code 0 = reached the demo end screen.
+
+const MAIN_SCENE: String = "res://scenes/main/main.tscn"
+
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0"}
+var bot: Node = null
+var _log: FileAccess = null
+var _frames: int = 0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _limit_frames: int = 0
+var _done: bool = false
+var _exit_code: int = 0
+## Autoloads (a -s script cannot name them directly).
+var GameState: Node
+var SaveManager: Node
+var SceneRouter: Node
+var EventBus: Node
+
+
+func _initialize() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		var parts: PackedStringArray = arg.split("=", true, 1)
+		if parts.size() == 2:
+			args[parts[0]] = parts[1]
+	_start.call_deferred()
+
+
+func _start() -> void:
+	GameState = root.get_node("GameState")
+	SaveManager = root.get_node("SaveManager")
+	SceneRouter = root.get_node("SceneRouter")
+	EventBus = root.get_node("EventBus")
+	var seed_value: int = int(args["seed"])
+	var style: StringName = StringName(args["style"])
+	var chaos: bool = args["chaos"] == "1"
+	seed(seed_value)
+	_rng.seed = seed_value * 7919 + 13
+	_limit_frames = int(float(args["minutes"]) * 60.0 * 60.0)
+	root.size = Vector2i(1280, 720)
+	var dir: String = "user://bot_saves/%s_%d%s/" % [style, seed_value, "_chaos" if chaos else ""]
+	DirAccess.make_dir_recursive_absolute(dir)
+	for file_name: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(file_name))
+	SaveManager.save_dir = dir
+	SaveManager.settings_dir = dir
+	var out: String = args["out"]
+	if out == "":
+		DirAccess.make_dir_recursive_absolute("user://bot_runs")
+		out = "user://bot_runs/%s_%d%s.jsonl" % [style, seed_value, "_chaos" if chaos else ""]
+	_log = FileAccess.open(out, FileAccess.WRITE)
+	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(main)
+	current_scene = main
+	bot = (load("res://tests/bot/bot_player.gd") as GDScript).new()
+	bot.name = &"BotPlayer"
+	root.add_child(bot)
+	bot.call(&"setup", main, style, seed_value, chaos)
+	bot.connect(&"logged", _on_logged)
+	EventBus.level_changed.connect(_on_level_changed)
+	EventBus.day_changed.connect(func(day: int) -> void: _on_logged(&"day", {"day": day}))
+	EventBus.hearth_kindled.connect(func(level: int) -> void: _on_logged(&"hearth", {"level": level}))
+	EventBus.player_died.connect(func() -> void: _on_logged(&"death", {}))
+	EventBus.foreman_defeated.connect(func(first: bool) -> void: _on_logged(&"boss_defeated", {"first": first}))
+	EventBus.boss_fight_started.connect(func(_n: StringName, current: int, maximum: int) -> void: _on_logged(&"boss_start", {"hp": current, "max": maximum}))
+	EventBus.boss_fight_ended.connect(func(defeated: bool) -> void: _on_logged(&"boss_end", {"defeated": defeated}))
+	_on_logged(&"start", {"seed": seed_value, "style": style, "chaos": chaos})
+	print("bot: seed %d style %s%s -> %s" % [seed_value, style, " chaos" if chaos else "", ProjectSettings.globalize_path(out)])
+
+
+func _process(_delta: float) -> bool:
+	if bot == null:
+		return false
+	_frames += 1
+	if _done:
+		return true
+	if bot.get(&"finished") or _frames >= _limit_frames:
+		_finish(bot.get(&"finished"))
+	return false
+
+
+## The next mine run uses a seed drawn from the run seed, so a run can be replayed.
+func _on_level_changed(level_id: StringName) -> void:
+	if level_id == &"tavern" or level_id == &"":
+		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
+	elif level_id == &"dungeon":
+		var level: Node = SceneRouter.get_current_level()
+		_on_logged(&"mine_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})
+
+
+func _on_logged(kind: StringName, data: Dictionary) -> void:
+	var entry: Dictionary = {"t": snappedf(_frames / 60.0, 0.01), "play": snappedf(GameState.play_time, 0.1),
+		"day": GameState.day, "gold": GameState.gold, "hearth": GameState.hearth_level, "ev": kind}
+	for key: Variant in data:
+		var value: Variant = data[key]
+		entry[key] = value if value is int or value is float or value is bool or value is String or value is Dictionary else str(value)
+	if _log != null:
+		_log.store_line(JSON.stringify(entry))
+	if args["verbose"] == "1":
+		print("[%6.1fs play %5.1f] %s %s" % [_frames / 60.0, GameState.play_time / 60.0, kind, JSON.stringify(data)])
+
+
+func _finish(reached: bool) -> void:
+	_done = true
+	_on_logged(&"finish", {"reached_demo_end": reached, "frames": _frames, "boss_attempts": bot.get(&"boss_attempts")})
+	if _log != null:
+		_log.close()
+	print("bot: %s after %.1f game min (play clock %.1f min), day %d, hearth %d" % [
+		"DEMO END" if reached else "STOPPED", _frames / 3600.0, GameState.play_time / 60.0, GameState.day, GameState.hearth_level])
+	_exit_code = 0 if reached else 2
+	_quit_cleanly.call_deferred()
+
+
+## Frees the game before quitting so the log ends without leak reports.
+func _quit_cleanly() -> void:
+	bot.queue_free()
+	current_scene.queue_free()
+	for frame: int in 3:
+		await process_frame
+	quit(_exit_code)

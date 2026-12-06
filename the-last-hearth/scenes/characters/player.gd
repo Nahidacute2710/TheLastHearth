@@ -24,6 +24,8 @@ var _dodge_velocity: Vector2 = Vector2.ZERO
 var _blink_time: float = 0.0
 ## Seconds toward the next food-buff heal in the mine (L5).
 var _regen_time: float = 0.0
+## B1: last pointer position from mouse input events (viewport px); x < 0 before the first one.
+var _pointer: Vector2 = Vector2(-1.0, -1.0)
 
 @onready var _camera: Camera2D = %Camera
 @onready var _attack: PlayerAttack = %WeaponPivot
@@ -64,18 +66,32 @@ func _physics_process(delta: float) -> void:
 	_update_visual(delta)
 
 
+## B1: remembers where the pointer is from the mouse events themselves, so aiming follows the input
+## stream (the same for a real mouse; also works headless, where the OS cursor does not move).
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointer = (event as InputEventMouse).position
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DEAD:
 		return
 	if event.is_action_pressed(&"attack"):
 		begin_charge()
 	elif event.is_action_released(&"attack"):
-		release_attack(get_global_mouse_position() - _attack.global_position)
+		release_attack(get_aim_position() - _attack.global_position)
 	elif event.is_action_pressed(&"dodge"):
 		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if direction == Vector2.ZERO:
-			direction = get_global_mouse_position() - _attack.global_position
+			direction = get_aim_position() - _attack.global_position
 		dodge(direction)
+
+
+## World position the player aims at: the pointer from the last mouse event, else the OS cursor.
+func get_aim_position() -> Vector2:
+	if _pointer.x < 0.0:
+		return get_global_mouse_position()
+	return get_canvas_transform().affine_inverse() * _pointer
 
 
 ## Swings the equipped weapon toward a direction. Returns true when a swing started.
