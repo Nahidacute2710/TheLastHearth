@@ -10,7 +10,7 @@
 |---|---|---|
 | B0 — Chỉnh trải nghiệm | `bot/b0-feel` | ✅ Xong |
 | B1 — Bot chơi thử tự động | `bot/b1-bot` | ✅ Xong |
-| B2 — Bắt lỗi và đo nhịp, `docs/BOT_REPORT.md` | `bot/b2-report` | ○ Chưa làm |
+| B2 — Bắt lỗi và đo nhịp, `docs/BOT_REPORT.md` | `bot/b2-report` | ✅ Xong |
 | B3 — Sửa theo bot, chỉnh nhịp | `bot/b3-fix` | ○ Chưa làm |
 | Cuối lô — báo cáo, "15 phút cảm nhận" (≤ 6 việc, 4 câu hỏi), tóm tắt BOT_REPORT | — | ○ |
 
@@ -38,3 +38,10 @@
 - Game sửa 1 chỗ: `Player.get_aim_position()` (nhắm theo sự kiện chuột).
 - Chạy thử: 1 ván thường ≈ 25–30 giây máy cho ≈ 25 phút chơi. Thường seed 1–2: hết demo ở 23,6–27,7 phút; giỏi seed 3: 17,6 phút; kém seed 2: chưa hạ boss sau 60 phút (9 lần vào phòng boss); CHAOS seed 5, 8, 9, 10 (40 phút): không lỗi script. Số liệu đầy đủ ở B2.
 - Test mới: `tests/test_bot.gd` (4: nhắm theo sự kiện chuột, nhấn/nhả, giữ phím 8 hướng, bot bấm Chơi mới vào cảnh mở đầu).
+
+### B2 — ✅ (2026-12-06)
+- `tests/bot/bot_monitor.gd` (bắt lỗi, chỉ đọc game; riêng kiểm tra save thì tải lại save như Tiếp tục), `bot_logger.gd` (ERROR/SCRIPT ERROR), `bot_report.gd` (tạo `docs/BOT_REPORT.md`). `run_bots.gd` in tóm tắt, mã thoát 1 khi có vấn đề.
+- Lệnh nhanh / đầy đủ trong CLAUDE.md mục 8 và skill checkpoint (chạy nhanh trước mỗi merge).
+- Số liệu trước B3 (`docs/BOT_REPORT.md`, 3 kiểu × 8 seed + 4 CHAOS): thường hết demo 25,0 phút (20,5–34,0), chết 9%/chuyến, thắng boss trung vị ở lần 4,5; trận boss thắng chỉ 18 s; kém 3/8 ván tới hết demo trong 60 phút, chết 41%/chuyến; giỏi 16,0 phút.
+- Vấn đề bot thấy (sửa ở B3): thanh máu boss ẩn khi người chơi sát tường phòng boss (19 ván); trận boss kẹt mãi (boss chạm tường cứ lao là choáng, 1 ván); Thợ Mỏ do boss gọi ra nằm trong tường / ngoài bản đồ; đồ nhặt sau khi chết vẫn còn; phục vụ khách lưu trước khi cộng điểm thân thiết; bot giỏi đứng yên trong phòng boss khi boss ở xa > 120 px.
+- Test mới: `tests/test_bot_monitor.gd` (7).

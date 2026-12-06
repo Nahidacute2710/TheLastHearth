@@ -11,12 +11,14 @@ const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
 var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0"}
 var bot: Node = null
+var monitor: Node = null
 var _log: FileAccess = null
 var _frames: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _limit_frames: int = 0
 var _done: bool = false
 var _exit_code: int = 0
+var _last_day: int = -1
 ## Autoloads (a -s script cannot name them directly).
 var GameState: Node
 var SaveManager: Node
@@ -63,8 +65,13 @@ func _start() -> void:
 	root.add_child(bot)
 	bot.call(&"setup", main, style, seed_value, chaos)
 	bot.connect(&"logged", _on_logged)
+	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()
+	monitor.name = &"BotMonitor"
+	root.add_child(monitor)
+	monitor.call(&"setup", main, bot)
+	monitor.connect(&"logged", _on_logged)
 	EventBus.level_changed.connect(_on_level_changed)
-	EventBus.day_changed.connect(func(day: int) -> void: _on_logged(&"day", {"day": day}))
+	EventBus.day_changed.connect(_on_day_changed)
 	EventBus.hearth_kindled.connect(func(level: int) -> void: _on_logged(&"hearth", {"level": level}))
 	EventBus.player_died.connect(func() -> void: _on_logged(&"death", {}))
 	EventBus.foreman_defeated.connect(func(first: bool) -> void: _on_logged(&"boss_defeated", {"first": first}))
@@ -83,6 +90,13 @@ func _process(_delta: float) -> bool:
 	if bot.get(&"finished") or _frames >= _limit_frames:
 		_finish(bot.get(&"finished"))
 	return false
+
+
+## Loading a save (the monitor's daily check, chaos Continue) re-announces the same day: log it once.
+func _on_day_changed(day: int) -> void:
+	if day != _last_day:
+		_last_day = day
+		_on_logged(&"day", {"day": day})
 
 
 ## The next mine run uses a seed drawn from the run seed, so a run can be replayed.
@@ -108,7 +122,9 @@ func _on_logged(kind: StringName, data: Dictionary) -> void:
 
 func _finish(reached: bool) -> void:
 	_done = true
-	_on_logged(&"finish", {"reached_demo_end": reached, "frames": _frames, "boss_attempts": bot.get(&"boss_attempts")})
+	monitor.call(&"stop")
+	_on_logged(&"finish", {"reached_demo_end": reached, "frames": _frames, "boss_attempts": bot.get(&"boss_attempts"),
+		"problems": monitor.get(&"problem_counts"), "worst_frame_ms": snappedf(monitor.get(&"worst_frame_ms"), 0.1)})
 	if _log != null:
 		_log.close()
 	print("bot: %s after %.1f game min (play clock %.1f min), day %d, hearth %d" % [
@@ -120,6 +136,7 @@ func _finish(reached: bool) -> void:
 ## Frees the game before quitting so the log ends without leak reports.
 func _quit_cleanly() -> void:
 	bot.queue_free()
+	monitor.queue_free()
 	current_scene.queue_free()
 	for frame: int in 3:
 		await process_frame

@@ -109,6 +109,19 @@ Chạy từ thư mục `the-last-hearth/`:
 
 PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/run_all.gd`
 
+**Bot chơi thử (lô bot, 2026-12-06):** bot ở `tests/bot/` chơi từ menu chính bằng input giả lập (`--fixed-fps 60`: phút trong log là phút chơi thật, chạy nhanh hơn ~50 lần).
+
+```bash
+# Nhanh (~1 phút, 3 ván): BẮT BUỘC trước mỗi lần merge vào main. Mã thoát khác 0 = trượt.
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=quick
+# Đầy đủ (giỏi/thường/kém × 8 seed + 4 CHAOS, vài phút): ghi docs/BOT_REPORT.md
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=full
+# Một ván, xem từng sự kiện (lệnh "Lặp lại" trong BOT_REPORT có sẵn seed)
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal verbose=1
+```
+
+Log từng ván: `user://bot_runs/<kiểu>_<seed>.jsonl` (Windows: `%APPDATA%/Godot/app_userdata/The Last Hearth/bot_runs/`). Bot dùng save riêng `user://bot_saves/`, không đụng save thật.
+
 - **Sau MỖI mốc:** chạy `--import`, `--quit-after 120` và `run_all.gd`; đọc output tìm `ERROR` / `SCRIPT ERROR` / `Parse Error` / `WARNING` / `FAIL`.
 - Mỗi mốc mới phải thêm test cho phần logic kiểm tra được.
 - **Quy tắc từ BUG-001 (chủ dự án chốt 2026-11-28):** mọi test làm thay đổi trạng thái game (ngày, vàng, túi, kho, máu, buff, vũ khí, save/load, chơi mới...) phải kiểm tra **cả HUD/UI hiển thị đúng**, không chỉ kiểm tra dữ liệu trong bộ nhớ. Lý do: BUG-001 có dữ liệu và file save đúng nhưng HUD sai, test chỉ kiểm tra dữ liệu nên không bắt được.

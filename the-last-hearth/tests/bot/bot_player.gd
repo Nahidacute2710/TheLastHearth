@@ -152,6 +152,20 @@ func _ui_step(delta: float) -> bool:
 		input.release_all()
 		_dialogue(box, delta)
 		return true
+	# A panel the bot did not open itself (chaos, or a stray key): close it like a player would.
+	var using_panel: bool = not _task.is_empty() and _task["step"] in [&"use", &"open_inventory", &"eat_select", &"eat_press", &"close", &"wait_cook"]
+	if not using_panel and _any_panel_open():
+		input.release_all()
+		_close_panels()
+		_wait = float(_style["ui_delay"])
+		return true
+	return false
+
+
+func _any_panel_open() -> bool:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel"]:
+		if _ui(panel_name).call(&"is_open"):
+			return true
 	return false
 
 

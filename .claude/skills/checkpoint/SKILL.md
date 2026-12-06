@@ -48,6 +48,11 @@ Khi dừng: nói rõ điều kiện nào, đã thử gì, các lựa chọn và 
 ## 4. Kết thúc checkpoint
 
 - Chạy lại đủ 3 lệnh ở mục 2 trên commit cuối. Không tuyên bố đã test nếu chưa thực sự chạy.
+- **Trước MỖI lần merge vào `main`: chạy bot nhanh** (lô bot, 2026-12-06), khoảng 1 phút, 3 ván (thường seed 1–2 + 1 ván CHAOS). Mã thoát khác 0 (ván dừng giữa chừng, ERROR/SCRIPT ERROR, kẹt, xuyên tường, mất đồ, save/tải lệch...) là trượt; báo cáo ở `user://bot_runs/BOT_REPORT_quick.md`:
+  ```powershell
+  & "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=quick
+  ```
+  Bản đầy đủ (giỏi/thường/kém × 8 seed + 4 CHAOS, vài phút, ghi `the-last-hearth/docs/BOT_REPORT.md`) chạy khi đổi nhịp/độ khó/kinh tế và cuối mỗi lô: `-- preset=full`.
 - Merge vào `main` bằng fast-forward khi chủ dự án yêu cầu (hoặc phạm vi checkpoint nói vậy), push `main`.
 - Đồng bộ bản trên máy chủ dự án nếu có quyền truy cập thư mục.
 - Cập nhật `CLAUDE.md` mục 12 (trạng thái giai đoạn, phím debug mới).
@@ -67,6 +72,7 @@ Khi dừng: nói rõ điều kiện nào, đã thử gì, các lựa chọn và 
 & "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --import
 & "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --quit-after 120
 & "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/run_all.gd
+& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=quick
 
 ### Chơi thử (≤ 12 bước)
 1. ... (ít nhất một bước chơi thật không dùng phím debug)
