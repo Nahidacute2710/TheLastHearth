@@ -1,0 +1,140 @@
+class_name SpriteAnimator
+extends AnimatedSprite2D
+## VS-B: plays the art animations of the character body it belongs to, by READING its state only
+## (Player.state / PlayerAttack, Enemy.state, velocity). Gameplay code never calls it.
+##
+## How to use (ART_BIBLE mục 11, ASSET_GUIDELINES mục 9): keep the body's "Sprite" (Sprite2D, the
+## node gameplay code tints and rotates), clear its texture, and add this as its child with a
+## SpriteFrames built by tools/build_sprite_frames.py. The child inherits the tint and rotation.
+##
+## Animation names: "<action>_<dir>" with dir = down / up / side (side faces right; facing left
+## flips it), or just "<action>" for art drawn in one direction. A missing action falls back along
+## FALLBACK, so a character with only "idle" still works. Wind-ups and attacks are sped up or
+## slowed down to last exactly as long as the gameplay timing (data.windup_time, swing_duration).
+
+const FALLBACK: Dictionary = {
+	&"walk": &"idle",
+	&"windup": &"attack",
+	&"attack": &"idle",
+	&"charge": &"attack",
+	&"dodge": &"walk",
+	&"stunned": &"hurt",
+	&"hurt": &"idle",
+	&"death": &"hurt",
+}
+## Below this speed (px/s) the body counts as standing.
+const MOVING_SPEED: float = 5.0
+
+var _body: CharacterBody2D = null
+var _facing: Vector2 = Vector2.DOWN
+
+
+func _ready() -> void:
+	var node: Node = get_parent()
+	while node != null and not node is CharacterBody2D:
+		node = node.get_parent()
+	_body = node as CharacterBody2D
+
+
+func _physics_process(_delta: float) -> void:
+	refresh()
+
+
+## Picks and plays the animation for the body's current state. Public for tests.
+func refresh() -> void:
+	if _body == null or not is_instance_valid(_body) or sprite_frames == null:
+		return
+	var action: StringName = current_action()
+	_facing = _facing_direction(action)
+	var dir: StringName = direction_name(_facing)
+	var anim: StringName = resolve(action, dir)
+	if anim == &"":
+		return
+	flip_h = dir == &"side" and _facing.x < 0.0
+	var duration: float = _action_duration(action)
+	if duration > 0.0 and not sprite_frames.get_animation_loop(anim):
+		var natural: float = sprite_frames.get_frame_count(anim) / maxf(sprite_frames.get_animation_speed(anim), 0.001)
+		speed_scale = natural / duration
+	else:
+		speed_scale = 1.0
+	if animation != anim or (not is_playing() and sprite_frames.get_animation_loop(anim)):
+		play(anim)
+
+
+## The gameplay action the body is doing now (before fallbacks).
+func current_action() -> StringName:
+	if _body is Player:
+		var player: Player = _body as Player
+		match player.state:
+			Player.State.DEAD:
+				return &"death"
+			Player.State.DODGE:
+				return &"dodge"
+			Player.State.KNOCKBACK:
+				return &"hurt"
+		var attack: Node = _body.get_node_or_null(^"%WeaponPivot")
+		if attack != null and attack.has_method(&"is_swinging") and attack.call(&"is_swinging"):
+			return &"attack"
+		if attack != null and attack.has_method(&"is_charging") and attack.call(&"is_charging"):
+			return &"charge"
+	elif _body is Enemy:
+		match (_body as Enemy).state:
+			Enemy.State.DEAD:
+				return &"death"
+			Enemy.State.HURT:
+				return &"hurt"
+			Enemy.State.STUNNED:
+				return &"stunned"
+			Enemy.State.WINDUP:
+				return &"windup"
+			Enemy.State.ATTACK:
+				return &"attack"
+	return &"walk" if _body.velocity.length() > MOVING_SPEED else &"idle"
+
+
+## First animation that exists for `action` (with `dir`, then without), following FALLBACK.
+func resolve(action: StringName, dir: StringName) -> StringName:
+	var current: StringName = action
+	for i: int in FALLBACK.size() + 1:
+		var with_dir: StringName = StringName("%s_%s" % [current, dir])
+		if sprite_frames.has_animation(with_dir):
+			return with_dir
+		if sprite_frames.has_animation(current):
+			return current
+		if not FALLBACK.has(current):
+			break
+		current = FALLBACK[current]
+	return &""
+
+
+static func direction_name(facing: Vector2) -> StringName:
+	if absf(facing.x) > absf(facing.y):
+		return &"side"
+	return &"up" if facing.y < 0.0 else &"down"
+
+
+func _facing_direction(action: StringName) -> Vector2:
+	if action in [&"attack", &"charge"] and _body is Player:
+		var pivot: Node2D = _body.get_node_or_null(^"%WeaponPivot") as Node2D
+		if pivot != null:
+			return Vector2.RIGHT.rotated(pivot.global_rotation)
+	if action in [&"windup", &"attack"] and _body is Enemy:
+		var target: Node2D = (_body as Enemy).target
+		if target != null and is_instance_valid(target):
+			var to_target: Vector2 = _body.global_position.direction_to(target.global_position)
+			if to_target != Vector2.ZERO:
+				return to_target
+	if _body.velocity.length() > MOVING_SPEED:
+		return _body.velocity.normalized()
+	return _facing
+
+
+## Seconds a one-shot action must last to match gameplay (0 = play at the art's own speed).
+func _action_duration(action: StringName) -> float:
+	if _body is Enemy and action == &"windup":
+		return (_body as Enemy).data.windup_time
+	if _body is Player and action == &"attack":
+		var weapon: Resource = GameState.get_active_weapon()
+		if weapon != null:
+			return float(weapon.get(&"swing_duration"))
+	return 0.0
