@@ -28,6 +28,8 @@ var problem_counts: Dictionary = {}
 var worst_frame_ms: float = 0.0
 
 var _time: float = 0.0
+## Like _time but stops while the tree is paused (menus, panels): enemies do not move then (BUG-010).
+var _game_time: float = 0.0
 var _check_left: float = 0.0
 var _last_usec: int = 0
 var _skip_frames: int = 5
@@ -85,6 +87,8 @@ func _process(delta: float) -> void:
 	_skip_frames -= 1
 	_last_usec = now
 	_time += delta
+	if not get_tree().paused:
+		_game_time += delta
 	if (main.find_child("MainMenu", true, false) as Control).visible:
 		_menu_seen = true
 	var level: Node = SceneRouter.get_current_level()
@@ -230,11 +234,19 @@ func _check_bounds(level: Node) -> void:
 			continue
 		# The body's own collision shape sits a few px above its feet; a body flush against a wall
 		# below has its feet on the wall row but its shape on the floor.
-		var shape: Node2D = body.get_node_or_null(^"CollisionShape2D") as Node2D
-		var centre: Vector2 = shape.global_position if shape != null else body.global_position
+		var centre: Vector2 = _body_shape_centre(body)
 		var wall_cell: Vector2i = walls.local_to_map(walls.to_local(centre))
 		if walls.get_cell_source_id(wall_cell) != -1:
 			_problem(&"in_wall", {"who": who, "at": body.global_position, "level": _level_id}, "wall %d" % body.get_instance_id())
+
+
+## Centre of the body's own collision shape (the direct CollisionShape2D child, whatever its name:
+## the player's is "CollisionShape2D", enemies' are "BodyShape"); the feet if it has none (BUG-009).
+static func _body_shape_centre(body: Node2D) -> Vector2:
+	for child: Node in body.get_children():
+		if child is CollisionShape2D:
+			return (child as CollisionShape2D).global_position
+	return body.global_position
 
 
 ## A boss fight that goes on for minutes (nobody can hurt anybody) is a soft lock. Every 5 s of a
@@ -397,28 +409,28 @@ func _track_enemies(level: Node) -> void:
 			continue
 		var key: int = enemy.get_instance_id()
 		if not _enemies.has(key):
-			_enemies[key] = {"node": enemy, "type": String(enemy.data.id), "engaged": -1.0, "anchor": enemy.global_position, "anchor_time": _time}
+			_enemies[key] = {"node": enemy, "type": String(enemy.data.id), "engaged": -1.0, "anchor": enemy.global_position, "anchor_time": _game_time}
 		var info: Dictionary = _enemies[key]
 		if float(info["engaged"]) < 0.0 and int(enemy.state) in ENGAGED:
-			info["engaged"] = _time
+			info["engaged"] = _game_time
 		if enemy.state == Enemy.State.CHASE and not enemy is HollowThrower:  # throwers keep their distance
 			var player: Node2D = level.call(&"get_player")
 			if enemy.global_position.distance_to(info["anchor"]) > 4.0 or player == null:
 				info["anchor"] = enemy.global_position
-				info["anchor_time"] = _time
-			elif _time - float(info["anchor_time"]) > ENEMY_STUCK_TIME and enemy.global_position.distance_to(player.global_position) > enemy.data.attack_range + 12.0:
+				info["anchor_time"] = _game_time
+			elif _game_time - float(info["anchor_time"]) > ENEMY_STUCK_TIME and enemy.global_position.distance_to(player.global_position) > enemy.data.attack_range + 12.0:
 				_problem(&"enemy_cannot_reach", {"who": info["type"], "at": enemy.global_position, "player": player.global_position}, "reach %d" % key)
-				info["anchor_time"] = _time
+				info["anchor_time"] = _game_time
 		else:
 			info["anchor"] = enemy.global_position
-			info["anchor_time"] = _time
+			info["anchor_time"] = _game_time
 	for key: int in _enemies.keys():
 		var info: Dictionary = _enemies[key]
 		var alive: bool = is_instance_valid(info["node"]) and not (info["node"] as Enemy).is_dead()
 		if alive:
 			continue
 		if float(info["engaged"]) >= 0.0 and info["type"] != "hollow_foreman":
-			logged.emit(&"kill", {"enemy": info["type"], "seconds": snappedf(_time - float(info["engaged"]), 0.01)})
+			logged.emit(&"kill", {"enemy": info["type"], "seconds": snappedf(_game_time - float(info["engaged"]), 0.01)})
 			if not _run.is_empty():
 				_run["kills"] = int(_run["kills"]) + 1
 		_enemies.erase(key)

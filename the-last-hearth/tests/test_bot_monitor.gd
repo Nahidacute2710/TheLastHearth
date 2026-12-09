@@ -89,6 +89,62 @@ func test_reports_a_body_inside_a_wall() -> void:
 	check(not _problems("in_wall").is_empty() or not _problems("out_of_map").is_empty(), "a player inside a wall tile is reported")
 
 
+## BUG-009: enemies name their body shape "BodyShape", so the monitor used their feet instead of
+## the shape; an enemy standing flush on top of a wall row (feet exactly on the tile edge) was
+## reported "in wall". Its shape is on the floor; only a shape inside a wall tile is a problem.
+func test_enemy_flush_against_a_wall_is_not_in_the_wall() -> void:
+	await start_main()
+	AbandonedMineScript.set("next_seed", 5)
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	var walls: TileMapLayer = level().find_child("Walls", true, false) as TileMapLayer
+	var floor_layer: TileMapLayer = level().find_child("Floor", true, false) as TileMapLayer
+	var edge_cell: Vector2i = Vector2i(-9999, -9999)
+	for cell: Vector2i in walls.get_used_cells():
+		var above: Vector2i = cell + Vector2i.UP
+		if walls.get_cell_source_id(above) == -1 and floor_layer.get_cell_source_id(above) != -1:
+			edge_cell = cell
+			break
+	check(edge_cell.x != -9999, "found a wall tile with floor above it")
+	var tile_top: Vector2 = walls.to_global(walls.map_to_local(edge_cell)) - Vector2(0, 8)
+	var flush: Node2D = (load(MINER_SCENE) as PackedScene).instantiate() as Node2D
+	var inside: Node2D = (load(MINER_SCENE) as PackedScene).instantiate() as Node2D
+	for enemy: Node2D in [flush, inside]:
+		level().call("add_enemy", enemy, tile_top)
+		enemy.set_physics_process(false)
+	await wait_physics(2)
+	flush.global_position = tile_top  # feet on the tile edge, body shape on the floor above
+	inside.global_position = tile_top + Vector2(0, 14)  # shape centre well inside the wall tile
+	_watch()
+	await wait(0.4)
+	var reported: Array = _problems("in_wall").map(func(e: Dictionary) -> Vector2: return e["at"])
+	check(not reported.has(flush.global_position), "an enemy flush against the wall is not in the wall")
+	check(reported.has(inside.global_position), "an enemy whose body is inside a wall tile is reported")
+
+
+## BUG-010: the monitor counted time while the game was paused (CHAOS opens the pause menu and
+## panels), so an enemy frozen mid-chase was reported "cannot reach the player" after 8 s.
+func test_paused_game_does_not_count_as_an_enemy_stuck() -> void:
+	await start_main()
+	AbandonedMineScript.set("next_seed", 5)
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	player().call("set_god_mode", true)
+	var enemy: Enemy = (load(MINER_SCENE) as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", enemy, player().global_position + Vector2(90, 0))
+	_watch()
+	for i: int in 120:
+		await tree.physics_frame
+		if enemy.state == Enemy.State.CHASE:
+			break
+	check_eq(enemy.state, Enemy.State.CHASE, "the miner chases the player")
+	tree.paused = true
+	await wait(10.0)
+	tree.paused = false
+	await wait_physics(3)
+	check(_problems("enemy_cannot_reach").is_empty(), "a paused game is not an enemy stuck in a chase")
+
+
 ## BUG-002 rule: the monitor keeps enemy references; one freed mid-list must not break it.
 func test_enemy_freed_while_tracked() -> void:
 	await start_main()
