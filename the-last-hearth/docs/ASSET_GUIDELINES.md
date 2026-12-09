@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Quy chuẩn Asset
 
-> Phiên bản: 0.2 · Cập nhật: 2026-11-27
+> Phiên bản: 0.6 · Cập nhật: 2026-12-09
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
 > Áp dụng cho mọi file trong `assets/`, `scenes/`, `scripts/`, `data/`.
 
@@ -109,10 +109,148 @@ Theo dõi trong bảng ở `assets/ASSET_STATUS.md` (tạo khi có asset thật)
 - Đổi tên/di chuyển asset **phải làm trong Godot Editor** (FileSystem dock), không làm bằng Explorer, để Godot cập nhật tham chiếu và UID.
 - **Git LFS: ✅ ĐÃ CHỐT chưa thiết lập.** Đánh giá lại khi xảy ra một trong các điều kiện: (1) có file đơn lẻ trên 50 MB (GitHub cảnh báo ở 50 MB, chặn ở 100 MB); (2) tổng dung lượng art/audio nhị phân vượt khoảng 500 MB; (3) bắt đầu commit file nguồn lớn (`.psd`, project âm thanh) hoặc file nhị phân sửa thường xuyên. Khi đó lập kế hoạch riêng, vì chuyển file đã có trong lịch sử sang LFS cần rewrite history. Theo dõi ở BUG_TRACKER.md (TECH-005).
 
-## 8. Lịch sử thay đổi
+## 8. Spec từng asset (VS-B, ĐỀ XUẤT 2026-12-09)
+
+> Viết bằng skill `asset-spec`, bám `ART_BIBLE.md` mục 10. **Chưa sinh asset nào.** Prompt là bản nháp, chỉ gửi PixelLab khi chủ dự án yêu cầu cho đúng asset đó; prompt và tham số thật ghi vào `assets/CREDITS.md` khi sinh.
+> **Ưu tiên:** **P1** = cần cho mockup 1 màn hình (quán + Maren + khách + HUD) · **P2** = cần cho bản demo · **P3** = sau demo.
+> **Frame:** `hướng × frame`; 3 hướng = xuống, lên, ngang (trái = lật). Tên file thật bỏ hậu tố `_placeholder` và giữ đúng canvas (ART_BIBLE 10.4).
+
+**Phần đầu chung của mọi prompt** (ghép trước mô tả riêng): `top-down 3/4 view pixel art, dark fantasy, low saturation, limited palette, 1px dark selective outline, light from top-left, no anti-aliasing, transparent background` (tile và nền: bỏ `outline` và `transparent background`). Tham số chung: cỡ đúng canvas, góc nhìn `high top-down`, `n_directions=4` cho nhân vật.
+
+### 8.1 Nhân vật (P1/P2)
+
+| Id | Asset | Canvas | Animation (hướng × frame) | Ưu tiên | Prompt PixelLab dự kiến (mô tả riêng) |
+|---|---|---|---|---|---|
+| ASSET-001 | `chr_innkeeper` Maren | 32×32 | idle 3×4, walk 3×6 | **P1** | `woman about 30, former road courier turned innkeeper, short dark hair tied back, dark red scarf, worn brown leather coat, satchel, sturdy boots, calm determined face` |
+| ASSET-002 | `chr_innkeeper` Maren (đánh) | 32×32 | attack 3×3, charge 3×2, dodge 3×4, hurt 3×2, death 1×6 | P2 | cùng nhân vật ASSET-001; `swing a tool overhead`, `roll dodge`, `fall down` |
+| ASSET-003 | `chr_weary_traveler` Lữ Khách | 32×32 | idle 1×4 (P1); walk 3×6 (P2) | **P1** | `tired traveler, hooded grey cloak with ash stains, walking staff, face half hidden, slouched` |
+| ASSET-004 | `chr_old_miner` Thợ Mỏ Già | 32×32 | idle 1×4, walk 3×6 | P2 | `stocky old miner, grey beard, dented helmet with unlit lamp, pickaxe on back, kind tired eyes` |
+| ASSET-005 | `chr_ash_courier` Người Đưa Thư Đường Tro | 32×32 | idle 1×4, walk 3×6 | P2 | `slim young courier, ash-grey travel coat, goggles on forehead, big leather mail bag` |
+
+### 8.2 Quái và boss (P2)
+
+| Id | Asset | Canvas | Animation | Ưu tiên | Prompt PixelLab dự kiến |
+|---|---|---|---|---|---|
+| ASSET-010 | `enm_hollow_miner` Thợ Mỏ Rỗng | 32×32 | idle 3×4, walk 3×6, windup 3×3, attack 3×3, hurt 3×2, death 1×6 | P2 | `hollowed miner, ash-grey cracked skin, torn mining clothes, glowing pale blue empty eyes, rusty pickaxe, hunched` |
+| ASSET-011 | `enm_hollow_thrower` Kẻ Ném Đá Rỗng | 32×32 | idle 3×4, walk 3×6, windup 3×3, throw 3×2, hurt 3×2, death 1×6 | P2 | `gaunt hollowed figure, very long thin arms, holding a rock, ragged cloth, pale blue glowing eyes` |
+| ASSET-012 | `enm_ash_bat` Dơi Tro | 32×32 | fly 1×4, windup 1×2, attack 1×2, hurt 1×2, death 1×4 | P2 | `bat made of ash and cinders, grey tattered wings, faint pale blue glow, small` |
+| ASSET-013 | `enm_coal_beetle` Bọ Giáp Than | 32×32 | walk 3×4, windup 3×3, attack 3×2, stunned 1×2, hurt 3×2, death 1×5 | P2 | `large beetle with coal-black armored shell, glowing orange ember cracks, low and wide` |
+| ASSET-014 | `vfx_thrown_rock` Đá ném | 8×8 | spin 1×4 | P2 | `small grey rock, rough` |
+| ASSET-015 | `enm_hollow_foreman` Quản Đốc Rỗng (boss) | 64×64 | idle 3×4, walk 3×6, windup 3×3, attack 3×4; slam 1×4, summon 1×5, stunned 1×4, roar 1×6, hurt 1×2, death 1×10 | P2 | `huge hollowed mine foreman, broken iron helmet, glowing ember furnace inside the chest, heavy chains, giant fists, ash-grey body` |
+
+### 8.3 Vũ khí (P2)
+
+| Id | Asset | Canvas | Frame | Ưu tiên | Prompt |
+|---|---|---|---|---|---|
+| ASSET-020 | `itm_rusty_pickaxe` Cuốc Chim (icon) | 16×16 | 1 | P2 | `rusty pickaxe icon` |
+| ASSET-021 | `itm_kitchen_cleaver` Dao Phay Bếp (icon) | 16×16 | 1 | P2 | `kitchen cleaver icon, bright steel` |
+| ASSET-022 | `itm_smith_hammer` Búa Thợ Rèn (icon) | 16×16 | 1 | P2 | `heavy blacksmith hammer icon` |
+| ASSET-023 | `vfx_swing_pickaxe` / `_cleaver` / `_hammer` vệt vung | 32×32 | 3 mỗi cái | P2 | `arc swing trail, white` (cleaver xanh thép, hammer cam) |
+
+### 8.4 Tileset và môi trường
+
+| Id | Asset | Cỡ | Frame | Ưu tiên | Prompt |
+|---|---|---|---|---|---|
+| ASSET-030 | `tls_tavern` sàn gỗ ↔ tường đá ấm (16 ô Wang) | 16×16 ×16 | 1 | **P1** | `lower: old wooden floor planks, warm; upper: warm stone and timber wall` |
+| ASSET-031 | `tls_tavern_floor_variants` 4 biến thể sàn | 16×16 ×4 | 1 | **P1** | `wooden floor plank variations, worn, small stains` |
+| ASSET-032 | `env_fireplace` Ngọn Lửa Gốc | 48×48 | 1 | **P1** | `large old stone hearth fireplace, soot-blackened, carved runes, warm` |
+| ASSET-033 | `vfx_hearth_flame` lửa lò sưởi (cấp 1) | 16×24 | 1×6 | **P1** | `magical hearth flame, warm orange and yellow core` |
+| ASSET-034 | `vfx_hearth_flame` cấp 2–5 (to dần) | 16×24→32×40 | 4 × (1×6) | P2 | như trên, `bigger, brighter` |
+| ASSET-035 | `env_stove` bếp | 32×32 | 1 | **P1** | `iron cooking stove with pot, warm glow` |
+| ASSET-036 | `env_forge` Lò Rèn | 32×32 | 1 | **P1** | `small anvil and forge, embers` |
+| ASSET-037 | `env_weapon_rack` / `_wide` giá vũ khí | 16×24 / 40×24 | 1 | **P1** | `wooden weapon rack` |
+| ASSET-038 | `env_cellar_hatch` cửa hầm | 32×16 | 1 | **P1** | `wooden cellar trapdoor with iron ring` |
+| ASSET-039 | `env_table`, `env_bench`, `env_barrel`, `env_shelf` đồ quán | 32×16 / 32×16 / 16×16 / 32×32 | 1 | **P1** | `tavern table`, `wooden bench`, `barrel`, `shelf with jars and cups` |
+| ASSET-040 | `tls_mine` sàn đá ↔ vách mỏ (16 ô Wang) | 16×16 ×16 | 1 | P2 | `lower: cold cave floor with ash dust; upper: damp rock mine wall with wooden beams` |
+| ASSET-041 | `tls_mine_floor_variants` (tro, ray gỉ, đá vụn) | 16×16 ×6 | 1 | P2 | `cave floor with ash patches`, `rusty rail segment`, `rubble` |
+| ASSET-042 | `env_coal_vein` vỉa than (nguyên, nứt, vỡ) | 32×32 | 3 trạng thái | P2 | `coal ore vein in rock, glowing ember specks` |
+| ASSET-043 | `env_mine_ladder` thang | 16×32 | 1 | P2 | `wooden ladder going up, lantern` |
+| ASSET-044 | `env_boss_brazier` lò lửa phòng boss | 16×24 | 1×4 | P2 | `iron brazier with weak fire` |
+| ASSET-045 | `env_boss_gate` cổng phòng boss | 16×32 | 1 | P2 | `iron mine gate, chains, ash` |
+| ASSET-046 | Đồ trang trí mỏ (giàn gỗ, tinh thể Tro Lặng, xe goòng) | 16–32 | 1 | P3 | `mine support beams`, `pale blue ash crystal`, `rusty mine cart` |
+
+### 8.5 Vật phẩm và món ăn (16×16, 1 frame)
+
+| Id | Asset | Ưu tiên | Prompt |
+|---|---|---|---|
+| ASSET-050 | `itm_cave_mushroom` Nấm Hang | **P1** | `pale cave mushroom` |
+| ASSET-051 | `itm_mushroom_stew` Súp Nấm | **P1** | `bowl of mushroom stew, steam` |
+| ASSET-052 | `itm_ember_coal` Than Hồng | **P1** | `glowing ember coal lump` |
+| ASSET-053 | `itm_bat_wing` Cánh Dơi | P2 | `ash bat wing` |
+| ASSET-054 | `itm_glow_moss` Rêu Phát Sáng | P2 | `clump of glowing green moss` |
+| ASSET-055 | `itm_bat_wing_skewer` Xiên Cánh Dơi | P2 | `grilled skewer` |
+| ASSET-056 | `itm_glow_moss_tea` Trà Rêu | P2 | `cup of faintly glowing tea` |
+| ASSET-057 | `itm_moss_cake` Bánh Rêu | P2 | `small green moss cake` |
+| ASSET-058 | `itm_ember_hotpot` Lẩu Than Hồng | P2 | `small hot pot over embers` |
+| ASSET-059 | `itm_lost_mail_bag` Túi Thư Thất Lạc | P2 | `old leather mail bag, letters` |
+
+### 8.6 UI (P1/P2)
+
+| Id | Asset | Cỡ | Ưu tiên | Ghi chú / prompt |
+|---|---|---|---|---|
+| ASSET-060 | `ui_panel_wood` khung panel 9-slice | 48×48 (viền 8) | **P1** | `wooden panel frame with iron corners` |
+| ASSET-061 | `ui_heart` ô máu (đầy, rỗng, buff) | 8×8 ×3 | **P1** | hình trái tim (tín hiệu phụ mù màu) |
+| ASSET-062 | `ui_icon_gold`, `ui_icon_day` | 8×8 | **P1** | `gold coin`, `sun/moon` |
+| ASSET-063 | `ui_slot` ô đồ | 20×20 | **P1** | |
+| ASSET-064 | `ui_bubble` bong bóng món khách muốn 9-slice | 24×20 | **P1** | |
+| ASSET-065 | `ui_key_prompt` khung phím (E) | 12×12 | **P1** | chữ do font vẽ |
+| ASSET-066 | `ui_toast` khung thông báo 9-slice | 32×16 | **P1** | |
+| ASSET-067 | `ui_boss_bar` khung thanh máu boss | 160×12 | P2 | `iron bar frame, chains` |
+| ASSET-068 | `ui_dialogue_box` khung hội thoại 9-slice | 48×48 | P2 | |
+| ASSET-069 | `ui_button` nút (thường, trỏ, bấm) | 48×16 ×3 | P2 | |
+| ASSET-070 | `ui_cursor` tâm ngắm | 9×9 | P2 | |
+| ASSET-071 | `ui_hint_banner` khung gợi ý | 9-slice | P2 | |
+| ASSET-072 | `ui_menu_background` nền menu chính | 640×360 | P2 | `tavern at night in ash snowfall, warm window light` |
+| ASSET-073 | Logo, chân dung hội thoại | | P3 | |
+
+### 8.7 Hiệu ứng (P2/P3)
+
+| Id | Asset | Canvas | Frame | Ưu tiên |
+|---|---|---|---|---|
+| ASSET-080 | `vfx_light_radial` vòng sáng | 128×128 | 1 | **P1**: giữ bản sinh bằng code, không cần PixelLab |
+| ASSET-081 | `vfx_hit_spark` tia trúng đòn | 16×16 | 3 | P2 |
+| ASSET-082 | `vfx_crit_flash` chớp chí mạng | 16×16 | 4 | P2 |
+| ASSET-083 | `vfx_death_puff` khói tro khi quái chết | 16×16 | 5 | P2 |
+| ASSET-084 | `vfx_dodge_dust` bụi né | 8×8 | 4 | P3 |
+| ASSET-085 | `vfx_summon_circle`, `vfx_pickup_sparkle`, `vfx_ash_fall` | 16×16 | 4–6 | P3 |
+
+Âm thanh không thuộc danh sách này (CC0, mục 5).
+
+### 8.8 Ước tính số lượt tạo ảnh
+
+Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo credit/cỡ ảnh):
+- Tạo nhân vật 4 hướng = 1 lượt. Mỗi animation = 1 lượt **mỗi hướng** (cận trên) hoặc 1 lượt cho cả 4 hướng (cận dưới).
+- Ảnh đơn, icon, 1 bộ tileset 16 ô, 1 khung UI = 1 lượt.
+- Chọn 1 trong 2–3 lần thử: nhân hệ số 2 (cận dưới) đến 3 (cận trên).
+
+| Phạm vi | Lượt cơ bản | Có thử lại |
+|---|---|---|
+| **P1 mockup** (Maren idle+walk, Lữ Khách, tileset quán, 10 đồ quán + lửa, 3 món, 7 UI) | 28–32 | **~60–100** |
+| **P2 phần còn lại của demo** (đòn Maren, 2 khách, 4 quái + đá ném + boss, mỏ, 7 vật phẩm, 3 vũ khí, VFX, UI) | 85–135 | **~170–400** |
+| **Cả demo (P1 + P2)** | 113–167 | **~230–500** |
+
+## 9. Quy trình import và thay placeholder (VS-B)
+
+**Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
+
+1. **Sinh và chỉnh tay** (ngoài repo): file nguồn ở `source_art/` (mục 3). Đúng palette, canvas, chân ở hàng pixel cuối (ART_BIBLE 10.4–10.5).
+2. **Xuất sheet PNG:** `<tiền tố>_<tên>_<hành động>.png`, ví dụ `enm_hollow_miner_walk.png`. Cột = frame (trái → phải, không padding); hàng = hướng: **1 hàng** (một hướng) hoặc **3 hàng theo thứ tự xuống, lên, ngang-phải**. Đặt vào thư mục của mục 3 (`assets/enemies/hollow_miner/`).
+3. **Import trong Godot:** mặc định project đã đúng cho pixel art (filter Nearest, không mipmap, Lossless). Kiểm tra trong tab Import: `Compress > Mode` Lossless, `Mipmaps > Generate` tắt, `Process > Fix Alpha Border` bật. Không chỉnh filter từng node.
+4. **Cắt sheet thành SpriteFrames** (từ gốc repo):
+   ```
+   python tools/build_sprite_frames.py the-last-hearth/assets/enemies/hollow_miner --prefix enm_hollow_miner --frame 32x32
+   ```
+   Ra `enm_hollow_miner_frames.tres`, animation `walk_down`, `walk_up`, `walk_side`, `attack`... với FPS/lặp theo ART_BIBLE 10.6 (`--fps attack=14` để ghi đè). Chạy lại mỗi khi sheet đổi.
+5. **Gắn vào scene** (trong Godot Editor): mở scene (vd `hollow_miner.tscn`), chọn node `Sprite`, xóa `Texture` (để trống), thêm con `AnimatedSprite2D`, gán script `res://scripts/components/sprite_animator.gd` và `Sprite Frames` vừa tạo, `Offset` giống `Sprite` cũ (vd (0, −16)). `SpriteAnimator` tự đọc trạng thái (đi, lấy đà, đánh, trúng đòn, choáng, chết) và chọn animation; thiếu animation nào thì lùi về cái gần nhất (vd chưa có `windup` thì dùng `attack`, chưa có `death` thì `hurt` rồi `idle`). Lấy đà và vung được kéo giãn đúng thời gian gameplay.
+6. **Ảnh tĩnh** (đạo cụ, icon, UI): đặt file mới, rồi trong Godot đổi `Texture` của node / `icon` trong `.tres` sang file mới. Hoặc dùng **FileSystem dock → Rename** đè lên file placeholder để giữ UID (đổi tên bằng Explorer sẽ làm mất tham chiếu, mục 7).
+7. **Tileset:** tạo `resources/tilesets/tavern_tileset.tres` mới với terrain "Match Corners". Riêng bước này **chạm tới code dựng màn** (`tools/gen_mine_rooms.py` và cách `abandoned_mine.gd` chép ô), vì placeholder hiện chỉ có 2 ô (sàn, tường) đặt theo tọa độ; sẽ làm như một mốc riêng của VS-B, không phải code gameplay.
+8. **Kiểm tra:** chạy 3 lệnh headless + `test_sprite_animator.gd`; mở game ở 1× và 2×, chụp grayscale (ART_BIBLE 10.1). Ghi `assets/CREDITS.md` (prompt nguyên văn, tham số, ngày, chỉnh tay) và `assets/ASSET_STATUS.md`.
+
+## 10. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-09 | 0.6 | VS-B chuẩn bị: mục 8 spec toàn bộ asset (ASSET-001…085, ưu tiên P1/P2/P3, prompt PixelLab nháp, ước tính lượt tạo), mục 9 quy trình import + `tools/build_sprite_frames.py` + `SpriteAnimator` |
 | 2026-11-28 | 0.5 | VS-E1: 3 SFX tạm mới; placeholder lò sưởi, lửa, ánh sáng, vỉa than, Than Hồng |
 | 2026-11-28 | 0.4 | VS-A: bảng SFX theo id, script SFX tạm, ghi chú import pixel font |
 | 2026-11-28 | 0.3 | Thêm OFL cho font, quy định giấy phép âm thanh, quy trình art PixelLab |

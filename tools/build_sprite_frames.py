@@ -9,7 +9,7 @@ Sheets: every "<prefix>_<action>.png" in the folder (files ending in _placeholde
 - Columns = frames, left to right, all the same size (--frame), no padding.
 - Rows = directions: 1 row -> animation "<action>"; 3 rows -> "<action>_down", "_up", "_side"
   (side faces right; SpriteAnimator flips it for left).
-Frame rate and loop per action come from DEFAULTS (ART_BIBLE section 11), --fps overrides the
+Frame rate and loop per action come from DEFAULTS (ART_BIBLE section 10.6), --fps overrides the
 rate. Output: "<prefix>_frames.tres" next to the sheets. Only the Python standard library.
 """
 import argparse
@@ -17,7 +17,7 @@ import os
 import struct
 import sys
 
-# action: (frames per second, loops) -- ART_BIBLE section 11.
+# action: (frames per second, loops) -- ART_BIBLE section 10.6.
 DEFAULTS = {
     "idle": (6, True),
     "walk": (10, True),

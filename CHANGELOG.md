@@ -11,6 +11,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 - Chí mạng của Dao Phay có tiếng riêng và chớp sáng ở mục tiêu. Túi thư lấp lánh.
 - Cốt truyện ngầm chốt trong STORY_BIBLE, lời thoại rà lại cho nhất quán.
 
+### VS-B chuẩn bị (2026-12-09)
+- Bộ theo dõi của bot hết báo sai "quái trong tường" và "quái đứng yên" khi game tạm dừng (BUG-009, BUG-010).
+- `tools/build_sprite_frames.py` cắt sprite sheet thành SpriteFrames; `SpriteAnimator` chạy animation theo trạng thái nhân vật/quái.
+- ART_BIBLE mục 10 (palette 32 màu, kích thước, frame/FPS), danh sách asset ASSET-001…085 với ưu tiên P1/P2/P3 và prompt PixelLab, `docs/PIXELLAB_SETUP.md`.
+
 ### B1 — Bot chơi thử tự động (2026-12-06)
 - Bot trong `tests/bot/` chơi từ menu chính bằng input giả lập: giỏi / thường / kém + CHAOS, nhiều seed song song, headless.
 - Người chơi nhắm theo vị trí chuột lấy từ sự kiện input (không đổi gì khi chơi bằng chuột thật).

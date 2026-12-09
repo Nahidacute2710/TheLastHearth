@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Art Bible
 
-> Phiên bản: 0.2 · Cập nhật: 2026-11-27
+> Phiên bản: 0.3 · Cập nhật: 2026-12-09
 > Trạng thái: **ĐỀ XUẤT · 🧪 CẦN THỬ NGHIỆM**. Palette, tile 16×16 px và kích thước sprite cần được kiểm chứng bằng mockup trước khi khóa. Chủ dự án đã xác nhận (2026-11-27): đây **chưa** phải quyết định cuối cùng.
 
 ---
@@ -124,9 +124,140 @@ Chỉ tham khảo không khí và kỹ thuật, không sao chép thiết kế:
 
 (Bảng moodboard cụ thể sẽ được bổ sung khi có art director.)
 
-## 10. Lịch sử thay đổi
+## 10. Chuẩn cho Vertical Slice (VS-B) — ĐỀ XUẤT 🧪, chờ chủ dự án duyệt
+
+> Viết 2026-12-09 bằng skill `art-bible` (bổ sung, không thay các mục 1–9). Các con số dưới đây là **đề xuất để làm mockup 1 màn hình**; chỉ chủ dự án gắn ✅ sau khi xem mockup. Nơi mục này cụ thể hơn mục 2–5 thì làm theo mục này.
+
+### 10.1 Ba nguyên tắc (mọi quyết định art đều thử bằng 3 câu này)
+
+1. **Lửa là chỗ an toàn.** Màu ấm (nhóm Hearth) chỉ xuất hiện ở nơi có lửa, hơi người hoặc phần thưởng. *Phép thử:* một vật màu cam trong mỏ thì phải là nguồn sáng, Than Hồng, hoặc thứ người chơi muốn lấy. Không có quái màu cam (trừ vết nứt than hồng của Bọ Giáp Than, vì nó là "than đang cháy" và là tín hiệu nguy hiểm khi lấy đà).
+2. **Đọc được ở 1×.** Ở 640×360, nhân vật chỉ cao 24 px. *Phép thử:* chuyển ảnh chụp màn hình sang grayscale, thu về 1×: vẫn phân biệt được Maren, quái, đồ nhặt và nền. Nếu không, tăng tương phản sáng/tối của vật, không thêm chi tiết.
+3. **Ít mà chắc.** Mỗi sprite tối đa 12 màu, không gradient mượt, không dither dày (dither chỉ dùng thưa, 2 màu, cho đá và tro). *Phép thử:* khi phân vân thêm chi tiết hay bớt, bớt.
+
+### 10.2 Palette chính thức đề xuất: 32 màu
+
+File sẽ lưu ở `assets/palette/the_last_hearth.gpl` khi duyệt (chưa tạo). Giữ toàn bộ 17 màu của mục 3, thêm 15 màu. Nhóm 4 (Accent) là màu có nghĩa gameplay, không dùng để trang trí.
+
+| # | Nhóm | Vai trò | Hex |
+|---|---|---|---|
+| 1 | Hearth | Lửa sáng nhất, lõi ngọn lửa | `#FFE9A8` |
+| 2 | Hearth | Vàng lửa | `#F7B54A` |
+| 3 | Hearth | Cam ấm | `#E07B2E` |
+| 4 | Hearth | Đỏ than | `#A9432A` |
+| 5 | Hearth | Gỗ sáng / mặt bàn | `#C98E5A` |
+| 6 | Hearth | Nâu gỗ sáng | `#8A5A3B` |
+| 7 | Hearth | Gạch, đá ấm của quán | `#6E4A3A` |
+| 8 | Hearth | Nâu gỗ tối | `#5A3626` |
+| 9 | Hearth | Bóng ấm | `#33201A` |
+| 10 | Hush | Tro trắng (highlight trên đá lạnh) | `#E3E1DA` |
+| 11 | Hush | Tro sáng | `#C9C6C0` |
+| 12 | Hush | Đá sáng lạnh | `#9AA3AD` |
+| 13 | Hush | Tro | `#8E8C8A` |
+| 14 | Hush | Xám xanh | `#5F6670` |
+| 15 | Hush | Rêu đá lạnh | `#4A5A5E` |
+| 16 | Hush | Đá lạnh | `#3E4452` |
+| 17 | Hush | Xanh đêm | `#24303A` |
+| 18 | Hush | Tím bóng | `#2E2838` |
+| 19 | Hush | Đen tro (bóng sâu nhất, viền) | `#16141C` |
+| 20 | Người | Da sáng | `#E8B796` |
+| 21 | Người | Da tối | `#B07A5A` |
+| 22 | Người | Vải đỏ rượu (khăn Maren) | `#7A2E35` |
+| 23 | Người | Vải xanh rêu | `#4E5B3A` |
+| 24 | Người | Vải lam | `#3B4E6B` |
+| 25 | Người | Kim loại sáng (lưỡi vũ khí) | `#B9C2C9` |
+| 26 | Accent | Máu / nguy hiểm / vòng đập đất | `#C23B3B` |
+| 27 | Accent | Hồi máu / sự sống | `#6FA35A` |
+| 28 | Accent | Rêu Phát Sáng | `#9FD67A` |
+| 29 | Accent | Ma thuật Tro Lặng | `#8FB8D9` |
+| 30 | Accent | Tro Lặng sáng (mắt Kẻ Rỗng, tinh thể) | `#CFE6F2` |
+| 31 | Accent | Vàng (tiền, chí mạng) | `#FFD35C` |
+| 32 | Accent | Tương tác được (viền highlight) | `#FFF4D6` |
+
+**Quán ấm** (màu được dùng): nhóm Hearth + nhóm Người + Accent; Hush chỉ cho cửa sổ, kim loại lạnh và góc xa (≤ 20% diện tích màn hình). `CanvasModulate` quán: `#E8D2B8` 🧪.
+**Mỏ lạnh** (màu được dùng): nhóm Hush + nhóm Người + Accent; Hearth chỉ cho nguồn sáng (thang, lò lửa phòng boss, Than Hồng, vỉa than) và Maren. `CanvasModulate` mỏ: `#7F8A9C` 🧪.
+**Quái:** thân bằng Hush, mắt/vết nứt bằng #30 (Tro Lặng sáng); khi lấy đà thì chớp sáng (code đang làm, giữ). Boss có thêm #4 đỏ than ở lồng ngực (lò than trong người Quản Đốc).
+
+**An toàn mù màu (tín hiệu phụ bắt buộc):**
+| Cặp dễ nhầm | Ở đâu | Tín hiệu phụ |
+|---|---|---|
+| Máu #26 / hồi máu #27 | Ô máu, buff | Ô máu hình trái tim, buff là biểu tượng món ăn; con số ở HUD |
+| Máu #26 / gỗ, đỏ than #4 | Vòng đập đất trên sàn mỏ | Vòng nhấp nháy + viền sáng #1, âm lấy đà riêng |
+| Rêu Phát Sáng #28 / vàng tiền #31 | Đồ nhặt | Hình khác nhau (lá rêu vs đồng xu), rêu có hạt sáng bay lên |
+| Chữ đỏ báo thiếu | Panel lò sưởi, lò rèn | Thêm dấu "✗"/số thiếu, không chỉ đổi màu |
+
+### 10.3 Tile: giữ 16×16 (đề xuất xác nhận)
+
+Giữ **16×16**, không đổi. Lý do:
+- Toàn bộ code và dữ liệu đã dựng trên 16 px: phòng mẫu 24×16 ô, va chạm, navigation, tầm đánh (11–16 px), `ARENA_MARGIN` 16. Đổi sang 32 nghĩa là làm lại mọi phòng mẫu và chỉnh lại toàn bộ combat.
+- Ở 640×360 thấy 40×22,5 ô: đủ rộng để thấy quái lấy đà từ xa (trụ cột combat "đòn có báo trước").
+- Nhân vật 24 px = 1,5 ô: tỉ lệ người/ô cổ điển, cửa và bàn ghế 1–2 ô trông đúng cỡ.
+- PixelLab sinh được tile 16×16 trực tiếp, nên ít phải thu nhỏ rồi chỉnh tay.
+
+**Tường top-down 3/4:** mỗi ô tường 16×16 vẽ **mặt trên** (đá/gỗ, sáng) khi xung quanh là tường, và **mặt trên 6 px + mặt đứng 10 px** khi ô bên dưới là sàn (người chơi thấy mặt trước của tường). Dùng bộ **16 ô Wang/terrain theo góc** (Godot TileSet terrain "Match Corners"), giống dạng tileset Wang mà công cụ `create_tileset` của PixelLab sinh ra (kiểm lại khi có tài khoản).
+
+### 10.4 Kích thước sprite (giữ canvas của placeholder để không đổi scene)
+
+Gốc tọa độ = **chân** nhân vật (điểm giữa, hàng pixel cuối của canvas). Placeholder đang dùng `offset = (0, -cao/2)`; giữ nguyên canvas thì thay ảnh không phải sửa scene.
+
+| Đối tượng | Thân nhìn thấy | Canvas | Ghi chú |
+|---|---|---|---|
+| Maren | 14×24 | 32×32 | Canvas rộng cho vũ khí, áo choàng bay |
+| Khách (3) | 14×24 | 32×32 | Thợ Mỏ Già thấp và rộng hơn (16×22) |
+| Thợ Mỏ Rỗng | 16×24 | 32×32 | Cầm cuốc; to hơn Maren 1–2 px |
+| Kẻ Ném Đá Rỗng | 14×24 | 32×32 | Gầy, tay dài (đọc khác Thợ Mỏ ở silhouette) |
+| Dơi Tro | 20×12 | 32×32 | Bay: thân ở giữa canvas, bóng tròn 6×2 ở chân |
+| Bọ Giáp Than | 24×16 | 32×32 | Thấp, rộng; vết nứt than hồng |
+| Quản Đốc Rỗng (boss) | 40×52 | **64×64** | Đổi từ 32×40: scene đổi `offset` (0,−20)→(0,−32), va chạm giữ nguyên 🧪 |
+| Đá ném | 6×6 | 8×8 | Xoay 4 frame |
+| Icon vật phẩm | 14×14 | 16×16 | Viền 1 px; 1 px trống quanh mép |
+| Vũ khí trên tay / vệt vung | | 32×32 | Một ảnh vệt vung mỗi vũ khí, 3 frame |
+| Đạo cụ quán | theo ô | bội số 16 | Bàn 32×16, lò sưởi 48×48 (đổi từ 48×40, offset theo) 🧪 |
+
+### 10.5 Góc nhìn, hướng sáng, viền
+
+- **Góc nhìn:** top-down 3/4 (~45°): thấy đỉnh đầu và mặt trước; tường thấy mặt trên + mặt trước. Không isometric, không nghiêng sang bên.
+- **Hướng sáng vẽ trên sprite:** từ **trên-trái** (ánh sáng chính 45°). Mặt trên/trái sáng hơn, dưới/phải tối hơn. Ánh lửa thật do `PointLight2D` lo; **không** vẽ bóng đổ dài vào sprite.
+- **Bóng dưới chân:** hình elip 1–2 px dày, màu #19 (mỏ) hoặc #9 (quán), 50% alpha, vẽ ở hàng cuối canvas. Vật bay (Dơi Tro) có bóng tách khỏi thân.
+- **Viền:** 1 px, **selective outline** (viền có màu): nhân vật và quái dùng #19 ở cạnh ngoài, chỗ được chiếu sáng dùng màu tối hơn của chính mảng đó thay vì đen. Icon vật phẩm: viền #19 đủ 4 phía (đọc trên nền gỗ lẫn đá). **Tile và nền: không viền.** Vật tương tác được: game vẽ viền #32 khi đứng gần (không vẽ sẵn vào ảnh).
+- **Không dùng** `#000000`, không anti-alias ra màu ngoài palette.
+
+### 10.6 Animation: số frame và FPS
+
+Quy ước: 3 hướng (xuống, lên, ngang; trái = lật ngang) trừ khi ghi "1 hướng". FPS là mặc định của `tools/build_sprite_frames.py`; **lấy đà và vung được `SpriteAnimator` kéo giãn đúng bằng thời gian gameplay** (cột cuối), nên số frame quan trọng hơn FPS.
+
+| Đối tượng | Hành động | Frame | FPS | Lặp | Khớp thời gian gameplay |
+|---|---|---|---|---|---|
+| Maren | idle | 4 | 6 | có | |
+| | walk | 6 | 10 | có | tốc độ 80 px/s |
+| | attack (vung) | 3 | 15 | không | = `swing_duration` của vũ khí (0,10–0,22 s) |
+| | charge (giữ tụ lực) | 2 | 8 | có | |
+| | dodge | 4 | 22 | không | 0,18 s |
+| | hurt | 2 | 12 | không | |
+| | death (1 hướng) | 6 | 10 | không | 0,6 s (`death_delay`) |
+| Khách | idle (xuống) | 4 | 6 | có | |
+| | walk | 6 | 10 | có | |
+| Thợ Mỏ Rỗng | idle 4 · walk 6 · windup 3 · attack 3 · hurt 2 · death 6 | | 6/10/8/15/12/10 | | windup = 0,6 s |
+| Kẻ Ném Đá | idle 4 · walk 6 · windup (ngắm) 3 · throw 2 · hurt 2 · death 6 | | 6/10/8/12/12/10 | | windup = 0,8 s |
+| Dơi Tro | fly 4 (1 hướng) · windup 2 · attack (lao) 2 · hurt 2 · death 4 | | 10/8/15/12/10 | | windup = 0,45 s |
+| Bọ Giáp Than | walk 4 · windup 3 · attack (húc) 2 · stunned 2 (1 hướng) · hurt 2 · death 5 | | 10/8/15/8/12/10 | | windup = 0,9 s |
+| Quản Đốc Rỗng | idle 4 · walk 6 · windup 3 (lao) · attack 4 (lao) | | 6/10/8/15 | | windup = 0,8 s (pha 2 ×0,7) |
+| | slam 4 · summon 5 · stunned 4 · roar 6 · hurt 2 · death 10 (1 hướng) | | 12/8/8/10/12/10 | | đập đất lấy đà 0,9 s |
+| Lửa lò sưởi | burn (1 hướng) | 6 | 8 | có | 5 cỡ theo cấp lửa 🧪 |
+| Đá ném | spin | 4 | 12 | có | |
+| VFX | vệt vung 3 · tia trúng 3 · chí mạng 4 · bụi né 4 · khói chết 5 | | 20/20/14/16/12 | không | |
+
+Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đứng yên) ở cuối để người chơi kịp đọc; quy tắc "đòn quái có lấy đà rõ" (CP-B) quan trọng hơn độ mượt.
+
+### 10.7 Mâu thuẫn tìm thấy (báo lại, chưa sửa)
+
+- **Mục 5** ghi "rung camera nhẹ" khi trúng đòn, nhưng combat đã chốt **không rung màn hình** (DECISION_LOG CP-B). Đề nghị chủ dự án bỏ cụm này ở mục 5.
+- **Mục 2** ghi boss 48–96 px; mục 10.4 đề xuất canvas 64×64 (thân 40×52), nằm trong khoảng đó nhưng placeholder hiện là 32×40.
+- **Mục 5** ghi 4 hướng; mục 10.6 dùng 3 hướng vẽ + lật ngang (đúng ý "trái là phải lật ngang" của mục 5).
+
+## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Ghi rõ palette và tile 16×16 là 🧪 cần thử nghiệm |
+| 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |

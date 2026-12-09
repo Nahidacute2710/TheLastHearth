@@ -3,7 +3,7 @@ extends AnimatedSprite2D
 ## VS-B: plays the art animations of the character body it belongs to, by READING its state only
 ## (Player.state / PlayerAttack, Enemy.state, velocity). Gameplay code never calls it.
 ##
-## How to use (ART_BIBLE mục 11, ASSET_GUIDELINES mục 9): keep the body's "Sprite" (Sprite2D, the
+## How to use (ART_BIBLE mục 10, ASSET_GUIDELINES mục 9): keep the body's "Sprite" (Sprite2D, the
 ## node gameplay code tints and rotates), clear its texture, and add this as its child with a
 ## SpriteFrames built by tools/build_sprite_frames.py. The child inherits the tint and rotation.
 ##
