@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Art Bible
 
-> Phiên bản: 0.3 · Cập nhật: 2026-12-09
+> Phiên bản: 0.4 · Cập nhật: 2026-12-10
 > Trạng thái: **ĐỀ XUẤT · 🧪 CẦN THỬ NGHIỆM**. Palette, tile 16×16 px và kích thước sprite cần được kiểm chứng bằng mockup trước khi khóa. Chủ dự án đã xác nhận (2026-11-27): đây **chưa** phải quyết định cuối cùng.
 
 ---
@@ -92,7 +92,8 @@ Palette giới hạn **32 màu**, chia thành 4 nhóm. File palette chính thứ
 
 - 4 hướng (lên, xuống, trái, phải). Trái là phải lật ngang, trừ khi thiết kế bất đối xứng.
 - Tấn công cần frame "anticipation" (lấy đà) rõ ràng để người chơi đọc được đòn của quái.
-- Hit feedback: nháy trắng 1 đến 2 frame bằng shader, rung camera nhẹ, hitstop ngắn (0,05 đến 0,08 giây).
+- Hit feedback: nháy trắng 1 đến 2 frame bằng shader, hitstop ngắn (0,05 đến 0,08 giây).
+- **Không rung màn hình.** Phản hồi bằng hit-stop, chớp sáng, âm thanh. Nếu thêm sau này thì phải là tùy chọn, mặc định tắt. (✅ chủ dự án chốt 2026-12-10)
 
 ## 6. UI
 
@@ -124,8 +125,10 @@ Chỉ tham khảo không khí và kỹ thuật, không sao chép thiết kế:
 
 (Bảng moodboard cụ thể sẽ được bổ sung khi có art director.)
 
-## 10. Chuẩn cho Vertical Slice (VS-B) — ĐỀ XUẤT 🧪, chờ chủ dự án duyệt
+## 10. Chuẩn cho Vertical Slice (VS-B) — DUYỆT TẠM, chốt sau mockup
 
+> **Chủ dự án duyệt tạm 2026-12-10, chốt sau mockup:** palette 32 màu (10.2), tile 16×16 (10.3), boss 64×64 (10.4). Phần còn lại của mục này vẫn là đề xuất 🧪 tới khi xem mockup.
+>
 > Viết 2026-12-09 bằng skill `art-bible` (bổ sung, không thay các mục 1–9). Các con số dưới đây là **đề xuất để làm mockup 1 màn hình**; chỉ chủ dự án gắn ✅ sau khi xem mockup. Nơi mục này cụ thể hơn mục 2–5 thì làm theo mục này.
 
 ### 10.1 Ba nguyên tắc (mọi quyết định art đều thử bằng 3 câu này)
@@ -134,7 +137,7 @@ Chỉ tham khảo không khí và kỹ thuật, không sao chép thiết kế:
 2. **Đọc được ở 1×.** Ở 640×360, nhân vật chỉ cao 24 px. *Phép thử:* chuyển ảnh chụp màn hình sang grayscale, thu về 1×: vẫn phân biệt được Maren, quái, đồ nhặt và nền. Nếu không, tăng tương phản sáng/tối của vật, không thêm chi tiết.
 3. **Ít mà chắc.** Mỗi sprite tối đa 12 màu, không gradient mượt, không dither dày (dither chỉ dùng thưa, 2 màu, cho đá và tro). *Phép thử:* khi phân vân thêm chi tiết hay bớt, bớt.
 
-### 10.2 Palette chính thức đề xuất: 32 màu
+### 10.2 Palette 32 màu (duyệt tạm, chốt sau mockup)
 
 File sẽ lưu ở `assets/palette/the_last_hearth.gpl` khi duyệt (chưa tạo). Giữ toàn bộ 17 màu của mục 3, thêm 15 màu. Nhóm 4 (Accent) là màu có nghĩa gameplay, không dùng để trang trí.
 
@@ -185,7 +188,7 @@ File sẽ lưu ở `assets/palette/the_last_hearth.gpl` khi duyệt (chưa tạo
 | Rêu Phát Sáng #28 / vàng tiền #31 | Đồ nhặt | Hình khác nhau (lá rêu vs đồng xu), rêu có hạt sáng bay lên |
 | Chữ đỏ báo thiếu | Panel lò sưởi, lò rèn | Thêm dấu "✗"/số thiếu, không chỉ đổi màu |
 
-### 10.3 Tile: giữ 16×16 (đề xuất xác nhận)
+### 10.3 Tile: giữ 16×16 (duyệt tạm, chốt sau mockup)
 
 Giữ **16×16**, không đổi. Lý do:
 - Toàn bộ code và dữ liệu đã dựng trên 16 px: phòng mẫu 24×16 ô, va chạm, navigation, tầm đánh (11–16 px), `ARENA_MARGIN` 16. Đổi sang 32 nghĩa là làm lại mọi phòng mẫu và chỉnh lại toàn bộ combat.
@@ -207,7 +210,7 @@ Gốc tọa độ = **chân** nhân vật (điểm giữa, hàng pixel cuối c�
 | Kẻ Ném Đá Rỗng | 14×24 | 32×32 | Gầy, tay dài (đọc khác Thợ Mỏ ở silhouette) |
 | Dơi Tro | 20×12 | 32×32 | Bay: thân ở giữa canvas, bóng tròn 6×2 ở chân |
 | Bọ Giáp Than | 24×16 | 32×32 | Thấp, rộng; vết nứt than hồng |
-| Quản Đốc Rỗng (boss) | 40×52 | **64×64** | Đổi từ 32×40: scene đổi `offset` (0,−20)→(0,−32), va chạm giữ nguyên 🧪 |
+| Quản Đốc Rỗng (boss) | 40×52 | **64×64** (duyệt tạm, chốt sau mockup) | Đổi từ 32×40: scene đổi `offset` (0,−20)→(0,−32), va chạm giữ nguyên |
 | Đá ném | 6×6 | 8×8 | Xoay 4 frame |
 | Icon vật phẩm | 14×14 | 16×16 | Viền 1 px; 1 px trống quanh mép |
 | Vũ khí trên tay / vệt vung | | 32×32 | Một ảnh vệt vung mỗi vũ khí, 3 frame |
@@ -248,9 +251,9 @@ Quy ước: 3 hướng (xuống, lên, ngang; trái = lật ngang) trừ khi ghi
 
 Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đứng yên) ở cuối để người chơi kịp đọc; quy tắc "đòn quái có lấy đà rõ" (CP-B) quan trọng hơn độ mượt.
 
-### 10.7 Mâu thuẫn tìm thấy (báo lại, chưa sửa)
+### 10.7 Mâu thuẫn tìm thấy
 
-- **Mục 5** ghi "rung camera nhẹ" khi trúng đòn, nhưng combat đã chốt **không rung màn hình** (DECISION_LOG CP-B). Đề nghị chủ dự án bỏ cụm này ở mục 5.
+- ~~**Mục 5** ghi "rung camera nhẹ"~~: đã sửa 2026-12-10 theo chủ dự án (không rung màn hình).
 - **Mục 2** ghi boss 48–96 px; mục 10.4 đề xuất canvas 64×64 (thân 40×52), nằm trong khoảng đó nhưng placeholder hiện là 32×40.
 - **Mục 5** ghi 4 hướng; mục 10.6 dùng 3 hướng vẽ + lật ngang (đúng ý "trái là phải lật ngang" của mục 5).
 
@@ -261,3 +264,4 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Ghi rõ palette và tile 16×16 là 🧪 cần thử nghiệm |
 | 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |
+| 2026-12-10 | 0.4 | Chủ dự án duyệt tạm palette 32 màu, tile 16×16, boss 64×64 (chốt sau mockup); mục 5 bỏ rung camera: không rung màn hình, nếu thêm thì là tùy chọn mặc định tắt |

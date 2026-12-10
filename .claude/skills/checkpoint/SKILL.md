@@ -55,6 +55,7 @@ Khi dừng: nói rõ điều kiện nào, đã thử gì, các lựa chọn và 
   Bản đầy đủ (giỏi/thường/kém × 8 seed + 4 CHAOS, vài phút, ghi `the-last-hearth/docs/BOT_REPORT.md`) chạy khi đổi nhịp/độ khó/kinh tế và cuối mỗi lô: `-- preset=full`.
 - Merge vào `main` bằng fast-forward khi chủ dự án yêu cầu (hoặc phạm vi checkpoint nói vậy), push `main`.
 - Đồng bộ bản trên máy chủ dự án nếu có quyền truy cập thư mục.
+- **Lưu báo cáo cuối** (mỗi lô, mỗi checkpoint) vào thư mục `D:\Thanh\Báo cáo TLH` trên máy chủ dự án, tên file `<ngày>_<tên lô>.md` (ví dụ `2026-12-09_vsb-chuan-bi.md`; ngày theo giờ Asia/Saigon). Chủ dự án chốt 2026-12-10. Cũng giữ một bản trong thư mục báo cáo của project.
 - Cập nhật `CLAUDE.md` mục 12 (trạng thái giai đoạn, phím debug mới).
 
 ## 5. Mẫu báo cáo cuối (tiếng Việt, rồi DỪNG chờ kết quả chơi thử)
