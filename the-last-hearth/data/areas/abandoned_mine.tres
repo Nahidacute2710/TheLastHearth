@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AreaData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/area_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"abandoned_mine"
+name_key = &"AREA_ABANDONED_MINE"
+description_key = &"AREA_ABANDONED_MINE_DESC"
+level_id = &"dungeon"
+unlocked_from_start = true

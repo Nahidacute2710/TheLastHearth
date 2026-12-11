@@ -183,10 +183,10 @@ func _move(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, data.friction * delta)
 
 
-## Food buff (L5): heals 1 health every few seconds, only in the mine and only when hurt.
+## Food buff (L5): heals 1 health every few seconds, only on an expedition (mine, forest) and only when hurt.
 func _regenerate(delta: float) -> void:
 	var interval: float = GameState.get_food_regen_interval()
-	if interval <= 0.0 or state == State.DEAD or SceneRouter.current_level_id != SceneRouter.DUNGEON \
+	if interval <= 0.0 or state == State.DEAD or not SceneRouter.in_expedition() \
 			or _health.current_health >= _health.max_health:
 		_regen_time = 0.0
 		return

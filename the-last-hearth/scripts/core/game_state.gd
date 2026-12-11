@@ -15,6 +15,9 @@ const INTRO_LETTER: StringName = &"LETTER_INTRO"
 ## S5: the "End of demo" screen shows once, back in the tavern, after the first Foreman kill with
 ## the Hearth at this level or more 🧪.
 const DEMO_END_HEARTH_LEVEL: int = 4
+## R0: area unlocked by the first Hollow Foreman kill.
+const FOREST_AREA: StringName = &"ash_forest"
+const EMBER_COAL_ID: StringName = &"ember_coal"
 const DEMO_END_FLAG: StringName = &"demo_end_seen"
 const HINT_IDS: Array[StringName] = [
 	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
@@ -67,6 +70,8 @@ var story_flags: Array[StringName] = []
 var weapon_levels: Dictionary[StringName, int] = {}
 ## S5: seconds played in this save (counted by Main's PlayClock while a level is loaded).
 var play_time: float = 0.0
+## R0: map board areas unlocked by story events (AreaData.id). Areas open from the start are not listed.
+var unlocked_areas: Array[StringName] = []
 
 var _last_level_id: StringName = &""
 ## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
@@ -460,10 +465,44 @@ static func format_play_time(seconds: float) -> String:
 func record_foreman_kill(letter_key: StringName) -> bool:
 	var first: bool = not foreman_defeated
 	foreman_defeated = true
+	unlock_area(FOREST_AREA)
 	if first and letter_key != &"" and not hearth_letters.has(letter_key):
 		hearth_letters.append(letter_key)
 	EventBus.foreman_defeated.emit(first)
 	return first
+
+
+## R0: an area can be chosen on the map board when it is open from the start or was unlocked.
+func is_area_unlocked(area: AreaData) -> bool:
+	return area != null and (area.unlocked_from_start or unlocked_areas.has(area.id))
+
+
+## Unlocks a map board area. Returns true when it was locked before (then area_unlocked is emitted
+## unless `notify` is false, as when loading a save).
+func unlock_area(id: StringName, notify: bool = true) -> bool:
+	if id == &"" or unlocked_areas.has(id):
+		return false
+	unlocked_areas.append(id)
+	if notify:
+		EventBus.area_unlocked.emit(id)
+		EventBus.toast_requested.emit(tr(&"TOAST_AREA_UNLOCKED") % tr(StringName("AREA_" + String(id).to_upper())))
+	return true
+
+
+## R0/R1: packs what an area needs into the bag when setting out from the map board: up to
+## `pack_ember_coal` Ember Coal from the stash (for lanterns). The bag follows the usual rules:
+## lost on death, stored back in the stash on return. Returns how much coal was packed.
+func pack_for_area(area: AreaData) -> int:
+	if area == null or area.pack_ember_coal <= 0:
+		return 0
+	var coal: ItemData = ItemDB.get_item(EMBER_COAL_ID)
+	var wanted: int = mini(area.pack_ember_coal, stash.count_of(coal))
+	if wanted <= 0:
+		return 0
+	var not_packed: int = bag.add(coal, wanted)
+	var packed: int = wanted - not_packed
+	stash.remove(coal, packed)
+	return packed
 
 
 func get_cook_batch_size() -> int:
@@ -540,6 +579,7 @@ func _clear_session() -> void:
 	quest_states.clear()
 	forge_discount_percent = 0
 	play_time = 0.0
+	unlocked_areas.clear()
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -557,7 +597,7 @@ func _notify_session_changed() -> void:
 
 
 func _on_level_changed(level_id: StringName) -> void:
-	var from_dungeon: bool = _last_level_id == SceneRouter.DUNGEON
+	var from_dungeon: bool = SceneRouter.is_expedition(_last_level_id)
 	_last_level_id = level_id
 	if from_dungeon and level_id == SceneRouter.TAVERN:
 		_report_stored(_store_and_count())
@@ -611,6 +651,7 @@ func to_dict() -> Dictionary:
 		"forge_discount_percent": forge_discount_percent,
 		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
 		"play_time": snappedf(play_time, 0.1),
+		"unlocked_areas": unlocked_areas.map(func(id: StringName) -> String: return String(id)),
 	}
 
 
@@ -656,6 +697,11 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	# Saves from before R0 have no area list: beating the Foreman is what opens the forest.
+	for id: Variant in data.get("unlocked_areas", []) as Array:
+		unlock_area(StringName(str(id)), false)
+	if foreman_defeated:
+		unlock_area(FOREST_AREA, false)
 	# Saves from before S5 have no play time.
 	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)
 	# Saves from before S3 have no quests. Unknown quest ids are dropped.

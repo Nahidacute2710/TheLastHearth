@@ -255,3 +255,17 @@ DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở qu�
 DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
 DEMO_END_CONTINUE,Keep playing,Chơi tiếp
 TOAST_CUSTOMER_QUICK_SERVED,"Served %s to %s: +%d gold, bond +%d","Đã mời %s cho %s: +%d vàng, thân thiết +%d"
+PROMPT_MAP_BOARD,Look at the map board,Xem bảng bản đồ
+MAP_BOARD_TITLE,Where to?,Đi đâu?
+MAP_BOARD_HINT,"Same rules everywhere: die and the bag is lost, come back and it goes to the stash.","Ở đâu cũng vậy: chết thì mất túi, về quán thì túi vào kho."
+MAP_BOARD_GO,Set out,Lên đường
+MAP_BOARD_LOCKED,Locked,Chưa mở khóa
+MAP_BOARD_NOT_OPEN,Not open yet,Chưa mở
+AREA_ABANDONED_MINE,Abandoned Mine,Mỏ Bỏ Hoang
+AREA_ABANDONED_MINE_DESC,"Coal, mushrooms and the Hollow under the tavern.","Than, nấm và Kẻ Rỗng dưới chân quán."
+AREA_ASH_FOREST,Ash Forest,Rừng Tro
+AREA_ASH_FOREST_DESC,"Wood, berries and fog. Take Ember Coal for the lanterns.","Gỗ, quả mọng và sương. Mang Than Hồng để thắp đèn."
+AREA_ASH_FOREST_LOCKED,The road is blocked. Defeat the Hollow Foreman first.,Đường còn bị chặn. Hạ Quản Đốc Rỗng trước đã.
+AREA_ASHEN_RUINS,Ashen Ruins,Tàn Tích
+AREA_ASHEN_RUINS_DESC,Nobody comes back from there. Not yet.,Chưa ai trở về từ đó. Chưa phải lúc.
+TOAST_AREA_UNLOCKED,New place on the map board: %s,Bảng bản đồ có nơi mới: %s

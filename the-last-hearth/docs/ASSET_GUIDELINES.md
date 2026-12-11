@@ -229,6 +229,14 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | **P2 phần còn lại của demo** (đòn Maren, 2 khách, 4 quái + đá ném + boss, mỏ, 7 vật phẩm, 3 vũ khí, VFX, UI) | 85–135 | **~170–400** |
 | **Cả demo (P1 + P2)** | 113–167 | **~230–500** |
 
+### 8.9 Lô Rừng Tro (ĐỀ XUẤT 2026-12-11)
+
+> Placeholder vẽ bằng `tools/gen_forest_placeholders.py` (hình + màu palette 10.2, hậu tố `_placeholder`). Cột "Placeholder" nói cách phân biệt khi chưa có art. Ưu tiên theo 8: P2 = cần cho bản demo có rừng.
+
+| Id | Asset | Canvas | Animation (hướng × frame) | Ưu tiên | Placeholder | Prompt PixelLab dự kiến (mô tả riêng) |
+|---|---|---|---|---|---|---|
+| ASSET-090 | `env_map_board` Bảng bản đồ (cạnh cửa quán) | 32×32 | 1 | P2 | Bảng gỗ 2 chân, giấy sáng, 3 dấu xám/xanh rêu/tím + ghim đỏ | `wooden notice board on two posts with a pinned hand-drawn map, three marked places, red pin, warm tavern light` |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.

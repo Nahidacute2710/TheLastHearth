@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactions/map_board.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environments/tavern/env_map_board_placeholder.png" id="2_board"]
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="3_interactable"]
+[ext_resource type="Resource" path="res://data/areas/abandoned_mine.tres" id="4_mine"]
+[ext_resource type="Resource" path="res://data/areas/ash_forest.tres" id="5_forest"]
+[ext_resource type="Resource" path="res://data/areas/ashen_ruins.tres" id="6_ruins"]
+[ext_resource type="Script" path="res://scripts/data/area_data.gd" id="7_area_data"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_range"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(26, 6)
+
+[node name="MapBoard" type="Node2D"]
+script = ExtResource("1_script")
+areas = Array[ExtResource("7_area_data")]([ExtResource("4_mine"), ExtResource("5_forest"), ExtResource("6_ruins")])
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_board")
+offset = Vector2(0, -14)
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="BodyShape" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Interactable" type="Area2D" parent="."]
+position = Vector2(0, -6)
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interactable")
+prompt_key = &"PROMPT_MAP_BOARD"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("CircleShape2D_range")

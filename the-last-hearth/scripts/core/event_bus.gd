@@ -75,4 +75,6 @@ signal story_flag_set(flag: StringName)
 signal affinity_changed(customer_id: StringName, points: int)
 
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
+signal map_board_requested(areas: Array[AreaData])
+signal area_unlocked(area_id: StringName)
 signal sfx_requested(id: StringName)

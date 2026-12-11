@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_banner.tscn" id="19_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/demo_end_screen.tscn" id="20_demo_end"]
 [ext_resource type="Script" path="res://scenes/main/play_clock.gd" id="21_clock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/map_panel.tscn" id="22_map_panel"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -53,6 +54,8 @@ layer = 10
 [node name="CookPanel" parent="UILayer" instance=ExtResource("16_cook_panel")]
 
 [node name="ForgePanel" parent="UILayer" instance=ExtResource("17_forge_panel")]
+
+[node name="MapPanel" parent="UILayer" instance=ExtResource("22_map_panel")]
 
 [node name="DialogueBox" parent="UILayer" instance=ExtResource("18_dialogue")]
 

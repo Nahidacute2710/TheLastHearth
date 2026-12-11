@@ -137,7 +137,7 @@ func _on_level_changed(level_id: StringName) -> void:
 		if GameState.equipped_weapon == null:
 			request(&"take_weapon")
 		_check_kindle()
-	elif level_id == SceneRouter.DUNGEON:
+	elif SceneRouter.is_expedition(level_id):
 		request(&"pick_up")
 
 
@@ -147,7 +147,7 @@ func _on_weapon_equipped(weapon: WeaponData) -> void:
 
 
 func _on_bag_changed() -> void:
-	if _in(SceneRouter.DUNGEON) and not GameState.bag.is_empty():
+	if SceneRouter.in_expedition() and not GameState.bag.is_empty():
 		request(&"return")
 
 
@@ -160,7 +160,7 @@ func _on_enemy_died(_data: EnemyData, _position: Vector2) -> void:
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	if _in(SceneRouter.DUNGEON) and current > 0 and current < maximum:
+	if SceneRouter.in_expedition() and current > 0 and current < maximum:
 		request(&"dodge")
 
 

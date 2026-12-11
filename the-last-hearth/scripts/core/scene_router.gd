@@ -4,6 +4,8 @@ extends Node
 
 const TAVERN: StringName = &"tavern"
 const DUNGEON: StringName = &"dungeon"
+## R1: the Ash Forest (an expedition like the mine).
+const FOREST: StringName = &"forest"
 const FADE_DURATION: float = 0.25
 
 const _LEVEL_PATHS: Dictionary[StringName, String] = {
@@ -74,6 +76,21 @@ func unload() -> void:
 
 func is_transitioning() -> bool:
 	return _is_transitioning
+
+
+## True when `level_id` is a known level (the map board shows unknown areas as not open yet).
+func has_level(level_id: StringName) -> bool:
+	return _LEVEL_PATHS.has(level_id)
+
+
+## Expedition levels (mine, forest): bag carry and death rules, food buffs, day change on return.
+func is_expedition(level_id: StringName) -> bool:
+	return level_id != TAVERN and _LEVEL_PATHS.has(level_id)
+
+
+## The current level is an expedition (mine, forest).
+func in_expedition() -> bool:
+	return is_expedition(current_level_id)
 
 
 func get_current_level() -> Level:

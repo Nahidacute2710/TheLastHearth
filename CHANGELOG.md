@@ -2,6 +2,12 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
+
+### R0 — Bảng bản đồ (2026-12-11)
+- Bảng bản đồ cạnh cửa quán: Mỏ Bỏ Hoang / Rừng Tro (mở khi hạ Quản Đốc Rỗng lần đầu, lưu vào save) / Tàn Tích (chưa mở). Nắp hầm vẫn xuống mỏ.
+- Mọi khu dùng chung luật chết và mang đồ của mỏ.
+
 ## [Chưa phát hành] — Lô bot (B0–B3)
 
 ### B0 — Chỉnh trải nghiệm (2026-12-06)

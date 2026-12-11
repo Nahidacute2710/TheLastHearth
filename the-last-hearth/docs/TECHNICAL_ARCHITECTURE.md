@@ -248,6 +248,12 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `PauseMenu.refresh_play_time()` khi mở.
 - `DemoEndScreen` (`scenes/ui/demo_end_screen.tscn`, trong `Main/UILayer` trước `PauseMenu`): mỗi khung hình (chạy cả khi dừng) nếu chưa mở, game không dừng, không chuyển cảnh, đang ở quán và `GameState.should_show_demo_end()` (hạ Quản Đốc, lửa ≥ `DEMO_END_HEARTH_LEVEL` = 4, chưa có cờ `demo_end_seen`) thì mở: đặt cờ, dừng game, lưu. Kiểm tra bằng polling để không đè lên panel đang mở.
 
+## 6.12 Khu thám hiểm và bảng bản đồ (R0, 2026-12-11)
+- `AreaData` (`scripts/data/area_data.gd`, instance ở `data/areas/`): `id`, khóa tên/mô tả, `level_id` của SceneRouter, `unlocked_from_start`, `locked_hint_key`, `pack_ember_coal`.
+- `GameState.unlocked_areas` (save: `"unlocked_areas"`, thêm trường không đổi `save_version`; save cũ có `foreman_defeated` tự mở rừng). `unlock_area()` phát `EventBus.area_unlocked`.
+- Một khu chọn được khi đã mở và `SceneRouter.has_level(level_id)`. `SceneRouter.is_expedition(id)` = mọi level trừ quán: GameState (cất túi, sang ngày), HintBanner, hồi máu của món ăn dùng hàm này thay cho so sánh với `DUNGEON`.
+- `MapBoard` (Interactable) phát `EventBus.map_board_requested(areas)`; `MapPanel` (UI trong Main) tạm dừng game, chọn khu → `GameState.pack_for_area()` → `SceneRouter.go_to(level_id, &"entrance")`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).

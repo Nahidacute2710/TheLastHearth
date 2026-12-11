@@ -183,6 +183,12 @@
 
 ---
 
+### 5.7 Bảng bản đồ và khu thám hiểm (R0, ✅ 2026-12-11)
+- Bảng bản đồ cạnh cửa trước của quán: chọn khu cho chuyến tiếp theo. Nắp hầm vẫn xuống thẳng Mỏ.
+- **Mỏ Bỏ Hoang** mở từ đầu. **Rừng Tro** mở khi hạ Quản Đốc Rỗng lần đầu (thông báo "Bảng bản đồ có nơi mới"). **Tàn Tích** hiện "Chưa mở".
+- Mọi khu cùng luật: seed riêng mỗi chuyến, chết mất túi (trừ đồ nhiệm vụ), về quán thì túi vào kho, sang ngày, buff món ăn dùng cho chuyến đó.
+- Lên đường tới Rừng Tro: Maren tự mang theo tối đa 3 🧪 Than Hồng từ kho (để thắp Đèn Lồng).
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
