@@ -366,3 +366,15 @@ SKILL_COAL_BLAST,Coal Blast,Nổ Than
 SKILL_COAL_BLAST_DESC,Throw a lump of coal that bursts on what it hits. Cracked walls give way.,Ném một cục than nổ tung khi chạm vật cản. Tường nứt sẽ sụp.
 SKILL_FIRE_EYE,Fire Eye,Mắt Lửa
 SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the ash fog show their outline.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro hiện viền."
+SKILL_CHAIN_HOOK,Chain Hook,Móc Xích
+SKILL_CHAIN_HOOK_DESC,Throw a chain. An iron ring pulls you across gaps; a light enemy is dragged to you; a heavy one drags you to it.,Phóng xích. Vòng móc sắt kéo bạn qua vực; quái nhẹ bị kéo lại gần; quái nặng kéo bạn tới nó.
+SKILL_COAL_BRIDGE,Coal Bridge,Cầu Than
+SKILL_COAL_BRIDGE_DESC,"Lay a strip of hot coal over ash pits and sap. It holds for a few seconds, then cracks.",Đặt một dải than nóng qua hố tro và vũng nhựa. Đi được vài giây rồi nguội vỡ.
+SKILL_EMBER_MARK,Ember Mark,Vết Than
+SKILL_EMBER_MARK_DESC,Mark the enemy nearest your aim. Your next hits on it bite deeper; then the mark bursts.,Đánh dấu con quái gần chỗ ngắm nhất. Vài đòn kế trúng nó đau hơn; rồi dấu nổ tung.
+SKILL_FIRE_RING,Ring of Fire,Vòng Lửa
+SKILL_FIRE_RING_DESC,A ring of fire burns around you for a moment: enemies inside are scorched and missiles burn up.,"Vòng lửa cháy quanh bạn một lúc: quái bên trong bị đốt, đạn bay vào cháy rụi."
+SKILL_ROOT_TORCH,Root Torch,Đuốc Gốc
+SKILL_ROOT_TORCH_DESC,"Plant a torch of the Root Flame: it clears the ash fog, lights lanterns and burns dry roots nearby.","Cắm một ngọn đuốc Lửa Gốc: xua Sương Tro, thắp đèn lồng và đốt rễ khô ở gần."
+SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
+SKILL_WARM_SPREAD_DESC,Stand still and gather warmth to heal a little. A blow breaks it.,Đứng yên gom hơi ấm để hồi một chút máu. Bị đánh thì đứt.

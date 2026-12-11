@@ -179,6 +179,28 @@ func use_skill(slot: SkillData.Slot) -> bool:
 	return true
 
 
+## A skill moves Maren itself for at most `seconds` (Móc Xích pull): input is ignored and her
+## velocity is whatever set_skill_velocity() says until release_skill_hold().
+func hold_for_skill(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	state = State.DODGE
+	_state_time_left = seconds
+	_dodge_velocity = Vector2.ZERO
+
+
+func set_skill_velocity(value: Vector2) -> void:
+	_dodge_velocity = value
+
+
+func release_skill_hold() -> void:
+	if state == State.DODGE:
+		state = State.NORMAL
+		_state_time_left = 0.0
+		_dodge_velocity = Vector2.ZERO
+		velocity = Vector2.ZERO
+
+
 ## A skill's dash (Bước Tro): like a dodge but set by the skill. True when it started.
 func skill_dash(direction: Vector2, distance: float, duration: float, invulnerability: float) -> bool:
 	if state != State.NORMAL or duration <= 0.0:
@@ -321,6 +343,7 @@ func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
 		return
 	EventBus.sfx_requested.emit(&"hit")
 	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.
+	_skills.on_owner_hurt()
 	var staggers: bool = _attack.on_owner_hurt()
 	_hurtbox.start_invulnerability(data.hurt_invulnerability)
 	if not staggers:

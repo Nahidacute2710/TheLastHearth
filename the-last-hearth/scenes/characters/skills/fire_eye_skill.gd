@@ -42,4 +42,5 @@ func _set_active(active: bool) -> void:
 
 
 func _exit_tree() -> void:
+	super._exit_tree()
 	cancel()

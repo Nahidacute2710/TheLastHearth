@@ -71,21 +71,7 @@ func explode() -> void:
 	_exploded = true
 	_flash_left = FLASH_TIME
 	var center: Vector2 = global_position
-	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = blast_radius
-	params.shape = circle
-	params.transform = Transform2D(0.0, center)
-	params.collide_with_areas = true
-	params.collide_with_bodies = false
-	params.collision_mask = CombatArea.ENEMY_HURTBOX_MASK
-	for found: Dictionary in space.intersect_shape(params, 32):
-		var hurtbox: HurtboxComponent = found["collider"] as HurtboxComponent
-		if hurtbox == null or hurtbox.takes_mining_damage or hurtbox.takes_chopping_damage:
-			continue
-		if CombatArea.hit(hurtbox, damage, center, knockback, source):
-			hit_count += 1
+	hit_count = CombatArea.blast(self, center, blast_radius, damage, knockback, source)
 	for node: Node in get_tree().get_nodes_in_group(CRACKED_WALL_GROUP):
 		var wall: Node2D = node as Node2D
 		if wall != null and wall.global_position.distance_to(center) <= blast_radius + 8.0 and wall.has_method(&"blast"):

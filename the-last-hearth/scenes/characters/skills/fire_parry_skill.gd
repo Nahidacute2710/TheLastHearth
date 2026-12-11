@@ -84,6 +84,7 @@ func _clear_guard() -> void:
 
 
 func _exit_tree() -> void:
+	super._exit_tree()
 	_clear_guard()
 
 

@@ -28,8 +28,37 @@ func cancel() -> void:
 	pass
 
 
+## Maren was hit while it runs. Returns true when it was interrupted.
+func interrupt() -> bool:
+	return false
+
+
+var _pass_bodies: Array[PhysicsBody2D] = []
+
+
 func _physics_process(delta: float) -> void:
 	_tick(delta)
+
+
+## Lets Maren pass through every body of these groups until clear_pass_through().
+func pass_through(groups: Array[StringName]) -> void:
+	for group: StringName in groups:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var body: PhysicsBody2D = node as PhysicsBody2D
+			if body != null and not _pass_bodies.has(body):
+				player.add_collision_exception_with(body)
+				_pass_bodies.append(body)
+
+
+func clear_pass_through() -> void:
+	for body: PhysicsBody2D in _pass_bodies:
+		if is_instance_valid(body) and is_instance_valid(player):
+			player.remove_collision_exception_with(body)
+	_pass_bodies.clear()
+
+
+func _exit_tree() -> void:
+	clear_pass_through()
 
 
 func _tick(_delta: float) -> void:

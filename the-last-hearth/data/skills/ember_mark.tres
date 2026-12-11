@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ember_mark"
+slot = 1
+name_key = &"SKILL_EMBER_MARK"
+description_key = &"SKILL_EMBER_MARK_DESC"
+warmth_cost = 20
+cooldown = 6.0
+action_script = "res://scenes/characters/skills/ember_mark_skill.gd"
+icon_color = Color(1, 0.4, 0.25, 1)

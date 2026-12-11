@@ -627,6 +627,62 @@ def perfect_dodge(rng):
     return notes([(988, 0.05), (1480, 0.12)], volume=0.3, decay=14.0)
 
 
+def chain_hook(rng):
+    # C1.5: chain thrown: fast metallic rattle.
+    length = 0.3
+    return [
+        (0.4 * noise(rng) if (t * 60) % 1.0 < 0.3 else 0.0) * math.exp(-t * 6) * envelope(t, length, 0.002, 0.1)
+        + 0.25 * math.sin(2 * math.pi * 1200 * t) * math.exp(-t * 20)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def coal_bridge(rng):
+    # C1.5: hot coal laid down: a sizzle that settles.
+    length = 0.5
+    return lowpass([
+        0.5 * noise(rng) * math.exp(-t * 4) * envelope(t, length, 0.01, 0.2)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ], 0.5)
+
+
+def ember_mark(rng):
+    # C1.5: a mark burns in: a low pluck with a hiss.
+    length = 0.3
+    return [
+        0.5 * math.sin(2 * math.pi * 330 * t) * math.exp(-t * 12) + 0.25 * noise(rng) * math.exp(-t * 18)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def fire_ring(rng):
+    # C1.5: a ring of fire bursts up: roaring whoosh.
+    length = 0.7
+    return lowpass([
+        0.6 * noise(rng) * math.sin(math.pi * min(t / 0.15, 1.0) / 2) * math.exp(-t * 2.5) * envelope(t, length, 0.01, 0.3)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ], 0.3)
+
+
+def root_torch(rng):
+    # C1.5: a torch planted: a thunk and a catching flame.
+    length = 0.5
+    return [
+        0.5 * math.sin(2 * math.pi * 140 * t) * math.exp(-t * 25)
+        + 0.4 * noise(rng) * (min(t / 0.2, 1.0)) * math.exp(-t * 4) * envelope(t, length, 0.002, 0.2)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def warm_spread(rng):
+    # C1.5: warmth gathers: soft rising hum.
+    length = 0.6
+    return [
+        0.35 * math.sin(2 * math.pi * (220 + 220 * t / length) * t) * (t / length) * envelope(t, length, 0.05, 0.1)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -686,6 +742,12 @@ SOUNDS = {
     "parry": parry,
     "parry_success": parry_success,
     "perfect_dodge": perfect_dodge,
+    "chain_hook": chain_hook,
+    "coal_bridge": coal_bridge,
+    "ember_mark": ember_mark,
+    "fire_ring": fire_ring,
+    "root_torch": root_torch,
+    "warm_spread": warm_spread,
 }
 
 

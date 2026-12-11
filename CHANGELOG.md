@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C1.5 — 6 kỹ năng còn lại và chướng ngại (2026-12-11)
+- Móc Xích, Cầu Than, Vết Than, Vòng Lửa, Đuốc Gốc, Hơi Ấm Lan.
+- Chướng ngại dùng lại: màn tro, tường nứt, tường ảo, vực + vòng móc, hố tro, rễ khô (`scenes/dungeon/obstacles/`).
+- 6 âm thanh tạm mới. Test `test_skills_world.gd` (10).
+
 ### C1.4 — Hơi Ấm, ô kỹ năng, Bàn Thờ Lửa, 4 kỹ năng (2026-12-11)
 - Thanh Hơi Ấm (0–100, chỉ trong chuyến; đầu chuyến 25/40): tăng khi đánh trúng, đòn đặc biệt, hạ quái, né sát đòn, thắp lửa.
 - 3 ô kỹ năng (Shift/Q/F) trên HUD, Bàn Thờ Lửa ở quán để chọn kỹ năng, lưu trong save.

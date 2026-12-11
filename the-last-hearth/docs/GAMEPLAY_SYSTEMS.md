@@ -228,12 +228,15 @@
 - 3 ô: Di chuyển (Shift), Chiến đấu (Q), Phép (F). Ô chưa có kỹ năng thì ẩn; thiếu Hơi Ấm thì ô tối, bấm có tiếng "xịt" và viền đỏ nhấp nháy; đang hồi thì bóng tối phủ dần. Không dùng ở quán. Dùng kỹ năng giống né: hủy được đoạn thu của nhát đánh.
 - **Bàn Thờ Lửa** cạnh lò sưởi (hiện khi đã mở kỹ năng đầu tiên): chọn kỹ năng cho từng ô, mô tả kèm giá Hơi Ấm và thời gian hồi. Kỹ năng mở (`unlocked`) và lựa chọn ô được lưu.
 - 4 kỹ năng đầu: **Bước Tro** (20, hồi 2 s): lướt 56 px theo hướng đi (đứng yên thì theo chuột), xuyên màn tro mỏng (nhóm `ash_veil`) và quái, bất tử 0,2 s. **Đỡ Lửa** (10, hồi 1,5 s): cửa sổ 0,2 s; đòn cận chiến trúng lúc đó bị đỡ: kẻ đánh choáng 1,5 s (kể cả có giáp; boss miễn choáng tới C3), bị phản 3 sát thương, hoàn 15 Hơi Ấm; trượt thì đứng hở 0,4 s. **Nổ Than** (30, hồi 5 s): cục than bay 160 px/s, tối đa 96 px, nổ khi chạm tường/quái/hết tầm, bán kính 28, 3 sát thương, phá tường nứt (nhóm `cracked_wall`). **Mắt Lửa** (15, hồi 10 s): 8 s hiện vật ẩn (nhóm `fire_eye_reveal`) và quái trong Sương Tro hiện viền.
+- 6 kỹ năng còn lại (C1.5): **Móc Xích** (15, hồi 3 s): xích bay tới 112 px theo hướng chuột, bắt vật đầu tiên trong dải rộng 12 px: vòng móc sắt kéo Maren qua (bay qua vực và hố tro), quái nhẹ bị kéo về sát Maren và choáng 0,5 s, quái có giáp/boss kéo Maren tới nó; trượt thì xích quay về (vẫn tốn). **Cầu Than** (25, hồi 8 s): dải than dài 64 px, rộng 12 px theo hướng chuột; hố tro dưới dải đi qua được 6 s; còn đứng trên hố lúc cầu vỡ thì rơi về đầu cầu và mất 1 máu. **Vết Than** (20, hồi 6 s): dấu lên quái gần chỗ ngắm nhất trong 96 px quanh Maren; 3 đòn kế của Maren trúng nó +1; sau 4 s hoặc khi nó chết, dấu nổ 2 sát thương bán kính 24; không có quái thì không dùng, không tốn. **Vòng Lửa** (40, hồi 12 s): vòng bán kính 40 theo Maren 3 s, quái trong vòng mất 1 máu mỗi 0,5 s, đạn bay vào cháy rụi, rễ khô sát vòng bắt lửa sau 3 s; Maren vẫn đi và đánh bình thường. **Đuốc Gốc** (25, hồi 20 s): cắm đuốc tại chỗ 30 s, xua Sương Tro bán kính 96, thắp đèn lồng (+15 Hơi Ấm mỗi đèn) và đốt rễ khô trong 64 px (cả từ xa); một đuốc mỗi lúc. **Hơi Ấm Lan** (60, hồi 20 s): đứng yên niệm 0,6 s rồi hồi 1 máu; bị đánh thì đứt, mất Hơi Ấm; đầy máu thì không dùng.
+- Chướng ngại (scene dùng lại ở `scenes/dungeon/obstacles/`, kích thước chỉnh bằng `size`): **màn tro** (Bước Tro), **tường nứt** (Nổ Than), **tường ảo** (Mắt Lửa: đi xuyên khi đang sáng), **vực** + **vòng móc** (Móc Xích), **hố tro** (Cầu Than, Móc Xích bay qua), **rễ khô** (Đuốc Gốc, hoặc Vòng Lửa đứng sát 3 s). Hồi chiêu gắn với ô, đổi kỹ năng trong ô không xóa hồi.
 - Cách mở kỹ năng (Tàn Lửa nhặt được) làm ở C4; trong C1 mở bằng phím debug ở phòng thử nghiệm.
 
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.26 | C1.5: 6 kỹ năng còn lại, 6 loại chướng ngại |
 | 2026-12-11 | 0.25 | C1.4: mục 5.14 Hơi Ấm, 3 ô kỹ năng, Bàn Thờ Lửa, 4 kỹ năng đầu |
 | 2026-12-11 | 0.24 | C1.3: Ném Dao, Nện Đất, Xoay Rìu |
 | 2026-12-11 | 0.23 | C1.2: combo theo bước, tụ lực 3 cấp chỉ của Búa, Bổ Giáp, mất giáp/choáng, đánh lén |

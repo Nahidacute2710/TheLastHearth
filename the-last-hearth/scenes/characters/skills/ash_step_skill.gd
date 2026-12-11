@@ -9,18 +9,13 @@ const INVULNERABILITY: float = 0.2
 const VEIL_GRACE: float = 0.12
 const VEIL_GROUP: StringName = &"ash_veil"
 
-var _veils: Array[PhysicsBody2D] = []
 var _left: float = 0.0
 
 
 func activate(direction: Vector2) -> bool:
 	if not player.skill_dash(direction, DISTANCE, DURATION, INVULNERABILITY):
 		return false
-	for node: Node in get_tree().get_nodes_in_group(VEIL_GROUP):
-		var veil: PhysicsBody2D = node as PhysicsBody2D
-		if veil != null:
-			player.add_collision_exception_with(veil)
-			_veils.append(veil)
+	pass_through([VEIL_GROUP])
 	_left = DURATION + VEIL_GRACE
 	EventBus.sfx_requested.emit(&"ash_step")
 	return true
@@ -40,11 +35,4 @@ func _tick(delta: float) -> void:
 
 func _restore() -> void:
 	_left = 0.0
-	for veil: PhysicsBody2D in _veils:
-		if is_instance_valid(veil) and is_instance_valid(player):
-			player.remove_collision_exception_with(veil)
-	_veils.clear()
-
-
-func _exit_tree() -> void:
-	_restore()
+	clear_pass_through()

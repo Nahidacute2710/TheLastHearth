@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chain_hook"
+slot = 0
+name_key = &"SKILL_CHAIN_HOOK"
+description_key = &"SKILL_CHAIN_HOOK_DESC"
+warmth_cost = 15
+cooldown = 3.0
+action_script = "res://scenes/characters/skills/chain_hook_skill.gd"
+icon_color = Color(0.6, 0.6, 0.68, 1)

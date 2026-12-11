@@ -303,3 +303,8 @@
 | 2026-12-11 | C1.4 | Đỡ Lửa 🧪: chỉ đỡ đòn của quái (không đỡ đá ném, không đỡ vụ nổ Đốm Tro); đỡ trúng kết thúc cửa sổ ngay (không bị hở 0,4 s), mỗi lần dùng đỡ 1 đòn | Đúng chữ "đòn cận chiến"; thưởng đỡ đúng lúc | Claude |
 | 2026-12-11 | C1.4 | Ô kỹ năng ở góc dưới trái (20×20, phím + giá Hơi Ấm), thanh Hơi Ấm 100×4 px ngay dưới hàng máu; hàng nấm/than/món dời xuống 6 px; ô kỹ năng và Bàn Thờ Lửa là hình vẽ tạm (`_draw`) chờ VS-B | SKILLS.md §1–2; không thêm file ảnh tạm | Claude |
 | 2026-12-11 | C1.4 | Bàn Thờ Lửa đặt ở (664, 112) cạnh lò sưởi | SKILLS.md §2 "bên cạnh lò sưởi" | Claude |
+| 2026-12-11 | C1.5 | Móc Xích 🧪: bắt vật đầu tiên trong dải rộng 12 px; trượt vẫn tốn Hơi Ấm; quái "nặng" = có giáp (`super_armor`) hoặc boss; quái nhẹ bị kéo và choáng 0,5 s; Maren bay qua vực/hố tro khi bị kéo | SKILLS.md không nói rõ; bắt theo đường ngắm dễ đoán | Claude |
+| 2026-12-11 | C1.5 | Cầu Than 🧪: còn đứng trên hố khi cầu vỡ → về đầu cầu, mất 1 máu | Có hậu quả nhưng không chết oan | Claude |
+| 2026-12-11 | C1.5 | Vết Than và Hơi Ấm Lan không dùng (không tốn) khi không có mục tiêu / đầy máu; đòn của kỹ năng không cho Hơi Ấm | Tránh phí Hơi Ấm vì bấm nhầm; Hơi Ấm chỉ đến từ vũ khí, né, lửa | Claude |
+| 2026-12-11 | C1.5 | Đuốc Gốc thắp đèn lồng từ xa tính +15 Hơi Ấm như thắp tay; một đuốc mỗi lúc (cắm cái mới thì cái cũ tắt) | Câu hỏi 7 cho phép thắp từ xa; giữ một nguồn sáng thêm để không phá Sương Tro | Claude |
+| 2026-12-11 | C1.5 | Hồi chiêu gắn với ô (không với kỹ năng): đổi kỹ năng trong ô ở bàn thờ không reset hồi | Chỉ đổi được ở quán nên gần như không ảnh hưởng; đơn giản | Claude |

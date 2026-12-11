@@ -59,6 +59,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_parry_placeholder.wav" id="57_parry"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_parry_success_placeholder.wav" id="58_parry_success"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_perfect_dodge_placeholder.wav" id="59_perfect_dodge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_chain_hook_placeholder.wav" id="60_chain_hook"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_coal_bridge_placeholder.wav" id="61_coal_bridge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ember_mark_placeholder.wav" id="62_ember_mark"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_fire_ring_placeholder.wav" id="63_fire_ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_torch_placeholder.wav" id="64_root_torch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_warm_spread_placeholder.wav" id="65_warm_spread"]
 
 [resource]
 script = ExtResource("1_script")
@@ -120,6 +126,12 @@ sounds = Dictionary[StringName, AudioStream]({
 &"fire_eye": ExtResource("56_fire_eye"),
 &"parry": ExtResource("57_parry"),
 &"parry_success": ExtResource("58_parry_success"),
-&"perfect_dodge": ExtResource("59_perfect_dodge")
+&"perfect_dodge": ExtResource("59_perfect_dodge"),
+&"chain_hook": ExtResource("60_chain_hook"),
+&"coal_bridge": ExtResource("61_coal_bridge"),
+&"ember_mark": ExtResource("62_ember_mark"),
+&"fire_ring": ExtResource("63_fire_ring"),
+&"root_torch": ExtResource("64_root_torch"),
+&"warm_spread": ExtResource("65_warm_spread")
 })
 volume_db = Dictionary[StringName, float]({})

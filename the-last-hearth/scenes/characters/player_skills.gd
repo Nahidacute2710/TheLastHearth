@@ -78,6 +78,12 @@ func move_factor() -> float:
 	return factor
 
 
+## Maren was hit: running skills that can be interrupted stop.
+func on_owner_hurt() -> void:
+	for slot: SkillData.Slot in _actions:
+		_actions[slot].interrupt()
+
+
 func cancel_all() -> void:
 	for slot: SkillData.Slot in _actions:
 		_actions[slot].cancel()
