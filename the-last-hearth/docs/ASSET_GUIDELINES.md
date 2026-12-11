@@ -261,6 +261,23 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-113 | `env_inn_ledger` Sổ phòng trọ (bàn + chìa khóa phòng) | 32×32 | 1 | P2 | Bàn gỗ nhỏ, sổ mở màu kem, giá treo 3 chìa khóa đồng | `small wooden desk with open guest ledger and a rack of three brass room keys` |
 | ASSET-114 | `itm_ash_road_tin` Hộp Thiếc Đưa Thư (vật phẩm nhiệm vụ) | 16×16 | 1 + lấp lánh 4 | P2 | Hộp thiếc xám móp, dây buộc đỏ | `dented grey tin mail box tied with a faded red cord` |
 
+### 8.10 Lõi chiến đấu C1 (ĐỀ XUẤT 2026-12-11)
+
+> Hiện tất cả là **hình vẽ tạm bằng code** (`_draw`, `Polygon2D`, `ColorRect`), không có file ảnh `_placeholder`. Cột "Placeholder" mô tả cách nhận ra khi chưa có art. Đòn đặc biệt và kỹ năng cần đọc được bằng hình dáng trước, màu sau.
+
+| Id | Asset | Canvas | Animation (hướng × frame) | Ưu tiên | Placeholder | Prompt PixelLab dự kiến (mô tả riêng) |
+|---|---|---|---|---|---|---|
+| ASSET-115 | `env_fire_altar` Bàn Thờ Lửa (cạnh lò sưởi) | 32×32 | 1 + lửa 1×4 | P1 | Khối đá xám, đĩa lửa cam trên đỉnh | `small stone altar with a bowl of living ember fire, carved runes, warm glow` |
+| ASSET-116 | `ui_skill_icons` 10 biểu tượng kỹ năng (Bước Tro, Móc Xích, Cầu Than, Đỡ Lửa, Nổ Than, Vết Than, Vòng Lửa, Mắt Lửa, Đuốc Gốc, Hơi Ấm Lan) | 16×16 ×10 | 1 | P1 | Chấm tròn theo `SkillData.icon_color` | mỗi icon một hình: `ash footprints dash`, `iron chain with hook`, `bridge of glowing coal`, `flaming shield`, `exploding coal lump`, `burning brand mark`, `ring of fire`, `fiery eye`, `torch planted in roots`, `warm hands over ember` |
+| ASSET-117 | `ui_skill_slot` ô kỹ năng + ô đặc biệt (viền, nền, bóng hồi) | 20×20 | 1 + viền đỏ 1×2 | P1 | Ô tối viền đen; ô đặc biệt có hình vuông sáng | `dark iron frame slot for a skill icon, minimal, pixel UI` |
+| ASSET-118 | `ui_warmth_bar` thanh Hơi Ấm | 100×4 | 1 | P1 | Thanh cam 4 vạch trên nền nâu đậm | `thin glowing ember bar, orange, segmented in four` |
+| ASSET-119 | `env_ash_veil` màn tro / `env_cracked_wall` tường nứt / `env_illusory_wall` tường ảo | 16×16 ghép ô | 1 (+ tan 1×4) | P2 | Mảng xám nhạt / đá nâu có vết nứt / đá tối nhòe | `thin curtain of falling ash`, `cracked rock wall`, `rock wall that looks slightly wrong, faint shimmer` |
+| ASSET-120 | `env_chasm` vực, `env_hook_ring` vòng móc sắt, `env_ash_pit` hố tro, `env_dry_roots` rễ khô (cháy) | 16×16 ghép ô; vòng 16×16 | rễ cháy 1×4 | P2 | Ô đen viền xám / vòng tròn sắt / ô xám mềm / rễ nâu vàng, cháy cam | `deep dark chasm edge`, `iron ring bolted into rock`, `pit of soft grey ash`, `tangle of dry roots` + `roots burning` |
+| ASSET-121 | `vfx_skill_*` hiệu ứng kỹ năng (xích, cầu than, vòng lửa, đuốc, dấu than, nổ than, ánh đỡ) | 16–48 | 1×4–6 | P2 | Line2D, vòng, hình tròn màu theo kỹ năng | theo tên kỹ năng ở ASSET-116 |
+| ASSET-122 | `vfx_special_*` đặc biệt vũ khí (Bổ Giáp, dao bay, sóng Nện Đất, Xoay Rìu) | 16–64 | 1×4–6 | P1 | Vệt trắng, dao xám, vòng sóng, vòng xoay | `heavy pick strike cracking armour`, `spinning cleaver`, `ground shockwave ring`, `whirling axe arc` |
+| ASSET-123 | `enm_training_dummy` Hình nộm tập (chỉ phòng thử nghiệm, debug) | 32×32 | 1 + trúng 1×2 | P3 | Thân Thợ Mỏ màu nâu rơm, không di chuyển | `straw training dummy on a post with an iron breastplate` |
+| ASSET-124 | `ui_damage_number` số sát thương nổi (chỉ phòng thử nghiệm) | font | — | P3 | Chữ font chung, trắng / vàng khi chí mạng | không cần art, dùng font Galmuri |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -282,6 +299,7 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.8 | C1: mục 8.10 ASSET-115…124 (Bàn Thờ Lửa, icon kỹ năng, ô HUD, chướng ngại, hiệu ứng, hình nộm, số sát thương) |
 | 2026-12-11 | 0.7 | Lô Rừng Tro: ASSET-090…114 (rừng, quái, boss, tài nguyên, Thợ Săn, sổ phòng trọ) |
 | 2026-12-09 | 0.6 | VS-B chuẩn bị: mục 8 spec toàn bộ asset (ASSET-001…085, ưu tiên P1/P2/P3, prompt PixelLab nháp, ước tính lượt tạo), mục 9 quy trình import + `tools/build_sprite_frames.py` + `SpriteAnimator` |
 | 2026-11-28 | 0.5 | VS-E1: 3 SFX tạm mới; placeholder lò sưởi, lửa, ánh sáng, vỉa than, Than Hồng |

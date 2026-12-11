@@ -74,6 +74,8 @@ KEY_MOUSE_LEFT,Left mouse,Chuột trái
 KEY_MOUSE_RIGHT,Right mouse,Chuột phải
 KEY_MOUSE_MIDDLE,Middle mouse,Chuột giữa
 KEY_MOUSE_OTHER,Mouse %d,Chuột %d
+KEY_MOUSE_RIGHT_SHORT,RMB,C.P
+KEY_MOUSE_OTHER_SHORT,M%d,C%d
 ITEM_EMBER_COAL_NAME,Ember Coal,Than Hồng
 TOAST_DISHES_COOKED,Cooked %d %s,Đã nấu xong %d %s
 PROMPT_TEND_HEARTH,Tend the Hearth,Chăm Ngọn Lửa Gốc
@@ -242,7 +244,7 @@ HINT_PICK_UP,"Walk over mushrooms and loot to pick them up. Strike the glowing c
 HINT_RETURN,"Climb a ladder back up to keep your bag. Fall down here and the bag is lost.","Leo thang về quán để giữ túi đồ. Gục dưới này thì mất túi."
 HINT_COOK,"Your finds are in the stash. Cook at the stove ({interact}), then serve the guests.","Đồ nhặt được đã vào kho. Nấu ở bếp ({interact}), rồi mời khách."
 HINT_KINDLE,You can kindle the Hearth now: use the fireplace ({interact}).,Đã đủ để nhóm Ngọn Lửa Gốc: dùng lò sưởi ({interact}).
-HINT_CHARGE,Hold {attack} to charge a heavy blow.,Giữ {attack} để tụ lực đòn nặng.
+HINT_CHARGE,"The Smith's Hammer alone can charge: hold {attack}, let go at the level you want.","Chỉ Búa Thợ Rèn tụ lực được: giữ {attack}, thả ra ở cấp bạn muốn."
 HINT_DODGE,Press {dodge} to dash through attacks.,Bấm {dodge} để lướt né đòn.
 INTRO_1,"Three days on the Ash Road. At its end, an inn with no light in the windows.","Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn."
 INTRO_2,"The door is not even locked. Inside, the hearth is cold, and a letter waits on the mantel.","Cửa không hề khóa. Bên trong, lò sưởi lạnh tanh, và một lá thư nằm chờ trên bệ lò."
@@ -378,3 +380,17 @@ SKILL_ROOT_TORCH,Root Torch,Đuốc Gốc
 SKILL_ROOT_TORCH_DESC,"Plant a torch of the Root Flame: it clears the ash fog, lights lanterns and burns dry roots nearby.","Cắm một ngọn đuốc Lửa Gốc: xua Sương Tro, thắp đèn lồng và đốt rễ khô ở gần."
 SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
 SKILL_WARM_SPREAD_DESC,Stand still and gather warmth to heal a little. A blow breaks it.,Đứng yên gom hơi ấm để hồi một chút máu. Bị đánh thì đứt.
+HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí có một đòn đặc biệt riêng: {special}.
+HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_move} / {skill_combat} / {skill_spell}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_move} / {skill_combat} / {skill_spell}.
+HINT_ALTAR,Choose your embers at the Fire Altar beside the hearth.,Chọn Tàn Lửa ở Bàn Thờ Lửa cạnh lò sưởi.
+ENEMY_TRAINING_DUMMY_NAME,Training Dummy,Hình Nộm Tập
+TESTROOM_HELP,"TEST ROOM
+1–7 enemies · 8 dummy · 0 clear
+R next weapon · T all skills + Warmth
+F8 reset · F3 back to the inn
+Altar (E): choose skills","PHÒNG THỬ
+1–7 gọi quái · 8 hình nộm · 0 dọn quái
+R đổi vũ khí · T mở hết kỹ năng + Hơi Ấm
+F8 làm lại phòng · F3 về quán
+Bàn thờ (E): chọn kỹ năng"
+TESTROOM_UNLOCKED,"Every skill unlocked, Warmth full.","Đã mở mọi kỹ năng, Hơi Ấm đầy."

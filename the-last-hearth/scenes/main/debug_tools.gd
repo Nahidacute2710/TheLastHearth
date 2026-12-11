@@ -15,6 +15,7 @@ extends Node
 ## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
 ## Ctrl+F9: show the first-play hints again (clears the hint flags) · Ctrl+F10: replay the intro (S4)
 ## Alt+F keys (Lô Rừng Tro): see forest_debug_tools.gd.
+## F8 (C1.6): the test room (weapons, skills, obstacles, armoured dummy); F8 again resets it.
 ## Ctrl+F1: reach the demo goal (Foreman beaten, Hearth level 4, screen not seen yet); the screen opens in the tavern (S5)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
@@ -49,13 +50,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# Alt+F keys belong to ForestDebugTools (R1).
 	if key.alt_pressed:
 		return
-	if key.shift_pressed:
-		_handle_shift_key(key.physical_keycode)
+	handle_debug_key(key.physical_keycode, key.shift_pressed, key.ctrl_pressed)
+
+
+## One debug key (also called by tests).
+func handle_debug_key(keycode: Key, shift: bool, ctrl: bool) -> void:
+	if shift:
+		_handle_shift_key(keycode)
 		return
-	if key.ctrl_pressed:
-		_handle_ctrl_key(key.physical_keycode)
+	if ctrl:
+		_handle_ctrl_key(keycode)
 		return
-	match key.physical_keycode:
+	match keycode:
+		KEY_F8:
+			SceneRouter.go_to(SceneRouter.TEST_ROOM, &"default")
+			print("Debug: test room")
 		KEY_F1:
 			var next_locale: String = "en" if TranslationServer.get_locale().begins_with("vi") else "vi"
 			SaveManager.set_locale(next_locale)

@@ -282,6 +282,8 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Đỡ đòn:** `HurtboxComponent.guard` (Callable) được hỏi trước khi nhận đòn; trả true = chặn.
 - Save v2 thêm trường không bắt buộc `"skills": {"unlocked": [id...], "equipped": {"move"|"combat"|"spell": id}}`; id lạ bị bỏ; Hơi Ấm không lưu.
 - 4 action mới (mục 8): `special`, `skill_move`, `skill_combat`, `skill_spell`.
+- **Phòng thử nghiệm (C1.6, debug):** `scenes/dungeon/test_room.tscn` (`TestRoom extends Level`, id `SceneRouter.TEST_ROOM`), dựng ô bằng code trong `_build_tiles()` trước `super._ready()`. `SceneRouter.is_expedition()` coi nó như chuyến đi (Hơi Ấm, HUD) nhưng `GameState` bỏ qua khi rời phòng (không sang ngày, không cất túi). `DebugTools.handle_debug_key(KEY_F8, ...)` mở phòng. `TrainingDummy extends Enemy` (không nhìn, không đánh). `DamageNumber` chỉ được tạo bởi `TestRoom` (nghe `hurt` của mọi quái thêm vào `_entities`). `SkillHud.get_special_state()` đọc `WeaponSpecial.get_cooldown_ratio()` mỗi frame.
+- **Bot phòng thử nghiệm:** `tests/bot/test_room_bot.gd` (SceneTree), vào bằng F8 rồi chỉ dùng input: 4 vũ khí × 7 loại quái + hình nộm, combo, đặc biệt, kỹ năng ngẫu nhiên; trượt khi có ERROR, vũ khí nào không hạ được quái, hoặc Bổ Giáp không mở giáp hình nộm.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -393,6 +395,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | C1.6 | Mục 6.16: phòng thử nghiệm, hình nộm, số sát thương, ô đặc biệt trên HUD, bot phòng thử nghiệm |
 | 2026-12-11 | C1.4 | Mục 6.16 lõi chiến đấu cải tổ: `AttackStep`, `HitEffects`, `WeaponSpecial`, `CombatArea`, kỹ năng (`SkillData`, `SkillLoadout`, `PlayerSkills`), né sát đòn, đỡ đòn, save `skills` |
 | 2026-12-11 | C1.1 | Input: thêm `special`, `skill_move`, `skill_combat`, `skill_spell` (13 action); save v2, save cũ thành `slot_1.v1.json` |
 | 2026-12-11 | 0.19 | Lô Rừng Tro: mục 6.14 nội dung rừng, 6.15 phòng trọ (`InnBook`, `CustomerDB`, chuỗi nhiệm vụ), save thêm `antler_defeated`, `inn_rooms` |

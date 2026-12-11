@@ -31,6 +31,7 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_gold_changed)
 	GameState.bag.changed.connect(_on_bag_changed)
 	GameState.stash.changed.connect(_check_kindle)
+	EventBus.skills_changed.connect(_on_skills_changed)
 
 
 func _process(delta: float) -> void:
@@ -124,6 +125,10 @@ func _refresh_text() -> void:
 		"interact": key_label(&"interact"),
 		"attack": key_label(&"attack"),
 		"dodge": key_label(&"dodge"),
+		"special": key_label(&"special"),
+		"skill_move": key_label(&"skill_move"),
+		"skill_combat": key_label(&"skill_combat"),
+		"skill_spell": key_label(&"skill_spell"),
 	}
 	_label.text = tr(StringName("HINT_" + String(_current).to_upper())).format(keys)
 
@@ -137,8 +142,16 @@ func _on_level_changed(level_id: StringName) -> void:
 		if GameState.equipped_weapon == null:
 			request(&"take_weapon")
 		_check_kindle()
+		if GameState.skills.has_any():
+			request(&"altar")
 	elif SceneRouter.is_expedition(level_id):
 		request(&"pick_up")
+		if GameState.equipped_weapon != null:
+			request(&"special")
+			if GameState.equipped_weapon.can_charge():
+				request(&"charge")
+		if GameState.skills.has_any():
+			request(&"skills")
 
 
 func _on_weapon_equipped(weapon: WeaponData) -> void:
@@ -156,7 +169,17 @@ func _on_items_stored(_item: ItemData, _count: int) -> void:
 
 
 func _on_enemy_died(_data: EnemyData, _position: Vector2) -> void:
-	request(&"charge")
+	if SceneRouter.in_expedition() and GameState.equipped_weapon != null:
+		request(&"special")
+
+
+func _on_skills_changed() -> void:
+	if not GameState.skills.has_any():
+		return
+	if SceneRouter.in_expedition():
+		request(&"skills")
+	elif _in(SceneRouter.TAVERN):
+		request(&"altar")
 
 
 func _on_health_changed(current: int, maximum: int) -> void:

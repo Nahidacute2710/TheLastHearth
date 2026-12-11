@@ -29,6 +29,7 @@ const WARMTH_PER_SPECIAL_HIT: int = 6
 const WARMTH_PER_NEAR_MISS: int = 10
 const HINT_IDS: Array[StringName] = [
 	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
+	&"special", &"skills", &"altar",
 ]
 
 ## Why the Hearth Flame cannot be kindled (see get_kindle_block()).
@@ -757,12 +758,14 @@ func _notify_session_changed() -> void:
 
 func _on_level_changed(level_id: StringName) -> void:
 	var from_dungeon: bool = SceneRouter.is_expedition(_last_level_id)
+	var from_test_room: bool = _last_level_id == SceneRouter.TEST_ROOM
 	_last_level_id = level_id
 	if not from_dungeon and SceneRouter.is_expedition(level_id):
 		set_warmth(get_run_start_warmth())
 	elif from_dungeon and not SceneRouter.is_expedition(level_id):
 		set_warmth(0)
-	if from_dungeon and level_id == SceneRouter.TAVERN:
+	# The debug test room is outside the game's days: leaving it stores nothing and passes no day.
+	if from_dungeon and level_id == SceneRouter.TAVERN and not from_test_room:
 		_report_stored(_store_and_count())
 		_set_food_buff(null)
 		_set_bonfire_warmth(false)

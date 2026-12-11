@@ -74,7 +74,7 @@ func test_each_trigger_queues_its_hint() -> void:
 	await tree.process_frame
 	var all: Array = banner.call("get_queue")
 	all.append(banner.call("get_current"))
-	for id: StringName in [&"return", &"charge", &"dodge"]:
+	for id: StringName in [&"return", &"special", &"dodge"]:
 		check(all.has(id), "%s queued in the mine" % id)
 	for id: StringName in GameState.HINT_IDS:
 		check(tr(StringName("HINT_" + String(id).to_upper())) != "HINT_" + String(id).to_upper(), "%s has text" % id)

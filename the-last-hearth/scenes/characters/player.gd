@@ -252,6 +252,15 @@ func get_max_health() -> int:
 	return data.max_health + GameState.get_hearth_max_health_bonus() + GameState.max_health_buff
 
 
+## Debug test room: back on her feet with full health after dying there.
+func revive_for_debug() -> void:
+	state = State.NORMAL
+	_sprite.rotation_degrees = 0.0
+	_health.reset(get_max_health())
+	_hurtbox.set_deferred(&"monitorable", true)
+	_hurtbox.start_invulnerability(data.hurt_invulnerability)
+
+
 func heal_full() -> void:
 	if state != State.DEAD:
 		_health.reset()

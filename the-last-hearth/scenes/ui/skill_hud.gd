@@ -1,5 +1,6 @@
 extends Control
 ## C1 HUD part: the Warmth bar under the health pips and the three skill slots at the bottom left.
+## The first slot is the carried weapon's special (right mouse button) with its cooldown shade.
 ## Only on an expedition. A slot with no skill is hidden; one Maren cannot afford is dimmed; a
 ## failed press flashes it. Key names come from the input map; no other words.
 
@@ -17,6 +18,7 @@ const SLOT_DIM: Color = Color(0.35, 0.35, 0.35, 1.0)
 const FAIL_COLOR: Color = Color(0.9, 0.2, 0.15)
 const COOLDOWN_SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
 const FLASH_TIME: float = 0.35
+const SPECIAL_COLOR: Color = Color(0.85, 0.85, 0.8)
 const ACTIONS: Dictionary[SkillData.Slot, StringName] = {
 	SkillData.Slot.MOVE: &"skill_move",
 	SkillData.Slot.COMBAT: &"skill_combat",
@@ -29,6 +31,9 @@ var warmth_max: int = SkillLoadout.WARMTH_MAX
 var _cooldown_left: Dictionary[int, float] = {}
 var _cooldown_total: Dictionary[int, float] = {}
 var _flash_left: Dictionary[int, float] = {}
+## Last drawn special cooldown (0..1), polled from the player's weapon special.
+var _special_ratio: float = 0.0
+var _has_special: bool = false
 
 
 func _ready() -> void:
@@ -43,7 +48,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var busy: bool = false
+	var busy: bool = _poll_special()
 	for slot: int in _cooldown_left.keys():
 		_cooldown_left[slot] = maxf(_cooldown_left[slot] - delta, 0.0)
 		busy = busy or _cooldown_left[slot] > 0.0
@@ -69,6 +74,24 @@ func get_slot_state(slot: SkillData.Slot) -> Dictionary:
 		"cooling": _cooldown_left.get(slot, 0.0) > 0.0,
 		"flashing": _flash_left.get(slot, 0.0) > 0.0,
 	}
+
+
+## State of the special slot as drawn (tests): visible and cooldown ratio.
+func get_special_state() -> Dictionary:
+	return {"visible": visible and _has_special, "cooldown": _special_ratio}
+
+
+func _poll_special() -> bool:
+	var special: WeaponSpecial = null
+	if visible:
+		var level: Level = SceneRouter.get_current_level()
+		var player: Player = level.get_player() if level != null else null
+		special = player.get_attack().get_special() if player != null else null
+	var ratio: float = special.get_cooldown_ratio() if special != null else 0.0
+	var changed: bool = (special != null) != _has_special or not is_equal_approx(ratio, _special_ratio)
+	_has_special = special != null
+	_special_ratio = ratio
+	return changed
 
 
 func _on_warmth_changed(value: int, maximum: int) -> void:
@@ -98,6 +121,9 @@ func _on_skill_failed(slot: int) -> void:
 func _draw() -> void:
 	_draw_bar()
 	var index: int = 0
+	if _has_special:
+		_draw_special(SLOTS_ORIGIN)
+		index += 1
 	for slot: SkillData.Slot in ACTIONS:
 		var skill: SkillData = GameState.skills.get_equipped(slot)
 		if skill != null:
@@ -132,8 +158,21 @@ func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
 	draw_string(font, at + Vector2(SLOT_SIZE - 9.0, 8.0), str(skill.warmth_cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, BAR_COLOR if affordable else SLOT_DIM)
 
 
+func _draw_special(at: Vector2) -> void:
+	var rect: Rect2 = Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE))
+	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
+	draw_rect(rect, SLOT_BG)
+	draw_rect(Rect2(rect.get_center() - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), SPECIAL_COLOR)
+	if _special_ratio > 0.0:
+		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * _special_ratio)), COOLDOWN_SHADE)
+	draw_string(get_theme_default_font(), at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(&"special"), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
+
+
 func _key_name(action: StringName) -> String:
 	for event: InputEvent in InputMap.action_get_events(action):
+		var mouse: InputEventMouseButton = event as InputEventMouseButton
+		if mouse != null:
+			return tr(&"KEY_MOUSE_RIGHT_SHORT") if mouse.button_index == MOUSE_BUTTON_RIGHT else tr(&"KEY_MOUSE_OTHER_SHORT") % mouse.button_index
 		var key: InputEventKey = event as InputEventKey
 		if key != null:
 			var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode

@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C1.6 — Phòng thử nghiệm, ô đặc biệt, gợi ý C1, bot phòng thử (2026-12-11)
+- F8 (bản debug): phòng thử nghiệm với 6 chướng ngại kỹ năng, hình nộm có giáp, đèn lồng, Bàn Thờ Lửa; phím 1–7 gọi từng loại quái, 8 hình nộm, 0 xóa quái, R đổi vũ khí, T mở mọi kỹ năng; số sát thương nổi (chỉ trong phòng); chết thì hồi máu.
+- HUD: ô đòn đặc biệt có bóng hồi chiêu. Gợi ý lần đầu: đặc biệt, tụ lực (Búa), kỹ năng, Bàn Thờ Lửa.
+- Bot phòng thử nghiệm `tests/bot/test_room_bot.gd`. Spec asset ASSET-115…124. Test `test_test_room.gd` (7).
+
 ### C1.5 — 6 kỹ năng còn lại và chướng ngại (2026-12-11)
 - Móc Xích, Cầu Than, Vết Than, Vòng Lửa, Đuốc Gốc, Hơi Ấm Lan.
 - Chướng ngại dùng lại: màn tro, tường nứt, tường ảo, vực + vòng móc, hố tro, rễ khô (`scenes/dungeon/obstacles/`).
