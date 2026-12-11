@@ -12,6 +12,11 @@ extends CharacterBody2D
 ## Sub-classes implement _start_attack_from_chase() and _process_attack(delta) for WINDUP, ATTACK,
 ## RECOVER and STUNNED, and _cancel_attack() for when they are hit or die.
 ## Origin is at the feet so y-sorting works.
+## C1: hits can carry HitEffects. Armor break: super armor is off for a while (hits flinch it).
+## Stun: STUNNED for a while, then CHASE (EnemyData.stun_immune ignores it). An armoured flinch
+## interrupts the attack briefly without stunning. Facing (get_facing) follows the target while
+## chasing and stays locked while winding up / attacking / recovering, so a dodge behind it works
+## for backstabs.
 
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, STUNNED }
 
@@ -25,6 +30,10 @@ const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
 const HURT_FLASH_TIME: float = 0.08
 const DEATH_FADE_TIME: float = 0.3
+## Tints for the C1 statuses (placeholder readability).
+const ARMOR_BROKEN_TINT: Color = Color(0.75, 0.85, 1.0)
+const STUN_TINT: Color = Color(1.0, 0.95, 0.45)
+const STUN_BLINK_INTERVAL: float = 0.12
 
 @export var data: EnemyData
 
@@ -40,6 +49,13 @@ var _unseen_time: float = 0.0
 var _home_set: bool = false
 ## Time (in SEARCH) when the last seen spot was reached, -1 before.
 var _search_arrived_at: float = -1.0
+var _facing: Vector2 = Vector2.DOWN
+var _armor_broken_left: float = 0.0
+## Seconds left of a forced STUNNED / flinch (HURT) pause from HitEffects.
+var _hold_left: float = 0.0
+## Stun of the hit being handled, applied after `hurt` so the stunning hit itself is not multiplied.
+var _pending_stun: float = 0.0
+var _pending_flinch: float = 0.0
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
@@ -53,6 +69,7 @@ func _ready() -> void:
 	_health.reset(data.max_health)
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
+	_hurtbox.effects_received.connect(_on_effects_received)
 
 
 func set_target(new_target: Node2D) -> void:
@@ -65,6 +82,45 @@ func is_dead() -> bool:
 
 func get_health() -> HealthComponent:
 	return _health
+
+
+## Direction the enemy looks at (unit vector). Locked during its own attack.
+func get_facing() -> Vector2:
+	return _facing
+
+
+func is_armor_broken() -> bool:
+	return _armor_broken_left > 0.0
+
+
+## True when hits do not interrupt it right now (super armor that is not broken).
+func has_active_armor() -> bool:
+	return data.super_armor and not is_armor_broken()
+
+
+## Removes the super armor for `seconds` (EnemyData.max_armor_break caps it, bosses).
+func break_armor(seconds: float) -> void:
+	if data.max_armor_break >= 0.0:
+		seconds = minf(seconds, data.max_armor_break)
+	if seconds <= 0.0 or state == State.DEAD:
+		return
+	if _armor_broken_left <= 0.0 and data.super_armor:
+		EventBus.sfx_requested.emit(&"armor_break")
+	_armor_broken_left = maxf(_armor_broken_left, seconds)
+
+
+## Stuns for `seconds`: cancels the attack, stands still. Ignored when EnemyData.stun_immune.
+func stun(seconds: float) -> void:
+	if seconds <= 0.0 or data.stun_immune or state == State.DEAD:
+		return
+	_cancel_attack()
+	velocity = Vector2.ZERO
+	_change_state(State.STUNNED)
+	_hold_left = seconds
+
+
+func is_stunned() -> bool:
+	return state == State.STUNNED
 
 
 ## True when the target is within `radius` and no World wall is in the way.
@@ -85,6 +141,17 @@ func _physics_process(delta: float) -> void:
 		_home_set = true
 	_state_time += delta
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
+	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
+	if _hold_left > 0.0:
+		_hold_left -= delta
+		velocity = velocity.move_toward(Vector2.ZERO, data.knockback_friction * delta)
+		if _hold_left <= 0.0:
+			_hold_left = 0.0
+			_unseen_time = 0.0
+			_change_state(State.CHASE)
+		move_and_slide()
+		_update_tint()
+		return
 	match state:
 		State.IDLE:
 			velocity = Vector2.ZERO
@@ -119,6 +186,7 @@ func _physics_process(delta: float) -> void:
 			_process_attack(delta)
 	move_and_slide()
 	_after_move(delta)
+	_update_facing()
 	_update_tint()
 
 
@@ -168,9 +236,20 @@ func _begin_windup() -> void:
 	EventBus.sfx_requested.emit(data.windup_sfx)
 
 
-## A hit interrupts and pushes back, unless the enemy has super armor and is not stunned.
+## A hit interrupts and pushes back, unless the enemy has super armor (not broken) and is not stunned.
 func _flinches() -> bool:
-	return not data.super_armor or state == State.STUNNED
+	return not data.super_armor or state == State.STUNNED or is_armor_broken()
+
+
+func _update_facing() -> void:
+	if state in [State.WINDUP, State.ATTACK, State.RECOVER, State.HURT, State.STUNNED, State.DEAD]:
+		return
+	if state == State.CHASE and target != null and is_instance_valid(target):
+		var to_target: Vector2 = target.global_position - global_position
+		if to_target.length() > 0.5:
+			_facing = to_target.normalized()
+	elif velocity.length() > 1.0:
+		_facing = velocity.normalized()
 
 
 ## Updates last_seen_position while the target is visible. Switches to SEARCH (and returns false)
@@ -211,6 +290,8 @@ func _walk_to(point: Vector2, speed: float) -> bool:
 
 
 func _change_state(new_state: State) -> void:
+	if new_state != State.STUNNED and new_state != State.HURT:
+		_hold_left = 0.0
 	state = new_state
 	_state_time = 0.0
 	_search_arrived_at = -1.0
@@ -221,11 +302,28 @@ func _update_tint() -> void:
 		_sprite.modulate = HURT_FLASH_COLOR
 	elif _is_telegraphing() and int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0:
 		_sprite.modulate = WINDUP_COLOR
+	elif state == State.STUNNED and _hold_left > 0.0:
+		_sprite.modulate = STUN_TINT if int(_state_time / STUN_BLINK_INTERVAL) % 2 == 0 else Color.WHITE
+	elif is_armor_broken() and data.super_armor:
+		_sprite.modulate = ARMOR_BROKEN_TINT
 	elif state != State.DEAD:
 		_sprite.modulate = Color.WHITE
 
 
+func _on_effects_received(effects: HitEffects, _source: Node2D) -> void:
+	if state == State.DEAD:
+		return
+	if effects.armor_break > 0.0:
+		break_armor(effects.armor_break)
+	_pending_stun = maxf(_pending_stun, effects.stun)
+	_pending_flinch = maxf(_pending_flinch, effects.armored_flinch)
+
+
 func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
+	var stun_seconds: float = _pending_stun
+	var flinch_seconds: float = _pending_flinch
+	_pending_stun = 0.0
+	_pending_flinch = 0.0
 	if state == State.DEAD:
 		return
 	_flash_time_left = HURT_FLASH_TIME
@@ -237,7 +335,16 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 		last_seen_position = source.global_position
 	elif target != null and is_instance_valid(target):
 		last_seen_position = target.global_position
+	if stun_seconds > 0.0 and not data.stun_immune:
+		stun(stun_seconds)
+		return
 	if not _flinches():
+		if flinch_seconds > 0.0 and not data.stun_immune:
+			_cancel_attack()
+			velocity = Vector2.ZERO
+			_change_state(State.HURT)
+			_hold_left = flinch_seconds
+			return
 		# Armoured: keeps attacking; an unaware one turns toward the hit.
 		if state == State.IDLE or state == State.SEARCH or state == State.RETURN:
 			_unseen_time = 0.0

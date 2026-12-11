@@ -1,40 +1,61 @@
 class_name PlayerAttack
 extends Node2D
-## Weapon pivot of the player. Rotates toward the aim direction, shows the swing placeholder
-## and drives the hitbox using the equipped WeaponData from GameState.
-## L3: holding the attack button charges; releasing after WeaponData.charge_time swings a charged
-## attack (more damage, bigger circle, more knockback), releasing earlier swings a normal attack.
-## S0: reads the carried weapon with its forge upgrades (GameState.get_active_weapon()). A swing can be
-## critical (WeaponData.crit_chance): damage × crit_multiplier and a brighter arc.
+## Weapon pivot of the player (C1 redesign, docs/redesign/WEAPONS.md). Runs the carried weapon's
+## combo step by step: startup (telegraph drawn, no damage) → active (hitbox on, arc shown) →
+## recovery. A press during a step is buffered and continues the combo when the step ends; a press
+## after it continues it inside WeaponData.chain_window (or the rhythm window of the axe). The Smith
+## Hammer charges instead (3 levels, see _charge_*). The special (right mouse button) is a
+## WeaponSpecial child created per weapon. Reads GameState.get_active_weapon() (forge upgrades).
 
 signal attack_landed(hurtbox: HurtboxComponent)
 
-## Hit circle radius in player.tscn (WeaponData.hit_radius scales from it).
+enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
+
+## Hit circle radius in player.tscn (radii scale from it).
 const BASE_HIT_RADIUS: float = 11.0
 ## The swing arc is drawn this far behind the hit circle centre.
 const SWING_SPRITE_BACK: float = 4.0
-const CHARGED_TINT_BOOST: float = 1.4
-const CHARGED_SWING_TIME_FACTOR: float = 1.4
-## Arc colour of a critical swing 🧪.
+const FINISHER_TINT_BOOST: float = 1.4
+## Arc colour of a critical or backstab hit 🧪.
 const CRIT_TINT: Color = Color(1.0, 0.9, 0.55)
+const STARTUP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.45)
 const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
+const SPECIALS: Dictionary[StringName, String] = {
+	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
+}
 
-## True when the last swing was a charged one.
+## Returns the global aim point (set by Player); used by hold-to-repeat.
+var aim_provider: Callable = Callable()
+## Facts about the last step that went active (tests, bot, HUD).
 var last_swing_charged: bool = false
-## True when the last swing was critical.
+var last_charge_level: int = 0
 var last_swing_crit: bool = false
-## True when the last swing finished a swing chain (WeaponData.combo_every, R3).
 var last_swing_combo: bool = false
-## Rolls critical swings; tests can seed it.
+var last_step_index: int = -1
+## Hurtboxes the current activation backstabbed.
+var last_backstabs: int = 0
+## Rolls critical hits; tests can seed it.
 var crit_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
-var _cooldown_left: float = 0.0
-var _swing_left: float = 0.0
-## Seconds the attack has been held; negative when not charging.
+var _phase: Phase = Phase.IDLE
+var _phase_left: float = 0.0
+var _step: AttackStep = null
+var _step_index: int = -1
+var _step_charge_level: int = 0
+var _since_active_end: float = INF
+var _since_step_start: float = INF
+var _buffered: bool = false
+var _buffer_time: float = 0.0
+var _buffer_direction: Vector2 = Vector2.RIGHT
+var _eager: bool = false
+var _attack_held: bool = false
 var _charge_held: float = -1.0
-## Normal swings in the current chain, and seconds since the last swing (R3).
-var _chain_count: int = 0
-var _since_swing: float = INF
+var _charge_level: int = 0
+var _special: WeaponSpecial = null
+var _special_weapon: StringName = &""
+var _backstabbed: Array[HurtboxComponent] = []
+var _arc_left: float = 0.0
+var _weapon_id: StringName = &""
 
 @onready var _hitbox: HitboxComponent = $Hitbox
 @onready var _swing_sprite: Sprite2D = $SwingSprite
@@ -43,138 +64,406 @@ var _since_swing: float = INF
 func _ready() -> void:
 	_hitbox.attacker = owner as Node2D
 	_hitbox.hit_landed.connect(_on_hit_landed)
+	_hitbox.damage_modifier = _backstab_bonus
 	_swing_sprite.visible = false
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
-	_since_swing += delta
-	if _swing_left > 0.0:
-		_swing_left -= delta
-		if _swing_left <= 0.0:
-			_swing_sprite.visible = false
-	if _charge_held >= 0.0:
-		var weapon: WeaponData = GameState.get_active_weapon()
-		if weapon == null:
-			cancel_charge()
-			return
-		var was_full: bool = _charge_held >= weapon.charge_time
-		_charge_held += delta
-		if not was_full and _charge_held >= weapon.charge_time:
-			EventBus.sfx_requested.emit(&"charge_ready")
-
-
-## Normal swing right away. Returns true when a swing started.
-func attack_towards(direction: Vector2) -> bool:
 	var weapon: WeaponData = GameState.get_active_weapon()
-	if weapon == null or _cooldown_left > 0.0:
+	_check_weapon(weapon)
+	_since_active_end += delta
+	_since_step_start += delta
+	if _arc_left > 0.0:
+		_arc_left -= delta
+		if _arc_left <= 0.0:
+			_swing_sprite.visible = false
+	if _phase != Phase.IDLE:
+		_phase_left -= delta
+		if _phase_left <= 0.0:
+			_advance_phase()
+	if _charge_held >= 0.0:
+		_tick_charge(weapon, delta)
+	elif _phase == Phase.IDLE and _attack_held and weapon != null and weapon.hold_repeats:
+		press_attack(_aim_direction())
+	if _phase == Phase.STARTUP:
+		queue_redraw()
+
+
+## Attack button pressed. Swings now (returns true), starts the charge (true), or buffers the press
+## for the end of the current step (false).
+func press_attack(direction: Vector2) -> bool:
+	_attack_held = true
+	var weapon: WeaponData = GameState.get_active_weapon()
+	_check_weapon(weapon)
+	if weapon == null or weapon.combo.is_empty() or (_special != null and _special.blocks_attack()):
 		return false
-	_swing(weapon, direction, false)
-	return true
+	if weapon.can_charge():
+		return begin_charge()
+	if _phase != Phase.IDLE:
+		_buffered = true
+		_buffer_time = _since_step_start
+		_buffer_direction = direction
+		return false
+	return _start_next(weapon, direction, _since_step_start)
 
 
-## Starts charging (attack button pressed). Returns true when charging started.
+## One press that is never buffered (tests, debug): true when a step (or the charge) started now.
+func attack_towards(direction: Vector2) -> bool:
+	if _phase != Phase.IDLE:
+		return false
+	var started: bool = press_attack(direction)
+	_attack_held = false
+	return started
+
+
+## Attack button released: releases the hammer's charge.
+func release_attack(direction: Vector2) -> bool:
+	_attack_held = false
+	return release_charge(direction) if _charge_held >= 0.0 else false
+
+
 func begin_charge() -> bool:
-	if GameState.get_active_weapon() == null or _charge_held >= 0.0 or _cooldown_left > 0.0:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null or not weapon.can_charge() or _charge_held >= 0.0 or _phase != Phase.IDLE:
 		return false
 	_charge_held = 0.0
+	_charge_level = 0
 	EventBus.sfx_requested.emit(&"charge_up")
 	return true
 
 
-## Attack button released: charged swing when held long enough, else a normal swing.
-## Returns true when a swing started.
+## Swings at the charge level reached (level 0 = the normal swing with its startup).
 func release_charge(direction: Vector2) -> bool:
 	var weapon: WeaponData = GameState.get_active_weapon()
 	if _charge_held < 0.0 or weapon == null:
 		cancel_charge()
 		return false
-	var full: bool = _charge_held >= weapon.charge_time
-	_charge_held = -1.0
-	_swing(weapon, direction, full)
+	var level: int = _charge_level
+	cancel_charge()
+	if level <= 0:
+		return _start_next(weapon, direction, INF)
+	_start_step(weapon, weapon.charge_steps[level - 1], -1, direction, level)
 	return true
 
 
 func cancel_charge() -> void:
 	_charge_held = -1.0
+	_charge_level = 0
 
 
 func is_charging() -> bool:
 	return _charge_held >= 0.0
 
 
-## 0..1 while charging (1 = a release now gives a charged swing), 0 otherwise.
+func get_charge_level() -> int:
+	return _charge_level
+
+
+## 0..1 toward the top charge level, 0 when not charging.
 func get_charge_ratio() -> float:
 	var weapon: WeaponData = GameState.get_active_weapon()
-	if _charge_held < 0.0 or weapon == null:
+	if _charge_held < 0.0 or weapon == null or not weapon.can_charge():
 		return 0.0
-	return clampf(_charge_held / maxf(weapon.charge_time, 0.01), 0.0, 1.0)
+	return clampf(_charge_held / maxf(weapon.charge_levels[weapon.charge_levels.size() - 1], 0.01), 0.0, 1.0)
 
 
+## Special button pressed / released.
+func press_special(direction: Vector2) -> bool:
+	_check_weapon(GameState.get_active_weapon())
+	if _special == null or is_charging() or _phase in [Phase.STARTUP, Phase.ACTIVE]:
+		return false
+	if _phase == Phase.RECOVERY:
+		_end_step()
+	return _special.press(direction)
+
+
+func release_special() -> void:
+	if _special != null:
+		_special.release()
+
+
+func get_special() -> WeaponSpecial:
+	return _special
+
+
+## Any step (startup, active or recovery) or a running special.
 func is_swinging() -> bool:
-	return _swing_left > 0.0
+	return _phase != Phase.IDLE or (_special != null and _special.is_busy())
 
 
-## Normal swings already in the current chain (0 when the chain has lapsed).
-func get_chain_count() -> int:
+func get_phase() -> Phase:
+	return _phase
+
+
+## Seconds the current (or last) step lasts from start to end of recovery (animation timing).
+func get_step_duration() -> float:
 	var weapon: WeaponData = GameState.get_active_weapon()
-	return _chain_count if weapon != null and _since_swing <= weapon.combo_window else 0
+	if _step == null or weapon == null:
+		return 0.0
+	return (_step.startup + _step.active + _step.recovery) * weapon.timing_factor
 
 
-## Radius of the hit circle of the last swing (for tests and debug).
+## Movement speed multiplier now.
+func get_move_factor() -> float:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null:
+		return 1.0
+	if _special != null and (_special.is_busy() or _special.blocks_attack()):
+		return _special.move_factor()
+	if is_charging():
+		return weapon.charge_move_factor
+	return weapon.swing_move_factor if _phase != Phase.IDLE else 1.0
+
+
+## True when a dodge may start now (it cancels recovery; the cleaver's also cancels startup).
+func can_dodge() -> bool:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if _special != null and not _special.can_dodge():
+		return false
+	match _phase:
+		Phase.ACTIVE:
+			return false
+		Phase.STARTUP:
+			return weapon != null and weapon.dodge_cancels_startup
+	return true
+
+
+func cancel_for_dodge() -> void:
+	cancel_charge()
+	_buffered = false
+	if _special != null:
+		_special.cancel()
+	if _phase != Phase.IDLE:
+		_end_step()
+
+
+## Maren was hit. Returns true when she staggers (false: a steady charge or an uninterruptible
+## special keeps her on her feet). Charges and startups are lost either way.
+func on_owner_hurt() -> bool:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if _special != null and _special.is_uninterruptible():
+		return false
+	if _special != null:
+		_special.interrupt()
+	var steady: bool = is_charging() and weapon != null and _charge_level >= weapon.charge_steady_level
+	cancel_charge()
+	_buffered = false
+	if _phase != Phase.IDLE:
+		_end_step()
+	return not steady
+
+
+func cancel_all() -> void:
+	cancel_charge()
+	_attack_held = false
+	if _special != null:
+		_special.cancel()
+	if _phase != Phase.IDLE:
+		_end_step()
+
+
+## Radius of the hit circle of the last hit (tests and debug).
 func get_hit_radius() -> float:
 	return BASE_HIT_RADIUS * _hitbox.scale.x
 
 
-func _swing(weapon: WeaponData, direction: Vector2, charged: bool) -> void:
+## One hit with the pivot hitbox, used by specials: aims, sets damage/effects, turns the hitbox on.
+func strike(direction: Vector2, reach: float, radius: float, damage: int, knockback: float, effects: HitEffects, active_time: float, tint: Color, mining: int = -1) -> void:
 	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
-	var radius: float = weapon.hit_radius * (weapon.charged_size_factor if charged else 1.0)
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
-	_hitbox.position = Vector2(weapon.reach + radius - weapon.hit_radius, 0.0)
-	var damage: int = (weapon.charged_damage if charged else weapon.damage) + GameState.get_food_damage_bonus()
-	var knockback: float = weapon.charged_knockback if charged else weapon.knockback
-	last_swing_combo = _advance_chain(weapon, charged)
-	if last_swing_combo:
-		damage += weapon.combo_damage_bonus
-		knockback += weapon.combo_knockback_bonus
+	_hitbox.position = Vector2(reach, 0.0)
+	_hitbox.damage = damage
+	_hitbox.knockback_force = knockback
+	_hitbox.effects = effects
+	var weapon: WeaponData = GameState.get_active_weapon()
+	_hitbox.mining_damage = mining if mining >= 0 else (weapon.mining_damage if weapon != null else 1)
+	_hitbox.chopping_damage = _hitbox.mining_damage if mining >= 0 else (weapon.get_chopping_damage() if weapon != null else 1)
+	_backstabbed.clear()
+	last_backstabs = 0
+	last_swing_crit = false
+	_hitbox.activate(active_time)
+	_show_arc(_hitbox.position.x, _hitbox.scale, tint, active_time)
+
+
+func _start_next(weapon: WeaponData, direction: Vector2, since_start: float) -> bool:
+	var index: int = 0
+	var penalty: bool = false
+	if weapon.rhythm_max > 0.0:
+		if _step_index >= 0 and since_start >= weapon.rhythm_min and since_start <= weapon.rhythm_max:
+			index = (_step_index + 1) % weapon.combo.size()
+		elif _step_index >= 0 and since_start < weapon.rhythm_min:
+			penalty = true
+	elif _step_index >= 0 and (since_start == -1.0 or _since_active_end <= weapon.chain_window):
+		index = (_step_index + 1) % weapon.combo.size()
+	_eager = penalty
+	_start_step(weapon, weapon.combo[index], index, direction, 0)
+	if weapon.rhythm_max > 0.0 and index > 0:
+		EventBus.sfx_requested.emit(&"rhythm_tick")
+	return true
+
+
+func _start_step(weapon: WeaponData, step: AttackStep, index: int, direction: Vector2, charge_level: int) -> void:
+	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
+	_step = step
+	_step_index = index if index >= 0 else -1
+	_step_charge_level = charge_level
+	_since_step_start = 0.0
+	_buffered = false
+	_phase = Phase.STARTUP
+	_phase_left = step.startup * weapon.timing_factor
+	if _phase_left <= 0.0:
+		_advance_phase()
+	queue_redraw()
+
+
+func _advance_phase() -> void:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null or _step == null:
+		_end_step()
+		return
+	match _phase:
+		Phase.STARTUP:
+			_phase = Phase.ACTIVE
+			_phase_left = _step.active * weapon.timing_factor
+			_go_active(weapon)
+		Phase.ACTIVE:
+			_phase = Phase.RECOVERY
+			_since_active_end = 0.0
+			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * weapon.timing_factor
+		Phase.RECOVERY:
+			_end_step()
+			if _buffered:
+				_buffered = false
+				var held: bool = _attack_held
+				_start_next(weapon, _buffer_direction, _buffer_time if weapon.rhythm_max > 0.0 else -1.0)
+				_attack_held = held
+	queue_redraw()
+
+
+func _end_step() -> void:
+	_phase = Phase.IDLE
+	_phase_left = 0.0
+	_hitbox.deactivate()
+	queue_redraw()
+
+
+func _go_active(weapon: WeaponData) -> void:
+	var step: AttackStep = _step
+	var radius: float = step.hit_radius + weapon.radius_bonus
+	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
+	_hitbox.position = Vector2(step.reach, 0.0)
+	var damage: int = weapon.damage + step.damage_bonus + GameState.get_food_damage_bonus()
+	if step.finisher:
+		damage += weapon.finisher_damage_bonus
+	if _step_charge_level > 0:
+		damage += weapon.charge_damage_bonus
 	last_swing_crit = weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
 	if last_swing_crit:
 		damage = roundi(damage * weapon.crit_multiplier)
 	_hitbox.damage = damage
-	_hitbox.mining_damage = weapon.mining_damage * (weapon.charged_mining_factor if charged else 1)
-	_hitbox.chopping_damage = weapon.get_chopping_damage() * (weapon.charged_mining_factor if charged else 1)
-	_hitbox.knockback_force = knockback
-	_hitbox.activate(weapon.hit_active_time)
-	_swing_sprite.position = Vector2(_hitbox.position.x - SWING_SPRITE_BACK, 0.0)
-	_swing_sprite.scale = _hitbox.scale
-	_swing_sprite.modulate = CRIT_TINT if last_swing_crit else weapon.swing_tint * (CHARGED_TINT_BOOST if charged or last_swing_combo else 1.0)
-	_swing_sprite.modulate.a = 1.0
+	_hitbox.knockback_force = step.knockback + weapon.knockback_bonus
+	_hitbox.mining_damage = weapon.mining_damage + step.mining_bonus
+	_hitbox.chopping_damage = weapon.get_chopping_damage() + step.mining_bonus
+	_hitbox.effects = _effects_for(weapon, step)
+	_backstabbed.clear()
+	last_backstabs = 0
+	last_swing_charged = _step_charge_level > 0
+	last_charge_level = _step_charge_level
+	last_swing_combo = step.finisher
+	last_step_index = _step_index
+	_hitbox.activate(_phase_left)
+	var tint: Color = CRIT_TINT if last_swing_crit else weapon.swing_tint * (FINISHER_TINT_BOOST if step.finisher or last_swing_charged else 1.0)
+	_show_arc(step.reach, _hitbox.scale, tint, _phase_left + 0.04)
+	EventBus.sfx_requested.emit(step.sfx)
+
+
+func _effects_for(weapon: WeaponData, step: AttackStep) -> HitEffects:
+	var effects: HitEffects = HitEffects.new()
+	effects.armored_flinch = step.armored_flinch
+	var level: int = _step_charge_level
+	if level > 0 and level <= weapon.charge_armor_break.size():
+		effects.armor_break = weapon.charge_armor_break[level - 1]
+	if level > 0 and level <= weapon.charge_stun.size():
+		effects.stun = weapon.charge_stun[level - 1]
+	return null if effects.is_empty() else effects
+
+
+func _show_arc(reach: float, hit_scale: Vector2, tint: Color, duration: float) -> void:
+	_swing_sprite.position = Vector2(reach - SWING_SPRITE_BACK, 0.0)
+	_swing_sprite.scale = hit_scale
+	_swing_sprite.modulate = Color(tint.r, tint.g, tint.b, 1.0)
 	_swing_sprite.visible = true
-	_swing_left = weapon.swing_duration * (CHARGED_SWING_TIME_FACTOR if charged else 1.0)
-	_cooldown_left = weapon.attack_cooldown
-	last_swing_charged = charged
-	if last_swing_combo:
-		EventBus.sfx_requested.emit(&"axe_combo")
-	else:
-		EventBus.sfx_requested.emit(&"swing_heavy" if charged else &"swing")
+	_arc_left = maxf(duration, 0.05)
 
 
-## Counts a swing into the chain; true when it is the chain finisher. A charged swing breaks the chain.
-func _advance_chain(weapon: WeaponData, charged: bool) -> bool:
-	if weapon.combo_every <= 0 or charged:
-		_chain_count = 0
-		_since_swing = 0.0
-		return false
-	_chain_count = _chain_count + 1 if _since_swing <= weapon.combo_window else 1
-	_since_swing = 0.0
-	if _chain_count >= weapon.combo_every:
-		_chain_count = 0
-		return true
-	return false
+func _tick_charge(weapon: WeaponData, delta: float) -> void:
+	if weapon == null or not weapon.can_charge():
+		cancel_charge()
+		return
+	_charge_held += delta
+	var level: int = 0
+	for needed: float in weapon.charge_levels:
+		if _charge_held >= needed:
+			level += 1
+	if level > _charge_level:
+		_charge_level = level
+		EventBus.sfx_requested.emit(StringName("charge_lv%d" % mini(level, 3)))
+	if _charge_held >= weapon.charge_auto_release:
+		release_charge(_aim_direction())
+
+
+func _aim_direction() -> Vector2:
+	if aim_provider.is_valid():
+		return (aim_provider.call() as Vector2) - global_position
+	return Vector2.RIGHT.rotated(rotation)
+
+
+## A weapon change (rack, debug) drops the running step/charge/special and restarts the combo.
+func _check_weapon(weapon: WeaponData) -> void:
+	var weapon_id: StringName = weapon.id if weapon != null else &""
+	if weapon_id != _weapon_id:
+		_weapon_id = weapon_id
+		cancel_all()
+		_step_index = -1
+	_sync_special(weapon)
+
+
+func _sync_special(weapon: WeaponData) -> void:
+	var wanted: StringName = weapon.id if weapon != null and SPECIALS.has(weapon.special_id) else &""
+	if _special != null and _special_weapon == wanted:
+		_special.weapon = weapon
+		return
+	if _special != null:
+		_special.cancel()
+		_special.queue_free()
+		_special = null
+	_special_weapon = wanted
+	if wanted == &"":
+		return
+	_special = (load(SPECIALS[weapon.special_id]) as GDScript).new() as WeaponSpecial
+	_special.attack = self
+	_special.weapon = weapon
+	_special.name = "Special"
+	add_child(_special)
+
+
+## HitboxComponent.damage_modifier: backstab bonus on an unarmoured enemy hit from behind.
+func _backstab_bonus(hurtbox: HurtboxComponent) -> int:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	var enemy: Enemy = hurtbox.owner as Enemy
+	if weapon == null or weapon.backstab_bonus <= 0 or enemy == null or enemy.has_active_armor():
+		return 0
+	var to_attacker: Vector2 = ((owner as Node2D).global_position - enemy.global_position).normalized()
+	if to_attacker.dot(-enemy.get_facing()) < cos(deg_to_rad(weapon.backstab_cone * 0.5)):
+		return 0
+	_backstabbed.append(hurtbox)
+	last_backstabs += 1
+	return weapon.backstab_bonus
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
-	if last_swing_crit and not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage:
+	var creature: bool = not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage
+	if creature and (last_swing_crit or _backstabbed.has(hurtbox)):
 		_crit_feedback(hurtbox.global_position)
 	attack_landed.emit(hurtbox)
 
@@ -186,3 +475,14 @@ func _crit_feedback(at: Vector2) -> void:
 	var level: Node = SceneRouter.get_current_level()
 	(level if level != null else get_tree().current_scene).add_child(flash)
 	flash.global_position = at
+
+
+## Startup telegraph: a faint circle where the hit will land, filling as the step comes out.
+func _draw() -> void:
+	if _phase != Phase.STARTUP or _step == null:
+		return
+	var weapon: WeaponData = GameState.get_active_weapon()
+	var total: float = maxf(_step.startup * (weapon.timing_factor if weapon != null else 1.0), 0.01)
+	var progress: float = clampf(1.0 - _phase_left / total, 0.0, 1.0)
+	var radius: float = _step.hit_radius + (weapon.radius_bonus if weapon != null else 0.0)
+	draw_arc(Vector2(_step.reach, 0.0), radius * (0.4 + 0.6 * progress), 0.0, TAU, 16, STARTUP_COLOR, 1.0)

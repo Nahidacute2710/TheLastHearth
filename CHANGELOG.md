@@ -4,7 +4,17 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
-### C0 — Thiết kế (2026-12-11, chỉ tài liệu, chờ duyệt)
+### C1.2 — Combo theo bước, tụ lực Búa, Bổ Giáp (2026-12-11)
+- `AttackStep` + `WeaponData` mới: mỗi vũ khí một chuỗi nhát riêng (Cuốc 3 nhát, Dao 4 nhát giữ chuột, Búa nặng, Rìu theo nhịp). Bỏ tụ lực chung; chỉ Búa tụ lực 3 cấp (phá giáp, choáng).
+- Chuột phải = đặc biệt (`WeaponSpecial`); Cuốc có Bổ Giáp. Dao đánh lén sau lưng.
+- Quái: mất giáp, choáng, khựng qua giáp (`HitEffects`), hướng nhìn. Boss miễn choáng tạm thời.
+- 11 âm thanh tạm mới. Lò Rèn dùng trường mới. Bỏ `test_charge_attack.gd`, thêm `test_weapon_moveset.gd` (12).
+
+### C1.1 — Phím mới + save v2 (2026-12-11)
+- 4 action: `special` (chuột phải), `skill_move` (Shift), `skill_combat` (Q), `skill_spell` (F), đổi được trong Cài đặt.
+- `save_version` 2; save cũ được giữ thành `slot_1.v1.json`, menu báo "phiên bản cũ, hãy chơi mới". Test `test_save_v2.gd` (5).
+
+### C0 — Thiết kế (2026-12-11, chỉ tài liệu, ✅ đã duyệt)
 - Thư mục `the-last-hearth/docs/redesign/`: `WEAPONS.md`, `SKILLS.md`, `BOSSES.md`, `MINE_LEVEL_DESIGN.md`, `UNLOCKS.md`, `BLESSINGS.md`, `MIGRATION.md`, `PLAN.md`, `README.md`.
 - `STORY_BIBLE.md` mục 5: chủ đề Lửa = Ký Ức, mạch 4 khu, đồ cốt truyện Mỏ, Mảnh Ký Ức (bản nháp).
 - Không đổi code.

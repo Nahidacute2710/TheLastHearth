@@ -148,7 +148,7 @@ func test_forest_rooms_have_trunks_and_bushes() -> void:
 	check(bushes >= 4, "bushes in the forest rooms (%d)" % bushes)
 
 
-func test_axe_third_swing_in_a_row_hits_harder() -> void:
+func test_axe_third_swing_on_the_beat_hits_harder() -> void:
 	await start_main()
 	_state().call("equip_weapon", load(AXE))
 	var attack: PlayerAttack = player().get_node("WeaponPivot") as PlayerAttack
@@ -156,36 +156,39 @@ func test_axe_third_swing_in_a_row_hits_harder() -> void:
 	var audio: Node = main.find_child("Audio", true, false)
 	var damages: Array[int] = []
 	var combos: Array[bool] = []
+	(audio.get("played") as Array).clear()
 	for i: int in 4:
 		check(attack.attack_towards(Vector2.RIGHT), "swing %d" % (i + 1))
+		await wait(0.2)
 		damages.append(hitbox.damage)
 		combos.append(attack.last_swing_combo)
-		if i == 1:
-			(audio.get("played") as Array).clear()
-		await wait(0.45)
-	check_eq(damages, [2, 2, 4, 2] as Array[int], "third swing +2 damage, then the chain starts again")
+		await wait(0.4)
+	check_eq(damages, [2, 2, 4, 2] as Array[int], "on the beat: third swing +2 damage, then the combo starts again")
 	check_eq(combos, [false, false, true, false] as Array[bool], "only the third is a finisher")
 	check((audio.get("played") as Array).has(&"axe_combo"), "the finisher has its own sound")
+	check((audio.get("played") as Array).has(&"rhythm_tick"), "an on-beat swing ticks")
 	await wait(1.0)
-	check_eq(attack.get_chain_count(), 0, "a pause breaks the chain")
 	attack.attack_towards(Vector2.RIGHT)
-	await wait(0.45)
+	await wait(0.15)
+	check_eq(attack.last_step_index, 0, "a pause off the beat starts over")
+	# Eager: pressing again too early (before rhythm_min) restarts at step 1 with extra recovery.
+	await wait(1.0)
 	attack.attack_towards(Vector2.RIGHT)
-	await wait(0.45)
-	attack.begin_charge()
-	await wait(0.8)
-	attack.release_charge(Vector2.RIGHT)
-	check(not attack.last_swing_combo, "a charged swing is not a finisher")
-	await wait(0.45)
-	attack.attack_towards(Vector2.RIGHT)
-	check_eq(hitbox.damage, 2, "the charged swing broke the chain")
+	await wait(0.05)
+	check(not attack.press_attack(Vector2.RIGHT), "an early press is buffered")
+	attack.release_attack(Vector2.RIGHT)
+	await wait(0.5)
+	check_eq(attack.last_step_index, 0, "an eager press does not continue the combo")
 	var pickaxe: WeaponData = load(PICKAXE)
 	_state().call("equip_weapon", pickaxe)
-	await wait(0.5)
+	await wait(0.8)
+	var pickaxe_damage: Array[int] = []
 	for i: int in 3:
 		attack.attack_towards(Vector2.RIGHT)
-		await wait(0.4)
-	check(not attack.last_swing_combo, "other weapons have no chain")
+		await wait(0.2)
+		pickaxe_damage.append(hitbox.damage)
+		await wait(0.25)
+	check_eq(pickaxe_damage, [2, 2, 3] as Array[int], "the pickaxe chains in its window: 2 / 2 / 3")
 
 
 func test_axe_forges_three_levels() -> void:
@@ -194,10 +197,9 @@ func test_axe_forges_three_levels() -> void:
 	check_eq(axe.max_forge_level(), 3, "three forge levels")
 	var forged: WeaponData = _state().call("forged_weapon", axe, 3)
 	check_eq(forged.get_chopping_damage(), 5, "chopping 4 + 1")
-	check_eq(forged.combo_damage_bonus, 4, "finisher bonus 2 + 1 + 1")
+	check_eq(forged.finisher_damage_bonus, 2, "finisher bonus +1 +1")
 	check_eq(forged.damage, 3, "damage 2 + 1")
-	check_eq(forged.charged_damage, 7, "charged 5 + 2")
-	check(forged.attack_cooldown < axe.attack_cooldown, "faster swings")
+	check(forged.timing_factor < axe.timing_factor, "faster swings")
 	check_eq(axe.get_chopping_damage(), 4, "the base weapon is unchanged")
 	var last_gold: int = 0
 	for i: int in 3:

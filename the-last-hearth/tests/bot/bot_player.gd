@@ -814,7 +814,7 @@ func _fight(level: Node, player: Player, target: Node2D, delta: float) -> void:
 		return
 	var aim: Vector2 = target.global_position + Vector2(0, -6 if target is Enemy else -5)
 	aim += Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * float(_style["aim_error"])
-	var reach: float = weapon.reach + weapon.hit_radius * 0.8
+	var reach: float = weapon.get_reach() * 0.85
 	var d: float = player.global_position.distance_to(target.global_position)
 	if d > reach:
 		if _charge_held < 0.0:
@@ -826,14 +826,24 @@ func _fight(level: Node, player: Player, target: Node2D, delta: float) -> void:
 	input.point_world(aim)
 	if _charge_held >= 0.0:
 		_charge_held += delta
-		if _charge_held >= weapon.charge_time + 0.05 and d <= reach * 1.2:
+		var wanted: float = weapon.charge_levels[mini(1, weapon.charge_levels.size() - 1)] + 0.05 if weapon.can_charge() else 0.0
+		if _charge_held >= wanted and d <= reach * 1.2:
 			_release_charge(player, aim)
-		elif _charge_held > weapon.charge_time + 1.5:
+		elif _charge_held > wanted + 1.0:
 			_release_charge(player, aim)
 		return
-	if d <= reach * 1.1 and _time - _last_swing >= weapon.attack_cooldown + 0.02:
+	# C1: the pickaxe's Armor Break on armoured enemies whenever it is ready.
+	var special: WeaponSpecial = player.get_attack().get_special()
+	if target is Enemy and (target as Enemy).has_active_armor() and special != null \
+			and weapon.special_id == &"armor_break" and special.cooldown_left <= 0.0 and not special.is_busy() \
+			and d <= reach * 1.3:
+		input.tap(&"special")
+		_last_swing = _time + 0.5
+		logged.emit(&"special", {"id": String(weapon.special_id)})
+		return
+	if d <= reach * 1.1 and _time - _last_swing >= weapon.get_first_step_time() + 0.02:
 		var calm: bool = not (target is Enemy) or (target as Enemy).state in [Enemy.State.RECOVER, Enemy.State.STUNNED, Enemy.State.HURT, Enemy.State.IDLE]
-		if target is Enemy and calm and rng.randf() < float(_style["charge"]):
+		if weapon.can_charge() and target is Enemy and calm and rng.randf() < float(_style["charge"]):
 			input.press(&"attack")
 			_charge_held = 0.0
 		else:

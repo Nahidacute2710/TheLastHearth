@@ -465,6 +465,109 @@ def antler_roar(rng):
     ]
 
 
+# --- C1 combat core -------------------------------------------------------------------------
+
+
+def armor_break_windup(rng):
+    # C1: pickaxe raised overhead, a scraping metal rasp rising in pitch.
+    length = 0.33
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (900 + 1400 * t / length) / RATE
+        rasp = math.sin(2 * math.pi * phase) * (0.5 + 0.5 * noise(rng))
+        out.append(rasp * envelope(t, length, 0.03, 0.05) * 0.3)
+    return out
+
+
+def armor_break(rng):
+    # C1: armor cracks: a hard "clack" plus a short crumble.
+    length = 0.22
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        clack = (0.7 * math.sin(2 * math.pi * 1250 * t) + 0.4 * math.sin(2 * math.pi * 2930 * t)) * math.exp(-t * 55)
+        crumble = noise(rng) * math.exp(-t * 14) * 0.45
+        out.append((clack + crumble) * envelope(t, length, 0.001, 0.08) * 0.8)
+    return out
+
+
+def charge_lv1(rng):
+    # C1 hammer charge levels: "keng" rising per level.
+    return notes([(880, 0.12)], volume=0.4, decay=16.0)
+
+
+def charge_lv2(rng):
+    return notes([(1175, 0.12)], volume=0.42, decay=16.0)
+
+
+def charge_lv3(rng):
+    return notes([(1568, 0.06), (1760, 0.14)], kind="square", volume=0.3, decay=12.0)
+
+
+def knife_throw(rng):
+    # C1: short spinning whistle.
+    length = 0.18
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        wobble = 1 + 0.5 * math.sin(2 * math.pi * 30 * t)
+        out.append(math.sin(2 * math.pi * 1900 * t) * wobble * envelope(t, length, 0.01, 0.1) * 0.25)
+    return out
+
+
+def knife_return(rng):
+    # C1: the knife flies back: falling whistle and a catch tick.
+    length = 0.2
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (2300 - 1200 * t / length) / RATE
+        tick = math.sin(2 * math.pi * 3000 * t) * math.exp(-(t - 0.17) ** 2 * 40000) * 0.6
+        out.append((math.sin(2 * math.pi * phase) * 0.25 * envelope(t, length, 0.01, 0.05)) + tick)
+    return out
+
+
+def ground_slam_windup(rng):
+    # C1: hammer raised: low rising groan.
+    length = 0.48
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (60 + 90 * t / length) / RATE
+        out.append(math.sin(2 * math.pi * phase) * (0.3 + 0.7 * t / length) * envelope(t, length, 0.05, 0.05) * 0.6)
+    return out
+
+
+def ground_slam(rng):
+    # C1: heavy boom with a gravel tail.
+    length = 0.45
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        boom = math.sin(2 * math.pi * (55 - 20 * t) * t) * math.exp(-t * 7)
+        gravel = noise(rng) * math.exp(-t * 9) * 0.35
+        out.append((boom + gravel) * envelope(t, length, 0.002, 0.2) * 0.9)
+    return out
+
+
+def axe_spin(rng):
+    # C1: one revolution of the spinning axe: whoosh with a pulsing filter.
+    length = 0.25
+    raw = render(length, lambda t: noise(rng))
+    out, last = [], 0.0
+    for i, s in enumerate(raw):
+        t = i / RATE
+        last += (0.08 + 0.3 * abs(math.sin(math.pi * t / length))) * (s - last)
+        out.append(last * envelope(t, length, 0.02, 0.06) * 0.8)
+    return out
+
+
+def rhythm_tick(rng):
+    # C1: axe hit on the beat: a small wooden "tock".
+    return notes([(620, 0.07)], volume=0.45, decay=40.0)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -506,6 +609,17 @@ SOUNDS = {
     "antler_sweep": antler_sweep,
     "antler_call": antler_call,
     "antler_roar": antler_roar,
+    "armor_break_windup": armor_break_windup,
+    "armor_break": armor_break,
+    "charge_lv1": charge_lv1,
+    "charge_lv2": charge_lv2,
+    "charge_lv3": charge_lv3,
+    "knife_throw": knife_throw,
+    "knife_return": knife_return,
+    "ground_slam_windup": ground_slam_windup,
+    "ground_slam": ground_slam,
+    "axe_spin": axe_spin,
+    "rhythm_tick": rhythm_tick,
 }
 
 

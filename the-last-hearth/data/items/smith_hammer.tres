@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/items/itm_smith_hammer_placeholder.png" id="2_icon"]
 [ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
+[ext_resource type="Script" path="res://scripts/data/attack_step.gd" id="8_step"]
 
 [sub_resource type="Resource" id="Upgrade_1"]
 script = ExtResource("9_upgrade")
@@ -31,25 +32,75 @@ description_key = &"FORGE_SMITH_HAMMER_3"
 damage = 1
 hit_radius = 2.0
 
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("8_step")
+startup = 0.3
+active = 0.12
+recovery = 0.4
+reach = 16.0
+hit_radius = 15.0
+damage_bonus = 0
+knockback = 300.0
+arc_degrees = 140.0
+sfx = &"swing_heavy"
+
+[sub_resource type="Resource" id="Charge_1"]
+script = ExtResource("8_step")
+startup = 0.0
+active = 0.12
+recovery = 0.45
+reach = 17.0
+hit_radius = 18.0
+damage_bonus = 2
+knockback = 380.0
+arc_degrees = 150.0
+sfx = &"swing_heavy"
+
+[sub_resource type="Resource" id="Charge_2"]
+script = ExtResource("8_step")
+startup = 0.0
+active = 0.12
+recovery = 0.5
+reach = 18.0
+hit_radius = 21.0
+damage_bonus = 4
+knockback = 450.0
+arc_degrees = 160.0
+mining_bonus = 20
+sfx = &"swing_heavy"
+
+[sub_resource type="Resource" id="Charge_3"]
+script = ExtResource("8_step")
+startup = 0.0
+active = 0.14
+recovery = 0.6
+reach = 19.0
+hit_radius = 24.0
+damage_bonus = 7
+knockback = 520.0
+arc_degrees = 180.0
+mining_bonus = 20
+sfx = &"swing_heavy"
+finisher = true
+
 [resource]
 script = ExtResource("1_script")
 damage = 4
-attack_cooldown = 0.7
-knockback = 300.0
-hit_active_time = 0.12
-swing_duration = 0.22
-swing_move_factor = 0.25
 hit_stop_time = 0.08
-reach = 16.0
-hit_radius = 15.0
 swing_tint = Color(1, 0.7, 0.45, 1)
-mining_damage = 3
-charge_time = 0.8
+swing_move_factor = 0.25
+chain_window = 0.0
+charge_levels = PackedFloat32Array(0.5, 1, 1.6)
+charge_armor_break = PackedFloat32Array(0, 2, 3)
+charge_stun = PackedFloat32Array(0, 0, 1.5)
+charge_steady_level = 3
 charge_move_factor = 0.35
-charged_damage = 7
-charged_knockback = 480.0
-charged_size_factor = 1.5
-charged_mining_factor = 2
+charge_auto_release = 2.4
+special_id = &"ground_slam"
+special_cooldown = 7.0
+mining_damage = 3
+combo = Array[ExtResource("8_step")]([SubResource("Step_1")])
+charge_steps = Array[ExtResource("8_step")]([SubResource("Charge_1"), SubResource("Charge_2"), SubResource("Charge_3")])
 price = 150
 id = &"smith_hammer"
 name_key = &"ITEM_SMITH_HAMMER_NAME"

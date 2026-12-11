@@ -41,6 +41,17 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_sweep_placeholder.wav" id="39_antler_sweep"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_call_placeholder.wav" id="40_antler_call"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_roar_placeholder.wav" id="41_antler_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_armor_break_windup_placeholder.wav" id="42_armor_break_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_armor_break_placeholder.wav" id="43_armor_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_charge_lv1_placeholder.wav" id="44_charge_lv1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_charge_lv2_placeholder.wav" id="45_charge_lv2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_charge_lv3_placeholder.wav" id="46_charge_lv3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_knife_throw_placeholder.wav" id="47_knife_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_knife_return_placeholder.wav" id="48_knife_return"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ground_slam_windup_placeholder.wav" id="49_ground_slam_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ground_slam_placeholder.wav" id="50_ground_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_axe_spin_placeholder.wav" id="51_axe_spin"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rhythm_tick_placeholder.wav" id="52_rhythm_tick"]
 
 [resource]
 script = ExtResource("1_script")
@@ -84,6 +95,17 @@ sounds = Dictionary[StringName, AudioStream]({
 &"antler_sweep_windup": ExtResource("38_antler_sweep_windup"),
 &"antler_sweep": ExtResource("39_antler_sweep"),
 &"antler_call": ExtResource("40_antler_call"),
-&"antler_roar": ExtResource("41_antler_roar")
+&"antler_roar": ExtResource("41_antler_roar"),
+&"armor_break_windup": ExtResource("42_armor_break_windup"),
+&"armor_break": ExtResource("43_armor_break"),
+&"charge_lv1": ExtResource("44_charge_lv1"),
+&"charge_lv2": ExtResource("45_charge_lv2"),
+&"charge_lv3": ExtResource("46_charge_lv3"),
+&"knife_throw": ExtResource("47_knife_throw"),
+&"knife_return": ExtResource("48_knife_return"),
+&"ground_slam_windup": ExtResource("49_ground_slam_windup"),
+&"ground_slam": ExtResource("50_ground_slam"),
+&"axe_spin": ExtResource("51_axe_spin"),
+&"rhythm_tick": ExtResource("52_rhythm_tick")
 })
 volume_db = Dictionary[StringName, float]({})

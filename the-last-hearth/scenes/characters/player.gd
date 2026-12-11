@@ -38,6 +38,7 @@ var _pointer: Vector2 = Vector2(-1.0, -1.0)
 
 
 func _ready() -> void:
+	_attack.aim_provider = get_aim_position
 	_attack.attack_landed.connect(_on_attack_landed)
 	_health.health_changed.connect(_on_health_changed)
 	_health.died.connect(_on_died)
@@ -82,9 +83,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DEAD:
 		return
 	if event.is_action_pressed(&"attack"):
-		begin_charge()
+		press_attack(get_aim_position() - _attack.global_position)
 	elif event.is_action_released(&"attack"):
 		release_attack(get_aim_position() - _attack.global_position)
+	elif event.is_action_pressed(&"special"):
+		use_special(get_aim_position() - _attack.global_position)
+	elif event.is_action_released(&"special"):
+		_attack.release_special()
 	elif event.is_action_pressed(&"dodge"):
 		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if direction == Vector2.ZERO:
@@ -99,26 +104,44 @@ func get_aim_position() -> Vector2:
 	return get_canvas_transform().affine_inverse() * _pointer
 
 
-## Swings the equipped weapon toward a direction. Returns true when a swing started.
+## A single attack press + release toward a direction (tests, debug). True when a step started.
 func attack_towards(direction: Vector2) -> bool:
 	if state != State.NORMAL:
 		return false
 	return _attack.attack_towards(direction)
 
 
-## Attack button pressed: starts charging. Returns true when charging started.
+## Attack button pressed: swings, starts the hammer's charge, or buffers the next combo step.
+func press_attack(direction: Vector2) -> bool:
+	if state != State.NORMAL:
+		return false
+	return _attack.press_attack(direction)
+
+
+## Starts the hammer's charge directly. Returns true when charging started.
 func begin_charge() -> bool:
 	if state != State.NORMAL:
 		return false
 	return _attack.begin_charge()
 
 
-## Attack button released: a charged swing if held long enough, else a normal one.
+## Attack button released: releases the hammer's charge at the level reached.
 func release_attack(direction: Vector2) -> bool:
 	if state != State.NORMAL:
 		_attack.cancel_charge()
 		return false
-	return _attack.release_charge(direction)
+	return _attack.release_attack(direction)
+
+
+## Special button pressed (right mouse button): the carried weapon's special.
+func use_special(direction: Vector2) -> bool:
+	if state != State.NORMAL:
+		return false
+	return _attack.press_special(direction)
+
+
+func get_attack() -> PlayerAttack:
+	return _attack
 
 
 func is_charging() -> bool:
@@ -127,15 +150,19 @@ func is_charging() -> bool:
 
 ## Short dash with i-frames. Returns true when the dodge started.
 func dodge(direction: Vector2) -> bool:
-	if state != State.NORMAL or _dodge_cooldown_left > 0.0:
+	if state != State.NORMAL or _dodge_cooldown_left > 0.0 or not _attack.can_dodge():
 		return false
 	var dash_direction: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
+	var weapon: WeaponData = GameState.get_active_weapon()
+	var distance_factor: float = weapon.dodge_distance_factor if weapon != null else 1.0
+	var cooldown_factor: float = weapon.dodge_cooldown_factor if weapon != null else 1.0
+	# C1: the dodge cancels a step's recovery (the cleaver's also its startup).
+	_attack.cancel_for_dodge()
 	# Hearth Flame level 5: faster dash for the same time, so it goes further.
-	_attack.cancel_charge()
-	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor()
+	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor() * distance_factor
 	state = State.DODGE
 	_state_time_left = data.dodge_duration
-	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor()
+	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor() * cooldown_factor
 	_hurtbox.start_invulnerability(data.dodge_invulnerability)
 	EventBus.sfx_requested.emit(&"dodge")
 	return true
@@ -177,11 +204,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-	var speed: float = data.max_speed * GameState.get_food_speed_factor()
-	if _attack.is_swinging() and GameState.equipped_weapon != null:
-		speed *= GameState.equipped_weapon.swing_move_factor
-	elif _attack.is_charging() and GameState.equipped_weapon != null:
-		speed *= GameState.equipped_weapon.charge_move_factor
+	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor()
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:
@@ -203,7 +226,7 @@ func _regenerate(delta: float) -> void:
 
 func _update_visual(delta: float) -> void:
 	_blink_time += delta
-	_charge_indicator.show_progress(_attack.get_charge_ratio(), _attack.is_charging(), delta)
+	_charge_indicator.show_progress(_attack.get_charge_ratio(), _attack.is_charging(), delta, _attack.get_charge_level())
 	if state == State.DEAD:
 		_sprite.modulate = DEAD_TINT
 	elif state == State.DODGE:
@@ -230,8 +253,11 @@ func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	EventBus.sfx_requested.emit(&"hit")
-	_attack.cancel_charge()
+	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.
+	var staggers: bool = _attack.on_owner_hurt()
 	_hurtbox.start_invulnerability(data.hurt_invulnerability)
+	if not staggers:
+		return
 	velocity = knockback
 	state = State.KNOCKBACK
 	_state_time_left = data.hurt_knockback_time
@@ -246,7 +272,7 @@ func _on_max_health_buff_changed(_amount: int) -> void:
 
 func _on_died() -> void:
 	state = State.DEAD
-	_attack.cancel_charge()
+	_attack.cancel_all()
 	_sprite.rotation_degrees = 90.0
 	_hurtbox.set_deferred(&"monitorable", false)
 	died.emit()

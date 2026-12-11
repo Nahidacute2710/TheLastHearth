@@ -57,15 +57,15 @@ func test_each_weapon_has_three_rising_upgrades_that_fit_it() -> void:
 		check(weapon.get_upgrade(3) == null, "no 4th level")
 		check_eq(weapon.crit_chance, 0.0, "%s: no crit before forging" % weapon.id)
 	var pickaxe: WeaponData = _state().call("forged_weapon", load(PICKAXE), 3) as WeaponData
-	check_eq([pickaxe.damage, pickaxe.charged_damage, pickaxe.mining_damage], [4, 6, 3], "pickaxe: balanced gains")
-	check(is_equal_approx(pickaxe.attack_cooldown, 0.35 * 0.9), "pickaxe: a bit faster")
+	check_eq([pickaxe.damage, pickaxe.charge_damage_bonus, pickaxe.mining_damage], [4, 2, 3], "pickaxe: balanced gains")
+	check(is_equal_approx(pickaxe.timing_factor, 0.9), "pickaxe: a bit faster")
 	var cleaver: WeaponData = _state().call("forged_weapon", load(CLEAVER), 3) as WeaponData
 	check(is_equal_approx(cleaver.crit_chance, 0.35), "cleaver: crit 35%")
-	check(is_equal_approx(cleaver.attack_cooldown, 0.2 * 0.85), "cleaver: faster")
+	check(is_equal_approx(cleaver.timing_factor, 0.85), "cleaver: faster")
 	check_eq(cleaver.damage, 2, "cleaver: +1 damage")
 	var hammer: WeaponData = _state().call("forged_weapon", load(HAMMER), 3) as WeaponData
-	check_eq([hammer.damage, hammer.charged_damage], [6, (load(HAMMER) as WeaponData).charged_damage + 2], "hammer: damage")
-	check(hammer.knockback > (load(HAMMER) as WeaponData).knockback, "hammer: knockback")
+	check_eq([hammer.damage, hammer.charge_damage_bonus], [6, 2], "hammer: damage")
+	check(hammer.knockback_bonus > 0.0, "hammer: knockback")
 	check_eq(hammer.crit_chance, 0.0, "hammer: no crit")
 	# The base resources (depth-batch combat numbers) are never changed.
 	check_eq([(load(PICKAXE) as WeaponData).damage, (load(CLEAVER) as WeaponData).damage, (load(HAMMER) as WeaponData).damage], [2, 1, 4], "base damage unchanged")
@@ -108,6 +108,7 @@ func test_combat_uses_the_forged_weapon_and_crits_roll() -> void:
 	var hitbox: HitboxComponent = attack.get_node("Hitbox") as HitboxComponent
 	check(_state().call("get_active_weapon") == pickaxe, "level 0: the plain resource")
 	check(attack.attack_towards(Vector2.RIGHT), "swing")
+	await wait(0.13)
 	check_eq(hitbox.damage, 2, "base damage")
 	_state().call("upgrade_weapon", pickaxe, true)
 	var active: WeaponData = _state().call("get_active_weapon")
@@ -116,6 +117,7 @@ func test_combat_uses_the_forged_weapon_and_crits_roll() -> void:
 	check(_state().get("equipped_weapon") == pickaxe, "the carried weapon stays the resource")
 	await wait(0.5)
 	check(attack.attack_towards(Vector2.RIGHT), "swing again")
+	await wait(0.13)
 	check_eq(hitbox.damage, 3, "forged damage")
 	check(not attack.last_swing_crit, "pickaxe never crits")
 	# Cleaver level 3: 35% crit, damage 2 -> 4 on a crit.
@@ -125,8 +127,13 @@ func test_combat_uses_the_forged_weapon_and_crits_roll() -> void:
 		_state().call("upgrade_weapon", cleaver, true)
 	attack.crit_rng.seed = 7
 	var crits: int = 0
+	await wait(0.6)
+	var forged: WeaponData = _state().call("get_active_weapon")
 	for i: int in 200:
-		attack.call("_swing", _state().call("get_active_weapon"), Vector2.RIGHT, false)
+		attack.call("_start_step", forged, forged.combo[0], 0, Vector2.RIGHT, 0)
+		if attack.get_phase() == PlayerAttack.Phase.STARTUP:
+			attack.call("_advance_phase")
+		attack.call("_end_step")
 		if attack.last_swing_crit:
 			crits += 1
 			check_eq(hitbox.damage, 4, "crit doubles")

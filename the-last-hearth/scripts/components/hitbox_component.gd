@@ -16,6 +16,10 @@ signal hit_landed(hurtbox: HurtboxComponent)
 
 ## Node whose position defines the knockback origin (usually the attacker body).
 var attacker: Node2D = null
+## C1: status put on creatures hit (not on ore veins or trunks); null = none.
+var effects: HitEffects = null
+## C1: optional extra damage per creature hit, `func(hurtbox: HurtboxComponent) -> int` (backstab).
+var damage_modifier: Callable = Callable()
 
 var _hit_this_activation: Array[HurtboxComponent] = []
 var _active_time_left: float = 0.0
@@ -57,7 +61,10 @@ func _on_area_entered(area: Area2D) -> void:
 	var origin: Vector2 = attacker.global_position if attacker != null else global_position
 	var direction: Vector2 = (hurtbox.global_position - origin).normalized()
 	var dealt: int = _damage_for(hurtbox)
-	if hurtbox.receive_hit(dealt, direction * knockback_force, attacker):
+	var is_creature: bool = not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage
+	if is_creature and damage_modifier.is_valid():
+		dealt += int(damage_modifier.call(hurtbox))
+	if hurtbox.receive_hit(dealt, direction * knockback_force, attacker, effects if is_creature else null):
 		hit_landed.emit(hurtbox)
 
 

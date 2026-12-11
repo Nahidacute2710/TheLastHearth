@@ -134,7 +134,7 @@ func _action_duration(action: StringName) -> float:
 	if _body is Enemy and action == &"windup":
 		return (_body as Enemy).data.windup_time
 	if _body is Player and action == &"attack":
-		var weapon: Resource = GameState.get_active_weapon()
-		if weapon != null:
-			return float(weapon.get(&"swing_duration"))
+		var attack: Node = _body.get_node_or_null(^"%WeaponPivot")
+		if attack != null and attack.has_method(&"get_step_duration"):
+			return float(attack.call(&"get_step_duration"))
 	return 0.0

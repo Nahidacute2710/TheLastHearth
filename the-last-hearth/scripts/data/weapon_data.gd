@@ -1,75 +1,121 @@
 class_name WeaponData
 extends ItemData
-## Melee weapon stats. All values are starting values to tune by playtesting.
-## Damage is in "half hits": enemy health was doubled in L3 so a light weapon can do 1.
+## Melee weapon (C1 redesign, docs/redesign/WEAPONS.md). Each weapon has its own combo of
+## AttackStep (startup / active / recovery), its own chaining rule (chain window, rhythm window or
+## hold-to-repeat) and its own special (right mouse button, own cooldown). Only weapons with
+## charge_levels charge (the Smith Hammer). All values are starting values 🧪.
+## Damage is in "half hits": a step deals damage + its damage_bonus.
 
+## Base damage every step adds its bonus to (forge upgrades raise it).
 @export var damage: int = 2
-## Seconds between swings.
-@export var attack_cooldown: float = 0.35
-## Knockback speed (px/s) given to the target.
-@export var knockback: float = 160.0
-## Seconds the hitbox is active during a swing.
-@export var hit_active_time: float = 0.1
-## Seconds the swing visual is shown and movement is slowed.
-@export var swing_duration: float = 0.15
-## Movement speed multiplier while swinging.
-@export var swing_move_factor: float = 0.4
-## Freeze of all entities when the swing lands (hit-stop).
+## Freeze of all entities when a hit lands (hit-stop).
 @export var hit_stop_time: float = 0.05
-
-@export_group("Reach")
-## Distance (px) from the weapon pivot to the centre of the hit circle.
-@export var reach: float = 14.0
-## Radius (px) of the hit circle.
-@export var hit_radius: float = 11.0
 ## Colour of the swing arc, so each weapon reads differently.
 @export var swing_tint: Color = Color.WHITE
+## Movement speed multiplier during a step (startup to recovery).
+@export var swing_move_factor: float = 0.4
+
+@export_group("Combo")
+## The combo in order. Pressing again within the chain rule goes to the next step; after the last
+## step it starts over.
+@export var combo: Array[AttackStep] = []
+## Seconds after a step's active part within which a press continues the combo (0 = only presses
+## buffered during the step). Ignored when rhythm_max > 0.
+@export var chain_window: float = 0.45
+## Rhythm chaining (Woodcutter Axe): the next press must come between rhythm_min and rhythm_max
+## seconds after the previous step started. Earlier = "eager": back to step 1 with eager_penalty
+## more recovery. 0 = no rhythm.
+@export var rhythm_min: float = 0.0
+@export var rhythm_max: float = 0.0
+@export var eager_penalty: float = 0.1
+## Holding the attack button keeps swinging (Kitchen Cleaver).
+@export var hold_repeats: bool = false
+## Forge: multiplies every step time (0.9 = 10 % faster).
+@export var timing_factor: float = 1.0
+## Forge: added to every step's hit radius.
+@export var radius_bonus: float = 0.0
+## Forge: added to every step's knockback.
+@export var knockback_bonus: float = 0.0
+## Forge: extra damage on the finisher step (AttackStep.finisher).
+@export var finisher_damage_bonus: int = 0
+
+@export_group("Backstab")
+## Hits on an unarmoured enemy from behind (inside a cone of backstab_cone degrees around its back)
+## always crit: + backstab_bonus damage. 0 = no backstab.
+@export var backstab_bonus: int = 0
+@export var backstab_cone: float = 120.0
+
+@export_group("Charge")
+## Seconds held for each charge level (Smith Hammer: 0.5 / 1.0 / 1.6). Empty = no charge: the
+## attack button swings on press.
+@export var charge_levels: PackedFloat32Array = PackedFloat32Array()
+## The swing released at each level (same size as charge_levels).
+@export var charge_steps: Array[AttackStep] = []
+## Armor break and stun (s) of each level's swing.
+@export var charge_armor_break: PackedFloat32Array = PackedFloat32Array()
+@export var charge_stun: PackedFloat32Array = PackedFloat32Array()
+## From this level on, a hit while charging does not stagger (the charge is still lost).
+@export var charge_steady_level: int = 3
+@export var charge_move_factor: float = 0.35
+## Held this long, the top level swings by itself.
+@export var charge_auto_release: float = 2.4
+## Forge: added to every charged swing.
+@export var charge_damage_bonus: int = 0
+
+@export_group("Special")
+## Right mouse button move: &"armor_break", &"knife_throw", &"ground_slam", &"axe_spin".
+@export var special_id: StringName = &""
+## Seconds before the special can be used again.
+@export var special_cooldown: float = 6.0
+
+@export_group("Dodge")
+## The dodge also cancels a step's startup (Kitchen Cleaver); every weapon's dodge cancels recovery.
+@export var dodge_cancels_startup: bool = false
+## Multiplies the dodge distance / cooldown while this weapon is carried.
+@export var dodge_distance_factor: float = 1.0
+@export var dodge_cooldown_factor: float = 1.0
 
 @export_group("Mining")
-## Damage to ore veins per swing (a vein has 6 health).
+## Damage to ore veins per normal hit (a vein has 6 health).
 @export var mining_damage: int = 2
-## Damage to fallen trunks per swing (R3; a trunk has 8 health); -1 = same as mining_damage.
+## Damage to fallen trunks per hit (R3; a trunk has 8 health); -1 = same as mining_damage.
 @export var chopping_damage: int = -1
 
-@export_group("Swing chain")
-## R3: every this-many normal swings in a row (each within combo_window of the last) is a chain
-## finisher with combo_damage_bonus extra damage and combo_knockback_bonus. 0 = no chain.
-@export var combo_every: int = 0
-## Seconds after a swing within which the next swing continues the chain.
-@export var combo_window: float = 0.8
-@export var combo_damage_bonus: int = 0
-@export var combo_knockback_bonus: float = 0.0
-
-@export_group("Charge attack")
-## Seconds the attack button must be held for a charged swing (shorter = normal swing on release).
-@export var charge_time: float = 0.6
-## Movement speed multiplier while charging.
-@export var charge_move_factor: float = 0.5
-@export var charged_damage: int = 4
-@export var charged_knockback: float = 300.0
-## Hit circle radius multiplier of the charged swing (the circle also moves out to keep its back edge).
-@export var charged_size_factor: float = 1.5
-## Ore damage multiplier of the charged swing.
-@export var charged_mining_factor: int = 2
-
 @export_group("Forge")
-## Chance (0..1) that a swing is critical: its damage is multiplied by crit_multiplier. 0 on every
-## base weapon; forge upgrades add it (S0).
+## Chance (0..1) that a hit is critical: damage × crit_multiplier. 0 on every base weapon.
 @export var crit_chance: float = 0.0
 @export var crit_multiplier: float = 2.0
 ## Forge levels, in order (S0). Level n = the first n upgrades.
 @export var upgrades: Array[WeaponUpgrade] = []
 
 @export_group("Rack")
-## Gold to buy it at the tavern weapon rack (0 = free).
+## Gold to buy it at the tavern weapon rack (0 = free). Blueprints replace buying in C4.
 @export var price: int = 0
 ## Short description shown on the weapon rack.
 @export var description_key: StringName = &""
 
 
-## Damage this weapon deals to a fallen trunk with a normal swing.
+## Damage this weapon deals to a fallen trunk with a normal hit.
 func get_chopping_damage() -> int:
 	return chopping_damage if chopping_damage >= 0 else mining_damage
+
+
+func can_charge() -> bool:
+	return not charge_levels.is_empty() and charge_steps.size() == charge_levels.size()
+
+
+## Distance from Maren's weapon pivot to the far edge of the first step's hit circle (bots, AI).
+func get_reach() -> float:
+	if combo.is_empty():
+		return 0.0
+	return combo[0].reach + combo[0].hit_radius + radius_bonus
+
+
+## Seconds one full step of the first combo hit takes (startup + active + recovery).
+func get_first_step_time() -> float:
+	if combo.is_empty():
+		return 0.0
+	return (combo[0].startup + combo[0].active + combo[0].recovery) * timing_factor
 
 
 func max_forge_level() -> int:
@@ -79,4 +125,3 @@ func max_forge_level() -> int:
 ## Upgrade bought at forge level `level` + 1 (`level` = current level), or null at the maximum.
 func get_upgrade(level: int) -> WeaponUpgrade:
 	return upgrades[level] if level >= 0 and level < upgrades.size() else null
-

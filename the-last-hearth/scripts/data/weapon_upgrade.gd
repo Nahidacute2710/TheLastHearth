@@ -1,6 +1,9 @@
 class_name WeaponUpgrade
 extends Resource
 ## One forge level of a weapon (S0). The bonuses add to the WeaponData values (cooldown multiplies);
+## C1 maps them onto the step-based weapon: damage → every step, charged_damage → charge levels,
+## cooldown_factor → timing_factor, knockback (both) → knockback_bonus, hit_radius → radius_bonus,
+## combo_damage → finisher step. Themed upgrades replace these in C4 (redesign/WEAPONS.md §5).
 ## the cost is paid at the forge in the tavern: gold + Ember Coal from the stash. Values 🧪.
 
 @export var gold_cost: int = 50
@@ -13,15 +16,15 @@ extends Resource
 @export_group("Bonus")
 @export var damage: int = 0
 @export var charged_damage: int = 0
-## Multiplies attack_cooldown (0.9 = 10 % faster swings).
+## Multiplies every step time (0.9 = 10 % faster).
 @export var cooldown_factor: float = 1.0
 @export var knockback: float = 0.0
 @export var charged_knockback: float = 0.0
-## Added to hit_radius (px).
+## Added to every step's hit radius (px).
 @export var hit_radius: float = 0.0
 ## Added to crit_chance (0..1).
 @export var crit_chance: float = 0.0
 @export var mining_damage: int = 0
 @export var chopping_damage: int = 0
-## Added to combo_damage_bonus (R3, Woodcutter Axe).
+## Added to the finisher step's damage (Woodcutter Axe).
 @export var combo_damage: int = 0

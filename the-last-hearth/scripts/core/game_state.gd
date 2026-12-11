@@ -325,16 +325,15 @@ func forged_weapon(weapon: WeaponData, level: int) -> WeaponData:
 	for i: int in mini(level, weapon.max_forge_level()):
 		var upgrade: WeaponUpgrade = weapon.get_upgrade(i)
 		copy.damage += upgrade.damage
-		copy.charged_damage += upgrade.charged_damage
-		copy.attack_cooldown *= upgrade.cooldown_factor
-		copy.knockback += upgrade.knockback
-		copy.charged_knockback += upgrade.charged_knockback
-		copy.hit_radius += upgrade.hit_radius
+		copy.charge_damage_bonus += upgrade.charged_damage
+		copy.timing_factor *= upgrade.cooldown_factor
+		copy.knockback_bonus += upgrade.knockback + upgrade.charged_knockback
+		copy.radius_bonus += upgrade.hit_radius
 		copy.crit_chance += upgrade.crit_chance
 		copy.mining_damage += upgrade.mining_damage
 		if upgrade.chopping_damage != 0:
 			copy.chopping_damage = copy.get_chopping_damage() + upgrade.chopping_damage
-		copy.combo_damage_bonus += upgrade.combo_damage
+		copy.finisher_damage_bonus += upgrade.combo_damage
 	return copy
 
 

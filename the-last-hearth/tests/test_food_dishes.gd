@@ -108,7 +108,7 @@ func test_skewer_adds_damage_to_every_swing() -> void:
 	await _go_down()
 	var hitbox: Node = player().get_node("WeaponPivot/Hitbox")
 	player().call("attack_towards", Vector2.RIGHT)
-	await wait_physics(1)
+	await wait(0.13)
 	check_eq(hitbox.get("damage"), 3, "pickaxe 2 + 1")
 
 

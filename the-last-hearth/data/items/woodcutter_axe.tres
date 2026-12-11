@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/items/itm_woodcutter_axe_placeholder.png" id="2_icon"]
 [ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
+[ext_resource type="Script" path="res://scripts/data/attack_step.gd" id="8_step"]
 
 [sub_resource type="Resource" id="Upgrade_1"]
 script = ExtResource("9_upgrade")
@@ -31,30 +32,57 @@ description_key = &"FORGE_WOODCUTTER_AXE_3"
 charged_damage = 2
 combo_damage = 1
 
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("8_step")
+startup = 0.12
+active = 0.1
+recovery = 0.16
+reach = 14.0
+hit_radius = 12.0
+damage_bonus = 0
+knockback = 170.0
+arc_degrees = 120.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("8_step")
+startup = 0.12
+active = 0.1
+recovery = 0.16
+reach = 14.0
+hit_radius = 12.0
+damage_bonus = 0
+knockback = 170.0
+arc_degrees = 120.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("8_step")
+startup = 0.16
+active = 0.12
+recovery = 0.28
+reach = 15.0
+hit_radius = 16.0
+damage_bonus = 2
+knockback = 290.0
+arc_degrees = 200.0
+sfx = &"axe_combo"
+finisher = true
+
 [resource]
 script = ExtResource("1_script")
 damage = 2
-attack_cooldown = 0.4
-knockback = 170.0
-hit_active_time = 0.1
-swing_duration = 0.16
-swing_move_factor = 0.4
 hit_stop_time = 0.05
-reach = 14.0
-hit_radius = 12.0
 swing_tint = Color(0.75, 1, 0.7, 1)
+swing_move_factor = 0.4
+rhythm_min = 0.3
+rhythm_max = 0.8
+eager_penalty = 0.1
+special_id = &"axe_spin"
+special_cooldown = 8.0
 mining_damage = 1
 chopping_damage = 4
-combo_every = 3
-combo_window = 0.8
-combo_damage_bonus = 2
-combo_knockback_bonus = 120.0
-charge_time = 0.7
-charge_move_factor = 0.45
-charged_damage = 5
-charged_knockback = 340.0
-charged_size_factor = 1.4
-charged_mining_factor = 2
+combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
 price = 120
 id = &"woodcutter_axe"
 name_key = &"ITEM_WOODCUTTER_AXE_NAME"

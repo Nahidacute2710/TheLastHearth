@@ -55,3 +55,7 @@ extends Resource
 @export var stunned_damage_factor: int = 1
 ## Hits do not interrupt it or push it back, except while stunned.
 @export var super_armor: bool = false
+## C1: a hit's stun (HitEffects.stun) and armoured flinch are ignored (bosses until C3).
+@export var stun_immune: bool = false
+## C1: armor break from one hit lasts at most this long (s); -1 = no cap. Bosses: 1.5.
+@export var max_armor_break: float = -1.0

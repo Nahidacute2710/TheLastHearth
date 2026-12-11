@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/items/itm_kitchen_cleaver_placeholder.png" id="2_icon"]
 [ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
+[ext_resource type="Script" path="res://scripts/data/attack_step.gd" id="8_step"]
 
 [sub_resource type="Resource" id="Upgrade_1"]
 script = ExtResource("9_upgrade")
@@ -30,25 +31,71 @@ description_key = &"FORGE_KITCHEN_CLEAVER_3"
 damage = 1
 crit_chance = 0.1
 
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.05
+recovery = 0.1
+reach = 11.0
+hit_radius = 8.0
+damage_bonus = 0
+knockback = 60.0
+arc_degrees = 90.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.05
+recovery = 0.1
+reach = 11.0
+hit_radius = 8.0
+damage_bonus = 0
+knockback = 60.0
+arc_degrees = 90.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.05
+recovery = 0.1
+reach = 11.0
+hit_radius = 8.0
+damage_bonus = 0
+knockback = 60.0
+arc_degrees = 90.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Step_4"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.05
+recovery = 0.1
+reach = 11.0
+hit_radius = 8.0
+damage_bonus = 0
+knockback = 60.0
+arc_degrees = 90.0
+sfx = &"swing"
+
 [resource]
 script = ExtResource("1_script")
 damage = 1
-attack_cooldown = 0.2
-knockback = 110.0
-hit_active_time = 0.08
-swing_duration = 0.1
-swing_move_factor = 0.6
 hit_stop_time = 0.03
-reach = 11.0
-hit_radius = 8.0
 swing_tint = Color(0.72, 0.88, 1, 1)
+swing_move_factor = 0.6
+chain_window = 0.3
+hold_repeats = true
+backstab_bonus = 2
+backstab_cone = 120.0
+special_id = &"knife_throw"
+special_cooldown = 3.0
+dodge_cancels_startup = true
+dodge_distance_factor = 0.8
+dodge_cooldown_factor = 0.75
 mining_damage = 1
-charge_time = 0.4
-charge_move_factor = 0.6
-charged_damage = 3
-charged_knockback = 220.0
-charged_size_factor = 1.4
-charged_mining_factor = 2
+combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4")])
 price = 60
 id = &"kitchen_cleaver"
 name_key = &"ITEM_KITCHEN_CLEAVER_NAME"

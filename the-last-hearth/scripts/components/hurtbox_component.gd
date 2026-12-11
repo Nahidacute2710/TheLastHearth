@@ -5,6 +5,8 @@ extends Area2D
 ## Invulnerability (hurt i-frames, dodge) turns the hurtbox off so hitboxes cannot see it.
 
 signal hurt(damage: int, knockback: Vector2, source: Node2D)
+## C1: status of the hit (armor break, stun...), emitted just before `hurt` when the hit has any.
+signal effects_received(effects: HitEffects, source: Node2D)
 
 @export var health: HealthComponent
 ## Sound the attacker plays when its hit lands here (an ore vein clinks instead of the flesh hit).
@@ -32,9 +34,11 @@ func _physics_process(delta: float) -> void:
 
 
 ## Returns true when the hit was accepted.
-func receive_hit(damage: int, knockback: Vector2, source: Node2D) -> bool:
+func receive_hit(damage: int, knockback: Vector2, source: Node2D, effects: HitEffects = null) -> bool:
 	if is_invulnerable():
 		return false
+	if effects != null and not effects.is_empty():
+		effects_received.emit(effects, source)
 	if health != null:
 		health.take_damage(damage)
 	hurt.emit(damage, knockback, source)
