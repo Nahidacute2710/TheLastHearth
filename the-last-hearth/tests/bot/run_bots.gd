@@ -5,20 +5,27 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/bot/run_bots.gd -- preset=full
 ##   godot --headless --path . -s res://tests/bot/run_bots.gd -- styles=normal,poor seeds=1-6 chaos=2 jobs=4
 ## Presets: quick = normal seeds 1-2 + 1 chaos game (about a minute); full = good/normal/poor seeds
-## 1-8 + 4 chaos games (several minutes). Logs go to user://bot_runs/<style>_<seed>[_chaos].jsonl.
+## 1-8 + 4 chaos games (several minutes); forest = good/normal/poor seeds 1-6 from the demo end to the
+## first Ash Antler kill (trial=forest, report docs/BOT_REPORT_FOREST.md). Logs go to user://bot_runs/<style>_<seed>[_chaos].jsonl.
 ## Report: preset=full writes docs/BOT_REPORT.md, anything else user://bot_runs/BOT_REPORT_quick.md
 ## (or report=<path>). Exit code 1 when a game stopped early or found a problem (bot_monitor.gd).
 
 const RUNNER: String = "res://tests/bot/bot_runner.gd"
 const RUN_DIR: String = "user://bot_runs/"
 const REPORT_FULL: String = "res://docs/BOT_REPORT.md"
+const REPORT_FOREST: String = "res://docs/BOT_REPORT_FOREST.md"
+const REPORT_FOREST_ECON: String = "res://docs/BOT_REPORT_FOREST_ECON.md"
 const BotReport: GDScript = preload("res://tests/bot/bot_report.gd")
 const PRESETS: Dictionary = {
 	"quick": {"styles": "normal", "seeds": "1-2", "chaos": "1", "minutes": "45", "jobs": "3"},
 	"full": {"styles": "good,normal,poor", "seeds": "1-8", "chaos": "4", "minutes": "60", "jobs": "4"},
+	# Lô Rừng Tro: from a typical demo-end state, play the Ash Forest until the first Antler kill.
+	"forest": {"styles": "good,normal,poor", "seeds": "1-6", "chaos": "0", "minutes": "60", "jobs": "4", "trial": "forest"},
+	# Forest economy: keep playing after the Antler until Hearth 7 and one Bonfire Night.
+	"forest_econ": {"styles": "good,normal,poor", "seeds": "1-3", "chaos": "0", "minutes": "120", "jobs": "4", "trial": "forest", "long": "1"},
 }
 
-var args: Dictionary = {"styles": "normal", "seeds": "1-2", "chaos": "0", "minutes": "45", "jobs": "4", "chaos_minutes": "30"}
+var args: Dictionary = {"styles": "normal", "seeds": "1-2", "chaos": "0", "minutes": "45", "jobs": "4", "chaos_minutes": "30", "trial": "", "long": "0"}
 var _queue: Array[Dictionary] = []
 var _running: Array[Dictionary] = []
 var _finished: Array[Dictionary] = []
@@ -37,7 +44,7 @@ func _initialize() -> void:
 	var seeds: Array[int] = _parse_seeds(args["seeds"])
 	for style: String in String(args["styles"]).split(",", false):
 		for seed_value: int in seeds:
-			_queue.append({"style": style, "seed": seed_value, "chaos": false, "minutes": args["minutes"]})
+			_queue.append({"style": style, "seed": seed_value, "chaos": false, "minutes": args["minutes"], "trial": args["trial"], "long": args["long"]})
 	for i: int in int(args["chaos"]):
 		_queue.append({"style": "normal", "seed": 101 + i, "chaos": true, "minutes": args["chaos_minutes"]})
 	DirAccess.make_dir_recursive_absolute(RUN_DIR)
@@ -61,10 +68,10 @@ func _process(_delta: float) -> bool:
 
 
 func _launch(job: Dictionary) -> void:
-	job["log"] = RUN_DIR + "%s_%d%s.jsonl" % [job["style"], job["seed"], "_chaos" if job["chaos"] else ""]
+	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else "", job["style"], job["seed"], "_chaos" if job["chaos"] else ""]
 	var run_args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
 		"-s", RUNNER, "--", "seed=%d" % job["seed"], "style=" + job["style"], "chaos=" + ("1" if job["chaos"] else "0"),
-		"minutes=" + str(job["minutes"]), "out=" + job["log"]]
+		"minutes=" + str(job["minutes"]), "out=" + job["log"], "trial=" + String(job.get("trial", "")), "long=" + String(job.get("long", "0"))]
 	job["pid"] = OS.create_process(OS.get_executable_path(), run_args)
 	_running.append(job)
 
@@ -73,7 +80,11 @@ func _describe(job: Dictionary) -> String:
 	var game: Dictionary = BotReport.summarize(job)
 	if game["crashed"]:
 		return "CRASHED (exit %d)" % job["exit"]
-	return "%s, %.1f min, day %d, problems %d" % ["demo end at %.1f min" % game["demo_end"] if game["demo_end"] >= 0.0 else "no demo end",
+	var goal: String = "demo end at %.1f min" % game["demo_end"] if game["demo_end"] >= 0.0 else "no demo end"
+	if game["trial"] == "forest":
+		goal = "Antler down at %.1f min (fight %.0f s, try %d), forest runs %d, deaths %d" % [game["antler_minute"], game["antler_fight"],
+			game["antler_win_attempt"], game["forest_runs"], game["forest_deaths"]] if game["antler_minute"] >= 0.0 else "no Antler kill"
+	return "%s, %.1f min, day %d, problems %d" % [goal,
 		game["minutes"], game["days"], (game["problems"] as Array).filter(BotReport.is_failure).size()]
 
 
@@ -87,7 +98,7 @@ func _summary() -> void:
 			failed += 1
 	var path: String = args.get("report", "")
 	if path == "":
-		path = REPORT_FULL if args.get("preset", "") == "full" else RUN_DIR + "BOT_REPORT_quick.md"
+		path = {"full": REPORT_FULL, "forest": REPORT_FOREST, "forest_econ": REPORT_FOREST_ECON}.get(args.get("preset", ""), RUN_DIR + "BOT_REPORT_quick.md")
 	var command: String = "run_bots.gd -- " + " ".join(OS.get_cmdline_user_args())
 	BotReport.write(games, path, command)
 	print("run_bots: %d games, %d with problems. Report: %s" % [games.size(), failed, ProjectSettings.globalize_path(path)])

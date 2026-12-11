@@ -10,10 +10,13 @@ extends SceneTree
 ## boss.<any BossData field>) override the Hollow Foreman data for that run only (in memory).
 ## --fixed-fps 60 makes every frame 1/60 s of game time, so the game's play clock reads real minutes
 ## while the run itself takes a fraction of that. Exit code 0 = reached the demo end screen.
+## trial=forest: skip the demo (typical demo-end state on reaching the tavern) and play forest=1.
+## forest=1 (Lô Rừng Tro): keep playing after the demo end (Ash Forest, Hearth 6–7, inn) and stop at
+## the first Ash Antler kill; exit code 0 = the Antler fell within the minutes cap.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
-var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": ""}
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0"}
 var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
@@ -24,6 +27,8 @@ var _limit_frames: int = 0
 var _done: bool = false
 var _exit_code: int = 0
 var _last_day: int = -1
+## long=1 (economy check): keep playing after the Antler until Hearth 7 and one Bonfire Night.
+var _bonfires: int = 0
 ## Autoloads (a -s script cannot name them directly).
 var GameState: Node
 var SaveManager: Node
@@ -69,6 +74,7 @@ func _start() -> void:
 	bot.name = &"BotPlayer"
 	root.add_child(bot)
 	bot.call(&"setup", main, style, seed_value, chaos)
+	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)
 	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()
 	monitor.name = &"BotMonitor"
@@ -80,7 +86,8 @@ func _start() -> void:
 	EventBus.hearth_kindled.connect(func(level: int) -> void: _on_logged(&"hearth", {"level": level}))
 	EventBus.player_died.connect(func() -> void: _on_logged(&"death", {}))
 	EventBus.foreman_defeated.connect(func(first: bool) -> void: _on_logged(&"boss_defeated", {"first": first}))
-	EventBus.boss_fight_started.connect(func(_n: StringName, current: int, maximum: int) -> void: _on_logged(&"boss_start", {"hp": current, "max": maximum}))
+	EventBus.antler_defeated.connect(func(first: bool) -> void: _on_logged(&"antler_defeated", {"first": first}))
+	EventBus.boss_fight_started.connect(func(boss_name: StringName, current: int, maximum: int) -> void: _on_logged(&"boss_start", {"hp": current, "max": maximum, "boss": String(boss_name)}))
 	EventBus.boss_fight_ended.connect(func(defeated: bool) -> void: _on_logged(&"boss_end", {"defeated": defeated}))
 	_on_logged(&"start", {"seed": seed_value, "style": style, "chaos": chaos})
 	print("bot: seed %d style %s%s -> %s" % [seed_value, style, " chaos" if chaos else "", ProjectSettings.globalize_path(out)])
@@ -94,6 +101,10 @@ func _process(_delta: float) -> bool:
 		return true
 	if args["trial"] == "boss" and (GameState.foreman_defeated or int(bot.get(&"boss_attempts")) >= 8) and SceneRouter.current_level_id == &"tavern":
 		_finish(GameState.foreman_defeated)
+	elif args["forest"] == "1" and args["long"] != "1" and GameState.antler_defeated and SceneRouter.current_level_id == &"tavern":
+		_finish(true)
+	elif args["long"] == "1" and _bonfires > 0 and SceneRouter.current_level_id == &"tavern":
+		_finish(true)
 	elif bot.get(&"finished") or _frames >= _limit_frames:
 		_finish(bot.get(&"finished"))
 	return false
@@ -110,11 +121,14 @@ func _on_day_changed(day: int) -> void:
 func _on_level_changed(level_id: StringName) -> void:
 	if level_id == &"tavern" and args["trial"] == "boss" and not _trial_ready:
 		_setup_boss_trial()
+	elif level_id == &"tavern" and args["trial"] == "forest" and not _trial_ready:
+		_setup_forest_trial()
 	if level_id == &"tavern" or level_id == &"":
 		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
-	elif level_id == &"dungeon":
+		load("res://scenes/dungeon/ash_forest.gd").set("next_seed", _rng.randi_range(1, 2147483646))
+	elif level_id == &"dungeon" or level_id == &"forest":
 		var level: Node = SceneRouter.get_current_level()
-		_on_logged(&"mine_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})
+		_on_logged(&"mine_seed" if level_id == &"dungeon" else &"forest_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})
 
 
 func _setup_boss_trial() -> void:
@@ -139,7 +153,33 @@ func _setup_boss_trial() -> void:
 	_on_logged(&"trial", {"boss_hp": boss_data.get("max_health"), "slam": boss_data.get("slam_damage"), "charge": boss_data.get("attack_damage")})
 
 
+## Lô Rừng Tro: start from a typical demo-end state (from bot runs: Hearth 5, Foreman down, Smith
+## Hammer forged once, a little gold and coal) so forest runs are measured without the demo before.
+func _setup_forest_trial() -> void:
+	_trial_ready = true
+	GameState.mark_intro_seen(false)
+	while GameState.hearth_level < 5 and GameState.kindle_hearth(true):
+		pass
+	GameState.record_foreman_kill(&"LETTER_FOREMAN")
+	GameState.set_flag(GameState.DEMO_END_FLAG)
+	GameState.unlock_area(GameState.FOREST_AREA)
+	var hammer: WeaponData = load("res://data/items/smith_hammer.tres")
+	for id: StringName in [&"smith_hammer", &"rusty_pickaxe"]:
+		if not GameState.owned_weapons.has(id):
+			GameState.owned_weapons.append(id)
+	GameState.equip_weapon(hammer)
+	GameState.upgrade_weapon(hammer, true)
+	GameState.add_gold(150)
+	GameState.stash.add(load("res://data/items/ember_coal.tres"), 20)
+	bot.set(&"forest_mode", true)
+	args["forest"] = "1"
+	SaveManager.save_game()
+	_on_logged(&"trial", {"forest": true})
+
+
 func _on_logged(kind: StringName, data: Dictionary) -> void:
+	if kind == &"bonfire":
+		_bonfires += 1
 	var entry: Dictionary = {"t": snappedf(_frames / 60.0, 0.01), "play": snappedf(GameState.play_time, 0.1),
 		"day": GameState.day, "gold": GameState.gold, "hearth": GameState.hearth_level, "ev": kind}
 	for key: Variant in data:

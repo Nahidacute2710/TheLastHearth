@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		_pending_arrival_check -= 1
 		if _pending_arrival_check < 0:
 			_check_arrival()
-	if _level_id == SceneRouter.DUNGEON:
+	if SceneRouter.is_expedition(_level_id):
 		_bag_last = _totals(GameState.bag)
 	_check_left -= delta
 	if _check_left > 0.0:
@@ -135,21 +135,21 @@ func _on_level_entered(level: Node) -> void:
 	var hurt_player: Node = level.call(&"get_player") if level.has_method(&"get_player") else null
 	if hurt_player != null and hurt_player.has_node(^"%Hurtbox"):
 		(hurt_player.get_node(^"%Hurtbox") as HurtboxComponent).hurt.connect(_on_player_hurt)
-	if previous == SceneRouter.DUNGEON and not _run.is_empty():
+	if SceneRouter.is_expedition(previous) and not _run.is_empty():
 		_end_run()
-	if _level_id == SceneRouter.DUNGEON:
+	if SceneRouter.is_expedition(_level_id):
 		_died_this_run = false
 		_menu_seen = false
 		_stash_at_departure = _totals(GameState.stash)
 		_bag_last = _totals(GameState.bag)
-		_run = {"start": _time, "damage": 0, "kills": 0, "rooms": {}, "hp_start": _player_hp(level)}
-	elif _level_id == SceneRouter.TAVERN and previous == SceneRouter.DUNGEON and not _menu_seen:
+		_run = {"start": _time, "damage": 0, "kills": 0, "rooms": {}, "hp_start": _player_hp(level), "area": String(_level_id)}
+	elif _level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _menu_seen:
 		_pending_arrival_check = 2
 
 
 func _end_run() -> void:
 	logged.emit(&"run", {"seconds": snappedf(_time - float(_run["start"]), 0.1), "died": _died_this_run,
-		"damage": _run["damage"], "kills": _run["kills"], "rooms": (_run["rooms"] as Dictionary).size()})
+		"damage": _run["damage"], "kills": _run["kills"], "rooms": (_run["rooms"] as Dictionary).size(), "area": _run.get("area", "dungeon")})
 	_run = {}
 
 
@@ -170,6 +170,9 @@ func _check_arrival() -> void:
 		var expected: int = before + carried
 		if _died_this_run and item != null and not item.is_quest_item:
 			expected = before
+		# Hearth 7: the morning after a run, warm inn rooms burn 1 Ash Wood each from the stash.
+		if item == GameState.HEARTH_TABLE.wood_item and GameState.HEARTH_TABLE.has_warm_rooms(GameState.hearth_level):
+			expected = maxi(now, expected - GameState.inn.room_count()) if now < expected else expected
 		if now < expected:
 			_problem(&"items_lost", {"item": id, "expected": expected, "now": now, "died": _died_this_run}, "items_lost %s" % id)
 		elif now > expected:
@@ -192,7 +195,10 @@ func _check_stuck(level: Node) -> void:
 		_player_anchor = player.global_position
 		_player_anchor_time = _time
 	elif _time - _player_anchor_time > STUCK_PLAYER_TIME and not (player as Player).is_dead():
-		_problem(&"stuck_player", {"at": player.global_position, "level": _level_id, "seconds": int(_time - _player_anchor_time)},
+		var goal: Dictionary = bot.get(&"_goal") if bot != null else {}
+		var target: Variant = goal.get("node", goal.get("interactable", null))
+		_problem(&"stuck_player", {"at": player.global_position, "level": _level_id, "seconds": int(_time - _player_anchor_time),
+			"goal": String(goal.get("kind", "")), "target": String((target as Node).name) + " " + str((target as Node2D).global_position) if is_instance_valid(target) and target is Node2D else ""},
 			"stuck_player %s %d" % [_level_id, int(player.global_position.x / 32.0) * 1000 + int(player.global_position.y / 32.0)])
 		_player_anchor_time = _time
 
@@ -380,7 +386,7 @@ func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
-	if _hp >= 0 and current < _hp and _level_id == SceneRouter.DUNGEON and not _run.is_empty():
+	if _hp >= 0 and current < _hp and SceneRouter.is_expedition(_level_id) and not _run.is_empty():
 		var level: Node = SceneRouter.get_current_level()
 		var player: Node2D = level.call(&"get_player") if level != null else null
 		var room: String = "?"
@@ -429,7 +435,7 @@ func _track_enemies(level: Node) -> void:
 		var alive: bool = is_instance_valid(info["node"]) and not (info["node"] as Enemy).is_dead()
 		if alive:
 			continue
-		if float(info["engaged"]) >= 0.0 and info["type"] != "hollow_foreman":
+		if float(info["engaged"]) >= 0.0 and not info["type"] in ["hollow_foreman", "ash_antler"]:
 			logged.emit(&"kill", {"enemy": info["type"], "seconds": snappedf(_game_time - float(info["engaged"]), 0.01)})
 			if not _run.is_empty():
 				_run["kills"] = int(_run["kills"]) + 1

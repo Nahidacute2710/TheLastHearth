@@ -19,9 +19,13 @@ const STYLES: Dictionary = {
 	&"poor": {"react": 0.5, "dodge": 0.25, "charge": 0.0, "retreat_hp": 1, "aim_error": 12.0,
 		"ui_delay": 1.2, "read_cps": 14.0, "boss_forge": 1, "boss_food": true, "mine_time": 360.0},
 }
-## Weapon preference when buying and carrying.
-const WEAPON_ORDER: Array[StringName] = [&"smith_hammer", &"rusty_pickaxe", &"kitchen_cleaver"]
+## Weapon preference when buying and carrying (the axe last: bought as a spare once gold allows).
+const WEAPON_ORDER: Array[StringName] = [&"smith_hammer", &"rusty_pickaxe", &"kitchen_cleaver", &"woodcutter_axe"]
+const EMBER_COAL: StringName = &"ember_coal"
+const ASH_WOOD: StringName = &"ash_wood"
 const ARRIVE: float = 7.0
+## A goal this close past the end of the navigation path is walked to directly (a pickup off the mesh).
+const SIGHT_STEPS: float = 24.0
 const INTERACT_TIMEOUT: float = 14.0
 const STUCK_TIME: float = 0.7
 const UNSTICK_TIME: float = 0.4
@@ -35,6 +39,21 @@ var input: RefCounted = null
 var main: Node = null
 ## Set when the demo end screen was reached (or the run gave up).
 var finished: bool = false
+## Lô Rừng Tro: keep playing after the demo end (Ash Forest runs, Hearth 6–7, inn) until the Ash
+## Antler falls.
+var forest_mode: bool = false
+## Forest runs so far: the Antler is tried only after a couple of runs to learn the forest.
+var forest_runs: int = 0
+const BONFIRE_RESERVE: int = 200
+const FOREST_RUNS_BEFORE_BOSS: int = 2
+## Sides to stand on to reach a lantern or bush; one that does not give focus within USE_SIDE_TIME
+## is given up for the next, then the thing is skipped for this run (it may stand against a wall).
+const USE_SIDES: Array[Vector2] = [Vector2(0, 14), Vector2(0, -14), Vector2(14, 0), Vector2(-14, 0)]
+const USE_SIDE_TIME: float = 1.5
+## Instance id -> {"side": int, "near": float}; side == USE_SIDES.size() means skipped.
+var _use_tries: Dictionary = {}
+## The last expedition area entered (mine or forest).
+var _last_expedition: StringName = &""
 var boss_attempts: int = 0
 
 var _style: Dictionary = {}
@@ -141,7 +160,7 @@ func _ui_step(delta: float) -> bool:
 		logged.emit(&"demo_end", {})
 		_wait = 3.0
 		_click(_find(&"KeepPlayingButton") as Button)
-		finished = not chaos
+		finished = not chaos and not forest_mode
 		return true
 	var settings: Control = _ui(&"SettingsMenu")
 	if settings.visible:
@@ -167,7 +186,7 @@ func _ui_step(delta: float) -> bool:
 
 
 func _any_panel_open() -> bool:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			return true
 	return false
@@ -325,9 +344,12 @@ func _use_task(level: Node) -> void:
 				_task = {}
 		&"kindle":
 			var button: Button = _find(&"KindleButton") as Button
-			if _ui(&"HearthPanel").call(&"is_open") and not button.disabled:
+			if _ui(&"HearthPanel").call(&"is_open") and button.is_visible_in_tree() and not button.disabled:
 				_click(button)
 				logged.emit(&"kindle", {"level": GameState.hearth_level + 1})
+			elif _ui(&"HearthPanel").call(&"is_open") and _ui(&"HearthPanel").call(&"is_bonfire_enabled"):
+				_click(_find(&"BonfireButton") as Button)
+				logged.emit(&"bonfire", {"gold": GameState.gold})
 			_task["step"] = &"close"
 			_wait = delay + 1.5
 		&"forge":
@@ -349,18 +371,57 @@ func _use_task(level: Node) -> void:
 				var buttons: Array = panel.get(&"_buttons")
 				var index: int = _task["recipe_index"]
 				if index < buttons.size() and not (buttons[index] as Button).disabled:
+					if not _scrolled_into_view(buttons[index] as Button):
+						_wait = 0.2
+						return
 					_click(buttons[index] as Button)
 					_task["step"] = &"wait_cook"
 					_wait = delay
 					return
+				logged.emit(&"cook_blocked", {"index": index, "buttons": buttons.size(),
+					"text": (buttons[index] as Button).text if index < buttons.size() else ""})
 				_task["step"] = &"close"
 				_wait = delay
 			else:
 				_task = {}
 		&"eat":
 			pass
+		&"map":
+			var panel: Node = _ui(&"MapPanel")
+			if panel.call(&"is_open"):
+				var areas: Array = panel.get(&"_areas")
+				var buttons: Array = panel.get(&"_buttons")
+				for i: int in areas.size():
+					if (areas[i] as AreaData).id == _task["area"] and not (buttons[i] as Button).disabled:
+						_click(buttons[i] as Button)
+						_task = {}
+						_wait = delay
+						return
+				_task["step"] = &"close"
+				_wait = delay
+			else:
+				_task = {}
+		&"breakfast":
+			var panel: Node = _ui(&"InnPanel")
+			if panel.call(&"is_open"):
+				var buttons: Array = panel.get(&"_buttons")
+				for i: int in buttons.size():
+					if not (buttons[i] as Button).disabled:
+						_click(buttons[i] as Button)
+						logged.emit(&"breakfast", {"room": i})
+						_wait = delay
+						return
+				_task["step"] = &"close"
+				_wait = delay
+			else:
+				_task = {}
 		_:
 			_task = {}
+
+
+## Bonfire Night only with gold to spare after the weapon plans (BONFIRE_RESERVE).
+func _wants_bonfire() -> bool:
+	return GameState.get_bonfire_block() == GameState.BONFIRE_OK and GameState.gold >= BONFIRE_RESERVE
 
 
 func _next_task(level: Node) -> Dictionary:
@@ -369,11 +430,15 @@ func _next_task(level: Node) -> Dictionary:
 		return _at(level.find_child("WeaponRack", true, false), &"rack", Vector2(0, 14))
 	if GameState.get_kindle_block() == GameState.KINDLE_OK:
 		return _at(level.find_child("HearthFlame", true, false), &"kindle", Vector2(0, 22))
+	if _wants_bonfire():
+		return _at(level.find_child("HearthFlame", true, false), &"kindle", Vector2(0, 22))
 	var customers: Array[Node2D] = _customers(level)
 	for customer: Node2D in customers:
 		var data: CustomerData = customer.get(&"data")
 		if GameState.stash.count_of(data.wanted_item) > 0 or customer.call(&"has_new_dialogue"):
 			return _at(customer, &"serve", Vector2(0, 12))
+	if _breakfast_ready():
+		return _at(level.find_child("InnLedger", true, false), &"breakfast", Vector2(0, 14))
 	if not stove.call(&"is_cooking"):
 		var recipes: Array = stove.call(&"get_offered_recipes")
 		for customer: Node2D in customers:
@@ -398,7 +463,39 @@ func _next_task(level: Node) -> Dictionary:
 					return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": i})
 		elif stove.call(&"is_cooking"):
 			return {"kind": &"wait_cook", "interactable": null}
+	if forest_mode and _wants_forest():
+		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.FOREST_AREA})
 	return _at(level.find_child("CellarHatch", true, false), &"hatch", Vector2(0, -12))
+
+
+## After the demo: the forest, unless the next Hearth level only lacks Ember Coal (then the mine).
+func _wants_forest() -> bool:
+	if not GameState.is_area_id_unlocked(GameState.FOREST_AREA):
+		return false
+	var next: HearthLevelData = GameState.get_next_hearth_level()
+	if next != null and GameState.antler_defeated and GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) < next.ember_cost \
+			and GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) >= next.wood_cost:
+		return false
+	if not GameState.antler_defeated and _last_expedition == SceneRouter.FOREST:
+		# A player stuck on the Antler goes back to the mine for what the forest lacks: Ember Coal
+		# for the next forge level, or mushrooms for a meal before the fight.
+		var weapon: WeaponData = GameState.equipped_weapon
+		if weapon != null and GameState.get_upgrade_block(weapon) == GameState.UPGRADE_NEED_EMBER:
+			return false
+		if not GameState.has_food_buff():
+			return false
+	return true
+
+
+## A lodger waits for a breakfast that is in the stash.
+func _breakfast_ready() -> bool:
+	var inn: InnBook = GameState.inn
+	for i: int in inn.room_count():
+		if inn.get_state(i) == InnBook.RoomState.BREAKFAST:
+			var guest: CustomerData = CustomerDB.get_customer(inn.get_guest(i))
+			if guest != null and GameState.stash.count_of(guest.breakfast_item) > 0:
+				return true
+	return false
 
 
 ## Buy, carry or forge a weapon, keeping gold for the next Hearth level.
@@ -410,6 +507,8 @@ func _weapon_task(level: Node) -> Dictionary:
 		reserve = next.gold_cost
 	for id: StringName in WEAPON_ORDER:
 		var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
+		if not GameState.is_area_id_unlocked(weapon.requires_area):
+			continue  # not on the rack yet
 		if not GameState.owns_weapon(id) and GameState.can_buy_weapon(weapon) and GameState.gold >= weapon.price + reserve:
 			return _at(rack, &"buy", Vector2(0, 14), {"weapon": id})
 	var best: StringName = &""
@@ -471,7 +570,7 @@ func _focused(player: Node) -> Interactable:
 
 
 func _close_panels() -> void:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			input.tap(&"pause")
 			return
@@ -487,7 +586,12 @@ func _on_level_entered(level_id: StringName) -> void:
 	_path = PackedVector2Array()
 	_charge_held = -1.0
 	input.release_all()
-	if level_id == SceneRouter.DUNGEON:
+	_use_tries.clear()
+	if level_id == SceneRouter.FOREST:
+		forest_runs += 1
+	if SceneRouter.is_expedition(level_id):
+		_last_expedition = level_id
+	if SceneRouter.is_expedition(level_id):
 		_visited.clear()
 		_boss_started = false
 		_mine_time = 0.0
@@ -532,6 +636,26 @@ func _mine(delta: float, level: Node) -> void:
 		&"walk":
 			_release_charge(player, _goal["at"])
 			_walk_nav(level, player, _goal["at"], delta)
+		&"use":
+			_release_charge(player, _goal["at"])
+			var thing: Interactable = _goal["interactable"]
+			var tries: Dictionary = _use_tries.get(thing.get_instance_id(), {"side": 0, "near": 0.0})
+			_use_tries[thing.get_instance_id()] = tries
+			if _focused(player) != thing and player.global_position.distance_to(_goal["at"]) < ARRIVE * 2.0:
+				tries["near"] = float(tries["near"]) + delta
+				if float(tries["near"]) > USE_SIDE_TIME:
+					tries["near"] = 0.0
+					tries["side"] = int(tries["side"]) + 1
+					_goal = {}
+					return
+			if _focused(player) == thing:
+				input.stop()
+				input.tap(&"interact")
+				logged.emit(&"use", {"what": String(thing.get_parent().name)})
+				_wait = float(_style["ui_delay"])
+				_goal = {}
+				return
+			_walk_nav(level, player, _goal["at"], delta)
 		&"exit":
 			_release_charge(player, _goal["at"])
 			var ladder: Interactable = _goal["interactable"]
@@ -547,6 +671,9 @@ func _mine(delta: float, level: Node) -> void:
 
 
 func _goal_valid() -> bool:
+	if _goal.has("interactable") and _goal.get("kind", &"") == &"use":
+		var thing: Variant = _goal["interactable"]
+		return is_instance_valid(thing) and (thing as Interactable).enabled
 	if not _goal.has("node"):
 		return true
 	var node: Variant = _goal["node"]
@@ -557,12 +684,15 @@ func _goal_valid() -> bool:
 
 func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	var hp: int = player.get_health().current_health
-	var ladder: Interactable = level.find_child("ExitLadder", true, false).find_child("Interactable", true, false) as Interactable
+	var exit_node: Node = level.find_child("ExitLadder", true, false)
+	if exit_node == null:
+		exit_node = level.find_child("ExitPath", true, false)
+	var ladder: Interactable = exit_node.find_child("Interactable", true, false) as Interactable
 	var exit_goal: Dictionary = {"kind": &"exit", "interactable": ladder, "at": ladder.global_position}
 	if _boss_run and not _in_arena and not _boss_started and hp <= player.get_max_health() / 2:
 		_boss_run = false  # badly hurt on the way: not worth entering the boss room like this
 		logged.emit(&"boss_run_abort", {"hp": hp})
-	var boss_ready: bool = _boss_run and not GameState.foreman_defeated
+	var boss_ready: bool = _boss_run and not _area_boss_defeated(level)
 	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
 		return exit_goal
 	var enemy: Node2D = _nearest_enemy(level, player, boss_room, boss_ready)
@@ -574,6 +704,9 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		return {"kind": &"walk", "at": (level as Node2D).to_global(arena_rect.get_center())}
 	if _mine_time > float(_style["mine_time"]):
 		return exit_goal
+	var use_goal: Dictionary = _forest_use_goal(level, player, boss_room)
+	if not use_goal.is_empty():
+		return use_goal
 	var best: Node2D = null
 	var best_d: float = INF
 	for node: Node in level.find_children("*", "", true, false):
@@ -598,8 +731,43 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	return exit_goal
 
 
+func _area_boss_defeated(level: Node) -> bool:
+	return GameState.antler_defeated if level is AshForest else GameState.foreman_defeated
+
+
+## Forest: light the lantern of the room Maren is in (coal in the bag), pick a berry bush close by.
+func _forest_use_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
+	if not level is AshForest:
+		return {}
+	var room: int = level.call(&"room_index_at", player.global_position)
+	if room >= 0 and GameState.bag.count_of(ItemDB.get_item(EMBER_COAL)) > 0:
+		for lantern: Lantern in (level as AshForest).get_lanterns():
+			if not lantern.is_lit and int(level.call(&"room_index_at", lantern.global_position)) == room:
+				var side: int = _use_side(lantern.get_node(^"Interactable"))
+				if side >= 0:
+					return {"kind": &"use", "interactable": lantern.get_node(^"Interactable"), "at": lantern.global_position + USE_SIDES[side]}
+	for node: Node in level.find_children("*", "", true, false):
+		var bush: BerryBush = node as BerryBush
+		if bush == null or bush.is_picked or _in_room(level, bush.global_position, boss_room):
+			continue
+		var side: int = _use_side(bush.get_node(^"Interactable"))
+		if side >= 0 and bush.global_position.distance_to(player.global_position) < 140.0:
+			return {"kind": &"use", "interactable": bush.get_node(^"Interactable"), "at": bush.global_position + USE_SIDES[side]}
+	return {}
+
+
+## The side to try next for `thing`, or -1 when every side failed this run.
+func _use_side(thing: Node) -> int:
+	var side: int = int((_use_tries.get(thing.get_instance_id(), {}) as Dictionary).get("side", 0))
+	return side if side < USE_SIDES.size() else -1
+
+
 func _boss_ready(player: Player) -> bool:
-	if GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL or GameState.foreman_defeated:
+	var level: Node = SceneRouter.get_current_level()
+	if level is AshForest:
+		if GameState.antler_defeated or forest_runs <= FOREST_RUNS_BEFORE_BOSS:
+			return false
+	elif GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL or GameState.foreman_defeated:
 		return false
 	if player.get_health().current_health < player.get_max_health():
 		return false
@@ -627,8 +795,8 @@ func _nearest_enemy(level: Node, player: Player, boss_room: int, boss_ready: boo
 	var best_d: float = ENGAGE_RANGE
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
-		if enemy == null or enemy.is_dead() or not enemy.is_inside_tree():
-			continue
+		if enemy == null or enemy.is_dead() or not enemy.is_inside_tree() or not enemy.visible:
+			continue  # hidden in the Ash Fog: a player cannot see it either
 		if not boss_ready and _in_room(level, enemy.global_position, boss_room):
 			continue
 		var d: float = enemy.global_position.distance_to(player.global_position)
@@ -774,6 +942,8 @@ func _walk_nav(level: Node, player: Node2D, to: Vector2, delta: float) -> void:
 	while _path.size() > 1 and player.global_position.distance_to(_path[0]) < ARRIVE:
 		_path.remove_at(0)
 	var next: Vector2 = _path[0] if not _path.is_empty() else to
+	if _path.size() <= 1 and player.global_position.distance_to(next) < ARRIVE and player.global_position.distance_to(to) < SIGHT_STEPS:
+		next = to  # the path ends just short of the goal (off the navigation mesh): the last steps by sight
 	if player.global_position.distance_to(to) < ARRIVE:
 		input.stop()
 		return
@@ -870,6 +1040,19 @@ func _ui(node_name: StringName) -> Control:
 
 func _find(node_name: StringName) -> Node:
 	return main.find_child(String(node_name), true, false)
+
+
+## A button in a scrolled list that is out of view: scroll to it (as with the mouse wheel) and
+## return false; the click comes on a later frame, once the list has moved.
+func _scrolled_into_view(control: Control) -> bool:
+	if control.get_viewport_rect().encloses(control.get_global_rect()):
+		return true
+	var parent: Node = control.get_parent()
+	while parent != null and not parent is ScrollContainer:
+		parent = parent.get_parent()
+	if parent != null:
+		(parent as ScrollContainer).ensure_control_visible(control)
+	return false
 
 
 func _click(control: Control) -> void:

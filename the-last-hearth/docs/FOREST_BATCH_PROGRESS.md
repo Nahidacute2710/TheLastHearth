@@ -14,7 +14,7 @@
 | R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ✅ Xong |
 | R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ✅ Xong |
 | R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ✅ Xong |
-| Cuối lô — bot rừng, balance-check, báo cáo, đồng bộ máy | — | ○ |
+| Cuối lô — bot rừng, balance-check, báo cáo, đồng bộ máy | `forest/end-bot` | ✅ Xong |
 
 ## Nhật ký
 
@@ -73,4 +73,12 @@
 - Phím debug: **Ctrl+F8** cho khách vào mọi phòng trống; **Ctrl+F12** đi từng bước nhiệm vụ Đường Tro (xong túi thư → nhận nhiệm vụ → hộp thiếc vào túi).
 - Test: `tests/test_inn.gd` (7), `tests/test_hunter_quest.gd` (5); `test_hearth_levels` sửa mốc kẹp cấp từ 5 lên 7.
 - **Cần kiểm tra thủ công trong editor:** chỗ đứng của Thợ Săn và Sổ phòng trọ trong sảnh (không che lối đi), panel phòng trọ ở 2x/1080p.
+
+### Cuối lô — ✅ (2026-12-11)
+- **Bot rừng** (`tests/bot/`): `trial=forest` bắt đầu từ trạng thái vừa hết demo (lửa 5, Búa rèn 1, 150 vàng, 20 than). Bot chọn khu ở bảng bản đồ, thắp đèn lồng của phòng đang đứng (nếu túi có than), hái bụi quả gần, chặt thân cây, đánh 3 quái rừng (bỏ qua quái đang ẩn trong sương), thử Lão Gạc sau 2 chuyến; khi kẹt ở Lão Gạc thì xen chuyến mỏ lấy than/nấm. Ở quán: mang món ăn sáng, mua Rìu, đốt Đêm Lửa Lớn khi dư vàng. `preset=forest` (3 kiểu × 6 seed, `docs/BOT_REPORT_FOREST.md`), `preset=forest_econ` (chơi tiếp tới lửa 7, `docs/BOT_REPORT_FOREST_ECON.md`).
+- **Lão Gạc Tro** 140 → 160 máu, gọi sói 16 → 20 s (DECISION_LOG, số trước/sau).
+- **Đêm Lửa Lớn** (lò sưởi cấp 7): 80 vàng + 6 Gỗ Tro → +1 máu tối đa cho chuyến kế. Chỗ tiêu vàng + gỗ lặp lại. `ECONOMY_BALANCING.md` mục 7c.
+- **Lỗi bot tìm ra:** BUG-011 (bảng nấu ăn tràn màn hình khi có 8 món → cuộn được), BUG-012 (đồ rơi lọt vào cây → `Pickup.clear_spot`). Nút Nhóm Lửa ẩn ở cấp tối đa không còn để bật (bot bấm nút ẩn mãi).
+- Test: `test_panels_fit.gd` (2), `test_bonfire.gd` (3), `test_drops_clear.gd` (2). Tổng 328.
+- **Cần kiểm tra thủ công trong editor:** cuộn danh sách món bằng chuột/bàn phím, chỗ hàng Đêm Lửa Lớn trong panel lò sưởi.
 

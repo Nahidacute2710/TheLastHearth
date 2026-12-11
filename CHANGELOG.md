@@ -4,6 +4,14 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### Cuối lô — Bot rừng, cân bằng, sửa lỗi (2026-12-11)
+- Bot chơi Rừng Tro: thắp đèn lồng, hái quả, chặt gỗ, đánh 3 quái rừng và Lão Gạc Tro, đi bảng bản đồ, phục vụ ăn sáng, đốt Đêm Lửa Lớn. Lệnh `preset=forest` (`docs/BOT_REPORT_FOREST.md`) và `preset=forest_econ` (`docs/BOT_REPORT_FOREST_ECON.md`).
+- Lão Gạc Tro 160 máu, gọi sói mỗi 20 s (theo số liệu bot).
+- Đêm Lửa Lớn ở lò sưởi cấp 7 (80 vàng + 6 Gỗ Tro → +1 máu tối đa chuyến kế): chỗ tiêu vàng và gỗ lặp lại.
+- BUG-011: bảng nấu ăn cuộn được, không tràn màn hình. BUG-012: đồ rơi không lọt vào cây/vách.
+- Nút Nhóm Lửa ẩn ở cấp tối đa không còn để bật.
+- `ECONOMY_BALANCING.md` mục 7c. Test `test_panels_fit.gd` (2), `test_bonfire.gd` (3), `test_drops_clear.gd` (2).
+
 ### R5 — Quán mở rộng (2026-12-11)
 - Ngọn Lửa Gốc cấp 6–7 (vàng + Than Hồng + Gỗ Tro), chỉ mở sau khi mở Rừng Tro.
 - Phòng trọ (`InnBook`): cấp 6 có 2 phòng, cấp 7 thêm phòng thứ 3 và phòng sưởi đốt Gỗ Tro. Khách được mời ăn sẽ thuê phòng, trả tiền phòng sáng hôm sau rồi gọi món ăn sáng ở Sổ phòng trọ.

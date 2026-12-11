@@ -40,9 +40,12 @@ static func summarize(job: Dictionary) -> Dictionary:
 	var events: Array[Dictionary] = read_events(job["log"])
 	var game: Dictionary = {"style": job["style"], "seed": job["seed"], "chaos": job["chaos"], "crashed": true,
 		"demo_end": -1.0, "minutes": 0.0, "days": 0, "hearth": {}, "runs": 0, "deaths": 0, "boss_attempts": 0,
-		"boss_win_attempt": -1, "boss_fight": -1.0, "kills": {}, "room_damage": {}, "problems": [], "worst_frame": 0.0}
+		"boss_win_attempt": -1, "boss_fight": -1.0, "kills": {}, "room_damage": {}, "problems": [], "worst_frame": 0.0,
+		"trial": job.get("trial", ""), "forest_runs": 0, "forest_deaths": 0, "antler_attempts": 0, "antler_win_attempt": -1,
+		"antler_fight": -1.0, "antler_minute": -1.0, "antler_fights_lost": [], "bonfires": 0}
 	var run_boss_start: float = -1.0
 	var run_had_boss: bool = false
+	var antler_start: float = -1.0
 	for e: Dictionary in events:
 		var minute: float = float(e.get("play", 0.0)) / 60.0
 		match String(e.get("ev", "")):
@@ -50,14 +53,26 @@ static func summarize(job: Dictionary) -> Dictionary:
 				if e.get("to", "") == "dungeon":
 					run_boss_start = -1.0
 					run_had_boss = false
+				elif e.get("to", "") == "forest":
+					antler_start = -1.0
+			"bonfire":
+				game["bonfires"] += 1
 			"hearth":
 				game["hearth"][int(e["level"])] = {"day": int(e["day"]), "minute": minute}
 			"run":
 				game["runs"] += 1
 				if e.get("died", false):
 					game["deaths"] += 1
+				if e.get("area", "") == "forest":
+					game["forest_runs"] += 1
+					if e.get("died", false):
+						game["forest_deaths"] += 1
 			"boss_start":
-				if not run_had_boss:
+				if String(e.get("boss", "")).contains("ANTLER"):
+					if antler_start < 0.0:
+						antler_start = float(e["t"])
+						game["antler_attempts"] += 1
+				elif not run_had_boss:
 					run_had_boss = true
 					game["boss_attempts"] += 1
 					run_boss_start = float(e["t"])
@@ -66,6 +81,15 @@ static func summarize(job: Dictionary) -> Dictionary:
 					game["boss_win_attempt"] = game["boss_attempts"]
 					if run_boss_start >= 0.0:
 						game["boss_fight"] = float(e["t"]) - run_boss_start
+			"boss_end":
+				if antler_start >= 0.0 and not e.get("defeated", false):
+					game["antler_fights_lost"].append(float(e["t"]) - antler_start)
+			"antler_defeated":
+				if game["antler_win_attempt"] < 0:
+					game["antler_win_attempt"] = game["antler_attempts"]
+					game["antler_minute"] = minute
+					if antler_start >= 0.0:
+						game["antler_fight"] = float(e["t"]) - antler_start
 			"demo_end":
 				if game["demo_end"] < 0.0:
 					game["demo_end"] = minute
@@ -119,6 +143,18 @@ static func write(games: Array[Dictionary], path: String, command: String) -> St
 		["Lần đánh boss tới khi thắng (trung vị, max)", func(g: Array) -> String: return _attempts(g)],
 		["Trận boss thắng dài (giây, trung vị, min–max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["boss_fight"] >= 0.0).map(func(x: Dictionary) -> float: return x["boss_fight"]))],
 	]
+	if games.any(func(x: Dictionary) -> bool: return x["forest_runs"] > 0):
+		rows.append_array([
+			["Rừng Tro: chuyến (tổng)", func(g: Array) -> String: return str(_sum(g, "forest_runs"))],
+			["Rừng Tro: chết mỗi chuyến (mục tiêu < 25 %)", func(g: Array) -> String: return _pct(_sum(g, "forest_deaths"), _sum(g, "forest_runs"))],
+			["Hạ Lão Gạc Tro", func(g: Array) -> String: return "%d/%d" % [g.filter(func(x: Dictionary) -> bool: return x["antler_win_attempt"] > 0).size(), g.size()]],
+			["Lần đánh Lão Gạc tới khi thắng (trung vị, max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["antler_win_attempt"] > 0).map(func(x: Dictionary) -> float: return float(x["antler_win_attempt"])))],
+			["Trận Lão Gạc thắng dài (giây; mục tiêu Thường 60–120)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["antler_fight"] >= 0.0).map(func(x: Dictionary) -> float: return x["antler_fight"]))],
+			["Phút tới khi hạ Lão Gạc (trung vị, min–max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["antler_minute"] >= 0.0).map(func(x: Dictionary) -> float: return x["antler_minute"]))],
+			["Lửa cấp 6: ngày / phút", func(g: Array) -> String: return _hearth(g, 6)],
+			["Lửa cấp 7: ngày / phút", func(g: Array) -> String: return _hearth(g, 7)],
+			["Đêm Lửa Lớn (lần, tổng)", func(g: Array) -> String: return str(_sum(g, "bonfires"))],
+		])
 	var by_style: Dictionary = {}
 	for style: String in STYLES:
 		by_style[style] = games.filter(func(x: Dictionary) -> bool: return x["style"] == style and not x["chaos"])
@@ -204,7 +240,8 @@ static func write(games: Array[Dictionary], path: String, command: String) -> St
 
 
 static func repro(g: Dictionary) -> String:
-	return "godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=%d style=%s chaos=%d verbose=1" % [g["seed"], g["style"], 1 if g["chaos"] else 0]
+	var extra: String = " trial=%s" % g["trial"] if String(g.get("trial", "")) != "" else ""
+	return "godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=%d style=%s chaos=%d%s verbose=1" % [g["seed"], g["style"], 1 if g["chaos"] else 0, extra]
 
 
 static func _detail(p: Dictionary) -> String:
