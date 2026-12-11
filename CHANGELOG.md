@@ -2,6 +2,13 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Đợt cải tổ gameplay
+
+### C0 — Thiết kế (2026-12-11, chỉ tài liệu, chờ duyệt)
+- Thư mục `the-last-hearth/docs/redesign/`: `WEAPONS.md`, `SKILLS.md`, `BOSSES.md`, `MINE_LEVEL_DESIGN.md`, `UNLOCKS.md`, `BLESSINGS.md`, `MIGRATION.md`, `PLAN.md`, `README.md`.
+- `STORY_BIBLE.md` mục 5: chủ đề Lửa = Ký Ức, mạch 4 khu, đồ cốt truyện Mỏ, Mảnh Ký Ức (bản nháp).
+- Không đổi code.
+
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
 ### Cuối lô — Bot rừng, cân bằng, sửa lỗi (2026-12-11)

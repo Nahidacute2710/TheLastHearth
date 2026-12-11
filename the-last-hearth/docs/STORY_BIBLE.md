@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.8 · Cập nhật: 2026-12-06
+> Phiên bản: 0.11 · Cập nhật: 2026-12-11
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
@@ -203,16 +203,87 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 
 Ý đồ: đèn lồng trong rừng là do chủ cũ thắp (nối cơ chế R1 với cốt truyện); "tầng hầm sẽ là nơi cuối cùng" gợi bà vẫn giữ lửa dưới hầm (cùng hướng `LETTER_ANTLER`); nét chữ "run hơn" gợi thời gian và sức lực cạn dần, không nói thẳng.
 
+## 5. Cải tổ C0: Lửa là Ký Ức (BẢN NHÁP, 2026-12-11)
+
+> Trạng thái: chủ đề và mạch 4 khu là **✅ ĐÃ CHỐT** (chủ dự án 2026-12-11). Câu chữ dưới đây là **bản nháp** của Claude, chờ duyệt. Vị trí từng đồ vật ở `redesign/MINE_LEVEL_DESIGN.md` mục 6. Luật mục 0 vẫn giữ: chỉ gợi ý; **trước tầng hầm không ai gọi Ysolde là bà ngoại**.
+
+### 5.1 Chủ đề: LỬA = KÝ ỨC, TRO = QUÊN
+
+- **Tro Lặng xóa ký ức.** Nơi tro phủ, người ta quên tên nhau trước, rồi quên việc mình làm, rồi quên chính mình. **Kẻ Rỗng** là người đã quên mình là ai nhưng thân xác vẫn lặp lại thói quen cuối cùng (thợ vẫn đào, đốc công vẫn quát, thần rừng vẫn đi tuần).
+- **Lửa giữ ký ức.** Ngồi quanh lửa, người ta kể chuyện và gọi tên nhau. Quán trọ còn lửa thì khách còn nhớ mình (nối với `LETTER_HEARTH_3`).
+- **Maren** nhớ rất ít về tuổi thơ ở quán. Mỗi **Mảnh Ký Ức** nhặt được trả lại một cảnh; đọc lại ở **Sổ Ký Ức** trong quán.
+- **Tàn Lửa** (kỹ năng) là mẩu lửa của người giữ lửa cũ, mỗi mẩu mang 1–2 câu ký ức của người đó (không phải của Maren).
+- **Lời Thì Thầm** ở bàn thờ là giọng của Hội Người Giữ Lửa còn sót trong đá: câu ngắn, cổ, không xưng tên.
+- Cách kể: **môi trường** trước, chữ sau. Đồ vật đặt đúng chỗ kể chuyện (khăn len trẻ con trong phòng ngủ thợ, bia tên thợ bị cào mất tên, móc đèn giống hệt móc đèn trên cửa quán).
+
+### 5.2 Mạch 4 khu (dàn ý)
+
+| Khu | Đã xảy ra | Maren tìm thấy | Dấu vết Ysolde |
+|---|---|---|---|
+| **Mỏ Bỏ Hoang** | Vương triều Vael đào tìm **Than Gốc** để nuôi một "Ngọn Lửa Không Tắt". Thợ mỏ ở dưới sâu gần tro nhất, thành **những Kẻ Rỗng đầu tiên**. Quản Đốc vẫn bắt đào, đã quên vì sao. | Sổ Ca thợ mỏ (4 trang, thợ quên dần), Lệnh Vael, 2 khắc đá, 3 Mảnh Ký Ức (tuổi thơ ở quán, đêm phải rời đi) | móc đèn khắc "Y." (3-S); mẩu thư xin cho thợ lên nghỉ (2-9, sau demo) |
+| **Rừng Tro** | Người Vael **đốt rừng** để chặn tro lan. Lão Gạc là thần giữ rừng, dập lửa bằng gạc mình và bị lửa ăn vào. | biên bản đốt rừng, Mảnh Ký Ức Rừng (Maren đi theo ai đó dọc Đường Tro, đếm đèn) | **dấu đèn lồng** dọc Đường Tro, Đèn Lồng Vỡ |
+| **Tàn Tích** (sau này) | Kinh đô cũ, **Hội Người Giữ Lửa**. Nghi lễ thắp Ngọn Lửa Không Tắt bằng Than Gốc **thất bại**: lửa "nuốt" ký ức người dự lễ, sinh ra Tro Lặng. | sổ của Hội, danh sách người giữ lửa (có một cái tên quen) | huy hiệu Hội có tên Ysolde |
+| **Tầng hầm** (cuối) | Ngọn Lửa Gốc của quán là mẩu cuối của ngọn lửa cũ, đã được thuần. Ysolde xuống dưới giữ phong ấn. | Ysolde. Ở đây, và **chỉ ở đây**, quan hệ bà cháu được nói ra. | — |
+
+### 5.3 Câu ký ức của Tàn Lửa (bản nháp)
+
+| Tàn Lửa | Khóa | Tiếng Việt | English |
+|---|---|---|---|
+| Nổ Than | `EMBER_COAL_BURST_MEM` | "Đá nứt thì cứ cho nó nứt. Than biết đường ra." | "If the stone cracks, let it. Coal knows the way out." |
+| Bước Tro | `EMBER_ASH_STEP_MEM` | "Ca đêm, tôi đi xuyên qua tro để về nhà. Về tới nơi, tôi quên mất nhà ở đâu." | "Night shift, I walked through the ash to get home. When I arrived, I had forgotten where home was." |
+| Mắt Lửa | `EMBER_FIRE_EYE_MEM` | "Có những chữ người ta cố đục đi. Lửa vẫn đọc được." | "Some words were chiselled away. Fire can still read them." |
+| Móc Xích | `EMBER_CHAIN_HOOK_MEM` | "Kéo nhau lên. Một người rơi thì cả ca xuống theo." | "Pull each other up. When one falls, the whole shift follows." |
+| Đỡ Lửa | `EMBER_FIRE_PARRY_MEM` | "Ta từng đỡ cho chúng nó từng đòn roi. Ta không nhớ vì sao ta thôi." | "I used to take the lash for them. I do not remember why I stopped." |
+| Đuốc Gốc | `EMBER_ROOT_TORCH_MEM` | "Chúng tôi đốt cả cánh rừng để giữ lấy một cái tên." | "We burned the whole forest to keep a single name." |
+| Cầu Than | `EMBER_COAL_BRIDGE_MEM` | "Đường tro không có đáy. Đặt than xuống, bước lên, đừng nhìn." | "The ash road has no bottom. Lay down coal, step on it, don't look." |
+| Vết Than | `EMBER_EMBER_MARK_MEM` | "Đánh dấu chúng bằng than, để mai còn biết ai đã từng là ai." | "Mark them with coal, so tomorrow we still know who they were." |
+| Vòng Lửa | `EMBER_FIRE_RING_MEM` | "Ta vẽ vòng lửa quanh khu rừng. Ta đứng trong đó và nhìn nó cháy." | "I drew a ring of fire around the wood. I stood inside and watched it burn." |
+| Hơi Ấm Lan | `EMBER_SPREAD_WARMTH_MEM` | "Ngồi gần lại. Lửa nhỏ thôi, nhưng đủ cho tất cả." | "Sit closer. It is a small fire, but there is enough for everyone." |
+
+### 5.4 Đồ cốt truyện trong Mỏ (bản nháp)
+
+| Id | Tiếng Việt | English |
+|---|---|---|
+| `DOC_SHIFT_LOG_1` (1-8) | *Sổ Ca, trang 1.* Ca Sáng: Bren, Oda, Tam. Ca Trưa: Ilse, Corr. Ca Tối: … Ca Khuya xong là hết ngày, đừng thắp đèn khuya trước đèn sáng, đốc công ghét thế. | *Shift Log, page 1.* Morning: Bren, Oda, Tam. Noon: Ilse, Corr. Evening: … Night ends the day. Never light the night lamp before the morning one, the foreman hates it. |
+| `DOC_SHIFT_LOG_2` (Đốc Công) | *Trang 2.* Tam gọi tôi là Bren. Tôi là Oda. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro. | *Page 2.* Tam called me Bren. I am Oda. Ash fell in the sealed shaft today. The overseer says dig deeper, there is Root Coal below, and Root Coal will end the ash. |
+| `DOC_SHIFT_LOG_3` (2-9) | *Trang 3.* Không ai được lên. Quản đốc khóa cửa giếng. Corr hỏi chúng tôi đào để làm gì. Quản đốc không trả lời. Tôi nghĩ ông ấy cũng không nhớ. | *Page 3.* No one goes up. The overseer locked the shaft gate. Corr asked what we were digging for. The overseer did not answer. I think he no longer remembers. |
+| `DOC_SHIFT_LOG_4` (3-10) | *Trang 4, chữ run.* Tôi không nhớ tên vợ tôi. Tôi viết chữ cái đầu lên tường để mai đọc lại. Chữ cái đó là … | *Page 4, shaky hand.* I cannot remember my wife's name. I wrote the first letter on the wall so I can read it tomorrow. The letter is … |
+| `DOC_VAEL_DECREE` (2-S) | *Lệnh của nhà Vael.* Đào cho tới khi gặp Than Gốc. Than Gốc sẽ nuôi Ngọn Lửa Không Tắt, và Vael sẽ không bao giờ quên. Kẻ nào lên trước khi xong việc, xóa tên khỏi sổ. | *By order of House Vael.* Dig until the Root Coal is found. The Root Coal will feed the Undying Flame, and Vael shall never forget. Whoever surfaces before the work is done shall be struck from the rolls. |
+| `DOC_VAEL_CARVING_1` (1-S) | *Khắc trên đá:* "Lửa giữ tên của …" (phần sau bị đục mất) | *Carved in stone:* "The flame keeps the names of …" (the rest is chiselled away) |
+| `DOC_VAEL_CARVING_2` (3-7) | *Khắc đá:* Ngọn lửa ngồi trong vương miện. Dưới chân là búa và chìa. Kẻ nào mở mắt nhìn thẳng vào lửa thì lửa lấy đi những gì nó thấy. | *Carved:* The flame sits within the crown. At its feet, hammer and key. Whoever looks straight into the fire, the fire takes what they see. |
+| `RELIC_YSOLDE_HOOK` (3-S) | *Móc đèn bằng sắt.* Khắc chữ "Y." bên dưới. Hình dáng giống hệt chiếc móc treo đèn trên cửa quán. Ai đó từng ngồi nghỉ ở đây, để lại một ngọn đèn cho người đi sau. | *An iron lamp hook.* Engraved "Y." underneath. It is the same shape as the hook above the inn door. Someone rested here once and left a lamp for whoever came next. |
+| `RELIC_YSOLDE_NOTE` (2-9, sau demo) | *Mẩu thư cháy dở.* "…cho họ lên nghỉ một đêm thôi. Ở quán tôi còn lửa, còn súp. Họ sẽ nhớ lại tên mình. — Y." | *A half-burnt note.* "…let them up for one night. I still have a fire at the inn, and stew. They will remember their names. — Y." |
+
+### 5.5 Mảnh Ký Ức của Maren (bản nháp)
+
+Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen có ánh lửa (dùng `DialogueBox` với kiểu "ký ức"). Maren kể ở ngôi thứ nhất, câu cuối luôn là câu cô tự hỏi.
+
+| Id | Tiếng Việt | English |
+|---|---|---|
+| `MEM_MINE_1` (3-11, khăn len) | Bếp quán. Mình ngủ gục trên bàn, tay còn cầm thìa. Ai đó đắp lên vai mình một chiếc khăn len, mùi khói và quế. Tiếng hát rất khẽ. — *Khăn này là của ai nhỉ?* | The inn kitchen. I fell asleep at the table, still holding a spoon. Someone laid a wool scarf over my shoulders, smelling of smoke and cinnamon. Very quiet singing. — *Whose scarf was this?* |
+| `MEM_MINE_2` (Bọ Mẹ) | Hai bàn tay nhăn nheo đặt tay mình lên que củi. "Thổi nhẹ thôi, lửa cũng biết sợ." Mình thổi mạnh quá, tro bay đầy mặt. Có tiếng cười. — *Mình đã từng nhóm cái bếp này rồi sao?* | Two wrinkled hands placed mine on the kindling. "Blow gently, fire gets frightened too." I blew too hard and ash went everywhere. Someone laughed. — *Have I lit this hearth before?* |
+| `MEM_MINE_3` (Quản Đốc) | Đêm tro rơi lần đầu. Không ai nói to. Ai đó quấn khăn cho mình, đặt mình lên xe thư, dặn: "Đừng quay lại cho tới khi nhận được thư." Xe chạy. Cửa quán sáng một ngọn đèn. — *Mình đã nhận được thư đó rồi.* | The first night of ash. No one spoke aloud. Someone wrapped me in a scarf, set me on the mail cart and said: "Don't come back until you get a letter." The cart moved. One lamp burned at the inn door. — *I did get that letter.* |
+| `MEM_FOREST_1..3` (Rừng, C5) | dàn ý: đi dọc Đường Tro, một bàn tay dắt, đếm đèn lồng; lần đầu thấy Lão Gạc khi nó còn là con hươu sáng; người dắt tay dừng lại nói chuyện với nó như với một người quen. | outline only |
+
+### 5.6 Sổ Ký Ức (ở quán)
+
+- Một cuốn sổ trên bàn gần lò sưởi, 3 phần: **Ký Ức** (Mảnh Ký Ức của Maren), **Tài Liệu** (sổ ca, lệnh, khắc đá, biên bản), **Di Vật** (đồ của Ysolde, có hình nhỏ). Chỉ hiện mục đã nhặt (luật ẩn hẳn).
+- Có thêm các đoạn thư hiện có (`LETTER_*`) để mọi thứ đọc lại ở một chỗ; panel lò sưởi vẫn giữ phần thư như hiện nay.
+- Gợi ý mới cho bảng mục 0: `MEM_MINE_1–3` (người đàn bà ở bếp, đêm rời quán), `RELIC_YSOLDE_HOOK` (móc đèn giống cửa quán + chữ "Y."). Không mục nào dùng chữ "bà ngoại".
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
 - ✅ Quan hệ giữa Maren và người chủ cũ: đã chốt ở mục 0 (2026-12-06), chưa hé lộ trong demo.
 - ❓ Mạch nhiệm vụ ngắn của Vertical Slice (VS-F) gắn với Quản Đốc Rỗng thế nào.
+- ❓ (C0) Duyệt câu chữ mục 5.3–5.5; Mảnh Ký Ức có nên kèm hình minh họa nhỏ (1 khung pixel) không.
+- ❓ (C0) Tên tiếng Anh: Undying Flame (Ngọn Lửa Không Tắt), Root Coal (Than Gốc), Hearthkeepers (Hội Người Giữ Lửa), Memory Book (Sổ Ký Ức).
 
 ## 4. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.11 | C0: mục 5 chủ đề Lửa = Ký Ức, mạch 4 khu, câu ký ức Tàn Lửa, đồ cốt truyện Mỏ (EN + VI), Mảnh Ký Ức Mỏ 1–3, Sổ Ký Ức (bản nháp) |
 | 2026-12-11 | 0.10 | R5: mục 2f Thợ Săn Tro (3 mốc) và nhiệm vụ Đường Tro, đoạn thư `LETTER_ASH_ROAD` (bản nháp) |
 | 2026-12-11 | 0.9 | R4: đoạn thư `LETTER_ANTLER` (bản nháp) khi hạ Lão Gạc Tro lần đầu |
 | 2026-12-06 | 0.8 | B0: mục 0 cốt truyện ngầm (Ysolde, bà ngoại Maren); rà lời thoại: chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde" |
