@@ -69,6 +69,8 @@ func _on_broken() -> void:
 		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup
 		pickup.item = loot.item
 		pickup.count = 1
-		pickup.position = position + Vector2(_rng.randf_range(-DROP_SCATTER, DROP_SCATTER), _rng.randf_range(2.0, DROP_SCATTER))
+		var offset: Vector2 = Vector2(_rng.randf_range(-DROP_SCATTER, DROP_SCATTER), _rng.randf_range(2.0, DROP_SCATTER))
+		var spot: Vector2 = Pickup.clear_spot(get_world_2d().direct_space_state, global_position, global_position + offset, [get_rid()])
+		pickup.position = position + (spot - global_position)
 		parent.add_child.call_deferred(pickup)
 	queue_free()

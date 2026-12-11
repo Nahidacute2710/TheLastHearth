@@ -6,6 +6,10 @@ extends Area2D
 const BOB_HEIGHT: float = 1.5
 const BOB_SPEED: float = 3.0
 const SPARKLE_PULSE_SPEED: float = 5.0
+## World collision layer (walls, trees, rocks).
+const WORLD_MASK: int = 1
+## Free room needed around a drop so the player's body can touch it (px).
+const DROP_CLEARANCE: float = 5.0
 
 @export var item: ItemData
 @export var count: int = 1
@@ -14,6 +18,23 @@ var _time: float = 0.0
 var _sparkle: CPUParticles2D = null
 
 @onready var _sprite: Sprite2D = $Sprite
+
+
+## A drop point clear of walls and trees: steps from `to` back toward `from` (where the source
+## stood, so reachable) until the spot is free. Loot scattered into a tree could not be picked up
+## (found by the forest bot). `exclude`: the source's own body (a vein, a bush).
+static func clear_spot(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, exclude: Array[RID] = []) -> Vector2:
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = DROP_CLEARANCE
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.collision_mask = WORLD_MASK
+	query.exclude = exclude
+	for i: int in 9:
+		query.transform = Transform2D(0.0, to.lerp(from, i / 8.0))
+		if space.intersect_shape(query, 1).is_empty():
+			return query.transform.origin
+	return from
 
 
 func _ready() -> void:

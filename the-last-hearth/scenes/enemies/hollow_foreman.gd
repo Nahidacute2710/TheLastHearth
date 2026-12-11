@@ -397,7 +397,8 @@ func _on_died() -> void:
 		var coal: ItemData = _boss.loot[0].item
 		for i: int in _boss.first_kill_coal:
 			var offset: Vector2 = Vector2(_rng.randf_range(-REWARD_SCATTER, REWARD_SCATTER), _rng.randf_range(-REWARD_SCATTER, REWARD_SCATTER))
-			level.spawn_pickup(coal, 1, level.get_node("%Entities").to_local(global_position) + offset)
+			var spot: Vector2 = Pickup.clear_spot(get_world_2d().direct_space_state, global_position, global_position + offset)
+			level.spawn_pickup(coal, 1, level.get_node("%Entities").to_local(spot))
 	EventBus.toast_requested.emit(tr(_boss.first_kill_toast_key) if first else tr(_boss.kill_toast_key))
 
 
