@@ -83,7 +83,7 @@ func test_tests_and_continue_skip_the_intro() -> void:
 	var saves: Node = tree.root.get_node("SaveManager")
 	var data: Dictionary = _state().call("to_dict")
 	data["story_flags"] = ["met_maren"]
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(saves.call("load_game"), 0, "pre-S4 save loads")
 	check(_state().call("has_flag", &"hearth_lit"), "old save: fire lit")
 	check(_state().call("has_flag", &"hint_take_weapon"), "old save: no first-play hints")

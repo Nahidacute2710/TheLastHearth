@@ -64,7 +64,7 @@ func test_empty_save_is_corrupt() -> void:
 
 func test_missing_fields_are_corrupt_and_not_applied() -> void:
 	_state().set("day", 3)
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": {"day": 9, "gold": 5}}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": {"day": 9, "gold": 5}}))
 	check_eq(_saves().call("load_game"), 2, "load reports CORRUPT")
 	check_eq(_state().get("day"), 3, "nothing applied from a bad save")
 	check(not _saves().call("check_save"), "not offered")

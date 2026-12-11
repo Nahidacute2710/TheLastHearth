@@ -182,5 +182,5 @@ func test_quests_save_load_reset_and_debug_key() -> void:
 	_state().call("from_dict", data)
 	check_eq(_state().get("quest_states"), {&"lost_mail_bag": QuestData.State.DONE} as Dictionary[StringName, int], "clamped, unknown dropped")
 	data["quests"] = ["lost_mail_bag"]
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(saves.call("load_game"), 2, "bad quests field: CORRUPT")

@@ -1,13 +1,14 @@
 # THE LAST HEARTH — Boss và mini-boss (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11). Nguyên tắc ở mục 1 là **✅ ĐÃ CHỐT** bởi chủ dự án. Con số là 🧪.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Nguyên tắc ở mục 1 là **✅ ĐÃ CHỐT** bởi chủ dự án. Con số là 🧪.
 
 ## 1. Nguyên tắc chung
 
 - **Vòng lặp:** mỗi pha có một **cơ chế chạy theo chu kỳ** suốt pha. Mỗi chu kỳ người chơi được một **cửa sổ** để làm thành công. Thành công hay thất bại chỉ tạo **hiệu ứng tạm thời tới chu kỳ sau**. Không có buff/debuff giữ cho cả trận.
 - **Nhiều pha:** boss cuối khu có 3 pha, đổi pha ở 70 % và 35 % máu. Mỗi pha **đổi cơ chế vòng lặp và bộ đòn**. Đổi pha có đoạn chuyển 2 s: boss bất tử, đẩy Maren ra, một câu thoại ngắn, căn phòng biến đổi.
 - **Bộ đòn:** đòn đơn, **combo 3–5 nhát** có nhịp cố định để học, **đòn giả** (lấy đà rồi khựng 0,4 s, rồi đòn khác hoặc cùng đòn), **kết hợp** đòn với cơ chế (ví dụ lao vào vùng cháy).
-- **Đọc đòn:** mọi đòn có **hình** (vùng đỏ trên đất, tư thế rõ) và **âm** riêng. Đòn giả có tư thế giống đòn thật **nhưng âm khác** (âm thật có tiếng "đinh" cuối; đòn giả thì không). Người chơi tinh ý nghe được.
+- **Đọc đòn:** mọi đòn có **hình** (vùng đỏ trên đất, tư thế bằng khối hình rõ) và **âm** riêng cho từng đòn. Placeholder phải đọc được, không làm art boss sớm (✅ chốt 2026-12-11).
+- **Đòn thật và đòn giả phân biệt bằng cả HÌNH lẫn ÂM** (✅ chốt 2026-12-11, áp dụng mọi boss và mini-boss): đòn thật có **tia lóe trắng ở vũ khí 0,15 s trước khi ra đòn** và tiếng "đinh" cuối lấy đà; đòn giả có cùng tư thế nhưng **không lóe, không "đinh"**.
 - **Không rung màn hình** (quyết định 2026-12-10). Cảm giác lực dùng hit-stop, chớp, âm.
 - **Cửa phòng boss bị khóa**, chìa lấy từ mini-boss tầng trước (Mỏ: tầng 2). Không đánh boss được ngày 1.
 - Thanh máu boss có **vạch pha** (2 vạch dọc). Dưới thanh máu: biểu tượng cơ chế đang chạy (lò, đèn) và đồng hồ vòng tròn của chu kỳ.

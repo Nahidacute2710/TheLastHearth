@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Chuyển đổi code sang thiết kế mới (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11). "Được phép phá save cũ: tăng `save_version`, save cũ báo phiên bản cũ, chơi mới" là **✅ ĐÃ CHỐT**.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Được phép phá save cũ: tăng `save_version`, save cũ báo phiên bản cũ, chơi mới" là **✅ ĐÃ CHỐT**.
 > Mục đích: liệt kê code hiện có (main `18d7b50`) sẽ **bỏ**, **sửa**, **giữ**, để C1–C5 không phải đoán.
 
 ## 1. Bỏ
@@ -36,7 +36,7 @@
 | Gợi ý lần đầu | `hint_banner.gd` | bỏ gợi ý "tụ lực" chung, thêm gợi ý "đặc biệt", "kỹ năng", "bàn thờ", "rương khóa" | C1, C4 |
 | Lửa cấp | `hearth_levels.tres` | thêm mở khóa (Lò Rèn ở cấp 2, Tàn Lửa ở cấp 2/5/6); cân lại chi phí theo nhịp mới | C4 |
 | Thân thiết | `affinity` mốc của Thợ Mỏ Già, Thợ Săn | quà đổi thành Tàn Lửa / công thức (UNLOCKS.md 3.1) | C4 |
-| Hết demo | điều kiện hiện tại "hạ Quản Đốc + lửa ≥ 4" | giữ điều kiện, nhưng Quản Đốc giờ ở cuối tầng 3 (mục 6) | C3 |
+| Hết demo | điều kiện hiện tại "hạ Quản Đốc + lửa ≥ 4" | đổi: hạ Thợ Nổ Mìn rồi mở cầu thang xuống tầng 3 (mục 6) | C3 |
 
 ## 3. Giữ nguyên (dùng lại)
 
@@ -78,9 +78,10 @@
 
 ## 6. Hết bản demo sau cải tổ
 
-- **Đề xuất:** demo kết thúc khi **hạ Quản Đốc Rỗng lần đầu (cuối Mỏ tầng 3) và lửa ≥ 4** (giữ điều kiện cũ). Rừng Tro thành phần sau demo, vẫn chơi tiếp được sau màn "Hết bản demo".
-- Thời lượng demo dự kiến: **khoảng 90–100 phút** (8 ngày, UNLOCKS.md). Trước cải tổ mục tiêu là 20–30 phút. Đây là thay đổi lớn, cần chủ dự án chốt (xem PLAN.md mục 4, câu hỏi 1).
-- Phương án ngắn hơn nếu cần demo 30–45 phút: demo dừng khi hạ **Thợ Nổ Mìn** (mini-boss tầng 2) và mở cửa tầng 3, màn hết demo nhá hình cửa Lò Vael.
+- **✅ ĐÃ CHỐT (2026-12-11):** demo kết thúc sau khi **hạ Thợ Nổ Mìn Rỗng** (mini-boss tầng 2), lấy **Bản vẽ Búa + Chìa Sắt**. Khi Maren mở cầu thang 2-13 xuống tầng 3: tiếng Quản Đốc gào **"ĐÀO TIẾP!"** vọng lên (chữ + âm placeholder), rồi màn **Hết bản demo**.
+- Mục tiêu thời lượng: **45–70 phút**.
+- **Tầng 3 và Quản Đốc chỉ có ở bản đầy đủ.** Bản demo chặn cầu thang 2-13 sau màn hết demo; bản debug vẫn vào được để test (cờ build `demo_build`, phím debug).
+- Rừng Tro không có trong demo. Điều kiện cũ "hạ Quản Đốc + lửa ≥ 4" bỏ.
 
 ## Lịch sử thay đổi
 

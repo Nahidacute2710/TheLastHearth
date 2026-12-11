@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Thiết kế màn Mỏ Bỏ Hoang (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11). "Bản đồ cố định, 3 tầng × 10–15 phòng, mọc lại theo ngày, lối tắt vĩnh viễn" là **✅ ĐÃ CHỐT**. Vị trí cụ thể, câu đố, kích thước là 🧪.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Bản đồ cố định, 3 tầng × 10–15 phòng, mọc lại theo ngày, lối tắt vĩnh viễn" là **✅ ĐÃ CHỐT**. Vị trí cụ thể, câu đố, kích thước là 🧪.
 > Liên quan: [WEAPONS.md](WEAPONS.md) (bản vẽ), [SKILLS.md](SKILLS.md) (chướng ngại theo kỹ năng), [BOSSES.md](BOSSES.md), [UNLOCKS.md](UNLOCKS.md), [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 
 ## 1. Quy ước chung

@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## VSA2: settings.cfg (language, volumes, fullscreen, keys) apart from the game save.
 
 const OLD_SAVE: String = """{
-	"save_version": 1,
+	"save_version": 2,
 	"game_version": "0.1.0",
 	"timestamp": "2026-11-28T10:00:00",
 	"game_state": {"day": 3, "gold": 12, "equipped_weapon": "", "stash": [], "customer_served_day": {}},
@@ -119,12 +119,12 @@ func test_settings_file_wins_over_old_save_language() -> void:
 func test_new_game_keeps_settings() -> void:
 	_saves().call("set_locale", "vi")
 	_saves().call("set_volume", &"Music", 0.5)
-	_saves().call("rebind_action", &"interact", _key_event(KEY_F))
+	_saves().call("rebind_action", &"interact", _key_event(KEY_G))
 	var before: String = FileAccess.get_file_as_string(_saves().call("get_settings_path"))
 	await start_main()
 	check(TranslationServer.get_locale().begins_with("vi"), "language kept")
 	check_eq(_settings().volumes[&"Music"], 0.5, "volume kept")
-	check(_bound_to(&"interact", KEY_F), "key binding kept")
+	check(_bound_to(&"interact", KEY_G), "key binding kept")
 	check_eq(FileAccess.get_file_as_string(_saves().call("get_settings_path")), before, "settings.cfg unchanged")
 	check_eq(_display().call("get_day_text"), "Ngày 1", "HUD in the kept language")
 
@@ -144,7 +144,7 @@ func test_rebinding_refuses_keys_already_in_use() -> void:
 	check_eq(InputMap.action_get_events(&"attack").size(), 1, "attack unchanged")
 	check(InputMap.action_get_events(&"attack")[0] is InputEventMouseButton, "attack still on the mouse")
 	check_eq(saves.call("rebind_action", &"dodge", _key_event(KEY_SPACE)), &"", "rebinding to its own key is fine")
-	saves.call("rebind_action", &"dodge", _key_event(KEY_SHIFT))
+	saves.call("rebind_action", &"dodge", _key_event(KEY_CTRL))
 	saves.call("reset_key_bindings")
 	check(_bound_to(&"dodge", KEY_SPACE), "reset restores the default key")
 	check(_bound_to(&"inventory", KEY_TAB) and _bound_to(&"inventory", KEY_I), "inventory keeps both default keys")

@@ -1,16 +1,19 @@
 extends Node
 ## Reads and writes the JSON save (one slot). Writes go to a .tmp file first, then replace the save.
 ## A save that cannot be read (bad JSON, empty, missing fields, unknown save_version) is renamed to
-## .bak and reported, never applied, and never crashes the game.
+## .bak and reported, never applied, and never crashes the game. A save from an older save_version
+## (the redesign broke old saves on purpose, 2026-12-11) is kept as a copy next to the save and the
+## menu asks for a new game; there is no migration.
 ## Saved: day, gold, stash, equipped weapon, served customers, food buff, hearth level and letters,
 ## weapon forge levels, story flags, affinity, quests. Not saved: player position, bag.
 ## Player settings (language, volumes, fullscreen, keys) live apart in user://settings.cfg (GameSettings),
 ## so "New Game" never resets them. Saves from before VS-A kept the language in "settings.locale":
 ## it is read once, when no settings file exists yet, and moved to settings.cfg.
 
-enum LoadResult { OK, NO_SAVE, CORRUPT, UNSUPPORTED_VERSION }
+enum LoadResult { OK, NO_SAVE, CORRUPT, UNSUPPORTED_VERSION, OUTDATED_VERSION }
 
-const SAVE_VERSION: int = 1
+## 2: gameplay redesign (C1). Version 1 saves are not migrated.
+const SAVE_VERSION: int = 2
 const SAVE_DIR: String = "user://saves/"
 const SAVE_FILE_NAME: String = "slot_1.json"
 const GAME_VERSION_FALLBACK: String = "0.1.0"
@@ -117,6 +120,11 @@ func get_backup_path() -> String:
 	return get_save_path() + ".bak"
 
 
+## Where an outdated save is copied before New Game may overwrite it ("slot_1.v1.json").
+func get_outdated_backup_path(version: int) -> String:
+	return save_dir.path_join("%s.v%d.json" % [SAVE_FILE_NAME.get_basename(), version])
+
+
 func has_save_file() -> bool:
 	return FileAccess.file_exists(get_save_path())
 
@@ -155,6 +163,8 @@ func read_save() -> Dictionary:
 	var version: Variant = data.get("save_version")
 	if not (version is float or version is int):
 		return {"result": LoadResult.CORRUPT, "data": {}}
+	if int(version) < SAVE_VERSION:
+		return {"result": LoadResult.OUTDATED_VERSION, "data": {"save_version": int(version)}}
 	if int(version) != SAVE_VERSION:
 		return {"result": LoadResult.UNSUPPORTED_VERSION, "data": {}}
 	if not _is_valid_game_state(data.get("game_state")):
@@ -166,7 +176,8 @@ func read_save() -> Dictionary:
 ## Returns true when a valid save exists (the menu then offers "Continue").
 func check_save() -> bool:
 	last_error_key = &""
-	var result: LoadResult = read_save()["result"]
+	var read: Dictionary = read_save()
+	var result: LoadResult = read["result"]
 	match result:
 		LoadResult.OK:
 			return true
@@ -176,6 +187,9 @@ func check_save() -> bool:
 		LoadResult.UNSUPPORTED_VERSION:
 			_backup_bad_save()
 			last_error_key = &"MENU_ERROR_SAVE_VERSION"
+		LoadResult.OUTDATED_VERSION:
+			_backup_outdated_save(int((read["data"] as Dictionary)["save_version"]))
+			last_error_key = &"MENU_SAVE_OUTDATED"
 	return false
 
 
@@ -215,6 +229,19 @@ func _backup_bad_save() -> void:
 		push_error("SaveManager: cannot back up the bad save (%s)." % error_string(error))
 	else:
 		push_warning("SaveManager: unreadable save moved to %s." % get_backup_path())
+
+
+## Moves an old-version save aside (the newest copy of each version wins), so the menu no longer
+## offers Continue and New Game cannot overwrite it.
+func _backup_outdated_save(version: int) -> void:
+	var target: String = get_outdated_backup_path(version)
+	if FileAccess.file_exists(target):
+		DirAccess.remove_absolute(target)
+	var error: Error = DirAccess.rename_absolute(get_save_path(), target)
+	if error != OK:
+		push_error("SaveManager: cannot keep the outdated save (%s)." % error_string(error))
+	else:
+		push_warning("SaveManager: save version %d is outdated, kept at %s." % [version, target])
 
 
 func _is_valid_game_state(value: Variant) -> bool:

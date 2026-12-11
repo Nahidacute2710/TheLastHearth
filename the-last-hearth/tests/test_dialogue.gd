@@ -226,5 +226,5 @@ func test_flags_save_load_reset_and_bad_flags_are_corrupt() -> void:
 	check(not _state().call("has_flag", &"met_maren"), "old save: no story flags")
 	check(_state().call("has_flag", &"intro_seen"), "old save: intro counts as seen (S4)")
 	data["story_flags"] = [3]
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(saves.call("load_game"), 2, "non-string flag: CORRUPT")

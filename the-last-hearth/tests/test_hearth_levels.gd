@@ -209,7 +209,7 @@ func test_save_load_and_new_game_reset() -> void:
 
 func test_old_save_without_hearth_loads_at_level_1() -> void:
 	write_save_text(JSON.stringify({
-		"save_version": 1, "game_version": "0.1.0", "timestamp": "",
+		"save_version": 2, "game_version": "0.1.0", "timestamp": "",
 		"game_state": {"day": 3, "gold": 12, "equipped_weapon": "", "stash": [], "customer_served_day": {}},
 	}))
 	_state().set("hearth_level", 3)

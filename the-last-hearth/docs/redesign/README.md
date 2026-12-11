@@ -1,6 +1,6 @@
 # Đợt cải tổ gameplay — tài liệu thiết kế (C0, 2026-12-11)
 
-> Trạng thái: **ĐỀ XUẤT**, chờ duyệt. Các quyết định chủ dự án đã chốt ngày 2026-12-11 được đánh dấu **✅ ĐÃ CHỐT** trong từng file.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11). Con số 🧪 vẫn chỉnh theo bot và chơi thử. 10 câu hỏi mở đã chốt: xem PLAN.md mục 4 và `DECISION_LOG.md`. Các quyết định chủ dự án đã chốt ngày 2026-12-11 được đánh dấu **✅ ĐÃ CHỐT** trong từng file.
 
 | File | Nội dung |
 |---|---|

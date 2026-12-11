@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Mở khóa dần (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11). "Ngày 1 chỉ Súp Nấm + Cuốc Chim; chưa biết thì ẩn hẳn; công thức từ cuộn/khách/boss; vũ khí từ bản vẽ → Lò Rèn; giá vũ khí chỉ để chọn" là **✅ ĐÃ CHỐT**. Ngày và phút là 🧪, sẽ đo bằng bot ở C4.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Ngày 1 chỉ Súp Nấm + Cuốc Chim; chưa biết thì ẩn hẳn; công thức từ cuộn/khách/boss; vũ khí từ bản vẽ → Lò Rèn; giá vũ khí chỉ để chọn" là **✅ ĐÃ CHỐT**. Ngày và phút là 🧪, sẽ đo bằng bot ở C4.
 
 ## 1. Luật hiển thị
 
@@ -27,9 +27,9 @@ Giả định 🧪: một ngày = 1 chuyến 7–10 phút + 2–3 phút ở quá
 | 3 | 24–36 | 3 | Rèn **Dao Phay**; mini-boss **Đốc Công** → **Bước Tro** + Chìa Đồng; quay lại 1-11; **1-S** bằng Nổ Than → **Mắt Lửa** | mini-boss, phòng bí mật |
 | 4 | 36–48 | 4 | **Mỏ tầng 2**, thang máy 2-1; **Trà Rêu Sáng** (2-3); câu đố xe goòng; **lửa cấp 3** | khám phá |
 | 5 | 48–60 | 5 | câu đố van → **Bánh Rêu** (2-8); **2-S** bằng Mắt Lửa → **Móc Xích**; Lữ Khách mốc 2 | phòng bí mật |
-| 6 | 60–72 | 6 | mini-boss **Thợ Nổ Mìn** → **Bản vẽ Búa** + **Chìa Sắt**; **lửa cấp 4** → Người Đưa Thư + nhiệm vụ Túi Thư | mini-boss, cấp lửa |
+| 6 | 60–72 | 6 | mini-boss **Thợ Nổ Mìn** → **Bản vẽ Búa** + **Chìa Sắt**; **lửa cấp 4** → Người Đưa Thư + nhiệm vụ Túi Thư; mở cầu thang 2-13 → tiếng "ĐÀO TIẾP!" → **Hết bản demo** | mini-boss, cấp lửa |
 | 7 | 72–84 | 7 | Rèn **Búa**; **Mỏ tầng 3**; mini-boss **Bọ Mẹ** → Mảnh Ký Ức Mỏ 2; **3-S** bằng Móc Xích → Di vật Ysolde | khám phá |
-| 8 | 84–100 | 8–9 | câu đố huy hiệu → Bùa Đổi Lời; **Mảnh Ký Ức Mỏ 1**; **Quản Đốc Rỗng** → **Đỡ Lửa**, **Lẩu Than Hồng**, Mảnh Ký Ức Mỏ 3 → **Hết bản demo** (nếu lửa ≥ 4) | boss |
+| 8 | 84–100 | 8–9 | câu đố huy hiệu → Bùa Đổi Lời; **Mảnh Ký Ức Mỏ 1**; **Quản Đốc Rỗng** → **Đỡ Lửa**, **Lẩu Than Hồng**, Mảnh Ký Ức Mỏ 3 (bản đầy đủ) | boss |
 | 9 | ~100–112 | 10 | **Rừng Tro tầng 1**, Thợ Săn Tro, Sương Tro + Đèn Lồng | sau demo |
 | 10 | ~112–124 | 11 | câu đố đèn lồng → **Bản vẽ Rìu**; **Bánh Quả Mọng Đêm** (Thợ Săn mốc 1); mini-boss Sói Đầu Đàn | |
 | 11 | ~124–136 | 12 | nhiệm vụ Đường Tro xong → **Đuốc Gốc**; phòng bí mật rừng 1; **lửa cấp 5** → **Cầu Than** | |
@@ -40,6 +40,8 @@ Giả định 🧪: một ngày = 1 chuyến 7–10 phút + 2–3 phút ở quá
 
 - **Kiểm tra mục tiêu "mỗi 1–2 chuyến có thứ mới":** chuyến 1–16 chuyến nào cũng có ít nhất 1 dòng ở bảng. Chuyến 9 (đánh lại Quản Đốc nếu thua) là chỗ duy nhất có thể "không có gì mới"; bù bằng Lời Thì Thầm mới ở bàn thờ tầng 3.
 - **Lời Thì Thầm:** bộ đầu 5 lời mở từ ngày 2; mỗi Tàn Lửa / vũ khí mới thêm 1–2 lời hợp với nó vào bàn thờ (xem [BLESSINGS.md](BLESSINGS.md) mục 3).
+
+> **Demo (✅ chốt 2026-12-11)** dừng ở cuối ngày 6 (mục tiêu 45–70 phút, nhịp thực tế đo bằng bot ở C4). Ngày 7 trở đi là bản đầy đủ.
 
 ## 3. Bảng theo loại
 

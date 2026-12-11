@@ -162,7 +162,7 @@ func test_affinity_saves_loads_resets_and_a_freed_customer_is_safe() -> void:
 	check(_state().call("has_flag", &"bond_old_miner_3"), "milestone flags from the save")
 	var data: Dictionary = _state().call("to_dict")
 	data["affinity"] = {"old_miner": "lots"}
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(saves.call("load_game"), 2, "bad affinity: CORRUPT")
 	# A customer freed while its bond dialogue is still queued: the queued call must not crash.
 	_state().call("start_new_game")

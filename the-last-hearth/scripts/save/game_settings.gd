@@ -12,6 +12,7 @@ const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
 	&"interact", &"attack", &"dodge", &"inventory",
+	&"special", &"skill_move", &"skill_combat", &"skill_spell",
 ]
 const FIXED_ACTIONS: Array[StringName] = [&"pause"]
 

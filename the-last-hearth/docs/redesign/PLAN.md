@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kế hoạch cải tổ C1 → C5
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11), chờ duyệt. Làm theo quy trình checkpoint (`.claude/skills/checkpoint/SKILL.md`): mỗi mốc 1 commit kèm test, kiểm tra headless, bot quick trước khi merge, DECISION_LOG cho số 🧪.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Làm theo quy trình checkpoint (`.claude/skills/checkpoint/SKILL.md`): mỗi mốc 1 commit kèm test, kiểm tra headless, bot quick trước khi merge, DECISION_LOG cho số 🧪.
 > Đơn vị ước lượng: **S** ≈ nửa phiên làm việc, **M** ≈ 1 phiên, **L** ≈ 2 phiên (một phiên ≈ một lô như Rừng Tro R1). Art vẫn là placeholder phân biệt bằng hình + màu; mọi asset mới có spec trong `ASSET_GUIDELINES.md`.
 
 ## 1. Thứ tự và lý do
@@ -75,7 +75,11 @@
 | `game_state.gd` (906 dòng) và file boss dài | thấp | tách đối tượng thuần ngay ở mốc đụng tới |
 | Sửa `project.godot` (input) | thấp | trình bày ở C1.1, chờ duyệt |
 
-## 4. Câu hỏi cần chủ dự án chốt trước C1
+## 4. Câu hỏi đã chốt (chủ dự án 2026-12-11)
+
+> Trả lời: 1 demo dừng sau Thợ Nổ Mìn + mở cầu thang tầng 3 (45–70 phút, MIGRATION mục 6); 2 đồng ý (25, 40 từ lửa 4); 3 chuột phải + Shift/Q/F, đổi được, **được sửa `project.godot`** thêm 4 action, chưa làm tay cầm nhưng đặt tên action sẵn; 4 đồng ý (gồm vàng dư sau lửa 7); 5 đồng ý; 6 đồng ý; 7 đồng ý; 8 dựng phòng bằng script, **không** làm art boss sớm, placeholder đọc đòn rõ; 9 giữ 260/320 làm điểm xuất phát; 10 duyệt danh sách xóa. Bổ sung: đòn thật/giả khác cả hình (lóe trắng 0,15 s), BOSSES.md mục 1.
+
+Câu hỏi gốc:
 
 1. **Điểm hết demo:** hạ Quản Đốc cuối tầng 3 (~90 phút) hay dừng sau tầng 2 (~45 phút)?
 2. **Hơi Ấm:** về 0 sau mỗi chuyến (đề xuất) hay giữ lại một phần?

@@ -61,11 +61,11 @@ func test_play_time_stops_on_main_menu_and_old_or_bad_saves() -> void:
 	check_eq(_state().get("play_time"), at_menu, "main menu does not count")
 	var data: Dictionary = _state().call("to_dict")
 	data.erase("play_time")
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(_saves().call("load_game"), 0, "pre-S5 save loads")
 	check_eq(_state().get("play_time"), 0.0, "starts at zero")
 	data["play_time"] = "long"
-	write_save_text(JSON.stringify({"save_version": 1, "game_state": data}))
+	write_save_text(JSON.stringify({"save_version": 2, "game_state": data}))
 	check_eq(_saves().call("load_game"), 2, "non-number play time: CORRUPT")
 	check_eq(GameState.format_play_time(65.9), "1:05", "minutes format")
 

@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Vũ khí (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11), chờ duyệt. Khung cơ chế (bỏ tụ lực chung, thêm `special`, 4 lối đánh) là **✅ ĐÃ CHỐT** bởi chủ dự án ngày 2026-12-11; mọi con số là 🧪.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Khung cơ chế (bỏ tụ lực chung, thêm `special`, 4 lối đánh) là **✅ ĐÃ CHỐT** bởi chủ dự án ngày 2026-12-11; mọi con số là 🧪.
 > Đọc cùng: `SKILLS.md` (thanh Hơi Ấm, ô kỹ năng), `BOSSES.md` (vũ khí nào phá cơ chế nào), `UNLOCKS.md` (khi nào có từng vũ khí).
 
 ## 1. Nguyên tắc

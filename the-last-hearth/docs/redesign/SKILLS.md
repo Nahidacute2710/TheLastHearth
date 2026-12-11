@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Kỹ năng "Tàn Lửa" (cải tổ C0)
 
-> Trạng thái: **ĐỀ XUẤT** (C0, 2026-12-11). Khung (thanh Hơi Ấm, 3 ô Di chuyển / Chiến đấu / Phép, mở bằng boss, mini-boss, nhiệm vụ, phòng bí mật, cấp lửa, kỹ năng di chuyển mở lối mới) là **✅ ĐÃ CHỐT**. Con số là 🧪.
+> Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Khung (thanh Hơi Ấm, 3 ô Di chuyển / Chiến đấu / Phép, mở bằng boss, mini-boss, nhiệm vụ, phòng bí mật, cấp lửa, kỹ năng di chuyển mở lối mới) là **✅ ĐÃ CHỐT**. Con số là 🧪.
 > Gắn với chủ đề: Tàn Lửa là những mẩu lửa của Ngọn Lửa Gốc mà Maren nhặt lại được, mỗi mẩu mang theo một mảnh ký ức của người từng giữ nó (xem `STORY_BIBLE.md` mục 5).
 
 ## 1. Thanh Hơi Ấm

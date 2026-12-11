@@ -161,7 +161,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
 - File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
 - Mỗi hệ thống cần lưu có cặp hàm `to_dict() -> Dictionary` và `from_dict(data: Dictionary) -> void`.
-- `save_version` tăng mỗi khi cấu trúc thay đổi; `SaveManager` có hàm migrate từ phiên bản cũ.
+- `save_version` tăng mỗi khi cấu trúc thay đổi. **C1 (2026-12-11): `save_version` = 2**, không migrate (chủ dự án cho phép phá save cũ). Save có phiên bản thấp hơn bị chuyển sang `slot_1.v<N>.json` (bản sao, giữ bản mới nhất mỗi phiên bản), menu hiện dòng `MENU_SAVE_OUTDATED` ("phiên bản cũ, hãy chơi mới") và không có Tiếp tục. Phiên bản cao hơn vẫn là `.bak` + `MENU_ERROR_SAVE_VERSION`.
 - Ghi an toàn: ghi vào file tạm `.tmp` trước, xong mới đổi tên đè lên file cũ, để tránh hỏng save khi game crash giữa chừng. Hành vi đổi tên đè file trên Windows: `DirAccess.rename_absolute` đè file đích; test headless chạy trên Linux, cần chủ dự án xác nhận trên Windows khi chơi thử.
 
 ## 6.1 Cài đặt người chơi (✅ VS-A, 2026-11-28)
@@ -312,6 +312,8 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 | `dodge` | Space | Cơ chế né ở mốc B4 (MVP) |
 | `inventory` | Tab, I | |
 | `pause` | Escape | Menu tạm dừng tối thiểu ở mốc D2 |
+| `special` | Chuột phải | Đòn đặc biệt của vũ khí (C1, chủ dự án duyệt sửa `project.godot` 2026-12-11) |
+| `skill_move` / `skill_combat` / `skill_spell` | Shift / Q / F | 3 ô kỹ năng Tàn Lửa (C1). Tên action dùng chung cho tay cầm sau này (chưa gán nút tay cầm) |
 
 Đọc hướng di chuyển bằng `Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")`. Code chỉ dùng tên action, không đọc phím trực tiếp. Tay cầm: thêm sau MVP.
 
@@ -381,6 +383,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | C1.1 | Input: thêm `special`, `skill_move`, `skill_combat`, `skill_spell` (13 action); save v2, save cũ thành `slot_1.v1.json` |
 | 2026-12-11 | 0.19 | Lô Rừng Tro: mục 6.14 nội dung rừng, 6.15 phòng trọ (`InnBook`, `CustomerDB`, chuỗi nhiệm vụ), save thêm `antler_defeated`, `inn_rooms` |
 | 2026-12-04 | 0.18 | S5: mục 6.11 giờ chơi + hết demo, `play_time` trong save |
 | 2026-12-04 | 0.17 | S4: mục 6.10 mở đầu + gợi ý, `show_hints` trong settings.cfg |
