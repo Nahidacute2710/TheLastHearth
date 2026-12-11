@@ -5,6 +5,7 @@ extends Node
 ## Alt+F3: the boss door of the forest (from anywhere)
 ## Alt+F5: +3 Ember Coal in the bag (lanterns) · Alt+F12: light every lantern of this forest
 ## Alt+F6: an Ash Wolf pack · Alt+F7: a Hollow Root · Alt+F8: an Ash Wisp (beside Maren, any level)
+## Alt+F9: +5 Ash Wood, Night Berry, Ash Wolf Meat and Tree Sap in the stash
 
 const ForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
@@ -13,6 +14,8 @@ const WOLF_PACK_SCENE: PackedScene = preload("res://scenes/enemies/ash_wolf_pack
 const ROOT_SCENE: PackedScene = preload("res://scenes/enemies/hollow_root.tscn")
 const WISP_SCENE: PackedScene = preload("res://scenes/enemies/ash_wisp.tscn")
 const SPAWN_OFFSET: Vector2 = Vector2(72.0, 0.0)
+const FOREST_INGREDIENTS: Array[StringName] = [&"ash_wood", &"night_berry", &"ash_wolf_meat", &"tree_sap"]
+const DEBUG_ITEM_AMOUNT: int = 5
 
 
 func _ready() -> void:
@@ -53,6 +56,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_spawn_enemy(ROOT_SCENE)
 		KEY_F8:
 			_spawn_enemy(WISP_SCENE)
+		KEY_F9:
+			for id: StringName in FOREST_INGREDIENTS:
+				GameState.stash.add(ItemDB.get_item(id), DEBUG_ITEM_AMOUNT)
+			print("Debug: +%d of each forest ingredient in the stash" % DEBUG_ITEM_AMOUNT)
 		KEY_F12:
 			var forest: AshForest = SceneRouter.get_current_level() as AshForest
 			if forest != null:

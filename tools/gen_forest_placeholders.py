@@ -203,8 +203,93 @@ def tree_sap():
     return c.save("items/itm_tree_sap_placeholder.png")
 
 
+def ash_trunk():
+    """R3: fallen tree trunk lying sideways (wide, low), grey-brown bark, pale cut end with rings."""
+    c = Canvas(32, 32)
+    c.rect(3, 14, 26, 25, rgba(7))
+    c.rect(3, 14, 26, 16, rgba(13))
+    c.disc(26, 19, 5.5, rgba(5))
+    c.disc(26, 19, 3.0, rgba(20))
+    c.set(26, 19, rgba(6))
+    c.rect(8, 11, 9, 14, rgba(8))
+    c.outline(rgba(19))
+    return c.save("environments/forest/env_ash_trunk_placeholder.png")
+
+
+def berry_bush(full):
+    """R3: round dark-green bush; full = dotted with deep-blue night berries, picked = bare."""
+    c = Canvas(32, 32)
+    c.ellipse(16, 20, 11, 8, rgba(23))
+    c.ellipse(13, 17, 6, 5, rgba(15))
+    if full:
+        for x, y in ((9, 18), (14, 22), (19, 16), (22, 21), (16, 13), (11, 24), (24, 18)):
+            c.disc(x, y, 1.6, rgba(24))
+            c.set(x, y - 1, rgba(29))
+    c.outline(rgba(19))
+    return c.save("environments/forest/env_berry_bush_%s_placeholder.png" % ("full" if full else "picked"))
+
+
+def ash_wood():
+    """R3 item: two stacked grey-brown logs with pale ends."""
+    c = Canvas(16, 16)
+    c.rect(2, 9, 13, 13, rgba(7))
+    c.rect(3, 4, 12, 8, rgba(13))
+    c.disc(13, 11, 2.0, rgba(20))
+    c.disc(12, 6, 2.0, rgba(20))
+    c.outline(rgba(19))
+    return c.save("items/itm_ash_wood_placeholder.png")
+
+
+def night_berry():
+    """R3 item: cluster of three deep-blue berries with a green leaf."""
+    c = Canvas(16, 16)
+    for x, y in ((6, 10), (10, 10), (8, 6)):
+        c.disc(x, y, 2.6, rgba(24))
+        c.set(x - 1, y - 1, rgba(29))
+    c.rect(9, 2, 12, 3, rgba(27))
+    c.outline(rgba(19))
+    return c.save("items/itm_night_berry_placeholder.png")
+
+
+def berry_tart():
+    """R3 dish: round tart, golden crust ring, deep-blue berry filling."""
+    c = Canvas(16, 16)
+    c.ellipse(8, 9, 6.5, 4.5, rgba(2))
+    c.ellipse(8, 9, 4.5, 3.0, rgba(24))
+    c.set(6, 8, rgba(29))
+    c.set(10, 9, rgba(29))
+    c.outline(rgba(19))
+    return c.save("items/itm_night_berry_tart_placeholder.png")
+
+
+def glazed_meat():
+    """R3 dish: wolf meat on a stick with a shiny amber sap glaze (stick diagonal)."""
+    c = Canvas(16, 16)
+    for i in range(12):
+        c.set(2 + i, 14 - i, rgba(6))
+    c.ellipse(8, 8, 4, 3, rgba(22))
+    c.ellipse(8, 7, 3, 1.5, rgba(3))
+    c.set(7, 6, rgba(1))
+    c.outline(rgba(19))
+    return c.save("items/itm_sap_glazed_meat_placeholder.png")
+
+
+def woodcutter_axe():
+    """R3 weapon: long brown haft, wide single steel blade with a green-grey edge (not the hammer's block)."""
+    c = Canvas(16, 16)
+    for i in range(11):
+        c.set(3 + i, 14 - i, rgba(6))
+        c.set(4 + i, 14 - i, rgba(8))
+    c.rect(9, 1, 13, 6, rgba(12))
+    c.rect(13, 1, 14, 7, rgba(25))
+    c.outline(rgba(19))
+    return c.save("items/itm_woodcutter_axe_placeholder.png")
+
+
 SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit,
-           ash_wolf, hollow_root, ash_wisp, wolf_meat, tree_sap]
+           ash_wolf, hollow_root, ash_wisp, wolf_meat, tree_sap, ash_trunk,
+           lambda: berry_bush(True), lambda: berry_bush(False), ash_wood, night_berry, berry_tart,
+           glazed_meat, woodcutter_axe]
 
 if __name__ == "__main__":
     for draw in SPRITES:

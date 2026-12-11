@@ -11,7 +11,7 @@
 | R0 — Bảng bản đồ | `forest/r0-map-board` | ✅ Xong |
 | R1 — Rừng Tro: phòng, Sương Tro, Đèn Lồng | `forest/r1-forest` | ✅ Xong |
 | R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ✅ Xong |
-| R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ○ |
+| R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ✅ Xong |
 | R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ○ |
 | R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ○ |
 | Cuối lô — bot rừng, balance-check, báo cáo, đồng bộ máy | — | ○ |
@@ -43,3 +43,13 @@
 - Phím debug: Alt+F6 đàn Sói Tro, Alt+F7 Gốc Rễ Rỗng, Alt+F8 Đốm Tro (cạnh Maren, ở bất kỳ khu nào).
 - Test: `tests/test_forest_enemies.gd` (10: hình/âm/tên khác nhau, phòng rừng có quái mới, đàn 2–3 con khác vị trí, sói vồ, rễ né được/đứng yên, giáp cứng + rơi nhựa, đốm nổ, giết kịp thì không nổ, sương + quái bị giải phóng giữa danh sách, phím debug).
 - **Cần kiểm tra thủ công trong editor:** cảm giác bị đàn sói vây, thời gian né vòng rễ, độ dễ đọc vòng nổ.
+
+### R3 — ✅ (2026-12-11)
+- **Gỗ Tro:** thân cây đổ (`scenes/dungeon/ash_trunk.tscn`, dùng lại `OreVein` với âm gỗ) 8 máu, rơi 2–3 Gỗ Tro. Sát thương chặt riêng (`WeaponData.chopping_damage`, mặc định = sát thương đào): Dao Phay 8 nhát, Cuốc Chim 4, Búa 3, Rìu 2 (tụ lực 1).
+- **Quả Mọng Đêm:** bụi quả (`BerryBush`, `scenes/dungeon/berry_bush.tscn`), bấm E hái 1 lần mỗi chuyến, rơi 2–3 quả, bụi trơ cành. **Nhựa Cây** rơi từ Gốc Rễ Rỗng (R2).
+- **Rìu Tiều Phu** (`data/items/woodcutter_axe.tres`): 2 sát thương, vung 0,4 s, chặt 4, đào 1 (kém ở mỏ), tụ lực 5. Chuỗi: cứ nhát thường thứ 3 liên tiếp (mỗi nhát cách nhát trước ≤ 0,8 s) +2 sát thương, đẩy lùi mạnh hơn, vệt sáng và âm riêng; tụ lực hoặc ngừng tay thì chuỗi về 0. Giá 120 vàng. Rèn 3 cấp (60/12, 120/22, 180/32 vàng/than; cấp lửa 4/5/5). Mọi số 🧪.
+- **Món mới** (bếp, cần mở Rừng Tro): Bánh Quả Mọng Đêm (3 Quả Mọng + 1 Nấm → nhìn xa thêm 40 px ≈ 3 ô trong Sương Tro), Thịt Sói Nướng Nhựa (2 Thịt Sói + 1 Nhựa → vụ nổ trừ 1 sát thương, tối thiểu 1). Món thứ 3 (hồi máu khi giết quái) để làm phần thưởng hạ Lão Gạc Tro ở R4.
+- Rìu và 2 món chỉ hiện ở giá vũ khí, Lò Rèn và bếp **sau khi mở Rừng Tro** (`ItemData/RecipeData.requires_area`), nên demo trước đó không đổi (giá vũ khí vẫn 3 món, bếp vẫn 5 món).
+- Phím debug: Alt+F9 +5 Gỗ Tro, Quả Mọng Đêm, Thịt Sói, Nhựa Cây vào kho.
+- Test: `tests/test_forest_resources.gd` (11).
+- **Cần kiểm tra thủ công trong editor:** nhịp chuỗi 3 nhát của rìu (cửa sổ 0,8 s có dễ giữ không), cảm giác chặt gỗ.

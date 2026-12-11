@@ -22,3 +22,6 @@ extends Resource
 ## Added to crit_chance (0..1).
 @export var crit_chance: float = 0.0
 @export var mining_damage: int = 0
+@export var chopping_damage: int = 0
+## Added to combo_damage_bonus (R3, Woodcutter Axe).
+@export var combo_damage: int = 0

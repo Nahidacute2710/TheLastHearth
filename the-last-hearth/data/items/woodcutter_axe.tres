@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_woodcutter_axe_placeholder.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
+
+[sub_resource type="Resource" id="Upgrade_1"]
+script = ExtResource("9_upgrade")
+gold_cost = 60
+coal_cost = 12
+min_hearth_level = 4
+description_key = &"FORGE_WOODCUTTER_AXE_1"
+chopping_damage = 1
+combo_damage = 1
+
+[sub_resource type="Resource" id="Upgrade_2"]
+script = ExtResource("9_upgrade")
+gold_cost = 120
+coal_cost = 22
+min_hearth_level = 5
+description_key = &"FORGE_WOODCUTTER_AXE_2"
+damage = 1
+cooldown_factor = 0.9
+
+[sub_resource type="Resource" id="Upgrade_3"]
+script = ExtResource("9_upgrade")
+gold_cost = 180
+coal_cost = 32
+min_hearth_level = 5
+description_key = &"FORGE_WOODCUTTER_AXE_3"
+charged_damage = 2
+combo_damage = 1
+
+[resource]
+script = ExtResource("1_script")
+damage = 2
+attack_cooldown = 0.4
+knockback = 170.0
+hit_active_time = 0.1
+swing_duration = 0.16
+swing_move_factor = 0.4
+hit_stop_time = 0.05
+reach = 14.0
+hit_radius = 12.0
+swing_tint = Color(0.75, 1, 0.7, 1)
+mining_damage = 1
+chopping_damage = 4
+combo_every = 3
+combo_window = 0.8
+combo_damage_bonus = 2
+combo_knockback_bonus = 120.0
+charge_time = 0.7
+charge_move_factor = 0.45
+charged_damage = 5
+charged_knockback = 340.0
+charged_size_factor = 1.4
+charged_mining_factor = 2
+price = 120
+id = &"woodcutter_axe"
+name_key = &"ITEM_WOODCUTTER_AXE_NAME"
+icon = ExtResource("2_icon")
+max_stack = 1
+requires_area = &"ash_forest"
+description_key = &"WEAPON_WOODCUTTER_AXE_DESC"
+upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResource("Upgrade_2"), SubResource("Upgrade_3")])

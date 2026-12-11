@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/rusty_pickaxe.tres" id="4_pickaxe"]
 [ext_resource type="Resource" path="res://data/items/kitchen_cleaver.tres" id="5_cleaver"]
 [ext_resource type="Resource" path="res://data/items/smith_hammer.tres" id="6_hammer"]
+[ext_resource type="Resource" path="res://data/items/woodcutter_axe.tres" id="10_axe"]
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="7_weapon_data"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_range"]
@@ -13,7 +14,7 @@ radius = 22.0
 
 [node name="WeaponRack" type="Node2D"]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("7_weapon_data")]([ExtResource("4_pickaxe"), ExtResource("5_cleaver"), ExtResource("6_hammer")])
+weapons = Array[ExtResource("7_weapon_data")]([ExtResource("4_pickaxe"), ExtResource("5_cleaver"), ExtResource("6_hammer"), ExtResource("10_axe")])
 
 [node name="RackSprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_rack")

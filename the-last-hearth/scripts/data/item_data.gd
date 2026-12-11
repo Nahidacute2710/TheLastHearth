@@ -9,6 +9,8 @@ extends Resource
 @export var sell_price: int = 0
 ## Quest items survive death (kept in the bag).
 @export var is_quest_item: bool = false
+## R3: only offered (weapon rack, forge) once this map board area is unlocked (&"" = always).
+@export var requires_area: StringName = &""
 
 @export_group("Food buff (next dungeon run)")
 ## Eating it in the tavern gives this much extra max health for the next dungeon run.
@@ -23,12 +25,15 @@ extends Resource
 @export var buff_regen_interval: float = 0.0
 ## Clearer sight in the Ash Fog: radius bonus in px for the next run (R3).
 @export var buff_fog_vision: float = 0.0
+## Blasts (Ash Wisp) deal this much less damage, at least 1, during the next run (R3).
+@export var buff_blast_resist: int = 0
 
 
 ## True when eating it gives a buff.
 func is_food() -> bool:
 	return buff_max_health > 0 or buff_damage > 0 or buff_speed_percent > 0 \
-		or buff_dodge_cooldown_percent > 0 or buff_regen_interval > 0.0 or buff_fog_vision > 0.0
+		or buff_dodge_cooldown_percent > 0 or buff_regen_interval > 0.0 or buff_fog_vision > 0.0 \
+		or buff_blast_resist > 0
 
 
 ## The buff in words, for example "+2 max health" (translated, parts joined by ", ").
@@ -46,4 +51,6 @@ func get_buff_text() -> String:
 		parts.append(TranslationServer.translate(&"BUFF_REGEN") % roundi(buff_regen_interval))
 	if buff_fog_vision > 0.0:
 		parts.append(TranslationServer.translate(&"BUFF_FOG_VISION") % roundi(buff_fog_vision / 16.0))
+	if buff_blast_resist > 0:
+		parts.append(TranslationServer.translate(&"BUFF_BLAST_RESIST") % buff_blast_resist)
 	return ", ".join(parts)

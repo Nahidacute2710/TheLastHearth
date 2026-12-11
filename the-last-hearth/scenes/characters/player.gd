@@ -42,6 +42,8 @@ func _ready() -> void:
 	_hurtbox.hurt.connect(_on_hurt)
 	EventBus.max_health_buff_changed.connect(_on_max_health_buff_changed)
 	EventBus.hearth_level_changed.connect(_on_max_health_buff_changed)
+	EventBus.food_buff_changed.connect(_on_food_buff_changed)
+	_on_food_buff_changed(GameState.food_buff)
 	_health.reset(get_max_health())
 
 
@@ -246,3 +248,8 @@ func _on_died() -> void:
 	_hurtbox.set_deferred(&"monitorable", false)
 	died.emit()
 	EventBus.player_died.emit()
+
+
+## R3: the blast-resist dish lowers explosion damage for this run.
+func _on_food_buff_changed(_item: ItemData) -> void:
+	_hurtbox.blast_reduction = GameState.get_food_blast_resist()

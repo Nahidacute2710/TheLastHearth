@@ -32,6 +32,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_burst_placeholder.wav" id="30_root_burst"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_hiss_placeholder.wav" id="31_wisp_hiss"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_burst_placeholder.wav" id="32_wisp_burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wood_chop_placeholder.wav" id="33_wood_chop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wood_break_placeholder.wav" id="34_wood_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_axe_combo_placeholder.wav" id="35_axe_combo"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_berry_pick_placeholder.wav" id="36_berry_pick"]
 
 [resource]
 script = ExtResource("1_script")
@@ -66,6 +70,10 @@ sounds = Dictionary[StringName, AudioStream]({
 &"root_creak": ExtResource("29_root_creak"),
 &"root_burst": ExtResource("30_root_burst"),
 &"wisp_hiss": ExtResource("31_wisp_hiss"),
-&"wisp_burst": ExtResource("32_wisp_burst")
+&"wisp_burst": ExtResource("32_wisp_burst"),
+&"wood_chop": ExtResource("33_wood_chop"),
+&"wood_break": ExtResource("34_wood_break"),
+&"axe_combo": ExtResource("35_axe_combo"),
+&"berry_pick": ExtResource("36_berry_pick")
 })
 volume_db = Dictionary[StringName, float]({})

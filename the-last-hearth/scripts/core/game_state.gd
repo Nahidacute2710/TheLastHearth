@@ -172,6 +172,11 @@ func get_food_fog_vision_bonus() -> float:
 	return food_buff.buff_fog_vision if food_buff != null else 0.0
 
 
+## Damage less taken from blasts this run (R3).
+func get_food_blast_resist() -> int:
+	return food_buff.buff_blast_resist if food_buff != null else 0
+
+
 func _set_food_buff(item: ItemData) -> void:
 	if food_buff == item:
 		return
@@ -300,6 +305,9 @@ func forged_weapon(weapon: WeaponData, level: int) -> WeaponData:
 		copy.hit_radius += upgrade.hit_radius
 		copy.crit_chance += upgrade.crit_chance
 		copy.mining_damage += upgrade.mining_damage
+		if upgrade.chopping_damage != 0:
+			copy.chopping_damage = copy.get_chopping_damage() + upgrade.chopping_damage
+		copy.combo_damage_bonus += upgrade.combo_damage
 	return copy
 
 
@@ -475,6 +483,20 @@ func record_foreman_kill(letter_key: StringName) -> bool:
 		hearth_letters.append(letter_key)
 	EventBus.foreman_defeated.emit(first)
 	return first
+
+
+## True when content tied to the area id (ItemData/RecipeData.requires_area) is offered: &"" or unlocked.
+func is_area_id_unlocked(id: StringName) -> bool:
+	return id == &"" or unlocked_areas.has(id)
+
+
+## The weapons of `list` that are offered now (requires_area unlocked), in order.
+func offered_weapons(list: Array[WeaponData]) -> Array[WeaponData]:
+	var offered: Array[WeaponData] = []
+	for weapon: WeaponData in list:
+		if is_area_id_unlocked(weapon.requires_area):
+			offered.append(weapon)
+	return offered
 
 
 ## R0: an area can be chosen on the map board when it is open from the start or was unlocked.

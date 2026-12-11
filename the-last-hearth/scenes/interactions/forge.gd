@@ -18,4 +18,4 @@ func get_prompt_key() -> StringName:
 
 
 func _on_interacted(_actor: Node2D) -> void:
-	EventBus.forge_panel_requested.emit(weapons)
+	EventBus.forge_panel_requested.emit(GameState.offered_weapons(weapons))

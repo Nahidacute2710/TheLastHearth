@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_tiles"]
-[ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="3_lantern"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="4_ash_wisp"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf_pack.tscn" id="5_ash_wolf_pack"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="3_ash_trunk"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="4_berry_bush"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="6_ash_wisp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf_pack.tscn" id="7_ash_wolf_pack"]
 
 [node name="ForestRoom_glade" type="Node2D"]
 script = ExtResource("1_script")
@@ -20,11 +22,17 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Lantern1" parent="Entities" instance=ExtResource("3_lantern")]
+[node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(200, 76)
 
-[node name="Wolves1" parent="Entities" instance=ExtResource("5_ash_wolf_pack")]
+[node name="Wolves1" parent="Entities" instance=ExtResource("7_ash_wolf_pack")]
 position = Vector2(168, 108)
 
-[node name="Wisp1" parent="Entities" instance=ExtResource("4_ash_wisp")]
+[node name="Bush1" parent="Entities" instance=ExtResource("4_berry_bush")]
+position = Vector2(104, 136)
+
+[node name="Trunk1" parent="Entities" instance=ExtResource("3_ash_trunk")]
+position = Vector2(248, 152)
+
+[node name="Wisp1" parent="Entities" instance=ExtResource("6_ash_wisp")]
 position = Vector2(184, 204)

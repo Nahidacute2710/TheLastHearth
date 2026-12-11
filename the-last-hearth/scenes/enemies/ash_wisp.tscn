@@ -70,6 +70,7 @@ collision_mask = 8
 monitoring = false
 monitorable = false
 script = ExtResource("6_hitbox")
+is_blast = true
 
 [node name="BlastShape" type="CollisionShape2D" parent="Blast"]
 unique_name_in_owner = true

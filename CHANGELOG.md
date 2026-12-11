@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### R3 — Gỗ Tro, Quả Mọng Đêm, Rìu Tiều Phu, món rừng (2026-12-11)
+- Thân cây đổ (chặt lấy 2–3 Gỗ Tro), bụi Quả Mọng Đêm (hái 1 lần mỗi chuyến), sát thương chặt riêng cho mỗi vũ khí.
+- Rìu Tiều Phu: nhát thứ 3 liên tiếp mạnh hơn, chặt nhanh, 3 cấp rèn; chỉ bán sau khi mở Rừng Tro.
+- Món: Bánh Quả Mọng Đêm (nhìn xa trong sương), Thịt Sói Nướng Nhựa (giảm sát thương nổ). Đốm Tro nổ là `is_blast`.
+- Phím debug Alt+F9. Test `test_forest_resources.gd` (11).
+
 ### R2 — Quái Rừng Tro (2026-12-11)
 - Sói Tro (đàn 2–3 con, vây sườn, vồ có báo trước), Gốc Rễ Rỗng (đứng yên, vòng rễ dưới chân Maren, giáp cứng, rơi Nhựa Cây), Đốm Tro (bay lại gần, phồng rồi tự nổ). Thịt Sói, Nhựa Cây (placeholder). 5 SFX placeholder.
 - Phím debug Alt+F6/F7/F8. Test `test_forest_enemies.gd` (10).

@@ -51,6 +51,15 @@ func get_progress() -> float:
 	return 1.0 - _time_left / _cook_time if _cooking else 0.0
 
 
+## The recipes listed now: R3 recipes tied to an area appear once that area is unlocked.
+func get_offered_recipes() -> Array[RecipeData]:
+	var offered: Array[RecipeData] = []
+	for each: RecipeData in recipes:
+		if each.is_offered():
+			offered.append(each)
+	return offered
+
+
 ## Dishes the stove would cook now with `for_recipe` (default: the first recipe): up to the Hearth
 ## Flame batch size, limited by ingredients and stash space. 0 when nothing can be cooked.
 func get_batch_size(for_recipe: RecipeData = null) -> int:
@@ -67,7 +76,7 @@ func get_batch_size(for_recipe: RecipeData = null) -> int:
 
 ## Starts cooking `chosen` (from the CookPanel). Returns true when cooking started.
 func cook(chosen: RecipeData) -> bool:
-	if _cooking or chosen == null or not chosen.is_unlocked():
+	if _cooking or chosen == null or not chosen.is_unlocked() or not chosen.is_offered():
 		return false
 	if not GameState.stash.can_add(chosen.result, chosen.result_count):
 		EventBus.toast_requested.emit(tr(&"TOAST_STASH_FULL"))

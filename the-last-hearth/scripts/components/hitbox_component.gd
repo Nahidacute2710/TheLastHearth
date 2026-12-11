@@ -9,6 +9,10 @@ signal hit_landed(hurtbox: HurtboxComponent)
 @export var knockback_force: float = 100.0
 ## Damage dealt to hurtboxes with `takes_mining_damage` (ore veins); -1 = use `damage`.
 @export var mining_damage: int = -1
+## Damage dealt to hurtboxes with `takes_chopping_damage` (fallen trunks, R3); -1 = use `mining_damage`.
+@export var chopping_damage: int = -1
+## R3: an explosion (Ash Wisp). The target's HurtboxComponent.blast_reduction lowers it (never below 1).
+@export var is_blast: bool = false
 
 ## Node whose position defines the knockback origin (usually the attacker body).
 var attacker: Node2D = null
@@ -52,6 +56,16 @@ func _on_area_entered(area: Area2D) -> void:
 	_hit_this_activation.append(hurtbox)
 	var origin: Vector2 = attacker.global_position if attacker != null else global_position
 	var direction: Vector2 = (hurtbox.global_position - origin).normalized()
-	var dealt: int = mining_damage if hurtbox.takes_mining_damage and mining_damage >= 0 else damage
+	var dealt: int = _damage_for(hurtbox)
 	if hurtbox.receive_hit(dealt, direction * knockback_force, attacker):
 		hit_landed.emit(hurtbox)
+
+
+func _damage_for(hurtbox: HurtboxComponent) -> int:
+	if hurtbox.takes_chopping_damage and chopping_damage >= 0:
+		return chopping_damage
+	if (hurtbox.takes_mining_damage or hurtbox.takes_chopping_damage) and mining_damage >= 0:
+		return mining_damage
+	if is_blast and hurtbox.blast_reduction > 0:
+		return maxi(damage - hurtbox.blast_reduction, 1)
+	return damage

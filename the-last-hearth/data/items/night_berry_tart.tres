@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_night_berry_tart_placeholder.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"night_berry_tart"
+name_key = &"ITEM_NIGHT_BERRY_TART_NAME"
+icon = ExtResource("2_icon")
+max_stack = 10
+buff_fog_vision = 40.0

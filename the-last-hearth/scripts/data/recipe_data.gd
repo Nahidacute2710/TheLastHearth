@@ -10,6 +10,13 @@ extends Resource
 @export var cook_time: float = 1.5
 ## L5: shown locked on the stove until the Hollow Foreman has been defeated once.
 @export var requires_foreman: bool = false
+## R3: hidden from the stove until this map board area is unlocked (&"" = always shown).
+@export var requires_area: StringName = &""
+
+
+## False while the stove should not list it at all (its area is still locked, R3).
+func is_offered() -> bool:
+	return GameState.is_area_id_unlocked(requires_area)
 
 
 func is_unlocked() -> bool:

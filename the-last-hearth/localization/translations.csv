@@ -279,3 +279,14 @@ ITEM_TREE_SAP_NAME,Tree Sap,Nhựa Cây
 ENEMY_ASH_WOLF_NAME,Ash Wolf,Sói Tro
 ENEMY_HOLLOW_ROOT_NAME,Hollow Root,Gốc Rễ Rỗng
 ENEMY_ASH_WISP_NAME,Ash Wisp,Đốm Tro
+ITEM_ASH_WOOD_NAME,Ash Wood,Gỗ Tro
+ITEM_NIGHT_BERRY_NAME,Night Berry,Quả Mọng Đêm
+ITEM_NIGHT_BERRY_TART_NAME,Night Berry Tart,Bánh Quả Mọng Đêm
+ITEM_SAP_GLAZED_MEAT_NAME,Sap-Glazed Wolf Meat,Thịt Sói Nướng Nhựa
+ITEM_WOODCUTTER_AXE_NAME,Woodcutter Axe,Rìu Tiều Phu
+WEAPON_WOODCUTTER_AXE_DESC,"Chops wood fast. Every third swing in a row hits harder.","Chặt gỗ nhanh. Cứ nhát thứ ba liên tiếp đánh mạnh hơn."
+FORGE_WOODCUTTER_AXE_1,"+1 chopping, third swing +1 damage","+1 chặt gỗ, nhát thứ ba +1 sát thương"
+FORGE_WOODCUTTER_AXE_2,"+1 damage, faster swings","+1 sát thương, vung nhanh hơn"
+FORGE_WOODCUTTER_AXE_3,"+2 charged damage, third swing +1 damage","+2 sát thương tụ lực, nhát thứ ba +1 sát thương"
+BUFF_BLAST_RESIST,-%d damage from blasts,Giảm %d sát thương từ vụ nổ
+PROMPT_PICK_BERRIES,Pick berries,Hái quả

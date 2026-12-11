@@ -1,6 +1,6 @@
 class_name OreVein
 extends StaticBody2D
-## A coal vein in the mine. Solid like a rock; the pickaxe hits its own hurtbox (EnemyHurtbox layer,
+## A coal vein in the mine (R3: also a fallen Ash Forest trunk, ash_trunk.tscn, hit by chopping damage). Solid like a rock; the pickaxe hits its own hurtbox (EnemyHurtbox layer,
 ## so the player's weapon reaches it, but enemy attacks, which only look at PlayerHurtbox, never do).
 ## Hitting a vein only damages the vein: it is not an enemy, emits no enemy signal and drops no enemy loot.
 ## Health 6; each swing deals the weapon's mining damage (Pickaxe 2 = 3 swings).
@@ -16,6 +16,9 @@ const DROP_SCATTER: float = 10.0
 @export var loot: LootEntry
 ## Room id (R1..R4) used to keep veins in different rooms.
 @export var room: StringName = &""
+## Sounds of a hit and of breaking (R3: fallen trunks reuse this script with wood sounds).
+@export var hit_sound: StringName = &"ore_hit"
+@export var break_sound: StringName = &"ore_break"
 
 var _flash_left: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -54,11 +57,11 @@ func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
 	_sprite.modulate = Color(1.6, 1.3, 1.0)
 	_sprite.position = knockback.normalized() * SHAKE_PIXELS
 	if not _health.is_dead():
-		EventBus.sfx_requested.emit(&"ore_hit")
+		EventBus.sfx_requested.emit(hit_sound)
 
 
 func _on_broken() -> void:
-	EventBus.sfx_requested.emit(&"ore_break")
+	EventBus.sfx_requested.emit(break_sound)
 	_hurtbox.set_deferred(&"monitorable", false)
 	var amount: int = loot.roll(_rng) if loot != null else 0
 	var parent: Node = get_parent()

@@ -28,6 +28,17 @@ extends ItemData
 @export_group("Mining")
 ## Damage to ore veins per swing (a vein has 6 health).
 @export var mining_damage: int = 2
+## Damage to fallen trunks per swing (R3; a trunk has 8 health); -1 = same as mining_damage.
+@export var chopping_damage: int = -1
+
+@export_group("Swing chain")
+## R3: every this-many normal swings in a row (each within combo_window of the last) is a chain
+## finisher with combo_damage_bonus extra damage and combo_knockback_bonus. 0 = no chain.
+@export var combo_every: int = 0
+## Seconds after a swing within which the next swing continues the chain.
+@export var combo_window: float = 0.8
+@export var combo_damage_bonus: int = 0
+@export var combo_knockback_bonus: float = 0.0
 
 @export_group("Charge attack")
 ## Seconds the attack button must be held for a charged swing (shorter = normal swing on release).
@@ -54,6 +65,11 @@ extends ItemData
 @export var price: int = 0
 ## Short description shown on the weapon rack.
 @export var description_key: StringName = &""
+
+
+## Damage this weapon deals to a fallen trunk with a normal swing.
+func get_chopping_damage() -> int:
+	return chopping_damage if chopping_damage >= 0 else mining_damage
 
 
 func max_forge_level() -> int:

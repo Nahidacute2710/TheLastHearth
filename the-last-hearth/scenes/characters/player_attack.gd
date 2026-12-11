@@ -23,6 +23,8 @@ const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
 var last_swing_charged: bool = false
 ## True when the last swing was critical.
 var last_swing_crit: bool = false
+## True when the last swing finished a swing chain (WeaponData.combo_every, R3).
+var last_swing_combo: bool = false
 ## Rolls critical swings; tests can seed it.
 var crit_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -30,6 +32,9 @@ var _cooldown_left: float = 0.0
 var _swing_left: float = 0.0
 ## Seconds the attack has been held; negative when not charging.
 var _charge_held: float = -1.0
+## Normal swings in the current chain, and seconds since the last swing (R3).
+var _chain_count: int = 0
+var _since_swing: float = INF
 
 @onready var _hitbox: HitboxComponent = $Hitbox
 @onready var _swing_sprite: Sprite2D = $SwingSprite
@@ -43,6 +48,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_since_swing += delta
 	if _swing_left > 0.0:
 		_swing_left -= delta
 		if _swing_left <= 0.0:
@@ -109,6 +115,12 @@ func is_swinging() -> bool:
 	return _swing_left > 0.0
 
 
+## Normal swings already in the current chain (0 when the chain has lapsed).
+func get_chain_count() -> int:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	return _chain_count if weapon != null and _since_swing <= weapon.combo_window else 0
+
+
 ## Radius of the hit circle of the last swing (for tests and debug).
 func get_hit_radius() -> float:
 	return BASE_HIT_RADIUS * _hitbox.scale.x
@@ -120,26 +132,49 @@ func _swing(weapon: WeaponData, direction: Vector2, charged: bool) -> void:
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
 	_hitbox.position = Vector2(weapon.reach + radius - weapon.hit_radius, 0.0)
 	var damage: int = (weapon.charged_damage if charged else weapon.damage) + GameState.get_food_damage_bonus()
+	var knockback: float = weapon.charged_knockback if charged else weapon.knockback
+	last_swing_combo = _advance_chain(weapon, charged)
+	if last_swing_combo:
+		damage += weapon.combo_damage_bonus
+		knockback += weapon.combo_knockback_bonus
 	last_swing_crit = weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
 	if last_swing_crit:
 		damage = roundi(damage * weapon.crit_multiplier)
 	_hitbox.damage = damage
 	_hitbox.mining_damage = weapon.mining_damage * (weapon.charged_mining_factor if charged else 1)
-	_hitbox.knockback_force = weapon.charged_knockback if charged else weapon.knockback
+	_hitbox.chopping_damage = weapon.get_chopping_damage() * (weapon.charged_mining_factor if charged else 1)
+	_hitbox.knockback_force = knockback
 	_hitbox.activate(weapon.hit_active_time)
 	_swing_sprite.position = Vector2(_hitbox.position.x - SWING_SPRITE_BACK, 0.0)
 	_swing_sprite.scale = _hitbox.scale
-	_swing_sprite.modulate = CRIT_TINT if last_swing_crit else weapon.swing_tint * (CHARGED_TINT_BOOST if charged else 1.0)
+	_swing_sprite.modulate = CRIT_TINT if last_swing_crit else weapon.swing_tint * (CHARGED_TINT_BOOST if charged or last_swing_combo else 1.0)
 	_swing_sprite.modulate.a = 1.0
 	_swing_sprite.visible = true
 	_swing_left = weapon.swing_duration * (CHARGED_SWING_TIME_FACTOR if charged else 1.0)
 	_cooldown_left = weapon.attack_cooldown
 	last_swing_charged = charged
-	EventBus.sfx_requested.emit(&"swing_heavy" if charged else &"swing")
+	if last_swing_combo:
+		EventBus.sfx_requested.emit(&"axe_combo")
+	else:
+		EventBus.sfx_requested.emit(&"swing_heavy" if charged else &"swing")
+
+
+## Counts a swing into the chain; true when it is the chain finisher. A charged swing breaks the chain.
+func _advance_chain(weapon: WeaponData, charged: bool) -> bool:
+	if weapon.combo_every <= 0 or charged:
+		_chain_count = 0
+		_since_swing = 0.0
+		return false
+	_chain_count = _chain_count + 1 if _since_swing <= weapon.combo_window else 1
+	_since_swing = 0.0
+	if _chain_count >= weapon.combo_every:
+		_chain_count = 0
+		return true
+	return false
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
-	if last_swing_crit and not hurtbox.takes_mining_damage:
+	if last_swing_crit and not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage:
 		_crit_feedback(hurtbox.global_position)
 	attack_landed.emit(hurtbox)
 

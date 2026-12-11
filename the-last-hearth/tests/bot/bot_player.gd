@@ -375,7 +375,7 @@ func _next_task(level: Node) -> Dictionary:
 		if GameState.stash.count_of(data.wanted_item) > 0 or customer.call(&"has_new_dialogue"):
 			return _at(customer, &"serve", Vector2(0, 12))
 	if not stove.call(&"is_cooking"):
-		var recipes: Array = stove.get(&"recipes")
+		var recipes: Array = stove.call(&"get_offered_recipes")
 		for customer: Node2D in customers:
 			var data: CustomerData = customer.get(&"data")
 			var index: int = _recipe_for(recipes, data.wanted_item)
@@ -391,7 +391,7 @@ func _next_task(level: Node) -> Dictionary:
 		if food != null:
 			return {"kind": &"eat", "item": food, "interactable": null}
 		if not stove.call(&"is_cooking"):
-			var recipes: Array = stove.get(&"recipes")
+			var recipes: Array = stove.call(&"get_offered_recipes")
 			for i: int in recipes.size():
 				var recipe: RecipeData = recipes[i]
 				if recipe.is_unlocked() and stove.call(&"get_batch_size", recipe) > 0:

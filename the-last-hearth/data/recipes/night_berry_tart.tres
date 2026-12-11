@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/recipe_ingredient.gd" id="2_ingredient"]
+[ext_resource type="Resource" path="res://data/items/night_berry_tart.tres" id="3_result"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="4_night_berry"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="5_cave_mushroom"]
+
+[sub_resource type="Resource" id="Resource_night_berry"]
+script = ExtResource("2_ingredient")
+item = ExtResource("4_night_berry")
+count = 3
+
+[sub_resource type="Resource" id="Resource_cave_mushroom"]
+script = ExtResource("2_ingredient")
+item = ExtResource("5_cave_mushroom")
+count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"night_berry_tart"
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("Resource_night_berry"), SubResource("Resource_cave_mushroom")])
+result = ExtResource("3_result")
+result_count = 1
+cook_time = 2.0
+requires_foreman = false
+requires_area = &"ash_forest"

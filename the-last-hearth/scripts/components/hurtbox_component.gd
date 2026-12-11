@@ -11,6 +11,11 @@ signal hurt(damage: int, knockback: Vector2, source: Node2D)
 @export var hit_sfx: StringName = &"hit"
 ## Ore veins: weapons deal their mining damage here instead of their combat damage.
 @export var takes_mining_damage: bool = false
+## Fallen trunks (R3): weapons deal their chopping damage here.
+@export var takes_chopping_damage: bool = false
+
+## Damage taken from blasts (HitboxComponent.is_blast) is lowered by this much, to at least 1 (R3 food).
+var blast_reduction: int = 0
 
 ## Debug god mode: never takes damage, independent of i-frames.
 var debug_invulnerable: bool = false

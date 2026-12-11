@@ -40,7 +40,7 @@ func open(stove: Node2D) -> void:
 	if visible or get_tree().paused or stove == null:
 		return
 	_stove = stove
-	_recipes = stove.get(&"recipes")
+	_recipes = stove.call(&"get_offered_recipes")
 	_build_rows()
 	show()
 	get_tree().paused = true

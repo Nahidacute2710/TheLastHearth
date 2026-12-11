@@ -200,6 +200,11 @@
 - **Đốm Tro:** bay lại gần, phồng lên rồi tự nổ theo vùng. Giết kịp (tụ lực / vũ khí nặng) hoặc né ra ngoài vòng.
 - Mọi đòn có báo trước nhìn và nghe được kể cả trong Sương Tro.
 
+### 5.10 Tài nguyên rừng, Rìu Tiều Phu, món rừng (R3, ✅ 2026-12-11)
+- **Gỗ Tro:** chặt thân cây đổ như đào vỉa (Rìu 2 nhát, Cuốc 4, Búa 3, Dao Phay 8). **Quả Mọng Đêm:** hái bụi bằng E, 1 lần mỗi chuyến. **Nhựa Cây:** rơi từ Gốc Rễ Rỗng. **Thịt Sói:** rơi từ Sói Tro.
+- **Rìu Tiều Phu** (120 vàng, giá vũ khí, có sau khi mở Rừng Tro): sát thương trung bình, chặt gỗ nhanh, đào than chậm; nhát thứ 3 liên tiếp mạnh hơn. Rèn 3 cấp.
+- **Món rừng:** Bánh Quả Mọng Đêm (nhìn xa hơn trong Sương Tro), Thịt Sói Nướng Nhựa (giảm sát thương nổ). Một món mỗi chuyến như cũ.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

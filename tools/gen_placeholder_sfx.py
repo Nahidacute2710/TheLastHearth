@@ -374,6 +374,47 @@ def wisp_burst(rng):
     ]
 
 
+def wood_chop(rng):
+    # R3: dull hollow thock of an axe in wood (lower and softer than the ore clink).
+    length = 0.18
+    return [
+        (0.6 * math.sin(2 * math.pi * 180 * t) * math.exp(-t * 30) + 0.4 * noise(rng) * math.exp(-t * 45))
+        * envelope(t, length, 0.001, 0.08)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def wood_break(rng):
+    # R3: creaking crack and a thud as the trunk splits.
+    length = 0.45
+    return [
+        (0.5 * noise(rng) * math.exp(-t * 9) * (0.5 + 0.5 * math.sin(2 * math.pi * 30 * t))
+         + 0.5 * math.sin(2 * math.pi * 75 * t) * math.exp(-t * 7))
+        * envelope(t, length, 0.002, 0.2)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def axe_combo(rng):
+    # R3: the third axe swing in a chain: a heavier whoosh with a rising ring.
+    length = 0.28
+    return [
+        (0.45 * noise(rng) * math.exp(-t * 10) + 0.4 * math.sin(2 * math.pi * (300 + 900 * t) * t) * math.exp(-t * 9))
+        * envelope(t, length, 0.004, 0.12)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def berry_pick(rng):
+    # R3: leafy rustle and a soft pop.
+    length = 0.22
+    return [
+        (0.35 * noise(rng) * math.exp(-t * 14) + 0.3 * math.sin(2 * math.pi * 620 * t) * math.exp(-t * 40))
+        * envelope(t, length, 0.003, 0.1)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -406,6 +447,10 @@ SOUNDS = {
     "root_burst": root_burst,
     "wisp_hiss": wisp_hiss,
     "wisp_burst": wisp_burst,
+    "wood_chop": wood_chop,
+    "wood_break": wood_break,
+    "axe_combo": axe_combo,
+    "berry_pick": berry_pick,
 }
 
 

@@ -247,6 +247,13 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-099 | `enm_ash_wisp` Đốm Tro | 32×32 | 1 × (bay 4, phồng 4, nổ 6) | P2 | Quả cầu tro xám nhạt, lõi cam, viền lửa | `floating ball of ash with an ember core, flickering` |
 | ASSET-100 | `itm_ash_wolf_meat` Thịt Sói | 16×16 | 1 | P2 | Miếng thịt đỏ có xương trắng | `raw wolf meat with a bone, dark fantasy` |
 | ASSET-101 | `itm_tree_sap` Nhựa Cây | 16×16 | 1 | P2 | Giọt hổ phách | `drop of amber tree sap, glossy` |
+| ASSET-102 | `env_ash_trunk` Thân cây đổ (chặt được) | 32×32 | 1 + vỡ 1×4 | P2 | Khúc gỗ nằm ngang xám nâu, đầu cắt sáng có vòng gỗ | `fallen grey ash-covered tree trunk lying on its side, pale cut end with rings` |
+| ASSET-103 | `env_berry_bush` Bụi Quả Mọng Đêm (đầy / đã hái) | 32×32 | 1 + 1 | P2 | Bụi xanh sẫm tròn có chấm quả xanh đêm / bụi trơ | `dark green round bush with deep blue glowing night berries`; bản đã hái: `bare dark bush, few leaves` |
+| ASSET-104 | `itm_ash_wood` Gỗ Tro | 16×16 | 1 | P2 | Hai khúc gỗ chồng, đầu sáng | `two stacked logs of grey ash wood` |
+| ASSET-105 | `itm_night_berry` Quả Mọng Đêm | 16×16 | 1 | P2 | Chùm 3 quả xanh đêm + lá xanh | `cluster of deep blue night berries with a leaf` |
+| ASSET-106 | `itm_night_berry_tart` Bánh Quả Mọng Đêm | 16×16 | 1 | P2 | Bánh tròn viền vàng, nhân xanh đêm | `small round tart with golden crust and deep blue berry filling` |
+| ASSET-107 | `itm_sap_glazed_meat` Thịt Sói Nướng Nhựa | 16×16 | 1 | P2 | Xiên chéo, thịt đỏ phủ lớp hổ phách | `skewer of roasted wolf meat glazed with amber sap` |
+| ASSET-108 | `itm_woodcutter_axe` Rìu Tiều Phu | 16×16 | 1 | P2 | Cán dài nâu, lưỡi thép rộng một bên, mép xanh xám | `woodcutter axe, long wooden haft, wide single steel blade` |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 

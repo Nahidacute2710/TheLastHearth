@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/recipe_ingredient.gd" id="2_ingredient"]
+[ext_resource type="Resource" path="res://data/items/sap_glazed_meat.tres" id="3_result"]
+[ext_resource type="Resource" path="res://data/items/ash_wolf_meat.tres" id="4_ash_wolf_meat"]
+[ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="5_tree_sap"]
+
+[sub_resource type="Resource" id="Resource_ash_wolf_meat"]
+script = ExtResource("2_ingredient")
+item = ExtResource("4_ash_wolf_meat")
+count = 2
+
+[sub_resource type="Resource" id="Resource_tree_sap"]
+script = ExtResource("2_ingredient")
+item = ExtResource("5_tree_sap")
+count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"sap_glazed_meat"
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("Resource_ash_wolf_meat"), SubResource("Resource_tree_sap")])
+result = ExtResource("3_result")
+result_count = 1
+cook_time = 2.0
+requires_foreman = false
+requires_area = &"ash_forest"

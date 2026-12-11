@@ -20,13 +20,13 @@ func _ready() -> void:
 	EventBus.weapon_equipped.connect(_on_weapon_equipped)
 	if weapons.is_empty():
 		push_warning("WeaponRack has no weapons assigned.")
-	for i: int in weapons.size():
-		var sprite: Sprite2D = Sprite2D.new()
-		sprite.texture = weapons[i].icon
-		sprite.position = Vector2((i - (weapons.size() - 1) * 0.5) * SLOT_GAP, SLOT_Y)
-		_slots.add_child(sprite)
-		_sprites[weapons[i].id] = sprite
-	_refresh()
+	EventBus.area_unlocked.connect(_on_area_unlocked)
+	_build_slots()
+
+
+## The weapons on sale here now: R3 weapons tied to an area appear once that area is unlocked.
+func get_offered_weapons() -> Array[WeaponData]:
+	return GameState.offered_weapons(weapons)
 
 
 ## True when the weapon hangs on the rack (not carried).
@@ -53,11 +53,13 @@ func _on_interacted(_actor: Node2D) -> void:
 		GameState.equip_weapon(weapons[0])
 		EventBus.sfx_requested.emit(&"pickup")
 		return
-	EventBus.weapon_rack_requested.emit(weapons)
+	EventBus.weapon_rack_requested.emit(get_offered_weapons())
 
 
 func _refresh() -> void:
-	for weapon: WeaponData in weapons:
+	for weapon: WeaponData in get_offered_weapons():
+		if not _sprites.has(weapon.id):
+			continue
 		var sprite: Sprite2D = _sprites[weapon.id]
 		sprite.visible = GameState.equipped_weapon != weapon
 		sprite.modulate = Color.WHITE if GameState.owns_weapon(weapon.id) else NOT_OWNED_TINT
@@ -65,4 +67,23 @@ func _refresh() -> void:
 
 
 func _on_weapon_equipped(_weapon: WeaponData) -> void:
+	_refresh()
+
+
+func _on_area_unlocked(_area_id: StringName) -> void:
+	_build_slots()
+
+
+## One hanging sprite per offered weapon, spread evenly.
+func _build_slots() -> void:
+	for sprite: Sprite2D in _sprites.values():
+		sprite.queue_free()
+	_sprites.clear()
+	var offered: Array[WeaponData] = get_offered_weapons()
+	for i: int in offered.size():
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.texture = offered[i].icon
+		sprite.position = Vector2((i - (offered.size() - 1) * 0.5) * SLOT_GAP, SLOT_Y)
+		_slots.add_child(sprite)
+		_sprites[offered[i].id] = sprite
 	_refresh()

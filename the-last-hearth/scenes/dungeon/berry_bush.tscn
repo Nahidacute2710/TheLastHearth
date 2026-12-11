@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/dungeon/berry_bush.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environments/forest/env_berry_bush_full_placeholder.png" id="2_full"]
+[ext_resource type="Texture2D" path="res://assets/environments/forest/env_berry_bush_picked_placeholder.png" id="3_picked"]
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="4_interactable"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="5_loot"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="6_berry"]
+
+[sub_resource type="Resource" id="Resource_berries"]
+script = ExtResource("5_loot")
+item = ExtResource("6_berry")
+chance = 1.0
+min_count = 2
+max_count = 3
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_range"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(20, 8)
+
+[node name="BerryBush" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+loot = SubResource("Resource_berries")
+full_texture = ExtResource("2_full")
+picked_texture = ExtResource("3_picked")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+texture = ExtResource("2_full")
+offset = Vector2(0, -16)
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Interactable" type="Area2D" parent="."]
+position = Vector2(0, -6)
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_interactable")
+prompt_key = &"PROMPT_PICK_BERRIES"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("CircleShape2D_range")
