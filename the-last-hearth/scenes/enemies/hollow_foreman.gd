@@ -56,9 +56,7 @@ func _ready() -> void:
 	_slam_hitbox.attacker = self
 	_slam_hitbox.damage = _boss.slam_damage
 	_slam_hitbox.knockback_force = _boss.slam_knockback
-	var slam_shape: CollisionShape2D = _slam_hitbox.get_node("CollisionShape2D") as CollisionShape2D
-	slam_shape.shape = slam_shape.shape.duplicate()
-	slam_shape.shape.set(&"radius", _boss.slam_radius)
+	_setup_slam_shape()
 	_body_hitbox.attacker = self
 	_body_hitbox.damage = _boss.attack_damage
 	_body_hitbox.knockback_force = _boss.attack_knockback
@@ -66,6 +64,13 @@ func _ready() -> void:
 	_marker.clear()
 	_summon_cooldown_left = _boss.first_summon_delay
 	_health.health_changed.connect(_on_health_changed)
+
+
+## The slam hit area: a circle of slam_radius around the boss (sub-classes change it).
+func _setup_slam_shape() -> void:
+	var slam_shape: CollisionShape2D = _slam_hitbox.get_node("CollisionShape2D") as CollisionShape2D
+	slam_shape.shape = slam_shape.shape.duplicate()
+	slam_shape.shape.set(&"radius", _boss.slam_radius)
 
 
 func can_see_target(radius: float) -> bool:
@@ -185,10 +190,15 @@ func _start_slam(combo: bool) -> void:
 	current_attack = Attack.SLAM
 	_combo_slam = combo
 	_slam_cooldown_left = _boss.slam_cooldown * _time_factor()
+	_show_slam_telegraph()
+	_change_state(State.WINDUP)
+	EventBus.sfx_requested.emit(_boss.slam_windup_sfx)
+
+
+## The slam's floor telegraph: the circle it will hit (sub-classes aim it).
+func _show_slam_telegraph() -> void:
 	var circles: Array[Vector3] = [Vector3(0.0, -4.0, _boss.slam_radius)]
 	_marker.show_circles(circles)
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"boss_slam_windup")
 
 
 func _start_charge() -> void:
@@ -204,7 +214,7 @@ func _start_charge() -> void:
 	_charge_line.points = PackedVector2Array([Vector2(0, -6), to - global_position])
 	_charge_line.visible = true
 	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"boss_charge_windup")
+	EventBus.sfx_requested.emit(_boss.charge_windup_sfx)
 
 
 func _start_summon() -> void:
@@ -229,7 +239,7 @@ func _start_summon() -> void:
 		circles.append(Vector3(local.x, local.y, SUMMON_SPOT_RADIUS))
 	_marker.show_circles(circles)
 	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"boss_summon")
+	EventBus.sfx_requested.emit(_boss.summon_sfx)
 
 
 ## A summon spot the boss has a clear line to and no other spot uses, closest to the player side
@@ -264,7 +274,7 @@ func _release_attack() -> void:
 	match current_attack:
 		Attack.SLAM:
 			_slam_hitbox.activate(SLAM_ACTIVE_TIME)
-			EventBus.sfx_requested.emit(&"boss_slam")
+			EventBus.sfx_requested.emit(_boss.slam_sfx)
 			_change_state(State.ATTACK)
 		Attack.CHARGE:
 			_charge_line.visible = false
@@ -283,7 +293,7 @@ func _end_charge(hit_wall: bool) -> void:
 	if hit_wall:
 		current_attack = Attack.NONE
 		_change_state(State.STUNNED)
-		EventBus.sfx_requested.emit(&"beetle_crash")
+		EventBus.sfx_requested.emit(_boss.stun_sfx)
 	elif phase >= 2:
 		_start_slam(true)
 	else:
@@ -298,6 +308,7 @@ func _summon_minion(at: Vector2) -> void:
 	var minion_data: EnemyData = minion.data.duplicate()
 	minion_data.loot = []
 	minion.data = minion_data
+	_prepare_minion(minion)
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
 		level.add_enemy(minion, at)
@@ -307,6 +318,11 @@ func _summon_minion(at: Vector2) -> void:
 		minion.set_target(target)
 	_minions.append(minion)
 	minion.tree_exiting.connect(_on_minion_exiting.bind(minion), CONNECT_ONE_SHOT)
+
+
+## Called on each summoned minion before it enters the level (sub-classes).
+func _prepare_minion(_minion: Enemy) -> void:
+	pass
 
 
 ## A summoned miner leaves the tree (freed after its death fade, or removed): drop it at once.
@@ -357,7 +373,13 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	if phase == 1 and current > 0 and current <= int(maximum * _boss.phase2_health_ratio):
 		phase = 2
 		_summon_cooldown_left = 0.0
-		EventBus.sfx_requested.emit(&"boss_roar")
+		EventBus.sfx_requested.emit(_boss.roar_sfx)
+		_enter_phase2()
+
+
+## Extra changes when phase 2 starts (sub-classes).
+func _enter_phase2() -> void:
+	pass
 
 
 func _on_died() -> void:
@@ -369,11 +391,16 @@ func _on_died() -> void:
 	for minion: Variant in _minions.duplicate():
 		if is_instance_valid(minion) and not (minion as Node2D).call(&"is_dead"):
 			((minion as Node2D).call(&"get_health") as HealthComponent).take_damage(999)
-	var first: bool = GameState.record_foreman_kill(_boss.first_kill_letter_key)
+	var first: bool = _record_kill()
 	var level: Level = SceneRouter.get_current_level()
 	if first and level != null and _boss.loot.size() > 0:
 		var coal: ItemData = _boss.loot[0].item
 		for i: int in _boss.first_kill_coal:
 			var offset: Vector2 = Vector2(_rng.randf_range(-REWARD_SCATTER, REWARD_SCATTER), _rng.randf_range(-REWARD_SCATTER, REWARD_SCATTER))
 			level.spawn_pickup(coal, 1, level.get_node("%Entities").to_local(global_position) + offset)
-	EventBus.toast_requested.emit(tr(&"BOSS_FIRST_KILL") if first else tr(&"BOSS_KILL"))
+	EventBus.toast_requested.emit(tr(_boss.first_kill_toast_key) if first else tr(_boss.kill_toast_key))
+
+
+## Saves the kill; true on the first kill (extra loot, letter part). Sub-classes record their own.
+func _record_kill() -> bool:
+	return GameState.record_foreman_kill(_boss.first_kill_letter_key)

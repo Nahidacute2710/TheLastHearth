@@ -24,6 +24,8 @@ var _dodge_velocity: Vector2 = Vector2.ZERO
 var _blink_time: float = 0.0
 ## Seconds toward the next food-buff heal in the mine (L5).
 var _regen_time: float = 0.0
+## Kills since the last heal-on-kill heal (R4 dish).
+var _kills_toward_heal: int = 0
 ## B1: last pointer position from mouse input events (viewport px); x < 0 before the first one.
 var _pointer: Vector2 = Vector2(-1.0, -1.0)
 
@@ -43,6 +45,7 @@ func _ready() -> void:
 	EventBus.max_health_buff_changed.connect(_on_max_health_buff_changed)
 	EventBus.hearth_level_changed.connect(_on_max_health_buff_changed)
 	EventBus.food_buff_changed.connect(_on_food_buff_changed)
+	EventBus.enemy_died.connect(_on_enemy_died)
 	_on_food_buff_changed(GameState.food_buff)
 	_health.reset(get_max_health())
 
@@ -253,3 +256,14 @@ func _on_died() -> void:
 ## R3: the blast-resist dish lowers explosion damage for this run.
 func _on_food_buff_changed(_item: ItemData) -> void:
 	_hurtbox.blast_reduction = GameState.get_food_blast_resist()
+
+
+## R4: the heal-on-kill dish heals 1 every few kills during an expedition.
+func _on_enemy_died(_data: EnemyData, _at: Vector2) -> void:
+	var every: int = GameState.get_food_heal_on_kill()
+	if every <= 0 or state == State.DEAD or not SceneRouter.in_expedition():
+		return
+	_kills_toward_heal += 1
+	if _kills_toward_heal >= every:
+		_kills_toward_heal = 0
+		_health.heal(1)

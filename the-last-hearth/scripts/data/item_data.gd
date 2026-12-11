@@ -27,13 +27,15 @@ extends Resource
 @export var buff_fog_vision: float = 0.0
 ## Blasts (Ash Wisp) deal this much less damage, at least 1, during the next run (R3).
 @export var buff_blast_resist: int = 0
+## Heals 1 health for every this many enemies killed during the next run (R4; 0 = none).
+@export var buff_heal_on_kill: int = 0
 
 
 ## True when eating it gives a buff.
 func is_food() -> bool:
 	return buff_max_health > 0 or buff_damage > 0 or buff_speed_percent > 0 \
 		or buff_dodge_cooldown_percent > 0 or buff_regen_interval > 0.0 or buff_fog_vision > 0.0 \
-		or buff_blast_resist > 0
+		or buff_blast_resist > 0 or buff_heal_on_kill > 0
 
 
 ## The buff in words, for example "+2 max health" (translated, parts joined by ", ").
@@ -53,4 +55,6 @@ func get_buff_text() -> String:
 		parts.append(TranslationServer.translate(&"BUFF_FOG_VISION") % roundi(buff_fog_vision / 16.0))
 	if buff_blast_resist > 0:
 		parts.append(TranslationServer.translate(&"BUFF_BLAST_RESIST") % buff_blast_resist)
+	if buff_heal_on_kill > 0:
+		parts.append(TranslationServer.translate(&"BUFF_HEAL_ON_KILL") % buff_heal_on_kill)
 	return ", ".join(parts)

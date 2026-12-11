@@ -260,6 +260,13 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `Lantern` (StaticBody2D, `z_index` 4): phát `lit`; `AshForest` nối `lit` → `AshFog.light_room(rect phòng)`.
 - `ForestDebugTools` (node trong Main): phím Alt+F; `DebugTools` bỏ qua phím có Alt.
 
+## 6.14 Nội dung rừng: quái, tài nguyên, boss (R2–R4, 2026-12-11)
+- Quái rừng (`AshWolf` + `AshWolfPack`, `HollowRoot`, `AshWisp`) kế thừa `Enemy`, dữ liệu trong `EnemyData`. `HitboxComponent.is_blast` (vụ nổ) bị giảm bởi `HurtboxComponent.blast_reduction` (đặt từ buff món ăn ở `Player`).
+- Sát thương theo vật: `HurtboxComponent.takes_mining_damage` (vỉa than) / `takes_chopping_damage` (thân cây đổ); `HitboxComponent.mining_damage` / `chopping_damage`; `WeaponData.get_chopping_damage()` (-1 = bằng sát thương đào). Thân cây đổ dùng lại `OreVein` (âm thanh là export).
+- Chuỗi đòn: `WeaponData.combo_every/combo_window/combo_damage_bonus/combo_knockback_bonus`, đếm trong `PlayerAttack` (`last_swing_combo`, `get_chain_count()`).
+- Nội dung gắn khu: `ItemData.requires_area` (vũ khí) và `RecipeData.requires_area` chỉ hiện khi khu đã mở (`GameState.is_area_id_unlocked()`, `offered_weapons()`, `CookingStation.get_offered_recipes()`); `WeaponRack` dựng lại khi `EventBus.area_unlocked`.
+- Boss: `AshAntler extends HollowForeman`. Hàm móc của `HollowForeman`: `_setup_slam_shape()`, `_show_slam_telegraph()`, `_enter_phase2()`, `_prepare_minion()`, `_record_kill()`. Âm thanh và câu thông báo boss ở `BossData` (`*_sfx`, `first_kill_toast_key`, `kill_toast_key`), `slam_arc_degrees` (360 = vòng tròn). `GroundMarker.show_sector()`. `AshFog.set_light()` cho ánh gạc, `thickness_factor` cho pha 2. Lưu `antler_defeated` (+ `EventBus.antler_defeated`).
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).

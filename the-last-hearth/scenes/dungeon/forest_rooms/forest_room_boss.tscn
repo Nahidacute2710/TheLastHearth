@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_antler.tscn" id="3_ash_antler"]
 
 [node name="ForestRoom_boss" type="Node2D"]
 script = ExtResource("1_script")
@@ -16,3 +17,6 @@ tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 
 tile_set = ExtResource("2_tiles")
 
 [node name="Entities" type="Node2D" parent="."]
+
+[node name="Antler1" parent="Entities" instance=ExtResource("3_ash_antler")]
+position = Vector2(200, 124)

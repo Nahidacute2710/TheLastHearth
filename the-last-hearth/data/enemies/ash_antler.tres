@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="3_item"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="4_minion"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 1.0
+min_count = 4
+max_count = 6
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_antler"
+name_key = &"ENEMY_ASH_ANTLER_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 140
+move_speed = 36.0
+detection_radius = 400.0
+lose_interest_radius = 400.0
+attack_range = 60.0
+windup_time = 0.8
+attack_recover_time = 2.0
+attack_damage = 2
+attack_knockback = 300.0
+hurt_stun_time = 0.2
+lose_sight_time = 0.4
+search_time = 0.5
+windup_sfx = &"antler_charge_windup"
+dash_speed = 250.0
+dash_time = 0.8
+wall_stun_time = 2.0
+stunned_damage_factor = 2
+super_armor = true
+slam_trigger_range = 58.0
+slam_radius = 56.0
+slam_arc_degrees = 140.0
+slam_windup = 0.85
+slam_damage = 1
+slam_knockback = 280.0
+slam_cooldown = 6.0
+charge_min_distance = 72.0
+summon_windup = 0.9
+summon_count = 2
+summon_cooldown = 16.0
+first_summon_delay = 8.0
+max_minions = 3
+minion_scene = ExtResource("4_minion")
+phase2_health_ratio = 0.5
+phase2_speed_factor = 1.25
+phase2_time_factor = 0.75
+combo_slam_windup_factor = 0.6
+slam_windup_sfx = &"antler_sweep_windup"
+slam_sfx = &"antler_sweep"
+charge_windup_sfx = &"antler_charge_windup"
+summon_sfx = &"antler_call"
+roar_sfx = &"antler_roar"
+stun_sfx = &"wood_break"
+first_kill_coal = 10
+first_kill_letter_key = &"LETTER_ANTLER"
+first_kill_toast_key = &"ANTLER_FIRST_KILL"
+kill_toast_key = &"ANTLER_KILL"

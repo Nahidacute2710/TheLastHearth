@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/recipes/ember_hotpot.tres" id="8_hotpot"]
 [ext_resource type="Resource" path="res://data/recipes/night_berry_tart.tres" id="10_tart"]
 [ext_resource type="Resource" path="res://data/recipes/sap_glazed_meat.tres" id="11_glazed"]
+[ext_resource type="Resource" path="res://data/recipes/smoked_wolf_stew.tres" id="12_smoked"]
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="9_recipe_data"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_range"]
@@ -17,7 +18,7 @@ radius = 18.0
 
 [node name="CookingStation" type="Node2D"]
 script = ExtResource("1_script")
-recipes = Array[ExtResource("9_recipe_data")]([ExtResource("4_recipe"), ExtResource("5_skewer"), ExtResource("6_tea"), ExtResource("7_cake"), ExtResource("8_hotpot"), ExtResource("10_tart"), ExtResource("11_glazed")])
+recipes = Array[ExtResource("9_recipe_data")]([ExtResource("4_recipe"), ExtResource("5_skewer"), ExtResource("6_tea"), ExtResource("7_cake"), ExtResource("8_hotpot"), ExtResource("10_tart"), ExtResource("11_glazed"), ExtResource("12_smoked")])
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_stove")

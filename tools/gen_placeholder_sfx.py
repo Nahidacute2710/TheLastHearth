@@ -415,6 +415,56 @@ def berry_pick(rng):
     ]
 
 
+def antler_charge_windup(rng):
+    # R4: hooves scraping and a snort building up before the charge.
+    length = 0.8
+    return [
+        (0.4 * noise(rng) * (0.5 + 0.5 * math.sin(2 * math.pi * 9 * t)) + 0.3 * math.sin(2 * math.pi * (60 + 40 * t) * t))
+        * envelope(t, length, 0.05, 0.15)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def antler_sweep_windup(rng):
+    # R4: crackling fire rising as the antlers swing back.
+    length = 0.8
+    return [
+        (0.35 * noise(rng) * (t / length) + 0.25 * math.sin(2 * math.pi * (200 + 300 * t) * t) * (t / length))
+        * envelope(t, length, 0.02, 0.1)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def antler_sweep(rng):
+    # R4: heavy whoosh of burning antlers.
+    length = 0.35
+    return [
+        (0.6 * noise(rng) * math.exp(-t * 7) + 0.3 * math.sin(2 * math.pi * 110 * t) * math.exp(-t * 9))
+        * envelope(t, length, 0.01, 0.15)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def antler_call(rng):
+    # R4: long low bellow calling the wolves.
+    length = 0.9
+    return [
+        (0.5 * math.sin(2 * math.pi * (95 - 20 * t) * t) + 0.2 * math.sin(2 * math.pi * 190 * t) + 0.1 * noise(rng))
+        * envelope(t, length, 0.08, 0.3)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def antler_roar(rng):
+    # R4: phase 2 roar, rough and higher than the call, with fire crackle.
+    length = 1.0
+    return [
+        (0.45 * math.sin(2 * math.pi * (140 + 60 * math.sin(6 * t)) * t) + 0.35 * noise(rng) * math.exp(-t * 2))
+        * envelope(t, length, 0.05, 0.4)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -451,6 +501,11 @@ SOUNDS = {
     "wood_break": wood_break,
     "axe_combo": axe_combo,
     "berry_pick": berry_pick,
+    "antler_charge_windup": antler_charge_windup,
+    "antler_sweep_windup": antler_sweep_windup,
+    "antler_sweep": antler_sweep,
+    "antler_call": antler_call,
+    "antler_roar": antler_roar,
 }
 
 

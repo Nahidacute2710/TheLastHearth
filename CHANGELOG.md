@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### R4 — Boss Lão Gạc Tro (2026-12-11)
+- Lão Gạc Tro ở phòng cuối Rừng Tro: quét gạc hình quạt, lao tới (đâm cây thì choáng), gọi 2 Sói Tro; gạc là nguồn sáng trong sương; pha 2 sương dày lên.
+- Hạ lần đầu: đoạn thư `LETTER_ANTLER`, công thức Hầm Thịt Sói Hun Khói (hồi máu khi hạ quái), nhiều Gỗ Tro. Lưu `antler_defeated`.
+- `HollowForeman` có hàm móc cho boss khác; âm thanh/câu thông báo boss là trường của `BossData` (Quản Đốc không đổi). `GroundMarker.show_sector()`.
+- Phím debug Alt+F10. Test `test_ash_antler.gd` (12).
+
 ### R3 — Gỗ Tro, Quả Mọng Đêm, Rìu Tiều Phu, món rừng (2026-12-11)
 - Thân cây đổ (chặt lấy 2–3 Gỗ Tro), bụi Quả Mọng Đêm (hái 1 lần mỗi chuyến), sát thương chặt riêng cho mỗi vũ khí.
 - Rìu Tiều Phu: nhát thứ 3 liên tiếp mạnh hơn, chặt nhanh, 3 cấp rèn; chỉ bán sau khi mở Rừng Tro.

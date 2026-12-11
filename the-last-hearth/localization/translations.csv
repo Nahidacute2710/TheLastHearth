@@ -290,3 +290,9 @@ FORGE_WOODCUTTER_AXE_2,"+1 damage, faster swings","+1 sát thương, vung nhanh 
 FORGE_WOODCUTTER_AXE_3,"+2 charged damage, third swing +1 damage","+2 sát thương tụ lực, nhát thứ ba +1 sát thương"
 BUFF_BLAST_RESIST,-%d damage from blasts,Giảm %d sát thương từ vụ nổ
 PROMPT_PICK_BERRIES,Pick berries,Hái quả
+ENEMY_ASH_ANTLER_NAME,The Ash Antler,Lão Gạc Tro
+ANTLER_FIRST_KILL,"The Ash Antler sinks into the ash. A scorched page is caught in its antlers.","Lão Gạc Tro gục xuống lớp tro. Một trang giấy cháy sém mắc giữa cặp gạc."
+ANTLER_KILL,"The Ash Antler falls again. Only ash wood is left.","Lão Gạc Tro lại gục xuống. Chỉ còn lại gỗ tro."
+LETTER_ANTLER,"The fire beneath the cellar was burning long before the inn was built. Someone has to sit beside it. As long as the antlers in the forest still burn, I am still down there, keeping it.","Ngọn lửa dưới tầng hầm đã cháy từ trước khi có quán. Phải có người ngồi canh bên nó. Chừng nào gạc hươu trong rừng còn cháy, nghĩa là tôi vẫn còn ở dưới đó, giữ lửa."
+ITEM_SMOKED_WOLF_STEW_NAME,Smoked Wolf Stew,Hầm Thịt Sói Hun Khói
+BUFF_HEAL_ON_KILL,heal 1 every %d kills,hồi 1 máu mỗi %d quái hạ được

@@ -36,6 +36,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wood_break_placeholder.wav" id="34_wood_break"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_axe_combo_placeholder.wav" id="35_axe_combo"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_berry_pick_placeholder.wav" id="36_berry_pick"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_charge_windup_placeholder.wav" id="37_antler_charge_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_sweep_windup_placeholder.wav" id="38_antler_sweep_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_sweep_placeholder.wav" id="39_antler_sweep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_call_placeholder.wav" id="40_antler_call"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_roar_placeholder.wav" id="41_antler_roar"]
 
 [resource]
 script = ExtResource("1_script")
@@ -74,6 +79,11 @@ sounds = Dictionary[StringName, AudioStream]({
 &"wood_chop": ExtResource("33_wood_chop"),
 &"wood_break": ExtResource("34_wood_break"),
 &"axe_combo": ExtResource("35_axe_combo"),
-&"berry_pick": ExtResource("36_berry_pick")
+&"berry_pick": ExtResource("36_berry_pick"),
+&"antler_charge_windup": ExtResource("37_antler_charge_windup"),
+&"antler_sweep_windup": ExtResource("38_antler_sweep_windup"),
+&"antler_sweep": ExtResource("39_antler_sweep"),
+&"antler_call": ExtResource("40_antler_call"),
+&"antler_roar": ExtResource("41_antler_roar")
 })
 volume_db = Dictionary[StringName, float]({})

@@ -12,7 +12,7 @@
 | R1 — Rừng Tro: phòng, Sương Tro, Đèn Lồng | `forest/r1-forest` | ✅ Xong |
 | R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ✅ Xong |
 | R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ✅ Xong |
-| R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ○ |
+| R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ✅ Xong |
 | R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ○ |
 | Cuối lô — bot rừng, balance-check, báo cáo, đồng bộ máy | — | ○ |
 
@@ -53,3 +53,14 @@
 - Phím debug: Alt+F9 +5 Gỗ Tro, Quả Mọng Đêm, Thịt Sói, Nhựa Cây vào kho.
 - Test: `tests/test_forest_resources.gd` (11).
 - **Cần kiểm tra thủ công trong editor:** nhịp chuỗi 3 nhát của rìu (cửa sổ 0,8 s có dễ giữ không), cảm giác chặt gỗ.
+
+### R4 — ✅ (2026-12-11)
+- **Lão Gạc Tro** (`AshAntler`, `scenes/enemies/ash_antler.tscn`, `data/enemies/ash_antler.tres`): hươu khổng lồ gạc cháy, sprite placeholder 64×64. Phòng boss cố định ở cuối rừng (phòng sâu nhất, có cổng cảnh báo như mỏ), 4 gốc cây trong phòng.
+- Dùng lại khung boss của Quản Đốc (`AshAntler extends HollowForeman`): vùng đấu, giáp cứng, thanh máu boss, pha 2 dưới 50 %. Quản Đốc được tách vài hàm móc (`_setup_slam_shape`, `_show_slam_telegraph`, `_enter_phase2`, `_prepare_minion`, `_record_kill`) và âm thanh/câu thông báo thành trường của `BossData` với mặc định cũ, **hành vi và số liệu Quản Đốc không đổi** (test boss cũ vẫn đạt).
+- Đòn: **quét gạc** theo hình quạt 140° bán kính 56 px hướng về Maren (vùng quạt đỏ trên đất + âm lửa); **lao tới** theo đường thẳng (vạch đỏ), đâm vào cây hoặc vách thì choáng 2 s (nhận gấp đôi sát thương); **gọi 2 Sói Tro** (vòng tròn báo chỗ, mỗi con một hướng vây, không rơi đồ).
+- Ánh lửa trên gạc là một nguồn sáng của Sương Tro (bán kính 84 px), nên boss luôn thấy được trong phòng tối. **Pha 2:** gầm, sương dày lên (tầm nhìn của Maren × 0,6), ánh gạc thu lại 64 px, nhanh hơn, lấy đà ngắn hơn, lao xong quét liền.
+- Số liệu (🧪): 140 máu, tốc độ 36, lao 250 px/s, quét 1 sát thương (hồi 6 s), lao 2 sát thương, gọi sói mỗi 16 s (tối đa 3).
+- **Hạ lần đầu:** đoạn thư mới `LETTER_ANTLER` (gợi người chủ cũ vẫn ở dưới tầng hầm giữ lửa, không nêu tên), công thức **Hầm Thịt Sói Hun Khói** (2 Thịt Sói + 2 Quả Mọng + 2 Gỗ Tro → hồi 1 máu mỗi 3 quái hạ được), 4–6 + 10 Gỗ Tro. Các lần sau: 4–6 Gỗ Tro. Lưu `antler_defeated` (save cũ không có trường này vẫn đọc được, không đổi `save_version`).
+- Phím debug: Alt+F10 coi như đã hạ Lão Gạc Tro. (Alt+F3 tới cửa boss rừng có từ R1.)
+- Test: `tests/test_ash_antler.gd` (12).
+- **Cần kiểm tra thủ công trong editor:** độ dễ đọc vùng quạt trong sương pha 2, cảm giác né đòn lao giữa các gốc cây.

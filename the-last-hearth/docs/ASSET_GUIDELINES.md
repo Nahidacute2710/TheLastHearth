@@ -254,6 +254,9 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-106 | `itm_night_berry_tart` Bánh Quả Mọng Đêm | 16×16 | 1 | P2 | Bánh tròn viền vàng, nhân xanh đêm | `small round tart with golden crust and deep blue berry filling` |
 | ASSET-107 | `itm_sap_glazed_meat` Thịt Sói Nướng Nhựa | 16×16 | 1 | P2 | Xiên chéo, thịt đỏ phủ lớp hổ phách | `skewer of roasted wolf meat glazed with amber sap` |
 | ASSET-108 | `itm_woodcutter_axe` Rìu Tiều Phu | 16×16 | 1 | P2 | Cán dài nâu, lưỡi thép rộng một bên, mép xanh xám | `woodcutter axe, long wooden haft, wide single steel blade` |
+| ASSET-109 | `enm_ash_antler` Lão Gạc Tro (boss) | 64×64 | 3 hướng × (đi 6, lấy đà quét 4, quét 4, lấy đà lao 3, lao 4, choáng 4, gầm 6, chết 8) | P1 | Hươu xám nâu chân dài, gạc nâu tỏa nhiều nhánh, đầu nhánh có lửa cam vàng | `giant ash-grey stag with huge branching antlers burning at the tips, embers, gaunt, dark fantasy boss` |
+| ASSET-110 | `vfx_antler_sweep` vệt lửa quét gạc | 64×64 | 1×5 | P2 | Vùng quạt `GroundMarker` | `arc of fire and embers swept by antlers` |
+| ASSET-111 | `itm_smoked_wolf_stew` Hầm Thịt Sói Hun Khói | 16×16 | 1 | P2 | Bát sẫm, thịt nâu, quả xanh, khói xám | `bowl of smoked wolf meat stew with dark berries, wisp of smoke` |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 

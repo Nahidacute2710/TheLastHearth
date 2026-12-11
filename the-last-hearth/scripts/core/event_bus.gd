@@ -53,6 +53,8 @@ signal boss_health_changed(current: int, maximum: int)
 signal boss_fight_ended(defeated: bool)
 ## The Hollow Foreman died; first = the first time in this game.
 signal foreman_defeated(first: bool)
+## R4: the Ash Antler was defeated (first = first time in this game).
+signal antler_defeated(first: bool)
 ## The player used the weapon rack in the tavern (WeaponPanel opens with these weapons).
 signal weapon_rack_requested(weapons: Array[WeaponData])
 ## S0: the player used the forge in the tavern (ForgePanel opens with these weapons).

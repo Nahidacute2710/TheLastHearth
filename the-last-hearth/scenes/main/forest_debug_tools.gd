@@ -6,6 +6,7 @@ extends Node
 ## Alt+F5: +3 Ember Coal in the bag (lanterns) · Alt+F12: light every lantern of this forest
 ## Alt+F6: an Ash Wolf pack · Alt+F7: a Hollow Root · Alt+F8: an Ash Wisp (beside Maren, any level)
 ## Alt+F9: +5 Ash Wood, Night Berry, Ash Wolf Meat and Tree Sap in the stash
+## Alt+F10: count the Ash Antler as defeated (letter part, smoked stew recipe)
 
 const ForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
@@ -60,6 +61,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			for id: StringName in FOREST_INGREDIENTS:
 				GameState.stash.add(ItemDB.get_item(id), DEBUG_ITEM_AMOUNT)
 			print("Debug: +%d of each forest ingredient in the stash" % DEBUG_ITEM_AMOUNT)
+		KEY_F10:
+			GameState.record_antler_kill(&"LETTER_ANTLER")
+			print("Debug: Ash Antler counted as defeated")
 		KEY_F12:
 			var forest: AshForest = SceneRouter.get_current_level() as AshForest
 			if forest != null:

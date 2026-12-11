@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/recipe_ingredient.gd" id="2_ingredient"]
+[ext_resource type="Resource" path="res://data/items/smoked_wolf_stew.tres" id="3_result"]
+[ext_resource type="Resource" path="res://data/items/ash_wolf_meat.tres" id="4_ash_wolf_meat"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="5_night_berry"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="6_ash_wood"]
+
+[sub_resource type="Resource" id="Resource_ash_wolf_meat"]
+script = ExtResource("2_ingredient")
+item = ExtResource("4_ash_wolf_meat")
+count = 2
+
+[sub_resource type="Resource" id="Resource_night_berry"]
+script = ExtResource("2_ingredient")
+item = ExtResource("5_night_berry")
+count = 2
+
+[sub_resource type="Resource" id="Resource_ash_wood"]
+script = ExtResource("2_ingredient")
+item = ExtResource("6_ash_wood")
+count = 2
+
+[resource]
+script = ExtResource("1_script")
+id = &"smoked_wolf_stew"
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("Resource_ash_wolf_meat"), SubResource("Resource_night_berry"), SubResource("Resource_ash_wood")])
+result = ExtResource("3_result")
+result_count = 1
+cook_time = 2.5
+requires_foreman = false
+requires_area = &"ash_forest"
+requires_antler = true

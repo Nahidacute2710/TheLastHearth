@@ -58,6 +58,8 @@ var hearth_level: int = 1
 var hearth_letters: Array[StringName] = []
 ## L4: the Hollow Foreman (boss) has been defeated at least once in this game.
 var foreman_defeated: bool = false
+## R4: the Ash Antler (forest boss) has been defeated at least once in this game.
+var antler_defeated: bool = false
 ## S3: quest id -> QuestData.State (missing = NONE).
 var quest_states: Dictionary[StringName, int] = {}
 ## S2: affinity points per customer id (not per seat).
@@ -170,6 +172,11 @@ func get_food_regen_interval() -> float:
 ## R3: extra clear sight in the Ash Fog (px) from the dish eaten for this run.
 func get_food_fog_vision_bonus() -> float:
 	return food_buff.buff_fog_vision if food_buff != null else 0.0
+
+
+## Kills per 1 health healed this run (R4 dish; 0 = none).
+func get_food_heal_on_kill() -> int:
+	return food_buff.buff_heal_on_kill if food_buff != null else 0
 
 
 ## Damage less taken from blasts this run (R3).
@@ -485,6 +492,16 @@ func record_foreman_kill(letter_key: StringName) -> bool:
 	return first
 
 
+## R4: saves an Ash Antler kill. Returns true on the first kill (then the letter part is revealed).
+func record_antler_kill(letter_key: StringName) -> bool:
+	var first: bool = not antler_defeated
+	antler_defeated = true
+	if first and letter_key != &"" and not hearth_letters.has(letter_key):
+		hearth_letters.append(letter_key)
+	EventBus.antler_defeated.emit(first)
+	return first
+
+
 ## True when content tied to the area id (ItemData/RecipeData.requires_area) is offered: &"" or unlocked.
 func is_area_id_unlocked(id: StringName) -> bool:
 	return id == &"" or unlocked_areas.has(id)
@@ -600,6 +617,7 @@ func _clear_session() -> void:
 	hearth_level = 1
 	hearth_letters.clear()
 	foreman_defeated = false
+	antler_defeated = false
 	weapon_levels.clear()
 	story_flags.clear()
 	affinity.clear()
@@ -672,6 +690,7 @@ func to_dict() -> Dictionary:
 		"hearth_level": hearth_level,
 		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
 		"foreman_defeated": foreman_defeated,
+		"antler_defeated": antler_defeated,
 		"weapon_levels": _weapon_levels_to_dict(),
 		"affinity": _affinity_to_dict(),
 		"quests": _quests_to_dict(),
@@ -724,6 +743,7 @@ func from_dict(data: Dictionary) -> void:
 			if level > 0:
 				weapon_levels[weapon.id] = level
 	foreman_defeated = bool(data.get("foreman_defeated", false))
+	antler_defeated = bool(data.get("antler_defeated", false))
 	# Saves from before R0 have no area list: beating the Foreman is what opens the forest.
 	for id: Variant in data.get("unlocked_areas", []) as Array:
 		unlock_area(StringName(str(id)), false)

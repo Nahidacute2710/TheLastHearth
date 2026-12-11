@@ -7,6 +7,8 @@ extends EnemyData
 ## Starts a slam when the player is this close (px).
 @export var slam_trigger_range: float = 56.0
 @export var slam_radius: float = 46.0
+## R4: width of the slam in degrees, aimed at the player (360 = a full circle around the boss).
+@export var slam_arc_degrees: float = 360.0
 @export var slam_windup: float = 0.9
 @export var slam_damage: int = 2
 @export var slam_knockback: float = 260.0
@@ -36,7 +38,19 @@ extends EnemyData
 ## Wind-up factor of the slam that follows a charge in phase 2 (combo).
 @export var combo_slam_windup_factor: float = 0.6
 
+@export_group("Sounds")
+## R4: each boss has its own sounds (defaults = the Hollow Foreman's).
+@export var slam_windup_sfx: StringName = &"boss_slam_windup"
+@export var slam_sfx: StringName = &"boss_slam"
+@export var charge_windup_sfx: StringName = &"boss_charge_windup"
+@export var summon_sfx: StringName = &"boss_summon"
+@export var roar_sfx: StringName = &"boss_roar"
+@export var stun_sfx: StringName = &"beetle_crash"
+
 @export_group("Rewards")
-## Extra Ember Coal on the first kill (on top of the loot table).
+## Extra of the first loot item on the first kill, on top of the loot table (Ember Coal for the
+## Foreman, Ash Wood for the Ash Antler).
 @export var first_kill_coal: int = 10
 @export var first_kill_letter_key: StringName = &"LETTER_FOREMAN"
+@export var first_kill_toast_key: StringName = &"BOSS_FIRST_KILL"
+@export var kill_toast_key: StringName = &"BOSS_KILL"

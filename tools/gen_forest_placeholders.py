@@ -286,10 +286,45 @@ def woodcutter_axe():
     return c.save("items/itm_woodcutter_axe_placeholder.png")
 
 
+def ash_antler():
+    """R4 boss (64x64): big grey-brown deer seen from the side, long legs, and wide branching antlers
+    with orange-yellow flames on the tips (the only boss with fire on its head)."""
+    c = Canvas(64, 64)
+    c.ellipse(30, 42, 16, 7, rgba(13))
+    c.rect(18, 38, 42, 40, rgba(14))
+    for x in (18, 22, 36, 40):
+        c.rect(x, 46, x + 2, 60, rgba(14))
+    c.rect(42, 28, 47, 40, rgba(13))
+    c.ellipse(49, 26, 6, 4, rgba(13))
+    c.rect(54, 26, 57, 28, rgba(14))
+    c.set(50, 24, rgba(30))
+    for (x0, y0, x1, y1) in ((44, 22, 45, 8), (46, 12, 52, 11), (42, 14, 37, 13), (50, 22, 51, 6),
+                              (52, 9, 58, 8), (40, 18, 40, 10)):
+        c.rect(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), rgba(8))
+    for (x, y) in ((45, 7), (52, 5), (58, 7), (37, 12), (40, 9), (52, 10)):
+        c.disc(x, y, 2.2, rgba(3))
+        c.set(x, y - 1, rgba(31))
+    c.outline(rgba(19))
+    return c.save("enemies/ash_antler/enm_ash_antler_placeholder.png")
+
+
+def smoked_stew():
+    """R4 dish: dark bowl with brown meat stew, blue berries on top and a smoke curl."""
+    c = Canvas(16, 16)
+    c.ellipse(8, 11, 6.5, 3.5, rgba(9))
+    c.ellipse(8, 9, 5.5, 2.0, rgba(6))
+    c.set(6, 9, rgba(24))
+    c.set(10, 9, rgba(24))
+    c.rect(7, 2, 7, 5, rgba(11))
+    c.rect(8, 1, 8, 2, rgba(11))
+    c.outline(rgba(19))
+    return c.save("items/itm_smoked_wolf_stew_placeholder.png")
+
+
 SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit,
            ash_wolf, hollow_root, ash_wisp, wolf_meat, tree_sap, ash_trunk,
            lambda: berry_bush(True), lambda: berry_bush(False), ash_wood, night_berry, berry_tart,
-           glazed_meat, woodcutter_axe]
+           glazed_meat, woodcutter_axe, ash_antler, smoked_stew]
 
 if __name__ == "__main__":
     for draw in SPRITES:

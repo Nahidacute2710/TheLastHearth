@@ -59,6 +59,10 @@ Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu c
 
 | Boss (L4) | `LETTER_FOREMAN` | Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm. | The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm. |
 
+| Boss rừng (R4) | `LETTER_ANTLER` | Ngọn lửa dưới tầng hầm đã cháy từ trước khi có quán. Phải có người ngồi canh bên nó. Chừng nào gạc hươu trong rừng còn cháy, nghĩa là tôi vẫn còn ở dưới đó, giữ lửa. | The fire beneath the cellar was burning long before the inn was built. Someone has to sit beside it. As long as the antlers in the forest still burn, I am still down there, keeping it. |
+
+✏️ `LETTER_ANTLER` (bản nháp, R4 2026-12-11, Claude viết): mở khi hạ Lão Gạc Tro lần đầu, trang thư cháy sém mắc trên gạc. Cùng giọng và cách xưng "tôi/cô" của các đoạn thư khác, **không ký tên, không nhắc "bà"**. Ý đồ: gợi người chủ cũ vẫn còn sống dưới tầng hầm và đang giữ ngọn lửa (mục 0); ngọn lửa trên gạc là "dấu hiệu" ngọn lửa dưới hầm còn cháy, nối rừng với tầng hầm mà không nói thẳng.
+
 Đoạn `LETTER_FOREMAN` (bản nháp, L4 2026-12-04) mở khi hạ Quản Đốc Rỗng lần đầu, không theo cấp lửa; gợi tầng hầm cho phần sau.
 
 Ý đồ: đoạn 3 nối với GDD (người nhiễm Tro Lặng quên tên nhau); đoạn 4 gợi nguồn Tro Lặng ở dưới sâu (GDD mục 4, câu hỏi mở); đoạn 5 gợi "Ngọn Lửa Gốc kháng cự vì đang canh giữ một thứ", để ngỏ cho VS-F.
@@ -186,6 +190,7 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.9 | R4: đoạn thư `LETTER_ANTLER` (bản nháp) khi hạ Lão Gạc Tro lần đầu |
 | 2026-12-06 | 0.8 | B0: mục 0 cốt truyện ngầm (Ysolde, bà ngoại Maren); rà lời thoại: chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde" |
 | 2026-12-04 | 0.7 | Cảnh mở đầu và lá thư `LETTER_INTRO` (bản nháp, S4) |
 | 2026-12-04 | 0.6 | Nhiệm vụ túi thư và lá thư `LETTER_MAIL_BAG` (bản nháp, S3) |

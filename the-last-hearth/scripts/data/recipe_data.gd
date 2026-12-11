@@ -12,6 +12,8 @@ extends Resource
 @export var requires_foreman: bool = false
 ## R3: hidden from the stove until this map board area is unlocked (&"" = always shown).
 @export var requires_area: StringName = &""
+## R4: shown locked until the Ash Antler has been defeated once.
+@export var requires_antler: bool = false
 
 
 ## False while the stove should not list it at all (its area is still locked, R3).
@@ -20,7 +22,7 @@ func is_offered() -> bool:
 
 
 func is_unlocked() -> bool:
-	return not requires_foreman or GameState.foreman_defeated
+	return (not requires_foreman or GameState.foreman_defeated) and (not requires_antler or GameState.antler_defeated)
 
 
 func can_cook(from: Inventory) -> bool:

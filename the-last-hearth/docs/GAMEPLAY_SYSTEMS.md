@@ -205,6 +205,11 @@
 - **Rìu Tiều Phu** (120 vàng, giá vũ khí, có sau khi mở Rừng Tro): sát thương trung bình, chặt gỗ nhanh, đào than chậm; nhát thứ 3 liên tiếp mạnh hơn. Rèn 3 cấp.
 - **Món rừng:** Bánh Quả Mọng Đêm (nhìn xa hơn trong Sương Tro), Thịt Sói Nướng Nhựa (giảm sát thương nổ). Một món mỗi chuyến như cũ.
 
+### 5.11 Boss Lão Gạc Tro (R4, ✅ 2026-12-11)
+- Phòng boss cố định ở cuối Rừng Tro. Hươu khổng lồ gạc cháy; gạc tỏa sáng trong Sương Tro nên luôn thấy được boss.
+- Đòn: quét gạc hình quạt về phía Maren, lao tới theo đường thẳng (đâm cây/vách thì choáng, nhận gấp đôi sát thương), gọi 2 Sói Tro. Pha 2 (dưới 50 %): sương dày lên, chỉ còn ánh gạc, nhanh hơn, lao xong quét liền.
+- Hạ lần đầu: đoạn thư mới, công thức Hầm Thịt Sói Hun Khói (hồi máu khi hạ quái), nhiều Gỗ Tro. Sau đó chỉ rơi Gỗ Tro.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
