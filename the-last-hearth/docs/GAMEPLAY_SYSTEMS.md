@@ -222,10 +222,19 @@
 - Ở panel lò sưởi khi Ngọn Lửa Gốc đạt cấp 7: trả **80 vàng + 6 Gỗ Tro** (🧪) để đốt lửa lớn, chuyến đi kế tiếp (mỏ hoặc rừng) có **+1 máu tối đa** (🧪). Hết khi về quán hoặc chết; chỉ đốt được 1 lần cho mỗi chuyến.
 - Mục đích: chỗ tiêu vàng và gỗ lặp lại được sau khi đã lên cấp 7 và rèn hết vũ khí, để hai thứ này không dồn mãi. Lưu trong save (`bonfire_warmth`), chơi mới thì xóa.
 
+### 5.14 Tàn Lửa: thanh Hơi Ấm và kỹ năng (C1.4, 🧪 2026-12-11)
+- Thiết kế: `redesign/SKILLS.md` (✅ ĐÃ DUYỆT). **Hơi Ấm** 0–100 chỉ có trong chuyến đi (HUD: thanh cam 4 vạch dưới hàng máu, ẩn ở quán). Đầu chuyến 25 (lửa cấp 4+: 40); về quán hoặc chết về 0; không lưu.
+- Tăng: đòn thường trúng quái +4 (Dao +2, `WeaponData.warmth_per_hit`), đòn đặc biệt trúng +6 mỗi quái, hạ quái +8 (boss +25, `EnemyData.warmth_on_kill`), **né sát đòn** +10 (một lần mỗi lần né: đòn chạm vào lúc bất tử của né), thắp lửa trong chuyến (đèn lồng) +15. Bị đánh không mất Hơi Ấm.
+- 3 ô: Di chuyển (Shift), Chiến đấu (Q), Phép (F). Ô chưa có kỹ năng thì ẩn; thiếu Hơi Ấm thì ô tối, bấm có tiếng "xịt" và viền đỏ nhấp nháy; đang hồi thì bóng tối phủ dần. Không dùng ở quán. Dùng kỹ năng giống né: hủy được đoạn thu của nhát đánh.
+- **Bàn Thờ Lửa** cạnh lò sưởi (hiện khi đã mở kỹ năng đầu tiên): chọn kỹ năng cho từng ô, mô tả kèm giá Hơi Ấm và thời gian hồi. Kỹ năng mở (`unlocked`) và lựa chọn ô được lưu.
+- 4 kỹ năng đầu: **Bước Tro** (20, hồi 2 s): lướt 56 px theo hướng đi (đứng yên thì theo chuột), xuyên màn tro mỏng (nhóm `ash_veil`) và quái, bất tử 0,2 s. **Đỡ Lửa** (10, hồi 1,5 s): cửa sổ 0,2 s; đòn cận chiến trúng lúc đó bị đỡ: kẻ đánh choáng 1,5 s (kể cả có giáp; boss miễn choáng tới C3), bị phản 3 sát thương, hoàn 15 Hơi Ấm; trượt thì đứng hở 0,4 s. **Nổ Than** (30, hồi 5 s): cục than bay 160 px/s, tối đa 96 px, nổ khi chạm tường/quái/hết tầm, bán kính 28, 3 sát thương, phá tường nứt (nhóm `cracked_wall`). **Mắt Lửa** (15, hồi 10 s): 8 s hiện vật ẩn (nhóm `fire_eye_reveal`) và quái trong Sương Tro hiện viền.
+- Cách mở kỹ năng (Tàn Lửa nhặt được) làm ở C4; trong C1 mở bằng phím debug ở phòng thử nghiệm.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.25 | C1.4: mục 5.14 Hơi Ấm, 3 ô kỹ năng, Bàn Thờ Lửa, 4 kỹ năng đầu |
 | 2026-12-11 | 0.24 | C1.3: Ném Dao, Nện Đất, Xoay Rìu |
 | 2026-12-11 | 0.23 | C1.2: combo theo bước, tụ lực 3 cấp chỉ của Búa, Bổ Giáp, mất giáp/choáng, đánh lén |
 | 2026-12-11 | 0.22 | Cuối lô Rừng Tro: mục 5.13 Đêm Lửa Lớn |

@@ -13,6 +13,8 @@ const FOG_Z: int = 3
 const ABOVE_FOG_Z: int = FOG_Z + 1
 const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 4
+## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
+const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
 const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 
 ## Clear sight around the player (px) 🧪. A food buff can add to it (GameState.get_food_fog_vision_bonus).
@@ -21,6 +23,8 @@ const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 @export var softness: float = 28.0
 ## Phase 2 of the boss (R4) multiplies the player's clear radius by this (thicker fog).
 var thickness_factor: float = 1.0
+## C1: "Mắt Lửa" is on: enemies in the dark show as faint outlines above the fog.
+var fire_eye: bool = false
 
 var _target: Node2D = null
 var _bounds: Rect2 = Rect2()
@@ -36,6 +40,7 @@ func _ready() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	material = _material
+	EventBus.fire_eye_changed.connect(_on_fire_eye_changed)
 
 
 func setup(target: Node2D, bounds: Rect2) -> void:
@@ -97,8 +102,10 @@ func is_point_lit(point: Vector2) -> bool:
 func _update_enemy(enemy: Enemy) -> void:
 	var lit: bool = is_point_lit(enemy.global_position)
 	var telegraphing: bool = enemy.is_telegraphing()
-	enemy.visible = lit or telegraphing or enemy.is_dead()
-	enemy.z_index = ABOVE_FOG_Z if telegraphing and not lit else 0
+	var outlined: bool = fire_eye and not lit and not telegraphing
+	enemy.visible = lit or telegraphing or outlined or enemy.is_dead()
+	enemy.z_index = ABOVE_FOG_Z if (telegraphing or outlined) and not lit else 0
+	enemy.modulate = FIRE_EYE_OUTLINE if outlined else Color.WHITE
 
 
 func _update_material() -> void:
@@ -123,3 +130,7 @@ func _update_material() -> void:
 func _draw() -> void:
 	if _bounds.size != Vector2.ZERO:
 		draw_rect(Rect2(to_local(_bounds.position), _bounds.size), Color.WHITE)
+
+
+func _on_fire_eye_changed(active: bool) -> void:
+	fire_eye = active

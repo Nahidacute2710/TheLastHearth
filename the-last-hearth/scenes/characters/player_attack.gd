@@ -8,6 +8,8 @@ extends Node2D
 ## WeaponSpecial child created per weapon. Reads GameState.get_active_weapon() (forge upgrades).
 
 signal attack_landed(hurtbox: HurtboxComponent)
+## C1: a creature (not an ore vein or a trunk) was hit; `by_special` for the weapon special (Warmth).
+signal creature_hit(hurtbox: HurtboxComponent, by_special: bool)
 
 enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
 
@@ -33,6 +35,8 @@ var aim_provider: Callable = Callable()
 var last_swing_charged: bool = false
 var last_charge_level: int = 0
 var last_swing_crit: bool = false
+## True while the pivot hitbox carries a special's strike (Armor Break), not a combo step.
+var _strike_is_special: bool = false
 var last_swing_combo: bool = false
 var last_step_index: int = -1
 ## Hurtboxes the current activation backstabbed.
@@ -252,6 +256,7 @@ func report_special_hit(hurtbox: HurtboxComponent, crit: bool) -> void:
 	if crit:
 		_crit_feedback(hurtbox.global_position)
 	attack_landed.emit(hurtbox)
+	creature_hit.emit(hurtbox, true)
 
 
 ## Maren was hit. Returns true when she staggers (false: a steady charge or an uninterruptible
@@ -298,6 +303,7 @@ func strike(direction: Vector2, reach: float, radius: float, damage: int, knockb
 	_backstabbed.clear()
 	last_backstabs = 0
 	last_swing_crit = false
+	_strike_is_special = true
 	_hitbox.activate(active_time)
 	_show_arc(_hitbox.position.x, _hitbox.scale, tint, active_time)
 
@@ -388,6 +394,7 @@ func _go_active(weapon: WeaponData) -> void:
 	last_charge_level = _step_charge_level
 	last_swing_combo = step.finisher
 	last_step_index = _step_index
+	_strike_is_special = false
 	_hitbox.activate(_phase_left)
 	var tint: Color = CRIT_TINT if last_swing_crit else weapon.swing_tint * (FINISHER_TINT_BOOST if step.finisher or last_swing_charged else 1.0)
 	_show_arc(step.reach, _hitbox.scale, tint, _phase_left + 0.04)
@@ -483,6 +490,8 @@ func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
 	if creature and (last_swing_crit or _backstabbed.has(hurtbox)):
 		_crit_feedback(hurtbox.global_position)
 	attack_landed.emit(hurtbox)
+	if creature:
+		creature_hit.emit(hurtbox, _strike_is_special)
 
 
 ## B0: a critical hit gets its own sound and a bright burst on the target, not only a tinted arc.

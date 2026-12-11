@@ -110,7 +110,7 @@ WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
 WEAPON_RACK_EQUIPPED,Carrying,Đang mang
 WEAPON_RACK_EQUIP,Carry,Mang theo
 WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
-WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Hold the attack button to charge a strong blow.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Giữ chuột trái để tụ lực đánh mạnh."
+WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Each has its own special on the right mouse button.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Mỗi vũ khí có một đòn đặc biệt riêng ở chuột phải."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
 PROMPT_FORGE,Use the forge,Dùng lò rèn
 FORGE_TITLE,Forge,Lò Rèn
@@ -351,3 +351,18 @@ HEARTH_BONFIRE,"Bonfire Night (%d gold, %d %s)","Đêm Lửa Lớn (%d vàng, %d
 HEARTH_BONFIRE_EFFECT,+%d max health on the next expedition.,+%d máu tối đa cho chuyến đi tới.
 HEARTH_BONFIRE_WARM,Burning: +%d max health on the next expedition.,Đang cháy: +%d máu tối đa cho chuyến đi tới.
 TOAST_BONFIRE_LIT,Bonfire Night: +%d max health on the next expedition.,Đêm Lửa Lớn: +%d máu tối đa cho chuyến đi tới.
+PROMPT_FIRE_ALTAR,Choose embers at the Fire Altar,Chọn Tàn Lửa ở Bàn Thờ Lửa
+SKILL_ALTAR_TITLE,Fire Altar,Bàn Thờ Lửa
+SKILL_ALTAR_HINT,"One ember per slot. Skills spend Warmth, which you gather by fighting and lighting fires on an expedition.","Mỗi ô một Tàn Lửa. Kỹ năng tiêu Hơi Ấm, thứ bạn gom được khi đánh nhau và thắp lửa trong chuyến đi."
+SKILL_SLOT_MOVE,Movement,Di chuyển
+SKILL_SLOT_COMBAT,Combat,Chiến đấu
+SKILL_SLOT_SPELL,Spell,Phép
+SKILL_COST_LINE,"(%d Warmth, cooldown %.1f s)","(%d Hơi Ấm, hồi %.1f giây)"
+SKILL_ASH_STEP,Ash Step,Bước Tro
+SKILL_ASH_STEP_DESC,"Turn to ash and dash a short way, through thin ash veils and enemies, untouchable for a moment.","Hóa tro lướt một đoạn ngắn, xuyên qua màn tro mỏng và quái, không bị đánh trúng trong chốc lát."
+SKILL_FIRE_PARRY,Fire Parry,Đỡ Lửa
+SKILL_FIRE_PARRY_DESC,Raise a burning hand for an instant. A blow caught in it stuns the attacker and burns it back; a miss leaves you open.,Giơ bàn tay lửa trong chớp mắt. Đòn đánh trúng lúc đó bị đỡ: kẻ đánh choáng và bị đốt ngược lại; đỡ trượt thì hở người.
+SKILL_COAL_BLAST,Coal Blast,Nổ Than
+SKILL_COAL_BLAST_DESC,Throw a lump of coal that bursts on what it hits. Cracked walls give way.,Ném một cục than nổ tung khi chạm vật cản. Tường nứt sẽ sụp.
+SKILL_FIRE_EYE,Fire Eye,Mắt Lửa
+SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the ash fog show their outline.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro hiện viền."

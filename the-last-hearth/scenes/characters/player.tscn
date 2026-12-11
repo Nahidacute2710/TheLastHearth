@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="8_health"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="9_hurtbox"]
 [ext_resource type="Script" path="res://scenes/characters/charge_indicator.gd" id="10_charge"]
+[ext_resource type="Script" path="res://scenes/characters/player_skills.gd" id="11_skills"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 5.0
@@ -84,3 +85,7 @@ unique_name_in_owner = true
 visible = false
 position = Vector2(0, -36)
 script = ExtResource("10_charge")
+
+[node name="Skills" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("11_skills")

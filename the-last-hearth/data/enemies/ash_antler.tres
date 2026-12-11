@@ -37,6 +37,7 @@ stunned_damage_factor = 2
 super_armor = true
 stun_immune = true
 max_armor_break = 1.5
+warmth_on_kill = 25
 slam_trigger_range = 58.0
 slam_radius = 56.0
 slam_arc_degrees = 140.0

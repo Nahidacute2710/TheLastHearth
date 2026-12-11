@@ -36,6 +36,8 @@ func light(free: bool = false) -> bool:
 	is_lit = true
 	_refresh()
 	EventBus.sfx_requested.emit(&"hearth_kindle")
+	if not free:
+		EventBus.fire_lit.emit(global_position)
 	lit.emit()
 	return true
 

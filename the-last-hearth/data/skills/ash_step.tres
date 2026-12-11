@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_step"
+slot = 0
+name_key = &"SKILL_ASH_STEP"
+description_key = &"SKILL_ASH_STEP_DESC"
+warmth_cost = 20
+cooldown = 2.0
+action_script = "res://scenes/characters/skills/ash_step_skill.gd"
+icon_color = Color(0.75, 0.75, 0.8, 1)

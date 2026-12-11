@@ -568,6 +568,65 @@ def rhythm_tick(rng):
     return notes([(620, 0.07)], volume=0.45, decay=40.0)
 
 
+def skill_fail(rng):
+    # C1.4: not enough Warmth / cooldown: a short dull fizzle.
+    length = 0.16
+    return [
+        0.35 * noise(rng) * math.exp(-t * 25) * envelope(t, length, 0.002, 0.08)
+        + 0.25 * math.sin(2 * math.pi * 140 * t) * math.exp(-t * 20)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def coal_blast(rng):
+    # C1.4: coal lump bursting: a deep thump with crackling embers.
+    length = 0.5
+    return [
+        (0.7 * math.sin(2 * math.pi * (90 - 60 * t) * t) * math.exp(-t * 7) + 0.6 * noise(rng) * math.exp(-t * 14)
+         + (0.3 * noise(rng) if (t * 40) % 1.0 < 0.1 else 0.0) * math.exp(-t * 4))
+        * envelope(t, length, 0.002, 0.25)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def ash_step(rng):
+    # C1.4: Maren turns to ash: a soft airy rush that falls away.
+    length = 0.25
+    return lowpass([
+        0.55 * noise(rng) * math.sin(math.pi * t / length) * envelope(t, length, 0.01, 0.1)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ], 0.35)
+
+
+def fire_eye(rng):
+    # C1.4: a high shimmering chime that hangs.
+    return notes([(1318, 0.08), (1760, 0.08), (2637, 0.35)], volume=0.35, decay=3.0)
+
+
+def parry(rng):
+    # C1.4: the flaming hand comes up: a short whoosh of fire.
+    length = 0.18
+    return [
+        0.45 * noise(rng) * (t / length) * envelope(t, length, 0.005, 0.06)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def parry_success(rng):
+    # C1.4: a parry lands: bright clang with a rising ring.
+    length = 0.4
+    return [
+        (0.5 * math.sin(2 * math.pi * 1568 * t) + 0.4 * math.sin(2 * math.pi * (784 + 600 * t) * t)) * math.exp(-t * 8)
+        * envelope(t, length, 0.002, 0.15) + 0.4 * noise(rng) * math.exp(-t * 60)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def perfect_dodge(rng):
+    # C1.4: a near-miss dodge: a quick rising two-note sparkle.
+    return notes([(988, 0.05), (1480, 0.12)], volume=0.3, decay=14.0)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -620,6 +679,13 @@ SOUNDS = {
     "ground_slam": ground_slam,
     "axe_spin": axe_spin,
     "rhythm_tick": rhythm_tick,
+    "skill_fail": skill_fail,
+    "coal_blast": coal_blast,
+    "ash_step": ash_step,
+    "fire_eye": fire_eye,
+    "parry": parry,
+    "parry_success": parry_success,
+    "perfect_dodge": perfect_dodge,
 }
 
 

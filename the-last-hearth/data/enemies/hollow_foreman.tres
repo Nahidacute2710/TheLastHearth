@@ -41,4 +41,5 @@ summon_cooldown = 20.0
 super_armor = true
 stun_immune = true
 max_armor_break = 1.5
+warmth_on_kill = 25
 minion_scene = ExtResource("4_minion")

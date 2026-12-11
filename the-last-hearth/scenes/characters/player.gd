@@ -28,6 +28,8 @@ var _regen_time: float = 0.0
 var _kills_toward_heal: int = 0
 ## B1: last pointer position from mouse input events (viewport px); x < 0 before the first one.
 var _pointer: Vector2 = Vector2(-1.0, -1.0)
+## C1: one near-miss Warmth bonus per dodge.
+var _near_miss_given: bool = true
 
 @onready var _camera: Camera2D = %Camera
 @onready var _attack: PlayerAttack = %WeaponPivot
@@ -35,11 +37,14 @@ var _pointer: Vector2 = Vector2(-1.0, -1.0)
 @onready var _health: HealthComponent = %Health
 @onready var _hurtbox: HurtboxComponent = %Hurtbox
 @onready var _charge_indicator: ChargeIndicator = %ChargeIndicator
+@onready var _skills: PlayerSkills = %Skills
 
 
 func _ready() -> void:
 	_attack.aim_provider = get_aim_position
 	_attack.attack_landed.connect(_on_attack_landed)
+	_attack.creature_hit.connect(_on_creature_hit)
+	_hurtbox.evaded.connect(_on_evaded)
 	_health.health_changed.connect(_on_health_changed)
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
@@ -90,6 +95,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_special(get_aim_position() - _attack.global_position)
 	elif event.is_action_released(&"special"):
 		_attack.release_special()
+	elif event.is_action_pressed(&"skill_move"):
+		use_skill(SkillData.Slot.MOVE)
+	elif event.is_action_pressed(&"skill_combat"):
+		use_skill(SkillData.Slot.COMBAT)
+	elif event.is_action_pressed(&"skill_spell"):
+		use_skill(SkillData.Slot.SPELL)
 	elif event.is_action_pressed(&"dodge"):
 		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if direction == Vector2.ZERO:
@@ -106,14 +117,14 @@ func get_aim_position() -> Vector2:
 
 ## A single attack press + release toward a direction (tests, debug). True when a step started.
 func attack_towards(direction: Vector2) -> bool:
-	if state != State.NORMAL:
+	if state != State.NORMAL or _skills.is_busy():
 		return false
 	return _attack.attack_towards(direction)
 
 
 ## Attack button pressed: swings, starts the hammer's charge, or buffers the next combo step.
 func press_attack(direction: Vector2) -> bool:
-	if state != State.NORMAL:
+	if state != State.NORMAL or _skills.is_busy():
 		return false
 	return _attack.press_attack(direction)
 
@@ -135,7 +146,7 @@ func release_attack(direction: Vector2) -> bool:
 
 ## Special button pressed (right mouse button): the carried weapon's special.
 func use_special(direction: Vector2) -> bool:
-	if state != State.NORMAL:
+	if state != State.NORMAL or _skills.is_busy():
 		return false
 	return _attack.press_special(direction)
 
@@ -144,13 +155,50 @@ func get_attack() -> PlayerAttack:
 	return _attack
 
 
+func get_skills() -> PlayerSkills:
+	return _skills
+
+
+func get_hurtbox() -> HurtboxComponent:
+	return _hurtbox
+
+
+## Uses the skill in `slot` (C1): the move slot goes the way Maren walks (else where she aims), the
+## others toward the aim. Like a dodge, it may cut a step's recovery. True when it started.
+func use_skill(slot: SkillData.Slot) -> bool:
+	if state != State.NORMAL or _skills.is_busy() or not _attack.can_dodge():
+		return false
+	var direction: Vector2 = get_aim_position() - _attack.global_position
+	if slot == SkillData.Slot.MOVE:
+		var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
+		if walking != Vector2.ZERO:
+			direction = walking
+	if not _skills.use_slot(slot, direction):
+		return false
+	_attack.cancel_for_dodge()
+	return true
+
+
+## A skill's dash (Bước Tro): like a dodge but set by the skill. True when it started.
+func skill_dash(direction: Vector2, distance: float, duration: float, invulnerability: float) -> bool:
+	if state != State.NORMAL or duration <= 0.0:
+		return false
+	var dash_direction: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
+	_dodge_velocity = dash_direction * distance / duration
+	state = State.DODGE
+	_state_time_left = duration
+	_near_miss_given = false
+	_hurtbox.start_invulnerability(invulnerability, true)
+	return true
+
+
 func is_charging() -> bool:
 	return _attack.is_charging()
 
 
 ## Short dash with i-frames. Returns true when the dodge started.
 func dodge(direction: Vector2) -> bool:
-	if state != State.NORMAL or _dodge_cooldown_left > 0.0 or not _attack.can_dodge():
+	if state != State.NORMAL or _dodge_cooldown_left > 0.0 or not _attack.can_dodge() or _skills.is_busy():
 		return false
 	var dash_direction: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
 	var weapon: WeaponData = GameState.get_active_weapon()
@@ -163,7 +211,8 @@ func dodge(direction: Vector2) -> bool:
 	state = State.DODGE
 	_state_time_left = data.dodge_duration
 	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor() * cooldown_factor
-	_hurtbox.start_invulnerability(data.dodge_invulnerability)
+	_near_miss_given = false
+	_hurtbox.start_invulnerability(data.dodge_invulnerability, true)
 	EventBus.sfx_requested.emit(&"dodge")
 	return true
 
@@ -204,7 +253,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor()
+	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor() * _skills.move_factor()
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:
@@ -245,6 +294,24 @@ func _on_attack_landed(hurtbox: HurtboxComponent) -> void:
 	attack_landed.emit(hurtbox)
 
 
+## C1 Warmth: a normal hit gives the weapon's amount, a special's hit more.
+func _on_creature_hit(_hurtbox: HurtboxComponent, by_special: bool) -> void:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if by_special:
+		GameState.add_warmth(GameState.WARMTH_PER_SPECIAL_HIT)
+	elif weapon != null:
+		GameState.add_warmth(weapon.warmth_per_hit)
+
+
+## C1: a hit reached Maren inside a dodge: a near miss, once per dodge.
+func _on_evaded(_source: Node2D) -> void:
+	if _near_miss_given or state == State.DEAD:
+		return
+	_near_miss_given = true
+	if GameState.add_warmth(GameState.WARMTH_PER_NEAR_MISS) > 0 or SceneRouter.in_expedition():
+		EventBus.sfx_requested.emit(&"perfect_dodge")
+
+
 func _on_health_changed(current: int, maximum: int) -> void:
 	EventBus.player_health_changed.emit(current, maximum)
 
@@ -273,6 +340,7 @@ func _on_max_health_buff_changed(_amount: int) -> void:
 func _on_died() -> void:
 	state = State.DEAD
 	_attack.cancel_all()
+	_skills.cancel_all()
 	_sprite.rotation_degrees = 90.0
 	_hurtbox.set_deferred(&"monitorable", false)
 	died.emit()

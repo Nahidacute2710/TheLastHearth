@@ -52,6 +52,13 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ground_slam_placeholder.wav" id="50_ground_slam"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_axe_spin_placeholder.wav" id="51_axe_spin"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rhythm_tick_placeholder.wav" id="52_rhythm_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_skill_fail_placeholder.wav" id="53_skill_fail"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_coal_blast_placeholder.wav" id="54_coal_blast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ash_step_placeholder.wav" id="55_ash_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_fire_eye_placeholder.wav" id="56_fire_eye"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_parry_placeholder.wav" id="57_parry"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_parry_success_placeholder.wav" id="58_parry_success"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_perfect_dodge_placeholder.wav" id="59_perfect_dodge"]
 
 [resource]
 script = ExtResource("1_script")
@@ -106,6 +113,13 @@ sounds = Dictionary[StringName, AudioStream]({
 &"ground_slam_windup": ExtResource("49_ground_slam_windup"),
 &"ground_slam": ExtResource("50_ground_slam"),
 &"axe_spin": ExtResource("51_axe_spin"),
-&"rhythm_tick": ExtResource("52_rhythm_tick")
+&"rhythm_tick": ExtResource("52_rhythm_tick"),
+&"skill_fail": ExtResource("53_skill_fail"),
+&"coal_blast": ExtResource("54_coal_blast"),
+&"ash_step": ExtResource("55_ash_step"),
+&"fire_eye": ExtResource("56_fire_eye"),
+&"parry": ExtResource("57_parry"),
+&"parry_success": ExtResource("58_parry_success"),
+&"perfect_dodge": ExtResource("59_perfect_dodge")
 })
 volume_db = Dictionary[StringName, float]({})

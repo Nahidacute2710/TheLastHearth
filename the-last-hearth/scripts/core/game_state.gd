@@ -19,6 +19,14 @@ const DEMO_END_HEARTH_LEVEL: int = 4
 const FOREST_AREA: StringName = &"ash_forest"
 const EMBER_COAL_ID: StringName = &"ember_coal"
 const DEMO_END_FLAG: StringName = &"demo_end_seen"
+## C1 Warmth 🧪 (docs/redesign/SKILLS.md §1).
+const WARMTH_START: int = 25
+const WARMTH_START_HIGH: int = 40
+const WARMTH_HIGH_HEARTH_LEVEL: int = 4
+const WARMTH_PER_KILL: int = 8
+const WARMTH_PER_FIRE: int = 15
+const WARMTH_PER_SPECIAL_HIT: int = 6
+const WARMTH_PER_NEAR_MISS: int = 10
 const HINT_IDS: Array[StringName] = [
 	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
 ]
@@ -84,6 +92,8 @@ var weapon_levels: Dictionary[StringName, int] = {}
 var play_time: float = 0.0
 ## R0: map board areas unlocked by story events (AreaData.id). Areas open from the start are not listed.
 var unlocked_areas: Array[StringName] = []
+## C1: unlocked skills, the one in each slot, and the run-only Warmth bar.
+var skills: SkillLoadout = SkillLoadout.new()
 
 var _last_level_id: StringName = &""
 ## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
@@ -95,6 +105,8 @@ var _active_level: int = -1
 func _ready() -> void:
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.player_died.connect(_on_player_died)
+	EventBus.enemy_died.connect(_on_enemy_died_warmth)
+	EventBus.fire_lit.connect(_on_fire_lit)
 
 
 ## Carries `weapon` (and owns it from now on).
@@ -724,6 +736,7 @@ func _clear_session() -> void:
 	play_time = 0.0
 	unlocked_areas.clear()
 	inn.clear()
+	skills.clear()
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -738,11 +751,17 @@ func _notify_session_changed() -> void:
 	EventBus.max_health_buff_changed.emit(max_health_buff)
 	EventBus.food_buff_changed.emit(food_buff)
 	EventBus.hearth_level_changed.emit(hearth_level)
+	EventBus.skills_changed.emit()
+	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
 
 
 func _on_level_changed(level_id: StringName) -> void:
 	var from_dungeon: bool = SceneRouter.is_expedition(_last_level_id)
 	_last_level_id = level_id
+	if not from_dungeon and SceneRouter.is_expedition(level_id):
+		set_warmth(get_run_start_warmth())
+	elif from_dungeon and not SceneRouter.is_expedition(level_id):
+		set_warmth(0)
 	if from_dungeon and level_id == SceneRouter.TAVERN:
 		_report_stored(_store_and_count())
 		_set_food_buff(null)
@@ -769,9 +788,70 @@ func _report_stored(moved: Dictionary[ItemData, int]) -> void:
 
 
 func _on_player_died() -> void:
+	set_warmth(0)
 	apply_death_penalty()
 	_set_food_buff(null)
 	_set_bonfire_warmth(false)
+
+
+# --- C1: skills and Warmth (docs/redesign/SKILLS.md) ---
+
+## Warmth at the start of a run 🧪: 25, or 40 from Hearth level 4.
+func get_run_start_warmth() -> int:
+	return WARMTH_START_HIGH if hearth_level >= WARMTH_HIGH_HEARTH_LEVEL else WARMTH_START
+
+
+func get_warmth() -> int:
+	return skills.warmth
+
+
+func set_warmth(value: int) -> void:
+	skills.warmth = clampi(value, 0, SkillLoadout.WARMTH_MAX)
+	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+
+
+## Adds Warmth (only on an expedition: the bar does not exist in the tavern). Returns the change.
+func add_warmth(amount: int) -> int:
+	if amount == 0 or not SceneRouter.in_expedition():
+		return 0
+	var changed: int = skills.add_warmth(amount)
+	if changed != 0:
+		EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+	return changed
+
+
+func can_afford_warmth(cost: int) -> bool:
+	return skills.can_afford(cost)
+
+
+func spend_warmth(cost: int) -> bool:
+	if not skills.spend(cost):
+		return false
+	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+	return true
+
+
+## Unlocks a skill (a Tàn Lửa picked up, C4). Returns false if unknown or already known.
+func unlock_skill(id: StringName) -> bool:
+	if not skills.unlock(id):
+		return false
+	EventBus.skills_changed.emit()
+	return true
+
+
+func equip_skill(slot: SkillData.Slot, id: StringName) -> bool:
+	if not skills.equip(slot, id):
+		return false
+	EventBus.skills_changed.emit()
+	return true
+
+
+func _on_enemy_died_warmth(data: EnemyData, _at: Vector2) -> void:
+	add_warmth(data.warmth_on_kill if data != null else WARMTH_PER_KILL)
+
+
+func _on_fire_lit(_at: Vector2) -> void:
+	add_warmth(WARMTH_PER_FIRE)
 
 
 ## Saved data (see SaveManager). The bag is not saved: saves only happen in the tavern, where it is empty.
@@ -801,6 +881,7 @@ func to_dict() -> Dictionary:
 		"unlocked_areas": unlocked_areas.map(func(id: StringName) -> String: return String(id)),
 		"inn_rooms": inn.to_save(),
 		"bonfire_warmth": bonfire_warmth,
+		"skills": skills.to_save(),
 	}
 
 
@@ -855,6 +936,7 @@ func from_dict(data: Dictionary) -> void:
 	# Saves from before R5 have no inn: empty rooms for the Hearth level.
 	inn.from_save(data.get("inn_rooms", []))
 	bonfire_warmth = bool(data.get("bonfire_warmth", false))
+	skills.from_save(data.get("skills", {}))
 	_sync_inn_rooms()
 	# Saves from before S5 have no play time.
 	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)

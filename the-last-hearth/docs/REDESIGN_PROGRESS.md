@@ -10,7 +10,7 @@
 | C1.1 Input + save v2 | ✅ | xem git log | 4 action mới (`special` chuột phải, `skill_move` Shift, `skill_combat` Q, `skill_spell` F), đổi được trong Cài đặt; `save_version` 2, save cũ → `slot_1.v1.json` + dòng "phiên bản cũ, hãy chơi mới" |
 | C1.2 Combo + Cuốc Chim + Bổ Giáp | ✅ | xem git log | Combo theo bước cho cả 4 vũ khí (làm sớm phần của C1.3), tụ lực 3 cấp chỉ của Búa, Bổ Giáp chuột phải, mất giáp/choáng/khựng, đánh lén Dao; còn lại C1.3: đặc biệt của Dao/Búa/Rìu |
 | C1.3 Dao Phay, Búa, Rìu | ✅ | xem git log | Ném Dao, Nện Đất, Xoay Rìu; đá ném bị bắn rơi |
-| C1.4 Hơi Ấm + khung kỹ năng + 4 kỹ năng | ○ | | |
+| C1.4 Hơi Ấm + khung kỹ năng + 4 kỹ năng | ✅ | xem git log | Thanh Hơi Ấm + HUD ô kỹ năng (làm sớm phần HUD của C1.6), Bàn Thờ Lửa, Bước Tro/Đỡ Lửa/Nổ Than/Mắt Lửa; né sát đòn |
 | C1.5 6 kỹ năng còn lại + chướng ngại | ○ | | |
 | C1.6 Phòng thử nghiệm + HUD + gợi ý + bot | ○ | | |
 
@@ -21,3 +21,4 @@
 | 2026-12-11 | Tạo file; C1.1 xong |
 | 2026-12-11 | C1.2 xong |
 | 2026-12-11 | C1.3 xong |
+| 2026-12-11 | C1.4 xong |

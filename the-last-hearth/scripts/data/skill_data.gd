@@ -1,0 +1,19 @@
+class_name SkillData
+extends Resource
+## One "Tàn Lửa" skill (C1, docs/redesign/SKILLS.md). Instances in data/skills/, listed in SkillDB.
+## Saves store the id only.
+
+enum Slot { MOVE, COMBAT, SPELL }
+
+@export var id: StringName = &""
+@export var slot: Slot = Slot.MOVE
+@export var name_key: StringName = &""
+@export var description_key: StringName = &""
+## Warmth spent on use 🧪.
+@export var warmth_cost: int = 20
+## Seconds before it can be used again 🧪.
+@export var cooldown: float = 2.0
+## Script of the action node the player runs (extends SkillAction).
+@export_file("*.gd") var action_script: String = ""
+## Placeholder icon colour on the HUD and the altar until VS-B art.
+@export var icon_color: Color = Color(1.0, 0.6, 0.2)

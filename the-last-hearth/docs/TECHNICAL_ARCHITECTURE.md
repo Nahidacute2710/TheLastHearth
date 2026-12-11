@@ -273,6 +273,16 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Nội dung gắn khu: `ItemData.requires_area` (vũ khí) và `RecipeData.requires_area` chỉ hiện khi khu đã mở (`GameState.is_area_id_unlocked()`, `offered_weapons()`, `CookingStation.get_offered_recipes()`); `WeaponRack` dựng lại khi `EventBus.area_unlocked`.
 - Boss: `AshAntler extends HollowForeman`. Hàm móc của `HollowForeman`: `_setup_slam_shape()`, `_show_slam_telegraph()`, `_enter_phase2()`, `_prepare_minion()`, `_record_kill()`. Âm thanh và câu thông báo boss ở `BossData` (`*_sfx`, `first_kill_toast_key`, `kill_toast_key`), `slam_arc_degrees` (360 = vòng tròn). `GroundMarker.show_sector()`. `AshFog.set_light()` cho ánh gạc, `thickness_factor` cho pha 2. Lưu `antler_defeated` (+ `EventBus.antler_defeated`).
 
+## 6.16 Lõi chiến đấu cải tổ (C1, 2026-12-11)
+
+- **Combo:** `AttackStep` (Resource: lấy đà / trúng / thu, tầm, bán kính, đẩy, phá giáp...) và `WeaponData.combo` / `charge_*`; `PlayerAttack` chạy từng bước (`Phase`), nhớ bấm sớm, nối theo `chain_window` hoặc nhịp (`rhythm_min/max`). Trạng thái lên quái qua `HitEffects` (RefCounted) gắn ở `HitboxComponent.effects` → `HurtboxComponent.effects_received` → `Enemy` (mất giáp, choáng, khựng qua giáp). Đánh lén: `HitboxComponent.damage_modifier` (Callable).
+- **Đặc biệt vũ khí:** `WeaponSpecial` (Node2D con của `PlayerAttack`, tạo theo `WeaponData.special_id` từ bảng `PlayerAttack.SPECIALS`). Đặc biệt có vùng riêng (dao bay, sóng nện, xoay) dùng `CombatArea` (`scripts/combat/combat_area.gd`: vòng dò hurtbox quái, đánh bằng tay mỗi nhịp, bắn rơi đạn trong nhóm `enemy_projectile` có `shoot_down()`), báo trúng qua `PlayerAttack.report_special_hit` để có cùng phản hồi.
+- **Kỹ năng:** `SkillData` (`data/skills/*.tres`, liệt kê trong `SkillDB`) + `SkillLoadout` (RefCounted, logic thuần: mở, ô, Hơi Ấm) giữ trong `GameState.skills`. `GameState` đổi thay đổi thành `EventBus.warmth_changed / skills_changed`, nạp Hơi Ấm đầu chuyến ở `_on_level_changed`, cộng khi `enemy_died` / `fire_lit`. Node `Player/%Skills` (`PlayerSkills`) giữ một `SkillAction` cho mỗi ô có kỹ năng, kiểm hồi chiêu và Hơi Ấm, phát `EventBus.skill_used / skill_failed` cho HUD (`HUD/%SkillHud`). Bàn Thờ Lửa → `EventBus.skill_altar_requested` → `SkillAltarPanel` (UILayer, dừng game).
+- **Né sát đòn:** `HurtboxComponent.start_invulnerability(duration, evading = true)` khi né: hurtbox vẫn "thấy được" nên đòn chạm vào bị từ chối và phát `evaded(source)`; đòn đó coi như đã dùng (không trúng sau khi hết né). Bất tử khi bị đánh vẫn tắt hurtbox như cũ.
+- **Đỡ đòn:** `HurtboxComponent.guard` (Callable) được hỏi trước khi nhận đòn; trả true = chặn.
+- Save v2 thêm trường không bắt buộc `"skills": {"unlocked": [id...], "equipped": {"move"|"combat"|"spell": id}}`; id lạ bị bỏ; Hơi Ấm không lưu.
+- 4 action mới (mục 8): `special`, `skill_move`, `skill_combat`, `skill_spell`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -383,6 +393,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | C1.4 | Mục 6.16 lõi chiến đấu cải tổ: `AttackStep`, `HitEffects`, `WeaponSpecial`, `CombatArea`, kỹ năng (`SkillData`, `SkillLoadout`, `PlayerSkills`), né sát đòn, đỡ đòn, save `skills` |
 | 2026-12-11 | C1.1 | Input: thêm `special`, `skill_move`, `skill_combat`, `skill_spell` (13 action); save v2, save cũ thành `slot_1.v1.json` |
 | 2026-12-11 | 0.19 | Lô Rừng Tro: mục 6.14 nội dung rừng, 6.15 phòng trọ (`InnBook`, `CustomerDB`, chuỗi nhiệm vụ), save thêm `antler_defeated`, `inn_rooms` |
 | 2026-12-04 | 0.18 | S5: mục 6.11 giờ chơi + hết demo, `play_time` trong save |

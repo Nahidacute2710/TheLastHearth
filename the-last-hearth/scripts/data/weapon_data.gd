@@ -39,6 +39,9 @@ extends ItemData
 ## Forge: extra damage on the finisher step (AttackStep.finisher).
 @export var finisher_damage_bonus: int = 0
 
+## C1: Warmth gained per creature a normal hit lands on 🧪 (4; the twice-as-fast cleaver 2).
+@export var warmth_per_hit: int = 4
+
 @export_group("Backstab")
 ## Hits on an unarmoured enemy from behind (inside a cone of backstab_cone degrees around its back)
 ## always crit: + backstab_bonus damage. 0 = no backstab.

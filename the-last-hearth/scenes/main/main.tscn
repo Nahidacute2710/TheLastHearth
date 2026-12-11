@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/map_panel.tscn" id="22_map_panel"]
 [ext_resource type="Script" path="res://scenes/main/forest_debug_tools.gd" id="23_forest_debug"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inn_panel.tscn" id="24_inn_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/skill_altar_panel.tscn" id="25_skill_altar"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -60,6 +61,8 @@ layer = 10
 [node name="MapPanel" parent="UILayer" instance=ExtResource("22_map_panel")]
 
 [node name="InnPanel" parent="UILayer" instance=ExtResource("24_inn_panel")]
+
+[node name="SkillAltarPanel" parent="UILayer" instance=ExtResource("25_skill_altar")]
 
 [node name="DialogueBox" parent="UILayer" instance=ExtResource("18_dialogue")]
 

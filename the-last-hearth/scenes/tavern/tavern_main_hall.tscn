@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactions/map_board.tscn" id="23_map_board"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/inn_ledger.tscn" id="24_inn_ledger"]
 [ext_resource type="Resource" path="res://data/customers/hunter.tres" id="25_hunter"]
+[ext_resource type="PackedScene" path="res://scenes/interactions/fire_altar.tscn" id="26_fire_altar"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -87,6 +88,9 @@ position = Vector2(384, 320)
 
 [node name="HearthFlame" parent="Entities" instance=ExtResource("10_hearth")]
 position = Vector2(608, 96)
+
+[node name="FireAltar" parent="Entities" instance=ExtResource("26_fire_altar")]
+position = Vector2(664, 112)
 
 [node name="Player" parent="Entities" instance=ExtResource("3_player")]
 unique_name_in_owner = true

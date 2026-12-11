@@ -7,6 +7,8 @@ extends Area2D
 signal hurt(damage: int, knockback: Vector2, source: Node2D)
 ## C1: status of the hit (armor break, stun...), emitted just before `hurt` when the hit has any.
 signal effects_received(effects: HitEffects, source: Node2D)
+## C1: a hit reached it during an evading invulnerability (a dodge): a near miss.
+signal evaded(source: Node2D)
 
 @export var health: HealthComponent
 ## Sound the attacker plays when its hit lands here (an ore vein clinks instead of the flesh hit).
@@ -21,6 +23,11 @@ var blast_reduction: int = 0
 
 ## Debug god mode: never takes damage, independent of i-frames.
 var debug_invulnerable: bool = false
+## C1: optional parry, `func(damage, knockback, source, effects) -> bool`; true = the hit is
+## stopped (no damage, not landed). Set by the "Đỡ Lửa" skill during its window.
+var guard: Callable = Callable()
+
+var _evading: bool = false
 
 var _invulnerable_time_left: float = 0.0
 
@@ -30,12 +37,17 @@ func _physics_process(delta: float) -> void:
 		_invulnerable_time_left -= delta
 		if _invulnerable_time_left <= 0.0:
 			_invulnerable_time_left = 0.0
+			_evading = false
 			set_deferred(&"monitorable", true)
 
 
 ## Returns true when the hit was accepted.
 func receive_hit(damage: int, knockback: Vector2, source: Node2D, effects: HitEffects = null) -> bool:
 	if is_invulnerable():
+		if _evading and not debug_invulnerable:
+			evaded.emit(source)
+		return false
+	if guard.is_valid() and bool(guard.call(damage, knockback, source, effects)):
 		return false
 	if effects != null and not effects.is_empty():
 		effects_received.emit(effects, source)
@@ -46,11 +58,14 @@ func receive_hit(damage: int, knockback: Vector2, source: Node2D, effects: HitEf
 
 
 ## Starts or extends invulnerability. Shared by hurt i-frames and dodge.
-func start_invulnerability(duration: float) -> void:
+## `evading` (a dodge): the hurtbox stays visible so hits reach it, are refused and reported as
+## `evaded` (near misses give Warmth); a refused hit is used up and does not land later.
+func start_invulnerability(duration: float, evading: bool = false) -> void:
 	if duration <= 0.0:
 		return
 	_invulnerable_time_left = maxf(_invulnerable_time_left, duration)
-	set_deferred(&"monitorable", false)
+	_evading = evading
+	set_deferred(&"monitorable", evading)
 
 
 func is_invulnerable() -> bool:

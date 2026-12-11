@@ -82,3 +82,17 @@ signal area_unlocked(area_id: StringName)
 ## R5: the guest-room desk was used (InnPanel opens).
 signal inn_panel_requested()
 signal sfx_requested(id: StringName)
+
+## C1: Warmth bar changed (run-only resource spent on skills).
+signal warmth_changed(value: int, maximum: int)
+## C1: unlocked or equipped skills changed (altar, unlock, load).
+signal skills_changed
+## C1: the "Mắt Lửa" skill started or ended.
+signal fire_eye_changed(active: bool)
+## C1: a skill slot was used (HUD starts the cooldown sweep) or a press failed (HUD flashes it).
+signal skill_used(slot: int, cooldown: float)
+signal skill_failed(slot: int)
+## C1: the Fire Altar in the tavern was used: open the skill panel.
+signal skill_altar_requested
+## C1: Maren lit a fire on an expedition (lantern, furnace, torch): +Warmth.
+signal fire_lit(at: Vector2)

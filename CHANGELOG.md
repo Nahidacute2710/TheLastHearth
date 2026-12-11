@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C1.4 — Hơi Ấm, ô kỹ năng, Bàn Thờ Lửa, 4 kỹ năng (2026-12-11)
+- Thanh Hơi Ấm (0–100, chỉ trong chuyến; đầu chuyến 25/40): tăng khi đánh trúng, đòn đặc biệt, hạ quái, né sát đòn, thắp lửa.
+- 3 ô kỹ năng (Shift/Q/F) trên HUD, Bàn Thờ Lửa ở quán để chọn kỹ năng, lưu trong save.
+- Bước Tro, Đỡ Lửa, Nổ Than, Mắt Lửa. 7 âm thanh tạm mới. Test `test_skills.gd` (12).
+
 ### C1.3 — Đặc biệt của Dao, Búa, Rìu (2026-12-11)
 - Ném Dao Rồi Gọi Về (dao bay xuyên, bay về cắt lần nữa, tay không +10 % tốc độ), Nện Đất (sóng vòng không bị ngắt), Xoay Rìu (giữ để xoay, hất Sói đang vồ).
 - Dao bay và sóng Nện Đất làm rơi đá ném. Test `test_weapon_specials.gd` (6).

@@ -80,6 +80,10 @@ func is_dead() -> bool:
 	return state == State.DEAD
 
 
+func get_hurtbox() -> HurtboxComponent:
+	return _hurtbox
+
+
 func get_health() -> HealthComponent:
 	return _health
 

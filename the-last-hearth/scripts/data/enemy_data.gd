@@ -59,3 +59,5 @@ extends Resource
 @export var stun_immune: bool = false
 ## C1: armor break from one hit lasts at most this long (s); -1 = no cap. Bosses: 1.5.
 @export var max_armor_break: float = -1.0
+## C1: Warmth gained by killing it 🧪 (8; elites, mini-bosses and bosses 25).
+@export var warmth_on_kill: int = 8

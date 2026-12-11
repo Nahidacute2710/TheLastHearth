@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactions/fire_altar.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="2_interactable"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_range"]
+radius = 22.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
+size = Vector2(16, 6)
+
+[node name="FireAltar" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_block")
+
+[node name="Interactable" type="Area2D" parent="."]
+position = Vector2(0, -6)
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_interactable")
+prompt_key = &"PROMPT_FIRE_ALTAR"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("CircleShape2D_range")

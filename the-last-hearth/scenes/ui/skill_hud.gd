@@ -1,0 +1,141 @@
+extends Control
+## C1 HUD part: the Warmth bar under the health pips and the three skill slots at the bottom left.
+## Only on an expedition. A slot with no skill is hidden; one Maren cannot afford is dimmed; a
+## failed press flashes it. Key names come from the input map; no other words.
+
+const BAR_SIZE: Vector2 = Vector2(100.0, 4.0)
+const BAR_COLOR: Color = Color(1.0, 0.55, 0.15)
+const BAR_EMPTY: Color = Color(0.22, 0.15, 0.1)
+const BAR_MARK: Color = Color(0.0862745, 0.0784314, 0.109804)
+const OUTLINE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804)
+const SLOT_SIZE: float = 20.0
+const SLOT_GAP: float = 4.0
+## Slots sit at the bottom left of the 640×360 view (the HUD is at 8, 8).
+const SLOTS_ORIGIN: Vector2 = Vector2(0.0, 308.0)
+const SLOT_BG: Color = Color(0.12, 0.1, 0.12, 0.85)
+const SLOT_DIM: Color = Color(0.35, 0.35, 0.35, 1.0)
+const FAIL_COLOR: Color = Color(0.9, 0.2, 0.15)
+const COOLDOWN_SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
+const FLASH_TIME: float = 0.35
+const ACTIONS: Dictionary[SkillData.Slot, StringName] = {
+	SkillData.Slot.MOVE: &"skill_move",
+	SkillData.Slot.COMBAT: &"skill_combat",
+	SkillData.Slot.SPELL: &"skill_spell",
+}
+
+var warmth: int = 0
+var warmth_max: int = SkillLoadout.WARMTH_MAX
+
+var _cooldown_left: Dictionary[int, float] = {}
+var _cooldown_total: Dictionary[int, float] = {}
+var _flash_left: Dictionary[int, float] = {}
+
+
+func _ready() -> void:
+	clip_contents = false
+	EventBus.warmth_changed.connect(_on_warmth_changed)
+	EventBus.skills_changed.connect(queue_redraw)
+	EventBus.level_changed.connect(_on_level_changed)
+	EventBus.skill_used.connect(_on_skill_used)
+	EventBus.skill_failed.connect(_on_skill_failed)
+	warmth = GameState.get_warmth()
+	_on_level_changed(SceneRouter.current_level_id)
+
+
+func _process(delta: float) -> void:
+	var busy: bool = false
+	for slot: int in _cooldown_left.keys():
+		_cooldown_left[slot] = maxf(_cooldown_left[slot] - delta, 0.0)
+		busy = busy or _cooldown_left[slot] > 0.0
+	for slot: int in _flash_left.keys():
+		_flash_left[slot] = maxf(_flash_left[slot] - delta, 0.0)
+		busy = busy or _flash_left[slot] > 0.0
+	if busy:
+		queue_redraw()
+
+
+## Shown value of the bar (tests).
+func get_shown_warmth() -> int:
+	return warmth
+
+
+## State of a slot as drawn (tests): visible, affordable, cooling, flashing, skill id.
+func get_slot_state(slot: SkillData.Slot) -> Dictionary:
+	var skill: SkillData = GameState.skills.get_equipped(slot)
+	return {
+		"visible": visible and skill != null,
+		"skill": skill.id if skill != null else &"",
+		"affordable": skill != null and warmth >= skill.warmth_cost,
+		"cooling": _cooldown_left.get(slot, 0.0) > 0.0,
+		"flashing": _flash_left.get(slot, 0.0) > 0.0,
+	}
+
+
+func _on_warmth_changed(value: int, maximum: int) -> void:
+	warmth = value
+	warmth_max = maxi(maximum, 1)
+	queue_redraw()
+
+
+func _on_level_changed(level_id: StringName) -> void:
+	visible = SceneRouter.is_expedition(level_id)
+	_cooldown_left.clear()
+	_flash_left.clear()
+	queue_redraw()
+
+
+func _on_skill_used(slot: int, cooldown: float) -> void:
+	_cooldown_left[slot] = cooldown
+	_cooldown_total[slot] = maxf(cooldown, 0.01)
+	queue_redraw()
+
+
+func _on_skill_failed(slot: int) -> void:
+	_flash_left[slot] = FLASH_TIME
+	queue_redraw()
+
+
+func _draw() -> void:
+	_draw_bar()
+	var index: int = 0
+	for slot: SkillData.Slot in ACTIONS:
+		var skill: SkillData = GameState.skills.get_equipped(slot)
+		if skill != null:
+			_draw_slot(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), slot, skill)
+			index += 1
+
+
+func _draw_bar() -> void:
+	var rect: Rect2 = Rect2(Vector2.ZERO, BAR_SIZE)
+	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
+	draw_rect(rect, BAR_EMPTY)
+	var fill: float = BAR_SIZE.x * clampf(float(warmth) / float(warmth_max), 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(fill, BAR_SIZE.y)), BAR_COLOR)
+	for mark: int in range(1, 4):
+		var x: float = BAR_SIZE.x * mark / 4.0
+		draw_line(Vector2(x, 0.0), Vector2(x, BAR_SIZE.y), BAR_MARK, 1.0)
+
+
+func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
+	var rect: Rect2 = Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE))
+	var flashing: bool = _flash_left.get(slot, 0.0) > 0.0
+	draw_rect(rect.grow(1.0), FAIL_COLOR if flashing else OUTLINE_COLOR)
+	draw_rect(rect, SLOT_BG)
+	var affordable: bool = warmth >= skill.warmth_cost
+	draw_circle(rect.get_center(), SLOT_SIZE * 0.3, skill.icon_color if affordable else skill.icon_color * SLOT_DIM)
+	var cooling: float = _cooldown_left.get(slot, 0.0)
+	if cooling > 0.0:
+		var ratio: float = cooling / _cooldown_total.get(slot, 1.0)
+		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * ratio)), COOLDOWN_SHADE)
+	var font: Font = get_theme_default_font()
+	draw_string(font, at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(ACTIONS[slot]), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
+	draw_string(font, at + Vector2(SLOT_SIZE - 9.0, 8.0), str(skill.warmth_cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, BAR_COLOR if affordable else SLOT_DIM)
+
+
+func _key_name(action: StringName) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		var key: InputEventKey = event as InputEventKey
+		if key != null:
+			var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+			return OS.get_keycode_string(code)
+	return ""
