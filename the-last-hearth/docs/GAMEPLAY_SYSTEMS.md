@@ -194,6 +194,12 @@
 - **Sương Tro:** chỉ thấy rõ trong bán kính ~5,5 ô quanh Maren 🧪; quái ngoài vùng đó bị che. Quái lấy đà luôn hiện lên trên sương và có âm báo, nên đòn nào cũng né được.
 - **Đèn Lồng:** mỗi phòng thường có 1 cái, luôn nhìn thấy. Thắp bằng 1 Than Hồng trong túi → cả phòng sáng tới hết chuyến. Phòng đầu sáng sẵn. Chọn Rừng Tro ở bảng bản đồ tự mang theo tối đa 3 Than Hồng (chết là mất, về thì vào lại kho).
 
+### 5.9 Quái Rừng Tro (R2, ✅ 2026-12-11)
+- **Sói Tro:** đi theo đàn 2–3 con, vòng ra sau lưng và hai bên Maren, gầm + vạch hướng rồi vồ. Ít máu, nhanh. Rơi Thịt Sói.
+- **Gốc Rễ Rỗng:** đứng yên, vẽ vòng tròn dưới chân Maren rồi rễ trồi lên; bước ra khỏi vòng là né được. Nhiều máu, đánh không ngắt. Rơi Nhựa Cây.
+- **Đốm Tro:** bay lại gần, phồng lên rồi tự nổ theo vùng. Giết kịp (tụ lực / vũ khí nặng) hoặc né ra ngoài vòng.
+- Mọi đòn có báo trước nhìn và nghe được kể cả trong Sương Tro.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

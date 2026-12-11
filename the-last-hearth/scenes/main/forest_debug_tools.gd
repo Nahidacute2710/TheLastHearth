@@ -4,10 +4,15 @@ extends Node
 ## Alt+F1: unlock the Ash Forest and go there · Alt+F2: the forest again with the same layout
 ## Alt+F3: the boss door of the forest (from anywhere)
 ## Alt+F5: +3 Ember Coal in the bag (lanterns) · Alt+F12: light every lantern of this forest
+## Alt+F6: an Ash Wolf pack · Alt+F7: a Hollow Root · Alt+F8: an Ash Wisp (beside Maren, any level)
 
 const ForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
 const DEBUG_COAL_IN_BAG: int = 3
+const WOLF_PACK_SCENE: PackedScene = preload("res://scenes/enemies/ash_wolf_pack.tscn")
+const ROOT_SCENE: PackedScene = preload("res://scenes/enemies/hollow_root.tscn")
+const WISP_SCENE: PackedScene = preload("res://scenes/enemies/ash_wisp.tscn")
+const SPAWN_OFFSET: Vector2 = Vector2(72.0, 0.0)
 
 
 func _ready() -> void:
@@ -42,9 +47,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F5:
 			GameState.bag.add(EMBER_COAL, DEBUG_COAL_IN_BAG)
 			print("Debug: +%d Ember Coal in the bag" % DEBUG_COAL_IN_BAG)
+		KEY_F6:
+			_spawn_enemy(WOLF_PACK_SCENE)
+		KEY_F7:
+			_spawn_enemy(ROOT_SCENE)
+		KEY_F8:
+			_spawn_enemy(WISP_SCENE)
 		KEY_F12:
 			var forest: AshForest = SceneRouter.get_current_level() as AshForest
 			if forest != null:
 				for lantern: Lantern in forest.get_lanterns():
 					lantern.light(true)
 				print("Debug: every lantern lit")
+
+
+func _spawn_enemy(scene: PackedScene) -> void:
+	var level: Level = SceneRouter.get_current_level()
+	var player: Node2D = level.get_player() if level != null else null
+	if player != null:
+		level.add_enemy(scene.instantiate() as Node2D, player.global_position + SPAWN_OFFSET)

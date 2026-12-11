@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### R2 — Quái Rừng Tro (2026-12-11)
+- Sói Tro (đàn 2–3 con, vây sườn, vồ có báo trước), Gốc Rễ Rỗng (đứng yên, vòng rễ dưới chân Maren, giáp cứng, rơi Nhựa Cây), Đốm Tro (bay lại gần, phồng rồi tự nổ). Thịt Sói, Nhựa Cây (placeholder). 5 SFX placeholder.
+- Phím debug Alt+F6/F7/F8. Test `test_forest_enemies.gd` (10).
+
 ### R1 — Rừng Tro (2026-12-11)
 - Khu mới Rừng Tro: 8 phòng mẫu ghép ngẫu nhiên, cây là vật cản, lối hẹp và khoảng trống, khoảng trống boss ở cuối.
 - Sương Tro che mọi thứ xa Maren; quái lấy đà vẫn hiện trên sương và có âm báo.

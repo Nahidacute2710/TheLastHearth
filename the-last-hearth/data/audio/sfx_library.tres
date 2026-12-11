@@ -27,6 +27,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_roar_placeholder.wav" id="25_boss_roar"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_warning_placeholder.wav" id="26_boss_warning"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_crit_hit_placeholder.wav" id="27_crit_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wolf_growl_placeholder.wav" id="28_wolf_growl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_creak_placeholder.wav" id="29_root_creak"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_burst_placeholder.wav" id="30_root_burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_hiss_placeholder.wav" id="31_wisp_hiss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_burst_placeholder.wav" id="32_wisp_burst"]
 
 [resource]
 script = ExtResource("1_script")
@@ -56,6 +61,11 @@ sounds = Dictionary[StringName, AudioStream]({
 &"boss_summon": ExtResource("24_boss_summon"),
 &"boss_roar": ExtResource("25_boss_roar"),
 &"boss_warning": ExtResource("26_boss_warning"),
-&"crit_hit": ExtResource("27_crit_hit")
+&"crit_hit": ExtResource("27_crit_hit"),
+&"wolf_growl": ExtResource("28_wolf_growl"),
+&"root_creak": ExtResource("29_root_creak"),
+&"root_burst": ExtResource("30_root_burst"),
+&"wisp_hiss": ExtResource("31_wisp_hiss"),
+&"wisp_burst": ExtResource("32_wisp_burst")
 })
 volume_db = Dictionary[StringName, float]({})

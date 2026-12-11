@@ -140,7 +140,71 @@ def forest_exit():
     return c.save("environments/forest/env_forest_exit_placeholder.png")
 
 
-SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit]
+def ash_wolf():
+    """R2: low, long four-legged body (wide, not tall), ash grey with a darker back, pale eyes."""
+    c = Canvas(32, 32)
+    c.ellipse(15, 21, 10, 4.5, rgba(13))
+    c.rect(8, 17, 22, 19, rgba(14))
+    c.ellipse(25, 17, 4, 3.5, rgba(13))
+    c.rect(28, 17, 30, 18, rgba(14))
+    for x in (8, 11, 19, 22):
+        c.rect(x, 24, x + 1, 28, rgba(14))
+    c.rect(4, 18, 6, 19, rgba(14))
+    c.set(26, 16, rgba(30))
+    c.set(27, 16, rgba(30))
+    c.outline(rgba(19))
+    return c.save("enemies/ash_wolf/enm_ash_wolf_placeholder.png")
+
+
+def hollow_root():
+    """R2: squat dead stump with roots spreading on the ground, a pale blue crack (Tro Lặng)."""
+    c = Canvas(32, 32)
+    c.rect(10, 10, 21, 26, rgba(9))
+    c.rect(12, 8, 19, 10, rgba(9))
+    c.rect(3, 25, 28, 27, rgba(8))
+    c.rect(1, 27, 6, 28, rgba(8))
+    c.rect(25, 27, 30, 28, rgba(8))
+    c.rect(15, 13, 16, 21, rgba(29))
+    c.rect(13, 11, 18, 11, rgba(7))
+    c.outline(rgba(19))
+    return c.save("enemies/hollow_root/enm_hollow_root_placeholder.png")
+
+
+def ash_wisp():
+    """R2: small floating orb of cinders, pale blue core and orange rim, a faint tail below."""
+    c = Canvas(32, 32)
+    c.rect(15, 22, 16, 26, rgba(14))
+    c.disc(16, 16, 6.5, rgba(3))
+    c.disc(16, 16, 4.5, rgba(29))
+    c.disc(16, 15, 2.0, rgba(30))
+    c.outline(rgba(19))
+    return c.save("enemies/ash_wisp/enm_ash_wisp_placeholder.png")
+
+
+def wolf_meat():
+    """R2 loot: red-brown meat chunk with a white bone end."""
+    c = Canvas(16, 16)
+    c.ellipse(7, 9, 5, 4, rgba(22))
+    c.ellipse(6, 8, 3, 2, rgba(4))
+    c.rect(11, 5, 14, 6, rgba(10))
+    c.rect(13, 4, 14, 7, rgba(10))
+    c.outline(rgba(19))
+    return c.save("items/itm_ash_wolf_meat_placeholder.png")
+
+
+def tree_sap():
+    """R2 loot: amber drop (tall teardrop), bright highlight."""
+    c = Canvas(16, 16)
+    c.disc(8, 10, 4.5, rgba(3))
+    c.rect(7, 3, 8, 6, rgba(3))
+    c.rect(6, 5, 9, 7, rgba(3))
+    c.rect(6, 8, 7, 9, rgba(1))
+    c.outline(rgba(19))
+    return c.save("items/itm_tree_sap_placeholder.png")
+
+
+SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit,
+           ash_wolf, hollow_root, ash_wisp, wolf_meat, tree_sap]
 
 if __name__ == "__main__":
     for draw in SPRITES:

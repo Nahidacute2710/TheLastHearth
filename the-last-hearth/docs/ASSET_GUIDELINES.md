@@ -241,6 +241,12 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-093 | `env_lantern` Đèn Lồng (tắt / cháy) | 16×32 | tắt 1, cháy 1×4 | P2 | Cột nâu + đèn sắt; kính xám (tắt) / kính vàng cam (cháy) + quầng sáng | `old iron lantern on a wooden post, glass panes`; bản cháy: `warm flame inside, glow` |
 | ASSET-094 | `env_forest_exit` Biển chỉ đường về quán | 16×32 | 1 | P2 | Cột nâu, tấm gỗ có mũi tên sáng | `wooden road sign with an arrow, worn, ash on top` |
 | ASSET-095 | `vfx_ash_fog` hạt sương trôi (trang trí trên shader sương) | 32×32 | 1×8 | P3 | Chưa có (shader tự vẽ) | `drifting grey ash fog wisps, seamless, transparent` |
+| ASSET-096 | `enm_ash_wolf` Sói Tro | 32×32 | 3 hướng × (đi 4, lấy đà 2, vồ 2, chết 4) | P2 | Thân dài thấp xám tro, mõm nhọn, mắt cam, đuôi | `lean grey wolf made of ash and cinders, glowing orange eyes, low hunting stance` |
+| ASSET-097 | `enm_hollow_root` Gốc Rễ Rỗng | 32×32 | 1 × (đứng 4, lấy đà 3, chết 4) | P2 | Gốc cây nâu sẫm to, hốc mắt tím, rễ tỏa | `hollow tree stump creature, gnarled roots, dim purple glow in the hollow` |
+| ASSET-098 | `vfx_root_eruption` rễ trồi lên trong vòng | 48×48 | 1×5 | P2 | Vòng báo trước dùng `GroundMarker` | `sharp dark roots bursting from the ground, dust` |
+| ASSET-099 | `enm_ash_wisp` Đốm Tro | 32×32 | 1 × (bay 4, phồng 4, nổ 6) | P2 | Quả cầu tro xám nhạt, lõi cam, viền lửa | `floating ball of ash with an ember core, flickering` |
+| ASSET-100 | `itm_ash_wolf_meat` Thịt Sói | 16×16 | 1 | P2 | Miếng thịt đỏ có xương trắng | `raw wolf meat with a bone, dark fantasy` |
+| ASSET-101 | `itm_tree_sap` Nhựa Cây | 16×16 | 1 | P2 | Giọt hổ phách | `drop of amber tree sap, glossy` |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 

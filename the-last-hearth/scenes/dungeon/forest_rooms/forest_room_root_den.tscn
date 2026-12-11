@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="3_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf_pack.tscn" id="4_ash_wolf_pack"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="5_hollow_root"]
 
 [node name="ForestRoom_root_den" type="Node2D"]
 script = ExtResource("1_script")
@@ -20,3 +22,12 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Lantern1" parent="Entities" instance=ExtResource("3_lantern")]
 position = Vector2(56, 60)
+
+[node name="Root1" parent="Entities" instance=ExtResource("5_hollow_root")]
+position = Vector2(216, 108)
+
+[node name="Root2" parent="Entities" instance=ExtResource("5_hollow_root")]
+position = Vector2(184, 156)
+
+[node name="Wolves1" parent="Entities" instance=ExtResource("4_ash_wolf_pack")]
+position = Vector2(328, 188)

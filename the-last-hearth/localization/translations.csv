@@ -274,3 +274,8 @@ PROMPT_LIGHT_LANTERN,Light the lantern (1 Ember Coal),Thắp đèn (1 Than Hồn
 TOAST_LANTERN_NEED_COAL,No Ember Coal in the bag. Take some from the stash at the map board.,Túi không có Than Hồng. Lấy ở kho khi đi từ bảng bản đồ.
 TOAST_LANTERN_LIT,The lantern burns. This clearing stays lit.,Đèn đã cháy. Khoảng rừng này sáng tới hết chuyến.
 PROMPT_LEAVE_FOREST,Go back to the tavern,Về quán
+ITEM_ASH_WOLF_MEAT_NAME,Ash Wolf Meat,Thịt Sói Tro
+ITEM_TREE_SAP_NAME,Tree Sap,Nhựa Cây
+ENEMY_ASH_WOLF_NAME,Ash Wolf,Sói Tro
+ENEMY_HOLLOW_ROOT_NAME,Hollow Root,Gốc Rễ Rỗng
+ENEMY_ASH_WISP_NAME,Ash Wisp,Đốm Tro

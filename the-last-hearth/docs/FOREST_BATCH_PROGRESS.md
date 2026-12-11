@@ -10,7 +10,7 @@
 |---|---|---|
 | R0 — Bảng bản đồ | `forest/r0-map-board` | ✅ Xong |
 | R1 — Rừng Tro: phòng, Sương Tro, Đèn Lồng | `forest/r1-forest` | ✅ Xong |
-| R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ○ |
+| R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ✅ Xong |
 | R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ○ |
 | R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ○ |
 | R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ○ |
@@ -33,3 +33,13 @@
 - Phím debug: Alt+F1 mở và vào rừng, Alt+F2 vào lại rừng cùng seed, Alt+F3 tới cửa boss rừng, Alt+F5 +3 Than Hồng vào túi, Alt+F12 thắp mọi đèn. (`scenes/main/forest_debug_tools.gd`; không dùng Alt+F4 và F11.)
 - Test: `tests/test_ash_forest.gd` (7: 40 seed đi được, cùng seed, bảng → rừng → về quán, chết mất túi, sương, đèn, phím debug).
 - Ảnh chụp (xvfb, 1280×720): vùng sáng quanh Maren và phòng có đèn thắp hiện rõ; phần còn lại tối, đèn chưa thắp vẫn thấy. **Cần kiểm tra thủ công trong editor:** độ đặc sương và cảm giác tìm đường.
+
+### R2 — ✅ (2026-12-11)
+- 3 quái mới dùng chung `Enemy` + component (Health/Hitbox/Hurtbox), số liệu trong `EnemyData` (`data/enemies/ash_wolf.tres`, `hollow_root.tres`, `ash_wisp.tres`), đều 🧪.
+- **Sói Tro** (`AshWolf`, đàn 2–3 con qua `AshWolfPack`): mỗi con giữ một vị trí quanh Maren (sau lưng, hai bên, tính theo hướng Maren đang nhìn), lấy đà 0,5 s có vạch hướng vồ + tiếng gầm rồi vồ tới. 5 máu, nhanh. Rơi Thịt Sói 50 %.
+- **Gốc Rễ Rỗng** (`HollowRoot`): không bao giờ di chuyển; khi Maren trong tầm 104 px thì vẽ vòng tròn ngay chỗ Maren đứng (1 s, tiếng kẽo kẹt), rễ trồi lên trong vòng. 16 máu, giáp cứng (đánh không ngắt). Rơi 1–2 Nhựa Cây.
+- **Đốm Tro** (`AshWisp`): bay chậm lại gần, phồng lên 1 s (vòng nổ + tiếng xì) rồi tự nổ bán kính 32 px, 2 sát thương. Đánh nhẹ không ngắt; chỉ giết kịp (3 máu: tụ lực hoặc đòn nặng) hoặc né ra. Tự nổ không tính là giết, không rơi đồ.
+- Vạch vồ, vòng rễ, vòng nổ vẽ trên sương; quái đang lấy đà hiện lên trên sương.
+- Phím debug: Alt+F6 đàn Sói Tro, Alt+F7 Gốc Rễ Rỗng, Alt+F8 Đốm Tro (cạnh Maren, ở bất kỳ khu nào).
+- Test: `tests/test_forest_enemies.gd` (10: hình/âm/tên khác nhau, phòng rừng có quái mới, đàn 2–3 con khác vị trí, sói vồ, rễ né được/đứng yên, giáp cứng + rơi nhựa, đốm nổ, giết kịp thì không nổ, sương + quái bị giải phóng giữa danh sách, phím debug).
+- **Cần kiểm tra thủ công trong editor:** cảm giác bị đàn sói vây, thời gian né vòng rễ, độ dễ đọc vòng nổ.

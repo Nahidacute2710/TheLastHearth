@@ -317,6 +317,63 @@ def crit_hit(rng):
     ]
 
 
+def wolf_growl(rng):
+    # R2: low rough growl that rises at the end: an Ash Wolf is about to pounce.
+    length = 0.5
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        freq = 85 + 70 * (t / length) ** 3
+        phase += freq / RATE
+        saw = 2.0 * (phase % 1.0) - 1.0
+        rough = 0.7 + 0.3 * noise(rng)
+        out.append(saw * rough * envelope(t, length, 0.04, 0.06) * 0.6)
+    return lowpass(out, 0.18)
+
+
+def root_creak(rng):
+    # R2: slow wooden creak and soil rumble: a Hollow Root marks the ground.
+    length = 0.8
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        creak = math.sin(2 * math.pi * (140 + 40 * math.sin(2 * math.pi * 3 * t)) * t)
+        crackle = noise(rng) if (t * 23) % 1.0 < 0.15 else 0.0
+        out.append((0.5 * creak + 0.4 * crackle) * (0.3 + 0.7 * t / length) * envelope(t, length, 0.05, 0.05) * 0.6)
+    return lowpass(out, 0.3)
+
+
+def root_burst(rng):
+    # R2: sharp crack and dirt thud as the roots burst up.
+    length = 0.3
+    return [
+        (0.7 * noise(rng) * math.exp(-t * 25) + 0.6 * math.sin(2 * math.pi * (110 - 80 * t) * t) * math.exp(-t * 10))
+        * envelope(t, length, 0.002, 0.15)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
+def wisp_hiss(rng):
+    # R2: hiss that swells and rises: an Ash Wisp is about to burst.
+    length = 0.9
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        tone_part = math.sin(2 * math.pi * (600 + 900 * (t / length) ** 2) * t)
+        out.append((0.5 * noise(rng) + 0.3 * tone_part) * (t / length) ** 1.5 * envelope(t, length, 0.01, 0.03) * 0.6)
+    return out
+
+
+def wisp_burst(rng):
+    # R2: soft airy pop with crackling embers.
+    length = 0.4
+    return [
+        (0.8 * noise(rng) * math.exp(-t * 12) + 0.3 * math.sin(2 * math.pi * 70 * t) * math.exp(-t * 8))
+        * envelope(t, length, 0.002, 0.2)
+        for t in (i / RATE for i in range(int(length * RATE)))
+    ]
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -344,6 +401,11 @@ SOUNDS = {
     "boss_roar": boss_roar,
     "boss_warning": boss_warning,
     "crit_hit": crit_hit,
+    "wolf_growl": wolf_growl,
+    "root_creak": root_creak,
+    "root_burst": root_burst,
+    "wisp_hiss": wisp_hiss,
+    "wisp_burst": wisp_burst,
 }
 
 
