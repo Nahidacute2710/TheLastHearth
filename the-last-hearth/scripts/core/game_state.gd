@@ -29,6 +29,11 @@ const KINDLE_MAX_LEVEL: StringName = &"max_level"
 const KINDLE_NEED_GOLD: StringName = &"need_gold"
 const KINDLE_NEED_EMBER: StringName = &"need_ember"
 const KINDLE_NEED_WOOD: StringName = &"need_wood"
+const BONFIRE_OK: StringName = &"ok"
+const BONFIRE_LOCKED: StringName = &"locked"
+const BONFIRE_WARM: StringName = &"warm"
+const BONFIRE_NEED_GOLD: StringName = &"need_gold"
+const BONFIRE_NEED_WOOD: StringName = &"need_wood"
 
 ## Why a weapon cannot be upgraded at the forge (see get_upgrade_block()).
 const UPGRADE_OK: StringName = &""
@@ -51,6 +56,8 @@ var gold: int = 0
 ## Cleared when the player comes back to the tavern (safe or dead). One meal per run.
 ## Mirrors food_buff.buff_max_health (kept as its own field: HUD, player and old saves use it).
 var max_health_buff: int = 0
+## Bonfire Night lit: +max health on the next expedition (cleared on return or death).
+var bonfire_warmth: bool = false
 ## L5: the dish eaten for the next dungeon run (null = none). All its buffs apply in the mine.
 var food_buff: ItemData = null
 ## Customer id -> last day it was served.
@@ -575,7 +582,40 @@ func get_customer_slots() -> int:
 
 
 func get_hearth_max_health_bonus() -> int:
-	return HEARTH_TABLE.max_health_bonus(hearth_level)
+	return HEARTH_TABLE.max_health_bonus(hearth_level) + (HEARTH_TABLE.bonfire_max_health if bonfire_warmth else 0)
+
+
+## BONFIRE_OK when the Bonfire Night can be lit now, else why not.
+func get_bonfire_block() -> StringName:
+	if hearth_level < HEARTH_TABLE.bonfire_level:
+		return BONFIRE_LOCKED
+	if bonfire_warmth:
+		return BONFIRE_WARM
+	if gold < HEARTH_TABLE.bonfire_gold:
+		return BONFIRE_NEED_GOLD
+	if stash.count_of(HEARTH_TABLE.wood_item) < HEARTH_TABLE.bonfire_wood:
+		return BONFIRE_NEED_WOOD
+	return BONFIRE_OK
+
+
+## Pays the Bonfire Night (gold + Ash Wood from the stash): +max health on the next expedition.
+func light_bonfire() -> bool:
+	if get_bonfire_block() != BONFIRE_OK:
+		return false
+	stash.remove(HEARTH_TABLE.wood_item, HEARTH_TABLE.bonfire_wood)
+	add_gold(-HEARTH_TABLE.bonfire_gold)
+	_set_bonfire_warmth(true)
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.toast_requested.emit(tr(&"TOAST_BONFIRE_LIT") % HEARTH_TABLE.bonfire_max_health)
+	EventBus.autosave_requested.emit()
+	return true
+
+
+func _set_bonfire_warmth(on: bool) -> void:
+	if bonfire_warmth == on:
+		return
+	bonfire_warmth = on
+	EventBus.max_health_buff_changed.emit(max_health_buff)
 
 
 func get_dodge_distance_factor() -> float:
@@ -672,6 +712,7 @@ func _clear_session() -> void:
 	customer_served_day.clear()
 	max_health_buff = 0
 	food_buff = null
+	bonfire_warmth = false
 	hearth_level = 1
 	hearth_letters.clear()
 	foreman_defeated = false
@@ -706,6 +747,7 @@ func _on_level_changed(level_id: StringName) -> void:
 	if from_dungeon and level_id == SceneRouter.TAVERN:
 		_report_stored(_store_and_count())
 		_set_food_buff(null)
+		_set_bonfire_warmth(false)
 		advance_day()
 		EventBus.autosave_requested.emit()
 
@@ -730,6 +772,7 @@ func _report_stored(moved: Dictionary[ItemData, int]) -> void:
 func _on_player_died() -> void:
 	apply_death_penalty()
 	_set_food_buff(null)
+	_set_bonfire_warmth(false)
 
 
 ## Saved data (see SaveManager). The bag is not saved: saves only happen in the tavern, where it is empty.
@@ -758,6 +801,7 @@ func to_dict() -> Dictionary:
 		"play_time": snappedf(play_time, 0.1),
 		"unlocked_areas": unlocked_areas.map(func(id: StringName) -> String: return String(id)),
 		"inn_rooms": inn.to_save(),
+		"bonfire_warmth": bonfire_warmth,
 	}
 
 
@@ -811,6 +855,7 @@ func from_dict(data: Dictionary) -> void:
 		unlock_area(FOREST_AREA, false)
 	# Saves from before R5 have no inn: empty rooms for the Hearth level.
 	inn.from_save(data.get("inn_rooms", []))
+	bonfire_warmth = bool(data.get("bonfire_warmth", false))
 	_sync_inn_rooms()
 	# Saves from before S5 have no play time.
 	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)

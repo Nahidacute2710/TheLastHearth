@@ -342,3 +342,7 @@ QUEST_ASH_ROAD_RETURN_1,"His tin. Still shut. Most of these I can carry on. This
 LETTER_ASH_ROAD,"If the road reaches you before I do: the forest was the first to go quiet, the cellar will be the last. I left the lanterns lit for whoever comes after. Leave them lit for me.","Nếu con đường tới chỗ cô trước tôi: rừng là nơi im lặng đầu tiên, tầng hầm sẽ là nơi cuối cùng. Tôi để đèn lồng cháy cho người đến sau. Hãy để chúng cháy cho tôi."
 QUEST_ASH_ROAD_RETURN_2,"No name this time. The same hand, though. Shakier.",Lần này không ký tên. Vẫn nét chữ đó. Run hơn.
 ITEM_ASH_ROAD_TIN_NAME,Courier's Tin,Hộp Thiếc Đưa Thư
+HEARTH_BONFIRE,"Bonfire Night (%d gold, %d %s)","Đêm Lửa Lớn (%d vàng, %d %s)"
+HEARTH_BONFIRE_EFFECT,+%d max health on the next expedition.,+%d máu tối đa cho chuyến đi tới.
+HEARTH_BONFIRE_WARM,Burning: +%d max health on the next expedition.,Đang cháy: +%d máu tối đa cho chuyến đi tới.
+TOAST_BONFIRE_LIT,Bonfire Night: +%d max health on the next expedition.,Đêm Lửa Lớn: +%d máu tối đa cho chuyến đi tới.

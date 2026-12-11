@@ -108,6 +108,25 @@ layout_mode = 2
 text = "HEARTH_MAX_LEVEL"
 autowrap_mode = 3
 
+[node name="BonfireRow" type="HBoxContainer" parent="Center/Frame/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BonfireButton" type="Button" parent="Center/Frame/Rows/BonfireRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CompactButton"
+auto_translate_mode = 2
+
+[node name="BonfireLabel" type="Label" parent="Center/Frame/Rows/BonfireRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+autowrap_mode = 3
+
 [node name="Separator" type="HSeparator" parent="Center/Frame/Rows"]
 layout_mode = 2
 

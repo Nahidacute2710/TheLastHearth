@@ -216,10 +216,15 @@
 - **Thợ Săn Tro:** khách mới khi đã mở Rừng Tro, thích Thịt Sói Nướng Nhựa, 3 mốc thân thiết.
 - **Nhiệm vụ Đường Tro:** tiếp sau Túi thư thất lạc, Người Đưa Thư nhờ tìm hộp thiếc trong Rừng Tro; trả vàng và một đoạn thư.
 
+### 5.13 Đêm Lửa Lớn (cuối lô Rừng Tro, ĐỀ XUẤT 2026-12-11)
+- Ở panel lò sưởi khi Ngọn Lửa Gốc đạt cấp 7: trả **80 vàng + 6 Gỗ Tro** (🧪) để đốt lửa lớn, chuyến đi kế tiếp (mỏ hoặc rừng) có **+1 máu tối đa** (🧪). Hết khi về quán hoặc chết; chỉ đốt được 1 lần cho mỗi chuyến.
+- Mục đích: chỗ tiêu vàng và gỗ lặp lại được sau khi đã lên cấp 7 và rèn hết vũ khí, để hai thứ này không dồn mãi. Lưu trong save (`bonfire_warmth`), chơi mới thì xóa.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.22 | Cuối lô Rừng Tro: mục 5.13 Đêm Lửa Lớn |
 | 2026-12-11 | 0.21 | Lô Rừng Tro: mục 5.9–5.12 (quái, tài nguyên, boss rừng, phòng trọ, Thợ Săn, Đường Tro) |
 | 2026-12-06 | 0.20 | B3: chỉnh Quản Đốc Rỗng theo bot, sửa 6 lỗi bot tìm ra |
 | 2026-12-06 | 0.19 | B0: phục vụ nhanh |

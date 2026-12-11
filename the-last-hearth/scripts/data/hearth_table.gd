@@ -18,6 +18,14 @@ extends Resource
 @export var breakfast_tip: int = 10
 @export var breakfast_points: int = 2
 
+@export_group("Bonfire Night (end of the forest batch)")
+## Hearth level that offers the Bonfire Night: an always-available gold + wood sink.
+@export_range(1, 7) var bonfire_level: int = 7
+@export var bonfire_gold: int = 80
+@export var bonfire_wood: int = 6
+## Extra max health for the next expedition (gone on return or death, like a dish).
+@export var bonfire_max_health: int = 1
+
 
 func max_level() -> int:
 	return levels.size()

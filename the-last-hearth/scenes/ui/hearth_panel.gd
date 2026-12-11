@@ -21,6 +21,9 @@ const LETTER_GAP: int = 6
 @onready var _letter_scroll: ScrollContainer = %LetterScroll
 @onready var _letter_list: VBoxContainer = %LetterList
 @onready var _close_button: Button = %CloseButton
+@onready var _bonfire_row: Control = %BonfireRow
+@onready var _bonfire_button: Button = %BonfireButton
+@onready var _bonfire_label: Label = %BonfireLabel
 
 
 func _ready() -> void:
@@ -31,6 +34,7 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_state_changed)
 	GameState.stash.changed.connect(_refresh)
 	_kindle_button.pressed.connect(_on_kindle_pressed)
+	_bonfire_button.pressed.connect(_on_bonfire_pressed)
 	EventBus.day_changed.connect(_on_state_changed)
 	_close_button.pressed.connect(close)
 
@@ -115,6 +119,33 @@ func press_kindle() -> void:
 		_kindle_button.pressed.emit()
 
 
+func is_bonfire_shown() -> bool:
+	return _bonfire_row.visible
+
+
+func get_bonfire_button_text() -> String:
+	return _bonfire_button.text
+
+
+func get_bonfire_text() -> String:
+	return _bonfire_label.text
+
+
+func is_bonfire_enabled() -> bool:
+	return not _bonfire_button.disabled
+
+
+func press_bonfire() -> void:
+	if not _bonfire_button.disabled:
+		_bonfire_button.pressed.emit()
+
+
+func _on_bonfire_pressed() -> void:
+	if GameState.light_bonfire():
+		_refresh()
+		_close_button.grab_focus()
+
+
 func _on_kindle_pressed() -> void:
 	if GameState.kindle_hearth():
 		_refresh()
@@ -134,6 +165,7 @@ func _refresh() -> void:
 	var next: HearthLevelData = GameState.get_next_hearth_level()
 	_next_box.visible = next != null
 	_max_label.visible = next == null
+	_kindle_button.disabled = next == null
 	if next != null:
 		var have_gold: int = GameState.gold
 		var have_ember: int = GameState.stash.count_of(table.cost_item)
@@ -151,7 +183,25 @@ func _refresh() -> void:
 		var block: StringName = GameState.get_kindle_block()
 		_kindle_button.disabled = block != GameState.KINDLE_OK
 		_block_label.text = _block_text(block)
+	_refresh_bonfire(table)
 	_fill_letters()
+
+
+func _refresh_bonfire(table: HearthTable) -> void:
+	var block: StringName = GameState.get_bonfire_block()
+	_bonfire_row.visible = block != GameState.BONFIRE_LOCKED
+	_bonfire_button.text = tr(&"HEARTH_BONFIRE") % [table.bonfire_gold, table.bonfire_wood, tr(table.wood_item.name_key)]
+	_bonfire_button.disabled = block != GameState.BONFIRE_OK
+	_bonfire_label.theme_type_variation = &"ErrorLabel" if block in [GameState.BONFIRE_NEED_GOLD, GameState.BONFIRE_NEED_WOOD] else &""
+	match block:
+		GameState.BONFIRE_WARM:
+			_bonfire_label.text = tr(&"HEARTH_BONFIRE_WARM") % table.bonfire_max_health
+		GameState.BONFIRE_NEED_GOLD:
+			_bonfire_label.text = tr(&"HEARTH_BLOCK_GOLD")
+		GameState.BONFIRE_NEED_WOOD:
+			_bonfire_label.text = tr(&"HEARTH_BLOCK_WOOD")
+		_:
+			_bonfire_label.text = tr(&"HEARTH_BONFIRE_EFFECT") % table.bonfire_max_health
 
 
 func _block_text(block: StringName) -> String:

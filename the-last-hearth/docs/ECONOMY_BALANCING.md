@@ -194,10 +194,60 @@ Chỉ số gốc của vũ khí (lô chiều sâu) không đổi; nâng cấp c�
 
 Với 25% Cánh Dơi, số khách mỗi ngày giới hạn thu nhập, nên kỹ năng không còn rút ngắn số ngày. Nhịp tính bằng phút thật do bot đo (B2, `docs/BOT_REPORT.md`) là mục tiêu chính từ lô này.
 
+## 7c. Lô Rừng Tro (2026-12-11)
+
+Phần mỏ và demo **không đổi** (giá lửa 1–5, khách cũ, rèn 3 vũ khí cũ). Mục này chỉ tính phần mở sau khi hạ Quản Đốc.
+
+### 7c.1 Nguồn thu mới
+
+| Nguồn | Lượng | Ghi chú |
+|---|---|---|
+| Gỗ Tro (thân cây đổ) | 2–3 mỗi thân, trung bình ~1,25 thân/phòng | Chuyến dọn hết ≈ 17 gỗ; người chơi thường ≈ 10 |
+| Lão Gạc Tro | lần đầu 10 + 4–6 gỗ, sau đó 4–6 | |
+| Quả Mọng Đêm | 2–3 mỗi bụi, ~1,1 bụi/phòng | ≈ 15/chuyến dọn hết |
+| Thịt Sói | 50 % mỗi con, ~0,9 đàn (2–3 con)/phòng | ≈ 6/chuyến |
+| Nhựa Cây | Gốc Rễ Rỗng, ~0,75/phòng | ≈ 6/chuyến |
+| Thợ Săn Tro | 45 vàng/ngày (Thịt Sói Nướng Nhựa) | thêm vào ~130 vàng/ngày của 4 khách mỏ |
+| Phòng trọ | 12 vàng/phòng/đêm + 10 tiền ăn sáng; phòng sưởi +8 (đốt 1 gỗ) | cấp 6: 2 phòng ≈ 44/ngày; cấp 7: 3 phòng sưởi ≈ 90/ngày |
+| Nhiệm vụ Đường Tro | 60 vàng một lần | |
+
+### 7c.2 Chỗ tiêu
+
+| Chỗ tiêu | Vàng | Gỗ | Than | Lặp lại? |
+|---|---|---|---|---|
+| Lửa cấp 6 | 300 | 20 | 30 | một lần |
+| Lửa cấp 7 | 450 | 35 | 40 | một lần |
+| Rìu Tiều Phu + rèn 3 cấp | 120 + 360 | – | 66 | một lần |
+| Phòng sưởi (cấp 7) | – | ≤ 3/ngày | – | **mỗi ngày** (đổi lấy +8 vàng/phòng) |
+| Hầm Thịt Sói Hun Khói | – | 2/món | – | mỗi lần nấu |
+| **Đêm Lửa Lớn** (mới, cấp 7) | **80** 🧪 | **6** 🧪 | – | **mỗi chuyến**: +1 máu tối đa cho chuyến kế |
+
+### 7c.3 Kết luận
+
+- **Gỗ:** từ khi mở rừng tới cấp 7 cần 55 gỗ ≈ 5–6 chuyến rừng của người chơi thường. Sau cấp 7, mỗi ngày phòng sưởi tiêu ≤ 3, Đêm Lửa Lớn 6, Hầm Thịt Sói 2: ≈ 11 gỗ/ngày, xấp xỉ một chuyến rừng thường (≈ 10). Gỗ không dồn mãi.
+- **Vàng:** trước cấp 7 có 750 vàng lửa + 480 rìu. Sau cấp 7 và rèn xong, thu ≈ 250 vàng/ngày (khách ≈ 165 + phòng trọ ≈ 90), Đêm Lửa Lớn lấy 80/chuyến. Vàng vẫn tăng chừng 170/ngày nhưng **luôn có chỗ tiêu** lặp lại được. Nếu muốn vàng không dồn, cần một chỗ tiêu lớn hơn ở lô sau (❓ câu hỏi cho chủ dự án).
+- **Than:** rừng không có than. Lửa 6–7 (70 than) và rèn rìu (66 than) kéo người chơi về mỏ, nên hai khu bổ sung cho nhau thay vì khu mới thay thế khu cũ.
+
+### 7c.4 Đo bằng bot (`preset=forest_econ`, `docs/BOT_REPORT_FOREST_ECON.md`)
+
+Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 150 vàng, 20 than), chơi tới khi lửa 7 + 1 Đêm Lửa Lớn hoặc hết 120 phút. Ngày và phút tính **từ lúc hết demo**.
+
+| | Giỏi | Thường | Kém |
+|---|---|---|---|
+| Lửa 6: ngày / phút | 8 / 21 | 10 / 22 | 26 / 64 (2/3 ván) |
+| Lửa 7: ngày / phút | 21 / 57 | 24 / 57 (2/3 ván) | chưa tới |
+| Hạ Lão Gạc | 3/3 | 2/3 | 0/3 |
+| Đêm Lửa Lớn | 2 | 2 | 0 |
+
+- Lửa 7 sau khoảng một giờ chơi sau demo với người chơi giỏi/thường: đủ dài cho một "hậu demo", không cần chỉnh giá cấp 6–7.
+- Kiểu Kém không tới cấp 7 vì chết 21 % mỗi chuyến rừng và mất túi đồ; đây là đúng hướng (rừng là khu thứ hai, khó hơn).
+- Số lần Đêm Lửa Lớn thấp vì bot dừng ngay sau lần đầu (đó là điều kiện kết thúc), và một ván bị kẹt do lỗi bot (bấm nút Nhóm Lửa đã ẩn ở cấp tối đa, đã sửa bot và tắt nút ẩn).
+
 ## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.6 | Lô Rừng Tro: mục 7c (gỗ, phòng trọ, lửa 6–7, Đêm Lửa Lớn làm chỗ tiêu vàng + gỗ lặp lại) |
 | 2026-12-04 | 0.5 | S0: bỏ đổi vàng lấy than; Lò Rèn 3 cấp mỗi vũ khí, mô phỏng rèn sau cấp 5, mục 7 |
 | 2026-12-04 | 0.4 | Cuối lô chiều sâu: mô phỏng có 3 khách, 5 món, rêu, Cánh Dơi, vũ khí; Cánh Dơi 10%, rêu 1/bụi, Thợ Mỏ Già 50, Người Đưa Thư 20; mục 7 |
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |
