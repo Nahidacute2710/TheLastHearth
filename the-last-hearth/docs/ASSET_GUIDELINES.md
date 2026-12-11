@@ -257,6 +257,9 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-109 | `enm_ash_antler` Lão Gạc Tro (boss) | 64×64 | 3 hướng × (đi 6, lấy đà quét 4, quét 4, lấy đà lao 3, lao 4, choáng 4, gầm 6, chết 8) | P1 | Hươu xám nâu chân dài, gạc nâu tỏa nhiều nhánh, đầu nhánh có lửa cam vàng | `giant ash-grey stag with huge branching antlers burning at the tips, embers, gaunt, dark fantasy boss` |
 | ASSET-110 | `vfx_antler_sweep` vệt lửa quét gạc | 64×64 | 1×5 | P2 | Vùng quạt `GroundMarker` | `arc of fire and embers swept by antlers` |
 | ASSET-111 | `itm_smoked_wolf_stew` Hầm Thịt Sói Hun Khói | 16×16 | 1 | P2 | Bát sẫm, thịt nâu, quả xanh, khói xám | `bowl of smoked wolf meat stew with dark berries, wisp of smoke` |
+| ASSET-112 | `chr_hunter` Thợ Săn Tro (khách) | 32×32 | 4 hướng × (đứng 4, ăn 4) | P2 | Áo choàng da xanh rêu, mũ trùm, cung sau lưng, bao tên đỏ nâu | `weathered forest hunter, moss-green leather hood and cloak, bow on back, ash-stained, sitting at tavern table` |
+| ASSET-113 | `env_inn_ledger` Sổ phòng trọ (bàn + chìa khóa phòng) | 32×32 | 1 | P2 | Bàn gỗ nhỏ, sổ mở màu kem, giá treo 3 chìa khóa đồng | `small wooden desk with open guest ledger and a rack of three brass room keys` |
+| ASSET-114 | `itm_ash_road_tin` Hộp Thiếc Đưa Thư (vật phẩm nhiệm vụ) | 16×16 | 1 + lấp lánh 4 | P2 | Hộp thiếc xám móp, dây buộc đỏ | `dented grey tin mail box tied with a faded red cord` |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 
@@ -279,6 +282,7 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.7 | Lô Rừng Tro: ASSET-090…114 (rừng, quái, boss, tài nguyên, Thợ Săn, sổ phòng trọ) |
 | 2026-12-09 | 0.6 | VS-B chuẩn bị: mục 8 spec toàn bộ asset (ASSET-001…085, ưu tiên P1/P2/P3, prompt PixelLab nháp, ước tính lượt tạo), mục 9 quy trình import + `tools/build_sprite_frames.py` + `SpriteAnimator` |
 | 2026-11-28 | 0.5 | VS-E1: 3 SFX tạm mới; placeholder lò sưởi, lửa, ánh sáng, vỉa than, Than Hồng |
 | 2026-11-28 | 0.4 | VS-A: bảng SFX theo id, script SFX tạm, ghi chú import pixel font |

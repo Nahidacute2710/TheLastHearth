@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/hearth_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/hearth_level_data.gd" id="2_level"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_coal"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="4_wood"]
 
 [sub_resource type="Resource" id="Resource_level_1"]
 script = ExtResource("2_level")
@@ -49,7 +50,31 @@ unlock_key = &"HEARTH_UNLOCK_5"
 letter_key = &"LETTER_HEARTH_5"
 dodge_distance_factor = 1.45
 
+[sub_resource type="Resource" id="Resource_level_6"]
+script = ExtResource("2_level")
+level = 6
+gold_cost = 300
+ember_cost = 30
+wood_cost = 20
+requires_area = &"ash_forest"
+unlock_key = &"HEARTH_UNLOCK_6"
+letter_key = &""
+inn_rooms = 2
+
+[sub_resource type="Resource" id="Resource_level_7"]
+script = ExtResource("2_level")
+level = 7
+gold_cost = 450
+ember_cost = 40
+wood_cost = 35
+requires_area = &"ash_forest"
+unlock_key = &"HEARTH_UNLOCK_7"
+letter_key = &""
+inn_rooms = 1
+warm_rooms = true
+
 [resource]
 script = ExtResource("1_table")
-levels = Array[ExtResource("2_level")]([SubResource("Resource_level_1"), SubResource("Resource_level_2"), SubResource("Resource_level_3"), SubResource("Resource_level_4"), SubResource("Resource_level_5")])
+levels = Array[ExtResource("2_level")]([SubResource("Resource_level_1"), SubResource("Resource_level_2"), SubResource("Resource_level_3"), SubResource("Resource_level_4"), SubResource("Resource_level_5"), SubResource("Resource_level_6"), SubResource("Resource_level_7")])
 cost_item = ExtResource("3_coal")
+wood_item = ExtResource("4_wood")

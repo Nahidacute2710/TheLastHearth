@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### R5 — Quán mở rộng (2026-12-11)
+- Ngọn Lửa Gốc cấp 6–7 (vàng + Than Hồng + Gỗ Tro), chỉ mở sau khi mở Rừng Tro.
+- Phòng trọ (`InnBook`): cấp 6 có 2 phòng, cấp 7 thêm phòng thứ 3 và phòng sưởi đốt Gỗ Tro. Khách được mời ăn sẽ thuê phòng, trả tiền phòng sáng hôm sau rồi gọi món ăn sáng ở Sổ phòng trọ.
+- Khách mới Thợ Săn Tro (3 mốc thân thiết), nhiệm vụ 2 "Đường Tro" trong Rừng Tro, đoạn thư `LETTER_ASH_ROAD`.
+- Phím debug Ctrl+F8, Ctrl+F12. Test `test_inn.gd` (7), `test_hunter_quest.gd` (5).
+
 ### R4 — Boss Lão Gạc Tro (2026-12-11)
 - Lão Gạc Tro ở phòng cuối Rừng Tro: quét gạc hình quạt, lao tới (đâm cây thì choáng), gọi 2 Sói Tro; gạc là nguồn sáng trong sương; pha 2 sương dày lên.
 - Hạ lần đầu: đoạn thư `LETTER_ANTLER`, công thức Hầm Thịt Sói Hun Khói (hồi máu khi hạ quái), nhiều Gỗ Tro. Lưu `antler_defeated`.

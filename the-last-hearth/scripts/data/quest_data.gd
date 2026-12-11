@@ -22,3 +22,7 @@ enum State { NONE, ACTIVE, DONE }
 @export var reward_affinity: int = 0
 ## Letter part added to the hearth letters on turn-in (re-readable at the hearth).
 @export var letter_key: StringName = &""
+## R5: offered by the same customer once this quest is done (a quest chain).
+@export var next_quest: QuestData
+## R5: offered only once this map board area is unlocked (&"" = always).
+@export var requires_area: StringName = &""

@@ -42,7 +42,8 @@ func _kindle_to(level: int) -> void:
 
 func test_table_has_five_levels_with_text() -> void:
 	var table: HearthTable = _table()
-	check_eq(table.max_level(), 5, "5 levels")
+	check_eq(table.max_level(), 7, "7 levels (R5: 6–7 after the Ash Forest)")
+	check_eq(table.offered_max_level(func(_area: StringName) -> bool: return false), 5, "5 levels in the mine-only game")
 	check_eq(table.cost_item, load(COAL_PATH), "paid with Ember Coal")
 	check_eq(table.get_level(1).gold_cost + table.get_level(1).ember_cost, 0, "level 1 is free (start)")
 	var last_gold: int = 0
@@ -219,5 +220,5 @@ func test_old_save_without_hearth_loads_at_level_1() -> void:
 
 func test_saved_level_out_of_range_is_clamped_and_letters_follow_level() -> void:
 	_state().call("from_dict", {"day": 2, "gold": 0, "equipped_weapon": "", "stash": [], "hearth_level": 99, "hearth_letters": []})
-	check_eq(_state().get("hearth_level"), 5, "clamped to the max level")
+	check_eq(_state().get("hearth_level"), 7, "clamped to the max level (6–7 exist since R5)")
 	check_eq((_state().get("hearth_letters") as Array).size(), 4, "every reached level reveals its letter part")

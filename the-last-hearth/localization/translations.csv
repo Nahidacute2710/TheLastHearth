@@ -296,3 +296,49 @@ ANTLER_KILL,"The Ash Antler falls again. Only ash wood is left.","Lão Gạc Tro
 LETTER_ANTLER,"The fire beneath the cellar was burning long before the inn was built. Someone has to sit beside it. As long as the antlers in the forest still burn, I am still down there, keeping it.","Ngọn lửa dưới tầng hầm đã cháy từ trước khi có quán. Phải có người ngồi canh bên nó. Chừng nào gạc hươu trong rừng còn cháy, nghĩa là tôi vẫn còn ở dưới đó, giữ lửa."
 ITEM_SMOKED_WOLF_STEW_NAME,Smoked Wolf Stew,Hầm Thịt Sói Hun Khói
 BUFF_HEAL_ON_KILL,heal 1 every %d kills,hồi 1 máu mỗi %d quái hạ được
+HEARTH_UNLOCK_6,"Two guest rooms upstairs: lodgers pay rent each morning and ask for breakfast","Hai phòng trọ trên lầu: khách trọ trả tiền phòng mỗi sáng và gọi món ăn sáng"
+HEARTH_UNLOCK_7,"A third room, and warm rooms: each night a lodger burns 1 Ash Wood for more rent","Phòng thứ ba, và phòng sưởi: mỗi đêm có khách trọ đốt 1 Gỗ Tro để thu thêm tiền phòng"
+HEARTH_BLOCK_WOOD,Not enough Ash Wood in the stash,Chưa đủ Gỗ Tro trong kho
+INN_TITLE,Guest Rooms,Phòng Trọ
+INN_HINT,Guests who eat here may take a room. Rent is paid each morning.,Khách ăn ở quán có thể thuê phòng. Tiền phòng trả mỗi sáng.
+INN_ROOM,Room %d,Phòng %d
+INN_WANTS_BREAKFAST,Wants %s for breakfast (stash: %d),Muốn ăn sáng %s (kho: %d)
+INN_SERVE_BREAKFAST,Serve,Mang lên
+INN_SLEEPING,Sleeping. Pays %d gold in the morning.,Đang ngủ. Sáng mai trả %d vàng.
+INN_BOOKED,Booked,Có khách
+INN_FREE,Free,Trống
+INN_FREE_DETAIL,Serve a guest their dish and they may stay.,"Mời khách đúng món, họ có thể ở lại."
+PROMPT_INN_LEDGER,Guest ledger,Sổ phòng trọ
+TOAST_INN_CHECK_IN,%s takes a room for the night.,%s thuê phòng qua đêm.
+TOAST_INN_RENT,%d lodgers paid %d gold for their rooms.,%d khách trọ trả %d vàng tiền phòng.
+TOAST_INN_BREAKFAST,%s eats breakfast and leaves %d gold.,"%s ăn sáng xong, để lại %d vàng."
+CUSTOMER_HUNTER_NAME,Ash Hunter,Thợ Săn Tro
+PROMPT_SERVE_GLAZED_MEAT,Serve Sap-Glazed Wolf Meat,Mang Thịt Sói Nướng Nhựa ra
+DIALOGUE_ASK_FOREST,Ask about the forest,Hỏi chuyện trong rừng
+DIALOGUE_HUNTER_GREET,"Wolf, glazed in sap. {dish}, if you have it. The forest gave me nothing else today.","Thịt sói phết nhựa cây. Một {dish}, nếu cô có. Hôm nay rừng chẳng cho tôi gì khác."
+DIALOGUE_HUNTER_THANKS,"Good. It tastes of smoke, not of ash.","Ngon. Có vị khói, không phải vị tro."
+DIALOGUE_HUNTER_FOREST,"Wolves hunt in threes. Watch the ones you can't see. And keep a light lit, the fog eats everything else.","Sói đi săn theo bầy ba con. Coi chừng những con cô không thấy. Và giữ một ngọn đèn cháy, sương ăn mất mọi thứ khác."
+BOND_HUNTER_1_1,"I used to hunt deer in that forest. Real deer, with brown antlers.","Hồi trước tôi săn hươu trong khu rừng đó. Hươu thật, gạc màu nâu."
+BOND_HUNTER_1_2,Take this meat. The wolves owe me more than that.,Cầm lấy chỗ thịt này. Lũ sói còn nợ tôi nhiều hơn thế.
+BOND_HUNTER_2_1,The old stag walked the forest before the ash fell. Now its antlers burn and it doesn't run from anything.,"Con hươu đực già đã đi trong rừng từ trước khi tro rơi. Giờ gạc nó cháy, và nó chẳng chạy trước thứ gì."
+BOND_HUNTER_2_2,Someone used to come up from this inn and leave embers at the forest edge. The stag never touched them.,"Từng có người từ quán này đi lên, để than hồng ở bìa rừng. Con hươu chưa bao giờ đụng vào."
+BOND_HUNTER_2_C1,Who was it?,Người đó là ai?
+BOND_HUNTER_2_C2,Why embers?,Sao lại là than hồng?
+BOND_HUNTER_2_3,A woman with a grey shawl. I never asked her name. You walk the way she did.,Một bà khoác khăn xám. Tôi chưa từng hỏi tên. Cô bước đi giống bà ấy.
+BOND_HUNTER_2_4,She said the forest remembers who keeps the fire. I thought she was mad.,Bà ấy bảo rừng nhớ ai là người giữ lửa. Tôi tưởng bà điên.
+BOND_HUNTER_3_1,"Since your fire grew, the fog stops at the inn's fence. I sleep here now, not in the trees.","Từ khi lửa của cô lớn lên, sương dừng lại ở hàng rào quán. Giờ tôi ngủ ở đây, không ngủ trên cây nữa."
+BOND_HUNTER_3_2,Here. Every coin from the last pelts. Keep that fire high.,Đây. Hết số tiền bán bộ da cuối cùng. Giữ lửa cho cao vào.
+DIALOGUE_ASH_COURIER_QUEST2_ASK,Is there more mail?,Còn thư nào nữa không?
+DIALOGUE_ASH_COURIER_QUEST2_GIVE,Give the courier the tin,Đưa hộp thiếc cho Người Đưa Thư
+QUEST_ASH_ROAD_TITLE,The Ash Road,Đường Tro
+QUEST_ASH_ROAD_SUMMARY,Find the old courier's tin somewhere in the Ash Forest and bring it back.,Tìm hộp thiếc của người đưa thư cũ đâu đó trong Rừng Tro và mang về.
+QUEST_ASH_ROAD_DONE,delivered,đã giao
+QUEST_ASH_ROAD_OFFER_1,The Ash Road runs through the forest now. The courier before me took it and never reached the next village.,Đường Tro giờ chạy xuyên qua rừng. Người đưa thư trước tôi đi lối đó và không bao giờ tới làng kế tiếp.
+QUEST_ASH_ROAD_OFFER_2,"He carried a tin for letters nobody could deliver. If it is still out there, it belongs back on the road.","Ông ấy mang một hộp thiếc đựng những lá thư không ai giao được. Nếu nó còn ngoài đó, nó nên quay về với con đường."
+QUEST_ASH_ROAD_ACCEPT,I'll look for it.,Tôi sẽ đi tìm.
+QUEST_ASH_ROAD_LATER,Not yet.,Chưa phải lúc.
+QUEST_ASH_ROAD_OFFER_3,"A grey tin, dented. Mind the fog. He didn't.","Hộp thiếc xám, móp méo. Cẩn thận sương. Ông ấy thì không."
+QUEST_ASH_ROAD_RETURN_1,"His tin. Still shut. Most of these I can carry on. This one has no address, only the inn's mark.","Hộp của ông ấy. Vẫn đóng kín. Phần lớn tôi mang đi tiếp được. Lá này không có địa chỉ, chỉ có dấu của quán."
+LETTER_ASH_ROAD,"If the road reaches you before I do: the forest was the first to go quiet, the cellar will be the last. I left the lanterns lit for whoever comes after. Leave them lit for me.","Nếu con đường tới chỗ cô trước tôi: rừng là nơi im lặng đầu tiên, tầng hầm sẽ là nơi cuối cùng. Tôi để đèn lồng cháy cho người đến sau. Hãy để chúng cháy cho tôi."
+QUEST_ASH_ROAD_RETURN_2,"No name this time. The same hand, though. Shakier.",Lần này không ký tên. Vẫn nét chữ đó. Run hơn.
+ITEM_ASH_ROAD_TIN_NAME,Courier's Tin,Hộp Thiếc Đưa Thư

@@ -79,4 +79,6 @@ signal affinity_changed(customer_id: StringName, points: int)
 ## Play a sound effect by id (AudioDirector; ids listed in SfxLibrary.IDS).
 signal map_board_requested(areas: Array[AreaData])
 signal area_unlocked(area_id: StringName)
+## R5: the guest-room desk was used (InnPanel opens).
+signal inn_panel_requested()
 signal sfx_requested(id: StringName)

@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/items/bat_wing.tres" id="21_reward"]
 [ext_resource type="Resource" path="res://data/dialogue/bond_old_miner_3.tres" id="13_bond"]
 
+[ext_resource type="Resource" path="res://data/items/mushroom_stew.tres" id="40_breakfast"]
 [sub_resource type="Resource" id="Milestone_1"]
 script = ExtResource("10_milestone")
 points = 3
@@ -40,5 +41,6 @@ wanted_item = ExtResource("3_dish")
 payment = 40
 prompt_key = &"PROMPT_SERVE_SKEWER"
 min_hearth_level = 2
+breakfast_item = ExtResource("40_breakfast")
 dialogue = ExtResource("9_dialogue")
 milestones = Array[ExtResource("10_milestone")]([SubResource("Milestone_1"), SubResource("Milestone_2"), SubResource("Milestone_3")])

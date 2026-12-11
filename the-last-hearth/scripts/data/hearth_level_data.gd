@@ -7,6 +7,10 @@ extends Resource
 @export var gold_cost: int = 0
 ## Ember Coal taken from the stash.
 @export var ember_cost: int = 0
+## Ash Wood taken from the stash (R5, levels 6–7).
+@export var wood_cost: int = 0
+## R5: the level is only offered once this map board area is unlocked (&"" = always).
+@export var requires_area: StringName = &""
 ## Short text of what this level unlocks (panel, toast).
 @export var unlock_key: StringName = &""
 ## Part of the previous owner's letter revealed when this level is reached (empty = none).
@@ -23,3 +27,7 @@ extends Resource
 @export var max_health_bonus: int = 0
 ## Dodge speed multiplier (same duration, so the dash goes further).
 @export var dodge_distance_factor: float = 1.0
+## R5: guest rooms added by this level (inn).
+@export var inn_rooms: int = 0
+## R5: from this level, a lodger's night burns 1 Ash Wood from the stash for a warm room (more rent).
+@export var warm_rooms: bool = false

@@ -321,10 +321,55 @@ def smoked_stew():
     return c.save("items/itm_smoked_wolf_stew_placeholder.png")
 
 
+def inn_ledger():
+    """R5: guest-room desk: dark wood desk, open pale ledger book, a key board with 3 brass keys above."""
+    c = Canvas(32, 32)
+    c.rect(4, 4, 27, 11, rgba(8))
+    for x in (9, 15, 21):
+        c.rect(x, 6, x + 1, 9, rgba(31))
+    c.rect(3, 18, 28, 27, rgba(7))
+    c.rect(3, 18, 28, 19, rgba(6))
+    c.rect(9, 14, 22, 18, rgba(10))
+    c.rect(15, 14, 16, 18, rgba(11))
+    c.rect(5, 27, 6, 30, rgba(8))
+    c.rect(25, 27, 26, 30, rgba(8))
+    c.outline(rgba(19))
+    return c.save("environments/tavern/env_inn_ledger_placeholder.png")
+
+
+def hunter():
+    """R5 customer: tall figure in a dark green hooded cloak with a brown fur collar and a bow on the back."""
+    c = Canvas(32, 32)
+    c.rect(11, 12, 20, 28, rgba(23))
+    c.rect(12, 6, 19, 12, rgba(23))
+    c.rect(13, 8, 18, 11, rgba(20))
+    c.rect(10, 12, 21, 14, rgba(21))
+    for i in range(14):
+        c.set(22, 8 + i, rgba(6))
+    c.set(21, 7, rgba(6))
+    c.set(21, 22, rgba(6))
+    c.rect(12, 28, 14, 30, rgba(9))
+    c.rect(17, 28, 19, 30, rgba(9))
+    c.outline(rgba(19))
+    return c.save("characters/customers/chr_hunter_placeholder.png")
+
+
+def ash_road_tin():
+    """R5 quest item: dented tin box, grey-blue with a brass clasp and a red ribbon."""
+    c = Canvas(16, 16)
+    c.rect(2, 5, 13, 13, rgba(24))
+    c.rect(2, 5, 13, 6, rgba(12))
+    c.rect(7, 8, 8, 10, rgba(31))
+    c.rect(2, 9, 13, 9, rgba(26))
+    c.outline(rgba(19))
+    return c.save("items/itm_ash_road_tin_placeholder.png")
+
+
 SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit,
            ash_wolf, hollow_root, ash_wisp, wolf_meat, tree_sap, ash_trunk,
            lambda: berry_bush(True), lambda: berry_bush(False), ash_wood, night_berry, berry_tart,
-           glazed_meat, woodcutter_axe, ash_antler, smoked_stew]
+           glazed_meat, woodcutter_axe, ash_antler, smoked_stew,
+           inn_ledger, hunter, ash_road_tin]
 
 if __name__ == "__main__":
     for draw in SPRITES:

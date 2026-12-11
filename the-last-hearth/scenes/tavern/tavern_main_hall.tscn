@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://data/customers/ash_courier.tres" id="21_ash_courier"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/forge.tscn" id="22_forge"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/map_board.tscn" id="23_map_board"]
+[ext_resource type="PackedScene" path="res://scenes/interactions/inn_ledger.tscn" id="24_inn_ledger"]
+[ext_resource type="Resource" path="res://data/customers/hunter.tres" id="25_hunter"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -66,6 +68,13 @@ data = ExtResource("20_old_miner")
 [node name="AshCourier" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(176, 330)
 data = ExtResource("21_ash_courier")
+
+[node name="Hunter" parent="Entities" instance=ExtResource("9_customer")]
+position = Vector2(320, 136)
+data = ExtResource("25_hunter")
+
+[node name="InnLedger" parent="Entities" instance=ExtResource("24_inn_ledger")]
+position = Vector2(64, 248)
 
 [node name="Table2" parent="Entities" instance=ExtResource("2_obstacle")]
 position = Vector2(224, 320)

@@ -25,6 +25,7 @@ func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
 	EventBus.day_changed.connect(_on_day_changed)
 	EventBus.hearth_level_changed.connect(_on_day_changed)
+	EventBus.area_unlocked.connect(_on_area_unlocked)
 	_refresh()
 
 
@@ -45,8 +46,10 @@ func _on_interacted(_actor: Node2D) -> void:
 	if not has_new_dialogue() and GameState.stash.count_of(data.wanted_item) > 0 and _serve(data.wanted_item, data.payment, data.favorite_points, true):
 		open_bond_dialogue()
 		return
-	if data.quest != null and GameState.get_quest_state(data.quest.id) == QuestData.State.NONE:
-		GameState.set_flag(_quest_offered_flag())
+	var quest: QuestData = get_current_quest()
+	if quest != null and GameState.get_quest_state(quest.id) == QuestData.State.NONE:
+		GameState.set_flag(_quest_offered_flag(quest))
+		GameState.set_flag(StringName("quest_%s_available" % quest.id))
 	EventBus.dialogue_requested.emit(data.dialogue, get_dialogue_args(), _on_dialogue_action)
 
 
@@ -55,16 +58,28 @@ func _on_interacted(_actor: Node2D) -> void:
 func has_new_dialogue() -> bool:
 	if GameState.get_unseen_bond(data) >= 0:
 		return true
-	if data.quest == null:
+	var quest: QuestData = get_current_quest()
+	if quest == null:
 		return false
-	var state: int = GameState.get_quest_state(data.quest.id)
+	var state: int = GameState.get_quest_state(quest.id)
 	if state == QuestData.State.NONE:
-		return not GameState.has_flag(_quest_offered_flag())
-	return state == QuestData.State.ACTIVE and GameState.has_quest_item(data.quest)
+		return not GameState.has_flag(_quest_offered_flag(quest))
+	return state == QuestData.State.ACTIVE and GameState.has_quest_item(quest)
 
 
-func _quest_offered_flag() -> StringName:
-	return StringName("quest_%s_offered" % data.quest.id)
+## R5: the quest this customer is on now: the first of `data.quest` and its `next_quest` chain that
+## is not done, or null when all are done or the next one's area is still locked.
+func get_current_quest() -> QuestData:
+	var quest: QuestData = data.quest
+	while quest != null and GameState.get_quest_state(quest.id) == QuestData.State.DONE:
+		quest = quest.next_quest
+	if quest == null or not GameState.is_area_id_unlocked(quest.requires_area):
+		return null
+	return quest
+
+
+func _quest_offered_flag(quest: QuestData) -> StringName:
+	return StringName("quest_%s_offered" % quest.id)
 
 
 ## Format args of the customer dialogue (name, bond, dish, other dish) and the greyed-out actions.
@@ -85,7 +100,8 @@ func get_dialogue_args() -> Dictionary:
 		disabled.append(&"serve")
 	if other == null:
 		disabled.append(&"serve_other")
-	if data.quest == null or not GameState.has_quest_item(data.quest):
+	var quest: QuestData = get_current_quest()
+	if quest == null or not GameState.has_quest_item(quest):
 		disabled.append(&"quest_turn_in")
 	args["disabled_actions"] = disabled
 	return args
@@ -117,11 +133,12 @@ func _on_dialogue_action(action: StringName) -> void:
 		served = serve()
 	elif action == &"serve_other":
 		served = serve_other()
-	elif action == &"quest_accept" and data.quest != null:
-		GameState.start_quest(data.quest)
-	elif action == &"quest_turn_in" and data.quest != null:
-		if GameState.complete_quest(data.quest):
-			GameState.add_affinity(data, data.quest.reward_affinity)
+	elif action == &"quest_accept" and get_current_quest() != null:
+		GameState.start_quest(get_current_quest())
+	elif action == &"quest_turn_in" and get_current_quest() != null:
+		var quest: QuestData = get_current_quest()
+		if GameState.complete_quest(quest):
+			GameState.add_affinity(data, quest.reward_affinity)
 			served = true
 	if served and GameState.get_unseen_bond(data) >= 0 and not _bond_after_dialogue:
 		_bond_after_dialogue = true
@@ -157,6 +174,7 @@ func _serve(dish: ItemData, price: int, points: int, quick: bool = false) -> boo
 	else:
 		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
 	GameState.add_affinity(data, points)
+	GameState.check_in_lodger(data)
 	_refresh()
 	return true
 
@@ -165,8 +183,12 @@ func _on_day_changed(_day: int) -> void:
 	_refresh()
 
 
+func _on_area_unlocked(_area_id: StringName) -> void:
+	_refresh()
+
+
 func _refresh() -> void:
 	var present: bool = seat <= GameState.get_customer_slots() and GameState.hearth_level >= data.min_hearth_level \
-			and not GameState.is_customer_served_today(get_visit_id())
+			and GameState.is_area_id_unlocked(data.requires_area) and not GameState.is_customer_served_today(get_visit_id())
 	visible = present
 	_interactable.enabled = present

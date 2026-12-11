@@ -260,6 +260,12 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `Lantern` (StaticBody2D, `z_index` 4): phát `lit`; `AshForest` nối `lit` → `AshFog.light_room(rect phòng)`.
 - `ForestDebugTools` (node trong Main): phím Alt+F; `DebugTools` bỏ qua phím có Alt.
 
+## 6.15 Phòng trọ và khách theo khu vực (R5, 2026-12-11)
+- `InnBook` (`scripts/tavern/inn_book.gd`, RefCounted, không phụ thuộc node): mảng phòng `{guest, state}` với `EMPTY/BOOKED/BREAKFAST`. `GameState.inn` sở hữu; `kindle_hearth` gọi `_sync_inn_rooms()` theo `HearthTable.inn_rooms(level)`; `advance_day()` gọi `_settle_inn()` trước khi phát `day_changed`. Save: trường `inn_rooms` (mảng), kiểm tra kiểu trong `SaveManager`.
+- `CustomerDB` (`scripts/data/customer_db.gd`) tra `CustomerData` theo id (phòng trọ chỉ lưu id). `CustomerData.requires_area` / `breakfast_item`; `Customer` làm mới khi `EventBus.area_unlocked`.
+- Chuỗi nhiệm vụ: `QuestData.next_quest` + `requires_area`; `Customer.get_current_quest()` đi theo chuỗi, đặt cờ `quest_<id>_offered/_available` để hội thoại hiện lựa chọn đúng.
+- Cấp lửa tối đa theo khu vực: `HearthTable.offered_max_level(is_open)`, `GameState.get_hearth_level_cap()`.
+
 ## 6.14 Nội dung rừng: quái, tài nguyên, boss (R2–R4, 2026-12-11)
 - Quái rừng (`AshWolf` + `AshWolfPack`, `HollowRoot`, `AshWisp`) kế thừa `Enemy`, dữ liệu trong `EnemyData`. `HitboxComponent.is_blast` (vụ nổ) bị giảm bởi `HurtboxComponent.blast_reduction` (đặt từ buff món ăn ở `Player`).
 - Sát thương theo vật: `HurtboxComponent.takes_mining_damage` (vỉa than) / `takes_chopping_damage` (thân cây đổ); `HitboxComponent.mining_damage` / `chopping_damage`; `WeaponData.get_chopping_damage()` (-1 = bằng sát thương đào). Thân cây đổ dùng lại `OreVein` (âm thanh là export).
@@ -375,6 +381,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.19 | Lô Rừng Tro: mục 6.14 nội dung rừng, 6.15 phòng trọ (`InnBook`, `CustomerDB`, chuỗi nhiệm vụ), save thêm `antler_defeated`, `inn_rooms` |
 | 2026-12-04 | 0.18 | S5: mục 6.11 giờ chơi + hết demo, `play_time` trong save |
 | 2026-12-04 | 0.17 | S4: mục 6.10 mở đầu + gợi ý, `show_hints` trong settings.cfg |
 | 2026-12-04 | 0.16 | S3: mục 6.9 nhiệm vụ, `quests` trong save |

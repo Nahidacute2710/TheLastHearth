@@ -14,6 +14,7 @@ const LETTER_GAP: int = 6
 @onready var _unlock_label: Label = %UnlockLabel
 @onready var _gold_label: Label = %GoldLabel
 @onready var _ember_label: Label = %EmberLabel
+@onready var _wood_label: Label = %WoodLabel
 @onready var _kindle_button: Button = %KindleButton
 @onready var _block_label: Label = %BlockLabel
 @onready var _max_label: Label = %MaxLabel
@@ -85,6 +86,10 @@ func get_ember_text() -> String:
 	return _ember_label.text if _next_box.visible else ""
 
 
+func get_wood_text() -> String:
+	return _wood_label.text if _wood_label.visible else ""
+
+
 func is_kindle_enabled() -> bool:
 	return _next_box.visible and not _kindle_button.disabled
 
@@ -125,7 +130,7 @@ func _refresh() -> void:
 	if not is_node_ready():
 		return
 	var table: HearthTable = GameState.get_hearth_table()
-	_level_label.text = tr(&"HEARTH_LEVEL") % [GameState.hearth_level, table.max_level()]
+	_level_label.text = tr(&"HEARTH_LEVEL") % [GameState.hearth_level, GameState.get_hearth_level_cap()]
 	var next: HearthLevelData = GameState.get_next_hearth_level()
 	_next_box.visible = next != null
 	_max_label.visible = next == null
@@ -138,6 +143,11 @@ func _refresh() -> void:
 		_gold_label.theme_type_variation = &"" if have_gold >= next.gold_cost else &"ErrorLabel"
 		_ember_label.text = tr(&"HEARTH_COST_ITEM") % [tr(table.cost_item.name_key), have_ember, next.ember_cost]
 		_ember_label.theme_type_variation = &"" if have_ember >= next.ember_cost else &"ErrorLabel"
+		_wood_label.visible = next.wood_cost > 0
+		if next.wood_cost > 0:
+			var have_wood: int = GameState.stash.count_of(table.wood_item)
+			_wood_label.text = tr(&"HEARTH_COST_ITEM") % [tr(table.wood_item.name_key), have_wood, next.wood_cost]
+			_wood_label.theme_type_variation = &"" if have_wood >= next.wood_cost else &"ErrorLabel"
 		var block: StringName = GameState.get_kindle_block()
 		_kindle_button.disabled = block != GameState.KINDLE_OK
 		_block_label.text = _block_text(block)
@@ -150,6 +160,8 @@ func _block_text(block: StringName) -> String:
 			return tr(&"HEARTH_BLOCK_GOLD")
 		GameState.KINDLE_NEED_EMBER:
 			return tr(&"HEARTH_BLOCK_EMBER")
+		GameState.KINDLE_NEED_WOOD:
+			return tr(&"HEARTH_BLOCK_WOOD")
 	return ""
 
 

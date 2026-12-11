@@ -45,6 +45,8 @@ const PROFILES: Dictionary[StringName, Dictionary] = {
 const FORGE_WEAPONS: Array[StringName] = [&"rusty_pickaxe", &"kitchen_cleaver", &"smith_hammer"]
 
 var table: HearthTable = load("res://data/hearth/hearth_levels.tres") as HearthTable
+## The mine economy only: Hearth levels that need another area (R5: 6–7, Ash Wood) are left out.
+var mine_max_level: int = table.offered_max_level(func(_area: StringName) -> bool: return false)
 var customers: Array[CustomerData] = []
 ## Wanted dish -> recipe that cooks it.
 var recipes: Dictionary[ItemData, RecipeData] = {}
@@ -214,7 +216,7 @@ func simulate(profile: Dictionary, max_days: int = 40) -> Dictionary:
 			ate = _cook(recipes[_stew], stock, 1.0)
 		var wallet: Array[float] = [gold, stock[coal]]
 		level = _spend(level, day, level_day, wallet, to_buy, weapon_day, int(profile.get("weapon_level", 1)))
-		if level >= table.max_level() and to_buy.is_empty():
+		if level >= mine_max_level and to_buy.is_empty():
 			if forge.is_empty() and forge_day == 0:
 				forge = forge_plan(weapon_day.keys())
 			while not forge.is_empty() and wallet[0] >= forge[0]["gold"] and wallet[1] >= forge[0]["coal"]:
@@ -279,7 +281,7 @@ func _spend(level: int, day: int, level_day: Dictionary[int, int], wallet: Array
 			wallet[0] -= price
 			weapon_day[to_buy.pop_front()] = day
 			continue
-		var next: HearthLevelData = table.get_level(level + 1)
+		var next: HearthLevelData = table.get_level(level + 1) if level < mine_max_level else null
 		if next == null or wallet[0] < next.gold_cost or wallet[1] < next.ember_cost:
 			return level
 		wallet[0] -= next.gold_cost

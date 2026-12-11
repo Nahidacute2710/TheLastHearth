@@ -6,6 +6,17 @@ extends Resource
 @export var levels: Array[HearthLevelData] = []
 ## Item paid with gold to kindle a level (Ember Coal).
 @export var cost_item: ItemData
+## R5: second cost item of the late levels (Ash Wood).
+@export var wood_item: ItemData
+
+@export_group("Inn (R5)")
+## Gold a lodger pays each morning 🧪.
+@export var room_rent: int = 12
+## Extra rent for a warm room (burns 1 wood item from the stash) 🧪.
+@export var warm_room_bonus: int = 8
+## Gold tip and affinity points for serving a lodger's breakfast 🧪.
+@export var breakfast_tip: int = 10
+@export var breakfast_points: int = 2
 
 
 func max_level() -> int:
@@ -52,6 +63,30 @@ func dodge_distance_factor(level: int) -> float:
 	for data: HearthLevelData in _reached(level):
 		factor *= data.dodge_distance_factor
 	return factor
+
+
+## Guest rooms of the inn at `level` (R5).
+func inn_rooms(level: int) -> int:
+	var rooms: int = 0
+	for data: HearthLevelData in _reached(level):
+		rooms += data.inn_rooms
+	return rooms
+
+
+func has_warm_rooms(level: int) -> bool:
+	for data: HearthLevelData in _reached(level):
+		if data.warm_rooms:
+			return true
+	return false
+
+
+## Highest level offered while `is_open` (a Callable taking an area id) says which areas are open:
+## levels tied to a locked area, and every level after them, are not offered yet.
+func offered_max_level(is_open: Callable) -> int:
+	for data: HearthLevelData in levels:
+		if data.requires_area != &"" and not is_open.call(data.requires_area):
+			return data.level - 1
+	return levels.size()
 
 
 ## Letter keys revealed up to `level`, in order.

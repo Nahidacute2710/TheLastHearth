@@ -210,10 +210,17 @@
 - Đòn: quét gạc hình quạt về phía Maren, lao tới theo đường thẳng (đâm cây/vách thì choáng, nhận gấp đôi sát thương), gọi 2 Sói Tro. Pha 2 (dưới 50 %): sương dày lên, chỉ còn ánh gạc, nhanh hơn, lao xong quét liền.
 - Hạ lần đầu: đoạn thư mới, công thức Hầm Thịt Sói Hun Khói (hồi máu khi hạ quái), nhiều Gỗ Tro. Sau đó chỉ rơi Gỗ Tro.
 
+### 5.12 Quán mở rộng: Lửa cấp 6–7, phòng trọ, Thợ Săn, Đường Tro (R5, ✅ 2026-12-11)
+- **Lửa cấp 6–7:** chỉ mở sau khi mở Rừng Tro; tốn vàng + Than Hồng + **Gỗ Tro**. Cấp 6 mở 2 phòng trọ; cấp 7 thêm phòng thứ 3 và phòng sưởi.
+- **Phòng trọ:** khách vừa được mời ăn sẽ thuê phòng trống qua đêm. Sáng hôm sau khách trả tiền phòng (phòng sưởi đốt 1 Gỗ Tro để thu thêm) rồi gọi món ăn sáng riêng; mang lên từ Sổ phòng trọ để nhận tiền boa và thân thiết. Không mang thì khách rời đi.
+- **Thợ Săn Tro:** khách mới khi đã mở Rừng Tro, thích Thịt Sói Nướng Nhựa, 3 mốc thân thiết.
+- **Nhiệm vụ Đường Tro:** tiếp sau Túi thư thất lạc, Người Đưa Thư nhờ tìm hộp thiếc trong Rừng Tro; trả vàng và một đoạn thư.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.21 | Lô Rừng Tro: mục 5.9–5.12 (quái, tài nguyên, boss rừng, phòng trọ, Thợ Săn, Đường Tro) |
 | 2026-12-06 | 0.20 | B3: chỉnh Quản Đốc Rỗng theo bot, sửa 6 lỗi bot tìm ra |
 | 2026-12-06 | 0.19 | B0: phục vụ nhanh |
 | 2026-12-04 | 0.18 | S5: giờ chơi, màn hết bản demo |

@@ -180,6 +180,29 @@ Khóa của lá thư: `LETTER_MAIL_BAG`, được thêm vào các đoạn thư �
 
 Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (đọc lại được). Ý đồ: "thứ ngủ bên dưới chỉ yên chừng nào lửa còn" là lời hứa của cả game (giữ lửa, xuống mỏ). Câu "có thứ gì lặng đi" dưới sàn nối với tầng hầm và Quản Đốc Rỗng. Cửa không khóa, khớp với `LETTER_MAIL_BAG` ("chiếc chìa khóa không mở cửa quán").
 
+## 2f. Thợ Săn Tro và nhiệm vụ Đường Tro (BẢN NHÁP, R5)
+
+✏️ **Bản nháp 2026-12-11, Claude viết, chờ chủ dự án duyệt.** Không nêu tên chủ cũ, không ai nói "bà" theo nghĩa họ hàng (Thợ Săn chỉ tả "một bà khoác khăn xám").
+
+**Thợ Săn Tro** (khi đã mở Rừng Tro, thích Thịt Sói Nướng Nhựa):
+- Chào: Thịt sói phết nhựa cây. Một {món}, nếu cô có. Hôm nay rừng chẳng cho tôi gì khác.
+- Cảm ơn: Ngon. Có vị khói, không phải vị tro.
+- Hỏi chuyện trong rừng: Sói đi săn theo bầy ba con. Coi chừng những con cô không thấy. Và giữ một ngọn đèn cháy, sương ăn mất mọi thứ khác.
+- Mốc 1 (quà 4 Thịt Sói): Hồi trước tôi săn hươu trong khu rừng đó. Hươu thật, gạc màu nâu. / Cầm lấy chỗ thịt này. Lũ sói còn nợ tôi nhiều hơn thế.
+- Mốc 2 (quà 6 Quả Mọng Đêm): Con hươu đực già đã đi trong rừng từ trước khi tro rơi. Giờ gạc nó cháy, và nó chẳng chạy trước thứ gì. / Từng có người từ quán này đi lên, để than hồng ở bìa rừng. Con hươu chưa bao giờ đụng vào. → "Người đó là ai?": Một bà khoác khăn xám. Tôi chưa từng hỏi tên. Cô bước đi giống bà ấy. / "Sao lại là than hồng?": Bà ấy bảo rừng nhớ ai là người giữ lửa. Tôi tưởng bà điên.
+- Mốc 3 (quà 60 vàng): Từ khi lửa của cô lớn lên, sương dừng lại ở hàng rào quán. Giờ tôi ngủ ở đây, không ngủ trên cây nữa. / Đây. Hết số tiền bán bộ da cuối cùng. Giữ lửa cho cao vào.
+
+**Nhiệm vụ "Đường Tro"** (sau Túi thư thất lạc, khi đã mở Rừng Tro; lựa chọn "Còn thư nào nữa không?"):
+- Người Đưa Thư: Đường Tro giờ chạy xuyên qua rừng. Người đưa thư trước tôi đi lối đó và không bao giờ tới làng kế tiếp.
+- Người Đưa Thư: Ông ấy mang một hộp thiếc đựng những lá thư không ai giao được. Nếu nó còn ngoài đó, nó nên quay về với con đường.
+- Maren chọn: "Tôi sẽ đi tìm." / "Chưa phải lúc."
+- Người Đưa Thư: Hộp thiếc xám, móp méo. Cẩn thận sương. Ông ấy thì không.
+- Trả hộp: Hộp của ông ấy. Vẫn đóng kín. Phần lớn tôi mang đi tiếp được. Lá này không có địa chỉ, chỉ có dấu của quán.
+- (lá thư `LETTER_ASH_ROAD`) **Nếu con đường tới chỗ cô trước tôi: rừng là nơi im lặng đầu tiên, tầng hầm sẽ là nơi cuối cùng. Tôi để đèn lồng cháy cho người đến sau. Hãy để chúng cháy cho tôi.** / *If the road reaches you before I do: the forest was the first to go quiet, the cellar will be the last. I left the lanterns lit for whoever comes after. Leave them lit for me.*
+- Maren: Lần này không ký tên. Vẫn nét chữ đó. Run hơn.
+
+Ý đồ: đèn lồng trong rừng là do chủ cũ thắp (nối cơ chế R1 với cốt truyện); "tầng hầm sẽ là nơi cuối cùng" gợi bà vẫn giữ lửa dưới hầm (cùng hướng `LETTER_ANTLER`); nét chữ "run hơn" gợi thời gian và sức lực cạn dần, không nói thẳng.
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -190,6 +213,7 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-11 | 0.10 | R5: mục 2f Thợ Săn Tro (3 mốc) và nhiệm vụ Đường Tro, đoạn thư `LETTER_ASH_ROAD` (bản nháp) |
 | 2026-12-11 | 0.9 | R4: đoạn thư `LETTER_ANTLER` (bản nháp) khi hạ Lão Gạc Tro lần đầu |
 | 2026-12-06 | 0.8 | B0: mục 0 cốt truyện ngầm (Ysolde, bà ngoại Maren); rà lời thoại: chủ cũ là nữ, gợi ý tuổi thơ Maren, chữ ký "— Ysolde" |
 | 2026-12-04 | 0.7 | Cảnh mở đầu và lá thư `LETTER_INTRO` (bản nháp, S4) |

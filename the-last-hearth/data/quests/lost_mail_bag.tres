@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/items/lost_mail_bag.tres" id="2_item"]
+[ext_resource type="Resource" path="res://data/quests/ash_road.tres" id="3_next"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,3 +14,4 @@ item = ExtResource("2_item")
 reward_gold = 40
 reward_affinity = 3
 letter_key = &"LETTER_MAIL_BAG"
+next_quest = ExtResource("3_next")

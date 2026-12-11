@@ -4,6 +4,7 @@ extends RefCounted
 
 const QUEST_PATHS: Dictionary[StringName, String] = {
 	&"lost_mail_bag": "res://data/quests/lost_mail_bag.tres",
+	&"ash_road": "res://data/quests/ash_road.tres",
 }
 
 

@@ -40,11 +40,26 @@ script = ExtResource("3_choice")
 text_key = &"DIALOGUE_LEAVE"
 next = -1
 
+[sub_resource type="Resource" id="Choice_0_6"]
+script = ExtResource("3_choice")
+text_key = &"DIALOGUE_ASH_COURIER_QUEST2_ASK"
+requires_flag = &"quest_ash_road_available"
+hidden_by_flag = &"quest_ash_road_started"
+next = 10
+
+[sub_resource type="Resource" id="Choice_0_7"]
+script = ExtResource("3_choice")
+text_key = &"DIALOGUE_ASH_COURIER_QUEST2_GIVE"
+action = &"quest_turn_in"
+requires_flag = &"quest_ash_road_started"
+hidden_by_flag = &"quest_ash_road_done"
+next = 13
+
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("2_line")
 speaker_key = &"DIALOGUE_CUSTOMER_SPEAKER"
 text_key = &"DIALOGUE_ASH_COURIER_GREET"
-choices = Array[ExtResource("3_choice")]([SubResource("Choice_0_0"), SubResource("Choice_0_1"), SubResource("Choice_0_2"), SubResource("Choice_0_3"), SubResource("Choice_0_4"), SubResource("Choice_0_5")])
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_0_0"), SubResource("Choice_0_1"), SubResource("Choice_0_2"), SubResource("Choice_0_3"), SubResource("Choice_0_6"), SubResource("Choice_0_7"), SubResource("Choice_0_4"), SubResource("Choice_0_5")])
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
@@ -105,7 +120,50 @@ speaker_key = &"CHAR_MAREN_NAME"
 text_key = &"QUEST_LOST_MAIL_BAG_RETURN_3"
 next = -2
 
+[sub_resource type="Resource" id="Line_10"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_ASH_COURIER_NAME"
+text_key = &"QUEST_ASH_ROAD_OFFER_1"
+
+[sub_resource type="Resource" id="Choice_11_0"]
+script = ExtResource("3_choice")
+text_key = &"QUEST_ASH_ROAD_ACCEPT"
+action = &"quest_accept"
+next = 12
+
+[sub_resource type="Resource" id="Choice_11_1"]
+script = ExtResource("3_choice")
+text_key = &"QUEST_ASH_ROAD_LATER"
+next = -1
+
+[sub_resource type="Resource" id="Line_11"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_ASH_COURIER_NAME"
+text_key = &"QUEST_ASH_ROAD_OFFER_2"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_11_0"), SubResource("Choice_11_1")])
+
+[sub_resource type="Resource" id="Line_12"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_ASH_COURIER_NAME"
+text_key = &"QUEST_ASH_ROAD_OFFER_3"
+next = -2
+
+[sub_resource type="Resource" id="Line_13"]
+script = ExtResource("2_line")
+speaker_key = &"CUSTOMER_ASH_COURIER_NAME"
+text_key = &"QUEST_ASH_ROAD_RETURN_1"
+
+[sub_resource type="Resource" id="Line_14"]
+script = ExtResource("2_line")
+text_key = &"LETTER_ASH_ROAD"
+
+[sub_resource type="Resource" id="Line_15"]
+script = ExtResource("2_line")
+speaker_key = &"CHAR_MAREN_NAME"
+text_key = &"QUEST_ASH_ROAD_RETURN_2"
+next = -2
+
 [resource]
 script = ExtResource("1_data")
 id = &"customer_ash_courier"
-lines = Array[ExtResource("2_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6"), SubResource("Line_7"), SubResource("Line_8"), SubResource("Line_9")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6"), SubResource("Line_7"), SubResource("Line_8"), SubResource("Line_9"), SubResource("Line_10"), SubResource("Line_11"), SubResource("Line_12"), SubResource("Line_13"), SubResource("Line_14"), SubResource("Line_15")])

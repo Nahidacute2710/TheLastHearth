@@ -13,7 +13,7 @@
 | R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ✅ Xong |
 | R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ✅ Xong |
 | R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ✅ Xong |
-| R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ○ |
+| R5 — Lửa cấp 6–7, phòng trọ, Thợ Săn, nhiệm vụ 2 | `forest/r5-inn` | ✅ Xong |
 | Cuối lô — bot rừng, balance-check, báo cáo, đồng bộ máy | — | ○ |
 
 ## Nhật ký
@@ -64,3 +64,13 @@
 - Phím debug: Alt+F10 coi như đã hạ Lão Gạc Tro. (Alt+F3 tới cửa boss rừng có từ R1.)
 - Test: `tests/test_ash_antler.gd` (12).
 - **Cần kiểm tra thủ công trong editor:** độ dễ đọc vùng quạt trong sương pha 2, cảm giác né đòn lao giữa các gốc cây.
+
+### R5 — ✅ (2026-12-11)
+- **Ngọn Lửa Gốc cấp 6–7** (chỉ có sau khi mở Rừng Tro; trước đó cấp tối đa vẫn là 5): cấp 6 = 300 vàng + 30 Than Hồng + 20 Gỗ Tro; cấp 7 = 450 vàng + 40 Than Hồng + 35 Gỗ Tro (🧪). Panel lò sưởi có dòng Gỗ Tro. `HearthLevelData.wood_cost / requires_area / inn_rooms / warm_rooms`.
+- **Phòng trọ** (`InnBook`, logic thuần trong `GameState.inn`): cấp 6 mở 2 phòng, cấp 7 thêm phòng thứ 3 và **phòng sưởi**. Khách được mời đúng hoặc khác món sẽ thuê phòng nếu còn trống (mỗi khách 1 phòng). Sáng hôm sau trả 12 vàng tiền phòng (phòng sưởi đốt 1 Gỗ Tro trong kho để thu thêm 8), rồi gọi **món ăn sáng** riêng: Lữ Khách = Trà Rêu Sáng, Thợ Mỏ Già = Súp Nấm, Người Đưa Thư = Bánh Rêu, Thợ Săn = Bánh Quả Mọng Đêm. Mang món lên từ **Sổ phòng trọ** (bàn mới cạnh quầy, ẩn đến cấp 6): +10 vàng, +2 thân thiết. Không mang thì sáng sau khách rời đi. Lưu trong save (`inn_rooms`), không đổi `save_version`.
+- **Thợ Săn Tro** (khách mới, xuất hiện khi đã mở Rừng Tro): thích Thịt Sói Nướng Nhựa (45 vàng), 3 mốc thân thiết (3/9/18: 4 Thịt Sói, 6 Quả Mọng Đêm, 60 vàng) với hội thoại gợi người chủ cũ ("một bà khoác khăn xám… cô bước đi giống bà ấy"), không nói tên.
+- **Nhiệm vụ 2 "Đường Tro"**: nối sau "Túi thư thất lạc" (`QuestData.next_quest`), chỉ mở khi đã mở Rừng Tro. Người Đưa Thư nhờ tìm hộp thiếc của người đưa thư cũ trong Rừng Tro (phòng ngẫu nhiên, không phải phòng đầu/boss). Trả: 60 vàng, +4 thân thiết, đoạn thư `LETTER_ASH_ROAD` (không ký tên).
+- Phím debug: **Ctrl+F8** cho khách vào mọi phòng trống; **Ctrl+F12** đi từng bước nhiệm vụ Đường Tro (xong túi thư → nhận nhiệm vụ → hộp thiếc vào túi).
+- Test: `tests/test_inn.gd` (7), `tests/test_hunter_quest.gd` (5); `test_hearth_levels` sửa mốc kẹp cấp từ 5 lên 7.
+- **Cần kiểm tra thủ công trong editor:** chỗ đứng của Thợ Săn và Sổ phòng trọ trong sảnh (không che lối đi), panel phòng trọ ở 2x/1080p.
+

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CustomerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/customer_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/customers/chr_hunter_placeholder.png" id="2_sprite"]
+[ext_resource type="Resource" path="res://data/items/sap_glazed_meat.tres" id="3_dish"]
+[ext_resource type="Resource" path="res://data/items/night_berry_tart.tres" id="4_breakfast"]
+[ext_resource type="Resource" path="res://data/dialogue/customer_hunter.tres" id="9_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/affinity_milestone.gd" id="10_milestone"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_hunter_1.tres" id="11_bond"]
+[ext_resource type="Resource" path="res://data/items/ash_wolf_meat.tres" id="20_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_hunter_2.tres" id="12_bond"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="21_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_hunter_3.tres" id="13_bond"]
+
+[sub_resource type="Resource" id="Milestone_1"]
+script = ExtResource("10_milestone")
+points = 3
+dialogue = ExtResource("11_bond")
+reward_item = ExtResource("20_reward")
+reward_count = 4
+
+[sub_resource type="Resource" id="Milestone_2"]
+script = ExtResource("10_milestone")
+points = 9
+dialogue = ExtResource("12_bond")
+reward_item = ExtResource("21_reward")
+reward_count = 6
+
+[sub_resource type="Resource" id="Milestone_3"]
+script = ExtResource("10_milestone")
+points = 18
+dialogue = ExtResource("13_bond")
+reward_gold = 60
+
+[resource]
+script = ExtResource("1_script")
+id = &"hunter"
+name_key = &"CUSTOMER_HUNTER_NAME"
+sprite = ExtResource("2_sprite")
+wanted_item = ExtResource("3_dish")
+payment = 45
+prompt_key = &"PROMPT_SERVE_GLAZED_MEAT"
+min_hearth_level = 1
+requires_area = &"ash_forest"
+breakfast_item = ExtResource("4_breakfast")
+dialogue = ExtResource("9_dialogue")
+milestones = Array[ExtResource("10_milestone")]([SubResource("Milestone_1"), SubResource("Milestone_2"), SubResource("Milestone_3")])

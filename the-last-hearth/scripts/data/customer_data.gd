@@ -12,7 +12,11 @@ extends Resource
 ## Prompt shown when standing next to the customer.
 @export var prompt_key: StringName = &"PROMPT_SERVE_STEW"
 ## Hearth Flame level from which this customer visits the tavern (L5).
-@export_range(1, 5) var min_hearth_level: int = 1
+@export_range(1, 7) var min_hearth_level: int = 1
+## R5: visits only once this map board area is unlocked (&"" = always).
+@export var requires_area: StringName = &""
+## R5: dish this customer asks for at breakfast when staying at the inn (null = never stays).
+@export var breakfast_item: ItemData
 ## S1: dialogue opened with E. Choices with the action &"serve" hand over the dish,
 ## &"serve_other" another dish from the stash (S2).
 @export var dialogue: DialogueData

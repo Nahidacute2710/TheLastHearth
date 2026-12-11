@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/ash_road_tin.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_road"
+title_key = &"QUEST_ASH_ROAD_TITLE"
+summary_key = &"QUEST_ASH_ROAD_SUMMARY"
+done_key = &"QUEST_ASH_ROAD_DONE"
+item = ExtResource("2_item")
+area_level_id = &"forest"
+reward_gold = 60
+reward_affinity = 4
+letter_key = &"LETTER_ASH_ROAD"
+requires_area = &"ash_forest"

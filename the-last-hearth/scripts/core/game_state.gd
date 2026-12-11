@@ -28,6 +28,7 @@ const KINDLE_OK: StringName = &""
 const KINDLE_MAX_LEVEL: StringName = &"max_level"
 const KINDLE_NEED_GOLD: StringName = &"need_gold"
 const KINDLE_NEED_EMBER: StringName = &"need_ember"
+const KINDLE_NEED_WOOD: StringName = &"need_wood"
 
 ## Why a weapon cannot be upgraded at the forge (see get_upgrade_block()).
 const UPGRADE_OK: StringName = &""
@@ -42,6 +43,8 @@ var equipped_weapon: WeaponData = null
 var owned_weapons: Array[StringName] = []
 var bag: Inventory = Inventory.new(BAG_SLOTS)
 var stash: Inventory = Inventory.new(STASH_SLOTS)
+## R5: guest rooms of the inn (Hearth level 6+).
+var inn: InnBook = InnBook.new()
 var day: int = 1
 var gold: int = 0
 ## Extra max health from food eaten in the tavern, for the next dungeon run (0 = none).
@@ -199,13 +202,18 @@ func get_hearth_table() -> HearthTable:
 	return HEARTH_TABLE
 
 
-## Data of the next level, or null at the maximum level.
+## Data of the next level, or null at the maximum level offered now (R5: levels 6–7 need the Ash Forest).
 func get_next_hearth_level() -> HearthLevelData:
-	return HEARTH_TABLE.get_level(hearth_level + 1)
+	return HEARTH_TABLE.get_level(hearth_level + 1) if hearth_level < get_hearth_level_cap() else null
 
 
 func is_hearth_max_level() -> bool:
-	return hearth_level >= HEARTH_TABLE.max_level()
+	return hearth_level >= get_hearth_level_cap()
+
+
+## Highest Hearth level offered now: 5 until the Ash Forest is unlocked, then 7 (R5).
+func get_hearth_level_cap() -> int:
+	return HEARTH_TABLE.offered_max_level(is_area_id_unlocked)
 
 
 ## KINDLE_OK when the next level can be paid now, else the first reason it cannot
@@ -218,6 +226,8 @@ func get_kindle_block() -> StringName:
 		return KINDLE_NEED_GOLD
 	if stash.count_of(HEARTH_TABLE.cost_item) < next.ember_cost:
 		return KINDLE_NEED_EMBER
+	if next.wood_cost > 0 and stash.count_of(HEARTH_TABLE.wood_item) < next.wood_cost:
+		return KINDLE_NEED_WOOD
 	return KINDLE_OK
 
 
@@ -229,8 +239,11 @@ func kindle_hearth(free: bool = false) -> bool:
 		return false
 	if not free:
 		stash.remove(HEARTH_TABLE.cost_item, next.ember_cost)
+		if next.wood_cost > 0:
+			stash.remove(HEARTH_TABLE.wood_item, next.wood_cost)
 		add_gold(-next.gold_cost)
 	hearth_level = next.level
+	_sync_inn_rooms()
 	if next.letter_key != &"" and not hearth_letters.has(next.letter_key):
 		hearth_letters.append(next.letter_key)
 	EventBus.hearth_level_changed.emit(hearth_level)
@@ -576,7 +589,52 @@ func add_gold(amount: int) -> void:
 
 func advance_day() -> void:
 	day += 1
+	_settle_inn()
 	EventBus.day_changed.emit(day)
+
+
+## R5: a served customer takes a free room for the night (when the inn has rooms and they stay at
+## inns: CustomerData.breakfast_item). Returns true when they checked in.
+func check_in_lodger(customer: CustomerData) -> bool:
+	if customer == null or customer.breakfast_item == null or inn.check_in(customer.id) < 0:
+		return false
+	EventBus.toast_requested.emit(tr(&"TOAST_INN_CHECK_IN") % tr(customer.name_key))
+	return true
+
+
+## R5: serves the breakfast of room `index` from the stash: tip + affinity, the lodger leaves.
+## Returns false (and changes nothing) when the room is not waiting or the dish is missing.
+func serve_breakfast(index: int) -> bool:
+	if index < 0 or index >= inn.room_count() or inn.get_state(index) != InnBook.RoomState.BREAKFAST:
+		return false
+	var customer: CustomerData = CustomerDB.get_customer(inn.get_guest(index))
+	if customer == null or customer.breakfast_item == null or not stash.remove(customer.breakfast_item, 1):
+		return false
+	inn.finish_breakfast(index)
+	add_gold(HEARTH_TABLE.breakfast_tip)
+	add_affinity(customer, HEARTH_TABLE.breakfast_points)
+	EventBus.sfx_requested.emit(&"coin")
+	EventBus.toast_requested.emit(tr(&"TOAST_INN_BREAKFAST") % [tr(customer.name_key), HEARTH_TABLE.breakfast_tip])
+	return true
+
+
+## Morning: lodgers pay rent (warm rooms burn 1 Ash Wood each for more), yesterday's leave.
+func _settle_inn() -> void:
+	var paying: Array[StringName] = inn.start_new_day()
+	if paying.is_empty():
+		return
+	var total: int = 0
+	var warm: bool = HEARTH_TABLE.has_warm_rooms(hearth_level)
+	for guest: StringName in paying:
+		total += HEARTH_TABLE.room_rent
+		if warm and stash.remove(HEARTH_TABLE.wood_item, 1):
+			total += HEARTH_TABLE.warm_room_bonus
+	add_gold(total)
+	EventBus.toast_requested.emit(tr(&"TOAST_INN_RENT") % [paying.size(), total])
+
+
+func _sync_inn_rooms() -> void:
+	inn.set_room_count(HEARTH_TABLE.inn_rooms(hearth_level))
 
 
 ## Moves everything from the bag into the stash. Items that do not fit stay in the bag.
@@ -625,6 +683,7 @@ func _clear_session() -> void:
 	forge_discount_percent = 0
 	play_time = 0.0
 	unlocked_areas.clear()
+	inn.clear()
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1
@@ -698,6 +757,7 @@ func to_dict() -> Dictionary:
 		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
 		"play_time": snappedf(play_time, 0.1),
 		"unlocked_areas": unlocked_areas.map(func(id: StringName) -> String: return String(id)),
+		"inn_rooms": inn.to_save(),
 	}
 
 
@@ -749,6 +809,9 @@ func from_dict(data: Dictionary) -> void:
 		unlock_area(StringName(str(id)), false)
 	if foreman_defeated:
 		unlock_area(FOREST_AREA, false)
+	# Saves from before R5 have no inn: empty rooms for the Hearth level.
+	inn.from_save(data.get("inn_rooms", []))
+	_sync_inn_rooms()
 	# Saves from before S5 have no play time.
 	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)
 	# Saves from before S3 have no quests. Unknown quest ids are dropped.
