@@ -236,6 +236,11 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | Id | Asset | Canvas | Animation (hướng × frame) | Ưu tiên | Placeholder | Prompt PixelLab dự kiến (mô tả riêng) |
 |---|---|---|---|---|---|---|
 | ASSET-090 | `env_map_board` Bảng bản đồ (cạnh cửa quán) | 32×32 | 1 | P2 | Bảng gỗ 2 chân, giấy sáng, 3 dấu xám/xanh rêu/tím + ghim đỏ | `wooden notice board on two posts with a pinned hand-drawn map, three marked places, red pin, warm tavern light` |
+| ASSET-091 | `tls_ash_forest` đất tro ↔ cây chết (16 ô Wang) | 16×16 ×16 | 1 | P2 | Ô 0: nền xanh đêm có đốm tro; ô 1: tán cây tròn tối viền sáng, gốc nâu | `lower: cold ash-covered forest ground, grey-blue; upper: dense dead trees seen from above, charred grey canopies, no leaves` |
+| ASSET-092 | `tls_ash_forest_floor_variants` (lá tro, rễ, gốc cây nhỏ) | 16×16 ×6 | 1 | P3 | — | `forest floor with ash leaves`, `exposed roots`, `small burnt stump` |
+| ASSET-093 | `env_lantern` Đèn Lồng (tắt / cháy) | 16×32 | tắt 1, cháy 1×4 | P2 | Cột nâu + đèn sắt; kính xám (tắt) / kính vàng cam (cháy) + quầng sáng | `old iron lantern on a wooden post, glass panes`; bản cháy: `warm flame inside, glow` |
+| ASSET-094 | `env_forest_exit` Biển chỉ đường về quán | 16×32 | 1 | P2 | Cột nâu, tấm gỗ có mũi tên sáng | `wooden road sign with an arrow, worn, ash on top` |
+| ASSET-095 | `vfx_ash_fog` hạt sương trôi (trang trí trên shader sương) | 32×32 | 1×8 | P3 | Chưa có (shader tự vẽ) | `drifting grey ash fog wisps, seamless, transparent` |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 

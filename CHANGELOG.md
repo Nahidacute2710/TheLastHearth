@@ -4,6 +4,11 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Rừng Tro (R0–R5)
 
+### R1 — Rừng Tro (2026-12-11)
+- Khu mới Rừng Tro: 8 phòng mẫu ghép ngẫu nhiên, cây là vật cản, lối hẹp và khoảng trống, khoảng trống boss ở cuối.
+- Sương Tro che mọi thứ xa Maren; quái lấy đà vẫn hiện trên sương và có âm báo.
+- Đèn Lồng: thắp bằng 1 Than Hồng, cả phòng sáng tới hết chuyến. Đi từ bảng bản đồ tự mang theo tối đa 3 Than Hồng.
+
 ### R0 — Bảng bản đồ (2026-12-11)
 - Bảng bản đồ cạnh cửa quán: Mỏ Bỏ Hoang / Rừng Tro (mở khi hạ Quản Đốc Rỗng lần đầu, lưu vào save) / Tàn Tích (chưa mở). Nắp hầm vẫn xuống mỏ.
 - Mọi khu dùng chung luật chết và mang đồ của mỏ.

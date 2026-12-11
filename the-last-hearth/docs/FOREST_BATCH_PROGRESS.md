@@ -9,7 +9,7 @@
 | Phần | Nhánh | Trạng thái |
 |---|---|---|
 | R0 — Bảng bản đồ | `forest/r0-map-board` | ✅ Xong |
-| R1 — Rừng Tro: phòng, Sương Tro, Đèn Lồng | `forest/r1-forest` | ○ |
+| R1 — Rừng Tro: phòng, Sương Tro, Đèn Lồng | `forest/r1-forest` | ✅ Xong |
 | R2 — Sói Tro, Gốc Rễ Rỗng, Đốm Tro | `forest/r2-enemies` | ○ |
 | R3 — Gỗ Tro, Quả Mọng Đêm, Nhựa Cây, Rìu Tiều Phu, món mới | `forest/r3-resources` | ○ |
 | R4 — Boss Lão Gạc Tro | `forest/r4-boss` | ○ |
@@ -24,3 +24,12 @@
 - `GameState.unlocked_areas` (lưu `"unlocked_areas"`, save cũ đã hạ Quản Đốc tự mở rừng, không đổi `save_version`), `unlock_area()` + `EventBus.area_unlocked` + thông báo; `pack_for_area()` lấy Than Hồng từ kho vào túi khi lên đường (dùng ở R1).
 - `SceneRouter.has_level()`, `is_expedition()`, `in_expedition()`: luật chết, mang đồ, sang ngày, buff món ăn áp cho mọi khu (trước đây chỉ `DUNGEON`).
 - Test: `tests/test_map_board.gd` (5).
+
+### R1 — ✅ (2026-12-11)
+- Tách phần ghép phòng của mỏ thành `RoomDungeon` (`scripts/core/room_dungeon.gd`): ghép theo seed, cửa, ô trống thành tường, phòng boss + cổng, đồ nhiệm vụ, navigation. `AbandonedMine` chỉ còn seed và chọn vỉa (hành vi mỏ không đổi, test mỏ vẫn đạt). `QuestData.area_level_id` (mặc định mỏ) để nhiệm vụ đặt đồ đúng khu.
+- `AshForest` (`scenes/dungeon/ash_forest.tscn`): 8 phòng mẫu + phòng đầu (đường về) + khoảng trống boss, sinh bằng `tools/gen_forest_rooms.py` (cây là ô tường của tileset rừng, có lối hẹp và khoảng trống; script tự kiểm mọi ô đi được). Biển chỉ đường ở phòng đầu đưa về cửa trước quán (spawn `front_door`).
+- Sương Tro: `AshFog` (`scenes/dungeon/ash_fog.gd` + `resources/shaders/ash_fog.gdshader`). Bán kính nhìn 88 px 🧪, viền mờ 28 px 🧪, độ đặc 0,9 🧪. Quái ngoài vùng sáng bị ẩn; quái đang lấy đà hiện lên trên sương (âm lấy đà vẫn phát). Đường ngắm, vật bay, vạch báo đòn vẽ trên sương (z ≥ 4).
+- Đèn Lồng (`scenes/dungeon/lantern.tscn`): 1 Than Hồng trong túi, cả phòng sáng tới hết chuyến, luôn thấy qua sương. Phòng đầu sáng sẵn. Chọn Rừng Tro ở bảng bản đồ mang theo tối đa 3 Than Hồng.
+- Phím debug: Alt+F1 mở và vào rừng, Alt+F2 vào lại rừng cùng seed, Alt+F3 tới cửa boss rừng, Alt+F5 +3 Than Hồng vào túi, Alt+F12 thắp mọi đèn. (`scenes/main/forest_debug_tools.gd`; không dùng Alt+F4 và F11.)
+- Test: `tests/test_ash_forest.gd` (7: 40 seed đi được, cùng seed, bảng → rừng → về quán, chết mất túi, sương, đèn, phím debug).
+- Ảnh chụp (xvfb, 1280×720): vùng sáng quanh Maren và phòng có đèn thắp hiện rõ; phần còn lại tối, đèn chưa thắp vẫn thấy. **Cần kiểm tra thủ công trong editor:** độ đặc sương và cảm giác tìm đường.

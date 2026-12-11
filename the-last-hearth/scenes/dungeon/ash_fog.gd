@@ -1,0 +1,125 @@
+class_name AshFog
+extends Node2D
+## Ash Fog (R1): the forest is dark except within `vision_radius` of the player, in rooms whose
+## lantern is lit (for the rest of the run) and around extra lights (R4: the boss's antlers).
+## Enemies in the dark are hidden. Telegraphs stay readable: an enemy winding up is shown above the
+## fog (its wind-up sound plays anyway), and telegraph lines, ground markers and projectiles of the
+## forest enemies draw above FOG_Z.
+## The look is one rectangle over the layout with resources/shaders/ash_fog.gdshader; what is lit is
+## decided here (is_point_lit), so it can be tested without rendering.
+
+## Fog draws above entities (z 0) and below telegraphs (z FOG_Z + 1 and up).
+const FOG_Z: int = 3
+const ABOVE_FOG_Z: int = FOG_Z + 1
+const MAX_LIT_ROOMS: int = 16
+const MAX_LIGHTS: int = 4
+const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
+
+## Clear sight around the player (px) 🧪. A food buff can add to it (GameState.get_food_fog_vision_bonus).
+@export var vision_radius: float = 88.0
+## Width of the soft edge of the clear circle (px) 🧪.
+@export var softness: float = 28.0
+## Phase 2 of the boss (R4) multiplies the player's clear radius by this (thicker fog).
+var thickness_factor: float = 1.0
+
+var _target: Node2D = null
+var _bounds: Rect2 = Rect2()
+var _lit_rooms: Array[Rect2] = []
+## id -> Vector3(x, y, radius) in global px.
+var _lights: Dictionary[StringName, Vector3] = {}
+var _material: ShaderMaterial = null
+
+
+func _ready() -> void:
+	z_as_relative = false
+	z_index = FOG_Z
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	material = _material
+
+
+func setup(target: Node2D, bounds: Rect2) -> void:
+	_target = target
+	_bounds = bounds
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if _target == null or not is_instance_valid(_target):
+		return
+	_update_material()
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Enemy = node as Enemy
+		if enemy != null:
+			_update_enemy(enemy)
+
+
+func get_vision_radius() -> float:
+	return (vision_radius + GameState.get_food_fog_vision_bonus()) * thickness_factor
+
+
+## Lights a room for the rest of the run (global rect).
+func light_room(rect: Rect2) -> void:
+	if _lit_rooms.has(rect):
+		return
+	if _lit_rooms.size() >= MAX_LIT_ROOMS:
+		push_warning("AshFog: more than %d lit rooms." % MAX_LIT_ROOMS)
+		return
+	_lit_rooms.append(rect)
+
+
+func is_room_lit(rect: Rect2) -> bool:
+	return _lit_rooms.has(rect)
+
+
+## Adds or moves a round light (global position, radius px). An empty radius removes it.
+func set_light(id: StringName, at: Vector2, radius: float) -> void:
+	if radius <= 0.0:
+		_lights.erase(id)
+	elif _lights.has(id) or _lights.size() < MAX_LIGHTS:
+		_lights[id] = Vector3(at.x, at.y, radius)
+
+
+## True when `point` (global) can be seen: near the player, in a lit room or near an extra light.
+func is_point_lit(point: Vector2) -> bool:
+	if _target != null and is_instance_valid(_target) and point.distance_to(_target.global_position) <= get_vision_radius():
+		return true
+	for rect: Rect2 in _lit_rooms:
+		if rect.has_point(point):
+			return true
+	for light: Vector3 in _lights.values():
+		if point.distance_to(Vector2(light.x, light.y)) <= light.z:
+			return true
+	return false
+
+
+## Shown in the light, or while showing a telegraph (then drawn above the fog).
+func _update_enemy(enemy: Enemy) -> void:
+	var lit: bool = is_point_lit(enemy.global_position)
+	var telegraphing: bool = enemy.is_telegraphing()
+	enemy.visible = lit or telegraphing or enemy.is_dead()
+	enemy.z_index = ABOVE_FOG_Z if telegraphing and not lit else 0
+
+
+func _update_material() -> void:
+	_material.set_shader_parameter(&"player_pos", _target.global_position)
+	_material.set_shader_parameter(&"radius", get_vision_radius())
+	_material.set_shader_parameter(&"softness", softness)
+	var rects: Array[Vector4] = []
+	for rect: Rect2 in _lit_rooms:
+		rects.append(Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+	while rects.size() < MAX_LIT_ROOMS:
+		rects.append(Vector4.ZERO)
+	_material.set_shader_parameter(&"lit_rects", rects)
+	_material.set_shader_parameter(&"lit_count", _lit_rooms.size())
+	var lights: Array[Vector3] = []
+	lights.assign(_lights.values())
+	while lights.size() < MAX_LIGHTS:
+		lights.append(Vector3.ZERO)
+	_material.set_shader_parameter(&"lights", lights)
+	_material.set_shader_parameter(&"light_count", _lights.size())
+
+
+func _draw() -> void:
+	if _bounds.size != Vector2.ZERO:
+		draw_rect(Rect2(to_local(_bounds.position), _bounds.size), Color.WHITE)

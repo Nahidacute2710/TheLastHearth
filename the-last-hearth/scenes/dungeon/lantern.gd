@@ -1,0 +1,59 @@
+class_name Lantern
+extends StaticBody2D
+## Lantern standing in an Ash Forest room (R1). Lighting it costs Ember Coal from the bag; then the
+## whole room stays lit for the rest of the run (the level listens to `lit`). Always drawn above
+## the fog so it can be found in the dark.
+
+signal lit
+
+const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
+
+@export var coal_cost: int = 1
+@export var unlit_texture: Texture2D
+@export var lit_texture: Texture2D
+
+var is_lit: bool = false
+
+@onready var _sprite: Sprite2D = %Sprite
+@onready var _glow: Sprite2D = %Glow
+@onready var _interactable: Interactable = $Interactable
+
+
+func _ready() -> void:
+	z_index = AshFog.ABOVE_FOG_Z
+	_interactable.interacted.connect(_on_interacted)
+	_refresh()
+
+
+## Lights it (taking the coal from the bag unless `free`). Returns false when it cannot.
+func light(free: bool = false) -> bool:
+	if is_lit:
+		return false
+	if not free:
+		if GameState.bag.count_of(EMBER_COAL) < coal_cost:
+			return false
+		GameState.bag.remove(EMBER_COAL, coal_cost)
+	is_lit = true
+	_refresh()
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	lit.emit()
+	return true
+
+
+func get_prompt_key() -> StringName:
+	return _interactable.prompt_key
+
+
+func _on_interacted(_actor: Node2D) -> void:
+	if light():
+		EventBus.toast_requested.emit(tr(&"TOAST_LANTERN_LIT"))
+	elif not is_lit:
+		EventBus.toast_requested.emit(tr(&"TOAST_LANTERN_NEED_COAL"))
+
+
+func _refresh() -> void:
+	_sprite.texture = lit_texture if is_lit else unlit_texture
+	_glow.visible = is_lit
+	_interactable.enabled = not is_lit
+	if is_lit:
+		EventBus.interactable_unavailable.emit(_interactable)

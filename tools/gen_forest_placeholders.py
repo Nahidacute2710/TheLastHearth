@@ -98,7 +98,49 @@ def map_board():
     return c.save("environments/tavern/env_map_board_placeholder.png")
 
 
-SPRITES = [map_board]
+def forest_tiles():
+    """R1 tileset: tile 0 ash ground (cold blue-grey with ash specks), tile 1 dead tree seen from
+    above (round dark canopy with a lighter rim and a brown trunk showing at the bottom)."""
+    c = Canvas(32, 16)
+    c.rect(0, 0, 15, 15, rgba(17))
+    for (x, y) in ((2, 3), (9, 1), (13, 7), (5, 10), (11, 13), (1, 14), (7, 6)):
+        c.set(x, y, rgba(14))
+    c.rect(16, 0, 31, 15, rgba(17))
+    c.disc(24, 7, 7.5, rgba(18))
+    c.disc(23, 6, 5.5, rgba(15))
+    c.disc(22, 5, 2.5, rgba(14))
+    c.rect(23, 12, 25, 15, rgba(9))
+    return c.save("tilesets/tls_ash_forest_placeholder.png")
+
+
+def lantern(lit):
+    """R1: iron lantern on a post. Unlit: grey glass. Lit: yellow-orange glass with a halo."""
+    c = Canvas(16, 32)
+    c.rect(7, 12, 8, 31, rgba(8))
+    c.rect(4, 4, 11, 13, rgba(16))
+    c.rect(5, 6, 10, 11, rgba(2) if lit else rgba(14))
+    if lit:
+        c.rect(6, 7, 9, 10, rgba(1))
+    c.rect(6, 2, 9, 3, rgba(16))
+    c.outline(rgba(19))
+    return c.save("environments/forest/env_lantern_%s_placeholder.png" % ("lit" if lit else "unlit"))
+
+
+def forest_exit():
+    """R1: wooden signpost with an arrow pointing back up the road (the way home)."""
+    c = Canvas(16, 32)
+    c.rect(7, 10, 8, 31, rgba(8))
+    c.rect(2, 6, 13, 11, rgba(6))
+    c.rect(3, 8, 10, 9, rgba(1))
+    c.set(11, 8, rgba(1))
+    c.set(11, 9, rgba(1))
+    c.set(10, 7, rgba(1))
+    c.set(10, 10, rgba(1))
+    c.outline(rgba(19))
+    return c.save("environments/forest/env_forest_exit_placeholder.png")
+
+
+SPRITES = [map_board, forest_tiles, lambda: lantern(False), lambda: lantern(True), forest_exit]
 
 if __name__ == "__main__":
     for draw in SPRITES:

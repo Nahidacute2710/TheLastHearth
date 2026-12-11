@@ -14,6 +14,7 @@ extends Node
 ## Ctrl+F6: forge the carried weapon one level up for free (S0)
 ## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
 ## Ctrl+F9: show the first-play hints again (clears the hint flags) · Ctrl+F10: replay the intro (S4)
+## Alt+F keys (Lô Rừng Tro): see forest_debug_tools.gd.
 ## Ctrl+F1: reach the demo goal (Foreman beaten, Hearth level 4, screen not seen yet); the screen opens in the tavern (S5)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
@@ -44,6 +45,9 @@ func _ready() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	# Alt+F keys belong to ForestDebugTools (R1).
+	if key.alt_pressed:
 		return
 	if key.shift_pressed:
 		_handle_shift_key(key.physical_keycode)

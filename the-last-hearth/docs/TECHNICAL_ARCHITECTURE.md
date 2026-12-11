@@ -254,6 +254,12 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Một khu chọn được khi đã mở và `SceneRouter.has_level(level_id)`. `SceneRouter.is_expedition(id)` = mọi level trừ quán: GameState (cất túi, sang ngày), HintBanner, hồi máu của món ăn dùng hàm này thay cho so sánh với `DUNGEON`.
 - `MapBoard` (Interactable) phát `EventBus.map_board_requested(areas)`; `MapPanel` (UI trong Main) tạm dừng game, chọn khu → `GameState.pack_for_area()` → `SceneRouter.go_to(level_id, &"entrance")`.
 
+## 6.13 Rừng Tro (R1, 2026-12-11)
+- `RoomDungeon` (`scripts/core/room_dungeon.gd`, extends `Level`): ghép phòng theo `MineLayout`, mở cửa, lấp ô trống, phòng boss (`Enemy` có thuộc tính `arena`) + `BossGate`, đồ nhiệm vụ (`QuestData.area_level_id` khớp `area_level_id` của level), navigation. Lớp con: `_take_seed()`, `_remember_seed()`, `_choose_resources()`, `_nav_obstacles()`, `_after_build()`. `AbandonedMine` và `AshForest` kế thừa; mỗi lớp có `static next_seed/last_seed/start_at_boss_gate` riêng.
+- `AshFog` (Node2D, `z_index` tuyệt đối 3): một hình chữ nhật phủ cả layout với shader `ash_fog.gdshader` (vị trí player, bán kính, tối đa 16 phòng sáng, 4 nguồn sáng tròn). Logic sáng/tối ở `is_point_lit()` (test được không cần render). Mỗi frame: quái ngoài vùng sáng `visible = false`; quái `is_telegraphing()` hiện với `z_index` 4. Quy ước: mọi báo đòn và vật bay của quái rừng có `z_index` ≥ 4.
+- `Lantern` (StaticBody2D, `z_index` 4): phát `lit`; `AshForest` nối `lit` → `AshFog.light_room(rect phòng)`.
+- `ForestDebugTools` (node trong Main): phím Alt+F; `DebugTools` bỏ qua phím có Alt.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).

@@ -15,6 +15,8 @@ enum State { NONE, ACTIVE, DONE }
 ## Quest item placed in a random mine room (not the start or boss room) while the quest is active and
 ## the player does not have it yet. Should be a quest item (kept on death).
 @export var item: ItemData
+## R5: the expedition level the item lies in (SceneRouter id: &"dungeon" mine, &"forest" Ash Forest).
+@export var area_level_id: StringName = &"dungeon"
 @export var reward_gold: int = 0
 ## Affinity points with the quest giver on turn-in.
 @export var reward_affinity: int = 0

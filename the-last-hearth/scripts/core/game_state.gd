@@ -167,6 +167,11 @@ func get_food_regen_interval() -> float:
 	return food_buff.buff_regen_interval if food_buff != null else 0.0
 
 
+## R3: extra clear sight in the Ash Fog (px) from the dish eaten for this run.
+func get_food_fog_vision_bonus() -> float:
+	return food_buff.buff_fog_vision if food_buff != null else 0.0
+
+
 func _set_food_buff(item: ItemData) -> void:
 	if food_buff == item:
 		return

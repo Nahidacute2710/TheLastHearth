@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/dungeon/ash_forest.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2_player"]
+[ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="3_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/interactions/level_door.tscn" id="4_door"]
+[ext_resource type="Texture2D" path="res://assets/environments/forest/env_forest_exit_placeholder.png" id="5_exit"]
+[ext_resource type="Script" path="res://scenes/dungeon/ash_fog.gd" id="6_fog"]
+
+[node name="AshForest" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Floor" type="TileMapLayer" parent="."]
+unique_name_in_owner = true
+tile_set = ExtResource("3_tileset")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+unique_name_in_owner = true
+tile_set = ExtResource("3_tileset")
+
+[node name="Navigation" type="NavigationRegion2D" parent="."]
+unique_name_in_owner = true
+
+[node name="FloorProps" type="Node2D" parent="."]
+
+[node name="ExitPath" parent="FloorProps" instance=ExtResource("4_door")]
+position = Vector2(64, 32)
+texture = ExtResource("5_exit")
+target_level = &"tavern"
+target_spawn = &"front_door"
+prompt_key = &"PROMPT_LEAVE_FOREST"
+
+[node name="Entities" type="Node2D" parent="."]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Player" parent="Entities" instance=ExtResource("2_player")]
+unique_name_in_owner = true
+position = Vector2(64, 72)
+
+[node name="Fog" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_fog")
+
+[node name="Spawns" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="default" type="Marker2D" parent="Spawns"]
+position = Vector2(64, 72)
+
+[node name="entrance" type="Marker2D" parent="Spawns"]
+position = Vector2(64, 72)

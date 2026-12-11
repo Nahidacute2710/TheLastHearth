@@ -189,6 +189,11 @@
 - Mọi khu cùng luật: seed riêng mỗi chuyến, chết mất túi (trừ đồ nhiệm vụ), về quán thì túi vào kho, sang ngày, buff món ăn dùng cho chuyến đó.
 - Lên đường tới Rừng Tro: Maren tự mang theo tối đa 3 🧪 Than Hồng từ kho (để thắp Đèn Lồng).
 
+### 5.8 Rừng Tro: phòng, Sương Tro, Đèn Lồng (R1, ✅ 2026-12-11)
+- Ghép ngẫu nhiên 4–6 trong 8 phòng mẫu + phòng đầu + khoảng trống boss ở cuối (sâu nhất), như mỏ. Cây là vật cản: lối hẹp 1–2 ô và khoảng trống rộng.
+- **Sương Tro:** chỉ thấy rõ trong bán kính ~5,5 ô quanh Maren 🧪; quái ngoài vùng đó bị che. Quái lấy đà luôn hiện lên trên sương và có âm báo, nên đòn nào cũng né được.
+- **Đèn Lồng:** mỗi phòng thường có 1 cái, luôn nhìn thấy. Thắp bằng 1 Than Hồng trong túi → cả phòng sáng tới hết chuyến. Phòng đầu sáng sẵn. Chọn Rừng Tro ở bảng bản đồ tự mang theo tối đa 3 Than Hồng (chết là mất, về thì vào lại kho).
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

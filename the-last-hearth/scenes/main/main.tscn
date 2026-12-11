@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/demo_end_screen.tscn" id="20_demo_end"]
 [ext_resource type="Script" path="res://scenes/main/play_clock.gd" id="21_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/map_panel.tscn" id="22_map_panel"]
+[ext_resource type="Script" path="res://scenes/main/forest_debug_tools.gd" id="23_forest_debug"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -77,6 +78,9 @@ library = ExtResource("12_sfx")
 
 [node name="DebugTools" type="Node" parent="."]
 script = ExtResource("3_debug")
+
+[node name="ForestDebugTools" type="Node" parent="."]
+script = ExtResource("23_forest_debug")
 
 [node name="PlayClock" type="Node" parent="."]
 script = ExtResource("21_clock")

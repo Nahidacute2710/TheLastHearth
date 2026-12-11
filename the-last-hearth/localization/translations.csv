@@ -269,3 +269,8 @@ AREA_ASH_FOREST_LOCKED,The road is blocked. Defeat the Hollow Foreman first.,Đ�
 AREA_ASHEN_RUINS,Ashen Ruins,Tàn Tích
 AREA_ASHEN_RUINS_DESC,Nobody comes back from there. Not yet.,Chưa ai trở về từ đó. Chưa phải lúc.
 TOAST_AREA_UNLOCKED,New place on the map board: %s,Bảng bản đồ có nơi mới: %s
+BUFF_FOG_VISION,+%d tiles of sight in the Ash Fog,Nhìn xa thêm %d ô trong Sương Tro
+PROMPT_LIGHT_LANTERN,Light the lantern (1 Ember Coal),Thắp đèn (1 Than Hồng)
+TOAST_LANTERN_NEED_COAL,No Ember Coal in the bag. Take some from the stash at the map board.,Túi không có Than Hồng. Lấy ở kho khi đi từ bảng bản đồ.
+TOAST_LANTERN_LIT,The lantern burns. This clearing stays lit.,Đèn đã cháy. Khoảng rừng này sáng tới hết chuyến.
+PROMPT_LEAVE_FOREST,Go back to the tavern,Về quán

@@ -152,6 +152,11 @@ func _after_move(_delta: float) -> void:
 	pass
 
 
+## True while the enemy shows a telegraph (wind-up, aim line...). R1: the Ash Fog shows it above the fog.
+func is_telegraphing() -> bool:
+	return _is_telegraphing()
+
+
 ## True while the enemy shows a visible wind-up (blinks).
 func _is_telegraphing() -> bool:
 	return state == State.WINDUP

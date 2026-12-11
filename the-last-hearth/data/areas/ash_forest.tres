@@ -9,3 +9,4 @@ name_key = &"AREA_ASH_FOREST"
 description_key = &"AREA_ASH_FOREST_DESC"
 level_id = &"forest"
 locked_hint_key = &"AREA_ASH_FOREST_LOCKED"
+pack_ember_coal = 3
