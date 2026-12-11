@@ -22,6 +22,9 @@ const STARTUP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.45)
 const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
 const SPECIALS: Dictionary[StringName, String] = {
 	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
+	&"knife_throw": "res://scenes/characters/specials/knife_throw_special.gd",
+	&"ground_slam": "res://scenes/characters/specials/ground_slam_special.gd",
+	&"axe_spin": "res://scenes/characters/specials/axe_spin_special.gd",
 }
 
 ## Returns the global aim point (set by Player); used by hold-to-repeat.
@@ -186,6 +189,11 @@ func get_special() -> WeaponSpecial:
 	return _special
 
 
+## True while the special keeps Maren from normal attacks (e.g. the cleaver is in the air).
+func blocks_attack_now() -> bool:
+	return _special != null and _special.blocks_attack()
+
+
 ## Any step (startup, active or recovery) or a running special.
 func is_swinging() -> bool:
 	return _phase != Phase.IDLE or (_special != null and _special.is_busy())
@@ -231,10 +239,19 @@ func can_dodge() -> bool:
 func cancel_for_dodge() -> void:
 	cancel_charge()
 	_buffered = false
-	if _special != null:
+	# A thrown knife keeps flying through a dodge; only a special Maren is performing is cancelled.
+	if _special != null and _special.is_busy():
 		_special.cancel()
 	if _phase != Phase.IDLE:
 		_end_step()
+
+
+## A special hit a creature outside the pivot hitbox (thrown knife, slam ring, spin): same feedback
+## and signal as a normal hit.
+func report_special_hit(hurtbox: HurtboxComponent, crit: bool) -> void:
+	if crit:
+		_crit_feedback(hurtbox.global_position)
+	attack_landed.emit(hurtbox)
 
 
 ## Maren was hit. Returns true when she staggers (false: a steady charge or an uninterruptible

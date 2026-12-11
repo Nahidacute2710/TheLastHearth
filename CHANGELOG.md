@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C1.3 — Đặc biệt của Dao, Búa, Rìu (2026-12-11)
+- Ném Dao Rồi Gọi Về (dao bay xuyên, bay về cắt lần nữa, tay không +10 % tốc độ), Nện Đất (sóng vòng không bị ngắt), Xoay Rìu (giữ để xoay, hất Sói đang vồ).
+- Dao bay và sóng Nện Đất làm rơi đá ném. Test `test_weapon_specials.gd` (6).
+
 ### C1.2 — Combo theo bước, tụ lực Búa, Bổ Giáp (2026-12-11)
 - `AttackStep` + `WeaponData` mới: mỗi vũ khí một chuỗi nhát riêng (Cuốc 3 nhát, Dao 4 nhát giữ chuột, Búa nặng, Rìu theo nhịp). Bỏ tụ lực chung; chỉ Búa tụ lực 3 cấp (phá giáp, choáng).
 - Chuột phải = đặc biệt (`WeaponSpecial`); Cuốc có Bổ Giáp. Dao đánh lén sau lưng.

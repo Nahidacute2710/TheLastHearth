@@ -14,6 +14,7 @@ var distance_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"enemy_projectile")
 	_hitbox.hit_landed.connect(_on_hit_landed)
 
 
@@ -40,6 +41,12 @@ func _physics_process(delta: float) -> void:
 	distance_left -= step.length()
 	if distance_left <= 0.0:
 		_break()
+
+
+## C1: a thrown knife or a slam ring knocks it out of the air.
+func shoot_down() -> void:
+	EventBus.sfx_requested.emit(&"ore_break")
+	_break()
 
 
 func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:

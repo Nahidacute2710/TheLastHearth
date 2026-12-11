@@ -295,3 +295,6 @@
 | 2026-12-11 | C1.2 | Lò Rèn giữ 3 cấp nhưng đổi sang trường mới (`timing_factor`, `radius_bonus`, `knockback_bonus`, `finisher_damage_bonus`, `charge_damage_bonus`) | Trường cũ (hồi đòn, tụ lực chung) đã bỏ; giá rèn giữ nguyên tới C4 | Claude |
 | 2026-12-11 | C1.2 | Ghi nợ kỹ thuật TECH-010 (2 script > 300 dòng), tách sau C1.3 | Không tách giữa lúc đang thêm đặc biệt để tránh sửa hai lần | Claude |
 | 2026-12-11 | C1.2 | Bot nhanh sau C1.2: 3 ván 0 vấn đề, nhưng bot "thường" cần ~5 lần mới hạ Quản Đốc cũ (1 ván chưa thắng trong 45 phút). Chấp nhận tạm, không chỉnh boss cũ | Quản Đốc và điểm hết demo được làm lại ở C2/C3; bot được dạy dùng combo/đặc biệt ở C1.6 | Claude |
+| 2026-12-11 | C1.3 | Ném Dao 🧪: hồi 3 s tính từ lúc bắt dao; né không gọi dao về; đổi vũ khí/chết thì dao về ngay và vẫn tính hồi; lượt về được tính đánh lén theo hướng dao bay (quái quay lưng về phía dao) | Thưởng việc ném qua quái rồi gọi về sau lưng chúng, đúng vai "đánh lén" của Dao | Claude |
+| 2026-12-11 | C1.3 | Nện Đất 🧪: lấy đà đi 20 %, đứng yên lúc sóng, thu 0,35 s, đẩy 320 | Cam kết rõ: đứng giữa đám đông chịu đòn để nện | Claude |
+| 2026-12-11 | C1.3 | Xoay Rìu 🧪: bị đánh trúng khi xoay thì dừng xoay (loạng choạng 0,3 s, tính hồi 8 s); nhát đầu sau 0,05 s | WEAPONS.md không nói; giữ rủi ro cho đòn đi chậm, tránh xoay xuyên mọi đòn | Claude |
