@@ -9,6 +9,8 @@ const GLOW: Color = Color(1.0, 0.5, 0.2)
 var hatch_time: float = 6.0
 var beetle_health: int = 4
 var beetle_scene: PackedScene = null
+## C3 playtest (Brood Mother phase 2): hatches a CoalHatchling that bursts on touch.
+var bursts: bool = false
 
 var _left: float = 0.0
 
@@ -35,6 +37,8 @@ func hatch() -> void:
 		var beetle_data: EnemyData = beetle.data.duplicate()
 		beetle_data.max_health = beetle_health
 		beetle_data.loot = []
+		if bursts:
+			beetle.set_script(CoalHatchling)
 		beetle.data = beetle_data
 		beetle.scale = Vector2.ONE * 0.75
 		SummonSpot.place(self, beetle, global_position, null)
@@ -52,4 +56,6 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_circle(Vector2(0, -4), radius, COLOR)
+	if bursts:
+		draw_arc(Vector2(0, -4), radius, 0.0, TAU, 12, Color(1.0, 0.3, 0.15), 1.0)
 	draw_circle(Vector2(0, -4), radius * clampf(1.0 - _left / maxf(hatch_time, 0.01), 0.1, 0.8), Color(GLOW, 0.7))

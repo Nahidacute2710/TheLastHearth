@@ -35,3 +35,40 @@ extends EnemyData
 ## Brood Mother: eggs hatch after this, into beetles with child_health.
 @export var child_delay: float = 6.0
 @export var child_health: int = 4
+
+@export_group("Phase 2 (C3 playtest)")
+## Health share where phase 2 starts (roar, 1 s invulnerable). 0 = no phase 2.
+@export var phase2_ratio: float = 0.5
+## Chance that a phase-2 special is a feint (no glint, stops short, then a real move).
+@export var feint_chance: float = 0.3
+## Pause after a feint before the real move.
+@export var feint_pause: float = 0.4
+## Wind-up of a follow-up move (second whip, second charge): still longer than the glint lead.
+@export var follow_windup: float = 0.45
+## Chain Overseer: Chain Spin wind-up and how often it may spin when Maren is close.
+@export var spin_windup: float = 0.6
+@export var spin_interval: float = 5.0
+## Chain Overseer: Hollow Miners called every `summon_interval` (at most `summon_max` alive).
+@export var summon_count: int = 2
+@export var summon_interval: float = 15.0
+@export var summon_max: int = 4
+## Demolisher: barrels of the phase-2 chain, hub distance and hub-to-barrel spread.
+@export var chain_barrels: int = 5
+@export var chain_reach: float = 64.0
+@export var chain_spread: float = 40.0
+## Demolisher: rocks per throw in phase 2 and their spread; backs off faster when Maren is close.
+@export var fan_count: int = 3
+@export var fan_degrees: float = 16.0
+@export var retreat_speed_factor: float = 1.5
+## Demolisher phase 2: Maren this close → it hops back `hop_distance` in `hop_time` (cooldown).
+@export var hop_distance: float = 64.0
+@export var hop_time: float = 0.25
+@export var hop_cooldown: float = 2.5
+## Demolisher: Maren right next to it → a kick (glints, `kick_damage`, pushes her away).
+@export var kick_range: float = 26.0
+@export var kick_windup: float = 0.5
+@export var kick_damage: int = 1
+@export var kick_push: float = 260.0
+@export var kick_cooldown: float = 2.0
+## Brood Mother: egg hatch time in phase 2 (hatchlings burst on touch).
+@export var child_delay_phase2: float = 4.0

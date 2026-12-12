@@ -33,6 +33,7 @@ const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
 const HURT_FLASH_TIME: float = 0.08
 const DEATH_FADE_TIME: float = 0.3
+const ROAR_COLOR: Color = Color(1.0, 0.3, 0.2)
 ## Tints for the C1 statuses (placeholder readability).
 const ARMOR_BROKEN_TINT: Color = Color(0.75, 0.85, 1.0)
 const STUN_TINT: Color = Color(1.0, 0.95, 0.45)
@@ -180,6 +181,22 @@ func avoid_fire(center: Vector2, radius: float) -> void:
 ## Shakes the sprite for a moment (armor break feedback).
 func shake(seconds: float) -> void:
 	_shake_left = maxf(_shake_left, seconds)
+
+
+## C3 playtest: a mini-boss changing phase. Stops what it was doing, shakes, shouts over its
+## head, and cannot be hurt for `seconds`; then chases again.
+func roar(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_cancel_attack()
+	_feint = false
+	velocity = Vector2.ZERO
+	_change_state(State.HURT)
+	_hold_left = seconds
+	_hurtbox.start_invulnerability(seconds)
+	shake(seconds)
+	EventBus.sfx_requested.emit(&"boss_roar")
+	WorldText.show_at(get_parent(), global_position + Vector2(0.0, -40.0), tr(&"MINIBOSS_ROAR"), ROAR_COLOR, seconds + 0.3)
 
 
 ## Stuns for `seconds`: cancels the attack, stands still. Ignored when EnemyData.stun_immune,

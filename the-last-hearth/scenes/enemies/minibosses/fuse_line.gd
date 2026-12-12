@@ -19,6 +19,10 @@ var barrels: int = 3
 var burn_time: float = 4.0
 var stamp_time: float = 1.0
 var player: Node2D = null
+## C3 playtest: a fuse waits unlit (the side fuses of a FuseChain) until `lit`; it can be cut anyway.
+var lit: bool = true
+var fuse_color: Color = FUSE_COLOR
+var fuse_width: float = 1.0
 
 var _left: float = 0.0
 var _stamped: float = 0.0
@@ -54,7 +58,8 @@ func _shape() -> Shape2D:
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
-	_left -= delta
+	if lit:
+		_left -= delta
 	if player != null and is_instance_valid(player) and _on_fuse(player.global_position):
 		_stamped += delta
 		if _stamped >= stamp_time:
@@ -76,8 +81,9 @@ func _on_fuse(at: Vector2) -> bool:
 
 func _draw() -> void:
 	var end: Vector2 = direction * length
-	draw_line(Vector2.ZERO, end, FUSE_COLOR, 1.0)
-	draw_circle(end * burnt_ratio(), 2.5, SPARK_COLOR)
+	draw_line(Vector2.ZERO, end, fuse_color, fuse_width)
+	if lit:
+		draw_circle(end * burnt_ratio(), 2.5, SPARK_COLOR)
 	for i: int in barrels:
 		var at: Vector2 = direction * length * float(i + 1) / float(barrels)
 		draw_rect(Rect2(at - BARREL_SIZE * 0.5 + Vector2(0, -4), BARREL_SIZE), BARREL_COLOR)

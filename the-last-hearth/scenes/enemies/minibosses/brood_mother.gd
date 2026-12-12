@@ -6,6 +6,10 @@ extends CoalBeetle
 ## on its back for `window_time` (instead of the normal stun). A hammer charge 2+ or an Armor Break
 ## on its belly then takes `success_damage_ratio` of its current health and breaks every egg.
 ## Missed → the eggs hatch at once. Eggs can also be broken one by one (2 hits).
+## Phase 2 (C3 playtest, at MiniBossData.phase2_ratio): roars, then charges twice in a row (re-aimed
+## at Maren between the two), eggs hatch after `child_delay_phase2` into CoalHatchlings that run at
+## Maren and burst on touch (glint first), and some charges are feints (charge line, no glint, no
+## sound, stops; a real re-aimed charge follows).
 
 signal flipped
 signal flip_ended(hit: bool)
@@ -13,13 +17,21 @@ signal flip_ended(hit: bool)
 const BEETLE_SCENE: PackedScene = preload("res://scenes/enemies/coal_beetle.tscn")
 const FLIP_TINT: Color = Color(1.0, 0.8, 0.5)
 const EGG_SPREAD: float = 22.0
+## Pause between the two charges of a pair.
+const FOLLOW_GAP: float = 0.15
 
 var flipped_over: bool = false
+var rage: MiniBossRage = null
 
 var _md: MiniBossData = null
 var _lay_left: float = 0.0
 var _eggs: Array = []
 var _flip_hit: bool = false
+var _windup_now: float = 0.9
+var _charge_follow: bool = false
+var _follow_delay: float = 0.0
+## The current charge is the second of a pair (or follows a feint).
+var _second: bool = false
 
 
 func _ready() -> void:
@@ -32,6 +44,40 @@ func _ready() -> void:
 	glint.position = Vector2(0.0, -20.0)
 	add_child(glint)
 	_lay_left = _md.special_interval * 0.5
+	_windup_now = data.windup_time
+	rage = MiniBossRage.new(self, _md.phase2_ratio)
+	rage.started.connect(func() -> void: _charge_follow = false)
+
+
+func is_feinting() -> bool:
+	return _feint
+
+
+func _start_attack_from_chase() -> void:
+	_begin_charge(false)
+
+
+func _begin_charge(follow_up: bool) -> void:
+	_second = follow_up
+	_feint = not follow_up and rage.is_raging() and randf() < _md.feint_chance
+	_windup_now = _md.follow_windup if follow_up else data.windup_time
+	_charge_direction = global_position.direction_to(target.global_position)
+	if _charge_direction == Vector2.ZERO:
+		_charge_direction = Vector2.RIGHT
+	var from: Vector2 = global_position + Vector2(0, -6)
+	var to: Vector2 = from + _charge_direction * CHARGE_LINE_RANGE
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, WORLD_MASK, [get_rid()]))
+	if not hit.is_empty():
+		to = hit["position"]
+	_charge_line.points = PackedVector2Array([Vector2(0, -6), to - global_position])
+	_charge_line.visible = true
+	_change_state(State.WINDUP)
+	if not _feint:
+		EventBus.sfx_requested.emit(data.windup_sfx)
+
+
+func _current_windup() -> float:
+	return _windup_now
 
 
 ## Eggs still waiting to hatch (freed ones dropped first, BUG-002).
@@ -60,7 +106,30 @@ func _process_attack(delta: float) -> void:
 		if _state_time >= _md.window_time:
 			_end_flip(false)
 		return
+	if state == State.WINDUP:
+		velocity = Vector2.ZERO
+		if _state_time >= _windup_now:
+			_charge_line.visible = false
+			if _feint:
+				_feint = false
+				_charge_follow = true
+				_follow_delay = _md.feint_pause
+				_change_state(State.RECOVER)
+				return
+			_body_hitbox.activate(data.dash_time)
+			_change_state(State.ATTACK)
+		return
+	if state == State.RECOVER and _charge_follow:
+		velocity = Vector2.ZERO
+		if _state_time >= _follow_delay:
+			_charge_follow = false
+			_begin_charge(true)
+		return
+	var was_charging: bool = state == State.ATTACK
 	super._process_attack(delta)
+	if was_charging and state == State.RECOVER and rage.is_raging() and not _second:
+		_charge_follow = true
+		_follow_delay = FOLLOW_GAP
 
 
 func _after_move(delta: float) -> void:
@@ -111,7 +180,8 @@ func _lay_eggs() -> void:
 	EventBus.sfx_requested.emit(&"egg_lay")
 	for i: int in _md.child_count:
 		var egg: CoalEgg = CoalEgg.new()
-		egg.hatch_time = _md.child_delay
+		egg.hatch_time = _md.child_delay_phase2 if rage.is_raging() else _md.child_delay
+		egg.bursts = rage.is_raging()
 		egg.beetle_health = _md.child_health
 		egg.beetle_scene = BEETLE_SCENE
 		get_parent().add_child(egg)

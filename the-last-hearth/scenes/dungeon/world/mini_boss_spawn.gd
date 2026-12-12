@@ -65,6 +65,8 @@ func _physics_process(_delta: float) -> void:
 	if fighting:
 		var health: HealthComponent = enemy.get_health()
 		EventBus.boss_fight_started.emit(name_key if name_key != &"" else enemy.data.name_key, health.current_health, health.max_health)
+		var md: MiniBossData = enemy.data as MiniBossData
+		EventBus.boss_phases_set.emit(PackedFloat32Array([md.phase2_ratio]) if md != null and md.phase2_ratio > 0.0 else PackedFloat32Array())
 	else:
 		EventBus.boss_fight_ended.emit(false)
 

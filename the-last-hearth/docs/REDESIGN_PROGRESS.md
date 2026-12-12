@@ -32,6 +32,7 @@
 | C3.2 Quản Đốc 3 pha | ✅ | b7299ea | 260 máu; Lò Than / Thợ Ca Đêm / Sập Trần; phần thưởng hạ lần đầu (Đỡ Lửa, Mảnh Ký Ức Mỏ 3, công thức Lẩu Than Hồng) |
 | C3.3 3 mini-boss thật | ✅ | xem git log | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than; thanh máu boss khi đánh |
 | C3.4 Bot đánh boss theo vòng lặp | ✅ | xem git log | `tests/bot/boss_bot.gd`; Húc qua bóng đá làm đá rơi ngay; Quét Xích/combo chậm hơn; BUG-013 (cổng Ctrl+F3) |
+| C3.6 Pha 2 mini-boss (D) + máu boss | ✅ | xem git log | Pha 2 ở 50 % cho 3 mini-boss (đòn mới + đòn giả); máu mini-boss +40 %, Quản Đốc 300; bot mini-boss `target=` |
 | C3.5 Sửa sau chơi thử (A+B+C) | ✅ | xem git log | Lò Than dạy bằng hình (thanh 3 nấc, bao than, vệt đường, "ĐẬP LÒ!", âm báo riêng, câu gợi ý Maren); BUG-014 Ném Đá nhắm Maren + đón đầu, quạt 3 ở pha 3; BUG-015 quái gọi ra mọc gần Maren, trồi 0,5 s, thấy ngay |
 
 ## Lịch sử thay đổi

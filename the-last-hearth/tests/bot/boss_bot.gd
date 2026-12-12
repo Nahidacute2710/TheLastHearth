@@ -2,6 +2,7 @@ extends SceneTree
 ## Boss bot (C3.4) runner: starts a new game and hands it to tests/bot/boss_fighter.gd, which fights
 ## the Hollow Foreman through its loops with simulated input. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1 tries=5
+## Mini-bosses (C3 playtest): add target=overseer|demolisher|brood (tests/bot/mini_boss_fighter.gd).
 ## Prints one line "BOSS_BOT {json}". Exit code 1 on an engine/script error or when the boss was never reached.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
@@ -23,7 +24,8 @@ func _start() -> void:
 	var errors: Logger = BotLogger.new() as Logger
 	OS.add_logger(errors)
 	var save_manager: Node = root.get_node("SaveManager")
-	var dir: String = "user://bot_saves/boss_bot/"
+	# One save folder per run so parallel runs never write the same file.
+	var dir: String = "user://bot_saves/boss_bot_%s_%s_%s/" % [given.get("target", "foreman"), given.get("style", "normal"), given.get("seed", "1")]
 	DirAccess.make_dir_recursive_absolute(dir)
 	save_manager.set(&"save_dir", dir)
 	save_manager.set(&"settings_dir", dir)
@@ -32,7 +34,8 @@ func _start() -> void:
 	root.add_child(main)
 	current_scene = main
 	main.call(&"start_new_game", false)
-	_fighter = (load("res://tests/bot/boss_fighter.gd") as GDScript).new()
+	var fighter_path: String = "res://tests/bot/mini_boss_fighter.gd" if given.has("target") else "res://tests/bot/boss_fighter.gd"
+	_fighter = (load(fighter_path) as GDScript).new()
 	_fighter.name = &"BossFighter"
 	root.add_child(_fighter)
 	_fighter.call(&"setup", given, errors)

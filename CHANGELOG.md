@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### Sau chơi thử C3 — Pha 2 mini-boss, máu boss (2026-12-12)
+- 3 mini-boss có pha 2 ở 50 % (gầm, bất tử 1 s), đòn mới và đòn giả: Đốc Công quất đôi, Xoay Xích, gọi thợ; Kẻ Phá Đá chuỗi 5 thùng có dây chính, quạt 3 hòn, nhảy lùi, đá văng; Bọ Mẹ húc đôi, trứng 4 s nở bọ con tự nổ.
+- Máu: mini-boss +40 %, Quản Đốc 300. Bot đo mini-boss (`boss_bot.gd -- target=...`).
+
 ### Sau chơi thử C3 — Lò Than, Ném Đá, quái gọi ra (2026-12-12)
 - Pha 1 Quản Đốc tự dạy: thanh nhiên liệu 3 nấc trên lò, Thợ Mang Than vác bao than + vệt chấm tới lò, hạ thợ thì rơi bao; đủ 3 nấc boss mới nạp; "ĐẬP LÒ!" nhấp nháy + âm báo riêng; đập lò vỡ tung tia lửa; câu gợi ý của Maren lần đầu.
 - BUG-014: Ném Đá nhắm Maren, đón đầu; pha 3 quạt 3 hòn. BUG-015: quái gọi ra mọc gần Maren, trồi lên 0,5 s, thấy ngay.

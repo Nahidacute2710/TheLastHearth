@@ -184,7 +184,7 @@ func test_phases_start_at_70_and_35_percent() -> void:
 	await wait(0.2)
 	_played().clear()
 	var full: int = boss.get_health().max_health
-	check_eq(full, 260, "260 health 🧪")
+	check_eq(full, 300, "300 health 🧪 (owner 2026-12-12: more health for the bosses)")
 	check_eq(_bar().call("get_marks"), PackedFloat32Array([0.7, 0.35]), "the bar marks where phases start")
 	boss.get_health().take_damage(full - int(full * 0.7) - 1)
 	check_eq(boss.phase, 1, "phase 1 above 70 %")

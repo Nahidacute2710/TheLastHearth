@@ -124,6 +124,8 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/test_room_bot.gd
 # Bot boss (C3.4, vài phút mỗi ván): Ctrl+F3 rồi đánh Quản Đốc theo vòng lặp, tối đa 5 lượt; in dòng BOSS_BOT {json}
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1
+# Bot mini-boss (sau chơi thử C3): target=overseer|demolisher|brood, mặc định tối đa 3 lượt
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1
 # Một ván, xem từng sự kiện (lệnh "Lặp lại" trong BOT_REPORT có sẵn seed)
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal verbose=1
 ```
