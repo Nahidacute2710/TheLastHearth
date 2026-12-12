@@ -134,6 +134,7 @@
 - **Chi tiết:** Tương tự nấu ăn nhưng ra trang bị/vật phẩm. Dùng chung khung `RecipeData` với trường `station_type` để phân biệt bếp/lò rèn.
 - **MVP:** ❌
 - **S0 — Lò Rèn (2026-12-04):** trạm trong quán, nâng cấp vũ khí đã có (không chế tạo đồ mới). Mỗi vũ khí 3 cấp hợp tính cách (Cuốc Chim cân bằng, Dao Phay Bếp tốc độ + chí mạng, Búa Thợ Rèn sát thương + đẩy lùi); giá vàng + Than Hồng tăng dần; cấp n cần lửa ≥ n + 2. Dữ liệu `WeaponUpgrade` trong `upgrades` của `WeaponData`. Cấp rèn lưu trong save, Chơi mới xóa. Giá và nhịp: `ECONOMY_BALANCING.md` mục 7.
+- **C4.1 — Mở khóa dần (2026-12-12):** Lò Rèn hiện từ lửa cấp 2 và giờ **rèn vũ khí mới** từ bản vẽ tìm trong mỏ (Dao Phay 1-7, Búa từ Kẻ Phá Đá); giá vũ khí chỉ chọn vũ khí đã rèn. Bếp chỉ hiện món đã có cuộn công thức. Lửa cấp 2 dạy Nổ Than. Chi tiết `redesign/UNLOCKS.md` mục 1b.
 
 ### 4.5 Nhân viên (Staff)
 - **Chi tiết:** Thuê NPC tự động phục vụ/nấu ăn, có chỉ số, có lương. Vận hành quán khi player ở dungeon, tạo thu nhập thụ động.

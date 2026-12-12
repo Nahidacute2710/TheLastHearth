@@ -33,6 +33,7 @@ func _give(gold: int, coal: int, hearth: int) -> void:
 	_state().call("add_gold", gold)
 	(_state().get("stash") as Inventory).add(load(COAL), coal)
 	_state().set("hearth_level", hearth)
+	tree.root.get_node("EventBus").hearth_level_changed.emit(hearth)
 
 
 func _use_forge() -> void:
@@ -153,13 +154,11 @@ func test_forge_panel_in_the_tavern() -> void:
 	await _use_forge()
 	check(_panel().call("is_open"), "panel opens")
 	check(tree.paused, "world paused")
-	check_eq(_panel().call("get_row_count"), 3, "three weapons")
+	check_eq(_panel().call("get_row_count"), 1, "C4.1: only the owned pickaxe (no blueprint found yet)")
 	check_eq(_panel().call("get_level_text", 0), "Pickaxe · level 0/3", "level text")
 	check_eq(_panel().call("get_next_text", 0), "Next: +1 damage", "next upgrade")
 	check_eq(_panel().call("get_cost_text", 0), "45 gold + 10 Ember Coal (have 25)", "cost text")
 	check_eq(_panel().call("get_button_text", 0), "Upgrade", "can upgrade")
-	check_eq(_panel().call("get_button_text", 1), "Not owned", "cleaver not owned")
-	check(not _panel().call("is_button_enabled", 1), "disabled")
 	_panel().call("press_upgrade", 0)
 	check_eq(_panel().call("get_level_text", 0), "Pickaxe · level 1/3", "level shown")
 	check_eq(_panel().call("get_cost_text", 0), "90 gold + 18 Ember Coal (have 15)", "next cost")
@@ -185,11 +184,45 @@ func test_forge_panel_in_the_tavern() -> void:
 	check(not tree.paused, "world runs again")
 
 
+func test_forge_stands_from_hearth_2_and_forges_found_blueprints() -> void:
+	await start_main()
+	TranslationServer.set_locale("en")
+	var forge: Node2D = level().find_child("Forge", true, false)
+	check(not forge.visible and not forge.call("is_available"), "C4.1: no forge at hearth 1")
+	_state().call("equip_weapon", load(PICKAXE))
+	await _use_forge()
+	check(not _panel().call("is_open"), "a hidden forge cannot be used")
+	_give(130, 20, 2)
+	check(forge.visible, "the forge stands at hearth 2")
+	var marker: NewMarker = forge.find_child("NewMarker", false, false) as NewMarker
+	check(not marker.is_shown(), "no sparkle without news")
+	# A mini-boss / chest grant: the blueprint flag + the forge sparkle.
+	WorldProp.give_grants(PackedStringArray(["blueprint_smith_hammer"]))
+	check(GameState.world.has(&"blueprint_smith_hammer"), "blueprint found")
+	check(marker.is_shown(), "the forge sparkles for the new blueprint")
+	await _use_forge()
+	check(not marker.is_shown(), "opening the forge clears the sparkle")
+	check_eq(_panel().call("get_row_count"), 2, "pickaxe + hammer blueprint")
+	check_eq(_panel().call("get_level_text", 1), "Blueprint: Smith Hammer", "blueprint row")
+	check_eq(_panel().call("get_cost_text", 1), "120 gold + 12 Ember Coal (have 20)", "craft cost")
+	check_eq(_panel().call("get_button_text", 1), "Forge", "can forge")
+	_panel().call("press_upgrade", 1)
+	check(_state().call("owns_weapon", &"smith_hammer"), "hammer forged")
+	check_eq(_state().get("equipped_weapon"), load(HAMMER), "and carried")
+	check_eq(_state().get("gold"), 10, "paid 120 gold")
+	check_eq(_coal(), 8, "paid 12 coal")
+	check_eq(_gold_text(), "10 gold", "HUD gold")
+	check_eq(_panel().call("get_level_text", 1), "Smith Hammer · level 0/3", "now an upgrade row")
+	_panel().call("close")
+	await wait_physics(2)
+	check_eq((level().find_child("WeaponRack", true, false).call("get_offered_weapons") as Array).size(), 2, "the rack now offers both weapons")
+
+
 func test_levels_save_load_and_reset_on_new_game() -> void:
 	await start_main()
 	_state().call("equip_weapon", load(PICKAXE))
-	_state().call("add_gold", 200)
-	_state().call("buy_weapon", load(HAMMER))
+	GameState.world.set_flag((load(HAMMER) as WeaponData).blueprint_flag)
+	_state().call("craft_weapon", load(HAMMER), true)
 	_state().call("upgrade_weapon", load(HAMMER), true)
 	_state().call("upgrade_weapon", load(HAMMER), true)
 	_state().call("upgrade_weapon", load(PICKAXE), true)

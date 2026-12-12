@@ -15,6 +15,8 @@ extends Resource
 @export var unlock_key: StringName = &""
 ## Part of the previous owner's letter revealed when this level is reached (empty = none).
 @export var letter_key: StringName = &""
+## C4.1: Tàn Lửa (skill id) learnt when this level is kindled (&"" = none).
+@export var grants_skill: StringName = &""
 
 @export_group("Effects")
 ## Extra dishes per cooking batch (each still uses the full recipe).

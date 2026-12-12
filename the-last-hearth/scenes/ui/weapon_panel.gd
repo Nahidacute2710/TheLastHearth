@@ -1,9 +1,9 @@
 class_name WeaponPanel
 extends Control
-## Weapon rack panel (L3), opened from the rack in the tavern. One row per weapon: icon, name,
-## short description and a button: "Carrying" (disabled) for the carried one, "Carry" for owned
-## ones, "Buy · N gold" for the rest (disabled, price in red, when gold is short). Buying also
-## carries the weapon. Pauses the world; Esc (pause) or Close closes it.
+## Weapon rack panel (L3), opened from the rack in the tavern. One row per owned weapon (C4.1:
+## nothing is sold here, weapons are forged at the Forge): icon, name, short description and a
+## button: "Carrying" (disabled) for the carried one, "Carry" for the others. Pauses the world;
+## Esc (pause) or Close closes it.
 
 const ICON_SIZE: Vector2 = Vector2(32, 32)
 const BUTTON_WIDTH: float = 112.0
@@ -134,21 +134,15 @@ func _refresh() -> void:
 			button.text = tr(&"WEAPON_RACK_EQUIPPED")
 			button.disabled = true
 			button.theme_type_variation = &"CompactButton"
-		elif GameState.owns_weapon(weapon.id):
-			button.text = tr(&"WEAPON_RACK_EQUIP")
-			button.disabled = false
 		else:
-			button.text = tr(&"WEAPON_RACK_BUY") % weapon.price
-			button.disabled = not GameState.can_buy_weapon(weapon)
-		button.modulate = Color(1.0, 0.55, 0.5) if button.disabled and not GameState.owns_weapon(weapon.id) else Color.WHITE
+			button.text = tr(&"WEAPON_RACK_EQUIP")
+			button.disabled = not GameState.owns_weapon(weapon.id)
 
 
 func _on_button_pressed(weapon: WeaponData) -> void:
 	if GameState.owns_weapon(weapon.id):
 		GameState.equip_weapon(weapon)
 		EventBus.sfx_requested.emit(&"pickup")
-	elif GameState.buy_weapon(weapon):
-		EventBus.sfx_requested.emit(&"coin")
 	_refresh()
 
 

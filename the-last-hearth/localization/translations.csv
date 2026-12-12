@@ -127,6 +127,11 @@ FORGE_NEED_HEARTH,Hearth level %d,Cần lửa cấp %d
 FORGE_NEED_GOLD,Not enough gold,Thiếu vàng
 FORGE_NEED_EMBER,Not enough coal,Thiếu than
 FORGE_UPGRADED,%s forged to level %d,%s đã rèn lên cấp %d
+FORGE_BLUEPRINT,Blueprint: %s,Bản vẽ: %s
+FORGE_COST_WOOD, + %d %s (have %d), + %d %s (có %d)
+FORGE_CRAFT_BUTTON,Forge,Rèn
+FORGE_NEED_WOOD,Not enough wood,Thiếu gỗ
+FORGE_CRAFTED,%s forged! It hangs on the rack now.,Đã rèn %s! Vũ khí đã treo trên giá.
 FORGE_HINT,"Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.","Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao."
 FORGE_RUSTY_PICKAXE_1,+1 damage,+1 sát thương
 FORGE_RUSTY_PICKAXE_2,"Faster swings, +1 mining","Vung nhanh hơn, +1 đào quặng"

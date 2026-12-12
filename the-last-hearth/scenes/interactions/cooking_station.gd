@@ -9,7 +9,9 @@ const BAR_OFFSET: Vector2 = Vector2(-12.0, -38.0)
 const BAR_BACK: Color = Color(0.0862745, 0.0784314, 0.109804)
 const BAR_FILL: Color = Color(0.95, 0.69, 0.29)
 
-## Recipes shown on the stove, in this order (locked ones are shown greyed out).
+const MARKER_OFFSET: Vector2 = Vector2(0, -44)
+
+## Recipes of the stove, in this order (C4.1: only the known ones are listed, see RecipeData.is_offered).
 @export var recipes: Array[RecipeData] = []
 
 ## Recipe being cooked (null when idle).
@@ -26,6 +28,11 @@ var _batch: int = 0
 
 func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
+	var marker: NewMarker = NewMarker.new()
+	marker.name = "NewMarker"
+	marker.flag = Unlocks.NEW_RECIPE
+	marker.position = MARKER_OFFSET
+	add_child(marker)
 
 
 func _process(delta: float) -> void:
@@ -114,6 +121,7 @@ func _draw() -> void:
 func _on_interacted(_actor: Node2D) -> void:
 	if _cooking or recipes.is_empty():
 		return
+	Unlocks.seen(Unlocks.NEW_RECIPE)
 	EventBus.cook_panel_requested.emit(self)
 
 

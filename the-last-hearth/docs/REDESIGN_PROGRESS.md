@@ -40,7 +40,8 @@
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
 | C4.0 Hết demo ở 2-13 | ✅ | 841851f | Chìa Sắt + cầu thang 2-13 → "ĐÀO TIẾP!" → màn hết demo trong mỏ; bản `demo` chặn tầng 3 |
-| C4 bot nhiều tầng | ✅ | xem git log | Bot mở cổng/rương/đồ cốt truyện, giải 3 câu đố, đánh mini-boss, bật thang máy, xuống cầu thang; `preset=demo` |
+| C4 bot nhiều tầng | ✅ | d2e2820 | Bot mở cổng/rương/đồ cốt truyện, giải 3 câu đố, đánh mini-boss, bật thang máy, xuống cầu thang; `preset=demo` |
+| C4.1 Mở khóa dần | ✅ | xem git log | `Unlocks`, món/vũ khí ẩn hẳn tới khi có cuộn/bản vẽ, rèn vũ khí ở Lò Rèn (lửa 2), lửa 2 dạy Nổ Than, dấu lấp lánh, thanh Hơi Ấm sau kỹ năng đầu, bảng bản đồ chỉ khu đã mở |
 
 ## Lịch sử thay đổi
 

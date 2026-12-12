@@ -1,7 +1,8 @@
 extends Node2D
-## Weapon rack in the tavern (L3). Holds every weapon; each hangs here while it is not carried
-## (dark = not bought yet). With nothing owned, interacting takes the first, free weapon (the Pickaxe);
-## after that it opens the WeaponPanel to buy weapons and choose the one to carry.
+## Weapon rack in the tavern (L3). Holds the weapons Maren owns; each hangs here while it is not
+## carried. With nothing owned, interacting takes the first, free weapon (the Pickaxe); after that
+## it opens the WeaponPanel to choose the one to carry. C4.1: nothing is sold here any more (new
+## weapons are forged from blueprints at the Forge) and weapons not forged yet are not shown.
 
 const SLOT_GAP: float = 12.0
 const SLOT_Y: float = -12.0
@@ -24,9 +25,12 @@ func _ready() -> void:
 	_build_slots()
 
 
-## The weapons on sale here now: R3 weapons tied to an area appear once that area is unlocked.
+## The weapons listed here now: the ones Maren owns (C4.1); before that, the free Pickaxe to take.
 func get_offered_weapons() -> Array[WeaponData]:
-	return GameState.offered_weapons(weapons)
+	var shown: Array[WeaponData] = Unlocks.rack_weapons(GameState.offered_weapons(weapons))
+	if shown.is_empty() and not weapons.is_empty():
+		shown.append(weapons[0])
+	return shown
 
 
 ## True when the weapon hangs on the rack (not carried).
@@ -67,7 +71,7 @@ func _refresh() -> void:
 
 
 func _on_weapon_equipped(_weapon: WeaponData) -> void:
-	_refresh()
+	_build_slots()  # a weapon just forged joins the rack
 
 
 func _on_area_unlocked(_area_id: StringName) -> void:

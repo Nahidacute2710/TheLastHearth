@@ -1,10 +1,11 @@
 extends "res://tests/test_case.gd"
-## L3: three weapons that play differently, bought at the tavern weapon rack and kept for good.
+## L3: three weapons that play differently, forged from blueprints (C4.1), carried from the tavern weapon rack and kept for good.
 
 const RACK_POS: Vector2 = Vector2(708, 386)
 const PICKAXE: String = "res://data/items/rusty_pickaxe.tres"
 const CLEAVER: String = "res://data/items/kitchen_cleaver.tres"
 const HAMMER: String = "res://data/items/smith_hammer.tres"
+const COAL: String = "res://data/items/ember_coal.tres"
 
 
 func _state() -> Node:
@@ -79,53 +80,56 @@ func test_first_use_takes_the_free_pickaxe_then_opens_the_panel() -> void:
 	await start_main()
 	TranslationServer.set_locale("en")
 	check_eq(_rack().call("get_prompt_key"), &"PROMPT_TAKE_PICKAXE", "first prompt: take the pickaxe")
-	check(not _rack().call("is_shown_as_owned", &"smith_hammer"), "unbought weapons hang dark")
+	check(not _rack().call("is_on_rack", &"smith_hammer"), "C4.1: unforged weapons do not hang at all")
 	await _use_rack()
 	check_eq(_state().get("equipped_weapon"), load(PICKAXE), "pickaxe taken")
 	check(not _panel().call("is_open"), "no panel the first time")
 	await _use_rack()
 	check(_panel().call("is_open"), "the panel opens after that")
 	check(tree.paused, "the world is paused")
-	check_eq(_panel().call("get_row_count"), 3, "three weapons")
+	check_eq(_panel().call("get_row_count"), 1, "C4.1: only the owned pickaxe is listed")
 	check_eq(_panel().call("get_button_text", 0), "Carrying", "pickaxe is carried")
 	check(not _panel().call("is_button_enabled", 0), "cannot pick the carried one")
-	check_eq(_panel().call("get_button_text", 1), "Buy · 60 gold", "cleaver price")
-	check(not _panel().call("is_button_enabled", 1), "cannot buy without gold")
-	check_eq(_panel().call("get_gold_text"), "You have 0 gold", "gold shown")
 	await tap(&"pause")
 	check(not _panel().call("is_open"), "Esc closes the panel")
 	check(not tree.paused, "the world runs again")
 
 
-func test_buy_and_switch_weapons() -> void:
+func test_forged_weapon_hangs_on_the_rack_and_switches() -> void:
 	await start_main()
 	TranslationServer.set_locale("en")
 	_state().call("equip_weapon", load(PICKAXE))
 	_state().call("add_gold", 100)
-	await _use_rack()
-	check(_panel().call("is_button_enabled", 1), "cleaver affordable")
-	check(not _panel().call("is_button_enabled", 2), "hammer too dear")
-	_panel().call("press_button", 1)
+	(_state().get("stash") as Inventory).add(load(COAL), 6)
+	var cleaver: WeaponData = load(CLEAVER)
+	check_eq(_state().call("get_craft_block", cleaver), GameState.CRAFT_NO_BLUEPRINT, "no blueprint yet")
+	check(not _state().call("craft_weapon", cleaver), "cannot forge without the blueprint")
+	GameState.world.set_flag(cleaver.blueprint_flag)
+	check(_state().call("craft_weapon", cleaver), "forged from the blueprint")
 	check_eq(_state().get("gold"), 40, "paid 60 gold")
+	check_eq((_state().get("stash") as Inventory).count_of(load(COAL)), 0, "paid 6 Ember Coal")
 	check_eq(_gold_text(), "40 gold", "HUD gold updated")
-	check_eq(_panel().call("get_gold_text"), "You have 40 gold", "panel gold updated")
-	check_eq(_state().get("equipped_weapon"), load(CLEAVER), "buying carries the cleaver")
+	check_eq(_state().get("equipped_weapon"), load(CLEAVER), "forging carries the cleaver")
+	check(not _state().call("craft_weapon", cleaver), "cannot forge twice")
+	await wait_physics(2)
+	check(_rack().call("is_on_rack", &"rusty_pickaxe") and not _rack().call("is_on_rack", &"kitchen_cleaver"), "rack shows what hangs there")
+	await _use_rack()
+	check_eq(_panel().call("get_row_count"), 2, "two owned weapons")
 	check_eq(_panel().call("get_button_text", 0), "Carry", "pickaxe can be carried again")
 	check_eq(_panel().call("get_button_text", 1), "Carrying", "cleaver carried")
-	check(_rack().call("is_on_rack", &"rusty_pickaxe") and not _rack().call("is_on_rack", &"kitchen_cleaver"), "rack shows what hangs there")
-	check(_rack().call("is_shown_as_owned", &"rusty_pickaxe"), "owned pickaxe hangs in colour")
 	_panel().call("press_button", 0)
 	check_eq(_state().get("equipped_weapon"), load(PICKAXE), "switch back for free")
 	check_eq(_state().get("gold"), 40, "switching costs nothing")
+	check(_rack().call("is_on_rack", &"kitchen_cleaver"), "cleaver now hangs on the rack")
 	_panel().call("close")
 
 
 func test_owned_weapons_survive_death_save_and_reset_on_new_game() -> void:
 	await start_main()
 	_state().call("equip_weapon", load(PICKAXE))
-	_state().call("add_gold", 200)
-	check(_state().call("buy_weapon", load(HAMMER)), "buy the hammer")
-	check(not _state().call("buy_weapon", load(HAMMER)), "cannot buy twice")
+	GameState.world.set_flag((load(HAMMER) as WeaponData).blueprint_flag)
+	check(_state().call("craft_weapon", load(HAMMER), true), "forge the hammer (free)")
+	check(not _state().call("craft_weapon", load(HAMMER), true), "cannot forge twice")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	player().call("get_health").call("take_damage", 99)

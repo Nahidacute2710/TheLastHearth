@@ -50,12 +50,16 @@ static func make_interactable(parent: Node2D, radius: float, key: StringName) ->
 
 ## Gives what a chest / note / mini-boss holds: "skill:<id>" unlocks a skill (a Tàn Lửa),
 ## anything else is a world flag (keys, recipe scrolls, blueprints, story items).
+## C4.1: a recipe scroll, a blueprint or a skill also lights the sparkle of its tavern station.
 static func give_grants(grants: PackedStringArray) -> void:
 	for grant: String in grants:
 		if grant.begins_with("skill:"):
 			GameState.unlock_skill(StringName(grant.trim_prefix("skill:")))
 		else:
 			GameState.world.set_flag(StringName(grant))
+		var sparkle: StringName = Unlocks.new_flag_for(grant)
+		if sparkle != &"":
+			GameState.world.set_flag(sparkle)
 
 
 func is_done() -> bool:

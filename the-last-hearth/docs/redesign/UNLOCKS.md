@@ -15,6 +15,13 @@
   - Lửa cấp 6–7 cần Gỗ Tro: dòng chi phí gỗ chỉ hiện khi đã mở Rừng Tro (như hiện nay).
 - Khi mở khóa: **thông báo nhỏ** (toast) "Công thức mới: Xiên Cánh Dơi" + biểu tượng chấm sáng trên đồ vật trong quán có thứ mới (bếp, lò rèn, giá, bàn thờ) tới khi mở xem.
 
+### 1b. Đã làm ở C4.1 (2026-12-12)
+
+- Lớp `Unlocks` (`scripts/core/unlocks.gd`): cuộn công thức = cờ thế giới `recipe_<id>` (`RecipeData.unlock_flag`), bản vẽ = `blueprint_<id>` (`WeaponData.blueprint_flag`), cho bởi rương / mini-boss qua `WorldProp.give_grants`. Món còn khóa (Lẩu Than trước Quản Đốc, Hầm Thịt Sói trước Lão Gạc) giờ **ẩn hẳn**.
+- Vũ khí mới **rèn ở Lò Rèn** từ bản vẽ (`GameState.craft_weapon`; Dao Phay 60 vàng + 6 Than Hồng, Búa 120 + 12, Rìu 100 + 10 + 6 Gỗ Tro 🧪, Rìu không cần bản vẽ, mở theo Rừng Tro). Giá vũ khí chỉ chọn vũ khí đã rèn; bỏ hẳn nút mua.
+- Lò Rèn hiện từ lửa cấp 2; lửa cấp 2 dạy **Nổ Than** (`HearthLevelData.grants_skill`). Thanh Hơi Ấm chỉ vẽ khi đã có kỹ năng.
+- Dấu lấp lánh `NewMarker` (cờ `new_recipe` / `new_blueprint` / `new_skill`) trên bếp, lò rèn, bàn thờ; mở bảng thì tắt. Bảng bản đồ chỉ liệt kê khu đã mở.
+
 ## 2. Bảng mở khóa theo nhịp chơi
 
 Giả định 🧪: một ngày = 1 chuyến 7–10 phút + 2–3 phút ở quán ≈ **10–12 phút**. Cột "Chuyến" đếm chuyến xuống hầm.
@@ -107,3 +114,4 @@ Xem [SKILLS.md](SKILLS.md) mục 5. Tóm tắt theo ngày: Nổ Than (2), Bướ
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-11 | 0.1 | C0: luật ẩn hẳn, bảng mở khóa theo ngày/phút, nguồn món/vũ khí/kỹ năng/khu |
+| 2026-12-12 | 0.2 | C4.1 làm xong: mục 1b |

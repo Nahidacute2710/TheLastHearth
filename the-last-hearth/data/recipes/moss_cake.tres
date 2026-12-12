@@ -24,3 +24,4 @@ result = ExtResource("3_result")
 result_count = 1
 cook_time = 2.0
 requires_foreman = false
+unlock_flag = &"recipe_moss_cake"

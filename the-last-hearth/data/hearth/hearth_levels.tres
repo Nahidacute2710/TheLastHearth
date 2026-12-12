@@ -20,6 +20,7 @@ gold_cost = 30
 ember_cost = 5
 unlock_key = &"HEARTH_UNLOCK_2"
 letter_key = &"LETTER_HEARTH_2"
+grants_skill = &"coal_blast"
 cook_batch_bonus = 1
 cook_time_factor = 0.6
 

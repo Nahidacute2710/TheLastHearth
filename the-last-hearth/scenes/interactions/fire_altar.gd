@@ -15,6 +15,11 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
+	var marker: NewMarker = NewMarker.new()
+	marker.name = "NewMarker"
+	marker.flag = Unlocks.NEW_SKILL
+	marker.position = Vector2(0, -26)
+	add_child(marker)
 	EventBus.skills_changed.connect(_refresh)
 	_refresh()
 
@@ -43,6 +48,7 @@ func _refresh() -> void:
 
 func _on_interacted(_actor: Node2D) -> void:
 	if visible:
+		Unlocks.seen(Unlocks.NEW_SKILL)
 		EventBus.skill_altar_requested.emit()
 
 

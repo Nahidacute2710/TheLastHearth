@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4.1 — Mở khóa dần (2026-12-12)
+- Ngày 1 chỉ có Súp Nấm và Cuốc Chim. Món mới hiện khi nhặt cuộn công thức, vũ khí mới rèn ở Lò Rèn từ bản vẽ tìm trong mỏ (không còn mua ở giá). Lò Rèn xuất hiện từ lửa cấp 2, lửa cấp 2 dạy Nổ Than. Bếp, lò rèn, bàn thờ lấp lánh khi có thứ mới. Thanh Hơi Ấm hiện sau kỹ năng đầu. Bảng bản đồ chỉ liệt kê khu đã mở.
+
 ### C4 — Bot đi hết các tầng Mỏ (2026-12-12)
 - Bot chơi thử giờ mở cổng có chìa, mở rương, nhặt đồ cốt truyện, giải câu đố Đèn Ca / van hơi / xe goòng, bật trạm thang máy, đánh mini-boss bằng chiến thuật của bot mini-boss (`tests/bot/bot_mini_tactics.gd`), xuống cầu thang tới màn hết demo. Preset mới `preset=demo`.
 

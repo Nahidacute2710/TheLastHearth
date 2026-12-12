@@ -32,26 +32,25 @@ func _use_board() -> void:
 	await wait_physics(2)
 
 
-func test_board_lists_mine_open_forest_locked_ruins_not_open() -> void:
+func test_board_lists_only_known_areas() -> void:
 	await start_main()
 	await _use_board()
 	var panel: Node = _panel()
 	check(panel.call("is_open"), "the board opens the map panel")
 	check(tree.paused, "the world pauses while choosing")
-	check_eq(panel.call("get_row_count"), 3, "mine, forest, ruins")
+	check_eq(panel.call("get_row_count"), 1, "C4.1: only the mine; unknown areas are hidden, not locked")
 	check(panel.call("is_button_enabled", 0), "the mine can be chosen")
 	check_eq(panel.call("get_button_text", 0), tr(&"MAP_BOARD_GO"), "mine: set out")
-	check(not panel.call("is_button_enabled", 1), "the forest is locked at first")
-	check_eq(panel.call("get_button_text", 1), tr(&"MAP_BOARD_LOCKED"), "forest: locked")
-	check_eq(panel.call("get_detail_text", 1), tr(&"AREA_ASH_FOREST_LOCKED"), "forest: says how to open it")
-	check(not panel.call("is_button_enabled", 2), "the ruins cannot be chosen")
-	check_eq(panel.call("get_button_text", 2), tr(&"MAP_BOARD_NOT_OPEN"), "ruins: not open yet")
-	TranslationServer.set_locale("vi")
-	await tree.process_frame
-	check_eq(panel.call("get_button_text", 2), "Chưa mở", "Vietnamese: not open yet")
-	check_eq(tr(&"AREA_ASH_FOREST"), "Rừng Tro", "Vietnamese area name")
 	panel.call("close")
 	check(not tree.paused, "closing resumes the world")
+	_state().call("unlock_area", &"ash_forest")
+	await _use_board()
+	check_eq(panel.call("get_row_count"), 2, "mine + forest once the forest opens; ruins still hidden")
+	check(panel.call("is_button_enabled", 1), "the forest can be chosen")
+	TranslationServer.set_locale("vi")
+	await tree.process_frame
+	check_eq(tr(&"AREA_ASH_FOREST"), "Rừng Tro", "Vietnamese area name")
+	panel.call("close")
 
 
 func test_choosing_the_mine_goes_down_and_the_hatch_still_works() -> void:

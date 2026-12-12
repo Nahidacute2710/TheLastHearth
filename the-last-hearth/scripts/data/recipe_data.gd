@@ -14,11 +14,14 @@ extends Resource
 @export var requires_area: StringName = &""
 ## R4: shown locked until the Ash Antler has been defeated once.
 @export var requires_antler: bool = false
+## C4.1: world flag of the recipe scroll that teaches it (&"" = known from the start).
+@export var unlock_flag: StringName = &""
 
 
-## False while the stove should not list it at all (its area is still locked, R3).
+## False while the stove should not list it at all: its area is still locked (R3), or Maren does not
+## know it yet (C4.1: unknown dishes are hidden, never shown locked).
 func is_offered() -> bool:
-	return GameState.is_area_id_unlocked(requires_area)
+	return GameState.is_area_id_unlocked(requires_area) and is_unlocked() and Unlocks.is_recipe_known(self)
 
 
 func is_unlocked() -> bool:

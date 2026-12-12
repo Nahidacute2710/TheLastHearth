@@ -75,21 +75,26 @@ func test_moss_and_wings_follow_the_bag_rules() -> void:
 func test_each_dish_lists_its_buff_in_the_cook_panel() -> void:
 	await start_main()
 	_stash().call("add", _item("glow_moss"), 2)
+	var stove: Node = level().find_child("CookingStation", true, false)
+	check_eq((stove.call("get_offered_recipes") as Array).size(), 1, "C4.1: day 1 the stove knows only the stew")
+	GameState.world.set_flag(&"recipe_moss_tea")
+	check_eq((stove.call("get_offered_recipes") as Array).size(), 2, "the tea scroll adds the tea")
 	player().global_position = STOVE_POS
 	await wait_physics(5)
 	await tap(&"interact")
 	var panel: Node = main.find_child("CookPanel", true, false)
-	check_eq(panel.call("get_row_count"), 5, "five recipes on the stove")
+	check_eq(panel.call("get_row_count"), 2, "stew + tea on the stove")
 	check(not panel.call("is_button_enabled", 0), "stew missing mushrooms")
-	check(not panel.call("is_button_enabled", 1), "skewer missing wings")
-	check(panel.call("is_button_enabled", 2), "tea can be cooked with 2 moss")
-	check_eq(panel.call("get_needs_text", 2), "Needs: 2 Glowing Moss (have 2)", "tea needs line")
-	check(not panel.call("is_button_enabled", 4), "hotpot locked")
-	await cook_in_panel(2)
-	check(level().find_child("CookingStation", true, false).call("is_cooking"), "tea is cooking")
+	check(panel.call("is_button_enabled", 1), "tea can be cooked with 2 moss")
+	check_eq(panel.call("get_needs_text", 1), "Needs: 2 Glowing Moss (have 2)", "tea needs line")
+	await cook_in_panel(1)
+	check(stove.call("is_cooking"), "tea is cooking")
 	await wait(2.5)
 	check_eq(_stash().call("count_of", _item("glow_moss_tea")), 1, "tea in the stash")
 	check_eq(_stash().call("count_of", _item("glow_moss")), 0, "moss used")
+	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_cake"]:
+		GameState.world.set_flag(flag)
+	check_eq((stove.call("get_offered_recipes") as Array).size(), 4, "every mine scroll: four dishes (hotpot still hidden)")
 
 
 func test_buff_texts() -> void:
@@ -189,14 +194,14 @@ func test_hotpot_unlocks_after_the_foreman() -> void:
 	await wait_physics(5)
 	await tap(&"interact")
 	var panel: Node = main.find_child("CookPanel", true, false)
-	check_eq(panel.call("get_needs_text", 4), "Defeat the Hollow Foreman to learn this dish", "locked row text")
-	check(not panel.call("is_button_enabled", 4), "locked button")
+	check_eq(panel.call("get_row_count"), 1, "C4.1: the locked hotpot is hidden, not shown locked")
 	panel.call("close")
 	_state().call("record_foreman_kill", &"LETTER_FOREMAN")
 	check(hotpot.is_unlocked(), "unlocked after the Foreman")
 	await tap(&"interact")
-	check(panel.call("is_button_enabled", 4), "hotpot can be cooked now")
-	await cook_in_panel(4)
+	check_eq(panel.call("get_row_count"), 4, "stew + hotpot + the two forest dishes (the Foreman opens the forest)")
+	check(panel.call("is_button_enabled", 1), "hotpot can be cooked now")
+	await cook_in_panel(1)
 	check(stove.call("is_cooking"), "hotpot cooking")
 
 

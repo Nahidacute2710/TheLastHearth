@@ -4,6 +4,8 @@ extends Control
 ## level (x/3), what the next level gives, its cost (gold + Ember Coal, have/need) and an Upgrade
 ## button. When the upgrade cannot be bought the button is disabled and says why (not owned,
 ## max level, Hearth Flame level, gold, coal). Pauses the world; Esc (pause) or Close closes it.
+## C4.1: a weapon whose blueprint was found but not forged yet has a Forge row instead (cost in
+## gold + Ember Coal (+ Ash Wood), GameState.craft_weapon); forging it also carries it.
 
 const ICON_SIZE: Vector2 = Vector2(32, 32)
 const BUTTON_WIDTH: float = 112.0
@@ -26,6 +28,7 @@ func _ready() -> void:
 	EventBus.forge_panel_requested.connect(open)
 	EventBus.gold_changed.connect(_on_state_changed.unbind(1))
 	EventBus.weapon_upgraded.connect(_on_state_changed.unbind(2))
+	EventBus.weapon_equipped.connect(_on_state_changed.unbind(1))
 	GameState.stash.changed.connect(_on_state_changed)
 	_close_button.pressed.connect(close)
 
@@ -152,6 +155,9 @@ func _refresh() -> void:
 	var coal_have: int = GameState.stash.count_of(coal)
 	for i: int in _buttons.size():
 		var weapon: WeaponData = _weapons[i]
+		if not GameState.owns_weapon(weapon.id):
+			_refresh_craft_row(i, weapon, coal, coal_have)
+			continue
 		var level: int = GameState.get_weapon_level(weapon.id)
 		var next: WeaponUpgrade = GameState.get_next_upgrade(weapon)
 		var block: StringName = GameState.get_upgrade_block(weapon)
@@ -166,6 +172,32 @@ func _refresh() -> void:
 		button.disabled = block != GameState.UPGRADE_OK
 		button.text = _button_text(block, next)
 		button.modulate = SHORT_COLOR if button.disabled and block != GameState.UPGRADE_MAX_LEVEL else Color.WHITE
+
+
+## A blueprint row: "Blueprint: <name>", the cost and a Forge button (or why it cannot be forged).
+func _refresh_craft_row(i: int, weapon: WeaponData, coal: ItemData, coal_have: int) -> void:
+	var block: StringName = GameState.get_craft_block(weapon)
+	_level_labels[i].text = tr(&"FORGE_BLUEPRINT") % tr(weapon.name_key)
+	_next_labels[i].text = tr(weapon.description_key)
+	_cost_labels[i].visible = true
+	var cost: String = tr(&"FORGE_COST") % [weapon.craft_gold, weapon.craft_coal, tr(coal.name_key), coal_have]
+	if weapon.craft_wood > 0:
+		var wood: ItemData = GameState.get_hearth_table().wood_item
+		cost += tr(&"FORGE_COST_WOOD") % [weapon.craft_wood, tr(wood.name_key), GameState.stash.count_of(wood)]
+	_cost_labels[i].text = cost
+	_cost_labels[i].modulate = SHORT_COLOR if block != GameState.CRAFT_OK else Color.WHITE
+	var button: Button = _buttons[i]
+	button.disabled = block != GameState.CRAFT_OK
+	match block:
+		GameState.CRAFT_NEED_GOLD:
+			button.text = tr(&"FORGE_NEED_GOLD")
+		GameState.CRAFT_NEED_EMBER:
+			button.text = tr(&"FORGE_NEED_EMBER")
+		GameState.CRAFT_NEED_WOOD:
+			button.text = tr(&"FORGE_NEED_WOOD")
+		_:
+			button.text = tr(&"FORGE_CRAFT_BUTTON")
+	button.modulate = SHORT_COLOR if button.disabled else Color.WHITE
 
 
 func _button_text(block: StringName, next: WeaponUpgrade) -> String:
@@ -192,7 +224,11 @@ func _focus_first_enabled() -> void:
 
 
 func _on_upgrade_pressed(weapon: WeaponData) -> void:
-	if GameState.upgrade_weapon(weapon):
+	if not GameState.owns_weapon(weapon.id):
+		if GameState.craft_weapon(weapon):
+			EventBus.sfx_requested.emit(&"coin")
+			EventBus.toast_requested.emit(tr(&"FORGE_CRAFTED") % tr(weapon.name_key))
+	elif GameState.upgrade_weapon(weapon):
 		EventBus.sfx_requested.emit(&"coin")
 		EventBus.toast_requested.emit(tr(&"FORGE_UPGRADED") % [tr(weapon.name_key), GameState.get_weapon_level(weapon.id)])
 	_refresh()

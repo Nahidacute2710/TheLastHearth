@@ -76,6 +76,11 @@ func get_slot_state(slot: SkillData.Slot) -> Dictionary:
 	}
 
 
+## C4.1: the Warmth bar shows once Maren knows her first Tàn Lửa (UNLOCKS.md §1).
+func is_warmth_shown() -> bool:
+	return visible and GameState.skills.has_any()
+
+
 ## State of the special slot as drawn (tests): visible and cooldown ratio.
 func get_special_state() -> Dictionary:
 	return {"visible": visible and _has_special, "cooldown": _special_ratio}
@@ -119,7 +124,8 @@ func _on_skill_failed(slot: int) -> void:
 
 
 func _draw() -> void:
-	_draw_bar()
+	if is_warmth_shown():
+		_draw_bar()
 	var index: int = 0
 	if _has_special:
 		_draw_special(SLOTS_ORIGIN)

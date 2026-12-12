@@ -3,6 +3,8 @@ extends Control
 ## Map board panel (R0): one row per area with its name, a line of text and a button. "Set out"
 ## for open areas; locked areas show how to open them, areas without a level show "not open yet".
 ## Choosing an area packs what it needs (AreaData.pack_ember_coal) and goes there.
+## C4.1: only areas Maren knows are listed (unlocked ones); the Ruins and a still-locked Ash Forest
+## are not shown at all.
 ## Pauses the world; Esc (pause) or Close closes it.
 
 const BUTTON_WIDTH: float = 112.0
@@ -37,7 +39,10 @@ func _notification(what: int) -> void:
 func open(areas: Array[AreaData]) -> void:
 	if visible or get_tree().paused:
 		return
-	_areas = areas
+	_areas = []
+	for area: AreaData in areas:
+		if GameState.is_area_unlocked(area):
+			_areas.append(area)
 	_build_rows()
 	show()
 	get_tree().paused = true

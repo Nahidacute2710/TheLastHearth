@@ -511,19 +511,22 @@ func _breakfast_ready() -> bool:
 	return false
 
 
-## Buy, carry or forge a weapon, keeping gold for the next Hearth level.
+## Craft, carry or upgrade a weapon, keeping gold for the next Hearth level.
 func _weapon_task(level: Node) -> Dictionary:
 	var rack: Node2D = level.find_child("WeaponRack", true, false)
 	var reserve: int = 0
 	var next: HearthLevelData = GameState.get_next_hearth_level()
 	if next != null:
 		reserve = next.gold_cost
+	var forge: Node2D = level.find_child("Forge", true, false)
 	for id: StringName in WEAPON_ORDER:
 		var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
 		if not GameState.is_area_id_unlocked(weapon.requires_area):
-			continue  # not on the rack yet
-		if not GameState.owns_weapon(id) and GameState.can_buy_weapon(weapon) and GameState.gold >= weapon.price + reserve:
-			return _at(rack, &"buy", Vector2(0, 14), {"weapon": id})
+			continue  # not offered yet
+		# C4.1: new weapons are forged from a found blueprint, never bought.
+		if forge != null and Unlocks.is_forge_open() and GameState.get_craft_block(weapon) == GameState.CRAFT_OK \
+				and GameState.gold >= weapon.craft_gold + reserve:
+			return _at(forge, &"forge", Vector2(0, 16), {"weapon": id})
 	var best: StringName = &""
 	for id: StringName in WEAPON_ORDER:
 		if GameState.owns_weapon(id):

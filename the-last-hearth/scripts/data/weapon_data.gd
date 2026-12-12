@@ -94,10 +94,19 @@ extends ItemData
 @export var upgrades: Array[WeaponUpgrade] = []
 
 @export_group("Rack")
-## Gold to buy it at the tavern weapon rack (0 = free). Blueprints replace buying in C4.
+## Before C4.1: gold to buy it at the weapon rack. Now only "0 = the free starting weapon"; new
+## weapons are forged from blueprints (craft_* below).
 @export var price: int = 0
 ## Short description shown on the weapon rack.
 @export var description_key: StringName = &""
+
+@export_group("Blueprint")
+## C4.1: world flag of the blueprint (chest, mini-boss); &"" = known once its area is open.
+@export var blueprint_flag: StringName = &""
+## Cost of forging it at the Forge (gold, Ember Coal and Ash Wood from the stash).
+@export var craft_gold: int = 0
+@export var craft_coal: int = 0
+@export var craft_wood: int = 0
 
 
 ## Damage this weapon deals to a fallen trunk with a normal hit.

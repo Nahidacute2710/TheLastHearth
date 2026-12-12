@@ -58,6 +58,13 @@ const UPGRADE_MAX_LEVEL: StringName = &"max_level"
 const UPGRADE_NEED_HEARTH: StringName = &"need_hearth"
 const UPGRADE_NEED_GOLD: StringName = &"need_gold"
 const UPGRADE_NEED_EMBER: StringName = &"need_ember"
+## C4.1: forging a new weapon from its blueprint (get_craft_block).
+const CRAFT_OK: StringName = &""
+const CRAFT_OWNED: StringName = &"owned"
+const CRAFT_NO_BLUEPRINT: StringName = &"no_blueprint"
+const CRAFT_NEED_GOLD: StringName = &"need_gold"
+const CRAFT_NEED_EMBER: StringName = &"need_ember"
+const CRAFT_NEED_WOOD: StringName = &"need_wood"
 
 var equipped_weapon: WeaponData = null
 ## Weapons bought (or taken) at the rack: kept for good, also after death. Ids, in order of getting them.
@@ -133,15 +140,33 @@ func owns_weapon(id: StringName) -> bool:
 	return owned_weapons.has(id)
 
 
-func can_buy_weapon(weapon: WeaponData) -> bool:
-	return weapon != null and not owns_weapon(weapon.id) and gold >= weapon.price
+## C4.1: why `weapon` cannot be forged from its blueprint now (CRAFT_OK when it can).
+func get_craft_block(weapon: WeaponData) -> StringName:
+	if weapon == null or owns_weapon(weapon.id):
+		return CRAFT_OWNED
+	if not Unlocks.is_blueprint_known(weapon):
+		return CRAFT_NO_BLUEPRINT
+	if gold < weapon.craft_gold:
+		return CRAFT_NEED_GOLD
+	if stash.count_of(HEARTH_TABLE.cost_item) < weapon.craft_coal:
+		return CRAFT_NEED_EMBER
+	if weapon.craft_wood > 0 and stash.count_of(HEARTH_TABLE.wood_item) < weapon.craft_wood:
+		return CRAFT_NEED_WOOD
+	return CRAFT_OK
 
 
-## Pays for `weapon` and carries it. Returns false and changes nothing when it is owned or gold is short.
-func buy_weapon(weapon: WeaponData) -> bool:
-	if not can_buy_weapon(weapon):
+## Forges `weapon` from its blueprint (gold + Ember Coal + Ash Wood from the stash) and carries it.
+## `free` skips the cost (debug, tests), not the blueprint. Returns false and changes nothing when
+## it cannot.
+func craft_weapon(weapon: WeaponData, free: bool = false) -> bool:
+	var block: StringName = get_craft_block(weapon)
+	if block != CRAFT_OK and not (free and block != CRAFT_OWNED and block != CRAFT_NO_BLUEPRINT):
 		return false
-	add_gold(-weapon.price)
+	if not free:
+		stash.remove(HEARTH_TABLE.cost_item, weapon.craft_coal)
+		if weapon.craft_wood > 0:
+			stash.remove(HEARTH_TABLE.wood_item, weapon.craft_wood)
+		add_gold(-weapon.craft_gold)
 	equip_weapon(weapon)
 	EventBus.autosave_requested.emit()
 	return true
@@ -275,6 +300,8 @@ func kindle_hearth(free: bool = false) -> bool:
 		add_gold(-next.gold_cost)
 	hearth_level = next.level
 	_sync_inn_rooms()
+	if next.grants_skill != &"" and unlock_skill(next.grants_skill):
+		world.set_flag(Unlocks.NEW_SKILL)
 	if next.letter_key != &"" and not hearth_letters.has(next.letter_key):
 		hearth_letters.append(next.letter_key)
 	EventBus.hearth_level_changed.emit(hearth_level)
