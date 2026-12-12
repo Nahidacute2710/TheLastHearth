@@ -265,7 +265,7 @@ func test_mini_boss_gives_key_and_skill_then_comes_back_weaker() -> void:
 	var boss: Enemy = spawn.enemy
 	check(boss != null and boss.has_meta(&"mini_boss"), "an elite stands in 1-10")
 	var full: int = boss.get_health().max_health
-	check_eq(full, boss.data.max_health * 4, "4 x health the first time")
+	check_eq(full, boss.data.max_health, "C3: its own health the first time")
 	boss.get_health().take_damage(full)
 	await wait_physics(3)
 	check(_world().has(&"key_copper"), "copper key")
@@ -275,7 +275,7 @@ func test_mini_boss_gives_key_and_skill_then_comes_back_weaker() -> void:
 	spawn = _entity(mine, "MiniBossSpawn", &"1-10") as MiniBossSpawn
 	await wait_physics(2)
 	check(not spawn.is_first_fight(), "a rematch")
-	check_eq(spawn.enemy.get_health().max_health, roundi(spawn.enemy.data.max_health * 4 * 0.7), "70 % health")
+	check_eq(spawn.enemy.get_health().max_health, roundi(spawn.enemy.data.max_health * 0.7), "70 % health")
 
 
 func test_stairs_and_lift_between_floors() -> void:

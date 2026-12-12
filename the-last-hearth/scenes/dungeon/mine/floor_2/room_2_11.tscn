@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_mine_placeholder_tileset"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="3_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="4_hollow_thrower"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/hollow_demolisher.tscn" id="4_hollow_demolisher"]
 
 [node name="MineRoom_2-11" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -22,9 +22,10 @@ tile_set = ExtResource("2_mine_placeholder_tileset")
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("3_mini_boss_spawn")
-enemy_scene = ExtResource("4_hollow_thrower")
+enemy_scene = ExtResource("4_hollow_demolisher")
 flag_id = &"miniboss_2_11"
-health_factor = 4.0
+health_factor = 1.0
+size_factor = 1.25
 name_key = &"MINIBOSS_DEMOLITION"
 grants = PackedStringArray("key_iron", "blueprint_smith_hammer")
 notes = PackedStringArray("ITEM_KEY_IRON", "ITEM_BLUEPRINT_HAMMER")

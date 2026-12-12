@@ -1,7 +1,8 @@
 class_name MiniBossSpawn
 extends Node2D
-## Placeholder mini-boss of a fixed floor (C2; the real ones with their own moves come in C3):
-## a bigger, tougher, red-tinted copy of a normal enemy. The first kill sets `flag_id` and gives
+## Mini-boss of a fixed floor (C2; C3.3: the real ones are their own scenes in
+## scenes/enemies/minibosses/ with health_factor 1): a bigger, red-tinted elite. While it fights it
+## shows the boss bar (its name and health). The first kill sets `flag_id` and gives
 ## the room's rewards (keys / story / skill flags with toasts, items dropped). From the next day it
 ## is back with 70 % of that health and only drops Ember Coal (MINE_LEVEL_DESIGN.md §1.4).
 
@@ -24,6 +25,7 @@ const ELITE_TINT: Color = Color(1.0, 0.55, 0.5)
 
 var enemy: Enemy = null
 var _first: bool = true
+var _engaged: bool = false
 
 
 func _ready() -> void:
@@ -49,6 +51,31 @@ func _spawn() -> void:
 	var full: int = maxi(roundi(enemy.data.max_health * health_factor * (1.0 if _first else REMATCH_HEALTH)), 1)
 	health.reset(full)
 	health.died.connect(_on_died, CONNECT_ONE_SHOT)
+	health.health_changed.connect(_on_health_changed)
+
+
+## C3.3: the boss bar shows while the mini-boss fights Maren (out of IDLE / SEARCH / RETURN).
+func _physics_process(_delta: float) -> void:
+	if enemy == null or not is_instance_valid(enemy) or enemy.is_dead():
+		return
+	var fighting: bool = enemy.state not in [Enemy.State.IDLE, Enemy.State.SEARCH, Enemy.State.RETURN]
+	if fighting == _engaged:
+		return
+	_engaged = fighting
+	if fighting:
+		var health: HealthComponent = enemy.get_health()
+		EventBus.boss_fight_started.emit(name_key if name_key != &"" else enemy.data.name_key, health.current_health, health.max_health)
+	else:
+		EventBus.boss_fight_ended.emit(false)
+
+
+func is_engaged() -> bool:
+	return _engaged
+
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	if _engaged:
+		EventBus.boss_health_changed.emit(current, maximum)
 
 
 func is_first_fight() -> bool:
@@ -56,6 +83,9 @@ func is_first_fight() -> bool:
 
 
 func _on_died() -> void:
+	if _engaged:
+		_engaged = false
+		EventBus.boss_fight_ended.emit(true)
 	var at: Vector2 = enemy.global_position if is_instance_valid(enemy) else global_position
 	var level: Level = SceneRouter.get_current_level()
 	if _first:

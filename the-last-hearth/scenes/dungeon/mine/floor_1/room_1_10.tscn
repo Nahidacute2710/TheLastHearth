@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_mine_placeholder_tileset"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="3_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="4_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/chain_overseer.tscn" id="4_chain_overseer"]
 
 [node name="MineRoom_1-10" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -22,9 +22,10 @@ tile_set = ExtResource("2_mine_placeholder_tileset")
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("3_mini_boss_spawn")
-enemy_scene = ExtResource("4_hollow_miner")
+enemy_scene = ExtResource("4_chain_overseer")
 flag_id = &"miniboss_1_10"
-health_factor = 4.0
+health_factor = 1.0
+size_factor = 1.25
 name_key = &"MINIBOSS_CHAIN_OVERSEER"
 grants = PackedStringArray("key_copper", "skill:ash_step", "doc_shift_log_2")
 notes = PackedStringArray("ITEM_KEY_COPPER", "SKILL_ASH_STEP", "DOC_SHIFT_LOG_2")

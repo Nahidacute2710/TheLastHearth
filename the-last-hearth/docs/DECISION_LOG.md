@@ -336,3 +336,6 @@
 | 2026-12-12 | C3.2 | Lò, cửa hầm, bục và 3 đà trần đặt bằng code theo khung phòng boss (lò giữa tường dưới, cửa hầm 2 bên, đà trần ở giữa phòng); bục: boss quay mặt lên (phía cửa vào), lưng về phía lò | Không phải sửa bộ sinh phòng; lưng hở là phía người chơi phải vòng ra | Claude |
 | 2026-12-12 | C3.2 | Lúc boss bị choáng do vòng lặp vẫn nhận ×2 (luật choáng cũ) cộng +50 % của lò tắt | Hai hiệu ứng tạm cùng lúc, thưởng cho người chơi làm đúng | Claude |
 | 2026-12-12 | C3.2 | Phần thưởng "chìa thang máy tầng 3 → tầng 1" bỏ: trạm thang máy 3-01 đã nối từ C2 | Tránh trùng | Claude |
+| 2026-12-12 | C3.3 | Mini-boss: Đốc Công Xích 40 / Kẻ Phá Đá 55 / Bọ Mẹ Than 70 máu, to ×1,25, Bổ Giáp phá giáp tối đa 1 s 🧪 | Đủ dài để thấy vòng lặp 2–3 lần, ngắn hơn boss nhiều | Claude |
+| 2026-12-12 | C3.3 | Trứng Bọ Mẹ 4 máu (2 nhát Cuốc); mọi nhát trúng dây cháy đều cắt dây; xích mắc cần 3 nhát trong 2 s 🧪 | Cửa sổ dễ hiểu ở lần đầu gặp | Claude |
+| 2026-12-12 | C3.3 | Bot: bộ đếm "ngày đứng yên" đặt lại khi giờ chơi lùi (CHAOS tải lại save); bot phòng thử nghiệm chỉ bấm Bổ Giáp trong tầm và không dùng kỹ năng ở lượt hình nộm của Cuốc | Hai lỗi đo của bot, không phải lỗi game (Ash Step/Đỡ Lửa ngẫu nhiên nuốt lượt Bổ Giáp) | Claude |

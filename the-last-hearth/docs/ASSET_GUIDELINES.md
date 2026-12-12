@@ -290,6 +290,17 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-128 | `env_steam_valve` van + kim đồng hồ (xanh/đỏ), `env_mine_cart` xe goòng + cần gạt ray | 16×16 / 32×16 | van xoay 1×4, xe lăn 1×2 | P2 | Vòng xám có kim; khối nâu trên bánh; cần gạt que | `rusty steam valve wheel with a pressure gauge`, `iron mine cart on rails` |
 | ASSET-129 | `env_mine_lift` thang máy, `env_mine_stairs` cầu thang lên/xuống, `env_story_note` giấy/khắc đá | 32×32 / 16×16 | 1 | P1 | Khung gỗ có dây; bậc thang tối; tờ giấy trắng nhỏ | `wooden mine lift cage with rope pulley`, `stone stairs leading down into darkness` |
 
+### 8.12 Boss và mini-boss mỏ C3 (ĐỀ XUẤT 2026-12-12)
+Hiện là hình khối tạm vẽ bằng code + 20 âm tạm `_placeholder` sinh bằng `tools/gen_placeholder_sfx.py` (boss_ding, furnace_*, boss_red_hot, boss_sweep*, boss_anvil, boss_bash*, rock_fall, whip_*, rope_snap, fuse_burn, barrel_blast, egg_*, beetle_flip). Chưa sinh art.
+
+| ID | Asset | Kích thước | Khung | Ưu tiên | Placeholder | Prompt gợi ý |
+|---|---|---|---|---|---|---|
+| ASSET-130 | `vfx_attack_glint` tia lóe trắng trên vũ khí boss | 16×16 | 1×4 | P1 | Hình thoi trắng chớp 0,15 s | `small white four-point sparkle glint, pixel art` |
+| ASSET-131 | `env_foreman_furnace` lò than (thường / đỏ rực / vỡ), `env_mine_hatch` cửa hầm, `env_foreman_podium` bục | 48×32 / 16×16 / 32×16 | lò 3×2 | P1 | Khối xám đỏ; ô tối; bục nâu | `old iron coal furnace glowing red, top-down` |
+| ASSET-132 | `vfx_falling_rock` bóng đá + đá rơi, `env_rubble` đá vụn, `vfx_burn_zone` vùng cháy, `itm_warmth_chunk` cục than ấm | 16×16 / 32×32 | 1×4 | P1 | Vòng đỏ dưới đất; khối xám; ô cam; hạt cam | `falling boulder shadow circle`, `burning coal patch on floor` |
+| ASSET-133 | `enm_chain_overseer`, `enm_hollow_demolisher`, `enm_brood_mother` (mini-boss, to hơn quái gốc) | 24×24 / 32×24 | đi 4×4, đánh 4×3 | P1 | Quái gốc phóng to ×1,25 đổi màu | `hollow mine overseer with a long chain whip`, `hollow miner carrying dynamite barrels`, `giant armoured coal beetle mother` |
+| ASSET-134 | `env_whip_snag` xích mắc cột, `env_fuse_line` dây cháy + thùng nổ, `env_coal_egg` trứng bọ | 16×16 | 1×2 | P2 | Vạch đỏ; chấm vàng chạy trên dây; ô đen viền cam | `chain caught on a wooden post`, `powder barrel with a burning fuse`, `black coal egg glowing cracks` |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -312,6 +323,7 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-12 | 0.9 | Mục 8.11 Mỏ cố định C2 (ASSET-125…129, 5 âm tạm) |
+| 2026-12-12 | 0.10 | Mục 8.12 boss + mini-boss mỏ C3 (ASSET-130…134, 20 âm tạm) |
 | 2026-12-11 | 0.8 | C1: mục 8.10 ASSET-115…124 (Bàn Thờ Lửa, icon kỹ năng, ô HUD, chướng ngại, hiệu ứng, hình nộm, số sát thương) |
 | 2026-12-11 | 0.7 | Lô Rừng Tro: ASSET-090…114 (rừng, quái, boss, tài nguyên, Thợ Săn, sổ phòng trọ) |
 | 2026-12-09 | 0.6 | VS-B chuẩn bị: mục 8 spec toàn bộ asset (ASSET-001…085, ưu tiên P1/P2/P3, prompt PixelLab nháp, ước tính lượt tạo), mục 9 quy trình import + `tools/build_sprite_frames.py` + `SpriteAnimator` |

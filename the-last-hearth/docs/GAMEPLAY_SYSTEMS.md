@@ -260,11 +260,18 @@
   - **Pha 3 Sập Trần** (chu kỳ 15 s): lò vỡ. Đập Vách (vòng đỏ lớn) → 3 bóng đá ở 3 đà trần, đá rơi sau 2,5 s; boss Húc về phía Maren. Đá trúng boss → choáng 3 s (×2 sát thương), mất giáp, rơi cục than (+20 Hơi Ấm). Trượt → 3 đá vụn chắn 10 s và boss Ném Đá tới chu kỳ sau. Thêm combo "Đào Sâu" 5 nhát và đòn giả Húc (lấy đà Húc, khựng, Nện tại chỗ).
 - Hạ lần đầu: câu cuối "…ta đào… để làm gì nhỉ?", Tàn Lửa Đỡ Lửa, Mảnh Ký Ức Mỏ 3, công thức Lẩu Than Hồng (cờ, dùng ở C4), 15 + 4–5 Than Hồng, đoạn thư cũ. Mọi vật thể (lò, cửa hầm, bóng đá, vùng cháy, đá vụn, cục than) là hình vẽ tạm bằng code.
 
+### 5.18 Mini-boss mỏ (C3.3, 🧪 2026-12-12)
+- Mỗi tầng 1 mini-boss thật thay cho bản tạm (quái thường phóng to). Đều có giáp (không bị giật lùi), miễn choáng thường, Bổ Giáp chỉ phá giáp tối đa 1 s; có tia lóe trắng trước đòn thật như boss. Khi đánh nhau hiện thanh máu boss. To ×1,25. Phần thưởng giữ như C2 (chìa, kỹ năng).
+- **Đốc Công Xích** (tầng 1, 40 máu): vung roi gần; Quất Xích tầm 96 px kéo Maren lại rồi đá. Cứ 2 lần quất thì xích mắc vào cột (vật thể đỏ): chém đứt trong 2 s (3 nhát) → choáng 3 s, mất giáp; không kịp → Xoay Xích vòng 40 px.
+- **Kẻ Phá Đá Rỗng** (tầng 2, 55 máu): giữ khoảng cách ném đá; mỗi 14 s đặt 3 thùng thuốc nổ nối dây cháy (4 s). Đánh trúng dây → tắt, boss choáng 3 s, mất giáp; dây cháy hết → 3 vụ nổ r32 (2 sát thương) để lại vùng cháy 5 s.
+- **Bọ Mẹ Than** (tầng 3, 70 máu): húc dài như Bọ Giáp; đâm tường → lật ngửa 2,5 s (×2 sát thương). Mỗi 12 s đẻ 3 trứng (4 máu, 2 nhát vỡ); trứng nở thành Bọ Giáp con sau 6 s. Bổ Giáp trúng lúc lật → mất 25 % máu hiện tại và vỡ hết trứng.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-12 | 0.31 | C3.1–C3.2: mục 5.17 boss theo vòng lặp, Quản Đốc 3 pha |
+| 2026-12-12 | 0.32 | C3.3: mục 5.18 ba mini-boss mỏ thật |
 | 2026-12-12 | 0.30 | C2: mục 5.16 Mỏ cố định 3 tầng |
 | 2026-12-12 | 0.29 | Sau chơi thử C1: Hơi Ấm Lan thành vòng sưởi, Đuốc Gốc ném được, Bổ Giáp lấy đà 0,2 s + hit-stop 0,08 s |
 | 2026-12-12 | 0.28 | Phòng thử nghiệm sang phím `; bộ nhớ bấm đòn đặc biệt 0,2 s |

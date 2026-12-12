@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_mine_placeholder_tileset"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="3_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/coal_beetle.tscn" id="4_coal_beetle"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/brood_mother.tscn" id="4_brood_mother"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
 
 [node name="MineRoom_3-06" type="Node2D"]
@@ -23,9 +23,10 @@ tile_set = ExtResource("2_mine_placeholder_tileset")
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("3_mini_boss_spawn")
-enemy_scene = ExtResource("4_coal_beetle")
+enemy_scene = ExtResource("4_brood_mother")
 flag_id = &"miniboss_3_06"
-health_factor = 3.0
+health_factor = 1.0
+size_factor = 1.25
 name_key = &"MINIBOSS_BROOD_MOTHER"
 grants = PackedStringArray("mem_mine_2")
 notes = PackedStringArray("MEM_MINE_2")

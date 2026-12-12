@@ -39,6 +39,7 @@ var _level_id: StringName = &""
 var _player_anchor: Vector2 = Vector2.INF
 var _player_anchor_time: float = 0.0
 var _day: int = -1
+var _last_play_time: float = 0.0
 var _day_since: float = 0.0
 var _ui_open_since: Dictionary = {}
 var _reported: Dictionary = {}
@@ -182,7 +183,11 @@ func _check_arrival() -> void:
 # --- checks ------------------------------------------------------------------------------------
 
 func _check_stuck(level: Node) -> void:
-	if GameState.day != _day:
+	# A load (Continue, CHAOS save/load round trip) rewinds the play clock to the save: the day
+	# restarts there, so the stall timer restarts too (C3: long fixed-mine trips are often undone).
+	var rewound: bool = GameState.play_time < _last_play_time - 1.0
+	_last_play_time = GameState.play_time
+	if GameState.day != _day or rewound:
 		_day = GameState.day
 		_day_since = _time
 	elif _time - _day_since > DAY_STALLED_TIME:

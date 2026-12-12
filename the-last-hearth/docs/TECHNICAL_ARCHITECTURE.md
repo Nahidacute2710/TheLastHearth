@@ -298,6 +298,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Vật thể thế giới** (`scenes/dungeon/world/`, dựng bằng code, hình tạm): `WorldProp` (lớp nền, `flag_id`, `Interactable`), `Chest`, `FloorGate`, `StoryNote`, `SequencePuzzle`, `ValvePuzzle`, `CartPuzzle`, `MiniBossSpawn`, `LiftStation`, `MineStairs`, `SilentAltar`. Logic chấm câu đố là hàm static để test được.
 - **Bộ nhớ trong ngày:** static `_gone` trong `AbandonedMine`, khóa `tầng:phòng:tên node`, xóa khi `session_serial:day` đổi.
 
+## 6.18 Boss theo vòng lặp và mini-boss (C3, 2026-12-12)
+- **`BossEnemy`** (`scripts/enemies/boss_enemy.gd`, kế thừa `Enemy`): khung chung của Quản Đốc và Lão Gạc. Pha lấy từ `BossData.phases: Array[BossPhase]` (`from_ratio`, chu kỳ, mốc cửa sổ, độ dài cửa sổ, `loop_holds`, khóa câu thoại, nhãn vòng lặp); đổi pha = bất tử `transition_time`, đẩy Maren ra, gầm, `effects.clear()`, vòng lặp mới, hook `_enter_phase(n)`. Hook vòng lặp: `_on_loop_cycle_started`, `_on_loop_window_due`, `_on_loop_window_opened`, `_on_loop_window_closed(succeeded)`.
+- **`BossLoop`** (`scripts/combat/boss_loop.gd`, RefCounted, `tick(delta)`): chu kỳ, cửa sổ, chế độ chờ boss (`hold_at_window`), `succeed()` / `fail_now()` / `open_window()`. **`TimedEffects`** (`scripts/combat/timed_effects.gd`): hiệu ứng tạm theo id, signal `started`/`ended`. Logic thuần, test không cần node.
+- **`AttackGlint`** (`scripts/combat/attack_glint.gd`): `Enemy.glint` tùy chọn; `Enemy` tự lóe `LEAD` = 0,15 s trước khi hết `_current_windup()`, trừ khi `_feint`. `Enemy._damage_factor()` cho hiệu ứng tạm tăng sát thương nhận (phần lẻ cộng dồn). `Enemy.stun(seconds, force)`: `force` bỏ qua `stun_immune` (kết quả vòng lặp).
+- **EventBus:** `boss_phases_set(ratios)`, `boss_loop_changed(label_key, progress, window_open)`; `BossBar` vẽ vạch pha và `BossLoopClock`.
+- **Mini-boss:** `MiniBossData` (`scripts/data/mini_boss_data.gd`, kế thừa `EnemyData`: đòn riêng, cửa sổ, phần thưởng thành công). Scene ở `scenes/enemies/minibosses/` là scene kế thừa từ quái thường (Thợ Mỏ / Kẻ Ném Đá / Bọ Giáp); vật thể đánh được dùng `HitTarget` (hurtbox layer 16): `WhipSnag`, `FuseLine`, `CoalEgg`. `MiniBossSpawn` phát thanh máu boss khi Maren đã vào trận (`is_engaged()`).
+- Vật thể phòng boss Quản Đốc (`scenes/enemies/foreman/`): `ForemanFurnace`, `CoalCarrier`, `FallingRock`, `BurnZone`, `WarmthChunk`, `Rubble`; dựng bằng code theo khung phòng boss.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).

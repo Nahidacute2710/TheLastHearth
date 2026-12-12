@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/chain_overseer.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/chain_overseer.tres" id="3_data"]
+
+[node name="ChainOverseer" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")

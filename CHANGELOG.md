@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C3.1–C3.3 — Boss vòng lặp và mini-boss mỏ (2026-12-12)
+- Khung boss chung `BossEnemy` theo pha + vòng lặp; hiệu ứng tạm; đòn thật có tia lóe trắng + "đinh" 0,15 s trước, đòn giả không lóe. Thanh boss có vạch pha và đồng hồ vòng lặp.
+- Quản Đốc Rỗng 260 máu, 3 pha: Lò Than (thợ mang than, đập lò), Thợ Ca Đêm (gọi thợ, đánh lưng ở bục), Sập Trần (dụ boss vào đá rơi). Phần thưởng hạ lần đầu mới.
+- 3 mini-boss thật: Đốc Công Xích (tầng 1), Kẻ Phá Đá Rỗng (tầng 2), Bọ Mẹ Than (tầng 3).
+- 20 âm tạm mới. Test mới `test_foreman_loops.gd` (14), `test_mini_bosses.gd` (7).
+
 ### C2 — Mỏ cố định 3 tầng (2026-12-12)
 - C2.0: tách `GameStateCodec`, `HammerCharge`, `SwingStats` (TECH-010, phần lò rèn để C4).
 - Mỏ hết ghép ngẫu nhiên: 3 tầng vẽ tay (12–13 phòng + 1 bí mật mỗi tầng), cửa một chiều, cổng chìa, cổng câu đố, chướng ngại kỹ năng; rương thường/khóa giữ trạng thái; 4 câu đố (Đèn Ca, Xe Goòng, Van Hơi, Huy Hiệu Vael); mini-boss tạm; thang máy và cầu thang; tài liệu/Mảnh Ký Ức/Di Vật là cờ thế giới lưu trong save.

@@ -151,7 +151,11 @@ func _fight(delta: float) -> void:
 	_special_wait -= delta
 	_skill_wait -= delta
 	# Like a player: stop swinging when the special is due and press it once the swing ends.
-	var special_due: bool = to.length() <= 90.0 and _special_wait <= 0.0
+	# The pickaxe on the dummy: press the special only in reach and skip skills, so the armour
+	# check does not depend on a dash or a parry stance eating the press (it did, randomly).
+	var armour_round: bool = _plan[_step]["kind"] < 0 and _plan[_step]["weapon"] == 0
+	var special_range: float = REACH * 1.6 if armour_round else 90.0
+	var special_due: bool = to.length() <= special_range and _special_wait <= 0.0
 	var swinging: bool = player.call(&"get_attack").call(&"is_swinging")
 	if special_due and not swinging:
 		_input.call(&"tap", &"special")
@@ -160,10 +164,10 @@ func _fight(delta: float) -> void:
 	elif not special_due and to.length() <= REACH * 1.6 and _attack_wait <= 0.0:
 		_input.call(&"tap", &"attack")
 		_attack_wait = ATTACK_EVERY
-	if _skill_wait <= 0.0:
+	if _skill_wait <= 0.0 and not armour_round:
 		_input.call(&"tap", [&"skill_move", &"skill_combat", &"skill_spell"][_rng.randi_range(0, 2)])
 		_skill_wait = SKILL_EVERY
-	if _plan[_step]["kind"] < 0 and _plan[_step]["weapon"] == 0 and target.has_method(&"is_armor_broken") and target.call(&"is_armor_broken"):
+	if armour_round and target.has_method(&"is_armor_broken") and target.call(&"is_armor_broken"):
 		_dummy_breaks += 1
 
 

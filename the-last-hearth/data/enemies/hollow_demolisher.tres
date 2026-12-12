@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="MiniBossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mini_boss_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hollow_demolisher"
+name_key = &"MINIBOSS_DEMOLITION"
+max_health = 55
+move_speed = 32.0
+detection_radius = 170.0
+lose_interest_radius = 260.0
+windup_time = 0.8
+attack_recover_time = 1.1
+attack_damage = 1
+attack_knockback = 110.0
+hurt_stun_time = 0.3
+windup_sfx = &"thrower_aim"
+keep_distance = 120.0
+retreat_distance = 64.0
+projectile_speed = 150.0
+projectile_range = 200.0
+super_armor = true
+stun_immune = true
+max_armor_break = 1.0
+warmth_on_kill = 20
+special_windup = 0.7
+special_range = 96.0
+special_interval = 14.0
+window_time = 4.0
+success_stun = 3.0
+child_count = 3
+blast_radius = 32.0
+blast_damage = 2
+burn_time = 5.0
+stamp_time = 1.0

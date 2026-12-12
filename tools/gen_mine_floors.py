@@ -207,7 +207,7 @@ FLOORS = {
                      [("note", (12, 12), {"flag_id": "doc_shift_log_1", "title_key": "DOC_SHIFT_LOG_1"})], {"quest": True}),
             "1-09": ((1, 2), "cross", [("E", 6, 9), ("G", 20, 13), ("V", 18, 9)], [("altar", (12, 4), {})], {}),
             "1-10": ((2, 2), "boss", [], [("miniboss", (12, 8), {
-                "enemy_scene": "res://scenes/enemies/hollow_miner.tscn", "flag_id": "miniboss_1_10", "health_factor": 4.0,
+                "enemy_scene": "res://scenes/enemies/minibosses/chain_overseer.tscn", "flag_id": "miniboss_1_10", "health_factor": 1.0, "size_factor": 1.25,
                 "name_key": "MINIBOSS_CHAIN_OVERSEER", "grants": ["key_copper", "skill:ash_step", "doc_shift_log_2"],
                 "notes": ["ITEM_KEY_COPPER", "SKILL_ASH_STEP", "DOC_SHIFT_LOG_2"]})], {}),
             "1-11": ((0, 2), "nooks", [], [("chest", (12, 8), dict(items(("ember", 5), ("wing", 2))))], {"secret": False}),
@@ -243,7 +243,7 @@ FLOORS = {
             "2-09": ((3, 2), "pillars", [("C", 8, 8), ("C", 16, 8)], [("note", (12, 3), {"flag_id": "doc_shift_log_3", "title_key": "DOC_SHIFT_LOG_3"})], {}),
             "2-10": ((1, 3), "open", [("E", 4, 12)], [("valves", (12, 9), {"flag_id": "puzzle_2_10", "reward_flag": "key_valve"})], {}),
             "2-11": ((2, 3), "boss", [], [("miniboss", (12, 8), {
-                "enemy_scene": "res://scenes/enemies/hollow_thrower.tscn", "flag_id": "miniboss_2_11", "health_factor": 4.0,
+                "enemy_scene": "res://scenes/enemies/minibosses/hollow_demolisher.tscn", "flag_id": "miniboss_2_11", "health_factor": 1.0, "size_factor": 1.25,
                 "name_key": "MINIBOSS_DEMOLITION", "grants": ["key_iron", "blueprint_smith_hammer"],
                 "notes": ["ITEM_KEY_IRON", "ITEM_BLUEPRINT_HAMMER"]})], {}),
             "2-12": ((3, 3), "nooks", [("E", 9, 7)], [("chest", (19, 2), dict(items(("mushroom", 4), ("wing", 3))))], {}),
@@ -272,7 +272,7 @@ FLOORS = {
             "3-04": ((3, 0), "hall", [("T", 4, 2), ("B", 12, 8)], [], {}),
             "3-05": ((0, 1), "cavern", [("G", 5, 7), ("M", 18, 7), ("V", 12, 12), ("E", 12, 5)], [], {}),
             "3-06": ((2, 1), "boss", [], [("miniboss", (12, 8), {
-                "enemy_scene": "res://scenes/enemies/coal_beetle.tscn", "flag_id": "miniboss_3_06", "health_factor": 3.0,
+                "enemy_scene": "res://scenes/enemies/minibosses/brood_mother.tscn", "flag_id": "miniboss_3_06", "health_factor": 1.0, "size_factor": 1.25,
                 "name_key": "MINIBOSS_BROOD_MOTHER", "grants": ["mem_mine_2"], "notes": ["MEM_MINE_2"],
                 **items(("ember", 8))})], {}),
             "3-07": ((1, 1), "cross", [("E", 6, 9)], [("altar", (12, 4), {}),
