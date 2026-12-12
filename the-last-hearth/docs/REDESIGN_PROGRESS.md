@@ -35,7 +35,7 @@
 | C3.6 Pha 2 mini-boss (D) + máu boss | ✅ | xem git log | Pha 2 ở 50 % cho 3 mini-boss (đòn mới + đòn giả); máu mini-boss +40 %, Quản Đốc 300; bot mini-boss `target=` |
 | C3.5 Sửa sau chơi thử (A+B+C) | ✅ | xem git log | Lò Than dạy bằng hình (thanh 3 nấc, bao than, vệt đường, "ĐẬP LÒ!", âm báo riêng, câu gợi ý Maren); BUG-014 Ném Đá nhắm Maren + đón đầu, quạt 3 ở pha 3; BUG-015 quái gọi ra mọc gần Maren, trồi 0,5 s, thấy ngay |
 
-## C4 — Mở khóa dần, phúc lành, cốt truyện, kinh tế (đang làm)
+## C4 — Mở khóa dần, phúc lành, cốt truyện, kinh tế (✅ xong 2026-12-13, chờ chơi thử)
 
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
@@ -44,7 +44,8 @@
 | C4.1 Mở khóa dần | ✅ | 5da838d | `Unlocks`, món/vũ khí ẩn hẳn tới khi có cuộn/bản vẽ, rèn vũ khí ở Lò Rèn (lửa 2), lửa 2 dạy Nổ Than, dấu lấp lánh, thanh Hơi Ấm sau kỹ năng đầu, bảng bản đồ chỉ khu đã mở |
 | C4.2 Lời Thì Thầm của Lửa | ✅ | e04ac34 | 15 lời, bàn thờ 1-9/2-6/3-7 sáng từ ngày 2, chọn 1/3, tối đa 3 lời mỗi chuyến, mất khi hết chuyến; bot ghé bàn thờ |
 | C4.3 Sổ Ký Ức | ✅ | 1d74931 | `StoryBook` 10 trang Mỏ, giá sách trong quán, bảng đọc 5 phần, Mảnh Ký Ức mở sổ ngay, câu ký ức Tàn Lửa ở Bàn Thờ Lửa |
-| C4.4 Cân bằng nhịp demo | ✅ | xem git log | Bot `preset=demo`: thường 65 phút (46–83), đạt mục tiêu 45–70; thử tăng giá lửa 3–5 quá chậm → giữ giá; vàng dư cuối demo còn mở (ECONOMY_BALANCING 7d) |
+| C4.4 Cân bằng nhịp demo | ✅ | b09e3a3 | Bot `preset=demo`: thường 65 phút (46–83), đạt mục tiêu 45–70; thử tăng giá lửa 3–5 quá chậm → giữ giá; vàng dư cuối demo còn mở (ECONOMY_BALANCING 7d) |
+| C4.5 Báo cáo | ✅ | xem git log | `D:\Thanh\Báo cáo TLH\2026-12-13_c4-demo-moi.md`; chờ chủ dự án chơi thử demo mới |
 
 ## Lịch sử thay đổi
 
