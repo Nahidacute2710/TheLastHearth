@@ -243,11 +243,27 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 - Kiểu Kém không tới cấp 7 vì chết 21 % mỗi chuyến rừng và mất túi đồ; đây là đúng hướng (rừng là khu thứ hai, khó hơn).
 - Số lần Đêm Lửa Lớn thấp vì bot dừng ngay sau lần đầu (đó là điều kiện kết thúc), và một ván bị kẹt do lỗi bot (bấm nút Nhóm Lửa đã ẩn ở cấp tối đa, đã sửa bot và tắt nút ẩn).
 
+## 7d. Demo mới (C4.4, 2026-12-12)
+
+Đo bằng `preset=demo` (giỏi/thường/kém × 4 seed, từ Chơi mới tới màn hết demo ở cầu thang 2-13), sau C4.1–C4.3 (rèn vũ khí bằng vàng + than, Lò Rèn từ lửa 2, Lời Thì Thầm). Báo cáo đầy đủ: `docs/BOT_REPORT_DEMO.md`.
+
+| Kiểu | Tới hết demo | Phút (trung vị, min–max) | Chết mỗi chuyến | Lửa 2 / 3 / 4 / 5 (phút) | Vàng còn lúc hết demo |
+|---|---|---|---|---|---|
+| Giỏi | 4/4 | 29,6 (17,6–66,7) | 0 % | 8,7 / 16,0 / 21,6 / 29,6 | 10–240 |
+| Thường | 4/4 | **65,2 (46,1–82,9)** | 14 % | 5,4 / 11,1 / 16,1 / 23,9 | 200–555 |
+| Kém | 4/4 | 38,0 (34,5–56,6) | 20 % | 5,2 / 10,7 / 15,0 / 23,0 | 55–323 |
+
+- **Mục tiêu 45–70 phút cho kiểu thường: đạt** (3/4 ván trong khoảng, 1 ván 83 phút). Trước C4.1 (mua vũ khí ở giá, không tốn than) thường chỉ 24–41 phút.
+- **Thử tăng giá lửa cấp 3–5** (120+14, 220+24, 300+30 thay 80+10, 150+18, 250+25) để lửa đi chậm như bảng UNLOCKS.md: kiểu thường 2/4 ván **không tới hết demo trong 100 phút**, 2 ván còn lại 74–76 phút. **Đã trả về giá cũ.** Lửa mạnh lên (máu, Hơi Ấm) là thứ giúp hạ mini-boss, nên làm chậm lửa kéo dài demo quá nhiều.
+- Kiểu kém nhanh hơn thường là do luật của bot (bot kém đợi 2 chuyến sau khi thua mini-boss và về sớm hơn, nên ít chết mất túi), không phải game dễ hơn cho người kém.
+- **Còn mở cho chủ dự án:** lửa cấp 5 tới ở khoảng phút 24, trước hết demo 40 phút; vàng dư 200–555 lúc hết demo (chỗ tiêu trong demo: rèn Dao 60, Búa 120, nâng cấp vũ khí). Bảng ngày của UNLOCKS.md (lửa 4 ở cuối demo) chưa khớp. Hướng có thể: thêm chỗ tiêu vàng trong demo (ví dụ đồ trang trí quán, trả tiền mở thang máy) thay vì đẩy giá lửa.
+
 ## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-11 | 0.6 | Lô Rừng Tro: mục 7c (gỗ, phòng trọ, lửa 6–7, Đêm Lửa Lớn làm chỗ tiêu vàng + gỗ lặp lại) |
+| 2026-12-12 | 0.8 | C4.4: mục 7d đo demo mới bằng bot, thử tăng giá lửa 3–5 rồi trả về |
 | 2026-12-04 | 0.5 | S0: bỏ đổi vàng lấy than; Lò Rèn 3 cấp mỗi vũ khí, mô phỏng rèn sau cấp 5, mục 7 |
 | 2026-12-04 | 0.4 | Cuối lô chiều sâu: mô phỏng có 3 khách, 5 món, rêu, Cánh Dơi, vũ khí; Cánh Dơi 10%, rêu 1/bụi, Thợ Mỏ Già 50, Người Đưa Thư 20; mục 7 |
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |

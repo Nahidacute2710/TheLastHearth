@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4.4 — Đo nhịp demo mới (2026-12-12)
+- Bot chơi demo mới từ đầu tới hết: kiểu thường 65 phút (46–83), đạt mục tiêu 45–70 phút. Giá lửa giữ nguyên (thử tăng thì quá chậm). Số liệu ở `docs/BOT_REPORT_DEMO.md`, `ECONOMY_BALANCING.md` mục 7d.
+
 ### C4.3 — Sổ Ký Ức (2026-12-12)
 - Giá sách trong quán (cạnh Bàn Thờ Lửa) xuất hiện khi nhặt trang cốt truyện đầu tiên: đọc lại Ký Ức, Tài Liệu, Di Vật, câu ký ức của Tàn Lửa và các lá thư. Mảnh Ký Ức mở sổ ngay khi nhặt. Bàn Thờ Lửa hiện câu ký ức của kỹ năng.
 
