@@ -39,7 +39,8 @@
 
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
-| C4.0 Hết demo ở 2-13 | ✅ | xem git log | Chìa Sắt + cầu thang 2-13 → "ĐÀO TIẾP!" → màn hết demo trong mỏ; bản `demo` chặn tầng 3 |
+| C4.0 Hết demo ở 2-13 | ✅ | 841851f | Chìa Sắt + cầu thang 2-13 → "ĐÀO TIẾP!" → màn hết demo trong mỏ; bản `demo` chặn tầng 3 |
+| C4 bot nhiều tầng | ✅ | xem git log | Bot mở cổng/rương/đồ cốt truyện, giải 3 câu đố, đánh mini-boss, bật thang máy, xuống cầu thang; `preset=demo` |
 
 ## Lịch sử thay đổi
 

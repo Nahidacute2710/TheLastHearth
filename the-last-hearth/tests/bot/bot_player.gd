@@ -4,6 +4,10 @@ extends Node
 ## Plays from the main menu: New Game, the intro, then days of tavern + mine until the "End of the
 ## demo" screen. Paced like a person (reaction time, reading time, time per click) so the game's
 ## play-time counter reads as real minutes.
+## C4: on the fixed Mine floors it opens gates it holds the key for, opens chests, picks up story
+## items, solves the lamp / valve / cart puzzles (it knows the answers), fights mini-bosses with the
+## mini-boss bot's tactics (rested, bag nearly empty, a few runs of gathering between lost tries),
+## switches lift stations on and takes the stairs down until the demo stairs of 2-13.
 ## Styles: good / normal / poor (reaction, dodging, charging, when to retreat, when to try the boss),
 ## and chaos (random keys, clicks, menus, language, save + load, mixed with normal play).
 
@@ -91,6 +95,15 @@ var _chaos_calm_left: float = 20.0
 var _last_save_load: float = -999.0
 var _level_id: StringName = &""
 var _level_instance: int = 0
+## C4: mini-boss fights use the mini-boss bot's tactics (tests/bot/bot_mini_tactics.gd).
+var _tactics: RefCounted = null
+const MINI_BOSS_HEALTH: float = 0.75
+const MINI_BOSS_BAG_STACKS: int = 2
+## Runs spent gathering after a lost first mini-boss fight before the next try, per style 🧪.
+const MINI_BOSS_RETRY_RUNS: Dictionary = {&"good": 0, &"normal": 1, &"poor": 2}
+var _expedition_runs: int = 0
+var _mini_tried_run: Dictionary = {}
+var _mini_watch: Dictionary = {}
 
 
 func setup(main_node: Node, style: StringName, seed_value: int, chaos_mode: bool) -> void:
@@ -581,6 +594,8 @@ func _close_panels() -> void:
 func _on_level_entered(level_id: StringName) -> void:
 	var previous: StringName = _level_id
 	_level_id = level_id
+	_tactics = null
+	_mini_watch.clear()
 	_task = {}
 	_goal = {}
 	_path = PackedVector2Array()
@@ -591,6 +606,8 @@ func _on_level_entered(level_id: StringName) -> void:
 		forest_runs += 1
 	if SceneRouter.is_expedition(level_id):
 		_last_expedition = level_id
+	if SceneRouter.is_expedition(level_id) and not SceneRouter.is_expedition(previous):
+		_expedition_runs += 1
 	if SceneRouter.is_expedition(level_id):
 		_visited.clear()
 		_boss_started = false
@@ -598,6 +615,243 @@ func _on_level_entered(level_id: StringName) -> void:
 		_in_arena = false
 		_boss_run = false
 	logged.emit(&"level", {"from": previous, "to": level_id})
+
+
+# --- fixed Mine floors (C4: the bot walks all floors) -----------------------------------------
+
+## Room indices Maren can walk into right now: gates she has not opened yet (even with the key
+## in hand), closed one-way doors and skill obstacles still standing count as walls.
+func _walkable_rooms(level: AbandonedMine) -> Dictionary:
+	var data: FloorData = level.floor_data
+	var gate_keys: Array[StringName] = []
+	var blocked: Array[FloorLink] = []
+	for link: FloorLink in data.links:
+		if link.kind == FloorLink.Kind.KEY_GATE:
+			gate_keys.append(link.key)
+		elif link.kind == FloorLink.Kind.ONE_WAY and not GameState.world.has(link.open_flag()):
+			blocked.append(link)
+	if level.variant_link != null:
+		blocked.append(level.variant_link)
+	var has: Callable = func(flag: StringName) -> bool: return GameState.world.has(flag) and not gate_keys.has(flag)
+	var no_skills: Array[StringName] = []
+	var open: Dictionary = {}
+	for id: StringName in FloorGraph.reachable(data, has, no_skills, blocked, false):
+		open[level.room_index_of(id)] = true
+	return open
+
+
+## The next thing worth doing on a fixed floor, in a room Maren can walk into: switch on the lift
+## station, open a gate she has the key for (or a one-way door from its bolt side), open chests,
+## pick up story items, solve the puzzles (the bot knows the answers: it reads the clues), wake
+## a mini-boss that waits for its first fight once Maren is rested.
+func _world_goal(level: AbandonedMine, player: Player) -> Dictionary:
+	var open: Dictionary = _walkable_rooms(level)
+	if level.floor_number == 1 and LiftStation.deepest_station() > 1 and _floor_cleared(level):
+		var lift: Dictionary = _onward_goal(level, player, open)
+		if not lift.is_empty():
+			return lift  # floor 1 holds nothing new: straight down to the deepest station
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for node: Node in level.find_children("*", "", true, false):
+		var goal: Dictionary = {}
+		if node is LiftStation and (node as LiftStation).floor_number > 1 and not (node as LiftStation).is_done():
+			goal = _use_goal_at(node as Node2D, (node as LiftStation).interactable)
+		elif node is FloorGate:
+			goal = _gate_goal(level, node as FloorGate, open)
+		elif node is Chest and not (node as Chest).is_done() and not (node as Chest).is_locked():
+			goal = _use_goal_at(node as Node2D, (node as Chest).interactable)
+		elif node is StoryNote and not (node as StoryNote).is_done():
+			goal = _use_goal_at(node as Node2D, (node as StoryNote).interactable)
+		elif node is SequencePuzzle:
+			goal = _lamp_goal(node as SequencePuzzle)
+		elif node is ValvePuzzle:
+			goal = _valve_goal(node as ValvePuzzle)
+		elif node is CartPuzzle:
+			goal = _cart_goal(node as CartPuzzle)
+		elif node is MiniBossSpawn and _ready_for_mini_boss(player):
+			var spawn: MiniBossSpawn = node as MiniBossSpawn
+			if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
+				goal = {"kind": &"fight", "node": spawn.enemy, "at": spawn.enemy.global_position}
+		if goal.is_empty():
+			continue
+		var at: Vector2 = goal["at"] if goal.has("at") else (goal["node"] as Node2D).global_position
+		if not open.has(int(level.call(&"room_index_at", at))):
+			continue
+		var d: float = at.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = goal
+	return best
+
+
+## The floor's first mini-boss fight is won (what floor 1 still had to give on the way down).
+func _floor_cleared(level: AbandonedMine) -> bool:
+	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
+		if (node as MiniBossSpawn).is_first_fight():
+			return false
+	return true
+
+
+## A "use" goal on `thing` from the side that has not failed yet (null when every side failed).
+func _use_goal_at(node: Node2D, thing: Interactable) -> Dictionary:
+	if thing == null or not thing.enabled:
+		return {}
+	var side: int = _use_side(thing)
+	if side < 0:
+		return {}
+	return {"kind": &"use", "interactable": thing, "at": thing.global_position + USE_SIDES[side]}
+
+
+func _gate_goal(level: AbandonedMine, gate: FloorGate, open: Dictionary) -> Dictionary:
+	if gate.is_open() or not gate.interactable.enabled or _use_side(gate.interactable) < 0:
+		return {}
+	var link: FloorLink = null
+	for candidate: FloorLink in level.doorway_nodes:
+		if level.doorway_nodes[candidate] == gate:
+			link = candidate
+	if link == null:
+		return {}
+	var a_open: bool = open.has(level.room_index_of(link.a))
+	match gate.kind:
+		FloorGate.Kind.KEY_GATE:
+			if not GameState.world.has(gate.key):
+				return {}
+		FloorGate.Kind.ONE_WAY:
+			if not a_open:
+				return {}
+		_:
+			return {}
+	# +x of the gate points from room a into room b; stand just clear of its body.
+	return {"kind": &"use", "interactable": gate.interactable, "at": gate.to_global(Vector2(-19.0 if a_open else 19.0, 0.0)), "lean": true}
+
+
+func _lamp_goal(puzzle: SequencePuzzle) -> Dictionary:
+	if puzzle.is_solved() or puzzle.mode != SequencePuzzle.Mode.LAMPS or puzzle.progress >= puzzle.solution.size():
+		return {}
+	var parts: Array[Interactable] = []
+	for child: Node in puzzle.get_children():
+		if child is Interactable:
+			parts.append(child)
+	var lit: Array = puzzle.get(&"_lit")
+	for i: int in mini(parts.size(), puzzle.part_symbols.size()):
+		if puzzle.part_symbols[i] == puzzle.solution[puzzle.progress] and not bool(lit[i]):
+			return _use_goal_at(puzzle, parts[i])
+	return {}
+
+
+func _valve_goal(puzzle: ValvePuzzle) -> Dictionary:
+	if puzzle.is_solved() or puzzle.is_venting():
+		return {}
+	var valve: int = _next_valve(puzzle.gauges)
+	var parts: Array[Interactable] = []
+	for child: Node in puzzle.get_children():
+		if child is Interactable:
+			parts.append(child)
+	return _use_goal_at(puzzle, parts[valve]) if valve >= 0 and valve < parts.size() else {}
+
+
+## First valve of the shortest way to all-green that never vents (breadth-first over the gauges).
+static func _next_valve(start: Array[int]) -> int:
+	var queue: Array = [[start, -1]]
+	var seen: Dictionary = {str(start): true}
+	while not queue.is_empty():
+		var entry: Array = queue.pop_front()
+		for valve: int in 3:
+			var next: Array[int] = ValvePuzzle.apply_turn(entry[0], valve)
+			if ValvePuzzle.is_out_of_range(next) or seen.has(str(next)):
+				continue
+			var first: int = valve if int(entry[1]) < 0 else int(entry[1])
+			if ValvePuzzle.is_green(next):
+				return first
+			seen[str(next)] = true
+			queue.append([next, first])
+	return -1
+
+
+func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
+	if puzzle.is_solved() or puzzle.is_rolling():
+		return {}
+	var cart: Node2D = puzzle.get_node_or_null(^"Cart") as Node2D
+	if cart == null or cart.position != Vector2.ZERO:
+		return {}
+	var parts: Array[Interactable] = []
+	for child: Node in puzzle.get_children():
+		if child is Interactable:
+			parts.append(child)
+	for i: int in mini(parts.size(), puzzle.solution.size()):
+		if puzzle.levers[i] != puzzle.solution[i]:
+			return _use_goal_at(puzzle, parts[i])
+	return {"kind": &"fight", "node": cart, "at": cart.global_position}
+
+
+## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
+## end), or from floor 1 the cage lift to the deepest station switched on.
+func _onward_goal(level: AbandonedMine, player: Player, open: Dictionary) -> Dictionary:
+	for node: Node in level.find_children("*", "", true, false):
+		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
+			return _use_goal_at(node as Node2D, (node as LiftStation).interactable)
+	for node: Node in level.find_children("*", "MineStairs", true, false):
+		var stairs: MineStairs = node as MineStairs
+		if not stairs.going_down or not open.has(int(level.call(&"room_index_at", stairs.global_position))):
+			continue
+		if stairs.ends_demo():
+			if GameState.has_flag(GameState.DEMO_GOAL_FLAG) or not GameState.world.has(GameState.DEMO_KEY_FLAG):
+				continue
+		elif stairs.target_floor > GameState.DEMO_LAST_FLOOR + 1:
+			continue
+		var goal: Dictionary = _use_goal_at(stairs, stairs.interactable)
+		if not goal.is_empty():
+			goal["at"] = stairs.global_position + Vector2(0, 4)
+			return goal
+	return {}
+
+
+## A mini-boss fighting Maren close by (its room's spawn reports the fight).
+func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
+	if not level is AbandonedMine:
+		return null
+	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
+		var spawn: MiniBossSpawn = node as MiniBossSpawn
+		if not _mini_watch.has(spawn.get_instance_id()):
+			_mini_watch[spawn.get_instance_id()] = true
+			spawn.defeated.connect(func(first: bool) -> void: logged.emit(&"mini_boss_down", {"flag": String(spawn.flag_id), "first": first}))
+		var enemy: Enemy = spawn.enemy
+		if enemy == null or not is_instance_valid(enemy) or enemy.is_dead() or not spawn.is_engaged():
+			continue
+		if enemy.global_position.distance_to(player.global_position) < 220.0:
+			enemy.set_meta(&"first_fight", spawn.is_first_fight())
+			if spawn.is_first_fight() and int(_mini_tried_run.get((level as AbandonedMine).floor_number, -1)) != _expedition_runs:
+				_mini_tried_run[(level as AbandonedMine).floor_number] = _expedition_runs
+				logged.emit(&"mini_boss_try", {"flag": String(spawn.flag_id)})
+			return enemy
+	return null
+
+
+## Health enough to start a mini-boss fight (MINI_BOSS_HEALTH of the maximum) 🧪.
+func _rested(player: Player) -> bool:
+	return player.get_health().current_health >= ceili(player.get_max_health() * MINI_BOSS_HEALTH)
+
+
+## A first mini-boss fight is tried rested and with little in the bag (a death empties it): early
+## in a run, before the gathering, like a player who banks the loot first.
+func _ready_for_mini_boss(player: Player) -> bool:
+	var level: Node = SceneRouter.get_current_level()
+	var floor_key: int = (level as AbandonedMine).floor_number if level is AbandonedMine else 0
+	if _mini_tried_run.has(floor_key) and _expedition_runs - int(_mini_tried_run[floor_key]) <= int(MINI_BOSS_RETRY_RUNS.get(style_name, 1)):
+		return false
+	return _rested(player) and GameState.bag.get_stacks().size() <= MINI_BOSS_BAG_STACKS
+
+
+## Room of a mini-boss still waiting for its first fight, while Maren is not at full health (-1 =
+## none): the bot goes in rested, like a careful player.
+func _waiting_mini_boss_room(level: Node, player: Player) -> int:
+	if not level is AbandonedMine or _ready_for_mini_boss(player):
+		return -1
+	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
+		var spawn: MiniBossSpawn = node as MiniBossSpawn
+		if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
+			return int(level.call(&"room_index_at", spawn.global_position))
+	return -1
 
 
 # --- mine --------------------------------------------------------------------------------------
@@ -615,6 +869,8 @@ func _mine(delta: float, level: Node) -> void:
 	_goal_age += delta
 	var room: int = level.call(&"room_index_at", player.global_position)
 	if room >= 0:
+		if not _visited.has(room) and level is AbandonedMine:
+			logged.emit(&"room", {"id": String((level as AbandonedMine).get_room_id(room))})
 		_visited[room] = true
 	var boss_room: int = (level.get(&"layout") as MineLayout).boss_room
 	var arena: bool = room == boss_room and room >= 0
@@ -625,11 +881,22 @@ func _mine(delta: float, level: Node) -> void:
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
 	_in_arena = arena
+	var mini: Enemy = _engaged_mini_boss(level, player)
+	# A first fight is fought to the end (the key is behind it); a rematch is left like any fight.
+	if mini != null and (bool(mini.get_meta(&"first_fight", false)) or player.get_health().current_health > int(_style["retreat_hp"])):
+		if _tactics == null:
+			_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
+		_tactics.call(&"step", level, player, mini, delta)
+		return
 	if _try_dodge(level, player) or _keep_out_of_slam(player):
 		return
 	if _goal_age > 0.3 or _goal.is_empty() or not _goal_valid():
+		var before: Variant = _goal.get("interactable", null)
 		_goal = _choose_goal(level, player, boss_room)
 		_goal_age = 0.0
+		var thing: Variant = _goal.get("interactable", null)
+		if thing != null and thing != before and is_instance_valid(thing) and _goal.get("kind", &"") == &"use":
+			logged.emit(&"goal", {"what": String((thing as Node).get_parent().name)})
 	match _goal.get("kind", &""):
 		&"fight", &"mine":
 			_fight(level, player, _goal["node"], delta)
@@ -647,6 +914,9 @@ func _mine(delta: float, level: Node) -> void:
 					tries["near"] = 0.0
 					tries["side"] = int(tries["side"]) + 1
 					_goal = {}
+					return
+				if _goal.has("lean"):  # C4: a gate's body stops Maren short; lean into it
+					input.move(thing.global_position - player.global_position)
 					return
 			if _focused(player) == thing:
 				input.stop()
@@ -694,6 +964,22 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		logged.emit(&"boss_run_abort", {"hp": hp})
 	var boss_ready: bool = _boss_run and not _area_boss_defeated(level)
 	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
+		# C4: stairs down close by and no lift switched on below yet: go down, switch the station on
+		# in the next floor's entrance and ride it home (what a player who knows the lift does).
+		if level is AbandonedMine and LiftStation.deepest_station() <= (level as AbandonedMine).floor_number:
+			var mine: AbandonedMine = level as AbandonedMine
+			var open: Dictionary = _walkable_rooms(mine)
+			var down: Dictionary = _onward_goal(mine, player, open)
+			if not down.is_empty() and (down["at"] as Vector2).distance_to(player.global_position) < 200.0:
+				return down
+			# The gate to the stairs right here (the key just won from the mini-boss): open it first.
+			for link: FloorLink in mine.doorway_nodes:
+				var gate: FloorGate = mine.doorway_nodes[link] as FloorGate
+				if gate == null or gate.kind != FloorGate.Kind.KEY_GATE or link.b != mine.floor_data.stairs_down:
+					continue
+				var through: Dictionary = _gate_goal(mine, gate, open)
+				if not through.is_empty() and (through["at"] as Vector2).distance_to(player.global_position) < 160.0:
+					return through
 		return exit_goal
 	var enemy: Node2D = _nearest_enemy(level, player, boss_room, boss_ready)
 	if enemy != null and (not boss_ready or _in_arena or enemy.global_position.distance_to(player.global_position) < 70.0):
@@ -705,6 +991,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	if _mine_time > float(_style["mine_time"]):
 		return exit_goal
 	var use_goal: Dictionary = _forest_use_goal(level, player, boss_room)
+	if use_goal.is_empty() and level is AbandonedMine:
+		use_goal = _world_goal(level as AbandonedMine, player)
 	if not use_goal.is_empty():
 		return use_goal
 	var best: Node2D = null
@@ -727,13 +1015,18 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 			best = node as Node2D
 	if best != null:
 		return {"kind": &"mine", "node": best} if best is OreVein else {"kind": &"walk", "at": best.global_position, "node": best}
+	var waiting_mini: int = _waiting_mini_boss_room(level, player)
 	for i: int in rooms.size():
-		if i == boss_room or _visited.has(i) or not bool(level.call(&"is_room_reachable", i)):
+		if i == boss_room or i == waiting_mini or _visited.has(i) or not (open_rooms.has(i) if not open_rooms.is_empty() else bool(level.call(&"is_room_reachable", i))):
 			continue
 		if level.has_method(&"is_secret_room") and bool(level.call(&"is_secret_room", i)):
 			continue
 		var rect: Rect2 = rooms[i]["rect"]
 		return {"kind": &"walk", "at": (level as Node2D).to_global(rect.get_center())}
+	if level is AbandonedMine:
+		var onward: Dictionary = _onward_goal(level as AbandonedMine, player, open_rooms)
+		if not onward.is_empty():
+			return onward
 	return exit_goal
 
 
@@ -795,6 +1088,8 @@ func _boss_nearly_dead(level: Node) -> bool:
 ## Fixed Mine: indices of rooms Maren can walk into now. Empty means "no limit" (forest, test room).
 func _open_rooms(level: Node) -> Dictionary:
 	var open: Dictionary = {}
+	if level is AbandonedMine:
+		return _walkable_rooms(level as AbandonedMine)
 	if not level.has_method(&"is_room_reachable"):
 		return open
 	var rooms: Array = level.get(&"rooms")
@@ -817,6 +1112,8 @@ func _nearest_enemy(level: Node, player: Player, boss_room: int, boss_ready: boo
 			continue  # hidden in the Ash Fog: a player cannot see it either
 		if not boss_ready and _in_room(level, enemy.global_position, boss_room):
 			continue
+		if enemy.has_meta(&"mini_boss") and enemy.state == Enemy.State.IDLE and not _ready_for_mini_boss(player):
+			continue  # C4: a sleeping mini-boss is left alone until Maren is at full health
 		var d: float = enemy.global_position.distance_to(player.global_position)
 		if enemy is HollowForeman and _in_arena:
 			d = minf(d, ENGAGE_RANGE - 1.0)  # in the boss room the boss is always the target

@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/bot/run_bots.gd -- preset=quick
 ##   godot --headless --path . -s res://tests/bot/run_bots.gd -- preset=full
 ##   godot --headless --path . -s res://tests/bot/run_bots.gd -- styles=normal,poor seeds=1-6 chaos=2 jobs=4
-## Presets: quick = normal seeds 1-2 + 1 chaos game (about a minute); full = good/normal/poor seeds
+## Presets: quick = normal seeds 1-2 + 1 chaos game (about a minute); demo = good/normal/poor seeds
+## 1-4 up to 100 min, from New Game to the demo end on floor 2 (report docs/BOT_REPORT_DEMO.md); full = good/normal/poor seeds
 ## 1-8 + 4 chaos games (several minutes); forest = good/normal/poor seeds 1-6 from the demo end to the
 ## first Ash Antler kill (trial=forest, report docs/BOT_REPORT_FOREST.md). Logs go to user://bot_runs/<style>_<seed>[_chaos].jsonl.
 ## Report: preset=full writes docs/BOT_REPORT.md, anything else user://bot_runs/BOT_REPORT_quick.md
@@ -13,12 +14,15 @@ extends SceneTree
 const RUNNER: String = "res://tests/bot/bot_runner.gd"
 const RUN_DIR: String = "user://bot_runs/"
 const REPORT_FULL: String = "res://docs/BOT_REPORT.md"
+const REPORT_DEMO: String = "res://docs/BOT_REPORT_DEMO.md"
 const REPORT_FOREST: String = "res://docs/BOT_REPORT_FOREST.md"
 const REPORT_FOREST_ECON: String = "res://docs/BOT_REPORT_FOREST_ECON.md"
 const BotReport: GDScript = preload("res://tests/bot/bot_report.gd")
 const PRESETS: Dictionary = {
 	"quick": {"styles": "normal", "seeds": "1-2", "chaos": "1", "minutes": "45", "jobs": "3"},
 	"full": {"styles": "good,normal,poor", "seeds": "1-8", "chaos": "4", "minutes": "60", "jobs": "4"},
+	# C4: the new demo from New Game to the demo end at the stairs of 2-13 (target 45–70 min).
+	"demo": {"styles": "good,normal,poor", "seeds": "1-4", "chaos": "0", "minutes": "100", "jobs": "6"},
 	# Lô Rừng Tro: from a typical demo-end state, play the Ash Forest until the first Antler kill.
 	"forest": {"styles": "good,normal,poor", "seeds": "1-6", "chaos": "0", "minutes": "60", "jobs": "4", "trial": "forest"},
 	# Forest economy: keep playing after the Antler until Hearth 7 and one Bonfire Night.
@@ -98,7 +102,7 @@ func _summary() -> void:
 			failed += 1
 	var path: String = args.get("report", "")
 	if path == "":
-		path = {"full": REPORT_FULL, "forest": REPORT_FOREST, "forest_econ": REPORT_FOREST_ECON}.get(args.get("preset", ""), RUN_DIR + "BOT_REPORT_quick.md")
+		path = {"full": REPORT_FULL, "demo": REPORT_DEMO, "forest": REPORT_FOREST, "forest_econ": REPORT_FOREST_ECON}.get(args.get("preset", ""), RUN_DIR + "BOT_REPORT_quick.md")
 	var command: String = "run_bots.gd -- " + " ".join(OS.get_cmdline_user_args())
 	BotReport.write(games, path, command)
 	print("run_bots: %d games, %d with problems. Report: %s" % [games.size(), failed, ProjectSettings.globalize_path(path)])

@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4 — Bot đi hết các tầng Mỏ (2026-12-12)
+- Bot chơi thử giờ mở cổng có chìa, mở rương, nhặt đồ cốt truyện, giải câu đố Đèn Ca / van hơi / xe goòng, bật trạm thang máy, đánh mini-boss bằng chiến thuật của bot mini-boss (`tests/bot/bot_mini_tactics.gd`), xuống cầu thang tới màn hết demo. Preset mới `preset=demo`.
+
 ### C4.0 — Hết demo mới (2026-12-12)
 - Demo kết thúc ở cầu thang 2-13 khi đã có Chìa Sắt: Quản Đốc gầm "ĐÀO TIẾP!" vọng lên rồi màn Hết bản demo hiện ngay trong mỏ. Bản xuất `demo` chặn tầng 3; bản debug đi tiếp được. Điều kiện cũ (hạ Quản Đốc + lửa ≥ 4) bỏ.
 

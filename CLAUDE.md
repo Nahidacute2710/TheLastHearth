@@ -116,6 +116,8 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=quick
 # Đầy đủ (giỏi/thường/kém × 8 seed + 4 CHAOS, vài phút): ghi docs/BOT_REPORT.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=full
+# Demo mới (C4, 2026-12-12): giỏi/thường/kém × 4 seed từ Chơi mới tới màn hết demo ở cầu thang 2-13 (tối đa 100 phút) → docs/BOT_REPORT_DEMO.md
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=demo
 # Rừng Tro (lô Rừng Tro, 2026-12-11): bắt đầu từ lúc hết demo, giỏi/thường/kém × 6 seed tới khi hạ Lão Gạc Tro → docs/BOT_REPORT_FOREST.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=forest
 # Kinh tế hậu demo: chơi tiếp tới lửa cấp 7 + 1 Đêm Lửa Lớn (tới 120 phút) → docs/BOT_REPORT_FOREST_ECON.md
