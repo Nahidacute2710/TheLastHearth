@@ -35,6 +35,12 @@
 - Bể ở cuối demo (ngày 8): 1–8, 10, 11, 14 (khoảng 11 lời). Sau Rừng Tro: đủ 15.
 - Không có lời nào tăng thẳng sát thương % chung cho mọi thứ: để mỗi lời đẩy người chơi vào một **cách chơi**, không chỉ "mạnh hơn".
 
+### 2b. Đã làm ở C4.2 (2026-12-12)
+
+- `BlessingData` + `BlessingTable` (`data/blessings/`), `RunModifiers` (`scripts/core/run_modifiers.gd`, ở `GameState.blessings`, xóa khi về quán / chết / chơi mới), bàn thờ `SilentAltar` ở 1-9, 2-6, 3-7, bảng `BlessingPanel` (3 lá, lá Hiếm chữ vàng, lá hợp vũ khí/kỹ năng chữ xanh).
+- Khác bảng trên 🧪: **Lưỡi Ẩn** phần dao ném = +1 sát thương mỗi lượt bay (dao đã xuyên sẵn, chưa có nảy); **Lửa Phản** hồi máu tối đa 3 lần mỗi chuyến (thay "1 lần mỗi phòng"); **Tàn Rơi**: Vết Than vốn đã nổ khi quái chết, nên lời này làm vụ nổ rộng thêm 12 px và +1 sát thương; **Ký Ức Người Giữ Lửa** mở khi hạ Bọ Mẹ 3-6 (tầng 3 chưa có rương 3-5); **Bùa Đổi Lời** (rương 3-9) để C5 cùng nội dung tầng 3.
+- Bot chơi thử ghé bàn thờ còn lửa và lấy lá đầu.
+
 ## 3. Ghi chú thiết kế
 
 - **Kết hợp thú vị** (dùng để kiểm tra bể có chiều sâu): Lưỡi Ẩn + Bước Tro (lướt ra sau lưng rồi chém); Đe Vang + Vòng Lửa (vùng khống chế); Lửa Đói + Lò Nung (xả kỹ năng liên tục); Nhịp Rừng + Xoay Rìu.
@@ -51,3 +57,4 @@
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-11 | 0.1 | C0: luật bàn thờ, 15 lời, điều kiện mở bể |
+| 2026-12-12 | 0.2 | C4.2 làm xong: mục 2b |

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BlessingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"keeper_memory"
+name_key = &"BLESSING_KEEPER_MEMORY_NAME"
+whisper_key = &"BLESSING_KEEPER_MEMORY_WHISPER"
+description_key = &"BLESSING_KEEPER_MEMORY_DESC"
+rarity = 1
+unlock = "flag:miniboss_3_06"

@@ -109,6 +109,8 @@ var play_time: float = 0.0
 var unlocked_areas: Array[StringName] = []
 ## C1: unlocked skills, the one in each slot, and the run-only Warmth bar.
 var skills: SkillLoadout = SkillLoadout.new()
+## C4.2: the Whispers of the Flame taken this run (never saved).
+var blessings: RunModifiers = RunModifiers.new()
 ## C2: lasting state of the fixed dungeon floors (chests, gates, keys, story items...).
 var world: WorldFlags = WorldFlags.new()
 ## Bumped by every new game / load: per-run memories (the mine's) know a different game started.
@@ -783,6 +785,7 @@ func _clear_session() -> void:
 	unlocked_areas.clear()
 	inn.clear()
 	skills.clear()
+	_end_run_blessings()
 	world.clear()
 	session_serial += 1
 	_active_weapon = null
@@ -800,7 +803,7 @@ func _notify_session_changed() -> void:
 	EventBus.food_buff_changed.emit(food_buff)
 	EventBus.hearth_level_changed.emit(hearth_level)
 	EventBus.skills_changed.emit()
-	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+	EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
 
 
 func _on_level_changed(level_id: StringName) -> void:
@@ -808,8 +811,10 @@ func _on_level_changed(level_id: StringName) -> void:
 	var from_test_room: bool = _last_level_id == SceneRouter.TEST_ROOM
 	_last_level_id = level_id
 	if not from_dungeon and SceneRouter.is_expedition(level_id):
+		_end_run_blessings()
 		set_warmth(get_run_start_warmth())
 	elif from_dungeon and not SceneRouter.is_expedition(level_id):
+		_end_run_blessings()
 		set_warmth(0)
 	# The debug test room is outside the game's days: leaving it stores nothing and passes no day.
 	if from_dungeon and level_id == SceneRouter.TAVERN and not from_test_room:
@@ -838,6 +843,7 @@ func _report_stored(moved: Dictionary[ItemData, int]) -> void:
 
 
 func _on_player_died() -> void:
+	_end_run_blessings()
 	set_warmth(0)
 	apply_death_penalty()
 	_set_food_buff(null)
@@ -856,8 +862,8 @@ func get_warmth() -> int:
 
 
 func set_warmth(value: int) -> void:
-	skills.warmth = clampi(value, 0, SkillLoadout.WARMTH_MAX)
-	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+	skills.warmth = clampi(value, 0, skills.warmth_max)
+	EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
 
 
 ## Adds Warmth (only on an expedition: the bar does not exist in the tavern). Returns the change.
@@ -866,7 +872,7 @@ func add_warmth(amount: int) -> int:
 		return 0
 	var changed: int = skills.add_warmth(amount)
 	if changed != 0:
-		EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+		EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
 	return changed
 
 
@@ -877,7 +883,7 @@ func can_afford_warmth(cost: int) -> bool:
 func spend_warmth(cost: int) -> bool:
 	if not skills.spend(cost):
 		return false
-	EventBus.warmth_changed.emit(skills.warmth, SkillLoadout.WARMTH_MAX)
+	EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
 	return true
 
 
@@ -897,7 +903,31 @@ func equip_skill(slot: SkillData.Slot, id: StringName) -> bool:
 
 
 func _on_enemy_died_warmth(data: EnemyData, _at: Vector2) -> void:
-	add_warmth(data.warmth_on_kill if data != null else WARMTH_PER_KILL)
+	add_warmth((data.warmth_on_kill if data != null else WARMTH_PER_KILL) + blessings.kill_warmth())
+
+
+# --- C4.2: Whispers of the Flame (docs/redesign/BLESSINGS.md) ---
+
+## Takes a whisper at an altar for this run. Returns false when it cannot (taken, full, unknown).
+func take_blessing(id: StringName, altar_key: String = "") -> bool:
+	if not blessings.take(id):
+		return false
+	if altar_key != "":
+		blessings.used_altars.append(altar_key)
+	if skills.warmth_max != blessings.warmth_max():
+		skills.warmth_max = blessings.warmth_max()
+		EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
+	EventBus.blessing_taken.emit(id)
+	return true
+
+
+func _end_run_blessings() -> void:
+	var had: bool = not blessings.taken.is_empty()
+	blessings.clear()
+	skills.warmth_max = SkillLoadout.WARMTH_MAX
+	skills.warmth = mini(skills.warmth, skills.warmth_max)
+	if had:
+		EventBus.blessings_cleared.emit()
 
 
 func _on_fire_lit(_at: Vector2) -> void:

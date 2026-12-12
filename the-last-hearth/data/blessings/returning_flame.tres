@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BlessingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"returning_flame"
+name_key = &"BLESSING_RETURNING_FLAME_NAME"
+whisper_key = &"BLESSING_RETURNING_FLAME_WHISPER"
+description_key = &"BLESSING_RETURNING_FLAME_DESC"
+rarity = 1
+tags = Array[StringName]([&"fire_parry"])
+unlock = "skill:fire_parry"

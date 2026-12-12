@@ -336,7 +336,7 @@ func _start_next(weapon: WeaponData, direction: Vector2, since_start: float) -> 
 	var index: int = 0
 	var penalty: bool = false
 	if weapon.rhythm_max > 0.0:
-		if _step_index >= 0 and since_start >= weapon.rhythm_min and since_start <= weapon.rhythm_max:
+		if _step_index >= 0 and since_start >= weapon.rhythm_min and since_start <= weapon.rhythm_max + GameState.blessings.rhythm_window_bonus():
 			index = (_step_index + 1) % weapon.combo.size()
 		elif _step_index >= 0 and since_start < weapon.rhythm_min:
 			penalty = true
@@ -419,7 +419,7 @@ func _go_active(weapon: WeaponData) -> void:
 		damage = roundi(damage * weapon.crit_multiplier)
 	_hitbox.damage = damage
 	_hitbox.knockback_force = step.knockback + weapon.knockback_bonus
-	_hitbox.mining_damage = weapon.mining_damage + step.mining_bonus
+	_hitbox.mining_damage = weapon.mining_damage + step.mining_bonus + GameState.blessings.mining_bonus()
 	_hitbox.chopping_damage = weapon.get_chopping_damage() + step.mining_bonus
 	_hitbox.effects = SwingStats.step_effects(weapon, step, _step_charge_level)
 	_backstabbed.clear()
@@ -428,6 +428,9 @@ func _go_active(weapon: WeaponData) -> void:
 	last_charge_level = _step_charge_level
 	last_swing_combo = step.finisher
 	last_step_index = _step_index
+	# C4.2 Ringing Anvil: a top-level hammer charge leaves a hot ring where it lands.
+	if _step_charge_level >= 3 and GameState.blessings.leaves_hot_ring():
+		BlessingZone.spawn(_hitbox.global_position, 32.0, 2.0, 1, 0.0, owner as Node2D)
 	_strike_is_special = false
 	_hitbox.activate(_phase_left)
 	var tint: Color = CRIT_TINT if last_swing_crit else weapon.swing_tint * (FINISHER_TINT_BOOST if step.finisher or last_swing_charged else 1.0)
@@ -492,7 +495,7 @@ func _backstab_bonus(hurtbox: HurtboxComponent) -> int:
 		return 0
 	_backstabbed.append(hurtbox)
 	last_backstabs += 1
-	return weapon.backstab_bonus
+	return weapon.backstab_bonus + GameState.blessings.backstab_bonus()
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:

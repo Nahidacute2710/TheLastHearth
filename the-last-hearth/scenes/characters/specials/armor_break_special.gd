@@ -80,7 +80,7 @@ func _tick(delta: float) -> void:
 			stage = Stage.STRIKE
 			_left = ACTIVE
 			var effects: HitEffects = HitEffects.new()
-			effects.armor_break = ARMOR_BREAK
+			effects.armor_break = ARMOR_BREAK + GameState.blessings.armor_break_bonus()
 			effects.stun = STUN
 			attack.strike(_direction, REACH, RADIUS, weapon.damage + DAMAGE_BONUS + GameState.get_food_damage_bonus(), KNOCKBACK, effects, ACTIVE, TINT, -1, HIT_STOP)
 			EventBus.sfx_requested.emit(&"swing_heavy")

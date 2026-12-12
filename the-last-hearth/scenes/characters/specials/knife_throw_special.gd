@@ -26,7 +26,7 @@ func press(direction: Vector2) -> bool:
 	knife.speed = SPEED
 	knife.distance_left = RANGE
 	knife.hang_time = HANG_TIME
-	knife.damage = PASS_DAMAGE + GameState.get_food_damage_bonus()
+	knife.damage = PASS_DAMAGE + GameState.get_food_damage_bonus() + GameState.blessings.knife_bonus()
 	knife.backstab_bonus = weapon.backstab_bonus
 	knife.backstab_cone = weapon.backstab_cone
 	knife.caught.connect(_on_caught)

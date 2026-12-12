@@ -53,6 +53,9 @@ func _ready() -> void:
 	EventBus.hearth_level_changed.connect(_on_max_health_buff_changed)
 	EventBus.food_buff_changed.connect(_on_food_buff_changed)
 	EventBus.enemy_died.connect(_on_enemy_died)
+	EventBus.blessing_taken.connect(_on_blessing_taken)
+	EventBus.skill_used.connect(_on_skill_used)
+	_health.last_stand = _on_last_stand
 	_on_food_buff_changed(GameState.food_buff)
 	_health.reset(get_max_health())
 
@@ -242,7 +245,8 @@ func dodge(direction: Vector2) -> bool:
 	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor() * distance_factor
 	state = State.DODGE
 	_state_time_left = data.dodge_duration
-	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor() * cooldown_factor
+	_dodge_cooldown_left = data.dodge_cooldown * GameState.get_food_dodge_cooldown_factor() * cooldown_factor \
+			* GameState.blessings.dodge_cooldown_factor()
 	_near_miss_given = false
 	_hurtbox.start_invulnerability(data.dodge_invulnerability, true)
 	EventBus.sfx_requested.emit(&"dodge")
@@ -259,7 +263,8 @@ func get_health() -> HealthComponent:
 
 ## Base max health, plus the permanent Hearth Flame bonus, plus the food buff (drawn last on the HUD).
 func get_max_health() -> int:
-	return data.max_health + GameState.get_hearth_max_health_bonus() + GameState.max_health_buff
+	return data.max_health + GameState.get_hearth_max_health_bonus() + GameState.max_health_buff \
+			+ GameState.blessings.max_health_bonus()
 
 
 ## Debug test room: back on her feet with full health after dying there.
@@ -342,6 +347,9 @@ func _on_creature_hit(_hurtbox: HurtboxComponent, by_special: bool) -> void:
 		GameState.add_warmth(GameState.WARMTH_PER_SPECIAL_HIT)
 	elif weapon != null:
 		GameState.add_warmth(weapon.warmth_per_hit)
+		# C4.2 Forest Rhythm: the axe's strong third hit warms more.
+		if weapon.rhythm_max > 0.0 and _attack.last_swing_combo:
+			GameState.add_warmth(GameState.blessings.rhythm_finisher_warmth())
 
 
 ## C1: a hit reached Maren inside a dodge: a near miss, once per dodge.
@@ -357,10 +365,12 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	EventBus.player_health_changed.emit(current, maximum)
 
 
-func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
+func _on_hurt(_damage: int, knockback: Vector2, source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	EventBus.sfx_requested.emit(&"hit")
+	if GameState.blessings.reveals_attackers() and source is Enemy and is_instance_valid(source):
+		RevealOutline.mark(source, RunModifiers.REVEAL_TIME)
 	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.
 	_skills.on_owner_hurt()
 	var staggers: bool = _attack.on_owner_hurt()
@@ -377,6 +387,37 @@ func _on_hurt(_damage: int, knockback: Vector2, _source: Node2D) -> void:
 func _on_max_health_buff_changed(_amount: int) -> void:
 	if state != State.DEAD:
 		_health.reset(get_max_health())
+
+
+## C4.2 whispers: Smoldering Coal raises max health at once (+1 healed).
+func _on_blessing_taken(id: StringName) -> void:
+	if id == RunModifiers.SMOLDERING_COAL and state != State.DEAD:
+		_health.max_health = get_max_health()
+		_health.heal(RunModifiers.MAX_HEALTH_BONUS)
+
+
+## Ash Underfoot: a movement skill leaves slowing ash where it starts and where it ends.
+func _on_skill_used(slot: int, _cooldown: float) -> void:
+	if slot != SkillData.Slot.MOVE or not GameState.blessings.leaves_ash_trail():
+		return
+	_drop_ash()
+	get_tree().create_timer(0.3, false).timeout.connect(_drop_ash)
+
+
+func _drop_ash() -> void:
+	if is_inside_tree() and state != State.DEAD:
+		BlessingZone.spawn(global_position, 24.0, RunModifiers.TRAIL_TIME, 0, 1.0 - RunModifiers.TRAIL_SLOW, self)
+
+
+## HealthComponent.last_stand: Last Breath keeps Maren at 1 HP once per run.
+func _on_last_stand() -> bool:
+	if not GameState.blessings.use_last_breath():
+		return false
+	_hurtbox.start_invulnerability(RunModifiers.LAST_BREATH_INVULNERABILITY, true)
+	GameState.set_warmth(GameState.skills.warmth_max)
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.toast_requested.emit(tr(&"TOAST_LAST_BREATH"))
+	return true
 
 
 func _on_died() -> void:

@@ -13,12 +13,15 @@ const SLOT_KEYS: Dictionary[SkillData.Slot, String] = {
 var unlocked: Array[StringName] = []
 var equipped: Dictionary[SkillData.Slot, StringName] = {}
 var warmth: int = 0
+## C4.2: the Kiln whisper raises it for one run (RunModifiers.warmth_max).
+var warmth_max: int = WARMTH_MAX
 
 
 func clear() -> void:
 	unlocked.clear()
 	equipped.clear()
 	warmth = 0
+	warmth_max = WARMTH_MAX
 
 
 func is_unlocked(id: StringName) -> bool:
@@ -64,10 +67,10 @@ func has_any() -> bool:
 	return not unlocked.is_empty()
 
 
-## Adds (or with a negative amount removes) Warmth, clamped to 0..WARMTH_MAX. Returns the change.
+## Adds (or with a negative amount removes) Warmth, clamped to 0..warmth_max. Returns the change.
 func add_warmth(amount: int) -> int:
 	var before: int = warmth
-	warmth = clampi(warmth + amount, 0, WARMTH_MAX)
+	warmth = clampi(warmth + amount, 0, warmth_max)
 	return warmth - before
 
 

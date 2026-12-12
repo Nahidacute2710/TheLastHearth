@@ -64,6 +64,9 @@ func _on_broken() -> void:
 	EventBus.sfx_requested.emit(break_sound)
 	_hurtbox.set_deferred(&"monitorable", false)
 	var amount: int = loot.roll(_rng) if loot != null else 0
+	# C4.2 Miner's Hands: sometimes one more coal (mine veins, not forest trunks).
+	if amount > 0 and hit_sound == &"ore_hit" and _rng.randf() < GameState.blessings.extra_coal_chance():
+		amount += 1
 	var parent: Node = get_parent()
 	for i: int in amount:
 		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup

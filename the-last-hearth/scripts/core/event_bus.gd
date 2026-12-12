@@ -98,5 +98,10 @@ signal skill_used(slot: int, cooldown: float)
 signal skill_failed(slot: int)
 ## C1: the Fire Altar in the tavern was used: open the skill panel.
 signal skill_altar_requested
+## C4.2: a floor altar offers whispers (BlessingPanel opens with `choices`; `altar_key` marks it used).
+signal blessing_altar_requested(altar_key: String, choices: Array[BlessingData])
+## C4.2: a whisper was taken for this run / all were dropped at the end of a run.
+signal blessing_taken(id: StringName)
+signal blessings_cleared
 ## C1: Maren lit a fire on an expedition (lantern, furnace, torch): +Warmth.
 signal fire_lit(at: Vector2)

@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 
 
 func get_vision_radius() -> float:
-	return (vision_radius + GameState.get_food_fog_vision_bonus()) * thickness_factor
+	return (vision_radius + GameState.get_food_fog_vision_bonus()) * thickness_factor * GameState.blessings.fog_sight_factor()
 
 
 ## Lights a room for the rest of the run (global rect).

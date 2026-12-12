@@ -183,6 +183,15 @@ func _ui_step(delta: float) -> bool:
 	if pause.visible:
 		_click(_find(&"ResumeButton") as Button)
 		return true
+	var whispers: Node = _ui(&"BlessingPanel")
+	if whispers.call(&"is_open"):
+		# C4.2: take the first card (the panel draws them weighted toward the loadout already).
+		input.release_all()
+		var ids: Array = whispers.call(&"get_choice_ids")
+		logged.emit(&"blessing", {"id": ids[0] if not ids.is_empty() else &""})
+		whispers.call(&"choose", 0)
+		_wait = float(_style["ui_delay"])
+		return true
 	var box: Node = _ui(&"DialogueBox")
 	if box.call(&"is_open"):
 		input.release_all()
@@ -665,6 +674,8 @@ func _world_goal(level: AbandonedMine, player: Player) -> Dictionary:
 			goal = _use_goal_at(node as Node2D, (node as Chest).interactable)
 		elif node is StoryNote and not (node as StoryNote).is_done():
 			goal = _use_goal_at(node as Node2D, (node as StoryNote).interactable)
+		elif node is SilentAltar and (node as SilentAltar).can_offer():
+			goal = _use_goal_at(node as Node2D, (node as SilentAltar).interactable)
 		elif node is SequencePuzzle:
 			goal = _lamp_goal(node as SequencePuzzle)
 		elif node is ValvePuzzle:

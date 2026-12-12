@@ -41,7 +41,8 @@
 |---|---|---|---|
 | C4.0 Hết demo ở 2-13 | ✅ | 841851f | Chìa Sắt + cầu thang 2-13 → "ĐÀO TIẾP!" → màn hết demo trong mỏ; bản `demo` chặn tầng 3 |
 | C4 bot nhiều tầng | ✅ | d2e2820 | Bot mở cổng/rương/đồ cốt truyện, giải 3 câu đố, đánh mini-boss, bật thang máy, xuống cầu thang; `preset=demo` |
-| C4.1 Mở khóa dần | ✅ | xem git log | `Unlocks`, món/vũ khí ẩn hẳn tới khi có cuộn/bản vẽ, rèn vũ khí ở Lò Rèn (lửa 2), lửa 2 dạy Nổ Than, dấu lấp lánh, thanh Hơi Ấm sau kỹ năng đầu, bảng bản đồ chỉ khu đã mở |
+| C4.1 Mở khóa dần | ✅ | 5da838d | `Unlocks`, món/vũ khí ẩn hẳn tới khi có cuộn/bản vẽ, rèn vũ khí ở Lò Rèn (lửa 2), lửa 2 dạy Nổ Than, dấu lấp lánh, thanh Hơi Ấm sau kỹ năng đầu, bảng bản đồ chỉ khu đã mở |
+| C4.2 Lời Thì Thầm của Lửa | ✅ | xem git log | 15 lời, bàn thờ 1-9/2-6/3-7 sáng từ ngày 2, chọn 1/3, tối đa 3 lời mỗi chuyến, mất khi hết chuyến; bot ghé bàn thờ |
 
 ## Lịch sử thay đổi
 

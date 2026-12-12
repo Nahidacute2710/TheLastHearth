@@ -1,7 +1,18 @@
 class_name SilentAltar
 extends WorldProp
-## The Whispers of the Flame altar of a floor (BLESSINGS.md), still asleep until C4: a cold stone
-## that says so. Kept as a prop so the room layout already has its place.
+## The Whispers of the Flame altar of a floor (C4.2, docs/redesign/BLESSINGS.md §1). Cold on day 1
+## ("something in it is still asleep"); from day 2 it burns and offers 3 whispers from the pool, one
+## to keep for this run. Each altar once per run, at most RunModifiers.MAX_PER_RUN per run.
+## (The class keeps its C2 name: the prop placement script and the floor scenes refer to it.)
+
+const STONE: Color = Color(0.32, 0.3, 0.34)
+const STONE_TOP: Color = Color(0.4, 0.38, 0.42)
+const COLD_EMBER: Color = Color(0.5, 0.4, 0.35)
+const FLAME: Color = Color(1.0, 0.6, 0.2)
+const FLAME_CORE: Color = Color(1.0, 0.88, 0.5)
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _time: float = 0.0
 
 
 func _init() -> void:
@@ -9,11 +20,69 @@ func _init() -> void:
 	prompt_key = &"PROMPT_EXAMINE"
 
 
+func _ready() -> void:
+	super()
+	_rng.randomize()
+	EventBus.blessing_taken.connect(_on_blessing_changed.unbind(1))
+	EventBus.blessings_cleared.connect(_on_blessing_changed)
+	_on_blessing_changed()
+
+
+func _process(delta: float) -> void:
+	if is_lit():
+		_time += delta
+		queue_redraw()
+
+
+## Burning (day 2 on) and not used this run.
+func is_lit() -> bool:
+	return GameState.day >= RunModifiers.FIRST_DAY and not is_used()
+
+
+func is_used() -> bool:
+	return GameState.blessings.used_altars.has(get_key())
+
+
+## Can offer whispers now: lit, the run is not full and the pool has something new.
+func can_offer() -> bool:
+	if not is_lit() or GameState.blessings.is_full():
+		return false
+	for blessing: BlessingData in RunModifiers.pool():
+		if not GameState.blessings.has(blessing.id):
+			return true
+	return false
+
+
+func get_key() -> String:
+	return String(get_path()) if is_inside_tree() else ""
+
+
 func _use(_actor: Node2D) -> void:
-	EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_SILENT"))
+	if GameState.day < RunModifiers.FIRST_DAY:
+		EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_SILENT"))
+	elif is_used():
+		EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_USED"))
+	elif not can_offer():
+		EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_FULL"))
+	else:
+		EventBus.sfx_requested.emit(&"hearth_kindle")
+		EventBus.blessing_altar_requested.emit(get_key(), GameState.blessings.draw(_rng))
+
+
+func _on_blessing_changed() -> void:
+	if not is_inside_tree():
+		return
+	if interactable != null:
+		interactable.prompt_key = &"PROMPT_ALTAR_PRAY" if is_lit() else &"PROMPT_EXAMINE"
+	queue_redraw()
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-10, -16, 20, 16), Color(0.32, 0.3, 0.34))
-	draw_rect(Rect2(-6, -22, 12, 6), Color(0.4, 0.38, 0.42))
-	draw_circle(Vector2(0, -24), 2.0, Color(0.5, 0.4, 0.35))
+	draw_rect(Rect2(-10, -16, 20, 16), STONE)
+	draw_rect(Rect2(-6, -22, 12, 6), STONE_TOP)
+	if not is_lit():
+		draw_circle(Vector2(0, -24), 2.0, COLD_EMBER)
+		return
+	var flicker: float = 1.0 + 0.2 * sin(_time * 8.0)
+	draw_circle(Vector2(0, -26), 4.5 * flicker, FLAME)
+	draw_circle(Vector2(0, -25), 2.2 * flicker, FLAME_CORE)

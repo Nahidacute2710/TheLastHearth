@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BlessingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kiln"
+name_key = &"BLESSING_KILN_NAME"
+whisper_key = &"BLESSING_KILN_WHISPER"
+description_key = &"BLESSING_KILN_DESC"
+rarity = 1
+tags = Array[StringName]([&"coal_blast", &"fire_eye", &"root_torch", &"warm_spread"])
+unlock = "spells:2"

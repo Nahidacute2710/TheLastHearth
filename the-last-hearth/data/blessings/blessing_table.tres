@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BlessingTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_table.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/blessings/smoldering_coal.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/blessings/light_step.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/blessings/hungry_fire.tres" id="b3"]
+[ext_resource type="Resource" path="res://data/blessings/miner_hands.tres" id="b4"]
+[ext_resource type="Resource" path="res://data/blessings/night_eyes.tres" id="b5"]
+[ext_resource type="Resource" path="res://data/blessings/deep_crack.tres" id="b6"]
+[ext_resource type="Resource" path="res://data/blessings/hidden_edge.tres" id="b7"]
+[ext_resource type="Resource" path="res://data/blessings/ringing_anvil.tres" id="b8"]
+[ext_resource type="Resource" path="res://data/blessings/forest_rhythm.tres" id="b9"]
+[ext_resource type="Resource" path="res://data/blessings/ash_underfoot.tres" id="b10"]
+[ext_resource type="Resource" path="res://data/blessings/returning_flame.tres" id="b11"]
+[ext_resource type="Resource" path="res://data/blessings/falling_embers.tres" id="b12"]
+[ext_resource type="Resource" path="res://data/blessings/kiln.tres" id="b13"]
+[ext_resource type="Resource" path="res://data/blessings/last_breath.tres" id="b14"]
+[ext_resource type="Resource" path="res://data/blessings/keeper_memory.tres" id="b15"]
+
+[resource]
+script = ExtResource("1_script")
+blessings = Array[ExtResource("2_data")]([ExtResource("b1"), ExtResource("b2"), ExtResource("b3"), ExtResource("b4"), ExtResource("b5"), ExtResource("b6"), ExtResource("b7"), ExtResource("b8"), ExtResource("b9"), ExtResource("b10"), ExtResource("b11"), ExtResource("b12"), ExtResource("b13"), ExtResource("b14"), ExtResource("b15")])

@@ -93,6 +93,8 @@ func _tick(delta: float) -> void:
 		Stage.WAVE:
 			_shape.radius = RADIUS
 			_hit_wave()
+			if GameState.blessings.leaves_hot_ring():
+				BlessingZone.spawn(_area.global_position, 32.0, 2.0, 1, 0.0, attack.owner as Node2D)
 			_area.set_deferred(&"monitoring", false)
 			stage = Stage.RECOVERY
 			_left = RECOVERY

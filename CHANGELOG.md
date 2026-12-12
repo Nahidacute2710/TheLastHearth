@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4.2 — Lời Thì Thầm của Lửa (2026-12-12)
+- Bàn thờ ở 1-9, 2-6, 3-7 cháy từ ngày 2: bấm E, chọn 1 trong 3 lời, giữ tới hết chuyến (tối đa 3). 15 lời hợp vũ khí và kỹ năng (máu, né, Hơi Ấm, khai thác, Bổ Giáp, đánh lén, vòng nóng của búa, nhịp rìu, vệt tro, Đỡ Lửa, Vết Than, Lò Nung, Hơi Thở Cuối, hồi đặc biệt).
+
 ### C4.1 — Mở khóa dần (2026-12-12)
 - Ngày 1 chỉ có Súp Nấm và Cuốc Chim. Món mới hiện khi nhặt cuộn công thức, vũ khí mới rèn ở Lò Rèn từ bản vẽ tìm trong mỏ (không còn mua ở giá). Lò Rèn xuất hiện từ lửa cấp 2, lửa cấp 2 dạy Nổ Than. Bếp, lò rèn, bàn thờ lấp lánh khi có thứ mới. Thanh Hơi Ấm hiện sau kỹ năng đầu. Bảng bản đồ chỉ liệt kê khu đã mở.
 

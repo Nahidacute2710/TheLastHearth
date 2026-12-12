@@ -31,8 +31,8 @@ func activate(_direction: Vector2) -> bool:
 	var mark: EmberMark = EmberMark.new()
 	mark.bonus_hits_left = BONUS_HITS
 	mark.time_left = DURATION
-	mark.burst_damage = BURST_DAMAGE
-	mark.burst_radius = BURST_RADIUS
+	mark.burst_damage = BURST_DAMAGE + GameState.blessings.ember_burst_damage_bonus()
+	mark.burst_radius = BURST_RADIUS + GameState.blessings.ember_burst_radius_bonus()
 	mark.source = player
 	mark.attach(best)
 	last_mark = mark

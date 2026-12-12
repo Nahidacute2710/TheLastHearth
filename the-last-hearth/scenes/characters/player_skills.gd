@@ -27,14 +27,15 @@ func use_slot(slot: SkillData.Slot, direction: Vector2) -> bool:
 	var action: SkillAction = _actions.get(slot) as SkillAction
 	if action == null or not SceneRouter.in_expedition() or is_busy():
 		return false
-	if get_cooldown(slot) > 0.0 or not GameState.can_afford_warmth(action.skill.warmth_cost):
+	var cost: int = GameState.blessings.skill_cost(action.skill)
+	if get_cooldown(slot) > 0.0 or not GameState.can_afford_warmth(cost):
 		EventBus.sfx_requested.emit(&"skill_fail")
 		skill_failed.emit(slot)
 		EventBus.skill_failed.emit(slot)
 		return false
 	if not action.activate(direction):
 		return false
-	GameState.spend_warmth(action.skill.warmth_cost)
+	GameState.spend_warmth(cost)
 	_cooldowns[slot] = action.skill.cooldown
 	skill_used.emit(slot)
 	EventBus.skill_used.emit(slot, action.skill.cooldown)

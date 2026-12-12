@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BlessingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"miner_hands"
+name_key = &"BLESSING_MINER_HANDS_NAME"
+whisper_key = &"BLESSING_MINER_HANDS_WHISPER"
+description_key = &"BLESSING_MINER_HANDS_DESC"
+tags = Array[StringName]([&"rusty_pickaxe"])

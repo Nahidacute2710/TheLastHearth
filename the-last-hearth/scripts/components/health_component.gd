@@ -8,6 +8,8 @@ signal died
 @export var max_health: int = 3
 
 var current_health: int = 0
+## C4.2: asked when a hit would kill; returning true leaves 1 HP instead (Last Breath).
+var last_stand: Callable = Callable()
 
 
 func _ready() -> void:
@@ -18,6 +20,8 @@ func take_damage(amount: int) -> void:
 	if amount <= 0 or is_dead():
 		return
 	current_health = maxi(current_health - amount, 0)
+	if current_health == 0 and last_stand.is_valid() and bool(last_stand.call()):
+		current_health = 1
 	health_changed.emit(current_health, max_health)
 	if current_health == 0:
 		died.emit()

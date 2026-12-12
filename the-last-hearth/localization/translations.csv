@@ -456,3 +456,88 @@ MAREN_HINT_FURNACE,"He draws his strength from that furnace...","Hắn lấy s�
 MINIBOSS_ROAR,RRAAARGH!,GRÀAAO!
 FOREMAN_ROAR_DIG,KEEP DIGGING!,ĐÀO TIẾP!
 TOAST_DEMO_STAIRS,"The way down ends here in the demo. Thank you for playing!","Bản demo dừng ở đây. Cảm ơn bạn đã chơi!"
+BLESSING_SMOLDERING_COAL_NAME,Smoldering Coal,Than Âm Ỉ
+BLESSING_SMOLDERING_COAL_WHISPER,A coal that never quite goes out.,Hòn than chẳng bao giờ tắt hẳn.
+BLESSING_SMOLDERING_COAL_DESC,+1 max health this run.,+1 máu tối đa chuyến này.
+BLESSING_LIGHT_STEP_NAME,Light Step,Bước Nhẹ
+BLESSING_LIGHT_STEP_WHISPER,Ash does not hold a moving flame.,Tro không giữ nổi ngọn lửa đang đi.
+BLESSING_LIGHT_STEP_DESC,Dodge recovers 25% faster.,Hồi né nhanh hơn 25 %.
+BLESSING_HUNGRY_FIRE_NAME,Hungry Fire,Lửa Đói
+BLESSING_HUNGRY_FIRE_WHISPER,"Feed me, and I will warm you.","Cho ta ăn, ta sẽ sưởi cho con."
+BLESSING_HUNGRY_FIRE_DESC,Each kill gives +5 Warmth.,Mỗi lần hạ quái +5 Hơi Ấm.
+BLESSING_MINER_HANDS_NAME,Miner's Hands,Tay Thợ
+BLESSING_MINER_HANDS_WHISPER,Your hands remember the vein.,Đôi tay con còn nhớ vỉa than.
+BLESSING_MINER_HANDS_DESC,+1 mining power; veins may drop 1 more Ember Coal (25%).,+1 sức khai thác; vỉa có thể rơi thêm 1 Than Hồng (25 %).
+BLESSING_NIGHT_EYES_NAME,Night Eyes,Mắt Đêm
+BLESSING_NIGHT_EYES_WHISPER,"What strikes you, I will show you.","Kẻ nào đánh con, ta sẽ chỉ cho con thấy."
+BLESSING_NIGHT_EYES_DESC,Enemies that hit you glow for 5 s; 30% more sight in the Ash Fog.,Quái đánh trúng lộ viền 5 s; trong sương thấy xa thêm 30 %.
+BLESSING_DEEP_CRACK_NAME,Deep Crack,Vết Nứt Sâu
+BLESSING_DEEP_CRACK_WHISPER,Strike where it already broke.,Đánh vào chỗ đã nứt.
+BLESSING_DEEP_CRACK_DESC,Armor Break lasts 2 s longer.,Bổ Giáp: mất giáp lâu thêm 2 s.
+BLESSING_HIDDEN_EDGE_NAME,Hidden Edge,Lưỡi Ẩn
+BLESSING_HIDDEN_EDGE_WHISPER,The back is where they forget.,Sau lưng là chỗ chúng quên.
+BLESSING_HIDDEN_EDGE_DESC,Backstabs +1 damage; thrown knife +1 damage.,Đánh sau lưng +1 sát thương; dao ném +1 sát thương.
+BLESSING_RINGING_ANVIL_NAME,Ringing Anvil,Đe Vang
+BLESSING_RINGING_ANVIL_WHISPER,Let the iron keep singing.,Để sắt còn ngân mãi.
+BLESSING_RINGING_ANVIL_DESC,Full-charge hammer hits and Ground Slam leave a hot ring for 2 s.,Búa tụ cấp 3 và Nện Đất để lại vòng nóng 2 s.
+BLESSING_FOREST_RHYTHM_NAME,Forest Rhythm,Nhịp Rừng
+BLESSING_FOREST_RHYTHM_WHISPER,Chop as the old trees fell.,Chặt theo nhịp cây cổ đổ.
+BLESSING_FOREST_RHYTHM_DESC,Axe rhythm window +0.15 s; the third hit gives +2 Warmth.,"Rìu: cửa sổ nhịp rộng thêm 0,15 s; nhát 3 hồi 2 Hơi Ấm."
+BLESSING_ASH_UNDERFOOT_NAME,Ash Underfoot,Tro Dưới Chân
+BLESSING_ASH_UNDERFOOT_WHISPER,Leave them your ashes.,Để lại tro cho chúng.
+BLESSING_ASH_UNDERFOOT_DESC,Movement skills leave ash for 2 s that slows enemies.,Kỹ năng Di chuyển để lại vệt tro 2 s làm quái chậm.
+BLESSING_RETURNING_FLAME_NAME,Returning Flame,Lửa Phản
+BLESSING_RETURNING_FLAME_WHISPER,"What they give, return twice.","Chúng cho gì, trả gấp đôi."
+BLESSING_RETURNING_FLAME_DESC,Fire Parry counter deals double damage and heals 1 (3 times per run).,Đỡ Lửa: phản sát thương ×2 và hồi 1 máu (3 lần mỗi chuyến).
+BLESSING_FALLING_EMBERS_NAME,Falling Embers,Tàn Rơi
+BLESSING_FALLING_EMBERS_WHISPER,A marked one burns brighter.,Kẻ bị đánh dấu cháy rực hơn.
+BLESSING_FALLING_EMBERS_DESC,Ember Mark bursts wider and harder.,"Vết Than nổ rộng hơn, mạnh hơn."
+BLESSING_KILN_NAME,Kiln,Lò Nung
+BLESSING_KILN_WHISPER,Hold more. Spend less.,Giữ nhiều hơn. Tiêu ít hơn.
+BLESSING_KILN_DESC,Max Warmth 150; Spell skills cost 20% less.,Hơi Ấm tối đa 150; kỹ năng Phép tốn ít hơn 20 %.
+BLESSING_LAST_BREATH_NAME,Last Breath,Hơi Thở Cuối
+BLESSING_LAST_BREATH_WHISPER,"Not yet, child. Not yet.","Chưa đâu, con. Chưa đâu."
+BLESSING_LAST_BREATH_DESC,"The first fatal hit this run leaves 1 HP, 1.5 s safe and full Warmth.","Lần đầu bị hạ trong chuyến: còn 1 máu, bất tử 1,5 s, đầy Hơi Ấm."
+BLESSING_KEEPER_MEMORY_NAME,Keeper's Memory,Ký Ức Người Giữ Lửa
+BLESSING_KEEPER_MEMORY_WHISPER,Your hands knew this before you did.,Tay con biết điều này trước cả con.
+BLESSING_KEEPER_MEMORY_DESC,Weapon specials recover 35% faster.,Đặc biệt của vũ khí hồi nhanh hơn 35 %.
+BLESSING_PANEL_TITLE,Whispers of the Flame,Lời Thì Thầm của Lửa
+BLESSING_PANEL_HINT,Keep one for this run. It fades when the run ends.,Giữ một lời cho chuyến này. Lời tan khi chuyến kết thúc.
+BLESSING_PANEL_COUNT,Whispers this run: %d / %d,Lời trong chuyến: %d / %d
+TOAST_BLESSING_TAKEN,The flame whispers: %s,Ngọn lửa thì thầm: %s
+TOAST_ALTAR_USED,The altar has spoken this run.,Bàn thờ đã nói xong trong chuyến này.
+TOAST_ALTAR_FULL,The flame has nothing more to whisper this run.,Ngọn lửa không còn gì để thì thầm chuyến này.
+TOAST_LAST_BREATH,Not yet. The flame holds you up.,Chưa đâu. Ngọn lửa đỡ lấy con.
+PROMPT_ALTAR_PRAY,Listen,Lắng nghe
+EMBER_COAL_BURST_MEM,"""If the stone cracks, let it. Coal knows the way out.""","""Đá nứt thì cứ cho nó nứt. Than biết đường ra."""
+EMBER_ASH_STEP_MEM,"""Night shift, I walked through the ash to get home. When I arrived, I had forgotten where home was.""","""Ca đêm, tôi đi xuyên qua tro để về nhà. Về tới nơi, tôi quên mất nhà ở đâu."""
+EMBER_FIRE_EYE_MEM,"""Some words were chiselled away. Fire can still read them.""","""Có những chữ người ta cố đục đi. Lửa vẫn đọc được."""
+EMBER_CHAIN_HOOK_MEM,"""Pull each other up. When one falls, the whole shift follows.""","""Kéo nhau lên. Một người rơi thì cả ca xuống theo."""
+EMBER_FIRE_PARRY_MEM,"""I used to take the lash for them. I do not remember why I stopped.""","""Ta từng đỡ cho chúng nó từng đòn roi. Ta không nhớ vì sao ta thôi."""
+EMBER_ROOT_TORCH_MEM,"""We burned the whole forest to keep a single name.""","""Chúng tôi đốt cả cánh rừng để giữ lấy một cái tên."""
+EMBER_COAL_BRIDGE_MEM,"""The ash road has no bottom. Lay down coal, step on it, don't look.""","""Đường tro không có đáy. Đặt than xuống, bước lên, đừng nhìn."""
+EMBER_EMBER_MARK_MEM,"""Mark them with coal, so tomorrow we still know who they were.""","""Đánh dấu chúng bằng than, để mai còn biết ai đã từng là ai."""
+EMBER_FIRE_RING_MEM,"""I drew a ring of fire around the wood. I stood inside and watched it burn.""","""Ta vẽ vòng lửa quanh khu rừng. Ta đứng trong đó và nhìn nó cháy."""
+EMBER_SPREAD_WARMTH_MEM,"""Sit closer. It is a small fire, but there is enough for everyone.""","""Ngồi gần lại. Lửa nhỏ thôi, nhưng đủ cho tất cả."""
+DOC_SHIFT_LOG_1_BODY,"Shift Log, page 1. Morning: Bren, Oda, Tam. Noon: Ilse, Corr. Evening: … Night ends the day. Never light the night lamp before the morning one, the foreman hates it.","Sổ Ca, trang 1. Ca Sáng: Bren, Oda, Tam. Ca Trưa: Ilse, Corr. Ca Tối: … Ca Khuya xong là hết ngày, đừng thắp đèn khuya trước đèn sáng, đốc công ghét thế."
+DOC_SHIFT_LOG_2_BODY,"Page 2. Tam called me Bren. I am Oda. Ash fell in the sealed shaft today. The overseer says dig deeper, there is Root Coal below, and Root Coal will end the ash.","Trang 2. Tam gọi tôi là Bren. Tôi là Oda. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro."
+DOC_SHIFT_LOG_3_BODY,Page 3. No one goes up. The overseer locked the shaft gate. Corr asked what we were digging for. The overseer did not answer. I think he no longer remembers.,Trang 3. Không ai được lên. Quản đốc khóa cửa giếng. Corr hỏi chúng tôi đào để làm gì. Quản đốc không trả lời. Tôi nghĩ ông ấy cũng không nhớ.
+DOC_SHIFT_LOG_4_BODY,"Page 4, shaky hand. I cannot remember my wife's name. I wrote the first letter on the wall so I can read it tomorrow. The letter is …","Trang 4, chữ run. Tôi không nhớ tên vợ tôi. Tôi viết chữ cái đầu lên tường để mai đọc lại. Chữ cái đó là …"
+DOC_VAEL_DECREE_BODY,"By order of House Vael. Dig until the Root Coal is found. The Root Coal will feed the Undying Flame, and Vael shall never forget. Whoever surfaces before the work is done shall be struck from the rolls.","Lệnh của nhà Vael. Đào cho tới khi gặp Than Gốc. Than Gốc sẽ nuôi Ngọn Lửa Không Tắt, và Vael sẽ không bao giờ quên. Kẻ nào lên trước khi xong việc, xóa tên khỏi sổ."
+DOC_VAEL_CARVING_1_BODY,"Carved in stone: ""The flame keeps the names of …"" (the rest is chiselled away)","Khắc trên đá: ""Lửa giữ tên của …"" (phần sau bị đục mất)"
+DOC_VAEL_CARVING_2_BODY,"Carved: The flame sits within the crown. At its feet, hammer and key. Whoever looks straight into the fire, the fire takes what they see.",Khắc đá: Ngọn lửa ngồi trong vương miện. Dưới chân là búa và chìa. Kẻ nào mở mắt nhìn thẳng vào lửa thì lửa lấy đi những gì nó thấy.
+RELIC_YSOLDE_HOOK_BODY,"An iron lamp hook. Engraved ""Y."" underneath. It is the same shape as the hook above the inn door. Someone rested here once and left a lamp for whoever came next.","Móc đèn bằng sắt. Khắc chữ ""Y."" bên dưới. Hình dáng giống hệt chiếc móc treo đèn trên cửa quán. Ai đó từng ngồi nghỉ ở đây, để lại một ngọn đèn cho người đi sau."
+RELIC_YSOLDE_NOTE_BODY,"A half-burnt note. ""…let them up for one night. I still have a fire at the inn, and stew. They will remember their names. — Y.""","Mẩu thư cháy dở. ""…cho họ lên nghỉ một đêm thôi. Ở quán tôi còn lửa, còn súp. Họ sẽ nhớ lại tên mình. — Y."""
+MEM_MINE_1_BODY,"The inn kitchen. I fell asleep at the table, still holding a spoon. Someone laid a wool scarf over my shoulders, smelling of smoke and cinnamon. Very quiet singing. — Whose scarf was this?","Bếp quán. Mình ngủ gục trên bàn, tay còn cầm thìa. Ai đó đắp lên vai mình một chiếc khăn len, mùi khói và quế. Tiếng hát rất khẽ. — Khăn này là của ai nhỉ?"
+MEM_MINE_2_BODY,"Two wrinkled hands placed mine on the kindling. ""Blow gently, fire gets frightened too."" I blew too hard and ash went everywhere. Someone laughed. — Have I lit this hearth before?","Hai bàn tay nhăn nheo đặt tay mình lên que củi. ""Thổi nhẹ thôi, lửa cũng biết sợ."" Mình thổi mạnh quá, tro bay đầy mặt. Có tiếng cười. — Mình đã từng nhóm cái bếp này rồi sao?"
+MEM_MINE_3_BODY,"The first night of ash. No one spoke aloud. Someone wrapped me in a scarf, set me on the mail cart and said: ""Don't come back until you get a letter."" The cart moved. One lamp burned at the inn door. — I did get that letter.","Đêm tro rơi lần đầu. Không ai nói to. Ai đó quấn khăn cho mình, đặt mình lên xe thư, dặn: ""Đừng quay lại cho tới khi nhận được thư."" Xe chạy. Cửa quán sáng một ngọn đèn. — Mình đã nhận được thư đó rồi."
+STORY_BOOK_TITLE,Memory Book,Sổ Ký Ức
+STORY_SECTION_MEMORY,Memories,Ký Ức
+STORY_SECTION_DOCUMENT,Documents,Tài Liệu
+STORY_SECTION_RELIC,Relics,Di Vật
+STORY_SECTION_EMBERS,Embers,Tàn Lửa
+STORY_SECTION_LETTERS,Letters,Thư
+STORY_LETTER_TITLE,Letter %d,Thư %d
+PROMPT_READ_BOOK,Read,Đọc
+STORY_BOOK_PICK,Choose a page on the left.,Chọn một trang bên trái.
+SKILL_MEMORY_LINE,Its memory: %s,Ký ức của nó: %s

@@ -11,7 +11,7 @@ var cooldown_left: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
-	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	cooldown_left = maxf(cooldown_left - delta * GameState.blessings.special_cooldown_speed(), 0.0)
 	_tick(delta)
 
 

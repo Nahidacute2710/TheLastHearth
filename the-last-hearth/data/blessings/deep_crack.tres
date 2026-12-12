@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BlessingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blessing_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"deep_crack"
+name_key = &"BLESSING_DEEP_CRACK_NAME"
+whisper_key = &"BLESSING_DEEP_CRACK_WHISPER"
+description_key = &"BLESSING_DEEP_CRACK_DESC"
+tags = Array[StringName]([&"rusty_pickaxe"])
+unlock = "flag:miniboss_1_10"

@@ -66,9 +66,11 @@ func _guard(_damage: int, _knockback: Vector2, source: Node2D, _effects: HitEffe
 	var hurtbox: HurtboxComponent = enemy.get_hurtbox()
 	var effects: HitEffects = HitEffects.new()
 	effects.stun = STUN
-	if hurtbox == null or not CombatArea.hit(hurtbox, COUNTER_DAMAGE, player.global_position, COUNTER_KNOCKBACK, player, effects):
+	if hurtbox == null or not CombatArea.hit(hurtbox, COUNTER_DAMAGE * GameState.blessings.parry_counter_factor(), player.global_position, COUNTER_KNOCKBACK, player, effects):
 		enemy.stun(STUN)
 	GameState.add_warmth(REFUND)
+	if GameState.blessings.use_parry_heal():
+		player.get_health().heal(1)
 	parried += 1
 	EventBus.sfx_requested.emit(&"parry_success")
 	# One parry per use: the guard ends, no miss recovery.
