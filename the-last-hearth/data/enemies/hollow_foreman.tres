@@ -43,6 +43,11 @@ line_key = &"FOREMAN_LINE_PHASE3"
 loop_label_key = &"BOSS_LOOP_CAVE_IN"
 
 [resource]
+sweep_windup = 0.7
+sweep_range = 48.0
+night_shift_windups = PackedFloat32Array(0.7, 0.5, 0.7)
+dig_deeper_windups = PackedFloat32Array(0.6, 0.55, 0.8, 0.7, 0.9)
+combo_gap = 0.25
 script = ExtResource("1_script")
 id = &"hollow_foreman"
 name_key = &"ENEMY_HOLLOW_FOREMAN_NAME"

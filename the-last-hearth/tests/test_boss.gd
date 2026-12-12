@@ -267,6 +267,12 @@ func test_debug_start_at_boss_gate() -> void:
 	var gate: BossGate = level().get("boss_gate")
 	check(player().global_position.distance_to(gate.global_position) < 130.0, "the player starts at the boss door")
 	check(not AbandonedMineScript.get("start_at_boss_gate"), "the flag is used once")
+	var key_gate: FloorGate = null
+	var doorways: Dictionary = level().get("doorway_nodes")
+	for link: FloorLink in doorways:
+		if link.kind == FloorLink.Kind.KEY_GATE and (String(link.a) == "3-12" or String(link.b) == "3-12"):
+			key_gate = doorways[link] as FloorGate
+	check(key_gate != null and key_gate.is_open() and not key_gate.is_solid(), "the boss gate is already open on the first trip (C3.4: it stayed shut)")
 
 
 func _coal_near(at: Vector2) -> int:

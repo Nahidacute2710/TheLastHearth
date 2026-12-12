@@ -24,14 +24,14 @@
 | C2.3 Tầng 2–3 + thang máy | ✅ | cùng commit | 13 + 1 và 12 + 1 phòng; xe goòng, van hơi, huy hiệu Vael; trạm thang máy 2-1, 3-1; cầu thang lên/xuống; boss Quản Đốc ở 3-12 sau cổng Chìa Sắt |
 | C2.4 Mọc lại theo ngày + biến thể | ✅ | cùng commit | bộ nhớ trong ngày, 3 loại biến thể có luật an toàn (test duyệt đồ thị mọi biến thể), bot bỏ qua phòng chưa vào được |
 
-## C3 — Boss và mini-boss mỏ (đang làm, dừng chơi thử cuối C3)
+## C3 — Boss và mini-boss mỏ (✅ làm xong 2026-12-12, chờ chủ dự án chơi thử)
 
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
 | C3.1 Khung boss vòng lặp | ✅ | b7299ea | `BossEnemy`, `BossLoop`, `TimedEffects`, `BossPhase`, `AttackGlint` (tia lóe 0,15 s, đòn giả không lóe), vạch pha + đồng hồ vòng lặp trên thanh boss |
 | C3.2 Quản Đốc 3 pha | ✅ | b7299ea | 260 máu; Lò Than / Thợ Ca Đêm / Sập Trần; phần thưởng hạ lần đầu (Đỡ Lửa, Mảnh Ký Ức Mỏ 3, công thức Lẩu Than Hồng) |
 | C3.3 3 mini-boss thật | ✅ | xem git log | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than; thanh máu boss khi đánh |
-| C3.4 Bot đánh boss theo vòng lặp | ○ | | đo thời gian trận + tỉ lệ thành công mỗi vòng, chỉnh số |
+| C3.4 Bot đánh boss theo vòng lặp | ✅ | xem git log | `tests/bot/boss_bot.gd`; Húc qua bóng đá làm đá rơi ngay; Quét Xích/combo chậm hơn; BUG-013 (cổng Ctrl+F3) |
 
 ## Lịch sử thay đổi
 
@@ -47,3 +47,4 @@
 | 2026-12-12 | C2.0–C2.4 xong (Mỏ cố định 3 tầng) |
 | 2026-12-12 | Sửa theo chơi thử: phím debug tránh phím editor (phòng thử nghiệm sang `), bộ nhớ bấm chuột phải |
 | 2026-12-12 | C3.1–C3.3 xong |
+| 2026-12-12 | C3.4 xong, C3 chờ chơi thử |

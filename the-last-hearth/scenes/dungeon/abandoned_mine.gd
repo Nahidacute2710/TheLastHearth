@@ -106,6 +106,11 @@ func _after_build(seed_value: int) -> void:
 	_forget_gone()
 	_place_spawns()
 	_choose_variant(seed_value)
+	# Before the doorways are filled: a gate reads its flag once, when it enters the tree.
+	if start_at_boss_gate:
+		var gate: FloorLink = _boss_link()
+		if gate != null:
+			GameState.world.set_flag(gate.open_flag())
 	for link: FloorLink in floor_data.links:
 		if link.kind != FloorLink.Kind.OPEN:
 			_fill_doorway(link)
@@ -118,10 +123,6 @@ func _after_build(seed_value: int) -> void:
 		for child: Node in _entities.get_children():
 			if child is LiftStation:
 				child.name = "ExitPath"
-	if start_at_boss_gate:
-		var gate: FloorLink = _boss_link()
-		if gate != null:
-			GameState.world.set_flag(gate.open_flag())
 	_track_entities()
 
 

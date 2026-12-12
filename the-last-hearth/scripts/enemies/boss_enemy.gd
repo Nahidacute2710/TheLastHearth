@@ -150,6 +150,11 @@ func get_alive_minions() -> int:
 	return _minions.size()
 
 
+## True while the body is dashing in a charge (C3.4: a charge under a cracked beam shakes the rock down).
+func is_charging() -> bool:
+	return state == State.ATTACK and current_attack == Attack.CHARGE
+
+
 func is_transitioning() -> bool:
 	return _transition_left > 0.0
 

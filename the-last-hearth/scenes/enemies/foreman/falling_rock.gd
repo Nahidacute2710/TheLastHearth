@@ -2,7 +2,9 @@ class_name FallingRock
 extends Node2D
 ## C3.2: a rock about to fall from a cracked beam (redesign/BOSSES.md §2.4). A shadow grows on the
 ## floor for `fuse` seconds, then the rock lands: it hurts Maren inside `radius` and reports whether
-## the boss stood under it (`landed`). Drawn in code (placeholder).
+## the boss stood under it (`landed`). A boss charging through the shadow shakes the beam: the rock
+## lands at once (C3.4, so luring the charge through works, not only luring the boss to stop in it).
+## Drawn in code (placeholder).
 
 signal landed(hit_boss: bool)
 
@@ -32,8 +34,13 @@ func time_left() -> float:
 func _physics_process(delta: float) -> void:
 	_left -= delta
 	queue_redraw()
-	if _left <= 0.0:
+	if _left <= 0.0 or _boss_charging_under():
 		_land()
+
+
+func _boss_charging_under() -> bool:
+	return boss is BossEnemy and is_instance_valid(boss) and (boss as BossEnemy).is_charging() \
+			and boss.global_position.distance_to(global_position) <= radius
 
 
 func _land() -> void:

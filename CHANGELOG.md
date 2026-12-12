@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C3.4 — Bot đánh boss (2026-12-12)
+- Bot boss `tests/bot/boss_bot.gd` (giỏi/thường/kém, đếm cửa sổ thành công từng pha, thời gian trận, lượt chết; báo "đứng yên 45 s" là lỗi).
+- Quản Đốc: Húc qua bóng đá làm đá rơi ngay; Quét Xích 0,7 s / 48 px, combo chậm hơn. BUG-013: Ctrl+F3 lần đầu cổng boss không mở.
+
 ### C3.1–C3.3 — Boss vòng lặp và mini-boss mỏ (2026-12-12)
 - Khung boss chung `BossEnemy` theo pha + vòng lặp; hiệu ứng tạm; đòn thật có tia lóe trắng + "đinh" 0,15 s trước, đòn giả không lóe. Thanh boss có vạch pha và đồng hồ vòng lặp.
 - Quản Đốc Rỗng 260 máu, 3 pha: Lò Than (thợ mang than, đập lò), Thợ Ca Đêm (gọi thợ, đánh lưng ở bục), Sập Trần (dụ boss vào đá rơi). Phần thưởng hạ lần đầu mới.

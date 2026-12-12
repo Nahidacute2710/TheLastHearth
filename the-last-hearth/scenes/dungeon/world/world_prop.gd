@@ -73,6 +73,11 @@ func _restore() -> void:
 	pass
 
 
+## True while the body blocks the way (tests, bots).
+func is_solid() -> bool:
+	return _shape != null and not _shape.disabled
+
+
 func set_solid(solid: bool) -> void:
 	if _shape != null:
 		_shape.set_deferred(&"disabled", not solid)

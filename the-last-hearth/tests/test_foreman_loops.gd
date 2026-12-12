@@ -311,6 +311,21 @@ func test_a_rock_on_the_boss_stuns_it_and_drops_a_coal_lump() -> void:
 	check_eq(chunks, 1, "a coal lump falls off its chest")
 
 
+func test_a_charge_through_a_shadow_brings_the_rock_down_at_once() -> void:
+	var boss: HollowForeman = await _fight()
+	await _to_phase(boss, 3)
+	boss.loop.time = boss.loop.window_at - 0.05
+	var rocks: Array[FallingRock] = await _wait_rocks(boss)
+	var rock: FallingRock = rocks[1]
+	check(rock.time_left() > 1.0, "the rock is not due yet")
+	boss.global_position = rock.global_position
+	boss.current_attack = BossEnemy.Attack.CHARGE
+	boss.state = Enemy.State.ATTACK
+	await wait_physics(2)
+	check(not is_instance_valid(rock), "the charge shook it down early")
+	check_eq(boss.loop.last_result(), 1, "and it counts as a hit on the boss")
+
+
 func test_missed_rocks_leave_rubble_and_thrown_rocks() -> void:
 	var boss: HollowForeman = await _fight()
 	await _to_phase(boss, 3)
