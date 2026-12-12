@@ -215,3 +215,30 @@ func test_special_buffer_expires_and_a_dodge_drops_it() -> void:
 	check(attack.has_buffered_special(), "pressed again mid-swing")
 	attack.cancel_for_dodge()
 	check(not attack.has_buffered_special(), "a dodge drops the buffered press")
+
+
+func test_armor_break_is_quick_heavy_and_shakes_the_armoured_enemy() -> void:
+	await _enter()
+	var room: TestRoom = _room()
+	_state().call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	_body().global_position = room.dummy.global_position + Vector2(-20, 8)
+	_body().reset_physics_interpolation()
+	await wait_physics(3)
+	var attack: PlayerAttack = _body().get_attack()
+	check(_body().attack_towards(Vector2.RIGHT), "a normal swing")
+	await wait(0.26)  # into the swing's recovery (0.18–0.36 s)
+	check(_body().use_special(Vector2.RIGHT), "Armor Break cancels the recovery and starts at once")
+	var shook: bool = false
+	var broken_after: float = -1.0
+	for frame: int in 30:
+		await wait_physics(1)
+		shook = shook or float(room.dummy.get("_shake_left")) > 0.0
+		if broken_after < 0.0 and room.dummy.is_armor_broken():
+			broken_after = (frame + 1) / 60.0
+	check(broken_after > 0.0 and broken_after <= 0.3, "the chop lands after the 0.2 s wind-up (%.2f s)" % broken_after)
+	check(shook, "the armoured dummy shakes (no screen shake)")
+	check_eq(attack.get_hit_stop_time(), 0.08, "a heavier hit-stop than a normal hit")
+	await wait(0.5)
+	attack.attack_towards(Vector2.RIGHT)
+	await wait(0.15)
+	check_eq(attack.get_hit_stop_time(), (_state().call("get_active_weapon") as WeaponData).hit_stop_time, "normal hits keep the weapon's hit-stop")

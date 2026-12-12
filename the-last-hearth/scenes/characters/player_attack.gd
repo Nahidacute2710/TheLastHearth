@@ -59,6 +59,7 @@ var _buffer_time: float = 0.0
 var _buffer_direction: Vector2 = Vector2.RIGHT
 ## Seconds the buffered special press stays valid (< 0: none).
 var _special_buffer_left: float = -1.0
+var _strike_hit_stop: float = -1.0
 var _special_buffer_direction: Vector2 = Vector2.RIGHT
 var _eager: bool = false
 var _attack_held: bool = false
@@ -206,6 +207,14 @@ func get_special() -> WeaponSpecial:
 	return _special
 
 
+## Hit-stop of the hit that just landed: a special's own (strike(hit_stop)) or the weapon's.
+func get_hit_stop_time() -> float:
+	if _strike_is_special and _strike_hit_stop >= 0.0:
+		return _strike_hit_stop
+	var weapon: WeaponData = GameState.get_active_weapon()
+	return weapon.hit_stop_time if weapon != null else 0.0
+
+
 ## True while a special press waits for the current swing to end (tests, HUD).
 func has_buffered_special() -> bool:
 	return _special_buffer_left >= 0.0
@@ -311,7 +320,7 @@ func get_hit_radius() -> float:
 
 
 ## One hit with the pivot hitbox, used by specials: aims, sets damage/effects, turns the hitbox on.
-func strike(direction: Vector2, reach: float, radius: float, damage: int, knockback: float, effects: HitEffects, active_time: float, tint: Color, mining: int = -1) -> void:
+func strike(direction: Vector2, reach: float, radius: float, damage: int, knockback: float, effects: HitEffects, active_time: float, tint: Color, mining: int = -1, hit_stop: float = -1.0) -> void:
 	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
 	_hitbox.position = Vector2(reach, 0.0)
@@ -325,6 +334,7 @@ func strike(direction: Vector2, reach: float, radius: float, damage: int, knockb
 	last_backstabs = 0
 	last_swing_crit = false
 	_strike_is_special = true
+	_strike_hit_stop = hit_stop
 	_hitbox.activate(active_time)
 	_show_arc(_hitbox.position.x, _hitbox.scale, tint, active_time)
 

@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### Sau chơi thử C1 (2026-12-12)
+- Hơi Ấm Lan: vòng sưởi 6 s (hồi máu dần, làm chậm quái Rỗng, số hồi máu xanh). Đuốc Gốc: ném đuốc cháy 8 s, đốt quái, Dơi/Đốm Tro sợ lửa. Bổ Giáp: lấy đà 0,2 s, hit-stop mạnh hơn, quái có giáp rung nhẹ.
+- Âm tạm mới `warm_crackle`. Test cập nhật trong `test_skills_world.gd`, `test_test_room.gd`.
+
 ### C1.6 sửa — Phím debug và bộ nhớ bấm chuột phải (2026-12-12)
 - Phím debug không còn dùng F5–F12 trơn (F8 làm game tắt khi chạy từ editor): phòng thử nghiệm = `, Ctrl+` bất tử, Ctrl+0 chết, Ctrl+1–4 gọi Thợ Mỏ / Dơi Tro / Kẻ Ném Đá / Bọ Giáp.
 - Bấm chuột phải lúc đang vung: đòn đặc biệt ra ngay sau nhát (cửa sổ 0,2 s). Test mới trong `test_test_room.gd` (10).

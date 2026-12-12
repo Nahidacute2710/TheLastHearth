@@ -34,6 +34,9 @@ const DEATH_FADE_TIME: float = 0.3
 const ARMOR_BROKEN_TINT: Color = Color(0.75, 0.85, 1.0)
 const STUN_TINT: Color = Color(1.0, 0.95, 0.45)
 const STUN_BLINK_INTERVAL: float = 0.12
+## Sprite shake when its armor is broken (no screen shake, VS-B decision).
+const ARMOR_SHAKE_TIME: float = 0.2
+const ARMOR_SHAKE_PIXELS: float = 1.5
 
 @export var data: EnemyData
 
@@ -56,6 +59,12 @@ var _hold_left: float = 0.0
 ## Stun of the hit being handled, applied after `hurt` so the stunning hit itself is not multiplied.
 var _pending_stun: float = 0.0
 var _pending_flinch: float = 0.0
+## Spreading Warmth (C1): fraction of speed lost and wind-up stretch, refreshed while in the ring.
+var _warm_slow: float = 0.0
+var _warm_windup: float = 1.0
+var _warm_left: float = 0.0
+var _shake_left: float = 0.0
+var _sprite_base_offset: Vector2 = Vector2.ZERO
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
@@ -66,6 +75,7 @@ var _pending_flinch: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	_sprite_base_offset = _sprite.offset
 	_health.reset(data.max_health)
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
@@ -113,6 +123,37 @@ func break_armor(seconds: float) -> void:
 	_armor_broken_left = maxf(_armor_broken_left, seconds)
 
 
+## Spreading Warmth: slowed by `slow` (0..1) and wind-ups last `windup_stretch` times longer, for
+## `seconds` (the ring refreshes it every frame).
+func apply_warmth(slow: float, windup_stretch: float, seconds: float) -> void:
+	_warm_slow = clampf(slow, 0.0, 0.9)
+	_warm_windup = maxf(windup_stretch, 1.0)
+	_warm_left = seconds
+
+
+func is_warmed() -> bool:
+	return _warm_left > 0.0
+
+
+## Fire it fears (Root Torch): stops an attack, stands at the edge and heads away.
+func avoid_fire(center: Vector2, radius: float) -> void:
+	if state == State.DEAD:
+		return
+	var away: Vector2 = center.direction_to(global_position)
+	if away == Vector2.ZERO:
+		away = Vector2.RIGHT
+	if state in [State.WINDUP, State.ATTACK]:
+		_cancel_attack()
+		_change_state(State.RECOVER)
+	global_position = center + away * (radius + 1.0)
+	velocity = away * data.move_speed
+
+
+## Shakes the sprite for a moment (armor break feedback).
+func shake(seconds: float) -> void:
+	_shake_left = maxf(_shake_left, seconds)
+
+
 ## Stuns for `seconds`: cancels the attack, stands still. Ignored when EnemyData.stun_immune.
 func stun(seconds: float) -> void:
 	if seconds <= 0.0 or data.stun_immune or state == State.DEAD:
@@ -143,7 +184,8 @@ func _physics_process(delta: float) -> void:
 	if not _home_set:
 		home_position = global_position
 		_home_set = true
-	_state_time += delta
+	_tick_warmth(delta)
+	_state_time += delta / _warm_windup if state == State.WINDUP else delta
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
 	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
 	if _hold_left > 0.0:
@@ -153,7 +195,7 @@ func _physics_process(delta: float) -> void:
 			_hold_left = 0.0
 			_unseen_time = 0.0
 			_change_state(State.CHASE)
-		move_and_slide()
+		_move_slowed()
 		_update_tint()
 		return
 	match state:
@@ -188,7 +230,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 		_:
 			_process_attack(delta)
-	move_and_slide()
+	_move_slowed()
 	_after_move(delta)
 	_update_facing()
 	_update_tint()
@@ -318,6 +360,8 @@ func _on_effects_received(effects: HitEffects, _source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	if effects.armor_break > 0.0:
+		if data.super_armor:
+			shake(ARMOR_SHAKE_TIME)
 		break_armor(effects.armor_break)
 	_pending_stun = maxf(_pending_stun, effects.stun)
 	_pending_flinch = maxf(_pending_flinch, effects.armored_flinch)
@@ -369,3 +413,26 @@ func _on_died() -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_sprite, "modulate", Color(1.0, 1.0, 1.0, 0.0), DEATH_FADE_TIME)
 	tween.tween_callback(queue_free)
+
+
+func _tick_warmth(delta: float) -> void:
+	if _warm_left > 0.0:
+		_warm_left -= delta
+		if _warm_left <= 0.0:
+			_warm_slow = 0.0
+			_warm_windup = 1.0
+	if _shake_left > 0.0:
+		_shake_left = maxf(_shake_left - delta, 0.0)
+		# Alternating sides each frame (no RNG: keeps seeded runs repeatable).
+		var side: float = 1.0 if int(_shake_left * 60.0) % 2 == 0 else -1.0
+		var amount: float = ARMOR_SHAKE_PIXELS if _shake_left > 0.0 else 0.0
+		_sprite.offset = _sprite_base_offset + Vector2(round(side * amount), 0.0)
+
+
+## move_and_slide with the warmth slow applied to this frame only (velocity keeps its own meaning).
+func _move_slowed() -> void:
+	var scale_by: float = 1.0 - _warm_slow
+	velocity *= scale_by
+	move_and_slide()
+	if scale_by > 0.0:
+		velocity /= scale_by

@@ -3,7 +3,7 @@ extends WeaponSpecial
 ## down in front. An armoured enemy loses its armor and is stunned. Hit during the wind-up: cancelled,
 ## short cooldown. Values 🧪 (docs/redesign/WEAPONS.md §3.1).
 
-const WINDUP: float = 0.35
+const WINDUP: float = 0.2
 const ACTIVE: float = 0.1
 const RECOVERY: float = 0.3
 const REACH: float = 18.0
@@ -14,6 +14,8 @@ const KNOCKBACK: float = 200.0
 const ARMOR_BREAK: float = 4.0
 const STUN: float = 1.2
 const INTERRUPTED_COOLDOWN: float = 2.0
+## Heavier than a normal hit (0.05 s): the chop should land with weight (2026-12-12 playtest).
+const HIT_STOP: float = 0.08
 const GLINT_COLOR: Color = Color(1.0, 0.6, 0.2)
 const TINT: Color = Color(1.0, 0.7, 0.35)
 
@@ -80,7 +82,7 @@ func _tick(delta: float) -> void:
 			var effects: HitEffects = HitEffects.new()
 			effects.armor_break = ARMOR_BREAK
 			effects.stun = STUN
-			attack.strike(_direction, REACH, RADIUS, weapon.damage + DAMAGE_BONUS + GameState.get_food_damage_bonus(), KNOCKBACK, effects, ACTIVE, TINT)
+			attack.strike(_direction, REACH, RADIUS, weapon.damage + DAMAGE_BONUS + GameState.get_food_damage_bonus(), KNOCKBACK, effects, ACTIVE, TINT, -1, HIT_STOP)
 			EventBus.sfx_requested.emit(&"swing_heavy")
 			cooldown_left = weapon.special_cooldown
 		Stage.STRIKE:

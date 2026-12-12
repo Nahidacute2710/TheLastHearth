@@ -24,4 +24,5 @@
 | 2026-12-11 | C1.4 xong |
 | 2026-12-11 | C1.5 xong |
 | 2026-12-11 | C1.6 xong, hết C1; dừng chờ chơi thử |
+| 2026-12-12 | Chỉnh sau chơi thử C1: Hơi Ấm Lan, Đuốc Gốc, Bổ Giáp |
 | 2026-12-12 | Sửa theo chơi thử: phím debug tránh phím editor (phòng thử nghiệm sang `), bộ nhớ bấm chuột phải |

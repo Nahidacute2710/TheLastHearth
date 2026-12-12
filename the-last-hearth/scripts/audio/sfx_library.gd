@@ -13,7 +13,7 @@ const IDS: Array[StringName] = [
 	&"armor_break_windup", &"armor_break", &"charge_lv1", &"charge_lv2", &"charge_lv3",
 	&"knife_throw", &"knife_return", &"ground_slam_windup", &"ground_slam", &"axe_spin", &"rhythm_tick",
 	&"skill_fail", &"coal_blast", &"ash_step", &"fire_eye", &"parry", &"parry_success", &"perfect_dodge",
-	&"chain_hook", &"coal_bridge", &"ember_mark", &"fire_ring", &"root_torch", &"warm_spread",
+	&"chain_hook", &"coal_bridge", &"ember_mark", &"fire_ring", &"root_torch", &"warm_spread", &"warm_crackle",
 ]
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}

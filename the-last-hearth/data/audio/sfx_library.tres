@@ -65,6 +65,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_fire_ring_placeholder.wav" id="63_fire_ring"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_torch_placeholder.wav" id="64_root_torch"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_warm_spread_placeholder.wav" id="65_warm_spread"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_warm_crackle_placeholder.wav" id="66_warm_crackle"]
 
 [resource]
 script = ExtResource("1_script")
@@ -132,6 +133,7 @@ sounds = Dictionary[StringName, AudioStream]({
 &"ember_mark": ExtResource("62_ember_mark"),
 &"fire_ring": ExtResource("63_fire_ring"),
 &"root_torch": ExtResource("64_root_torch"),
-&"warm_spread": ExtResource("65_warm_spread")
+&"warm_spread": ExtResource("65_warm_spread"),
+&"warm_crackle": ExtResource("66_warm_crackle")
 })
 volume_db = Dictionary[StringName, float]({})

@@ -221,52 +221,83 @@ func test_ring_of_fire_burns_enemies_projectiles_and_roots() -> void:
 	check(not (_body().get_skills().get_action(SkillData.Slot.COMBAT).call("is_active") as bool), "over after 3 s")
 
 
-func test_root_torch_lights_lanterns_burns_roots_and_clears_fog() -> void:
+func test_root_torch_is_thrown_burns_enemies_lights_lanterns_and_clears_fog() -> void:
 	await start_main()
 	_state().call("unlock_area", &"ash_forest")
 	AshForestScript.set("next_seed", 5)
 	router().call("go_to", &"forest", &"entrance")
 	await wait(0.8)
+	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
+		enemy.remove_from_group(&"enemies")
+		enemy.queue_free()
 	_state().call("unlock_skill", &"root_torch")
 	_state().call("set_warmth", 50)
+	var spot: Vector2 = _body().global_position + Vector2(70, 0)
+	_aim_at(spot)
+	check(_body().use_skill(SkillData.Slot.SPELL), "torch thrown")
+	var torch: RootTorch = _body().get_skills().get_action(SkillData.Slot.SPELL).get("torch") as RootTorch
+	check(not torch.is_burning(), "it flies first")
+	check(torch.target.distance_to(_body().global_position) <= 97.0, "toward the aim, within 96 px")
+	# Things around the landing spot (trees may cut the throw short in the forest).
 	var lantern: Lantern = (load(LANTERN_SCENE) as PackedScene).instantiate() as Lantern
 	level().add_child(lantern)
-	lantern.global_position = _body().global_position + Vector2(40, 0)
-	var roots: SkillObstacle = _obstacle("dry_roots", Vector2(-40, 0), Vector2(12, 24)) as SkillObstacle
-	await wait_physics(2)
-	check(_body().use_skill(SkillData.Slot.SPELL), "torch planted")
-	await wait(0.8)
-	check(lantern.is_lit, "the lantern lit from a distance")
+	lantern.global_position = torch.target + Vector2(0, 20)
+	var roots: SkillObstacle = _obstacle("dry_roots", torch.target - _body().global_position + Vector2(0, -30), Vector2(12, 12)) as SkillObstacle
+	var miner: Enemy = _spawn(MINER_SCENE, torch.target - _body().global_position + Vector2(10, 0))
+	miner.set("data", (miner.data as EnemyData).duplicate())
+	miner.data.detection_radius = 0.0
+	var hp: int = _hp(miner)
+	await wait(1.2)
+	check(torch.is_burning(), "and burns where it lands")
+	check(torch.global_position.distance_to(torch.target) < 1.0, "on its landing spot")
+	check(lantern.is_lit, "a lantern in the fire is lit")
 	check_eq(_state().call("get_warmth"), 40, "25 spent, +15 for the lantern")
-	check(roots.is_cleared, "dry roots burnt")
+	check(roots.is_cleared or bool(roots.call("is_burning")), "dry roots in the fire catch")
+	check(_hp(miner) < hp, "an enemy in the fire is burnt (%d -> %d)" % [hp, _hp(miner)])
 	var fog: AshFog = (level() as AshForest).get_fog()
-	var torch: RootTorch = _body().get_skills().get_action(SkillData.Slot.SPELL).get("torch") as RootTorch
-	var lights: Dictionary = fog.get("_lights")
-	check(lights.has(RootTorch.LIGHT_ID), "the torch is a light in the fog")
+	check((fog.get("_lights") as Dictionary).has(RootTorch.LIGHT_ID), "the torch is a light in the fog")
 	check(fog.is_point_lit(torch.global_position + Vector2(0, 90)), "the fog clears 96 px around it")
 	torch.time_left = 0.02
 	await wait_physics(3)
 	check(not (fog.get("_lights") as Dictionary).has(RootTorch.LIGHT_ID), "the light goes when it burns out")
 
 
-func test_spreading_warmth_heals_unless_hit() -> void:
+func test_root_torch_flies_at_most_96_px_and_bats_turn_away() -> void:
+	await _room(&"root_torch")
+	_aim_at(_body().global_position + Vector2(0, 400))
+	var start: Vector2 = _body().global_position
+	check(_body().use_skill(SkillData.Slot.SPELL), "thrown far")
+	var torch: RootTorch = _body().get_skills().get_action(SkillData.Slot.SPELL).get("torch") as RootTorch
+	await wait(0.8)
+	check(torch.global_position.distance_to(start) <= RootTorch.new().fire_radius + 96.0 and torch.global_position.distance_to(start) <= 97.0, "no farther than 96 px (%.0f)" % torch.global_position.distance_to(start))
+	torch.set("_tick_left", 99.0)  # no burn: a 1-health bat would just die in the fire
+	var bat: Enemy = (load("res://scenes/enemies/ash_bat.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", bat, torch.global_position + Vector2(6, 0))
+	await wait_physics(3)
+	check(bat.global_position.distance_to(torch.global_position) >= torch.fire_radius, "an Ash Bat does not stay in the fire (%.0f)" % bat.global_position.distance_to(torch.global_position))
+
+
+func test_spreading_warmth_ring_heals_slows_and_is_not_broken_by_hits() -> void:
 	await _room(&"warm_spread")
-	check(not _body().use_skill(SkillData.Slot.SPELL), "nothing to heal at full health")
-	check_eq(_state().call("get_warmth"), 100, "nothing spent")
 	var health: HealthComponent = _body().get_health()
-	health.take_damage(2)
+	check(_body().use_skill(SkillData.Slot.SPELL), "usable at full health (it also slows enemies)")
+	check_eq(_state().call("get_warmth"), 50, "50 spent")
+	check(not _body().get_skills().is_busy(), "Maren keeps moving")
+	var ring: WarmRing = _body().get_skills().get_action(SkillData.Slot.SPELL).get("ring") as WarmRing
+	check(ring != null and ring.has_player_inside(), "a ring where she stood")
+	var miner: Enemy = _spawn(MINER_SCENE, Vector2(30, 0))
+	await wait_physics(3)
+	check(miner.is_warmed(), "a Hollow in the ring is warmed (slowed, hesitant)")
+	health.take_damage(health.max_health - 1)
+	(_body().get_hurtbox() as HurtboxComponent).receive_hit(0, Vector2.ZERO, null)
 	var before: int = health.current_health
-	check(_body().use_skill(SkillData.Slot.SPELL), "gathering")
-	check(_body().get_skills().is_busy(), "Maren stands still")
-	await wait(0.75)
-	check_eq(health.current_health, before + 1, "+1 health")
-	check_eq(_state().call("get_warmth"), 40, "60 spent")
-	_body().get_skills().reset_cooldowns()
-	_state().call("set_warmth", 100)
-	await wait(1.0)
-	_body().use_skill(SkillData.Slot.SPELL)
-	await wait(0.2)
-	(_body().get_hurtbox() as HurtboxComponent).receive_hit(1, Vector2.ZERO, null)
-	await wait(0.6)
-	check_eq(health.current_health, before, "a hit broke the gathering: no heal")
-	check_eq(_state().call("get_warmth"), 40, "the Warmth is lost")
+	_body().set_god_mode(true)
+	await wait(WarmRing.HEAL_EVERY + 0.15)
+	check_eq(health.current_health, before + 1, "+1 after 1.5 s inside, even after a hit")
+	check_eq(int(main.find_child("HUD", true, false).get("current_health")), health.current_health, "HUD shows it")
+	check(not level().find_children("*", "DamageNumber", true, false).is_empty(), "a heal number floats up")
+	await wait(WarmRing.DURATION)
+	check(ring == null or not is_instance_valid(ring), "the ring fades after 6 s")
+	check(health.current_health - before <= WarmRing.MAX_HEALS, "at most 4 health per ring")
+	await wait_physics(3)
+	check(not miner.is_warmed(), "warmth leaves the Hollow with the ring")

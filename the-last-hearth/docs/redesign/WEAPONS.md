@@ -34,7 +34,7 @@ Combo 3 nhát. Bấm trong **cửa sổ nối 0,45 s** sau đoạn trúng thì s
 | 3 — bổ xuống | 0,18 | 0,10 | 0,30 | 16 / 13 | 3 | 260 | khựng cả quái có giáp 0,15 s (không làm choáng) |
 
 - Đào vỉa than: 2 / nhát (nhát 3: 3).
-- **Đặc biệt — Bổ Giáp:** giơ cuốc qua đầu (lấy đà 0,35 s, ánh cam ở mũi cuốc + tiếng kim loại rít), bổ xuống phía trước tầm 18, bán kính 12. Sát thương 3.
+- **Đặc biệt — Bổ Giáp:** giơ cuốc qua đầu (lấy đà **0,2 s** — sửa 2026-12-12 từ 0,35 s sau chơi thử, ánh cam ở mũi cuốc + tiếng kim loại rít), bổ xuống phía trước tầm 18, bán kính 12. Sát thương 3. Dùng được giữa đoạn thu của nhát thường (hủy đoạn thu) và có bộ nhớ bấm 0,2 s; trúng có hit-stop 0,08 s (nhát thường 0,05 s) và hình quái có giáp rung nhẹ 0,2 s (không rung màn hình).
   - Quái **có giáp** trúng đòn: **mất giáp 4 s** (viền giáp vỡ, tiếng "cạch"), **choáng 1,2 s**.
   - Boss: trúng vào **chỗ yếu đang mở** của cơ chế vòng lặp (lò than của Quản Đốc, gạc tắt của Lão Gạc) thì tính là "đập lò/phá gạc" thành công (xem `BOSSES.md`). Trúng boss lúc khác: chỉ 3 sát thương + mất giáp 1,5 s.
   - Cooldown **6 s**. Lấy đà bị trúng đòn thì hủy và tính cooldown 2 s.

@@ -683,6 +683,21 @@ def warm_spread(rng):
     ]
 
 
+def warm_crackle(rng):
+    # 2026-12-12: the warm ring heals: soft crackling embers.
+    length = 0.45
+    pops = [rng.uniform(0.0, 0.35) for _ in range(7)]
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        v = 0.08 * noise(rng) * envelope(t, length, 0.02, 0.2)
+        for p in pops:
+            if 0.0 <= t - p < 0.012:
+                v += 0.5 * noise(rng) * math.exp(-(t - p) * 400)
+        out.append(v)
+    return lowpass(out, 0.5)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -748,6 +763,7 @@ SOUNDS = {
     "fire_ring": fire_ring,
     "root_torch": root_torch,
     "warm_spread": warm_spread,
+    "warm_crackle": warm_crackle,
 }
 
 

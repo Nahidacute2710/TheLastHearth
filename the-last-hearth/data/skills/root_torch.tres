@@ -9,6 +9,6 @@ slot = 2
 name_key = &"SKILL_ROOT_TORCH"
 description_key = &"SKILL_ROOT_TORCH_DESC"
 warmth_cost = 25
-cooldown = 20.0
+cooldown = 14.0
 action_script = "res://scenes/characters/skills/root_torch_skill.gd"
 icon_color = Color(1, 0.7, 0.2, 1)

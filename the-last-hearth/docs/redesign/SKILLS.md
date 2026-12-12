@@ -45,8 +45,8 @@
 | 6 | **Vòng Lửa** | Chiến đấu | Vòng lửa bán kính 40 quanh Maren 3 s: quái chạm vào mất 1 máu mỗi 0,5 s, **đạn bay vào bị đốt rụng** | 40 | 12 s | Hạ Lão Gạc Tro | — |
 | 7 | **Nổ Than** | Phép | Ném một cục than nổ (bay 160 px/s, tối đa 96 px), nổ bán kính 28, 3 sát thương; **phá tường nứt** | 30 | 5 s | Ngọn Lửa cấp 2 (lá thư cấp 2 kèm "mẩu than biết nổ") | **Tường nứt** (vệt nứt cam mờ) → phòng bí mật ở mọi tầng |
 | 8 | **Mắt Lửa** | Phép | 8 s: hiện **công tắc ẩn, tường ảo, chữ khắc mờ**; quái trong Sương Tro hiện viền | 15 | 10 s | Phòng bí mật Mỏ tầng 1 (1-S, cần Nổ Than) | **Tường ảo** (đi xuyên được khi Mắt Lửa sáng), công tắc ẩn của giải đố |
-| 9 | **Đuốc Gốc** | Phép | Cắm một ngọn đuốc ở chỗ đứng: **đốt tan Sương Tro** bán kính 96 trong 30 s, thắp được đèn lồng/lò từ xa 64 px, **đốt rễ khô** chắn lối | 25 | 20 s | Nhiệm vụ Đường Tro (Người Đưa Thư) | **Rễ khô chắn lối** ở Rừng Tro; vùng sương dày |
-| 10 | **Hơi Ấm Lan** | Phép | Hồi 1 máu sau 0,6 s đứng yên niệm (bị đánh thì hủy, mất Hơi Ấm) | 60 | 20 s | Ngọn Lửa cấp 6 | — |
+| 9 | **Đuốc Gốc** | Phép | (Sửa 2026-12-12 sau chơi thử C1) **Ném** đuốc theo hướng nhắm, xa tối đa 96 px (tường chặn, bay qua quái), cắm xuống cháy 8 s, vùng lửa bán kính 40: quái trong vùng mất 1 máu mỗi 0,5 s và bị đẩy nhẹ; **Dơi Tro và Đốm Tro không bay vào** (quay đầu ở mép). Vẫn **đốt tan Sương Tro** bán kính 96, thắp đèn lồng/lò trong vùng lửa, **đốt rễ khô** | 25 | 14 s 🧪 | Nhiệm vụ Đường Tro (Người Đưa Thư) | **Rễ khô chắn lối** ở Rừng Tro; vùng sương dày |
+| 10 | **Hơi Ấm Lan** | Phép | (Sửa 2026-12-12 sau chơi thử C1) Đặt **vòng sưởi** bán kính 48 tại chỗ đứng, 6 s (vòng sáng cam, hạt lửa bay lên, tiếng lách tách). Maren trong vòng hồi 1 máu mỗi 1,5 s, tối đa 4 máu mỗi lần dùng, hiện số hồi máu xanh ấm; không cần đứng yên, bị đánh không hủy. Quái Rỗng trong vòng chậm 40 %, lấy đà dài thêm 30 %; boss chỉ chậm 15 % | 50 | 25 s 🧪 | Ngọn Lửa cấp 6 | — |
 
 - Tổng: Di chuyển 3, Chiến đấu 3, Phép 4.
 - Mở kỹ năng = nhặt một **Tàn Lửa** (vật phẩm cốt truyện, không mất khi chết). Mỗi Tàn Lửa có 2–3 câu ký ức (STORY_BIBLE mục 5.3).

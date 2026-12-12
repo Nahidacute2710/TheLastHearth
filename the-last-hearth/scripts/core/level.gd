@@ -81,9 +81,8 @@ func add_enemy(enemy: Node2D, at: Vector2) -> void:
 
 
 func _on_player_attack_landed(_hurtbox: HurtboxComponent) -> void:
-	var weapon: WeaponData = GameState.equipped_weapon
-	if weapon != null:
-		hit_stop(weapon.hit_stop_time)
+	if GameState.equipped_weapon != null:
+		hit_stop(_player.get_attack().get_hit_stop_time())
 
 
 ## Death: short pause, then wake up in the tavern with full health (new player instance).

@@ -377,9 +377,9 @@ SKILL_EMBER_MARK_DESC,Mark the enemy nearest your aim. Your next hits on it bite
 SKILL_FIRE_RING,Ring of Fire,Vòng Lửa
 SKILL_FIRE_RING_DESC,A ring of fire burns around you for a moment: enemies inside are scorched and missiles burn up.,"Vòng lửa cháy quanh bạn một lúc: quái bên trong bị đốt, đạn bay vào cháy rụi."
 SKILL_ROOT_TORCH,Root Torch,Đuốc Gốc
-SKILL_ROOT_TORCH_DESC,"Plant a torch of the Root Flame: it clears the ash fog, lights lanterns and burns dry roots nearby.","Cắm một ngọn đuốc Lửa Gốc: xua Sương Tro, thắp đèn lồng và đốt rễ khô ở gần."
+SKILL_ROOT_TORCH_DESC,"Throw a torch of the Root Flame where you aim. It burns where it lands, scorching enemies in the fire; ash bats and wisps fear it. It clears the ash fog, lights lanterns and burns dry roots.","Ném một ngọn đuốc Lửa Gốc về chỗ ngắm. Đuốc cháy tại chỗ rơi, đốt quái trong lửa; Dơi Tro và Đốm Tro sợ lửa. Đuốc xua Sương Tro, thắp đèn lồng và đốt rễ khô."
 SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
-SKILL_WARM_SPREAD_DESC,Stand still and gather warmth to heal a little. A blow breaks it.,Đứng yên gom hơi ấm để hồi một chút máu. Bị đánh thì đứt.
+SKILL_WARM_SPREAD_DESC,"Leave a warm circle where you stand. Inside it you slowly heal; the Hollow in it slow down and hesitate.","Để lại một vòng hơi ấm tại chỗ đứng. Đứng trong vòng thì hồi máu dần; quái Rỗng trong vòng chậm lại và chần chừ."
 HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí có một đòn đặc biệt riêng: {special}.
 HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_move} / {skill_combat} / {skill_spell}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_move} / {skill_combat} / {skill_spell}.
 HINT_ALTAR,Choose your embers at the Fire Altar beside the hearth.,Chọn Tàn Lửa ở Bàn Thờ Lửa cạnh lò sưởi.
