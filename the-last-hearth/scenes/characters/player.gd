@@ -215,6 +215,15 @@ func skill_dash(direction: Vector2, distance: float, duration: float, invulnerab
 	return true
 
 
+## C3.1: pushed away without damage (a boss phase change).
+func shove(force: Vector2) -> void:
+	if state == State.DEAD:
+		return
+	velocity = force
+	state = State.KNOCKBACK
+	_state_time_left = data.hurt_knockback_time
+
+
 func is_charging() -> bool:
 	return _attack.is_charging()
 

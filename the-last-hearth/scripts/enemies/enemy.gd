@@ -17,6 +17,9 @@ extends CharacterBody2D
 ## interrupts the attack briefly without stunning. Facing (get_facing) follows the target while
 ## chasing and stays locked while winding up / attacking / recovering, so a dodge behind it works
 ## for backstabs.
+## C3.1: bosses and mini-bosses set `glint` (AttackGlint): a real attack flashes it AttackGlint.LEAD
+## seconds before the wind-up ends; a feint (`_feint`) never does. `_damage_factor()` lets a
+## temporary effect raise the damage taken (fractions carry over to the next hit).
 
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, STUNNED }
 
@@ -65,6 +68,12 @@ var _warm_windup: float = 1.0
 var _warm_left: float = 0.0
 var _shake_left: float = 0.0
 var _sprite_base_offset: Vector2 = Vector2.ZERO
+## C3.1: optional white glint before real attacks (bosses, mini-bosses).
+var glint: AttackGlint = null
+## C3.1: the current wind-up is a feint (no glint).
+var _feint: bool = false
+var _glint_done: bool = false
+var _damage_carry: float = 0.0
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
@@ -154,9 +163,10 @@ func shake(seconds: float) -> void:
 	_shake_left = maxf(_shake_left, seconds)
 
 
-## Stuns for `seconds`: cancels the attack, stands still. Ignored when EnemyData.stun_immune.
-func stun(seconds: float) -> void:
-	if seconds <= 0.0 or data.stun_immune or state == State.DEAD:
+## Stuns for `seconds`: cancels the attack, stands still. Ignored when EnemyData.stun_immune,
+## unless `force` (C3: a loop result on a boss or mini-boss).
+func stun(seconds: float, force: bool = false) -> void:
+	if seconds <= 0.0 or (data.stun_immune and not force) or state == State.DEAD:
 		return
 	_cancel_attack()
 	velocity = Vector2.ZERO
@@ -186,6 +196,10 @@ func _physics_process(delta: float) -> void:
 		_home_set = true
 	_tick_warmth(delta)
 	_state_time += delta / _warm_windup if state == State.WINDUP else delta
+	if glint != null and state == State.WINDUP and not _feint and not _glint_done \
+			and _current_windup() - _state_time <= AttackGlint.LEAD:
+		_glint_done = true
+		glint.flash()
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
 	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
 	if _hold_left > 0.0:
@@ -276,6 +290,17 @@ func _is_telegraphing() -> bool:
 	return state == State.WINDUP
 
 
+## Length of the current wind-up (the glint shows AttackGlint.LEAD before its end). Sub-classes
+## with several attacks override.
+func _current_windup() -> float:
+	return data.windup_time
+
+
+## Damage taken is multiplied by this (C3.1 temporary effects). 1 = normal.
+func _damage_factor() -> float:
+	return 1.0
+
+
 ## Starts the wind-up: state, and the enemy's own wind-up sound (seen AND heard).
 func _begin_windup() -> void:
 	_change_state(State.WINDUP)
@@ -340,6 +365,8 @@ func _change_state(new_state: State) -> void:
 		_hold_left = 0.0
 	state = new_state
 	_state_time = 0.0
+	if new_state == State.WINDUP:
+		_glint_done = false
 	_search_arrived_at = -1.0
 
 
@@ -375,6 +402,14 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	_flash_time_left = HURT_FLASH_TIME
+	var factor: float = _damage_factor()
+	if factor > 1.0:
+		_damage_carry += float(damage) * (factor - 1.0)
+		var extra: int = int(floor(_damage_carry + 0.0001))
+		_damage_carry -= float(extra)
+		_health.take_damage(extra)
+		if state == State.DEAD:
+			return
 	if state == State.STUNNED and data.stunned_damage_factor > 1:
 		_health.take_damage(damage * (data.stunned_damage_factor - 1))
 		if state == State.DEAD:

@@ -250,10 +250,21 @@
 - Mỗi ngày quái, nấm, vỉa mọc lại; trong cùng ngày thứ đã hạ/nhặt không quay lại khi đổi tầng. Từ ngày 2 có 40% một biến thể nhỏ: sập lối (đá chặn một lối phụ, luôn còn đường tới cầu thang/boss), tổ dơi, vỉa lộ.
 - Tầng 1: 6 vỉa than (giữ nhịp kinh tế tới C4). Túi thư nhiệm vụ ở 1-08. Boss Quản Đốc ở 3-12 sau cổng Chìa Sắt (chìa từ mini-boss tầng 2).
 
+### 5.17 Boss theo vòng lặp: Quản Đốc Rỗng 3 pha (C3, 🧪 2026-12-12)
+- Thiết kế: `redesign/BOSSES.md` (✅ ĐÃ DUYỆT). Khung chung `BossEnemy` (Quản Đốc và Lão Gạc dùng chung). Mỗi pha có một **vòng lặp** (`BossLoop`): mỗi chu kỳ mở một **cửa sổ**; làm được hay không chỉ tạo **hiệu ứng tạm** (`TimedEffects`) tới chu kỳ sau. Đổi pha ở 70 % và 35 % máu: 2 s bất tử, đẩy Maren ra, một câu thoại, phòng đổi.
+- **Đòn thật có tia lóe trắng + tiếng "đinh" 0,15 s trước khi ra đòn** (`AttackGlint`); đòn giả cùng tư thế nhưng không lóe, không "đinh", khựng 0,4 s rồi ra đòn khác. Áp dụng mọi boss và mini-boss có `glint`.
+- Thanh máu boss có 2 vạch pha; bên phải là đồng hồ vòng tròn của chu kỳ và nhãn vòng lặp (Lò / Ca / Đá), chuyển cam khi cửa sổ mở.
+- Quản Đốc: 260 máu. Đòn: Nện Xẻng (vòng đỏ, lấy đà 0,8 s), Húc (vạch đỏ, đâm tường/đá vụn thì choáng), Quét Xích (quạt 160°, 0,6 s). Sau mỗi đòn gần nghỉ 3 s mới đánh gần tiếp.
+  - **Pha 1 Lò Than** (chu kỳ 18 s): Thợ Mỏ Mang Than (3 máu, viền cam, không đánh) ra từ 2 cửa hầm mỗi 5 s, đi về lò. Boss lùi về lò rồi nạp than 2,5 s (1,5 s nếu có thợ tới được lò). Đập lò 3 nhát / 1 đòn phá giáp (Bổ Giáp, Búa tụ cấp 2+) / Đỡ Lửa đòn boss lúc nạp → choáng 2 s, mất giáp, nhận +50 % sát thương 6 s. Để nạp xong → Nung Đỏ 8 s: nhanh 1,3×, mỗi Nện Xẻng để lại vùng cháy 4 s.
+  - **Pha 2 Thợ Ca Đêm** (chu kỳ 20 s): lò bị kéo sát tường. Gõ đe 3 lần → 4 Thợ Mỏ Rỗng ra, boss đứng ở bục quay mặt vào phòng 8 s. Hạ hết thợ hoặc đánh vào lưng 3 lần → ngơ ngác 3 s, mất giáp, lần gọi sau chỉ 2 thợ. Còn thợ → thợ nhập hàng: tới chu kỳ sau boss dùng combo nhiều hơn và Húc 2 lần liền. Thêm combo "Ca Đêm" (Quét – Quét – Nện) và đòn giả "Gọi Ca" (tư thế Nện, khựng, rồi Húc).
+  - **Pha 3 Sập Trần** (chu kỳ 15 s): lò vỡ. Đập Vách (vòng đỏ lớn) → 3 bóng đá ở 3 đà trần, đá rơi sau 2,5 s; boss Húc về phía Maren. Đá trúng boss → choáng 3 s (×2 sát thương), mất giáp, rơi cục than (+20 Hơi Ấm). Trượt → 3 đá vụn chắn 10 s và boss Ném Đá tới chu kỳ sau. Thêm combo "Đào Sâu" 5 nhát và đòn giả Húc (lấy đà Húc, khựng, Nện tại chỗ).
+- Hạ lần đầu: câu cuối "…ta đào… để làm gì nhỉ?", Tàn Lửa Đỡ Lửa, Mảnh Ký Ức Mỏ 3, công thức Lẩu Than Hồng (cờ, dùng ở C4), 15 + 4–5 Than Hồng, đoạn thư cũ. Mọi vật thể (lò, cửa hầm, bóng đá, vùng cháy, đá vụn, cục than) là hình vẽ tạm bằng code.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.31 | C3.1–C3.2: mục 5.17 boss theo vòng lặp, Quản Đốc 3 pha |
 | 2026-12-12 | 0.30 | C2: mục 5.16 Mỏ cố định 3 tầng |
 | 2026-12-12 | 0.29 | Sau chơi thử C1: Hơi Ấm Lan thành vòng sưởi, Đuốc Gốc ném được, Bổ Giáp lấy đà 0,2 s + hit-stop 0,08 s |
 | 2026-12-12 | 0.28 | Phòng thử nghiệm sang phím `; bộ nhớ bấm đòn đặc biệt 0,2 s |

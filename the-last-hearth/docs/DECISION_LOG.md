@@ -329,3 +329,10 @@
 | 2026-12-12 | C2.2 | Tầng 1 có 6 vỉa than (1-02 ×2, 1-03, 1-06, 1-09, 1-12) để mô phỏng kinh tế vẫn đạt mục tiêu cũ (rèn hết 3 vũ khí 8–10 ngày sau lửa 5; với 3 vỉa là 25 ngày, 5 vỉa là 12 ngày). Cân lại toàn bộ ở C4.4 | Giữ nhịp hiện tại tới khi C4 cân lại | Claude |
 | 2026-12-12 | C2.1 | Túi thư nhiệm vụ nằm cố định ở 1-08 (Sân Xe Goòng) như thiết kế; hàm đặt đồ nhiệm vụ của mỏ đọc phòng cố định thay vì phòng ngẫu nhiên | MINE_LEVEL_DESIGN mục 1.4 | Claude |
 | 2026-12-12 | C2.1 | Ctrl+F2 đổi nghĩa: sang tầng kế tiếp của mỏ (1 → 2 → 3 → 1) ở cửa vào tầng. Ctrl+F3 (cửa boss) vào tầng 3 và mở sẵn cổng Chìa Sắt | MIGRATION mục 1 | Claude |
+| 2026-12-12 | C3.1 | Khung boss chung tách ra `scripts/enemies/boss_enemy.gd` (`BossEnemy`); Lão Gạc Tro kế thừa nó thay vì kế thừa Quản Đốc, giữ nguyên lối đánh cũ tới C5 | Quản Đốc đổi hẳn sang 3 pha; không làm vỡ boss rừng | Claude |
+| 2026-12-12 | C3.1 | Tia lóe đòn thật đặt trong `Enemy` (tùy chọn, chỉ boss/mini-boss gán `glint`), lóe `AttackGlint.LEAD` = 0,15 s trước khi hết lấy đà; Lão Gạc Tro cũng có tia lóe | Quy tắc chủ dự án 2026-12-11 áp dụng mọi boss | Claude |
+| 2026-12-12 | C3.1 | Vòng lặp có chế độ "chờ boss" (`hold_at_window`): đồng hồ dừng ở mốc cửa sổ tới khi boss vào vị trí (về tới lò, gọi ca xong, đập vách xong) | Cửa sổ không bị mất vì boss còn đang đánh dở | Claude |
+| 2026-12-12 | C3.2 | Quản Đốc: Húc 0,8 s (giữ như cũ, vạch đỏ dài hơn 140 px trong thiết kế), nghỉ sau đòn 1,4 s, đòn gần cách nhau 3 s, pha sau nhanh 1,15× và lấy đà 0,85× 🧪 | Số khởi đầu, chỉnh bằng bot ở C3.4 | Claude |
+| 2026-12-12 | C3.2 | Lò, cửa hầm, bục và 3 đà trần đặt bằng code theo khung phòng boss (lò giữa tường dưới, cửa hầm 2 bên, đà trần ở giữa phòng); bục: boss quay mặt lên (phía cửa vào), lưng về phía lò | Không phải sửa bộ sinh phòng; lưng hở là phía người chơi phải vòng ra | Claude |
+| 2026-12-12 | C3.2 | Lúc boss bị choáng do vòng lặp vẫn nhận ×2 (luật choáng cũ) cộng +50 % của lò tắt | Hai hiệu ứng tạm cùng lúc, thưởng cho người chơi làm đúng | Claude |
+| 2026-12-12 | C3.2 | Phần thưởng "chìa thang máy tầng 3 → tầng 1" bỏ: trạm thang máy 3-01 đã nối từ C2 | Tránh trùng | Claude |

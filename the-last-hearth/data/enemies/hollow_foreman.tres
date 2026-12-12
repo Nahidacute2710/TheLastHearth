@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="BossData" format=3]
+[gd_resource type="Resource" script_class="ForemanData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/foreman_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="4_minion"]
+[ext_resource type="Script" path="res://scripts/data/boss_phase.gd" id="5_phase"]
 
 [sub_resource type="Resource" id="Resource_drop"]
 script = ExtResource("2_loot")
@@ -12,18 +13,47 @@ chance = 1.0
 min_count = 4
 max_count = 5
 
+[sub_resource type="Resource" id="Resource_phase1"]
+script = ExtResource("5_phase")
+from_ratio = 1.0
+loop_cycle = 18.0
+loop_window_at = 10.0
+loop_window = 2.5
+loop_holds = true
+loop_label_key = &"BOSS_LOOP_FURNACE"
+
+[sub_resource type="Resource" id="Resource_phase2"]
+script = ExtResource("5_phase")
+from_ratio = 0.7
+loop_cycle = 20.0
+loop_window_at = 1.6
+loop_window = 8.0
+loop_holds = true
+line_key = &"FOREMAN_LINE_PHASE2"
+loop_label_key = &"BOSS_LOOP_SHIFT"
+
+[sub_resource type="Resource" id="Resource_phase3"]
+script = ExtResource("5_phase")
+from_ratio = 0.35
+loop_cycle = 15.0
+loop_window_at = 3.0
+loop_window = 2.6
+loop_holds = true
+line_key = &"FOREMAN_LINE_PHASE3"
+loop_label_key = &"BOSS_LOOP_CAVE_IN"
+
 [resource]
 script = ExtResource("1_script")
 id = &"hollow_foreman"
 name_key = &"ENEMY_HOLLOW_FOREMAN_NAME"
 loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
-max_health = 120
+max_health = 260
 move_speed = 30.0
 detection_radius = 400.0
 lose_interest_radius = 400.0
 attack_range = 56.0
-windup_time = 0.8
-attack_recover_time = 2.2
+windup_time = 0.7
+attack_recover_time = 1.4
 attack_damage = 1
 attack_knockback = 260.0
 hurt_stun_time = 0.2
@@ -34,12 +64,24 @@ dash_speed = 230.0
 dash_time = 0.8
 wall_stun_time = 1.4
 stunned_damage_factor = 2
-summon_count = 1
-slam_damage = 1
-slam_cooldown = 10.0
-summon_cooldown = 20.0
 super_armor = true
 stun_immune = true
 max_armor_break = 1.5
 warmth_on_kill = 25
+slam_trigger_range = 52.0
+slam_radius = 40.0
+slam_windup = 0.8
+slam_damage = 1
+slam_cooldown = 3.0
+summon_count = 1
+summon_cooldown = 9999.0
+first_summon_delay = 9999.0
+max_minions = 6
 minion_scene = ExtResource("4_minion")
+phase2_health_ratio = 0.7
+phase2_speed_factor = 1.15
+phase2_time_factor = 0.85
+phases = Array[ExtResource("5_phase")]([SubResource("Resource_phase1"), SubResource("Resource_phase2"), SubResource("Resource_phase3")])
+first_kill_grants = PackedStringArray("skill:fire_parry", "mem_mine_3", "recipe_ember_hotpot")
+death_line_key = &"FOREMAN_LINE_DEATH"
+first_kill_coal = 15

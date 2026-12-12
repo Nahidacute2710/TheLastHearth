@@ -49,6 +49,10 @@ signal hearth_panel_requested
 ## L4 boss fight: the boss noticed the player in its room (the HUD shows its health bar).
 signal boss_fight_started(name_key: StringName, current: int, maximum: int)
 signal boss_health_changed(current: int, maximum: int)
+## C3.1: health shares where later phases start (marks on the boss bar).
+signal boss_phases_set(ratios: PackedFloat32Array)
+## C3.1: the boss loop clock under the bar: its label, 0..1 through the cycle, window open now.
+signal boss_loop_changed(label_key: StringName, progress: float, window_open: bool)
 ## The fight stopped: defeated = the boss died; false = the player left its room.
 signal boss_fight_ended(defeated: bool)
 ## The Hollow Foreman died; first = the first time in this game.

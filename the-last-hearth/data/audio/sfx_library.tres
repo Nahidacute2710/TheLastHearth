@@ -71,6 +71,26 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_lever_placeholder.wav" id="69_lever"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_puzzle_solved_placeholder.wav" id="70_puzzle_solved"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_puzzle_fail_placeholder.wav" id="71_puzzle_fail"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_ding_placeholder.wav" id="72_boss_ding"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_hit_placeholder.wav" id="73_furnace_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_fed_placeholder.wav" id="74_furnace_fed"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_load_placeholder.wav" id="75_furnace_load"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_smash_placeholder.wav" id="76_furnace_smash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_red_hot_placeholder.wav" id="77_boss_red_hot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_sweep_windup_placeholder.wav" id="78_boss_sweep_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_sweep_placeholder.wav" id="79_boss_sweep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_anvil_placeholder.wav" id="80_boss_anvil"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_bash_windup_placeholder.wav" id="81_boss_bash_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_bash_placeholder.wav" id="82_boss_bash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rock_fall_placeholder.wav" id="83_rock_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_whip_windup_placeholder.wav" id="84_whip_windup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_whip_snap_placeholder.wav" id="85_whip_snap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rope_snap_placeholder.wav" id="86_rope_snap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_fuse_burn_placeholder.wav" id="87_fuse_burn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_barrel_blast_placeholder.wav" id="88_barrel_blast"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_egg_lay_placeholder.wav" id="89_egg_lay"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_egg_hatch_placeholder.wav" id="90_egg_hatch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_flip_placeholder.wav" id="91_beetle_flip"]
 
 [resource]
 script = ExtResource("1_script")
@@ -144,6 +164,26 @@ sounds = Dictionary[StringName, AudioStream]({
 &"gate_open": ExtResource("68_gate_open"),
 &"lever": ExtResource("69_lever"),
 &"puzzle_solved": ExtResource("70_puzzle_solved"),
-&"puzzle_fail": ExtResource("71_puzzle_fail")
+&"puzzle_fail": ExtResource("71_puzzle_fail"),
+&"boss_ding": ExtResource("72_boss_ding"),
+&"furnace_hit": ExtResource("73_furnace_hit"),
+&"furnace_fed": ExtResource("74_furnace_fed"),
+&"furnace_load": ExtResource("75_furnace_load"),
+&"furnace_smash": ExtResource("76_furnace_smash"),
+&"boss_red_hot": ExtResource("77_boss_red_hot"),
+&"boss_sweep_windup": ExtResource("78_boss_sweep_windup"),
+&"boss_sweep": ExtResource("79_boss_sweep"),
+&"boss_anvil": ExtResource("80_boss_anvil"),
+&"boss_bash_windup": ExtResource("81_boss_bash_windup"),
+&"boss_bash": ExtResource("82_boss_bash"),
+&"rock_fall": ExtResource("83_rock_fall"),
+&"whip_windup": ExtResource("84_whip_windup"),
+&"whip_snap": ExtResource("85_whip_snap"),
+&"rope_snap": ExtResource("86_rope_snap"),
+&"fuse_burn": ExtResource("87_fuse_burn"),
+&"barrel_blast": ExtResource("88_barrel_blast"),
+&"egg_lay": ExtResource("89_egg_lay"),
+&"egg_hatch": ExtResource("90_egg_hatch"),
+&"beetle_flip": ExtResource("91_beetle_flip")
 })
 volume_db = Dictionary[StringName, float]({})

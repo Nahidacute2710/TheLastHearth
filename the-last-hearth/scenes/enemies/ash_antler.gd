@@ -1,5 +1,5 @@
 class_name AshAntler
-extends HollowForeman
+extends BossEnemy
 ## Boss of the Ash Forest (R4): the Ash Antler, a giant deer whose antlers burn. Same fight frame as
 ## the Hollow Foreman (arena, super armor, boss bar, phase 2 below half health), with its own attacks:
 ## - Antler sweep (player close): a sector on the ground toward the player, then the antlers sweep it.

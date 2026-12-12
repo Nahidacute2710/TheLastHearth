@@ -85,7 +85,8 @@ func test_charge_away_from_a_touching_wall_does_not_stun() -> void:
 	var room: Rect2 = _room()
 	var wall_top: float = room.end.y - 16.0
 	# Body circle (radius 11, centre 8 px up) pressed 3 px into the south wall.
-	boss.global_position = Vector2(boss.arena.get_center().x, wall_top)
+	# C3: away from the furnace in the middle of the south wall.
+	boss.global_position = Vector2(boss.arena.get_center().x + 50.0, wall_top)
 	boss.reset_physics_interpolation()
 	_teleport(Vector2(boss.global_position.x, wall_top - 130.0))
 	await wait_physics(2)
@@ -163,30 +164,33 @@ func test_boss_strikes_back_at_a_player_in_the_doorway() -> void:
 	var slammed: bool = false
 	for i: int in 240:
 		await tree.physics_frame
-		if boss.state == Enemy.State.WINDUP and boss.current_attack == HollowForeman.Attack.SLAM:
+		# C3: a close move is a slam or a chain sweep.
+		if boss.state == Enemy.State.WINDUP and boss.current_attack in [BossEnemy.Attack.SLAM, BossEnemy.Attack.SWEEP]:
 			slammed = true
 			break
-	check(slammed, "the boss slams a player who hits it from the doorway")
+	check(slammed, "the boss strikes a player who hits it from the doorway")
 
 
 
-## B3 tuning: after a slam the boss waits slam_cooldown before slamming again, so a player who
-## stays close gets an opening instead of a slam every recover period.
+## B3 tuning: after a close move the boss waits slam_cooldown before the next one, so a player who
+## stays close gets an opening. C3: close moves are the slam and the chain sweep.
 func test_slam_has_a_cooldown() -> void:
 	var boss: HollowForeman = await _in_arena()
 	var data: BossData = boss.data as BossData
 	check(data.slam_cooldown > 0.0, "the Hollow Foreman has a slam cooldown")
-	boss.set("_summon_cooldown_left", 99.0)
 	_teleport(boss.global_position + Vector2(-30, 0))
-	var slams: int = 0
-	var was_slam: bool = false
-	# Long enough for two slams without a cooldown (wind-up + hold + recover is about 3.5 s).
-	var frames: int = int((data.slam_windup + data.attack_recover_time + 1.0) * 60.0 * 1.6)
-	for i: int in frames:
+	var close_moves: int = 0
+	var was_close: bool = false
+	var first_at: int = -1
+	for i: int in 600:
 		await tree.physics_frame
 		_teleport(boss.global_position + Vector2(-30, 0))
-		var is_slam: bool = boss.state == Enemy.State.WINDUP and boss.current_attack == HollowForeman.Attack.SLAM
-		if is_slam and not was_slam:
-			slams += 1
-		was_slam = is_slam
-	check_eq(slams, 1, "one slam, then the cooldown")
+		var is_close: bool = boss.state == Enemy.State.WINDUP and boss.current_attack in [BossEnemy.Attack.SLAM, BossEnemy.Attack.SWEEP] and boss.queued_moves() == 0
+		if is_close and not was_close:
+			close_moves += 1
+			if first_at < 0:
+				first_at = i
+		was_close = is_close
+		if first_at >= 0 and i - first_at >= int(data.slam_cooldown * 60.0 * 0.9):
+			break
+	check_eq(close_moves, 1, "one close move, then the cooldown")

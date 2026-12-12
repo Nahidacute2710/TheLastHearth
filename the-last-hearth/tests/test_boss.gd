@@ -113,6 +113,8 @@ func test_slam_is_telegraphed_and_hurts_nearby() -> void:
 	var boss: HollowForeman = await _at_boss_gate(false)
 	_played().clear()
 	_teleport(boss.global_position + Vector2(30, 0))
+	# C3: a close move is a slam or a sweep at random; ask for the slam.
+	boss.set("_queue", [{"attack": BossEnemy.Attack.SLAM, "windup": -1.0, "feint": false}] as Array[Dictionary])
 	var marker: GroundMarker = boss.get_node("%GroundMarker")
 	var saw_circle: bool = false
 	for i: int in 120:
@@ -151,49 +153,58 @@ func test_charge_into_a_wall_stuns_and_doubles_damage() -> void:
 	check(boss.is_stunned(), "a hit does not end the stun (super armor)")
 
 
-## B3: one miner per summon (was two) 🧪; the test follows the data.
-func test_summon_brings_miners_without_loot() -> void:
+## C3: in phase 1 Coal Carriers come out of the side hatches and walk to the furnace; they drop
+## nothing and never attack.
+func test_coal_carriers_walk_to_the_furnace_without_loot() -> void:
 	var boss: HollowForeman = await _at_boss_gate()
-	boss.set("_summon_cooldown_left", 0.0)
+	_teleport(_arena_point(boss, Vector2(-70, -40)))
 	_played().clear()
-	_teleport(_arena_point(boss, Vector2(-70, 0)))
-	var marker: GroundMarker = boss.get_node("%GroundMarker")
-	var saw_spots: bool = false
-	for i: int in 120:
+	var fd: ForemanData = boss.data as ForemanData
+	for i: int in int((fd.carrier_interval + 1.0) * 60.0):
 		await tree.physics_frame
-		if boss.current_attack == HollowForeman.Attack.SUMMON and boss.state == Enemy.State.WINDUP:
-			saw_spots = saw_spots or marker.get_circles().size() == (boss.get("_boss") as BossData).summon_count
-		if boss.get_alive_minions() > 0:
+		if not boss.get_carriers().is_empty():
 			break
-	var count: int = (boss.get("_boss") as BossData).summon_count
-	check(saw_spots, "one circle per miner shows where it rises")
-	check(_played().has(&"boss_summon"), "summon sound")
-	check_eq(boss.get_alive_minions(), count, "summon_count Hollow Miners")
-	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
-		if enemy is HollowMiner:
-			check((enemy.get("data") as EnemyData).loot.is_empty(), "summoned miners drop nothing")
-			check_eq(enemy.get("target"), player(), "summoned miners target the player")
+	var carriers: Array[Node2D] = boss.get_carriers()
+	check_eq(carriers.size(), 1, "one Coal Carrier after carrier_interval")
+	check(_played().has(&"boss_summon"), "a sound when it comes out")
+	if carriers.is_empty():
+		return
+	var carrier: CoalCarrier = carriers[0] as CoalCarrier
+	check(carrier != null, "it is a Coal Carrier")
+	check(carrier.data.loot.is_empty(), "carriers drop nothing")
+	check_eq(carrier.target, boss.furnace, "it heads for the furnace")
+	var start: float = carrier.global_position.distance_to(boss.furnace.front())
+	await wait(1.0)
+	check(is_instance_valid(carrier) and carrier.global_position.distance_to(boss.furnace.front()) < start, "it walks toward the furnace")
 
 
-func test_phase_two_under_half_health() -> void:
+func test_phases_start_at_70_and_35_percent() -> void:
 	var boss: HollowForeman = await _at_boss_gate()
-	_teleport(_arena_point(boss, Vector2(-70, 0)))
+	_teleport(_arena_point(boss, Vector2(-70, -40)))
 	await wait(0.2)
-	boss.set("_summon_cooldown_left", 99.0)
 	_played().clear()
-	boss.get_health().take_damage(boss.get_health().max_health / 2 - 1)
-	check_eq(boss.phase, 1, "phase 1 above half")
+	var full: int = boss.get_health().max_health
+	check_eq(full, 260, "260 health 🧪")
+	check_eq(_bar().call("get_marks"), PackedFloat32Array([0.7, 0.35]), "the bar marks where phases start")
+	boss.get_health().take_damage(full - int(full * 0.7) - 1)
+	check_eq(boss.phase, 1, "phase 1 above 70 %")
+	var before: Vector2 = player().global_position
 	boss.get_health().take_damage(1)
-	check_eq(boss.phase, 2, "phase 2 at half health")
-	check(_played().has(&"boss_roar"), "roar on phase 2")
-	check_eq(boss.get("_summon_cooldown_left"), 0.0, "summons at once in phase 2")
-	check(boss.call("_speed") > boss.data.move_speed, "faster in phase 2")
-	check(boss.call("_time_factor") < 1.0, "shorter wind-ups in phase 2")
-	# Combo: a charge that misses the walls flows into a slam.
-	boss.current_attack = HollowForeman.Attack.CHARGE
-	boss.call("_end_charge", false)
-	check_eq(boss.current_attack, HollowForeman.Attack.SLAM, "phase 2 charge is followed by a slam")
-	check_eq(boss.state, Enemy.State.WINDUP, "the slam winds up at once")
+	check_eq(boss.phase, 2, "phase 2 at 70 %")
+	check(boss.is_transitioning(), "a short transition")
+	check(boss.get_hurtbox().is_invulnerable(), "invulnerable during it")
+	check(_played().has(&"boss_roar"), "roar")
+	check(_toasts().has("NIGHT SHIFT! KEEP DIGGING!"), "the phase line")
+	check(not boss.furnace.smashable, "the furnace is dragged to the wall")
+	await wait_physics(4)
+	check(player().global_position.distance_to(boss.global_position) > before.distance_to(boss.global_position), "the player is pushed away")
+	await wait(2.2)
+	check(not boss.is_transitioning(), "the transition ends")
+	check(boss.call("_speed") > boss.data.move_speed, "faster in later phases")
+	boss.get_health().take_damage(boss.get_health().current_health - int(full * 0.35))
+	check_eq(boss.phase, 3, "phase 3 at 35 %")
+	check(boss.furnace.broken, "the furnace breaks")
+	check(_toasts().has("Deeper... the coal is down there... deeper!"), "the phase 3 line")
 
 
 func test_first_kill_rewards_then_later_kills_coal_only() -> void:
@@ -208,7 +219,10 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	check((_state().get("hearth_letters") as Array).has(&"LETTER_FOREMAN"), "a new letter part")
 	check(_toasts().has("The Hollow Foreman falls. A folded letter page slips from his coat."), "first-kill toast")
 	var coal: int = _coal_near(at)
-	check(coal >= 14, "lots of coal on the first kill (%d)" % coal)
+	check(coal >= 19, "lots of coal on the first kill (%d)" % coal)
+	check(_toasts().has("...we dug... what for, again?"), "its last words")
+	check((_state().get("skills") as SkillLoadout).is_unlocked(&"fire_parry"), "first kill: the Fire Parry ember")
+	check((_state().get("world") as WorldFlags).has(&"mem_mine_3"), "first kill: Memory Fragment 3")
 	# Second time: a new mine, the boss again.
 	AbandonedMineScript.set("next_seed", SEED)
 	AbandonedMineScript.set("start_at_boss_gate", true)  # C2: the Foreman is on floor 3

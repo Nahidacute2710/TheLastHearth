@@ -737,6 +737,118 @@ def puzzle_fail(rng):
     return notes([(196, 0.12), (147, 0.22)], kind="square", volume=0.2, decay=8.0)
 
 
+def _noise_burst(rng, length, decay, volume, cut):
+    out = [volume * noise(rng) * math.exp(-(i / RATE) * decay) for i in range(int(length * RATE))]
+    return lowpass(out, cut)
+
+
+def boss_ding(rng):
+    # C3: the glint before a REAL boss attack: one short bright ding (feints never have it).
+    return notes([(1760, 0.09)], volume=0.35, decay=28.0)
+
+
+def furnace_hit(rng):
+    # C3: a hit on the Foreman's furnace: hollow iron clang.
+    return notes([(220, 0.06), (165, 0.14)], kind="square", volume=0.3, decay=18.0)
+
+
+def furnace_fed(rng):
+    # C3: a coal carrier tips its sack into the furnace: a rush of embers.
+    return _noise_burst(rng, 0.3, 8.0, 0.35, 0.25)
+
+
+def furnace_load(rng):
+    # C3: the boss loads the furnace: a low roar that rises.
+    length = 0.6
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        out.append(0.3 * noise(rng) * (t / length) + tone(70 + 60 * t, t, "square") * 0.1)
+    return lowpass(out, 0.2)
+
+
+def furnace_smash(rng):
+    # C3: the furnace is put out: a hiss and a heavy clank.
+    return [a + b for a, b in zip(_noise_burst(rng, 0.5, 5.0, 0.35, 0.6), notes([(110, 0.5)], kind="square", volume=0.3, decay=7.0) + [0.0] * 30000)]
+
+
+def boss_red_hot(rng):
+    # C3: the furnace is loaded: the boss glows red, a crackling whoosh.
+    return [a + b for a, b in zip(_noise_burst(rng, 0.5, 4.0, 0.3, 0.35), notes([(98, 0.5)], kind="square", volume=0.15, decay=4.0) + [0.0] * 30000)]
+
+
+def boss_sweep_windup(rng):
+    # C3: the chain whistles as it swings back.
+    length = 0.35
+    return [tone(900 + 500 * (i / RATE), i / RATE) * 0.15 * envelope(i / RATE, length) for i in range(int(length * RATE))]
+
+
+def boss_sweep(rng):
+    # C3: the chain sweep lands: a whoosh with links rattling.
+    return _noise_burst(rng, 0.25, 14.0, 0.45, 0.7)
+
+
+def boss_anvil(rng):
+    # C3: the boss taps its shovel on the anvil (three taps call the night shift).
+    return notes([(1320, 0.05), (990, 0.12)], volume=0.35, decay=20.0)
+
+
+def boss_bash_windup(rng):
+    # C3: stone groans before the wall bash.
+    length = 0.6
+    return lowpass([0.3 * noise(rng) * envelope(i / RATE, length, 0.2) + tone(55, i / RATE, "square") * 0.1 for i in range(int(length * RATE))], 0.1)
+
+
+def boss_bash(rng):
+    # C3: the wall bash: a deep thud.
+    return lowpass(_noise_burst(rng, 0.45, 9.0, 0.6, 0.3), 0.3)
+
+
+def rock_fall(rng):
+    # C3: a rock crashes down from a cracked beam.
+    return _noise_burst(rng, 0.4, 10.0, 0.55, 0.5)
+
+
+def whip_windup(rng):
+    # C3: the overseer swings its chain whip overhead.
+    return notes([(600, 0.08), (700, 0.08), (800, 0.1)], kind="square", volume=0.15, decay=10.0)
+
+
+def whip_snap(rng):
+    # C3: the chain whip cracks.
+    return _noise_burst(rng, 0.12, 40.0, 0.6, 0.9)
+
+
+def rope_snap(rng):
+    # C3: the whip snagged on a post is cut: a twang.
+    return notes([(330, 0.05), (196, 0.2)], kind="square", volume=0.3, decay=12.0)
+
+
+def fuse_burn(rng):
+    # C3: a fuse lit: a thin crackling hiss.
+    return _noise_burst(rng, 0.5, 2.0, 0.2, 0.9)
+
+
+def barrel_blast(rng):
+    # C3: a powder barrel explodes.
+    return lowpass(_noise_burst(rng, 0.6, 6.0, 0.7, 0.4), 0.5)
+
+
+def egg_lay(rng):
+    # C3: the brood beetle lays coal eggs: wet clicks.
+    return notes([(260, 0.04), (230, 0.04), (200, 0.06)], kind="square", volume=0.18, decay=25.0)
+
+
+def egg_hatch(rng):
+    # C3: eggs crack open.
+    return _noise_burst(rng, 0.2, 18.0, 0.4, 0.8)
+
+
+def beetle_flip(rng):
+    # C3: the brood beetle tips onto its back: a heavy clatter.
+    return notes([(140, 0.08), (90, 0.25)], kind="square", volume=0.35, decay=9.0)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -808,6 +920,26 @@ SOUNDS = {
     "lever": lever,
     "puzzle_solved": puzzle_solved,
     "puzzle_fail": puzzle_fail,
+    "boss_ding": boss_ding,
+    "furnace_hit": furnace_hit,
+    "furnace_fed": furnace_fed,
+    "furnace_load": furnace_load,
+    "furnace_smash": furnace_smash,
+    "boss_red_hot": boss_red_hot,
+    "boss_sweep_windup": boss_sweep_windup,
+    "boss_sweep": boss_sweep,
+    "boss_anvil": boss_anvil,
+    "boss_bash_windup": boss_bash_windup,
+    "boss_bash": boss_bash,
+    "rock_fall": rock_fall,
+    "whip_windup": whip_windup,
+    "whip_snap": whip_snap,
+    "rope_snap": rope_snap,
+    "fuse_burn": fuse_burn,
+    "barrel_blast": barrel_blast,
+    "egg_lay": egg_lay,
+    "egg_hatch": egg_hatch,
+    "beetle_flip": beetle_flip,
 }
 
 

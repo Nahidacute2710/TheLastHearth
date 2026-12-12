@@ -62,12 +62,10 @@ func test_a_freed_minion_leaves_the_list_and_summons_continue() -> void:
 	miners[1].queue_free()
 	await wait_physics(10)
 	check_eq(boss.get_alive_minions(), 0, "a removed miner leaves the list too")
-	boss.set("_summon_cooldown_left", 0.0)
-	for i: int in 360:  # the boss may first finish an attack and its 1.5 s recovery
-		await tree.physics_frame
-		if boss.get_alive_minions() > 0:
-			break
-	check_eq(boss.get_alive_minions(), (boss.get("_boss") as BossData).summon_count, "the next summon still works")
+	# C3: the Foreman calls miners from its loops; the summon itself still works after a free.
+	boss.call("_summon_minion", boss.global_position + Vector2(-30, 0))
+	await wait_physics(2)
+	check_eq(boss.get_alive_minions(), 1, "the next summon still works")
 
 
 func test_all_minions_dead() -> void:

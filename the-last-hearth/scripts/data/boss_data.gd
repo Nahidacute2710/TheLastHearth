@@ -54,3 +54,11 @@ extends EnemyData
 @export var first_kill_letter_key: StringName = &"LETTER_FOREMAN"
 @export var first_kill_toast_key: StringName = &"BOSS_FIRST_KILL"
 @export var kill_toast_key: StringName = &"BOSS_KILL"
+
+@export_group("Phases (C3.1)")
+## Phases in order (the first from 1.0). Empty = the old single phase 2 below phase2_health_ratio.
+@export var phases: Array[BossPhase] = []
+## Seconds of the invulnerable transition between phases.
+@export var transition_time: float = 2.0
+## Speed the player is pushed away with when a phase starts (px/s).
+@export var transition_push: float = 260.0

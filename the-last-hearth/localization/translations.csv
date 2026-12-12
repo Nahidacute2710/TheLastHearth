@@ -438,3 +438,11 @@ RELIC_YSOLDE_HOOK,Lamp hook carved with a Y,Móc đèn khắc chữ Y
 MINIBOSS_CHAIN_OVERSEER,Chain Overseer,Đốc Công Roi Xích
 MINIBOSS_DEMOLITION,Hollow Demolisher,Thợ Nổ Mìn Rỗng
 MINIBOSS_BROOD_MOTHER,Coal Brood Mother,Bọ Mẹ Giáp Than
+BOSS_LOOP_FURNACE,Furnace,Lò
+BOSS_LOOP_SHIFT,Shift,Ca
+BOSS_LOOP_CAVE_IN,Rocks,Đá
+FOREMAN_LINE_PHASE2,"NIGHT SHIFT! KEEP DIGGING!","CA ĐÊM! ĐÀO TIẾP!"
+FOREMAN_LINE_PHASE3,"Deeper... the coal is down there... deeper!","Sâu nữa... than ở dưới đó... sâu nữa!"
+FOREMAN_LINE_DEATH,"...we dug... what for, again?","...ta đào... để làm gì nhỉ?"
+MEM_MINE_3,Memory Fragment: the warm stone,Mảnh Ký Ức: hòn đá ấm
+ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng

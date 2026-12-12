@@ -1,0 +1,55 @@
+class_name FallingRock
+extends Node2D
+## C3.2: a rock about to fall from a cracked beam (redesign/BOSSES.md §2.4). A shadow grows on the
+## floor for `fuse` seconds, then the rock lands: it hurts Maren inside `radius` and reports whether
+## the boss stood under it (`landed`). Drawn in code (placeholder).
+
+signal landed(hit_boss: bool)
+
+const SHADOW_COLOR: Color = Color(0.05, 0.03, 0.03, 0.55)
+const EDGE_COLOR: Color = Color(1.0, 0.35, 0.2, 0.8)
+const BOSS_REACH: float = 10.0
+const KNOCKBACK: float = 160.0
+
+var radius: float = 22.0
+var fuse: float = 2.5
+var damage: int = 1
+var boss: Enemy = null
+var player: Node2D = null
+
+var _left: float = 0.0
+
+
+func _ready() -> void:
+	z_index = -1
+	_left = fuse
+
+
+func time_left() -> float:
+	return _left
+
+
+func _physics_process(delta: float) -> void:
+	_left -= delta
+	queue_redraw()
+	if _left <= 0.0:
+		_land()
+
+
+func _land() -> void:
+	set_physics_process(false)
+	EventBus.sfx_requested.emit(&"rock_fall")
+	if player != null and is_instance_valid(player) and player.global_position.distance_to(global_position) <= radius:
+		var hurtbox: HurtboxComponent = player.call(&"get_hurtbox") as HurtboxComponent
+		if hurtbox != null:
+			hurtbox.receive_hit(damage, global_position.direction_to(player.global_position) * KNOCKBACK, self)
+	var hit: bool = boss != null and is_instance_valid(boss) and not boss.is_dead() \
+			and boss.global_position.distance_to(global_position) <= radius + BOSS_REACH
+	landed.emit(hit)
+	queue_free()
+
+
+func _draw() -> void:
+	var grown: float = radius * clampf(1.0 - _left / maxf(fuse, 0.01), 0.3, 1.0)
+	draw_circle(Vector2.ZERO, grown, SHADOW_COLOR)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, EDGE_COLOR, 1.0)

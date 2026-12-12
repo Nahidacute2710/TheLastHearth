@@ -15,6 +15,8 @@ const IDS: Array[StringName] = [
 	&"skill_fail", &"coal_blast", &"ash_step", &"fire_eye", &"parry", &"parry_success", &"perfect_dodge",
 	&"chain_hook", &"coal_bridge", &"ember_mark", &"fire_ring", &"root_torch", &"warm_spread", &"warm_crackle",
 	&"chest_open", &"gate_open", &"lever", &"puzzle_solved", &"puzzle_fail",
+	&"boss_ding", &"furnace_hit", &"furnace_fed", &"furnace_load", &"furnace_smash", &"boss_red_hot", &"boss_sweep_windup", &"boss_sweep", &"boss_anvil", &"boss_bash_windup",
+	&"boss_bash", &"rock_fall", &"whip_windup", &"whip_snap", &"rope_snap", &"fuse_burn", &"barrel_blast", &"egg_lay", &"egg_hatch", &"beetle_flip",
 ]
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}
