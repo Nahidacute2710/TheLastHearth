@@ -103,5 +103,7 @@ signal blessing_altar_requested(altar_key: String, choices: Array[BlessingData])
 ## C4.2: a whisper was taken for this run / all were dropped at the end of a run.
 signal blessing_taken(id: StringName)
 signal blessings_cleared
+## C4.3: open the Memory Book (on `page` when not empty, MemoryBookPanel page id).
+signal memory_book_requested(page: String)
 ## C1: Maren lit a fire on an expedition (lantern, furnace, torch): +Warmth.
 signal fire_lit(at: Vector2)

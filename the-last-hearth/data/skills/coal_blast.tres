@@ -8,6 +8,7 @@ id = &"coal_blast"
 slot = 2
 name_key = &"SKILL_COAL_BLAST"
 description_key = &"SKILL_COAL_BLAST_DESC"
+memory_key = &"EMBER_COAL_BURST_MEM"
 warmth_cost = 30
 cooldown = 5.0
 action_script = "res://scenes/characters/skills/coal_blast_skill.gd"

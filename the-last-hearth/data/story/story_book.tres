@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="StoryBook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_book.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/story_entry_data.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+id = &"mem_mine_1"
+section = 0
+title_key = &"MEM_MINE_1"
+body_key = &"MEM_MINE_1_BODY"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+id = &"mem_mine_2"
+section = 0
+title_key = &"MEM_MINE_2"
+body_key = &"MEM_MINE_2_BODY"
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+id = &"mem_mine_3"
+section = 0
+title_key = &"MEM_MINE_3"
+body_key = &"MEM_MINE_3_BODY"
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+id = &"doc_shift_log_1"
+title_key = &"DOC_SHIFT_LOG_1"
+body_key = &"DOC_SHIFT_LOG_1_BODY"
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+id = &"doc_shift_log_2"
+title_key = &"DOC_SHIFT_LOG_2"
+body_key = &"DOC_SHIFT_LOG_2_BODY"
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+id = &"doc_shift_log_3"
+title_key = &"DOC_SHIFT_LOG_3"
+body_key = &"DOC_SHIFT_LOG_3_BODY"
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+id = &"doc_vael_decree"
+title_key = &"DOC_VAEL_DECREE"
+body_key = &"DOC_VAEL_DECREE_BODY"
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+id = &"doc_vael_carving_1"
+title_key = &"DOC_VAEL_CARVING_1"
+body_key = &"DOC_VAEL_CARVING_1_BODY"
+
+[sub_resource type="Resource" id="Entry_8"]
+script = ExtResource("2_entry")
+id = &"doc_vael_carving_2"
+title_key = &"DOC_VAEL_CARVING_2"
+body_key = &"DOC_VAEL_CARVING_2_BODY"
+
+[sub_resource type="Resource" id="Entry_9"]
+script = ExtResource("2_entry")
+id = &"relic_ysolde_hook"
+section = 2
+title_key = &"RELIC_YSOLDE_HOOK"
+body_key = &"RELIC_YSOLDE_HOOK_BODY"
+
+[resource]
+script = ExtResource("1_script")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9")])

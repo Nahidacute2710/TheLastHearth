@@ -113,6 +113,8 @@ func _describe(skill: SkillData) -> void:
 		return
 	_description.text = "%s: %s %s" % [tr(skill.name_key), tr(skill.description_key),
 			tr(&"SKILL_COST_LINE") % [skill.warmth_cost, skill.cooldown]]
+	if skill.memory_key != &"":
+		_description.text += "\n" + tr(&"SKILL_MEMORY_LINE") % tr(skill.memory_key)
 
 
 func _on_skill_pressed(slot: SkillData.Slot, id: StringName) -> void:

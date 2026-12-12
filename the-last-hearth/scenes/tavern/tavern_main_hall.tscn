@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactions/inn_ledger.tscn" id="24_inn_ledger"]
 [ext_resource type="Resource" path="res://data/customers/hunter.tres" id="25_hunter"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/fire_altar.tscn" id="26_fire_altar"]
+[ext_resource type="Script" path="res://scenes/interactions/memory_book_stand.gd" id="27_memory_book"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -91,6 +92,10 @@ position = Vector2(608, 96)
 
 [node name="FireAltar" parent="Entities" instance=ExtResource("26_fire_altar")]
 position = Vector2(664, 112)
+
+[node name="MemoryBook" type="StaticBody2D" parent="Entities"]
+position = Vector2(704, 112)
+script = ExtResource("27_memory_book")
 
 [node name="Player" parent="Entities" instance=ExtResource("3_player")]
 unique_name_in_owner = true

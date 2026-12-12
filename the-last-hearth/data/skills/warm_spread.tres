@@ -8,6 +8,7 @@ id = &"warm_spread"
 slot = 2
 name_key = &"SKILL_WARM_SPREAD"
 description_key = &"SKILL_WARM_SPREAD_DESC"
+memory_key = &"EMBER_SPREAD_WARMTH_MEM"
 warmth_cost = 50
 cooldown = 25.0
 action_script = "res://scenes/characters/skills/warm_spread_skill.gd"

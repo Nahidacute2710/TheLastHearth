@@ -8,6 +8,7 @@ id = &"fire_eye"
 slot = 2
 name_key = &"SKILL_FIRE_EYE"
 description_key = &"SKILL_FIRE_EYE_DESC"
+memory_key = &"EMBER_FIRE_EYE_MEM"
 warmth_cost = 15
 cooldown = 10.0
 action_script = "res://scenes/characters/skills/fire_eye_skill.gd"

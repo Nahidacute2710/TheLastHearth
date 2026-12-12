@@ -8,6 +8,7 @@ id = &"fire_parry"
 slot = 1
 name_key = &"SKILL_FIRE_PARRY"
 description_key = &"SKILL_FIRE_PARRY_DESC"
+memory_key = &"EMBER_FIRE_PARRY_MEM"
 warmth_cost = 10
 cooldown = 1.5
 action_script = "res://scenes/characters/skills/fire_parry_skill.gd"

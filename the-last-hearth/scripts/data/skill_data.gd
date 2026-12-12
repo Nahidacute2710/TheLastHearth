@@ -9,6 +9,8 @@ enum Slot { MOVE, COMBAT, SPELL }
 @export var slot: Slot = Slot.MOVE
 @export var name_key: StringName = &""
 @export var description_key: StringName = &""
+## C4.3: one line of the old fire-keeper's memory this Ember carries (STORY_BIBLE §5.3).
+@export var memory_key: StringName = &""
 ## Warmth spent on use 🧪.
 @export var warmth_cost: int = 20
 ## Seconds before it can be used again 🧪.

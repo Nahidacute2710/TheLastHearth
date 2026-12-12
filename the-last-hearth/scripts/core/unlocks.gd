@@ -10,6 +10,9 @@ const FORGE_HEARTH_LEVEL: int = 2
 const NEW_RECIPE: StringName = &"new_recipe"
 const NEW_BLUEPRINT: StringName = &"new_blueprint"
 const NEW_SKILL: StringName = &"new_skill"
+const NEW_STORY: StringName = &"new_story"
+## World-flag prefixes of story items (Memory Book pages, C4.3).
+const STORY_PREFIXES: Array[String] = ["doc_", "mem_", "relic_"]
 const RECIPE_PREFIX: String = "recipe_"
 const BLUEPRINT_PREFIX: String = "blueprint_"
 
@@ -22,7 +25,16 @@ static func new_flag_for(grant: String) -> StringName:
 		return NEW_BLUEPRINT
 	if grant.begins_with("skill:"):
 		return NEW_SKILL
+	if is_story_flag(grant):
+		return NEW_STORY
 	return &""
+
+
+static func is_story_flag(flag: String) -> bool:
+	for prefix: String in STORY_PREFIXES:
+		if flag.begins_with(prefix):
+			return true
+	return false
 
 
 static func is_recipe_known(recipe: RecipeData) -> bool:

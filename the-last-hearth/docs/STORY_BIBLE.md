@@ -267,6 +267,8 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 
 ### 5.6 Sổ Ký Ức (ở quán)
 
+> C4.3 (2026-12-12) đã làm: giá sách `MemoryBook` cạnh Bàn Thờ Lửa, hiện khi nhặt đồ cốt truyện đầu tiên, lấp lánh khi có trang mới; bảng đọc 5 phần (Ký Ức, Tài Liệu, Di Vật, Tàn Lửa, Thư). Mảnh Ký Ức mở sổ ngay lúc nhặt (chưa có hiệu ứng hiện chậm từng dòng, để VS-B). Câu chữ mục 5.3–5.5 đã đưa vào `translations.csv`, vẫn là bản nháp chờ duyệt.
+
 - Một cuốn sổ trên bàn gần lò sưởi, 3 phần: **Ký Ức** (Mảnh Ký Ức của Maren), **Tài Liệu** (sổ ca, lệnh, khắc đá, biên bản), **Di Vật** (đồ của Ysolde, có hình nhỏ). Chỉ hiện mục đã nhặt (luật ẩn hẳn).
 - Có thêm các đoạn thư hiện có (`LETTER_*`) để mọi thứ đọc lại ở một chỗ; panel lò sưởi vẫn giữ phần thư như hiện nay.
 - Gợi ý mới cho bảng mục 0: `MEM_MINE_1–3` (người đàn bà ở bếp, đêm rời quán), `RELIC_YSOLDE_HOOK` (móc đèn giống cửa quán + chữ "Y."). Không mục nào dùng chữ "bà ngoại".
@@ -283,6 +285,7 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.12 | C4.3: Sổ Ký Ức, chữ mục 5.3–5.5 vào game |
 | 2026-12-11 | 0.11 | C0: mục 5 chủ đề Lửa = Ký Ức, mạch 4 khu, câu ký ức Tàn Lửa, đồ cốt truyện Mỏ (EN + VI), Mảnh Ký Ức Mỏ 1–3, Sổ Ký Ức (bản nháp) |
 | 2026-12-11 | 0.10 | R5: mục 2f Thợ Săn Tro (3 mốc) và nhiệm vụ Đường Tro, đoạn thư `LETTER_ASH_ROAD` (bản nháp) |
 | 2026-12-11 | 0.9 | R4: đoạn thư `LETTER_ANTLER` (bản nháp) khi hạ Lão Gạc Tro lần đầu |

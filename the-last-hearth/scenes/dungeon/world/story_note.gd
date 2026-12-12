@@ -2,7 +2,8 @@ class_name StoryNote
 extends WorldProp
 ## A story item lying on a fixed floor (C2): a shift-log page, a Vael carving, a memory fragment.
 ## Picking it up sets its world flag (never lost on death) and toasts its title; C4 adds the reading
-## (Memory Book). Placeholder: a pale page.
+## (Memory Book, C4.3: the tavern lectern sparkles; a Memory Fragment opens the book at once).
+## Placeholder: a pale page.
 
 @export var title_key: StringName = &""
 ## Also given on pickup (e.g. "skill:fire_eye" for a Tàn Lửa lying with the note).
@@ -26,6 +27,9 @@ func _use(_actor: Node2D) -> void:
 	EventBus.sfx_requested.emit(&"pickup")
 	WorldProp.give_grants(grants)
 	mark_done()
+	GameState.world.set_flag(Unlocks.NEW_STORY)
+	if String(flag_id).begins_with("mem_"):
+		EventBus.memory_book_requested.emit.call_deferred(String(flag_id))
 
 
 func _draw() -> void:

@@ -8,6 +8,7 @@ id = &"coal_bridge"
 slot = 0
 name_key = &"SKILL_COAL_BRIDGE"
 description_key = &"SKILL_COAL_BRIDGE_DESC"
+memory_key = &"EMBER_COAL_BRIDGE_MEM"
 warmth_cost = 25
 cooldown = 8.0
 action_script = "res://scenes/characters/skills/coal_bridge_skill.gd"

@@ -60,6 +60,9 @@ static func give_grants(grants: PackedStringArray) -> void:
 		var sparkle: StringName = Unlocks.new_flag_for(grant)
 		if sparkle != &"":
 			GameState.world.set_flag(sparkle)
+		# C4.3: a Memory Fragment is relived at once in the Memory Book.
+		if grant.begins_with("mem_"):
+			EventBus.memory_book_requested.emit.call_deferred(grant)
 
 
 func is_done() -> bool:

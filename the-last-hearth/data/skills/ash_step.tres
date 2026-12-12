@@ -8,6 +8,7 @@ id = &"ash_step"
 slot = 0
 name_key = &"SKILL_ASH_STEP"
 description_key = &"SKILL_ASH_STEP_DESC"
+memory_key = &"EMBER_ASH_STEP_MEM"
 warmth_cost = 20
 cooldown = 2.0
 action_script = "res://scenes/characters/skills/ash_step_skill.gd"

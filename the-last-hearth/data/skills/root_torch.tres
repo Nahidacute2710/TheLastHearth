@@ -8,6 +8,7 @@ id = &"root_torch"
 slot = 2
 name_key = &"SKILL_ROOT_TORCH"
 description_key = &"SKILL_ROOT_TORCH_DESC"
+memory_key = &"EMBER_ROOT_TORCH_MEM"
 warmth_cost = 25
 cooldown = 14.0
 action_script = "res://scenes/characters/skills/root_torch_skill.gd"

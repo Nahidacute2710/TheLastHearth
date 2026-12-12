@@ -208,7 +208,7 @@ func _ui_step(delta: float) -> bool:
 
 
 func _any_panel_open() -> bool:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			return true
 	return false
@@ -595,7 +595,7 @@ func _focused(player: Node) -> Interactable:
 
 
 func _close_panels() -> void:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			input.tap(&"pause")
 			return

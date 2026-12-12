@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4.3 — Sổ Ký Ức (2026-12-12)
+- Giá sách trong quán (cạnh Bàn Thờ Lửa) xuất hiện khi nhặt trang cốt truyện đầu tiên: đọc lại Ký Ức, Tài Liệu, Di Vật, câu ký ức của Tàn Lửa và các lá thư. Mảnh Ký Ức mở sổ ngay khi nhặt. Bàn Thờ Lửa hiện câu ký ức của kỹ năng.
+
 ### C4.2 — Lời Thì Thầm của Lửa (2026-12-12)
 - Bàn thờ ở 1-9, 2-6, 3-7 cháy từ ngày 2: bấm E, chọn 1 trong 3 lời, giữ tới hết chuyến (tối đa 3). 15 lời hợp vũ khí và kỹ năng (máu, né, Hơi Ấm, khai thác, Bổ Giáp, đánh lén, vòng nóng của búa, nhịp rìu, vệt tro, Đỡ Lửa, Vết Than, Lò Nung, Hơi Thở Cuối, hồi đặc biệt).
 
