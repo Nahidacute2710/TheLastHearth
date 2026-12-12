@@ -380,13 +380,11 @@ func _summon_minion(at: Vector2) -> void:
 	minion_data.loot = []
 	minion.data = minion_data
 	_prepare_minion(minion)
-	var level: Level = SceneRouter.get_current_level()
-	if level != null and level.is_ancestor_of(self):
-		level.add_enemy(minion, at)
-	else:
-		get_parent().add_child(minion)
-		minion.global_position = at
-		minion.set_target(target)
+	# C3 playtest: called enemies come up near Maren (not at a far hatch) and hunt her at once.
+	var spot: Vector2 = at
+	if target != null and is_instance_valid(target):
+		spot = SummonSpot.find(self, target.global_position, _rng, arena, at)
+	SummonSpot.place(self, minion, spot, target)
 	_minions.append(minion)
 	minion.tree_exiting.connect(_on_minion_exiting.bind(minion), CONNECT_ONE_SHOT)
 

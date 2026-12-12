@@ -74,6 +74,11 @@ var glint: AttackGlint = null
 var _feint: bool = false
 var _glint_done: bool = false
 var _damage_carry: float = 0.0
+## Summoned by a boss (C3 playtest): sees Maren at any range (walls still block sight).
+var hunts: bool = false
+var _rise_left: float = 0.0
+var _rise_time: float = 0.0
+var _sprite_base_scale: Vector2 = Vector2.ONE
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
@@ -93,6 +98,20 @@ func _ready() -> void:
 
 func set_target(new_target: Node2D) -> void:
 	target = new_target
+
+
+## Comes up out of the ground for `seconds` (still, growing from the floor), then chases at once.
+func rise(seconds: float) -> void:
+	if _rise_left <= 0.0:
+		_sprite_base_scale = _sprite.scale
+	_rise_left = seconds
+	_rise_time = seconds
+	velocity = Vector2.ZERO
+	_sprite.scale = _sprite_base_scale * Vector2(1.0, 0.1)
+
+
+func is_rising() -> bool:
+	return _rise_left > 0.0
 
 
 func is_dead() -> bool:
@@ -184,7 +203,7 @@ func can_see_target(radius: float) -> bool:
 		return false
 	var from: Vector2 = global_position + EYE_OFFSET
 	var to: Vector2 = target.global_position + EYE_OFFSET
-	if from.distance_to(to) > radius:
+	if from.distance_to(to) > radius and not hunts:
 		return false
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, to, WORLD_MASK, [get_rid()])
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
@@ -194,6 +213,9 @@ func _physics_process(delta: float) -> void:
 	if not _home_set:
 		home_position = global_position
 		_home_set = true
+	if _rise_left > 0.0:
+		_tick_rise(delta)
+		return
 	_tick_warmth(delta)
 	_state_time += delta / _warm_windup if state == State.WINDUP else delta
 	if glint != null and state == State.WINDUP and not _feint and not _glint_done \
@@ -471,3 +493,16 @@ func _move_slowed() -> void:
 	move_and_slide()
 	if scale_by > 0.0:
 		velocity /= scale_by
+
+
+func _tick_rise(delta: float) -> void:
+	_rise_left = maxf(_rise_left - delta, 0.0)
+	velocity = Vector2.ZERO
+	var grown: float = 1.0 - _rise_left / maxf(_rise_time, 0.01)
+	_sprite.scale = _sprite_base_scale * Vector2(1.0, lerpf(0.1, 1.0, grown))
+	_sprite.modulate = Color(0.55, 0.45, 0.4).lerp(Color.WHITE, grown)
+	if _rise_left <= 0.0:
+		_sprite.scale = _sprite_base_scale
+		_sprite.modulate = Color.WHITE
+		if target != null and is_instance_valid(target) and state != State.DEAD:
+			_notice_target()

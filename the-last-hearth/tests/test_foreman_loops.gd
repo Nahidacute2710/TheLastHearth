@@ -152,7 +152,7 @@ func test_boss_bar_shows_the_loop_clock() -> void:
 
 func test_smashing_the_furnace_stuns_and_weakens_for_a_while() -> void:
 	var boss: HollowForeman = await _fight()
-	boss.loop.time = boss.loop.window_at - 0.05
+	_fill_furnace(boss)
 	for i: int in 400:
 		await tree.physics_frame
 		if boss.loop.is_window_open():
@@ -178,7 +178,7 @@ func test_smashing_the_furnace_stuns_and_weakens_for_a_while() -> void:
 
 func test_an_armor_breaking_hit_puts_the_furnace_out_at_once() -> void:
 	var boss: HollowForeman = await _fight()
-	boss.loop.time = boss.loop.window_at - 0.05
+	_fill_furnace(boss)
 	for i: int in 400:
 		await tree.physics_frame
 		if boss.loop.is_window_open():
@@ -192,7 +192,7 @@ func test_an_armor_breaking_hit_puts_the_furnace_out_at_once() -> void:
 
 func test_a_loaded_furnace_makes_the_boss_red_hot() -> void:
 	var boss: HollowForeman = await _fight()
-	boss.loop.time = boss.loop.window_at - 0.05
+	_fill_furnace(boss)
 	for i: int in 400:
 		await tree.physics_frame
 		if boss.loop.is_window_open():
@@ -210,7 +210,20 @@ func test_a_loaded_furnace_makes_the_boss_red_hot() -> void:
 	check_eq(zones, 1, "a red-hot slam leaves burning floor")
 
 
-func test_a_fed_furnace_loads_faster_and_a_freed_carrier_leaves_the_list() -> void:
+## Three sacks of coal in: the fuel bar is full and the boss heads back to load.
+func _fill_furnace(boss: HollowForeman) -> void:
+	for i: int in boss.furnace.fuel_max:
+		boss.call("_on_carrier_delivered")
+
+
+func _wait_window(boss: HollowForeman) -> void:
+	for i: int in 400:
+		await tree.physics_frame
+		if boss.loop.is_window_open():
+			break
+
+
+func test_a_freed_carrier_leaves_the_list() -> void:
 	var boss: HollowForeman = await _fight()
 	boss.call("_send_carrier")
 	boss.call("_send_carrier")
@@ -219,13 +232,94 @@ func test_a_fed_furnace_loads_faster_and_a_freed_carrier_leaves_the_list() -> vo
 	carriers[0].queue_free()
 	await wait_physics(2)
 	check_eq(boss.get_carriers().size(), 1, "a freed carrier leaves the list (BUG-002)")
-	(boss.get_carriers()[0] as CoalCarrier).delivered.emit()
-	boss.loop.time = boss.loop.window_at - 0.05
-	for i: int in 400:
-		await tree.physics_frame
-		if boss.loop.is_window_open():
-			break
-	check_eq(boss.loop.window_length, (boss.data as ForemanData).load_time_fed, "a fed furnace: shorter window")
+
+
+## C3 playtest (owner 2026-12-12): phase 1 must teach itself. Each carrier that reaches the furnace
+## fills one notch of a 3-notch bar; only a full bar sends the boss to load (the window).
+func test_each_delivered_sack_fills_one_notch_and_a_full_bar_opens_the_window() -> void:
+	var boss: HollowForeman = await _fight()
+	check_eq(boss.furnace.fuel_max, 3, "a 3-notch fuel bar")
+	check_eq(boss.furnace.fuel, 0, "empty at the start")
+	boss.loop.time = boss.loop.window_at + 0.5
+	await wait(1.0)
+	check(not boss.loop.is_window_open(), "no coal: the window waits however long")
+	check(not boss.is_returning_to_furnace(), "and the boss does not go back")
+	boss.call("_on_carrier_delivered")
+	boss.call("_on_carrier_delivered")
+	check_eq(boss.furnace.fuel, 2, "+1 notch per carrier that arrives")
+	check(not boss.is_returning_to_furnace(), "not full yet")
+	boss.call("_on_carrier_delivered")
+	check(boss.furnace.is_full(), "three: full")
+	check(boss.is_returning_to_furnace(), "full: the boss heads back to load")
+	_played().clear()
+	await _wait_window(boss)
+	check(boss.loop.is_window_open(), "it loads: the window opens")
+	check(boss.furnace.loading, "the furnace loads")
+	check(_played().has(&"furnace_alarm"), "the window has its own sound")
+	var prompt: WorldText = boss.get("_smash_prompt")
+	check(prompt != null and is_instance_valid(prompt) and prompt.blink, "a blinking prompt over the furnace")
+	check_eq(prompt.text if prompt != null else "", "SMASH THE FURNACE!", "the prompt line (EN)")
+	check(prompt != null and prompt.global_position.y < boss.furnace.global_position.y, "above the furnace")
+	for i: int in 3:
+		boss.furnace.get_hurtbox().receive_hit(1, Vector2.ZERO, player())
+	await wait_physics(2)
+	check_eq(boss.loop.last_result(), 1, "smashed")
+	check_eq(boss.furnace.fuel, 0, "a smash empties the bar")
+	check(boss.furnace.is_bursting(), "a clear break burst")
+	check(not is_instance_valid(prompt), "the prompt goes away")
+
+
+func test_a_carrier_killed_on_the_way_drops_its_sack_and_adds_nothing() -> void:
+	var boss: HollowForeman = await _fight()
+	boss.call("_send_carrier")
+	var carrier: CoalCarrier = boss.get_carriers()[0] as CoalCarrier
+	check(carrier.has_sack(), "a carrier holds a big sack over its head")
+	await wait(SummonSpot.RISE_TIME + 0.1)
+	carrier.get_health().take_damage(99)
+	await wait_physics(2)
+	check(not carrier.has_sack(), "it drops the sack when killed")
+	var dropped: int = 0
+	for node: Node in carrier.get_parent().get_children():
+		if node is CoalCarrier.DroppedSack:
+			dropped += 1
+	check_eq(dropped, 1, "the sack lies on the floor")
+	await wait(1.0)
+	check_eq(boss.furnace.fuel, 0, "no notch")
+
+
+func test_carriers_keep_coming_until_the_bar_would_be_full() -> void:
+	var boss: HollowForeman = await _fight()
+	var fd: ForemanData = boss.data as ForemanData
+	boss.call("_on_carrier_delivered")
+	boss.call("_on_carrier_delivered")
+	await wait(fd.carrier_interval * 3.0 + 0.3)
+	check_eq(boss.get_carriers().size(), 1, "two notches in: only one more carrier comes")
+
+
+## The first phase 1 of a save, Maren says where the boss draws its strength; never again.
+func test_maren_hints_at_the_furnace_once_per_save() -> void:
+	var boss: HollowForeman = await _fight()
+	await wait_physics(3)
+	check(_has_flag(HollowForeman.HINT_FLAG), "the hint is marked as said (saved story flag)")
+	var lines: Array[String] = []
+	for node: Node in player().get_children():
+		if node is WorldText:
+			lines.append((node as WorldText).text)
+	check_eq(lines, ["He draws his strength from that furnace..."] as Array[String], "Maren thinks aloud over her head")
+	boss.set("_hint_checked", false)
+	for node: Node in player().get_children():
+		if node is WorldText:
+			node.free()
+	await wait_physics(3)
+	var again: int = 0
+	for node: Node in player().get_children():
+		if node is WorldText:
+			again += 1
+	check_eq(again, 0, "not again in the same save")
+
+
+func _has_flag(flag: StringName) -> bool:
+	return tree.root.get_node("GameState").call("has_flag", flag)
 
 
 # --- phase 2: night shift --------------------------------------------------------------------------
@@ -360,3 +454,72 @@ func test_missed_rocks_leave_rubble_and_thrown_rocks() -> void:
 			rubble += 1
 	check_eq(rubble, 3, "rubble on the floor")
 	check(boss.effects.has(&"rock_throw"), "it throws rocks until the next cycle")
+
+
+# --- C3 playtest fixes ---------------------------------------------------------------------------
+
+func _thrown_rocks() -> Array[ThrownRock]:
+	var rocks: Array[ThrownRock] = []
+	for node: Node in level().find_children("*", "Node2D", true, false):
+		if node is ThrownRock and not node.is_queued_for_deletion():
+			rocks.append(node as ThrownRock)
+	return rocks
+
+
+## C3 playtest bug: the Foreman threw every rock the same way (Maren's position used as a direction).
+func test_thrown_rocks_aim_at_maren_wherever_she_stands() -> void:
+	var boss: HollowForeman = await _fight()
+	var center: Vector2 = boss.arena.get_center()
+	for offset: Vector2 in [Vector2(-90, 0), Vector2(90, 0), Vector2(0, -70)]:
+		boss.global_position = center
+		boss.velocity = Vector2.ZERO
+		_teleport(center + offset)
+		await wait_physics(2)
+		for old: ThrownRock in _thrown_rocks():
+			old.queue_free()
+		await wait_physics(1)
+		boss.call("_throw_rock")
+		var rocks: Array[ThrownRock] = _thrown_rocks()
+		check_eq(rocks.size(), 3, "a fan of 3 rocks")
+		var middle: Vector2 = Vector2.ZERO
+		for rock: ThrownRock in rocks:
+			middle += rock.direction
+		var to_maren: Vector2 = (boss.global_position + Vector2(0, -16)).direction_to(player().global_position)
+		check(middle.normalized().dot(to_maren) > 0.95, "the fan is aimed at Maren at %s" % offset)
+
+
+func test_thrown_rocks_lead_a_running_maren() -> void:
+	var boss: HollowForeman = await _fight()
+	var from: Vector2 = Vector2(0, 0)
+	var runner: CharacterBody2D = player()
+	runner.global_position = Vector2(100, 0)
+	runner.velocity = Vector2(0, 80)
+	var aim: Vector2 = ThrownRock.aim_at(from, runner, 150.0, 0.5)
+	check(aim.y > 0.05, "aims a little ahead of where she runs")
+	check(aim.x > 0.9, "but still mostly at her")
+	runner.velocity = Vector2.ZERO
+	check(boss != null, "boss present")
+
+
+## C3 playtest bug: the night-shift miners came out at far hatches and never noticed Maren.
+func test_called_miners_rise_near_maren_and_hunt_her_at_once() -> void:
+	var boss: HollowForeman = await _fight()
+	await _to_phase(boss, 2)
+	_teleport(boss.arena.get_center() + Vector2(-60, -30))
+	await wait_physics(2)
+	boss.call("_call_shift")
+	var miners: Array[Node2D] = boss.get_shift_miners()
+	check(miners.size() >= 2, "miners called")
+	var space: PhysicsDirectSpaceState2D = boss.get_world_2d().direct_space_state
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = 6.0
+	for miner: Node2D in miners:
+		var d: float = miner.global_position.distance_to(player().global_position)
+		check(d >= 78.0 and d <= 122.0, "a miner comes up 80–120 px from Maren (%d)" % int(d))
+		check(SummonSpot.is_free(space, miner.global_position, circle), "not inside a wall")
+		check((miner as Enemy).is_rising(), "rising out of the ground")
+	await wait(SummonSpot.RISE_TIME + 0.15)
+	for miner: Node2D in boss.get_shift_miners():
+		var enemy: Enemy = miner as Enemy
+		check(not enemy.is_rising(), "risen")
+		check(enemy.state != Enemy.State.IDLE, "hunting Maren right away (state %s)" % Enemy.State.keys()[enemy.state])

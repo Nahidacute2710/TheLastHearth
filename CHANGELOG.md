@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### Sau chơi thử C3 — Lò Than, Ném Đá, quái gọi ra (2026-12-12)
+- Pha 1 Quản Đốc tự dạy: thanh nhiên liệu 3 nấc trên lò, Thợ Mang Than vác bao than + vệt chấm tới lò, hạ thợ thì rơi bao; đủ 3 nấc boss mới nạp; "ĐẬP LÒ!" nhấp nháy + âm báo riêng; đập lò vỡ tung tia lửa; câu gợi ý của Maren lần đầu.
+- BUG-014: Ném Đá nhắm Maren, đón đầu; pha 3 quạt 3 hòn. BUG-015: quái gọi ra mọc gần Maren, trồi lên 0,5 s, thấy ngay.
+
 ### Trước chơi thử C3 (2026-12-12)
 - Tia lóe đòn thật của boss/mini-boss: 0,15 → 0,35 s, to và sáng hơn. Bố cục 3 tầng Mỏ được duyệt.
 

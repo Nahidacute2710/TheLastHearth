@@ -304,7 +304,9 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **`AttackGlint`** (`scripts/combat/attack_glint.gd`): `Enemy.glint` tùy chọn; `Enemy` tự lóe `LEAD` = 0,35 s trước khi hết `_current_windup()`, trừ khi `_feint`. `Enemy._damage_factor()` cho hiệu ứng tạm tăng sát thương nhận (phần lẻ cộng dồn). `Enemy.stun(seconds, force)`: `force` bỏ qua `stun_immune` (kết quả vòng lặp).
 - **EventBus:** `boss_phases_set(ratios)`, `boss_loop_changed(label_key, progress, window_open)`; `BossBar` vẽ vạch pha và `BossLoopClock`.
 - **Mini-boss:** `MiniBossData` (`scripts/data/mini_boss_data.gd`, kế thừa `EnemyData`: đòn riêng, cửa sổ, phần thưởng thành công). Scene ở `scenes/enemies/minibosses/` là scene kế thừa từ quái thường (Thợ Mỏ / Kẻ Ném Đá / Bọ Giáp); vật thể đánh được dùng `HitTarget` (hurtbox layer 16): `WhipSnag`, `FuseLine`, `CoalEgg`. `MiniBossSpawn` phát thanh máu boss khi Maren đã vào trận (`is_engaged()`).
-- Vật thể phòng boss Quản Đốc (`scenes/enemies/foreman/`): `ForemanFurnace`, `CoalCarrier`, `FallingRock`, `BurnZone`, `WarmthChunk`, `Rubble`; dựng bằng code theo khung phòng boss.
+- Vật thể phòng boss Quản Đốc (`scenes/enemies/foreman/`): `ForemanFurnace`, `CoalCarrier`, `FallingRock`, `BurnZone`, `WarmthChunk`, `Rubble`; dựng bằng code theo khung phòng boss. Lò có thanh nhiên liệu (`fuel`, `add_fuel()`, `clear_fuel()`); Quản Đốc chỉ về nạp khi `is_full()`.
+- **Quái gọi ra** (sau chơi thử C3): `SummonSpot` (`scripts/enemies/summon_spot.gd`, hàm tĩnh) tìm chỗ trống cách Maren 80–120 px (query hình tròn trên layer World + tia thẳng) trong khung phòng boss rồi đặt quái (`Enemy.hunts = true`: `can_see_target()` bỏ qua tầm nhìn; `Enemy.rise(0.5)`: không đánh/không di chuyển lúc trồi lên). `ThrownRock.aim_at()` tính hướng ném có đón đầu.
+- **`WorldText`** (`scenes/ui/world_text.gd`): dòng chữ nổi trong thế giới (lời nhắc "ĐẬP LÒ!", Maren nghĩ thành tiếng), font theme chính, có viền, nhấp nháy tùy chọn.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 

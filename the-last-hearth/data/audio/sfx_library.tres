@@ -90,6 +90,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_barrel_blast_placeholder.wav" id="88_barrel_blast"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_egg_lay_placeholder.wav" id="89_egg_lay"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_egg_hatch_placeholder.wav" id="90_egg_hatch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_alarm_placeholder.wav" id="92_furnace_alarm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_flip_placeholder.wav" id="91_beetle_flip"]
 
 [resource]
@@ -184,6 +185,7 @@ sounds = Dictionary[StringName, AudioStream]({
 &"barrel_blast": ExtResource("88_barrel_blast"),
 &"egg_lay": ExtResource("89_egg_lay"),
 &"egg_hatch": ExtResource("90_egg_hatch"),
-&"beetle_flip": ExtResource("91_beetle_flip")
+&"beetle_flip": ExtResource("91_beetle_flip"),
+&"furnace_alarm": ExtResource("92_furnace_alarm")
 })
 volume_db = Dictionary[StringName, float]({})

@@ -18,6 +18,17 @@ func _ready() -> void:
 	_hitbox.hit_landed.connect(_on_hit_landed)
 
 
+## Direction from `from` to where `target` will be when a rock of `speed` gets there, times `lead`
+## (0 = straight at it, 1 = full lead on its current velocity). C3 playtest: bosses lead lightly.
+static func aim_at(from: Vector2, target: Node2D, rock_speed: float, lead: float) -> Vector2:
+	var at: Vector2 = target.global_position
+	if lead > 0.0 and target is CharacterBody2D and rock_speed > 0.0:
+		var flight: float = from.distance_to(at) / rock_speed
+		at += (target as CharacterBody2D).velocity * flight * lead
+	var dir: Vector2 = from.direction_to(at)
+	return dir if dir != Vector2.ZERO else Vector2.DOWN
+
+
 func launch(from: Vector2, toward: Vector2, data: EnemyData, thrower: Node2D) -> void:
 	global_position = from
 	reset_physics_interpolation()

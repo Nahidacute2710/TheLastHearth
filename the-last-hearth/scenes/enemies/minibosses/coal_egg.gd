@@ -37,12 +37,7 @@ func hatch() -> void:
 		beetle_data.loot = []
 		beetle.data = beetle_data
 		beetle.scale = Vector2.ONE * 0.75
-		var level: Level = SceneRouter.get_current_level()
-		if level != null and level.is_ancestor_of(self):
-			level.add_enemy(beetle, global_position)
-		else:
-			get_parent().add_child(beetle)
-			beetle.global_position = global_position
+		SummonSpot.place(self, beetle, global_position, null)
 	queue_free()
 
 

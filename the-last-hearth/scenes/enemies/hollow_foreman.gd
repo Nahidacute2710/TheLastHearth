@@ -20,6 +20,11 @@ const ROCK_SCENE: PackedScene = preload("res://scenes/enemies/thrown_rock.tscn")
 const ROCK_DATA: EnemyData = preload("res://data/enemies/hollow_thrower.tres")
 const SWEEP_POINTS: int = 12
 const RED_HOT_TINT: Color = Color(1.5, 0.7, 0.45)
+const SMASH_PROMPT_COLOR: Color = Color(1.0, 0.6, 0.15)
+const HINT_COLOR: Color = Color(1.0, 0.95, 0.8)
+const HINT_TIME: float = 4.0
+## Story flag: Maren already thought aloud about the furnace (once per save).
+const HINT_FLAG: StringName = &"hint_foreman_furnace"
 const ARRIVE: float = 8.0
 ## Facing on the podium: toward the room (its back is to the furnace wall).
 const PODIUM_FACING: Vector2 = Vector2.UP
@@ -45,7 +50,8 @@ var _shift: Array = []
 var _hazards: Array = []
 var _carrier_timer: float = 0.0
 var _carriers_sent: int = 0
-var _fed: bool = false
+var _smash_prompt: WorldText = null
+var _hint_checked: bool = false
 var _returning: bool = false
 var _pending_call: bool = false
 var _on_podium: bool = false
@@ -121,12 +127,14 @@ func _tick_phase(delta: float) -> void:
 		1:
 			if loop == null:
 				return
-			if loop.time < loop.window_at and _carriers_sent < _fd.carriers_per_cycle:
+			_hint_furnace_once()
+			# Coal comes until the fuel bar is full; full = the boss goes to load it.
+			if furnace != null and not loop.is_window_open() and furnace.fuel + get_carriers().size() < furnace.fuel_max:
 				_carrier_timer += delta
 				if _carrier_timer >= _fd.carrier_interval:
 					_carrier_timer = 0.0
 					_send_carrier()
-			if not loop.is_resolved() and not loop.is_window_open() and loop.time >= loop.window_at - _fd.return_lead:
+			if furnace != null and furnace.is_full() and not loop.is_window_open():
 				_returning = true
 		2:
 			# Every miner of the call down inside the window also counts.
@@ -154,7 +162,9 @@ func _process_chase(_delta: float) -> void:
 			if _returning and furnace != null:
 				if _walk_to(furnace.front(), _speed() * _fd.return_speed_factor) or global_position.distance_to(furnace.front()) <= ARRIVE:
 					velocity = Vector2.ZERO
-					if loop != null and loop.is_waiting():
+					if loop != null and furnace.is_full():
+						if loop.is_resolved():
+							loop.restart()
 						loop.open_window()
 				return
 		2:
@@ -420,10 +430,7 @@ func _update_tint() -> void:
 func _on_loop_cycle_started() -> void:
 	match phase:
 		1:
-			_carrier_timer = 0.0
-			_carriers_sent = 0
-			_fed = false
-			_returning = false
+			_returning = furnace != null and furnace.is_full()
 		2:
 			_pending_call = true
 			back_hits = 0
@@ -432,7 +439,7 @@ func _on_loop_cycle_started() -> void:
 func _on_loop_window_due() -> void:
 	match phase:
 		1:
-			_returning = true
+			_returning = furnace != null and furnace.is_full()
 		3:
 			_pending_bash = true
 
@@ -441,7 +448,7 @@ func _on_loop_window_opened() -> void:
 	match phase:
 		1:
 			_returning = false
-			loop.window_length = _fd.load_time_fed if _fed else _boss.phases[0].loop_window
+			loop.window_length = _boss.phases[0].loop_window
 			_cancel_attack()
 			_queue.clear()
 			_feint = false
@@ -449,7 +456,10 @@ func _on_loop_window_opened() -> void:
 			_change_state(State.ATTACK)
 			if furnace != null:
 				furnace.start_loading(loop.window_length)
+				_smash_prompt = WorldText.show_at(get_parent(), furnace.global_position + Vector2(0.0, -ForemanFurnace.SIZE.y - 34.0),
+						tr(&"FOREMAN_SMASH_PROMPT"), SMASH_PROMPT_COLOR, loop.window_length, true)
 			EventBus.sfx_requested.emit(&"furnace_load")
+			EventBus.sfx_requested.emit(&"furnace_alarm")
 		2:
 			back_hits = 0
 
@@ -459,6 +469,10 @@ func _on_loop_window_closed(succeeded: bool) -> void:
 		1:
 			if furnace != null:
 				furnace.stop_loading(succeeded)
+				furnace.clear_fuel()
+			if _smash_prompt != null and is_instance_valid(_smash_prompt):
+				_smash_prompt.queue_free()
+			_smash_prompt = null
 			if current_attack == Attack.LOAD:
 				current_attack = Attack.NONE
 				_change_state(State.CHASE)
@@ -541,6 +555,7 @@ func _setup_room() -> void:
 	furnace = ForemanFurnace.new()
 	furnace.name = "Furnace"
 	furnace.hits_needed = _fd.furnace_hits_needed
+	furnace.fuel_max = _fd.fuel_needed
 	get_parent().add_child(furnace)
 	furnace.global_position = Vector2(center.x, arena.end.y - 8.0)
 	furnace.smashed.connect(_on_furnace_smashed)
@@ -570,14 +585,26 @@ func _send_carrier() -> void:
 	_carriers_sent += 1
 	_add_to_level(carrier, at)
 	carrier.set_target(furnace)
+	carrier.rise(SummonSpot.RISE_TIME)
 	(carrier as CoalCarrier).delivered.connect(_on_carrier_delivered)
 	_carriers.append(carrier)
 	EventBus.sfx_requested.emit(&"boss_summon")
 
 
+## The first phase 1 of a save: Maren notices where the boss draws its strength.
+func _hint_furnace_once() -> void:
+	if _hint_checked:
+		return
+	_hint_checked = true
+	if GameState.has_flag(HINT_FLAG) or target == null or not is_instance_valid(target):
+		return
+	GameState.set_flag(HINT_FLAG)
+	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(&"MAREN_HINT_FURNACE"), HINT_COLOR, HINT_TIME)
+
+
 func _on_carrier_delivered() -> void:
-	if loop != null and not loop.is_window_open() and not loop.is_resolved():
-		_fed = true
+	if furnace != null and phase == 1 and (loop == null or not loop.is_window_open()):
+		_returning = furnace.add_fuel() or _returning
 
 
 func _call_shift() -> void:
@@ -656,9 +683,16 @@ func _add_burn_zone(at: Vector2) -> void:
 func _throw_rock() -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	var rock: Node2D = ROCK_SCENE.instantiate() as Node2D
-	get_parent().add_child(rock)
-	rock.call(&"launch", global_position + Vector2(0.0, -16.0), target.global_position, ROCK_DATA, self)
+	# C3 playtest bug: the target's position was passed as the direction (always the same way).
+	var from: Vector2 = global_position + Vector2(0.0, -16.0)
+	var aim: Vector2 = ThrownRock.aim_at(from, target, ROCK_DATA.projectile_speed, _fd.throw_lead)
+	var count: int = maxi(_fd.throw_fan_count, 1)
+	for i: int in count:
+		var offset: float = (float(i) - float(count - 1) * 0.5) * deg_to_rad(_fd.throw_fan_degrees)
+		var rock: ThrownRock = ROCK_SCENE.instantiate() as ThrownRock
+		get_parent().add_child(rock)
+		rock.launch(from, aim.rotated(offset), ROCK_DATA, self)
+		_hazards.append(rock)
 
 
 func _add_to_level(enemy: Enemy, at: Vector2) -> void:

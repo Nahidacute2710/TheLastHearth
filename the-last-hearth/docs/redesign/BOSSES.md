@@ -33,17 +33,20 @@
 
 ### 2.2 Pha 1 (100–70 %) — Lò Than
 
-**Vòng lặp "nạp lò"**, chu kỳ **18 s**:
-1. 0–10 s: boss đánh bình thường. Mỗi ~5 s một **Thợ Mỏ Mang Than** chui ra từ cửa hầm, ôm bao than đi chậm về phía lò (máu 3, không đánh trả, có viền cam).
-2. 10 s: boss lùi về lò, **nạp than** (2,5 s): lò sáng dần, có vòng đồng hồ trên lò. **Cửa sổ thành công** = 2,5 s này.
-3. Kết quả:
+**Vòng lặp "nạp lò"** (sửa sau chơi thử C3, 2026-12-12: pha 1 phải **tự dạy bằng hình**):
+1. Trên lò có **thanh nhiên liệu 3 nấc**. Boss đánh bình thường; cứ 3 s một **Thợ Mỏ Mang Than** chui ra từ cửa hầm (chỉ khi số nấc + số thợ đang đi < 3), **vác bao than to trên đầu**, đi chậm về phía lò (máu 3, không đánh trả, viền cam), để lại **vệt chấm mờ** chỉ đường tới lò.
+2. Mỗi thợ tới lò: **+1 nấc**. Hạ thợ trên đường: bao than rơi xuống sàn, **không lên nấc**.
+3. Đủ 3 nấc: boss lùi về lò, **nạp than** (2,5 s). Lò **nhấp nháy cam**, chữ **"ĐẬP LÒ!"** nhấp nháy trên lò, có **âm báo riêng** (3 tiếng chuông cao). **Cửa sổ thành công** = 2,5 s này. Không đủ nấc thì boss không nạp (đồng hồ vòng lặp chờ).
+4. Lần đầu gặp pha 1 trong một save, Maren nghĩ thành tiếng trên đầu: *"Hắn lấy sức từ cái lò đó…"*.
+5. Kết quả (cả hai trường hợp thanh nhiên liệu về 0):
 
 | | Cách làm | Hiệu ứng tạm thời (tới chu kỳ sau) |
 |---|---|---|
 | **Thành công** | đập lò bằng Bổ Giáp, Búa tụ cấp 2+, hoặc 3 nhát thường bất kỳ vào lò; hoặc Đỡ Lửa đòn boss lúc nạp | lò tắt khói đen: boss **mất giáp + choáng 2 s, nhận +50 % sát thương 6 s** |
 | **Thất bại** | để boss nạp xong | **Nung Đỏ 8 s**: boss nhanh 1,3×, mỗi Nện Xẻng để lại **vùng cháy** bán kính 24 tồn tại 4 s (1 sát thương khi đứng trong) |
 
-- **Thợ Mỏ Mang Than** tới được lò: chu kỳ đó nạp nhanh hơn (1,5 s, cửa sổ ngắn lại). Hạ thợ trước khi tới lò giữ cửa sổ 2,5 s. Đây là nơi Rìu/Búa/Dao tỏa sáng.
+- Đập lò thành công: lò **vỡ tung tia lửa** (vòng sáng + 10 tia), khói đen, thanh về 0.
+- Hạ thợ trước khi tới lò làm boss **nạp chậm lại** (không có cửa sổ, nhưng cũng không Nung Đỏ). Đây là nơi Rìu/Búa/Dao tỏa sáng. (Bỏ "nạp nhanh 1,5 s khi thợ tới lò" của bản C3: giờ thợ tới lò = lên nấc.)
 - Bộ đòn pha 1: Nện Xẻng, Húc, Quét Xích. Không combo.
 
 ### 2.3 Pha 2 (70–35 %) — Thợ Ca Đêm
@@ -74,7 +77,7 @@ Chuyển pha: boss đập lò vỡ, ôm một khối than đỏ (Than Gốc gi�
 | | Cách làm | Hiệu ứng tạm thời |
 |---|---|---|
 | **Thành công** | đá rơi trúng boss | boss **choáng 3 s, mất giáp, nhận ×2 sát thương** trong lúc choáng; khối than trên ngực rơi ra 1 cục (Maren nhặt được: +20 Hơi Ấm) |
-| **Thất bại** | đá rơi trượt | đá vỡ thành **3 mảnh đá chắn** trên sàn (vật cản 10 s), boss dùng chúng để nấp và Ném Đá (đạn, 1 sát thương) tới chu kỳ sau |
+| **Thất bại** | đá rơi trượt | đá vỡ thành **3 mảnh đá chắn** trên sàn (vật cản 10 s), boss dùng chúng để nấp và Ném Đá (đạn, 1 sát thương) tới chu kỳ sau. Ném Đá **nhắm vào Maren, đón trước nửa quãng** theo hướng cô đang chạy 🧪; ở pha 3 ném **quạt 3 hòn** (lệch 16°) |
 
 - Bộ đòn pha 3: tất cả đòn trước + **Combo "Đào Sâu" 5 nhát** (Quét – Quét – Nện – Húc – Nện, nhịp 0,5/0,5/0,8/0,7/0,9) + **Đòn giả Húc** (lấy đà Húc, khựng, rồi Nện Xẻng ngay chỗ đứng).
 - Hạ boss: than trên ngực tắt, hắn ngồi xuống, nói câu cuối ("…ta đào… để làm gì nhỉ?"). Rơi: **Tàn Lửa Đỡ Lửa**, **Mảnh Ký Ức Mỏ 3**, công thức Lẩu Than Hồng, Than Hồng ×15, chìa thang máy tầng 3 → tầng 1.
@@ -115,6 +118,8 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 
 ## 5. Ghi chú kỹ thuật
 
+- **Quái do boss/mini-boss gọi ra** (sau chơi thử C3, 2026-12-12; áp dụng cho mọi boss và mini-boss): mọc ở chỗ hợp lệ cách Maren **80–120 px** (không trong tường, trong phòng boss, có đường thẳng tới Maren), **trồi lên từ đất 0,5 s** (không đánh, không bị đẩy lúc trồi), rồi **thấy Maren ngay** bất kể tầm nhìn (`SummonSpot`, `Enemy.hunts`). Thợ Mang Than vẫn ra ở cửa hầm (chúng đi về lò, không săn Maren) nhưng cũng trồi lên.
+
 - Khung boss hiện có (`HollowForeman`, `BossData`, thanh máu, pha 2, minion) dùng lại được; cần thêm **trạng thái pha 3**, **BossLoop** (node con chạy chu kỳ, phát signal `window_opened/closed`, `loop_succeeded/failed`), **hiệu ứng tạm thời** có thời hạn (`TimedEffect`), và **đòn giả** (một `AttackStep` có cờ `feint`).
 - Mọi danh sách minion/đá rơi/đèn phải có test "node bị free giữa chừng" (quy tắc BUG-002).
 
@@ -123,3 +128,4 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-11 | 0.1 | C0: Quản Đốc 3 pha (lò than, gọi ca, sập trần), Lão Gạc 3 pha (đèn lồng, cây khô, rừng cháy), 6 mini-boss |
+| 2026-12-12 | 0.2 | Sau chơi thử C3: pha 1 Lò Than có thanh 3 nấc, bao than, vệt đường, "ĐẬP LÒ!", câu gợi ý Maren; Ném Đá nhắm + đón đầu, quạt 3 ở pha 3; quái gọi ra mọc gần Maren, trồi lên 0,5 s, thấy ngay |

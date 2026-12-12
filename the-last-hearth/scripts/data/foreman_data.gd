@@ -11,13 +11,12 @@ extends BossData
 @export var sweep_damage: int = 1
 
 @export_group("Phase 1: furnace loop")
-## Window when a Coal Carrier reached the furnace this cycle (shorter than the phase's window).
-@export var load_time_fed: float = 1.5
-## Seconds before the window when the boss heads back to the furnace.
-@export var return_lead: float = 2.0
+## C3 playtest: the window opens only when the furnace's fuel bar is full (`fuel_needed` Coal
+## Carriers reached it); then the boss walks back (return_speed_factor) and loads it.
+@export var fuel_needed: int = 3
 @export var return_speed_factor: float = 1.8
-@export var carrier_interval: float = 5.0
-@export var carriers_per_cycle: int = 2
+## A new carrier while fuel + carriers on the way < fuel_needed.
+@export var carrier_interval: float = 3.0
 @export var carrier_health: int = 3
 @export var carrier_speed: float = 22.0
 ## Normal hits on the furnace that put it out (an armor-breaking hit counts as all of them).
@@ -55,6 +54,10 @@ extends BossData
 @export var chunk_warmth: int = 20
 @export var rubble_time: float = 10.0
 @export var throw_cooldown: float = 2.0
+## Aim lead on Maren's running direction (0..1) 🧪, and the fan of rocks thrown at once.
+@export var throw_lead: float = 0.5
+@export var throw_fan_count: int = 3
+@export var throw_fan_degrees: float = 16.0
 @export var deep_combo_chance: float = 0.3
 @export var feint_charge_chance: float = 0.25
 

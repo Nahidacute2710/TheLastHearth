@@ -19,6 +19,8 @@ const ARRIVE: float = 7.0
 const REPATH_TIME: float = 0.4
 ## Seconds before a real hit lands that the bot rolls.
 const DODGE_BEFORE_HIT: float = 0.15
+## Roll this long before a thrown rock would reach Maren.
+const ROCK_DODGE_AT: float = 0.2
 ## Feints a style still dodges (it cannot tell them apart yet).
 const FEINT_DODGE: Dictionary = {&"good": 0.1, &"normal": 0.6, &"poor": 1.0}
 ## How often the style follows the loop plan instead of just hitting the boss.
@@ -59,6 +61,8 @@ var _last_health: int = -1
 var _won: bool = false
 var _dodges: int = 0
 var _feints_dodged: int = 0
+## Thrown rock id -> still going to dodge it.
+var _rocks_seen: Dictionary = {}
 var _seen_windup: Dictionary = {}  # attack serial -> {"at", "will", "done"}
 var _windup_serial: int = 0
 var _was_winding: bool = false
@@ -209,6 +213,8 @@ func _play(level: Node, delta: float) -> void:
 		return
 	if _dodge(player, boss):
 		return
+	if _dodge_rock(player):
+		return
 	if _keep_clear(player, boss):
 		return
 	var foreman: HollowForeman = boss as HollowForeman
@@ -343,6 +349,34 @@ func _dodge(player: Player, boss: BossEnemy) -> bool:
 	_input.call(&"move", dir)
 	_input.call(&"tap", &"dodge")
 	return true
+
+
+## C3 playtest: thrown rocks now fly at Maren. A player sees a rock coming and sidesteps or rolls
+## (style's dodge chance, decided once per rock) about ROCK_DODGE_AT seconds before it arrives.
+func _dodge_rock(player: Player) -> bool:
+	for rock: Node in get_tree().get_nodes_in_group(&"enemy_projectile"):
+		var id: int = rock.get_instance_id()
+		if _rocks_seen.has(id) and not bool(_rocks_seen[id]):
+			continue
+		var at: Vector2 = (rock as Node2D).global_position
+		var dir: Vector2 = rock.get("direction")
+		var speed: float = rock.get("speed")
+		var to_player: Vector2 = player.global_position + Vector2(0, -6) - at
+		var along: float = to_player.dot(dir)
+		if along <= 0.0 or speed <= 0.0 or absf(to_player.dot(dir.orthogonal())) > 12.0:
+			continue
+		if not _rocks_seen.has(id):
+			_rocks_seen[id] = _rng.randf() < float(_style["dodge"])
+			if not bool(_rocks_seen[id]):
+				continue
+		if along / speed > ROCK_DODGE_AT:
+			continue
+		_rocks_seen[id] = false
+		_input.call(&"move", dir.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0))
+		_input.call(&"tap", &"dodge")
+		_dodges += 1
+		return true
+	return false
 
 
 ## Stays out of an attack that is already under way: off the charge line, outside the slam / sweep.

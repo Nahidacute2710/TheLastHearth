@@ -772,6 +772,11 @@ def furnace_smash(rng):
     return [a + b for a, b in zip(_noise_burst(rng, 0.5, 5.0, 0.35, 0.6), notes([(110, 0.5)], kind="square", volume=0.3, decay=7.0) + [0.0] * 30000)]
 
 
+def furnace_alarm(rng):
+    # C3 playtest: the furnace is open to a smash: three quick high bell strikes.
+    return notes([(988, 0.12), (1319, 0.12), (988, 0.12), (1319, 0.2)], kind="square", volume=0.22, decay=10.0)
+
+
 def boss_red_hot(rng):
     # C3: the furnace is loaded: the boss glows red, a crackling whoosh.
     return [a + b for a, b in zip(_noise_burst(rng, 0.5, 4.0, 0.3, 0.35), notes([(98, 0.5)], kind="square", volume=0.15, decay=4.0) + [0.0] * 30000)]
@@ -925,6 +930,7 @@ SOUNDS = {
     "furnace_fed": furnace_fed,
     "furnace_load": furnace_load,
     "furnace_smash": furnace_smash,
+    "furnace_alarm": furnace_alarm,
     "boss_red_hot": boss_red_hot,
     "boss_sweep_windup": boss_sweep_windup,
     "boss_sweep": boss_sweep,
