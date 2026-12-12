@@ -35,6 +35,12 @@
 | C3.6 Pha 2 mini-boss (D) + máu boss | ✅ | xem git log | Pha 2 ở 50 % cho 3 mini-boss (đòn mới + đòn giả); máu mini-boss +40 %, Quản Đốc 300; bot mini-boss `target=` |
 | C3.5 Sửa sau chơi thử (A+B+C) | ✅ | xem git log | Lò Than dạy bằng hình (thanh 3 nấc, bao than, vệt đường, "ĐẬP LÒ!", âm báo riêng, câu gợi ý Maren); BUG-014 Ném Đá nhắm Maren + đón đầu, quạt 3 ở pha 3; BUG-015 quái gọi ra mọc gần Maren, trồi 0,5 s, thấy ngay |
 
+## C4 — Mở khóa dần, phúc lành, cốt truyện, kinh tế (đang làm)
+
+| Mốc | Trạng thái | Commit | Ghi chú |
+|---|---|---|---|
+| C4.0 Hết demo ở 2-13 | ✅ | xem git log | Chìa Sắt + cầu thang 2-13 → "ĐÀO TIẾP!" → màn hết demo trong mỏ; bản `demo` chặn tầng 3 |
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |

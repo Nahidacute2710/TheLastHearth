@@ -82,9 +82,11 @@
 - Mục tiêu thời lượng: **45–70 phút**.
 - **Tầng 3 và Quản Đốc chỉ có ở bản đầy đủ.** Bản demo chặn cầu thang 2-13 sau màn hết demo; bản debug vẫn vào được để test (cờ build `demo_build`, phím debug).
 - Rừng Tro không có trong demo. Điều kiện cũ "hạ Quản Đốc + lửa ≥ 4" bỏ.
+- **Đã làm ở C4.0 (2026-12-12):** cầu thang xuống ở 2-13 (`MineStairs.ends_demo()`), có Chìa Sắt (cờ thế giới `key_iron`, rơi từ mini-boss tầng 2) và chưa đạt mục tiêu → tiếng gầm `boss_roar` + chữ "ĐÀO TIẾP!" nhấp nháy 2,5 s → cờ `demo_goal_reached` → màn Hết bản demo mở ngay trong mỏ (chỉ lưu khi ở quán). Bản demo = bản xuất có tính năng `demo` (`GameState.is_demo_build()`): cầu thang 2-13 chỉ hiện thông báo, không xuống. Bản debug/đầy đủ: sau màn hết demo đi tiếp xuống tầng 3. Ctrl+F1 = đạt mục tiêu demo ngay.
 
 ## Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.2 | C4.0: hết demo ở cầu thang 2-13 đã làm |
 | 2026-12-11 | 0.1 | C0: danh sách bỏ/sửa/giữ, save v2, ảnh hưởng test và bot, điểm hết demo |

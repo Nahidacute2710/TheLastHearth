@@ -257,7 +257,7 @@ INTRO_5,"The kindling takes. Warmth creeps back into the room, and somewhere ben
 INTRO_6,"Strange. I knew where the stove was before I saw it. A weapon, the stove, the cellar. Let's see what this place needs.","Lạ thật. Mình biết cái bếp nằm đâu trước cả khi nhìn thấy. Vũ khí, bếp, tầng hầm. Xem quán này cần gì."
 PAUSE_PLAY_TIME,Play time: {time},Thời gian chơi: {time}
 DEMO_END_TITLE,End of the demo,Hết bản demo
-DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Foreman has fallen and the inn is warm again, but the Ash Road goes on, and so does what lies beneath.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Quản Đốc đã gục, quán đã ấm trở lại, nhưng Đường Tro còn dài, và thứ nằm bên dưới vẫn còn đó."
+DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Iron Key is yours and the way down is open, but something below is still digging, and it heard you.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Chìa Sắt đã trong tay, lối xuống đã mở, nhưng có thứ gì đó bên dưới vẫn đang đào, và nó đã nghe thấy bạn."
 DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở quán: {days} · Thời gian chơi: {time}
 DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
 DEMO_END_CONTINUE,Keep playing,Chơi tiếp
@@ -449,3 +449,5 @@ ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng
 FOREMAN_SMASH_PROMPT,SMASH THE FURNACE!,ĐẬP LÒ!
 MAREN_HINT_FURNACE,"He draws his strength from that furnace...","Hắn lấy sức từ cái lò đó…"
 MINIBOSS_ROAR,RRAAARGH!,GRÀAAO!
+FOREMAN_ROAR_DIG,KEEP DIGGING!,ĐÀO TIẾP!
+TOAST_DEMO_STAIRS,"The way down ends here in the demo. Thank you for playing!","Bản demo dừng ở đây. Cảm ơn bạn đã chơi!"

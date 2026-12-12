@@ -1,8 +1,8 @@
 class_name DemoEndScreen
 extends Control
-## S5: "End of the demo" screen. Opens by itself once (story flag `demo_end_seen`) when, in the tavern
-## and with nothing else open, GameState.should_show_demo_end() is true: the Hollow Foreman beaten and
-## the Hearth at level 4 or more. Thanks, days and play time, a wishlist line (placeholder).
+## S5: "End of the demo" screen. Opens by itself once (story flag `demo_end_seen`) when, with nothing
+## else open, GameState.should_show_demo_end() is true. C4: that is right after the Foreman's roar at
+## the stairs of 2-13 (in the mine). Thanks, days and play time, a wishlist line (placeholder).
 ## "Keep playing" or Esc closes it and the game goes on. Pauses the world while open.
 
 @onready var _summary: Label = %Summary
@@ -18,7 +18,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if visible or get_tree().paused or SceneRouter.is_transitioning():
 		return
-	if SceneRouter.current_level_id == SceneRouter.TAVERN and GameState.should_show_demo_end():
+	if SceneRouter.get_current_level() != null and GameState.should_show_demo_end():
 		open()
 
 
@@ -41,7 +41,7 @@ func open() -> void:
 	_keep_playing_button.grab_focus()
 	EventBus.sfx_requested.emit(&"hearth_kindle")
 	if SceneRouter.current_level_id == SceneRouter.TAVERN:
-		SaveManager.save_game()
+		SaveManager.save_game()  # mid-run states are never saved; the flags go with the next save
 
 
 func close() -> void:

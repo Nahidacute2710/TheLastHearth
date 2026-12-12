@@ -170,9 +170,8 @@ func _handle_ctrl_key(keycode: Key) -> void:
 				GameState.bag.add(quest.item, 1)
 				print("Debug: mail bag in the bag")
 		KEY_F1:
-			GameState.foreman_defeated = true
-			while GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL and GameState.kindle_hearth(true):
-				pass
+			GameState.world.set_flag(GameState.DEMO_KEY_FLAG)
+			GameState.set_flag(GameState.DEMO_GOAL_FLAG)
 			GameState.story_flags.erase(GameState.DEMO_END_FLAG)
 			print("Debug: demo goal reached")
 		KEY_F9:

@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C4.0 — Hết demo mới (2026-12-12)
+- Demo kết thúc ở cầu thang 2-13 khi đã có Chìa Sắt: Quản Đốc gầm "ĐÀO TIẾP!" vọng lên rồi màn Hết bản demo hiện ngay trong mỏ. Bản xuất `demo` chặn tầng 3; bản debug đi tiếp được. Điều kiện cũ (hạ Quản Đốc + lửa ≥ 4) bỏ.
+
 ### Sau chơi thử C3 — Pha 2 mini-boss, máu boss (2026-12-12)
 - 3 mini-boss có pha 2 ở 50 % (gầm, bất tử 1 s), đòn mới và đòn giả: Đốc Công quất đôi, Xoay Xích, gọi thợ; Kẻ Phá Đá chuỗi 5 thùng có dây chính, quạt 3 hòn, nhảy lùi, đá văng; Bọ Mẹ húc đôi, trứng 4 s nở bọ con tự nổ.
 - Máu: mini-boss +40 %, Quản Đốc 300. Bot đo mini-boss (`boss_bot.gd -- target=...`).

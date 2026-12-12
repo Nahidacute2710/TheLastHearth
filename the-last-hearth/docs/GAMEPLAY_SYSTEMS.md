@@ -61,7 +61,7 @@
 ### 2.5 Chuyển cảnh & Thời gian
 - **Chi tiết:** `SceneRouter` đổi scene giữa Quán và Dungeon, có fade đen. Bộ đếm ngày nằm trong `GameState`.
 - **MVP:** ✅ Chuyển cảnh + fade. ✅ ĐÃ CHỐT: mỗi lần từ dungeon về quán (về an toàn hay bị đánh gục) là sang ngày mới. Kiến trúc: `Main` tồn tại suốt game, `SceneRouter` chỉ thay level trong `Main/LevelRoot`. ❌ Đồng hồ trong ngày. **Đã làm ở C1:** `GameState.day` bắt đầu từ 1, tăng khi `level_changed` đi từ mỏ vào quán.
-- **S5 (2026-12-04):** ✅ đếm giờ chơi thật (lưu, hiện ở menu tạm dừng). Lần đầu hạ Quản Đốc khi lửa ≥ 4: màn "Hết bản demo" (cảm ơn, số ngày, giờ chơi, dòng wishlist tạm) rồi chơi tiếp ván đó. Mục tiêu demo 20–30 phút.
+- **S5 (2026-12-04):** ✅ đếm giờ chơi thật (lưu, hiện ở menu tạm dừng). Lần đầu hạ Quản Đốc khi lửa ≥ 4: màn "Hết bản demo" (cảm ơn, số ngày, giờ chơi, dòng wishlist tạm) rồi chơi tiếp ván đó. Mục tiêu demo 20–30 phút. **C4.0 (2026-12-12) thay điều kiện:** hết demo khi mở cầu thang 2-13 xuống tầng 3 lúc đã có Chìa Sắt (tiếng gầm "ĐÀO TIẾP!" rồi màn hết demo ngay trong mỏ); mục tiêu 45–70 phút; xem `redesign/MIGRATION.md` mục 6.
 
 ---
 

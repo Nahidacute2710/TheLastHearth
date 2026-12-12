@@ -19,6 +19,13 @@ const DEMO_END_HEARTH_LEVEL: int = 4
 const FOREST_AREA: StringName = &"ash_forest"
 const EMBER_COAL_ID: StringName = &"ember_coal"
 const DEMO_END_FLAG: StringName = &"demo_end_seen"
+## C4 (MIGRATION.md §6): the demo goal = the Hollow Demolisher beaten (Iron Key) and the stairs of
+## 2-13 taken: the Foreman roars from below, then the "End of the demo" screen.
+const DEMO_GOAL_FLAG: StringName = &"demo_goal_reached"
+const DEMO_KEY_FLAG: StringName = &"key_iron"
+## Last floor of the demo; deeper floors only in the full game (and debug builds).
+const DEMO_LAST_FLOOR: int = 2
+const DEMO_FEATURE: String = "demo"
 ## C1 Warmth 🧪 (docs/redesign/SKILLS.md §1).
 const WARMTH_START: int = 25
 const WARMTH_START_HIGH: int = 40
@@ -501,9 +508,16 @@ func is_hearth_lit() -> bool:
 	return has_flag(HEARTH_LIT_FLAG) or hearth_level > 1
 
 
-## S5: the demo goal is reached (Foreman beaten, Hearth high enough) and its screen not shown yet.
+## C4: the demo goal is reached (stairs of 2-13 after the floor-2 mini-boss) and its screen not
+## shown yet.
 func should_show_demo_end() -> bool:
-	return foreman_defeated and hearth_level >= DEMO_END_HEARTH_LEVEL and not has_flag(DEMO_END_FLAG)
+	return has_flag(DEMO_GOAL_FLAG) and not has_flag(DEMO_END_FLAG)
+
+
+## An exported demo (export feature "demo"): floors below DEMO_LAST_FLOOR stay shut. Debug builds and
+## the full game go on.
+static func is_demo_build() -> bool:
+	return OS.has_feature(DEMO_FEATURE) and not OS.is_debug_build()
 
 
 ## "12:05" under an hour, "1:02:03" from one hour.
