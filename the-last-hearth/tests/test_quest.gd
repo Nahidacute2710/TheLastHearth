@@ -88,28 +88,20 @@ func test_courier_offers_the_quest_and_the_log_shows_it() -> void:
 	check(String(inventory.call("get_quest_log_text")).begins_with("- Túi thư thất lạc:"), "log in Vietnamese")
 
 
-func test_mail_bag_lies_in_a_random_room_never_the_start_or_boss_room() -> void:
+func test_mail_bag_lies_in_the_cart_yard_of_floor_one() -> void:
 	_state().call("start_quest", _quest())
-	var rooms_used: Dictionary = {}
-	for seed_value: int in range(1, 31):
-		AbandonedMineScript.set("next_seed", seed_value)
-		var mine: Node2D = (load(MINE_SCENE) as PackedScene).instantiate() as Node2D
-		tree.root.add_child(mine)
-		var pickups: Array[Pickup] = mine.call("get_quest_pickups")
-		check_eq(pickups.size(), 1, "seed %d: one mail bag" % seed_value)
-		if pickups.size() == 1:
-			var index: int = pickups[0].get_meta(&"room_index")
-			var layout: MineLayout = mine.get("layout")
-			check(index != 0 and index != layout.boss_room, "seed %d: not in the start or boss room" % seed_value)
-			var walls: TileMapLayer = mine.get_node("Walls") as TileMapLayer
-			check_eq(walls.get_cell_source_id(walls.local_to_map(pickups[0].position)), -1, "seed %d: on the floor" % seed_value)
-			check_eq(mine.call("room_index_at", mine.to_global(pickups[0].position)), index, "seed %d: inside its room" % seed_value)
-			rooms_used[mine.get("rooms")[index]["id"]] = true
-		mine.free()
-	check(rooms_used.size() >= 3, "lands in different rooms (%d kinds)" % rooms_used.size())
+	var mine: Node2D = (load(MINE_SCENE) as PackedScene).instantiate() as Node2D
+	tree.root.add_child(mine)
+	var pickups: Array[Pickup] = mine.call("get_quest_pickups")
+	check_eq(pickups.size(), 1, "one mail bag")
+	if pickups.size() == 1:
+		var index: int = pickups[0].get_meta(&"room_index")
+		check_eq(mine.call("get_room_id", index), &"1-08", "in 1-08, the cart yard (MINE_LEVEL_DESIGN 1.4)")
+		var walls: TileMapLayer = mine.get_node("Walls") as TileMapLayer
+		check_eq(walls.get_cell_source_id(walls.local_to_map(pickups[0].position)), -1, "on the floor")
+	mine.free()
 	# Carrying it already (bag or stash): no second one.
 	(_state().get("stash") as Inventory).add(load(BAG_ITEM), 1)
-	AbandonedMineScript.set("next_seed", 5)
 	var again: Node2D = (load(MINE_SCENE) as PackedScene).instantiate() as Node2D
 	tree.root.add_child(again)
 	check((again.call("get_quest_pickups") as Array).is_empty(), "no second bag while carrying one")

@@ -278,6 +278,18 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 | ASSET-123 | `enm_training_dummy` Hình nộm tập (chỉ phòng thử nghiệm, debug) | 32×32 | 1 + trúng 1×2 | P3 | Thân Thợ Mỏ màu nâu rơm, không di chuyển | `straw training dummy on a post with an iron breastplate` |
 | ASSET-124 | `ui_damage_number` số sát thương nổi (chỉ phòng thử nghiệm) | font | — | P3 | Chữ font chung, trắng / vàng khi chí mạng | không cần art, dùng font Galmuri |
 
+### 8.11 Mỏ cố định C2 (ĐỀ XUẤT 2026-12-12)
+
+> Tất cả là **hình vẽ tạm bằng code** (`_draw` trong `scenes/dungeon/world/`), không có file ảnh. Âm tạm mới (sinh bằng `tools/gen_placeholder_sfx.py`): `sfx_chest_open`, `sfx_gate_open`, `sfx_lever`, `sfx_puzzle_solved`, `sfx_puzzle_fail`.
+
+| Id | Asset | Canvas | Animation (hướng × frame) | Ưu tiên | Placeholder | Prompt PixelLab dự kiến (mô tả riêng) |
+|---|---|---|---|---|---|---|
+| ASSET-125 | `env_chest` rương gỗ thường / rương khóa (đai sắt, ổ khóa đồng) | 16×16 | đóng/mở 1×3 | P1 | Hộp nâu (khóa: viền vàng đồng), mở thì nắp sẫm | `small old wooden mine chest with iron bands, lid closed and open frames` |
+| ASSET-126 | `env_mine_gate` cửa một chiều / cổng chìa đồng / cổng chìa sắt / hàng rào / đá sập | 32×64 | mở 1×4 | P1 | Khối chữ nhật màu theo loại (xám, cam đồng, xám thép, nâu gỗ, đá vụn) | `heavy iron mine gate with a lock plate, top-down` |
+| ASSET-127 | `env_puzzle_lamp` đèn ca (4 hướng có ký hiệu), `env_pressure_plate` bậc huy hiệu Vael (5 ký hiệu) | 16×16 | tắt/sáng 1×2 | P2 | Ô tròn tối / sáng vàng; bậc đá có chữ ký hiệu | `miner's oil lamp on a post, unlit and lit`, `stone pressure plate carved with a crown badge` |
+| ASSET-128 | `env_steam_valve` van + kim đồng hồ (xanh/đỏ), `env_mine_cart` xe goòng + cần gạt ray | 16×16 / 32×16 | van xoay 1×4, xe lăn 1×2 | P2 | Vòng xám có kim; khối nâu trên bánh; cần gạt que | `rusty steam valve wheel with a pressure gauge`, `iron mine cart on rails` |
+| ASSET-129 | `env_mine_lift` thang máy, `env_mine_stairs` cầu thang lên/xuống, `env_story_note` giấy/khắc đá | 32×32 / 16×16 | 1 | P1 | Khung gỗ có dây; bậc thang tối; tờ giấy trắng nhỏ | `wooden mine lift cage with rope pulley`, `stone stairs leading down into darkness` |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -299,6 +311,7 @@ Giả định (kiểm lại khi có tài khoản, PixelLab có thể tính theo 
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.9 | Mục 8.11 Mỏ cố định C2 (ASSET-125…129, 5 âm tạm) |
 | 2026-12-11 | 0.8 | C1: mục 8.10 ASSET-115…124 (Bàn Thờ Lửa, icon kỹ năng, ô HUD, chướng ngại, hiệu ứng, hình nộm, số sát thương) |
 | 2026-12-11 | 0.7 | Lô Rừng Tro: ASSET-090…114 (rừng, quái, boss, tài nguyên, Thợ Săn, sổ phòng trọ) |
 | 2026-12-09 | 0.6 | VS-B chuẩn bị: mục 8 spec toàn bộ asset (ASSET-001…085, ưu tiên P1/P2/P3, prompt PixelLab nháp, ước tính lượt tạo), mục 9 quy trình import + `tools/build_sprite_frames.py` + `SpriteAnimator` |

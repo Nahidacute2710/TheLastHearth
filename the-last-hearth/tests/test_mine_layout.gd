@@ -87,23 +87,11 @@ func test_every_layout_is_walkable_from_the_ladder_and_back() -> void:
 		await _free(mine)
 
 
-func test_same_seed_same_mine_and_seed_is_kept() -> void:
-	var first: Node2D = _build(4242)
-	var layout: MineLayout = first.get("layout")
-	check_eq(layout.seed_value, 4242, "the mine uses the seed that was set")
-	var ids: Array = (first.get("rooms") as Array).map(func(r: Dictionary) -> StringName: return r["id"])
-	var veins: Array = (first.call("get_veins") as Array).map(func(v: Variant) -> Vector2: return (v as Node2D).position)
-	await _free(first)
-	var second: Node2D = _build(4242)
-	check_eq((second.get("rooms") as Array).map(func(r: Dictionary) -> StringName: return r["id"]), ids, "same rooms")
-	check_eq((second.call("get_veins") as Array).map(func(v: Variant) -> Vector2: return (v as Node2D).position), veins, "same veins")
-	check_eq(AbandonedMineScript.get("next_seed"), 0, "the seed is used once")
-	await _free(second)
-
-
 func test_navigation_reaches_every_room() -> void:
 	await start_main()
-	AbandonedMineScript.set("next_seed", 77)
+	# C2: with every gate and obstacle of floor 1 opened for good.
+	for link: FloorLink in (AbandonedMineScript.get("FLOORS")[0] as FloorData).links:
+		(tree.root.get_node("GameState").get("world") as WorldFlags).set_flag(link.open_flag())
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	await wait_physics(3)

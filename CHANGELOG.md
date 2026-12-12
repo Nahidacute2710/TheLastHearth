@@ -4,6 +4,12 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C2 — Mỏ cố định 3 tầng (2026-12-12)
+- C2.0: tách `GameStateCodec`, `HammerCharge`, `SwingStats` (TECH-010, phần lò rèn để C4).
+- Mỏ hết ghép ngẫu nhiên: 3 tầng vẽ tay (12–13 phòng + 1 bí mật mỗi tầng), cửa một chiều, cổng chìa, cổng câu đố, chướng ngại kỹ năng; rương thường/khóa giữ trạng thái; 4 câu đố (Đèn Ca, Xe Goòng, Van Hơi, Huy Hiệu Vael); mini-boss tạm; thang máy và cầu thang; tài liệu/Mảnh Ký Ức/Di Vật là cờ thế giới lưu trong save.
+- Mọc lại theo ngày, bộ nhớ trong ngày, 3 biến thể nhỏ. Quản Đốc chuyển xuống 3-12.
+- Xóa 10 phòng mẫu mỏ + `tools/gen_mine_rooms.py` (đã duyệt MIGRATION §1). Thêm `tools/gen_mine_floors.py`, 5 âm tạm (rương, cổng, cần gạt, câu đố đúng/sai). Ctrl+F2 = sang tầng kế. Test mới `test_mine_floors.gd` (16), `test_tech010_split.gd` (3).
+
 ### Sau chơi thử C1 (2026-12-12)
 - Hơi Ấm Lan: vòng sưởi 6 s (hồi máu dần, làm chậm quái Rỗng, số hồi máu xanh). Đuốc Gốc: ném đuốc cháy 8 s, đốt quái, Dơi/Đốm Tro sợ lửa. Bổ Giáp: lấy đà 0,2 s, hit-stop mạnh hơn, quái có giáp rung nhẹ.
 - Âm tạm mới `warm_crackle`. Test cập nhật trong `test_skills_world.gd`, `test_test_room.gd`.

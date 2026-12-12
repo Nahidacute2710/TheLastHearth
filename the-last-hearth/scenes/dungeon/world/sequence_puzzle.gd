@@ -1,0 +1,154 @@
+class_name SequencePuzzle
+extends Node2D
+## A "use the parts in the right order" puzzle on a fixed floor (C2, MINE_LEVEL_DESIGN.md):
+## the shift lamps of 1-04 (E on each lamp) and the Vael badge plates of 3-08 (step on them).
+## Parts are built in code at `part_offsets`, each showing `part_symbols[i]`; using them in the
+## order of `solution` (symbols) solves it for good: `flag_id` set, `reward_flag` (a key) given.
+## A wrong part resets every part; a `trap_symbol` part also lets `trap_scene` out (×trap_count).
+
+enum Mode { LAMPS, PLATES }
+
+signal solved
+
+const LAMP_COLORS: Array[Color] = [Color(1.0, 0.9, 0.5), Color(1.0, 0.7, 0.35), Color(0.6, 0.65, 1.0), Color(0.35, 0.3, 0.45), Color(0.9, 0.9, 0.9)]
+const PLATE_RADIUS: float = 9.0
+
+@export var mode: Mode = Mode.LAMPS
+@export var flag_id: StringName = &""
+@export var reward_flag: StringName = &""
+@export var reward_warmth: int = 15
+@export var part_offsets: PackedVector2Array = []
+@export var part_symbols: PackedInt32Array = []
+@export var solution: PackedInt32Array = []
+@export var trap_symbol: int = -1
+@export var trap_scene: PackedScene
+@export var trap_count: int = 1
+## Spawned on any wrong part when no trap_symbol is set (the lamps: a miner climbs out of the wall).
+@export var fail_spawns_trap: bool = false
+@export var symbol_keys: PackedStringArray = []
+
+var progress: int = 0
+var _lit: Array[bool] = []
+
+
+func _ready() -> void:
+	for i: int in part_offsets.size():
+		_lit.append(false)
+		if mode == Mode.LAMPS:
+			var area: Interactable = WorldProp.make_interactable(self, 14.0, &"PROMPT_LIGHT_LAMP")
+			area.position = part_offsets[i]
+			area.interacted.connect(func(_actor: Node2D) -> void: use_part(i))
+		else:
+			var plate: Area2D = Area2D.new()
+			plate.collision_layer = 0
+			plate.collision_mask = 2
+			plate.monitorable = false
+			var shape: CollisionShape2D = CollisionShape2D.new()
+			var circle: CircleShape2D = CircleShape2D.new()
+			circle.radius = PLATE_RADIUS
+			shape.shape = circle
+			plate.add_child(shape)
+			plate.position = part_offsets[i]
+			add_child(plate)
+			plate.body_entered.connect(func(body: Node2D) -> void:
+				if body is Player:
+					use_part(i))
+	queue_redraw()
+
+
+func is_solved() -> bool:
+	return GameState.world.has(flag_id)
+
+
+## Pure rule: the result of using a part showing `symbol` after `progress` right parts.
+## 1 = solved, 0 = right so far, -1 = wrong (reset), -2 = the trap part.
+static func judge(solution_symbols: PackedInt32Array, progress_now: int, symbol: int, trap: int) -> int:
+	if symbol == trap:
+		return -2
+	if progress_now < solution_symbols.size() and solution_symbols[progress_now] == symbol:
+		return 1 if progress_now + 1 == solution_symbols.size() else 0
+	return -1
+
+
+func use_part(index: int) -> void:
+	if is_solved() or _lit[index]:
+		return
+	var result: int = judge(solution, progress, part_symbols[index], trap_symbol)
+	if result >= 0:
+		_lit[index] = true
+		progress += 1
+		EventBus.sfx_requested.emit(&"lever")
+		if result == 1:
+			_solve()
+	else:
+		_reset(result == -2 or fail_spawns_trap)
+	queue_redraw()
+
+
+func _solve() -> void:
+	GameState.world.set_flag(flag_id)
+	GameState.world.set_flag(reward_flag)
+	if reward_warmth > 0:
+		GameState.add_warmth(reward_warmth)
+	EventBus.sfx_requested.emit(&"puzzle_solved")
+	EventBus.toast_requested.emit(tr(&"TOAST_PUZZLE_SOLVED"))
+	solved.emit()
+
+
+func _reset(trap: bool) -> void:
+	progress = 0
+	for i: int in _lit.size():
+		_lit[i] = false
+	EventBus.sfx_requested.emit(&"puzzle_fail")
+	if trap and trap_scene != null:
+		var level: Level = SceneRouter.get_current_level()
+		for i: int in trap_count:
+			var enemy: Node2D = trap_scene.instantiate() as Node2D
+			if level != null:
+				level.add_enemy(enemy, global_position + Vector2(-24 + 48 * i, -36))
+			else:
+				get_parent().add_child(enemy)
+
+
+func _draw() -> void:
+	for i: int in part_offsets.size():
+		var at: Vector2 = part_offsets[i]
+		var symbol: int = part_symbols[i] if i < part_symbols.size() else 0
+		var on: bool = is_solved() or _lit[i]
+		if mode == Mode.LAMPS:
+			draw_rect(Rect2(at + Vector2(-3, -14), Vector2(6, 12)), Color(0.3, 0.25, 0.2))
+			draw_circle(at + Vector2(0, -16), 5.0, LAMP_COLORS[symbol % LAMP_COLORS.size()] if on else Color(0.2, 0.18, 0.16))
+			_draw_symbol(at + Vector2(0, 4), symbol)
+		else:
+			draw_circle(at, PLATE_RADIUS, Color(0.5, 0.45, 0.35) if on else Color(0.3, 0.28, 0.25))
+			_draw_symbol(at, symbol)
+
+
+## Shift / badge symbols drawn with simple shapes (placeholders, ART_BIBLE §10).
+func _draw_symbol(at: Vector2, symbol: int) -> void:
+	var ink: Color = Color(0.9, 0.85, 0.7)
+	if mode == Mode.LAMPS:
+		match symbol:
+			0:
+				draw_circle(at, 3.0, ink)
+			1:
+				draw_arc(at, 3.0, PI * 0.5, PI * 1.5, 8, ink, 2.0)
+			2:
+				draw_arc(at, 3.0, -PI * 0.3, PI * 1.3, 8, ink, 1.0)
+			_:
+				draw_circle(at, 3.0, Color(0.1, 0.1, 0.1))
+		return
+	match symbol:
+		0:  # flame
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -5), at + Vector2(3, 3), at + Vector2(-3, 3)]), Color(1.0, 0.6, 0.2))
+		1:  # hammer
+			draw_rect(Rect2(at + Vector2(-4, -4), Vector2(8, 3)), ink)
+			draw_line(at + Vector2(0, -1), at + Vector2(0, 5), ink, 2.0)
+		2:  # crown
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-5, 3), at + Vector2(-5, -3), at + Vector2(-2, 0), at + Vector2(0, -4), at + Vector2(2, 0), at + Vector2(5, -3), at + Vector2(5, 3)]), Color(0.95, 0.8, 0.3))
+		3:  # eye
+			draw_arc(at, 4.0, 0.0, TAU, 10, ink, 1.0)
+			draw_circle(at, 1.5, ink)
+		_:  # key
+			draw_circle(at + Vector2(-2, 0), 2.0, ink)
+			draw_line(at, at + Vector2(5, 0), ink, 2.0)

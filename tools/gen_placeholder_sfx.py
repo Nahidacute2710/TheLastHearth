@@ -698,6 +698,45 @@ def warm_crackle(rng):
     return lowpass(out, 0.5)
 
 
+def chest_open(rng):
+    # C2: a wooden lid creaks up, a soft thump.
+    length = 0.35
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        creak = tone(180 + 120 * t, t, "square") * 0.12 * envelope(t, 0.25, 0.01, 0.1) if t < 0.25 else 0.0
+        thump = 0.4 * noise(rng) * math.exp(-max(t - 0.25, 0) * 60) if t >= 0.25 else 0.0
+        out.append(creak + thump)
+    return lowpass(out, 0.4)
+
+
+def gate_open(rng):
+    # C2: iron bars slide, a low clank.
+    length = 0.5
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        scrape = 0.15 * noise(rng) * envelope(t, 0.4, 0.02, 0.15)
+        clank = 0.35 * tone(110, t) * math.exp(-max(t - 0.38, 0) * 30) if t >= 0.38 else 0.0
+        out.append(scrape + clank)
+    return lowpass(out, 0.5)
+
+
+def lever(rng):
+    # C2: a lever, a lamp, a valve: one short mechanical click.
+    return notes([(420, 0.03), (300, 0.05)], kind="square", volume=0.22, decay=30.0)
+
+
+def puzzle_solved(rng):
+    # C2: a puzzle opens: three rising low notes.
+    return notes([(262, 0.12), (330, 0.12), (392, 0.28)], volume=0.45, decay=6.0)
+
+
+def puzzle_fail(rng):
+    # C2: a wrong order: a dull falling buzz.
+    return notes([(196, 0.12), (147, 0.22)], kind="square", volume=0.2, decay=8.0)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -764,6 +803,11 @@ SOUNDS = {
     "root_torch": root_torch,
     "warm_spread": warm_spread,
     "warm_crackle": warm_crackle,
+    "chest_open": chest_open,
+    "gate_open": gate_open,
+    "lever": lever,
+    "puzzle_solved": puzzle_solved,
+    "puzzle_fail": puzzle_fail,
 }
 
 

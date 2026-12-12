@@ -9,7 +9,7 @@ extends Node
 ## Shift+F1: +5 Cave Mushroom in the bag · Shift+F2: +5 in the stash · Shift+F3: next day · Shift+F4: +50 gold
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
 ## Shift+F11: raise the Hearth Flame to the next level for free · Shift+F5: own every weapon
-## Ctrl+F2: go to the mine again with the same layout (seed of the last mine, printed in the log)
+## Ctrl+F2: next floor of the mine (1 → 2 → 3 → 1), at its entrance (C2)
 ## Ctrl+F3: go to the boss door (Hollow Foreman) of the current mine, or of a new mine from the tavern
 ## Shift+F6: +5 Bat Wing and +5 Glowing Moss in the stash · Shift+F7: one of every dish in the stash
 ## Ctrl+F4: mark the Hollow Foreman as beaten (unlocks the Ember Hotpot recipe, no reward)
@@ -140,9 +140,12 @@ func _handle_ctrl_key(keycode: Key) -> void:
 		KEY_4:
 			_spawn_enemy(BEETLE_SCENE, FAR_SPAWN_OFFSET)
 		KEY_F2:
-			var seed_value: int = int(MineScript.get("last_seed"))
-			MineScript.set("next_seed", seed_value)
-			print("Debug: mine again with seed %d" % seed_value)
+			# C2: next floor of the fixed mine (1 -> 2 -> 3 -> 1), at its entrance.
+			var level: Level = SceneRouter.get_current_level()
+			var current: int = int(level.get(&"floor_number")) if level is AbandonedMine else 0
+			var target: int = current % 3 + 1
+			MineTravel.next_floor = target
+			print("Debug: mine floor %d" % target)
 			SceneRouter.go_to(SceneRouter.DUNGEON, &"entrance")
 		KEY_F3:
 			var level: Level = SceneRouter.get_current_level()

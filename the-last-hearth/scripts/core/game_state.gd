@@ -95,6 +95,10 @@ var play_time: float = 0.0
 var unlocked_areas: Array[StringName] = []
 ## C1: unlocked skills, the one in each slot, and the run-only Warmth bar.
 var skills: SkillLoadout = SkillLoadout.new()
+## C2: lasting state of the fixed dungeon floors (chests, gates, keys, story items...).
+var world: WorldFlags = WorldFlags.new()
+## Bumped by every new game / load: per-run memories (the mine's) know a different game started.
+var session_serial: int = 0
 
 var _last_level_id: StringName = &""
 ## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
@@ -738,6 +742,8 @@ func _clear_session() -> void:
 	unlocked_areas.clear()
 	inn.clear()
 	skills.clear()
+	world.clear()
+	session_serial += 1
 	_active_weapon = null
 	_active_source = null
 	_active_level = -1

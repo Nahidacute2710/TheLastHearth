@@ -66,6 +66,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_torch_placeholder.wav" id="64_root_torch"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_warm_spread_placeholder.wav" id="65_warm_spread"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_warm_crackle_placeholder.wav" id="66_warm_crackle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_chest_open_placeholder.wav" id="67_chest_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_gate_open_placeholder.wav" id="68_gate_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_lever_placeholder.wav" id="69_lever"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_puzzle_solved_placeholder.wav" id="70_puzzle_solved"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_puzzle_fail_placeholder.wav" id="71_puzzle_fail"]
 
 [resource]
 script = ExtResource("1_script")
@@ -134,6 +139,11 @@ sounds = Dictionary[StringName, AudioStream]({
 &"fire_ring": ExtResource("63_fire_ring"),
 &"root_torch": ExtResource("64_root_torch"),
 &"warm_spread": ExtResource("65_warm_spread"),
-&"warm_crackle": ExtResource("66_warm_crackle")
+&"warm_crackle": ExtResource("66_warm_crackle"),
+&"chest_open": ExtResource("67_chest_open"),
+&"gate_open": ExtResource("68_gate_open"),
+&"lever": ExtResource("69_lever"),
+&"puzzle_solved": ExtResource("70_puzzle_solved"),
+&"puzzle_fail": ExtResource("71_puzzle_fail")
 })
 volume_db = Dictionary[StringName, float]({})

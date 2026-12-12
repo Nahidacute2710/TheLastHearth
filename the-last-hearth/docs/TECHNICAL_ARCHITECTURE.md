@@ -197,6 +197,8 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 
 ## 6.5 Mỏ ghép ngẫu nhiên và AI quái (✅ L1, 2026-12-04)
 
+> Từ C2 (2026-12-12) mỏ dùng tầng cố định (mục 6.17); ghép ngẫu nhiên chỉ còn cho Rừng Tro.
+
 - `MineLayout` (`scripts/core/mine_layout.gd`): dữ liệu thuần (không node) của một bố cục: ô lưới, phòng mẫu, cặp phòng nối cửa, độ sâu. `generate(seed, pool_size, min_rooms, max_rooms)`: cùng seed ra cùng bố cục. Test chạy trên nhiều seed.
 - Phòng mẫu: scene `scenes/dungeon/rooms/mine_room_<id>.tscn`, gốc `MineRoom` (`scenes/dungeon/mine_room.gd`, `room_id`, `coal_rich`), con `Floor`, `Walls` (TileMapLayer), `Entities` (pickup, `OreVein`, quái). Kích thước 24×16 tile; vùng cửa bên trong phải để trống. Tạo lần đầu bằng `tools/gen_mine_rooms.py` (sơ đồ ASCII); sau đó file `.tscn` là nguồn chính (chạy lại script sẽ ghi đè chỉnh sửa trong editor).
 - `AbandonedMine.build(seed)` (`scenes/dungeon/abandoned_mine.gd`): chép tile của từng phòng vào `%Floor`/`%Walls` của level (lệch theo ô lưới), chuyển entity sang `%Entities` (gắn meta `room_index`), mở cửa giữa các phòng nối, lấp đá ô trống, chọn vỉa, rồi bake navigation. `static var next_seed` (test, phím debug Ctrl+F2 dùng `last_seed`). `rooms` lưu `{id, rect, coal_rich, depth}`; `layout.deepest_room()` cho phòng boss (L4).
@@ -286,6 +288,15 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Phím debug và editor Godot 4.7 (2026-12-12):** game chạy từ editor nhận `scene:setup_scene` và tự gửi "dừng" cho editor khi bấm phím Stop (F8); khi chạy nhúng trong tab Game, F9 (tạm dừng) và F10 (khung kế) cũng bị game chuyển về editor (`scene/debugger/scene_debugger.cpp`). Shortcut so modifier chính xác (`InputEventKey::is_match`), nên Shift/Ctrl/Alt+F không bị bắt. Quy ước: **không dùng F5–F12 trơn** cho phím debug; test `test_debug_keys_avoid_editor_shortcuts` giữ quy ước.
 - **Bộ nhớ bấm đòn đặc biệt:** `PlayerAttack.press_special` lúc STARTUP/ACTIVE ghi nhận `WeaponData.special_buffer` giây; khi bước chuyển sang RECOVERY mà còn hạn thì `_fire_buffered_special()` hỏi `special_gate` (Player: trạng thái NORMAL, không đang dùng kỹ năng) rồi gọi `press_special` với hướng lúc bấm.
 - **Bot phòng thử nghiệm:** `tests/bot/test_room_bot.gd` (SceneTree), vào bằng phím ` rồi chỉ dùng input: 4 vũ khí × 7 loại quái + hình nộm, combo, đặc biệt, kỹ năng ngẫu nhiên; trượt khi có ERROR, vũ khí nào không hạ được quái, hoặc Bổ Giáp không mở giáp hình nộm.
+
+## 6.17 Mỏ cố định (C2, 2026-12-12)
+- **Dữ liệu tầng:** `FloorData` (`scripts/data/floor_data.gd`: number, rooms, links, entrance, stairs_down, variants, `key_sources`), `RoomData` (id, cell, scene, name_key, is_boss, is_secret), `FloorLink` (a, b, kind OPEN/ONE_WAY/KEY_GATE/FLAG_GATE/SKILL, key, obstacle, main; cờ mở `link_<a>_<b>`). Instance ở `data/floors/mine_floor_N.tres`, phòng ở `scenes/dungeon/mine/floor_N/`, cả hai sinh bằng `tools/gen_mine_floors.py`.
+- **`AbandonedMine`** vẫn kế thừa `RoomDungeon`; `RoomDungeon` có thêm hàm ảo `_make_layout(seed)`, `_room_scene(index)`, `is_room_reachable(index)`. `MineLayout.from_floor()` biến `FloorData` thành bố cục (rừng vẫn dùng ghép ngẫu nhiên). Lối không mở được lấp bằng `FloorGate` hoặc chướng ngại kỹ năng ở ranh giới hai phòng; mở xong thì nướng lại navigation.
+- **Đổi tầng:** `MineTravel.next_floor` (class riêng để tránh vòng preload phòng → cầu thang → mỏ) + `SceneRouter.go_to(DUNGEON, spawn)`; điểm xuất hiện `entrance`, `lift`, `from_below`.
+- **Cờ thế giới:** `WorldFlags` (`scripts/world/world_flags.gd`, signal `changed`) ở `GameState.world`; save khóa `"world_flags"` (thiếu thì rỗng, nên `save_version` vẫn 2). `GameState.session_serial` tăng mỗi lần xóa phiên (chơi mới/tải).
+- **Đồ thị:** `FloorGraph.reachable()` tính phòng tới được theo cờ, kỹ năng, lối bị chặn và chìa nhặt dọc đường; dùng cho test biến thể, bot và `is_room_reachable`.
+- **Vật thể thế giới** (`scenes/dungeon/world/`, dựng bằng code, hình tạm): `WorldProp` (lớp nền, `flag_id`, `Interactable`), `Chest`, `FloorGate`, `StoryNote`, `SequencePuzzle`, `ValvePuzzle`, `CartPuzzle`, `MiniBossSpawn`, `LiftStation`, `MineStairs`, `SilentAltar`. Logic chấm câu đố là hàm static để test được.
+- **Bộ nhớ trong ngày:** static `_gone` trong `AbandonedMine`, khóa `tầng:phòng:tên node`, xóa khi `session_serial:day` đổi.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -397,6 +408,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | C2 | Mục 6.17 Mỏ cố định (FloorData, WorldFlags, FloorGraph, MineTravel, vật thể thế giới); mục 6.5 ghép ngẫu nhiên giờ chỉ cho rừng |
 | 2026-12-12 | C1.6 sửa | Quy ước phím debug tránh phím editor; bộ nhớ bấm đòn đặc biệt |
 | 2026-12-11 | C1.6 | Mục 6.16: phòng thử nghiệm, hình nộm, số sát thương, ô đặc biệt trên HUD, bot phòng thử nghiệm |
 | 2026-12-11 | C1.4 | Mục 6.16 lõi chiến đấu cải tổ: `AttackStep`, `HitEffects`, `WeaponSpecial`, `CombatArea`, kỹ năng (`SkillData`, `SkillLoadout`, `PlayerSkills`), né sát đòn, đỡ đòn, save `skills` |

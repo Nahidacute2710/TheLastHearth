@@ -709,12 +709,16 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		return use_goal
 	var best: Node2D = null
 	var best_d: float = INF
+	var open_rooms: Dictionary = _open_rooms(level)
 	for node: Node in level.find_children("*", "", true, false):
 		if not (node is Pickup or node is OreVein) or node.is_queued_for_deletion():
 			continue
 		var at: Vector2 = (node as Node2D).global_position
 		if _in_room(level, at, boss_room):
 			continue
+		var at_room: int = level.call(&"room_index_at", at)
+		if at_room >= 0 and not open_rooms.is_empty() and not open_rooms.has(at_room):
+			continue  # behind a gate or a skill obstacle Maren cannot pass yet
 		var d: float = at.distance_to(player.global_position)
 		if node is Pickup and GameState.bag.can_add((node as Pickup).item, 1) == false:
 			continue
@@ -724,7 +728,9 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	if best != null:
 		return {"kind": &"mine", "node": best} if best is OreVein else {"kind": &"walk", "at": best.global_position, "node": best}
 	for i: int in rooms.size():
-		if i == boss_room or _visited.has(i):
+		if i == boss_room or _visited.has(i) or not bool(level.call(&"is_room_reachable", i)):
+			continue
+		if level.has_method(&"is_secret_room") and bool(level.call(&"is_secret_room", i)):
 			continue
 		var rect: Rect2 = rooms[i]["rect"]
 		return {"kind": &"walk", "at": (level as Node2D).to_global(rect.get_center())}
@@ -784,6 +790,18 @@ func _boss_nearly_dead(level: Node) -> bool:
 		return false
 	var health: HealthComponent = (boss as HollowForeman).get_health()
 	return health.current_health <= ceili(health.max_health * BOSS_PUSH_RATIO)
+
+
+## Fixed Mine: indices of rooms Maren can walk into now. Empty means "no limit" (forest, test room).
+func _open_rooms(level: Node) -> Dictionary:
+	var open: Dictionary = {}
+	if not level.has_method(&"is_room_reachable"):
+		return open
+	var rooms: Array = level.get(&"rooms")
+	for i: int in rooms.size():
+		if bool(level.call(&"is_room_reachable", i)):
+			open[i] = true
+	return open
 
 
 func _in_room(level: Node, at: Vector2, index: int) -> bool:

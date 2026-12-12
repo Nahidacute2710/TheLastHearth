@@ -241,10 +241,20 @@
 - Phím: **1–7** gọi Thợ Mỏ Rỗng, bầy Dơi Tro, Kẻ Ném Đá, Bọ Giáp Than, đàn Sói Tro, Gốc Rễ Rỗng, Đốm Tro; **8** đặt lại hình nộm; **0** xóa quái; **R** vũ khí kế tiếp (sở hữu cả 4); **T** mở mọi kỹ năng + Hơi Ấm 100 + xóa hồi chiêu. Bảng phím hiện góc trên phải.
 - Số sát thương nổi lên trên mọi quái (chỉ trong phòng này).
 
+### 5.16 Mỏ cố định 3 tầng (C2, 🧪 2026-12-12)
+- Thiết kế: `redesign/MINE_LEVEL_DESIGN.md` (✅ ĐÃ DUYỆT). Mỏ không còn ghép ngẫu nhiên: 3 tầng vẽ tay, mỗi tầng 12–13 phòng + 1 phòng bí mật, phòng 24×16 ô đặt trên lưới; cửa giữa hai phòng kề nhau tự cắt khi có liên kết. Dữ liệu ở `data/floors/mine_floor_N.tres`, phòng ở `scenes/dungeon/mine/floor_N/` (sinh bằng `tools/gen_mine_floors.py` rồi chỉnh tay).
+- Loại lối: mở, **cửa một chiều** (chỉ mở từ phía phòng a), **cổng khóa** (cần chìa), **cổng cờ** (mở khi câu đố/ xe goòng xong), **chướng ngại kỹ năng** (6 loại C1). Chìa, tài liệu, Mảnh Ký Ức, Di Vật Ysolde, bản thiết kế, công thức là **cờ thế giới** (`GameState.world`), giữ khi chết, lưu trong save.
+- Rương thường và rương khóa (chìa nhỏ của tầng); đã mở thì giữ mở. Câu đố: Đèn Ca (1-04, thứ tự bốn hướng), Xe Goòng (2-05, gạt cần rồi đẩy xe phá rào), Van Hơi (2-10, ba kim cùng vạch xanh; quá đỏ thì xì hơi 1 sát thương), Huy Hiệu Vael (3-08, bậc đá theo thứ tự; giẫm "con mắt" thả 2 Dơi Tro). Sai thì làm lại được, không mất gì lâu dài.
+- Mini-boss tạm (C2): quái thường to 1,5 lần, nhiều máu; lần đầu cho chìa/kỹ năng/bản thiết kế; hạ lại cho 3 Than Hồng. Mini-boss thật làm ở C3.
+- **Thang máy** 🧪: ở 1-01; trạm 2-01 và 3-01 kích hoạt khi tới lần đầu. Ở tầng 1 đi thẳng xuống trạm sâu nhất đã mở; ở tầng 2–3 dùng thang máy để về quán. Cầu thang nối tầng (xuống ở phòng cuối, lên ở phòng đầu).
+- Mỗi ngày quái, nấm, vỉa mọc lại; trong cùng ngày thứ đã hạ/nhặt không quay lại khi đổi tầng. Từ ngày 2 có 40% một biến thể nhỏ: sập lối (đá chặn một lối phụ, luôn còn đường tới cầu thang/boss), tổ dơi, vỉa lộ.
+- Tầng 1: 6 vỉa than (giữ nhịp kinh tế tới C4). Túi thư nhiệm vụ ở 1-08. Boss Quản Đốc ở 3-12 sau cổng Chìa Sắt (chìa từ mini-boss tầng 2).
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.30 | C2: mục 5.16 Mỏ cố định 3 tầng |
 | 2026-12-12 | 0.29 | Sau chơi thử C1: Hơi Ấm Lan thành vòng sưởi, Đuốc Gốc ném được, Bổ Giáp lấy đà 0,2 s + hit-stop 0,08 s |
 | 2026-12-12 | 0.28 | Phòng thử nghiệm sang phím `; bộ nhớ bấm đòn đặc biệt 0,2 s |
 | 2026-12-11 | 0.27 | C1.6: ô đặc biệt trên HUD, gợi ý C1, mục 5.15 phòng thử nghiệm |

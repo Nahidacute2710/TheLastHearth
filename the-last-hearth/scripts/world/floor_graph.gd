@@ -1,0 +1,64 @@
+class_name FloorGraph
+extends RefCounted
+## Which rooms of a FloorData can be reached (C2): pure, used by the variant safety rule, the
+## tests and the bot. A gate counts as open when its flag is set, or when its key is held, or (with
+## `earn_keys`) once the room that gives the key is reachable itself.
+
+## Room ids reachable from the floor entrance.
+## `has_flag(id) -> bool` reads world flags; `skills` are the skill ids Maren can use;
+## `blocked` holds links shut by today's variant (rubble).
+static func reachable(floor_data: FloorData, has_flag: Callable, skills: Array[StringName], blocked: Array[FloorLink] = [], earn_keys: bool = true) -> Array[StringName]:
+	var seen: Array[StringName] = [floor_data.entrance]
+	var earned: Array[StringName] = []
+	var grew: bool = true
+	while grew:
+		grew = false
+		if earn_keys:
+			for flag: StringName in floor_data.key_sources:
+				if not earned.has(flag) and seen.has(floor_data.key_sources[flag]):
+					earned.append(flag)
+		for link: FloorLink in floor_data.links:
+			if blocked.has(link):
+				continue
+			var held: Callable = func(flag: StringName) -> bool: return flag != &"" and (earned.has(flag) or bool(has_flag.call(flag)))
+			for side: int in 2:
+				var from: StringName = link.a if side == 0 else link.b
+				var to: StringName = link.b if side == 0 else link.a
+				if seen.has(from) and not seen.has(to) and passable(link, from, held, skills):
+					seen.append(to)
+					grew = true
+	return seen
+
+
+## True when Maren standing in `from` can go through `link` now.
+static func passable(link: FloorLink, from: StringName, held: Callable, skills: Array[StringName]) -> bool:
+	if bool(held.call(link.open_flag())):
+		return true
+	match link.kind:
+		FloorLink.Kind.OPEN:
+			return true
+		FloorLink.Kind.ONE_WAY:
+			return from == link.a
+		FloorLink.Kind.KEY_GATE, FloorLink.Kind.FLAG_GATE:
+			return bool(held.call(link.key))
+		FloorLink.Kind.SKILL:
+			return skills.has(skill_for(link.obstacle))
+	return false
+
+
+## Skill that gets past an obstacle scene (SKILLS.md §4).
+static func skill_for(obstacle: StringName) -> StringName:
+	match obstacle:
+		&"cracked_wall":
+			return &"coal_blast"
+		&"ash_veil":
+			return &"ash_step"
+		&"illusory_wall":
+			return &"fire_eye"
+		&"hook_chasm":
+			return &"chain_hook"
+		&"ash_pit":
+			return &"coal_bridge"
+		&"dry_roots":
+			return &"root_torch"
+	return &""

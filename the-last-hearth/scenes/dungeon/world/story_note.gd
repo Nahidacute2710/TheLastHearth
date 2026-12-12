@@ -1,0 +1,34 @@
+class_name StoryNote
+extends WorldProp
+## A story item lying on a fixed floor (C2): a shift-log page, a Vael carving, a memory fragment.
+## Picking it up sets its world flag (never lost on death) and toasts its title; C4 adds the reading
+## (Memory Book). Placeholder: a pale page.
+
+@export var title_key: StringName = &""
+## Also given on pickup (e.g. "skill:fire_eye" for a Tàn Lửa lying with the note).
+@export var grants: PackedStringArray = []
+
+
+func _init() -> void:
+	body_size = Vector2.ZERO
+	prompt_key = &"PROMPT_PICK_UP"
+
+
+func _restore() -> void:
+	visible = not is_done()
+	set_usable(not is_done())
+
+
+func _use(_actor: Node2D) -> void:
+	if is_done():
+		return
+	EventBus.toast_requested.emit(tr(&"TOAST_STORY_FOUND") % tr(title_key))
+	EventBus.sfx_requested.emit(&"pickup")
+	WorldProp.give_grants(grants)
+	mark_done()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(-5, -7, 10, 12), Color(0.85, 0.8, 0.65))
+	draw_line(Vector2(-3, -3), Vector2(3, -3), Color(0.4, 0.35, 0.3))
+	draw_line(Vector2(-3, 0), Vector2(3, 0), Color(0.4, 0.35, 0.3))

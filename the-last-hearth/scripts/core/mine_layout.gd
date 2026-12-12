@@ -59,6 +59,33 @@ static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms:
 	return layout
 
 
+## C2: the fixed layout of a hand-made floor. Room i = floor_data.rooms[i] (template = i); links
+## follow floor_data.links with the boss room always second; depths count doors from the entrance.
+static func from_floor(floor_data: FloorData) -> MineLayout:
+	var layout: MineLayout = MineLayout.new()
+	for i: int in floor_data.rooms.size():
+		layout.cells.append(floor_data.rooms[i].cell)
+		layout.templates.append(i)
+		layout.depths.append(-1)
+		if floor_data.rooms[i].is_boss:
+			layout.boss_room = i
+	for link: FloorLink in floor_data.links:
+		var a: int = floor_data.room_index(link.a)
+		var b: int = floor_data.room_index(link.b)
+		layout.links.append(Vector2i(b, a) if a == layout.boss_room else Vector2i(a, b))
+	var start: int = floor_data.room_index(floor_data.entrance)
+	layout.depths[start] = 0
+	var queue: Array[int] = [start]
+	while not queue.is_empty():
+		var room: int = queue.pop_front()
+		for link: Vector2i in layout.links:
+			var other: int = link.y if link.x == room else (link.x if link.y == room else -1)
+			if other >= 0 and layout.depths[other] < 0:
+				layout.depths[other] = layout.depths[room] + 1
+				queue.append(other)
+	return layout
+
+
 func room_count() -> int:
 	return cells.size()
 

@@ -274,3 +274,4 @@ Văn bản nháp EN + VI ở [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-11 | 0.1 | C0: 3 tầng Mỏ (37 phòng + 3 bí mật), câu đố, lối tắt, mọc lại, biến thể, đồ cốt truyện; tóm tắt Rừng Tro |
+| 2026-12-12 | 0.2 | C2 làm xong: vị trí lưới chỉnh lại để mọi phòng kề nối đúng (sơ đồ thật ở báo cáo C2 và `tools/gen_mine_floors.py`); phòng 24×16 ô; mini-boss tạm; biến thể chỉ sập lối/tổ dơi/vỉa lộ; các điểm "quay lại" (gờ 2-4, hố tro 3-5, công tắc ẩn 3-10, rễ 2-9) để C4; tầng 1 thêm 3 vỉa giữ nhịp kinh tế |

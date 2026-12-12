@@ -57,29 +57,24 @@ func test_each_enemy_looks_and_sounds_different() -> void:
 	check_eq(tr(&"ITEM_BAT_WING_NAME"), "Cánh Dơi", "Vietnamese item name")
 
 
-func test_rooms_mix_enemies_differently() -> void:
-	var mixes: Array = []
-	var kinds: Dictionary = {}
-	var richest: StringName = &""
-	var most: int = 0
-	for scene: PackedScene in AbandonedMineScript.ROOM_POOL:
-		var room: MineRoom = scene.instantiate() as MineRoom
-		var mix: Dictionary = {}
-		var count: int = 0
-		for child: Node in room.get_entities().get_children():
-			var data: Variant = child.get("data")
-			if data is EnemyData:
-				mix[(data as EnemyData).id] = int(mix.get((data as EnemyData).id, 0)) + 1
-				kinds[(data as EnemyData).id] = true
-				count += 1
-		check(not mixes.has(mix), "room %s has its own mix of enemies" % room.room_id)
-		mixes.append(mix)
-		if count > most:
-			most = count
-			richest = room.room_id
-		room.free()
-	check_eq(kinds.size(), 4, "all 4 kinds of enemies appear in the rooms")
-	check_eq(richest, &"coal_seam", "the coal-rich room has the most enemies")
+func test_floors_bring_in_enemy_kinds_one_by_one() -> void:
+	var per_floor: Array[Dictionary] = []
+	for data: FloorData in AbandonedMineScript.get("FLOORS"):
+		var kinds: Dictionary = {}
+		for room_data: RoomData in data.rooms:
+			var room: MineRoom = room_data.scene.instantiate() as MineRoom
+			for child: Node in room.get_entities().get_children():
+				var enemy_data: Variant = child.get("data")
+				if enemy_data is EnemyData:
+					kinds[(enemy_data as EnemyData).id] = true
+			room.free()
+		per_floor.append(kinds)
+	check(not per_floor[0].has(&"coal_beetle"), "floor 1 has no armoured beetle yet")
+	check(per_floor[1].has(&"coal_beetle"), "floor 2 brings the beetle (Armor Break)")
+	var all_kinds: Dictionary = {}
+	for kinds: Dictionary in per_floor:
+		all_kinds.merge(kinds)
+	check(all_kinds.size() >= 4, "all 4 kinds of mine enemies appear (%d)" % all_kinds.size())
 
 
 func test_bat_flock_spawns_three_or_four_bats() -> void:

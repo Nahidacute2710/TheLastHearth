@@ -37,15 +37,16 @@ func _go_down() -> void:
 	player().call("set_god_mode", true)
 
 
-func test_glowing_moss_grows_in_four_room_templates() -> void:
-	for room_name: String in MOSS_ROOMS:
-		var room: Node = (load("res://scenes/dungeon/rooms/mine_room_%s.tscn" % room_name) as PackedScene).instantiate()
+func test_glowing_moss_grows_on_every_floor() -> void:
+	for data: FloorData in load("res://scenes/dungeon/abandoned_mine.gd").get("FLOORS"):
 		var moss: int = 0
-		for child: Node in room.find_children("*", "Pickup", true, false):
-			if (child as Pickup).item.id == &"glow_moss":
-				moss += (child as Pickup).count
-		check(moss >= 1, "moss grows in the %s room (%d)" % [room_name, moss])
-		room.free()
+		for room_data: RoomData in data.rooms:
+			var room: Node = room_data.scene.instantiate()
+			for child: Node in room.find_children("*", "Pickup", true, false):
+				if (child as Pickup).item.id == &"glow_moss":
+					moss += (child as Pickup).count
+			room.free()
+		check(moss >= 1, "moss grows on floor %d (%d)" % [data.number, moss])
 	check(_item("glow_moss").icon != null, "moss has an icon")
 
 

@@ -1,0 +1,452 @@
+[gd_resource type="Resource" script_class="FloorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/floor_data.gd" id="1_floor_data"]
+[ext_resource type="Script" path="res://scripts/data/room_data.gd" id="2_room_data"]
+[ext_resource type="Script" path="res://scripts/data/floor_link.gd" id="3_floor_link"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_01.tscn" id="4_room_3_01"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_02.tscn" id="5_room_3_02"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_03.tscn" id="6_room_3_03"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_04.tscn" id="7_room_3_04"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_05.tscn" id="8_room_3_05"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_06.tscn" id="9_room_3_06"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_07.tscn" id="10_room_3_07"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_08.tscn" id="11_room_3_08"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_09.tscn" id="12_room_3_09"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_10.tscn" id="13_room_3_10"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_11.tscn" id="14_room_3_11"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_12.tscn" id="15_room_3_12"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_s.tscn" id="16_room_3_s"]
+
+[sub_resource type="Resource" id="Room_3_01"]
+script = ExtResource("2_room_data")
+id = &"3-01"
+cell = Vector2i(0, 0)
+scene = ExtResource("4_room_3_01")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_02"]
+script = ExtResource("2_room_data")
+id = &"3-02"
+cell = Vector2i(1, 0)
+scene = ExtResource("5_room_3_02")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_03"]
+script = ExtResource("2_room_data")
+id = &"3-03"
+cell = Vector2i(2, 0)
+scene = ExtResource("6_room_3_03")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_04"]
+script = ExtResource("2_room_data")
+id = &"3-04"
+cell = Vector2i(3, 0)
+scene = ExtResource("7_room_3_04")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_05"]
+script = ExtResource("2_room_data")
+id = &"3-05"
+cell = Vector2i(0, 1)
+scene = ExtResource("8_room_3_05")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_06"]
+script = ExtResource("2_room_data")
+id = &"3-06"
+cell = Vector2i(2, 1)
+scene = ExtResource("9_room_3_06")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_07"]
+script = ExtResource("2_room_data")
+id = &"3-07"
+cell = Vector2i(1, 1)
+scene = ExtResource("10_room_3_07")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_08"]
+script = ExtResource("2_room_data")
+id = &"3-08"
+cell = Vector2i(2, 2)
+scene = ExtResource("11_room_3_08")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_09"]
+script = ExtResource("2_room_data")
+id = &"3-09"
+cell = Vector2i(0, 2)
+scene = ExtResource("12_room_3_09")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_10"]
+script = ExtResource("2_room_data")
+id = &"3-10"
+cell = Vector2i(2, 3)
+scene = ExtResource("13_room_3_10")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_11"]
+script = ExtResource("2_room_data")
+id = &"3-11"
+cell = Vector2i(1, 2)
+scene = ExtResource("14_room_3_11")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_12"]
+script = ExtResource("2_room_data")
+id = &"3-12"
+cell = Vector2i(1, 3)
+scene = ExtResource("15_room_3_12")
+is_boss = true
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_S"]
+script = ExtResource("2_room_data")
+id = &"3-S"
+cell = Vector2i(3, 1)
+scene = ExtResource("16_room_3_s")
+is_boss = false
+is_secret = true
+
+[sub_resource type="Resource" id="Link_0"]
+script = ExtResource("3_floor_link")
+a = &"3-01"
+b = &"3-02"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_1"]
+script = ExtResource("3_floor_link")
+a = &"3-02"
+b = &"3-03"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_2"]
+script = ExtResource("3_floor_link")
+a = &"3-03"
+b = &"3-04"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_3"]
+script = ExtResource("3_floor_link")
+a = &"3-04"
+b = &"3-S"
+kind = 4
+obstacle = &"hook_chasm"
+main = false
+
+[sub_resource type="Resource" id="Link_4"]
+script = ExtResource("3_floor_link")
+a = &"3-01"
+b = &"3-05"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_5"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-07"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_6"]
+script = ExtResource("3_floor_link")
+a = &"3-07"
+b = &"3-02"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_7"]
+script = ExtResource("3_floor_link")
+a = &"3-03"
+b = &"3-06"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_8"]
+script = ExtResource("3_floor_link")
+a = &"3-06"
+b = &"3-08"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_9"]
+script = ExtResource("3_floor_link")
+a = &"3-08"
+b = &"3-10"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_10"]
+script = ExtResource("3_floor_link")
+a = &"3-08"
+b = &"3-11"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_11"]
+script = ExtResource("3_floor_link")
+a = &"3-07"
+b = &"3-11"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_12"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-09"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_13"]
+script = ExtResource("3_floor_link")
+a = &"3-09"
+b = &"3-11"
+kind = 4
+obstacle = &"ash_veil"
+main = false
+
+[sub_resource type="Resource" id="Link_14"]
+script = ExtResource("3_floor_link")
+a = &"3-11"
+b = &"3-12"
+kind = 2
+key = &"key_iron"
+main = true
+
+[sub_resource type="Resource" id="Room_3_01"]
+script = ExtResource("2_room_data")
+id = &"3-01"
+cell = Vector2i(0, 0)
+scene = ExtResource("4_room_3_01")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_02"]
+script = ExtResource("2_room_data")
+id = &"3-02"
+cell = Vector2i(1, 0)
+scene = ExtResource("5_room_3_02")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_03"]
+script = ExtResource("2_room_data")
+id = &"3-03"
+cell = Vector2i(2, 0)
+scene = ExtResource("6_room_3_03")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_04"]
+script = ExtResource("2_room_data")
+id = &"3-04"
+cell = Vector2i(3, 0)
+scene = ExtResource("7_room_3_04")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_05"]
+script = ExtResource("2_room_data")
+id = &"3-05"
+cell = Vector2i(0, 1)
+scene = ExtResource("8_room_3_05")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_06"]
+script = ExtResource("2_room_data")
+id = &"3-06"
+cell = Vector2i(2, 1)
+scene = ExtResource("9_room_3_06")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_07"]
+script = ExtResource("2_room_data")
+id = &"3-07"
+cell = Vector2i(1, 1)
+scene = ExtResource("10_room_3_07")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_08"]
+script = ExtResource("2_room_data")
+id = &"3-08"
+cell = Vector2i(2, 2)
+scene = ExtResource("11_room_3_08")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_09"]
+script = ExtResource("2_room_data")
+id = &"3-09"
+cell = Vector2i(0, 2)
+scene = ExtResource("12_room_3_09")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_10"]
+script = ExtResource("2_room_data")
+id = &"3-10"
+cell = Vector2i(2, 3)
+scene = ExtResource("13_room_3_10")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_11"]
+script = ExtResource("2_room_data")
+id = &"3-11"
+cell = Vector2i(1, 2)
+scene = ExtResource("14_room_3_11")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_12"]
+script = ExtResource("2_room_data")
+id = &"3-12"
+cell = Vector2i(1, 3)
+scene = ExtResource("15_room_3_12")
+is_boss = true
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_S"]
+script = ExtResource("2_room_data")
+id = &"3-S"
+cell = Vector2i(3, 1)
+scene = ExtResource("16_room_3_s")
+is_boss = false
+is_secret = true
+
+[sub_resource type="Resource" id="Link_0"]
+script = ExtResource("3_floor_link")
+a = &"3-01"
+b = &"3-02"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_1"]
+script = ExtResource("3_floor_link")
+a = &"3-02"
+b = &"3-03"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_2"]
+script = ExtResource("3_floor_link")
+a = &"3-03"
+b = &"3-04"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_3"]
+script = ExtResource("3_floor_link")
+a = &"3-04"
+b = &"3-S"
+kind = 4
+obstacle = &"hook_chasm"
+main = false
+
+[sub_resource type="Resource" id="Link_4"]
+script = ExtResource("3_floor_link")
+a = &"3-01"
+b = &"3-05"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_5"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-07"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_6"]
+script = ExtResource("3_floor_link")
+a = &"3-07"
+b = &"3-02"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_7"]
+script = ExtResource("3_floor_link")
+a = &"3-03"
+b = &"3-06"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_8"]
+script = ExtResource("3_floor_link")
+a = &"3-06"
+b = &"3-08"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_9"]
+script = ExtResource("3_floor_link")
+a = &"3-08"
+b = &"3-10"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_10"]
+script = ExtResource("3_floor_link")
+a = &"3-08"
+b = &"3-11"
+kind = 0
+main = true
+
+[sub_resource type="Resource" id="Link_11"]
+script = ExtResource("3_floor_link")
+a = &"3-07"
+b = &"3-11"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_12"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-09"
+kind = 0
+main = false
+
+[sub_resource type="Resource" id="Link_13"]
+script = ExtResource("3_floor_link")
+a = &"3-09"
+b = &"3-11"
+kind = 4
+obstacle = &"ash_veil"
+main = false
+
+[sub_resource type="Resource" id="Link_14"]
+script = ExtResource("3_floor_link")
+a = &"3-11"
+b = &"3-12"
+kind = 2
+key = &"key_iron"
+main = true
+
+[resource]
+script = ExtResource("1_floor_data")
+number = 3
+rooms = Array[ExtResource("2_room_data")]([SubResource("Room_3_01"), SubResource("Room_3_02"), SubResource("Room_3_03"), SubResource("Room_3_04"), SubResource("Room_3_05"), SubResource("Room_3_06"), SubResource("Room_3_07"), SubResource("Room_3_08"), SubResource("Room_3_09"), SubResource("Room_3_10"), SubResource("Room_3_11"), SubResource("Room_3_12"), SubResource("Room_3_S")])
+links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13"), SubResource("Link_14")])
+entrance = &"3-01"
+stairs_down = &""
+variants = PackedStringArray("collapse 3-08>3-10", "bats 3-05", "vein 3-03", "collapse 3-05>3-07")
+key_sources = Dictionary[StringName, StringName]({&"key_stone": &"3-08"})

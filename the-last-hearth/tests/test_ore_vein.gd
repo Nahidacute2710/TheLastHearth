@@ -58,7 +58,7 @@ func test_ember_coal_item() -> void:
 
 
 func test_every_vein_spot_can_be_mined_from_the_floor() -> void:
-	for scene: PackedScene in AbandonedMineScript.ROOM_POOL:
+	for scene: PackedScene in AbandonedMineScript.call("all_room_scenes"):
 		var room: MineRoom = scene.instantiate() as MineRoom
 		var walls: TileMapLayer = room.get_walls()
 		for child: Node in room.get_entities().get_children():
@@ -70,26 +70,20 @@ func test_every_vein_spot_can_be_mined_from_the_floor() -> void:
 		room.free()
 
 
-func test_each_run_has_three_or_more_veins_in_different_rooms() -> void:
+func test_floor_one_has_its_fixed_veins() -> void:
 	await start_main()
-	var saw_coal_rich: bool = false
-	for seed_value: int in [11, 12, 13, 14, 15, 16]:
-		AbandonedMineScript.set("next_seed", seed_value)
+	var spots: Array = []
+	for visit: int in 2:
 		router().call("go_to", &"dungeon", &"entrance")
 		await wait(0.8)
 		var veins: Array[Node] = _veins(level())
-		check(veins.size() >= 3, "seed %d: 3+ veins (got %d)" % [seed_value, veins.size()])
-		var normal_rooms: Array = []
-		for vein: Node in veins:
-			var room: Dictionary = (level().get("rooms") as Array)[int(vein.get_meta(&"room_index"))]
-			if room["coal_rich"]:
-				saw_coal_rich = true
-			else:
-				check(not normal_rooms.has(room), "seed %d: one vein per normal room" % seed_value)
-				normal_rooms.append(room)
+		check(veins.size() >= 3, "visit %d: 3+ veins on floor 1 (got %d)" % [visit, veins.size()])
+		var positions: Array = veins.map(func(v: Node) -> Vector2: return (v as Node2D).position)
+		if visit == 1:
+			check_eq(positions, spots, "C2: the same vein spots every visit (fixed floor)")
+		spots = positions
 		router().call("go_to", &"tavern", &"cellar_door")
 		await wait(0.8)
-	check(saw_coal_rich, "some of these runs have the coal-rich room with its extra veins")
 
 
 func test_three_swings_break_the_vein_and_drop_two_or_three_coal() -> void:

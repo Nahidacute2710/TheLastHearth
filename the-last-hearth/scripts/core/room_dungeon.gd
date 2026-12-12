@@ -1,8 +1,9 @@
 class_name RoomDungeon
 extends Level
 ## An expedition level assembled from hand-made rooms (L1 for the mine, reused by the Ash Forest in
-## R1). Each run joins the fixed start room (exit) and min_rooms..max_rooms room templates on a grid,
-## chosen from a seed printed to the log, so a layout can be replayed. Rooms touching on the grid get
+## R1). By default each run joins the fixed start room (exit) and min_rooms..max_rooms room templates
+## on a grid, chosen from a seed printed to the log, so a layout can be replayed. C2: a sub-class may
+## give a fixed layout instead (_make_layout + _room_scene; the mine reads FloorData). Rooms touching on the grid get
 ## a door only when the layout links them. Tiles are copied into this level's Floor/Walls, the rooms'
 ## entities into Entities, then navigation is baked for the whole layout.
 ## The boss room hangs behind the deepest room; a BossGate warns at its door and the boss (an Enemy
@@ -55,6 +56,23 @@ func get_walls() -> TileMapLayer:
 ## Seed for this run, 0 = random. Sub-classes read (and clear) their own static next_seed.
 func _take_seed() -> int:
 	return 0
+
+
+## Layout of this run. Default: random from the template pool (forest; the mine until C2).
+func _make_layout(seed_value: int) -> MineLayout:
+	return MineLayout.generate(seed_value, room_pool.size(), min_rooms, max_rooms)
+
+
+## Scene of room `index` of the layout.
+func _room_scene(index: int) -> PackedScene:
+	if layout.templates[index] == MineLayout.BOSS_TEMPLATE:
+		return boss_room_scene
+	return start_room if index == 0 else room_pool[layout.templates[index]]
+
+
+## C2: false for rooms Maren cannot get into right now (locked gates; bot goals). Default: all.
+func is_room_reachable(_index: int) -> bool:
+	return true
 
 
 ## Called with the seed actually used (sub-classes keep it for the "same layout again" debug key).
@@ -115,16 +133,11 @@ func get_layout_rect() -> Rect2:
 
 func build(seed_value: int) -> void:
 	_remember_seed(seed_value)
-	layout = MineLayout.generate(seed_value, room_pool.size(), min_rooms, max_rooms)
+	layout = _make_layout(seed_value)
 	rooms.clear()
 	var spots: Dictionary[int, Array] = {}
 	for i: int in layout.room_count():
-		var scene: PackedScene = start_room
-		if layout.templates[i] == MineLayout.BOSS_TEMPLATE:
-			scene = boss_room_scene
-		elif i > 0:
-			scene = room_pool[layout.templates[i]]
-		var room: MineRoom = scene.instantiate() as MineRoom
+		var room: MineRoom = _room_scene(i).instantiate() as MineRoom
 		var origin: Vector2i = layout.cells[i] * MineRoom.ROOM_SIZE
 		rooms.append({
 			"id": room.room_id,

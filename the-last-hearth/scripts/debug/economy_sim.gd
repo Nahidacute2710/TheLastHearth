@@ -22,7 +22,6 @@ const WING_PATH: String = "res://data/items/bat_wing.tres"
 const MOSS_PATH: String = "res://data/items/glow_moss.tres"
 const STEW_PATH: String = "res://data/items/mushroom_stew.tres"
 ## Mine layouts averaged (seeds 1..N) for the expected content of a run.
-const LAYOUT_SAMPLES: int = 400
 
 ## Player behaviour per run.
 ## kill_rate: share of the enemies killed. vein_rate: share of the veins broken. pick_rate: share
@@ -50,7 +49,7 @@ var mine_max_level: int = table.offered_max_level(func(_area: StringName) -> boo
 var customers: Array[CustomerData] = []
 ## Wanted dish -> recipe that cooks it.
 var recipes: Dictionary[ItemData, RecipeData] = {}
-## Averages over LAYOUT_SAMPLES random mine layouts.
+## Counts floor 1 of the fixed mine (C2).
 var preplaced: Dictionary[ItemData, float] = {}
 var avg_veins: float = 0.0
 ## Enemy data -> average count per run.
@@ -103,38 +102,17 @@ func enemy_drops(item: ItemData, kill_rate: float) -> float:
 	return total
 
 
+## C2: the mine is fixed; one run = floor 1 (every room, every vein spot), no averaging needed.
 func _average_layouts() -> void:
 	var mine_script: GDScript = load(MINE_SCRIPT) as GDScript
-	var mine: Node = (load(MINE_SCENE) as PackedScene).instantiate()
-	var settings: Dictionary = {}
-	for key: String in ["min_rooms", "max_rooms", "min_veins", "max_veins", "coal_rich_veins"]:
-		settings[key] = int(mine.get(key))
-	mine.free()
-	var start: Dictionary = _room_content(mine_script.get("START_ROOM") as PackedScene)
-	var pool: Array[Dictionary] = []
-	for scene: PackedScene in mine_script.get("ROOM_POOL"):
-		pool.append(_room_content(scene))
-	for sample: int in range(1, LAYOUT_SAMPLES + 1):
-		var layout: MineLayout = MineLayout.generate(sample, pool.size(), settings["min_rooms"], settings["max_rooms"])
-		var normal_with_veins: int = 0
-		for i: int in layout.room_count():
-			if layout.templates[i] == MineLayout.BOSS_TEMPLATE:
-				continue
-			var room: Dictionary = start if i == 0 else pool[layout.templates[i]]
-			for item: ItemData in room["pickups"]:
-				preplaced[item] = preplaced.get(item, 0.0) + room["pickups"][item]
-			for data: EnemyData in room["enemies"]:
-				enemies[data] = enemies.get(data, 0.0) + room["enemies"][data]
-			if room["coal_rich"]:
-				avg_veins += mini(settings["coal_rich_veins"], room["veins"])
-			elif room["veins"] > 0:
-				normal_with_veins += 1
-		avg_veins += mini(settings["min_veins"], normal_with_veins) * 0.5 + mini(settings["max_veins"], normal_with_veins) * 0.5
-	avg_veins /= LAYOUT_SAMPLES
-	for item: ItemData in preplaced:
-		preplaced[item] /= LAYOUT_SAMPLES
-	for data: EnemyData in enemies:
-		enemies[data] /= LAYOUT_SAMPLES
+	var floor_data: FloorData = (mine_script.get("FLOORS") as Array)[0]
+	for data: RoomData in floor_data.rooms:
+		var room: Dictionary = _room_content(data.scene)
+		for item: ItemData in room["pickups"]:
+			preplaced[item] = preplaced.get(item, 0.0) + room["pickups"][item]
+		for enemy: EnemyData in room["enemies"]:
+			enemies[enemy] = enemies.get(enemy, 0.0) + room["enemies"][enemy]
+		avg_veins += room["veins"]
 
 
 func _room_content(scene: PackedScene) -> Dictionary:

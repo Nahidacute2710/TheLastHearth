@@ -15,6 +15,7 @@ func _boss() -> HollowForeman:
 func _in_arena() -> HollowForeman:
 	await start_main()
 	AbandonedMineScript.set("next_seed", SEED)
+	AbandonedMineScript.set("start_at_boss_gate", true)  # C2: the Foreman is on floor 3
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):

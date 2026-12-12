@@ -32,6 +32,7 @@ static func encode(gs: Node) -> Dictionary:
 		"inn_rooms": gs.inn.to_save(),
 		"bonfire_warmth": gs.bonfire_warmth,
 		"skills": gs.skills.to_save(),
+		"world_flags": gs.world.to_save(),
 	}
 
 
@@ -86,6 +87,7 @@ static func decode(gs: Node, data: Dictionary) -> void:
 	gs.inn.from_save(data.get("inn_rooms", []))
 	gs.bonfire_warmth = bool(data.get("bonfire_warmth", false))
 	gs.skills.from_save(data.get("skills", {}))
+	gs.world.from_save(data.get("world_flags", {}))
 	# Saves from before S5 have no play time.
 	gs.play_time = maxf(float(data.get("play_time", 0.0)), 0.0)
 	# Saves from before S3 have no quests. Unknown quest ids are dropped.

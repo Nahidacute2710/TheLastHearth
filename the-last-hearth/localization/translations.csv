@@ -394,3 +394,47 @@ R đổi vũ khí · T mở hết kỹ năng + Hơi Ấm
 ` làm lại phòng · F3 về quán
 Bàn thờ (E): chọn kỹ năng"
 TESTROOM_UNLOCKED,"Every skill unlocked, Warmth full.","Đã mở mọi kỹ năng, Hơi Ấm đầy."
+PROMPT_USE,Use,Dùng
+PROMPT_OPEN_CHEST,Open the chest,Mở rương
+PROMPT_OPEN_GATE,Open,Mở
+PROMPT_PICK_UP,Pick up,Nhặt
+PROMPT_LIGHT_LAMP,Light the lamp,Thắp đèn
+PROMPT_TURN_VALVE,Turn the valve,Xoay van
+PROMPT_PULL_LEVER,Pull the lever,Bẻ cần gạt
+PROMPT_LIFT,Use the lift,Đi thang máy
+PROMPT_STAIRS_DOWN,Go down the stairs,Xuống cầu thang
+PROMPT_STAIRS_UP,Go up the stairs,Lên cầu thang
+PROMPT_EXAMINE,Look,Xem
+TOAST_CHEST_FOUND,Found: %s,Tìm được: %s
+TOAST_CHEST_LOCKED,Locked. A key must be somewhere on this floor.,Rương khóa. Chìa hẳn ở đâu đó trên tầng này.
+TOAST_DOOR_BOLTED,Bolted from the other side.,Cửa cài then từ phía bên kia.
+TOAST_GATE_NEED_KEY,The gate is locked.,Cổng bị khóa.
+TOAST_STORY_FOUND,Kept: %s,Đã giữ lại: %s
+TOAST_PUZZLE_SOLVED,Something clicks open.,Có tiếng lách cách mở ra.
+TOAST_FENCE_BROKEN,The cart smashes the fence.,Xe goòng húc vỡ hàng rào.
+TOAST_LIFT_NO_STATION,The lift has nowhere to go yet. Turn on a station below.,Thang máy chưa có trạm nào để xuống. Hãy bật trạm ở tầng dưới.
+TOAST_LIFT_STATION_ON,The lift station rumbles awake.,"Trạm thang máy rung lên, chạy lại rồi."
+TOAST_ALTAR_SILENT,A cold altar. Something in it is still asleep.,Một bàn thờ lạnh. Có gì đó trong nó vẫn đang ngủ.
+ITEM_KEY_SMALL_COPPER,Small Copper Key,Chìa Đồng Nhỏ
+ITEM_KEY_COPPER,Copper Key,Chìa Đồng
+ITEM_KEY_VALVE,Valve Key,Chìa Van
+ITEM_KEY_IRON,Iron Key,Chìa Sắt
+ITEM_KEY_STONE,Stone Key,Chìa Đá
+ITEM_RECIPE_BAT_SKEWER,Recipe scroll: Bat Wing Skewer,Cuộn công thức: Xiên Cánh Dơi
+ITEM_RECIPE_MOSS_TEA,Recipe scroll: Glowmoss Tea,Cuộn công thức: Trà Rêu Sáng
+ITEM_RECIPE_MOSS_CAKE,Recipe scroll: Moss Cake,Cuộn công thức: Bánh Rêu
+ITEM_BLUEPRINT_CLEAVER,Blueprint: Kitchen Cleaver,Bản vẽ: Dao Phay Bếp
+ITEM_BLUEPRINT_HAMMER,Blueprint: Smith Hammer,Bản vẽ: Búa Thợ Rèn
+ITEM_CHARM_REROLL,Charm of Second Words,Bùa Đổi Lời
+DOC_SHIFT_LOG_1,"Shift Log, page 1","Sổ Ca, trang 1"
+DOC_SHIFT_LOG_2,"Shift Log, page 2","Sổ Ca, trang 2"
+DOC_SHIFT_LOG_3,"Shift Log, page 3","Sổ Ca, trang 3"
+DOC_VAEL_CARVING_1,Vael Carving I,Khắc Đá Vael I
+DOC_VAEL_CARVING_2,Vael Carving II,Khắc Đá Vael II
+DOC_VAEL_DECREE,Vael Decree,Lệnh Vael
+MEM_MINE_1,Memory Fragment: the blanket,Mảnh Ký Ức: tấm khăn
+MEM_MINE_2,Memory Fragment: blow gently,Mảnh Ký Ức: thổi nhẹ thôi
+RELIC_YSOLDE_HOOK,Lamp hook carved with a Y,Móc đèn khắc chữ Y
+MINIBOSS_CHAIN_OVERSEER,Chain Overseer,Đốc Công Roi Xích
+MINIBOSS_DEMOLITION,Hollow Demolisher,Thợ Nổ Mìn Rỗng
+MINIBOSS_BROOD_MOTHER,Coal Brood Mother,Bọ Mẹ Giáp Than

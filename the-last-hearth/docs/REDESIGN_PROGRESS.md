@@ -14,6 +14,16 @@
 | C1.5 6 kỹ năng còn lại + chướng ngại | ✅ | xem git log | Móc Xích, Cầu Than, Vết Than, Vòng Lửa, Đuốc Gốc, Hơi Ấm Lan; 6 scene chướng ngại (vẽ tạm) |
 | C1.6 Phòng thử nghiệm + HUD + gợi ý + bot | ✅ | xem git log | Phím ` (trước là F8) phòng thử nghiệm (6 chướng ngại, hình nộm có giáp, phím 1–7/8/0/R/T, số sát thương nổi, chết thì hồi máu), ô đặc biệt trên HUD, 3 gợi ý mới, bot phòng thử nghiệm `tests/bot/test_room_bot.gd`, spec ASSET-115…124 |
 
+## C2 — Mỏ cố định (✅ làm xong 2026-12-12)
+
+| Mốc | Trạng thái | Commit | Ghi chú |
+|---|---|---|---|
+| C2.0 Tách TECH-010 | ✅ | 520be53 | `GameStateCodec` (save), `HammerCharge`, `SwingStats`; phần lò rèn để C4 |
+| C2.1 Khung tầng cố định | ✅ | xem git log | `FloorData`/`RoomData`/`FloorLink` (`data/floors/`), `WorldFlags` (save `world_flags`), `FloorGraph`, `MineLayout.from_floor`; bỏ ghép mỏ ngẫu nhiên (xóa 10 mẫu phòng + `gen_mine_rooms.py`); phòng sinh bằng `tools/gen_mine_floors.py` |
+| C2.2 Tầng 1 | ✅ | cùng commit | 12 + 1 phòng; rương thường/khóa, Chìa Đồng Nhỏ, cửa một chiều 1-08 → 1-02, câu đố Đèn Ca, mini-boss tạm Đốc Công (Chìa Đồng + Bước Tro), cổng Chìa Đồng, Sổ Ca |
+| C2.3 Tầng 2–3 + thang máy | ✅ | cùng commit | 13 + 1 và 12 + 1 phòng; xe goòng, van hơi, huy hiệu Vael; trạm thang máy 2-1, 3-1; cầu thang lên/xuống; boss Quản Đốc ở 3-12 sau cổng Chìa Sắt |
+| C2.4 Mọc lại theo ngày + biến thể | ✅ | cùng commit | bộ nhớ trong ngày, 3 loại biến thể có luật an toàn (test duyệt đồ thị mọi biến thể), bot bỏ qua phòng chưa vào được |
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
@@ -25,4 +35,5 @@
 | 2026-12-11 | C1.5 xong |
 | 2026-12-11 | C1.6 xong, hết C1; dừng chờ chơi thử |
 | 2026-12-12 | Chỉnh sau chơi thử C1: Hơi Ấm Lan, Đuốc Gốc, Bổ Giáp |
+| 2026-12-12 | C2.0–C2.4 xong (Mỏ cố định 3 tầng) |
 | 2026-12-12 | Sửa theo chơi thử: phím debug tránh phím editor (phòng thử nghiệm sang `), bộ nhớ bấm chuột phải |

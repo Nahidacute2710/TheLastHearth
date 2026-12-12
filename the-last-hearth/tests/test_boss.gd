@@ -31,6 +31,7 @@ func _at_boss_gate(god: bool = true) -> HollowForeman:
 	await start_main()
 	TranslationServer.set_locale("en")
 	AbandonedMineScript.set("next_seed", SEED)
+	AbandonedMineScript.set("start_at_boss_gate", true)  # C2: the Foreman is on floor 3
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
@@ -210,6 +211,7 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	check(coal >= 14, "lots of coal on the first kill (%d)" % coal)
 	# Second time: a new mine, the boss again.
 	AbandonedMineScript.set("next_seed", SEED)
+	AbandonedMineScript.set("start_at_boss_gate", true)  # C2: the Foreman is on floor 3
 	router().call("go_to", &"tavern", &"cellar_door")
 	await wait(0.8)
 	router().call("go_to", &"dungeon", &"entrance")
