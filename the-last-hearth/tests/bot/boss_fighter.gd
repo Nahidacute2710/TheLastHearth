@@ -17,6 +17,8 @@ extends Node
 const BotInput: GDScript = preload("res://tests/bot/bot_input.gd")
 const ARRIVE: float = 7.0
 const REPATH_TIME: float = 0.4
+## Seconds before a real hit lands that the bot rolls.
+const DODGE_BEFORE_HIT: float = 0.15
 ## Feints a style still dodges (it cannot tell them apart yet).
 const FEINT_DODGE: Dictionary = {&"good": 0.1, &"normal": 0.6, &"poor": 1.0}
 ## How often the style follows the loop plan instead of just hitting the boss.
@@ -322,8 +324,13 @@ func _dodge(player: Player, boss: BossEnemy) -> bool:
 	if boss.global_position.distance_to(player.global_position) > danger:
 		return false
 	# A player waits for the glint (or the end of the wind-up) before rolling, never before reacting.
+	# The glint comes AttackGlint.LEAD before the hit: roll about 0.15 s before it lands, as a player
+	# timing the dodge on the glint would (rolling at the glint itself ends the dodge too early).
 	var glint_seen: bool = boss.glint != null and boss.glint.is_showing()
-	if _time - float(w["at"]) < float(_style["react"]) or not (glint_seen or bool(w["feint"]) and _time - float(w["at"]) > 0.5):
+	if glint_seen and not w.has("glint_at"):
+		w["glint_at"] = _time
+	var glint_due: bool = w.has("glint_at") and _time - float(w["glint_at"]) >= AttackGlint.LEAD - DODGE_BEFORE_HIT
+	if _time - float(w["at"]) < float(_style["react"]) or not (glint_due or bool(w["feint"]) and _time - float(w["at"]) > 0.5):
 		return false
 	w["done"] = true
 	_dodges += 1

@@ -104,6 +104,20 @@ func test_timed_effects_end_on_their_own() -> void:
 
 # --- glint, feints, HUD ----------------------------------------------------------------------------
 
+func test_the_glint_comes_0_35_s_before_the_hit_and_stays_lit() -> void:
+	check_eq(AttackGlint.LEAD, 0.35, "lead time (owner 2026-12-12: 0.15 s was too short)")
+	var boss: HollowForeman = await _fight()
+	var glint: AttackGlint = boss.glint
+	boss.call("_start_slam", false)
+	var windup: float = boss.call("_windup_time")
+	check(windup > AttackGlint.LEAD, "the slam wind-up is longer than the lead")
+	await wait(windup - AttackGlint.LEAD - 0.1)
+	check_eq(glint.flashes, 0, "no glint yet early in the wind-up")
+	await wait(0.2)
+	check_eq(glint.flashes, 1, "the glint shows about 0.35 s before the hit")
+	check(glint.is_showing() and glint.visible, "and is still lit")
+
+
 func test_real_attacks_glint_and_feints_never_do() -> void:
 	var boss: HollowForeman = await _fight()
 	var glint: AttackGlint = boss.glint

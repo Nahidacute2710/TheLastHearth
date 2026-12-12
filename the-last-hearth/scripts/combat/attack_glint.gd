@@ -2,12 +2,15 @@ class_name AttackGlint
 extends Node2D
 ## C3.1: the white glint on a boss or mini-boss weapon `LEAD` seconds before a REAL attack lands,
 ## with its own "ding" (BOSSES.md §1, settled 2026-12-11). A feint has the same pose but never
-## glints. Drawn in code (placeholder): a small white four-point star.
+## glints. Drawn in code (placeholder): a white four-point star with a soft halo.
+## 2026-12-12 (owner): 0.15 s was shorter than a human reaction (~0.25 s) -> 0.35 s, bigger, brighter.
 
-const LEAD: float = 0.15
-const SHOW_TIME: float = 0.15
-const SIZE: float = 5.0
+const LEAD: float = 0.35
+## Stays lit until the hit lands.
+const SHOW_TIME: float = LEAD
+const SIZE: float = 8.0
 const COLOR: Color = Color(1.0, 1.0, 1.0)
+const HALO_COLOR: Color = Color(1.0, 0.97, 0.85, 0.45)
 
 ## Times flashed (tests).
 var flashes: int = 0
@@ -36,11 +39,19 @@ func _physics_process(delta: float) -> void:
 	if _left <= 0.0:
 		return
 	_left -= delta
+	queue_redraw()
 	if _left <= 0.0:
 		visible = false
 
 
 func _draw() -> void:
-	draw_line(Vector2(-SIZE, 0), Vector2(SIZE, 0), COLOR, 1.0)
-	draw_line(Vector2(0, -SIZE), Vector2(0, SIZE), COLOR, 1.0)
-	draw_rect(Rect2(-1, -1, 2, 2), COLOR)
+	# Pulses once: full size at the flash, a touch smaller as the hit comes.
+	var scale_now: float = lerpf(0.8, 1.0, clampf(_left / SHOW_TIME, 0.0, 1.0))
+	var size: float = SIZE * scale_now
+	draw_circle(Vector2.ZERO, size * 0.6, HALO_COLOR)
+	draw_line(Vector2(-size, 0), Vector2(size, 0), COLOR, 2.0)
+	draw_line(Vector2(0, -size), Vector2(0, size), COLOR, 2.0)
+	var d: float = size * 0.4
+	draw_line(Vector2(-d, -d), Vector2(d, d), COLOR, 1.0)
+	draw_line(Vector2(-d, d), Vector2(d, -d), COLOR, 1.0)
+	draw_rect(Rect2(-1.5, -1.5, 3, 3), COLOR)

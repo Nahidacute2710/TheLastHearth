@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### Trước chơi thử C3 (2026-12-12)
+- Tia lóe đòn thật của boss/mini-boss: 0,15 → 0,35 s, to và sáng hơn. Bố cục 3 tầng Mỏ được duyệt.
+
 ### C3.4 — Bot đánh boss (2026-12-12)
 - Bot boss `tests/bot/boss_bot.gd` (giỏi/thường/kém, đếm cửa sổ thành công từng pha, thời gian trận, lượt chết; báo "đứng yên 45 s" là lỗi).
 - Quản Đốc: Húc qua bóng đá làm đá rơi ngay; Quét Xích 0,7 s / 48 px, combo chậm hơn. BUG-013: Ctrl+F3 lần đầu cổng boss không mở.

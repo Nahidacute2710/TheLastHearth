@@ -295,7 +295,7 @@ Hiện là hình khối tạm vẽ bằng code + 20 âm tạm `_placeholder` sin
 
 | ID | Asset | Kích thước | Khung | Ưu tiên | Placeholder | Prompt gợi ý |
 |---|---|---|---|---|---|---|
-| ASSET-130 | `vfx_attack_glint` tia lóe trắng trên vũ khí boss | 16×16 | 1×4 | P1 | Hình thoi trắng chớp 0,15 s | `small white four-point sparkle glint, pixel art` |
+| ASSET-130 | `vfx_attack_glint` tia lóe trắng trên vũ khí boss | 16×16 | 1×4 | P1 | Sao 4 cánh trắng + quầng sáng, sáng 0,35 s tới lúc ra đòn | `small white four-point sparkle glint, pixel art` |
 | ASSET-131 | `env_foreman_furnace` lò than (thường / đỏ rực / vỡ), `env_mine_hatch` cửa hầm, `env_foreman_podium` bục | 48×32 / 16×16 / 32×16 | lò 3×2 | P1 | Khối xám đỏ; ô tối; bục nâu | `old iron coal furnace glowing red, top-down` |
 | ASSET-132 | `vfx_falling_rock` bóng đá + đá rơi, `env_rubble` đá vụn, `vfx_burn_zone` vùng cháy, `itm_warmth_chunk` cục than ấm | 16×16 / 32×32 | 1×4 | P1 | Vòng đỏ dưới đất; khối xám; ô cam; hạt cam | `falling boulder shadow circle`, `burning coal patch on floor` |
 | ASSET-133 | `enm_chain_overseer`, `enm_hollow_demolisher`, `enm_brood_mother` (mini-boss, to hơn quái gốc) | 24×24 / 32×24 | đi 4×4, đánh 4×3 | P1 | Quái gốc phóng to ×1,25 đổi màu | `hollow mine overseer with a long chain whip`, `hollow miner carrying dynamite barrels`, `giant armoured coal beetle mother` |

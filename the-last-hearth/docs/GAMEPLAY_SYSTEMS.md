@@ -252,7 +252,7 @@
 
 ### 5.17 Boss theo vòng lặp: Quản Đốc Rỗng 3 pha (C3, 🧪 2026-12-12)
 - Thiết kế: `redesign/BOSSES.md` (✅ ĐÃ DUYỆT). Khung chung `BossEnemy` (Quản Đốc và Lão Gạc dùng chung). Mỗi pha có một **vòng lặp** (`BossLoop`): mỗi chu kỳ mở một **cửa sổ**; làm được hay không chỉ tạo **hiệu ứng tạm** (`TimedEffects`) tới chu kỳ sau. Đổi pha ở 70 % và 35 % máu: 2 s bất tử, đẩy Maren ra, một câu thoại, phòng đổi.
-- **Đòn thật có tia lóe trắng + tiếng "đinh" 0,15 s trước khi ra đòn** (`AttackGlint`); đòn giả cùng tư thế nhưng không lóe, không "đinh", khựng 0,4 s rồi ra đòn khác. Áp dụng mọi boss và mini-boss có `glint`.
+- **Đòn thật có tia lóe trắng (sao 4 cánh + quầng sáng, sáng tới lúc ra đòn) + tiếng "đinh" 0,35 s trước khi ra đòn** 🧪 (`AttackGlint`); đòn giả cùng tư thế nhưng không lóe, không "đinh", khựng 0,4 s rồi ra đòn khác. Áp dụng mọi boss và mini-boss có `glint`.
 - Thanh máu boss có 2 vạch pha; bên phải là đồng hồ vòng tròn của chu kỳ và nhãn vòng lặp (Lò / Ca / Đá), chuyển cam khi cửa sổ mở.
 - Quản Đốc: 260 máu. Đòn: Nện Xẻng (vòng đỏ, lấy đà 0,8 s), Húc (vạch đỏ, đâm tường/đá vụn thì choáng), Quét Xích (quạt 160°, tầm 48 px, 0,7 s). Sau mỗi đòn gần nghỉ 3 s mới đánh gần tiếp.
   - **Pha 1 Lò Than** (chu kỳ 18 s): Thợ Mỏ Mang Than (3 máu, viền cam, không đánh) ra từ 2 cửa hầm mỗi 5 s, đi về lò. Boss lùi về lò rồi nạp than 2,5 s (1,5 s nếu có thợ tới được lò). Đập lò 3 nhát / 1 đòn phá giáp (Bổ Giáp, Búa tụ cấp 2+) / Đỡ Lửa đòn boss lúc nạp → choáng 2 s, mất giáp, nhận +50 % sát thương 6 s. Để nạp xong → Nung Đỏ 8 s: nhanh 1,3×, mỗi Nện Xẻng để lại vùng cháy 4 s.
@@ -273,6 +273,7 @@
 | 2026-12-12 | 0.31 | C3.1–C3.2: mục 5.17 boss theo vòng lặp, Quản Đốc 3 pha |
 | 2026-12-12 | 0.32 | C3.3: mục 5.18 ba mini-boss mỏ thật |
 | 2026-12-12 | 0.33 | C3.4: Quét Xích 0,7 s / 48 px, combo chậm hơn, Húc qua bóng đá làm đá rơi ngay |
+| 2026-12-12 | 0.34 | Tia lóe đòn thật 0,15 → 0,35 s, to và sáng hơn (chủ dự án) |
 | 2026-12-12 | 0.30 | C2: mục 5.16 Mỏ cố định 3 tầng |
 | 2026-12-12 | 0.29 | Sau chơi thử C1: Hơi Ấm Lan thành vòng sưởi, Đuốc Gốc ném được, Bổ Giáp lấy đà 0,2 s + hit-stop 0,08 s |
 | 2026-12-12 | 0.28 | Phòng thử nghiệm sang phím `; bộ nhớ bấm đòn đặc biệt 0,2 s |
