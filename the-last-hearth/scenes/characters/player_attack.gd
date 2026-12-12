@@ -5,7 +5,8 @@ extends Node2D
 ## recovery. A press during a step is buffered and continues the combo when the step ends; a press
 ## after it continues it inside WeaponData.chain_window (or the rhythm window of the axe). The Smith
 ## Hammer charges instead (3 levels, see _charge_*). The special (right mouse button) is a
-## WeaponSpecial child created per weapon. Reads GameState.get_active_weapon() (forge upgrades).
+## WeaponSpecial child created per weapon; a special pressed mid-swing is buffered
+## (WeaponData.special_buffer) and fires as soon as the swing's active part ends. Reads GameState.get_active_weapon() (forge upgrades).
 
 signal attack_landed(hurtbox: HurtboxComponent)
 ## C1: a creature (not an ore vein or a trunk) was hit; `by_special` for the weapon special (Warmth).
@@ -31,6 +32,8 @@ const SPECIALS: Dictionary[StringName, String] = {
 
 ## Returns the global aim point (set by Player); used by hold-to-repeat.
 var aim_provider: Callable = Callable()
+## Asked before a buffered special fires (the player's state may have changed); true = allowed.
+var special_gate: Callable = Callable()
 ## Facts about the last step that went active (tests, bot, HUD).
 var last_swing_charged: bool = false
 var last_charge_level: int = 0
@@ -54,6 +57,9 @@ var _since_step_start: float = INF
 var _buffered: bool = false
 var _buffer_time: float = 0.0
 var _buffer_direction: Vector2 = Vector2.RIGHT
+## Seconds the buffered special press stays valid (< 0: none).
+var _special_buffer_left: float = -1.0
+var _special_buffer_direction: Vector2 = Vector2.RIGHT
 var _eager: bool = false
 var _attack_held: bool = false
 var _charge_held: float = -1.0
@@ -80,6 +86,8 @@ func _physics_process(delta: float) -> void:
 	_check_weapon(weapon)
 	_since_active_end += delta
 	_since_step_start += delta
+	if _special_buffer_left >= 0.0:
+		_special_buffer_left -= delta
 	if _arc_left > 0.0:
 		_arc_left -= delta
 		if _arc_left <= 0.0:
@@ -177,7 +185,12 @@ func get_charge_ratio() -> float:
 ## Special button pressed / released.
 func press_special(direction: Vector2) -> bool:
 	_check_weapon(GameState.get_active_weapon())
-	if _special == null or is_charging() or _phase in [Phase.STARTUP, Phase.ACTIVE]:
+	if _special == null or is_charging():
+		return false
+	if _phase in [Phase.STARTUP, Phase.ACTIVE]:
+		var weapon: WeaponData = GameState.get_active_weapon()
+		_special_buffer_left = weapon.special_buffer if weapon != null else 0.0
+		_special_buffer_direction = direction
 		return false
 	if _phase == Phase.RECOVERY:
 		_end_step()
@@ -191,6 +204,11 @@ func release_special() -> void:
 
 func get_special() -> WeaponSpecial:
 	return _special
+
+
+## True while a special press waits for the current swing to end (tests, HUD).
+func has_buffered_special() -> bool:
+	return _special_buffer_left >= 0.0
 
 
 ## True while the special keeps Maren from normal attacks (e.g. the cleaver is in the air).
@@ -243,6 +261,7 @@ func can_dodge() -> bool:
 func cancel_for_dodge() -> void:
 	cancel_charge()
 	_buffered = false
+	_special_buffer_left = -1.0
 	# A thrown knife keeps flying through a dodge; only a special Maren is performing is cancelled.
 	if _special != null and _special.is_busy():
 		_special.cancel()
@@ -270,6 +289,7 @@ func on_owner_hurt() -> bool:
 	var steady: bool = is_charging() and weapon != null and _charge_level >= weapon.charge_steady_level
 	cancel_charge()
 	_buffered = false
+	_special_buffer_left = -1.0
 	if _phase != Phase.IDLE:
 		_end_step()
 	return not steady
@@ -278,6 +298,7 @@ func on_owner_hurt() -> bool:
 func cancel_all() -> void:
 	cancel_charge()
 	_attack_held = false
+	_special_buffer_left = -1.0
 	if _special != null:
 		_special.cancel()
 	if _phase != Phase.IDLE:
@@ -353,6 +374,10 @@ func _advance_phase() -> void:
 			_phase = Phase.RECOVERY
 			_since_active_end = 0.0
 			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * weapon.timing_factor
+			if _special_buffer_left >= 0.0:
+				_fire_buffered_special()
+				queue_redraw()
+				return
 		Phase.RECOVERY:
 			_end_step()
 			if _buffered:
@@ -361,6 +386,16 @@ func _advance_phase() -> void:
 				_start_next(weapon, _buffer_direction, _buffer_time if weapon.rhythm_max > 0.0 else -1.0)
 				_attack_held = held
 	queue_redraw()
+
+
+## The swing's active part ended with a special press waiting: the special replaces the recovery
+## (a special may always cancel recovery) and the buffered combo press is dropped.
+func _fire_buffered_special() -> void:
+	_special_buffer_left = -1.0
+	if special_gate.is_valid() and not special_gate.call():
+		return
+	_buffered = false
+	press_special(_special_buffer_direction)
 
 
 func _end_step() -> void:

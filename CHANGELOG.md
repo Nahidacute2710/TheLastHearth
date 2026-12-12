@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C1.6 sửa — Phím debug và bộ nhớ bấm chuột phải (2026-12-12)
+- Phím debug không còn dùng F5–F12 trơn (F8 làm game tắt khi chạy từ editor): phòng thử nghiệm = `, Ctrl+` bất tử, Ctrl+0 chết, Ctrl+1–4 gọi Thợ Mỏ / Dơi Tro / Kẻ Ném Đá / Bọ Giáp.
+- Bấm chuột phải lúc đang vung: đòn đặc biệt ra ngay sau nhát (cửa sổ 0,2 s). Test mới trong `test_test_room.gd` (10).
+
 ### C1.6 — Phòng thử nghiệm, ô đặc biệt, gợi ý C1, bot phòng thử (2026-12-11)
 - F8 (bản debug): phòng thử nghiệm với 6 chướng ngại kỹ năng, hình nộm có giáp, đèn lồng, Bàn Thờ Lửa; phím 1–7 gọi từng loại quái, 8 hình nộm, 0 xóa quái, R đổi vũ khí, T mở mọi kỹ năng; số sát thương nổi (chỉ trong phòng); chết thì hồi máu.
 - HUD: ô đòn đặc biệt có bóng hồi chiêu. Gợi ý lần đầu: đặc biệt, tụ lực (Búa), kỹ năng, Bàn Thờ Lửa.

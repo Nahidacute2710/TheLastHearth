@@ -282,8 +282,10 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Đỡ đòn:** `HurtboxComponent.guard` (Callable) được hỏi trước khi nhận đòn; trả true = chặn.
 - Save v2 thêm trường không bắt buộc `"skills": {"unlocked": [id...], "equipped": {"move"|"combat"|"spell": id}}`; id lạ bị bỏ; Hơi Ấm không lưu.
 - 4 action mới (mục 8): `special`, `skill_move`, `skill_combat`, `skill_spell`.
-- **Phòng thử nghiệm (C1.6, debug):** `scenes/dungeon/test_room.tscn` (`TestRoom extends Level`, id `SceneRouter.TEST_ROOM`), dựng ô bằng code trong `_build_tiles()` trước `super._ready()`. `SceneRouter.is_expedition()` coi nó như chuyến đi (Hơi Ấm, HUD) nhưng `GameState` bỏ qua khi rời phòng (không sang ngày, không cất túi). `DebugTools.handle_debug_key(KEY_F8, ...)` mở phòng. `TrainingDummy extends Enemy` (không nhìn, không đánh). `DamageNumber` chỉ được tạo bởi `TestRoom` (nghe `hurt` của mọi quái thêm vào `_entities`). `SkillHud.get_special_state()` đọc `WeaponSpecial.get_cooldown_ratio()` mỗi frame.
-- **Bot phòng thử nghiệm:** `tests/bot/test_room_bot.gd` (SceneTree), vào bằng F8 rồi chỉ dùng input: 4 vũ khí × 7 loại quái + hình nộm, combo, đặc biệt, kỹ năng ngẫu nhiên; trượt khi có ERROR, vũ khí nào không hạ được quái, hoặc Bổ Giáp không mở giáp hình nộm.
+- **Phòng thử nghiệm (C1.6, debug):** `scenes/dungeon/test_room.tscn` (`TestRoom extends Level`, id `SceneRouter.TEST_ROOM`), dựng ô bằng code trong `_build_tiles()` trước `super._ready()`. `SceneRouter.is_expedition()` coi nó như chuyến đi (Hơi Ấm, HUD) nhưng `GameState` bỏ qua khi rời phòng (không sang ngày, không cất túi). `DebugTools.handle_debug_key(KEY_QUOTELEFT, ...)` mở phòng. `TrainingDummy extends Enemy` (không nhìn, không đánh). `DamageNumber` chỉ được tạo bởi `TestRoom` (nghe `hurt` của mọi quái thêm vào `_entities`). `SkillHud.get_special_state()` đọc `WeaponSpecial.get_cooldown_ratio()` mỗi frame.
+- **Phím debug và editor Godot 4.7 (2026-12-12):** game chạy từ editor nhận `scene:setup_scene` và tự gửi "dừng" cho editor khi bấm phím Stop (F8); khi chạy nhúng trong tab Game, F9 (tạm dừng) và F10 (khung kế) cũng bị game chuyển về editor (`scene/debugger/scene_debugger.cpp`). Shortcut so modifier chính xác (`InputEventKey::is_match`), nên Shift/Ctrl/Alt+F không bị bắt. Quy ước: **không dùng F5–F12 trơn** cho phím debug; test `test_debug_keys_avoid_editor_shortcuts` giữ quy ước.
+- **Bộ nhớ bấm đòn đặc biệt:** `PlayerAttack.press_special` lúc STARTUP/ACTIVE ghi nhận `WeaponData.special_buffer` giây; khi bước chuyển sang RECOVERY mà còn hạn thì `_fire_buffered_special()` hỏi `special_gate` (Player: trạng thái NORMAL, không đang dùng kỹ năng) rồi gọi `press_special` với hướng lúc bấm.
+- **Bot phòng thử nghiệm:** `tests/bot/test_room_bot.gd` (SceneTree), vào bằng phím ` rồi chỉ dùng input: 4 vũ khí × 7 loại quái + hình nộm, combo, đặc biệt, kỹ năng ngẫu nhiên; trượt khi có ERROR, vũ khí nào không hạ được quái, hoặc Bổ Giáp không mở giáp hình nộm.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -395,6 +397,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | C1.6 sửa | Quy ước phím debug tránh phím editor; bộ nhớ bấm đòn đặc biệt |
 | 2026-12-11 | C1.6 | Mục 6.16: phòng thử nghiệm, hình nộm, số sát thương, ô đặc biệt trên HUD, bot phòng thử nghiệm |
 | 2026-12-11 | C1.4 | Mục 6.16 lõi chiến đấu cải tổ: `AttackStep`, `HitEffects`, `WeaponSpecial`, `CombatArea`, kỹ năng (`SkillData`, `SkillLoadout`, `PlayerSkills`), né sát đòn, đỡ đòn, save `skills` |
 | 2026-12-11 | C1.1 | Input: thêm `special`, `skill_move`, `skill_combat`, `skill_spell` (13 action); save v2, save cũ thành `slot_1.v1.json` |

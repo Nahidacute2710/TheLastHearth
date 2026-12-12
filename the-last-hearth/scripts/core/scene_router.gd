@@ -6,7 +6,7 @@ const TAVERN: StringName = &"tavern"
 const DUNGEON: StringName = &"dungeon"
 ## R1: the Ash Forest (an expedition like the mine).
 const FOREST: StringName = &"forest"
-## C1.6: debug-only arena to try weapons and skills (F8). Counts as an expedition (Warmth, skills).
+## C1.6: debug-only arena to try weapons and skills (` key). Counts as an expedition (Warmth, skills).
 const TEST_ROOM: StringName = &"test_room"
 const FADE_DURATION: float = 0.25
 

@@ -387,10 +387,10 @@ ENEMY_TRAINING_DUMMY_NAME,Training Dummy,Hình Nộm Tập
 TESTROOM_HELP,"TEST ROOM
 1–7 enemies · 8 dummy · 0 clear
 R next weapon · T all skills + Warmth
-F8 reset · F3 back to the inn
+` reset · F3 back to the inn
 Altar (E): choose skills","PHÒNG THỬ
 1–7 gọi quái · 8 hình nộm · 0 dọn quái
 R đổi vũ khí · T mở hết kỹ năng + Hơi Ấm
-F8 làm lại phòng · F3 về quán
+` làm lại phòng · F3 về quán
 Bàn thờ (E): chọn kỹ năng"
 TESTROOM_UNLOCKED,"Every skill unlocked, Warmth full.","Đã mở mọi kỹ năng, Hơi Ấm đầy."

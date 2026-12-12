@@ -42,6 +42,7 @@ var _near_miss_given: bool = true
 
 func _ready() -> void:
 	_attack.aim_provider = get_aim_position
+	_attack.special_gate = _can_use_special
 	_attack.attack_landed.connect(_on_attack_landed)
 	_attack.creature_hit.connect(_on_creature_hit)
 	_hurtbox.evaded.connect(_on_evaded)
@@ -146,7 +147,7 @@ func release_attack(direction: Vector2) -> bool:
 
 ## Special button pressed (right mouse button): the carried weapon's special.
 func use_special(direction: Vector2) -> bool:
-	if state != State.NORMAL or _skills.is_busy():
+	if not _can_use_special():
 		return false
 	return _attack.press_special(direction)
 
@@ -393,3 +394,7 @@ func _on_enemy_died(_data: EnemyData, _at: Vector2) -> void:
 	if _kills_toward_heal >= every:
 		_kills_toward_heal = 0
 		_health.heal(1)
+
+
+func _can_use_special() -> bool:
+	return state == State.NORMAL and not _skills.is_busy()

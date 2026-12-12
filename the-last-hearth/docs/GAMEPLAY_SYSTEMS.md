@@ -231,11 +231,12 @@
 - 6 kỹ năng còn lại (C1.5): **Móc Xích** (15, hồi 3 s): xích bay tới 112 px theo hướng chuột, bắt vật đầu tiên trong dải rộng 12 px: vòng móc sắt kéo Maren qua (bay qua vực và hố tro), quái nhẹ bị kéo về sát Maren và choáng 0,5 s, quái có giáp/boss kéo Maren tới nó; trượt thì xích quay về (vẫn tốn). **Cầu Than** (25, hồi 8 s): dải than dài 64 px, rộng 12 px theo hướng chuột; hố tro dưới dải đi qua được 6 s; còn đứng trên hố lúc cầu vỡ thì rơi về đầu cầu và mất 1 máu. **Vết Than** (20, hồi 6 s): dấu lên quái gần chỗ ngắm nhất trong 96 px quanh Maren; 3 đòn kế của Maren trúng nó +1; sau 4 s hoặc khi nó chết, dấu nổ 2 sát thương bán kính 24; không có quái thì không dùng, không tốn. **Vòng Lửa** (40, hồi 12 s): vòng bán kính 40 theo Maren 3 s, quái trong vòng mất 1 máu mỗi 0,5 s, đạn bay vào cháy rụi, rễ khô sát vòng bắt lửa sau 3 s; Maren vẫn đi và đánh bình thường. **Đuốc Gốc** (25, hồi 20 s): cắm đuốc tại chỗ 30 s, xua Sương Tro bán kính 96, thắp đèn lồng (+15 Hơi Ấm mỗi đèn) và đốt rễ khô trong 64 px (cả từ xa); một đuốc mỗi lúc. **Hơi Ấm Lan** (60, hồi 20 s): đứng yên niệm 0,6 s rồi hồi 1 máu; bị đánh thì đứt, mất Hơi Ấm; đầy máu thì không dùng.
 - Chướng ngại (scene dùng lại ở `scenes/dungeon/obstacles/`, kích thước chỉnh bằng `size`): **màn tro** (Bước Tro), **tường nứt** (Nổ Than), **tường ảo** (Mắt Lửa: đi xuyên khi đang sáng), **vực** + **vòng móc** (Móc Xích), **hố tro** (Cầu Than, Móc Xích bay qua), **rễ khô** (Đuốc Gốc, hoặc Vòng Lửa đứng sát 3 s). Hồi chiêu gắn với ô, đổi kỹ năng trong ô không xóa hồi.
 - Cách mở kỹ năng (Tàn Lửa nhặt được) làm ở C4; trong C1 mở bằng phím debug ở phòng thử nghiệm.
+- **Bộ nhớ bấm đòn đặc biệt** 🧪: bấm chuột phải lúc đang vung (lấy đà hoặc trúng) trong vòng 0,2 s (`WeaponData.special_buffer`) trước khi hết phần trúng thì đòn đặc biệt ra ngay khi hết phần trúng, bỏ nhát nối đang chờ; hướng theo lúc bấm. Bấm sớm hơn thì bị bỏ. Né, bị đánh, đổi vũ khí xóa lần bấm chờ. Búa đang tụ lực không nhận.
 - HUD (C1.6): ô đầu tiên bên trái là **đòn đặc biệt** của vũ khí đang mang (phím chuột phải), bóng tối phủ theo thời gian hồi; ba ô kỹ năng bên cạnh.
 - Gợi ý lần đầu mới (C1.6): đòn đặc biệt (lần đầu đi chuyến), tụ lực (chỉ khi mang Búa), kỹ năng (khi mở kỹ năng đầu tiên), Bàn Thờ Lửa (ở quán khi đã có kỹ năng). Gợi ý "tụ lực" khi hạ quái đổi thành gợi ý đặc biệt.
 
 ### 5.15 Phòng thử nghiệm (C1.6, chỉ bản debug)
-- **F8** (ở bất kỳ đâu khi đang chơi) vào phòng thử nghiệm; bấm F8 lần nữa để dựng lại phòng. Không tính ngày, không lưu túi; chết thì hồi đầy máu tại chỗ. Ra bằng F3 (về quán).
+- Phím **`** (dấu huyền, cạnh số 1; trước là F8, đổi vì trùng phím Dừng của editor) ở bất kỳ đâu khi đang chơi: vào phòng thử nghiệm; bấm lần nữa để dựng lại phòng. Không tính ngày, không lưu túi; chết thì hồi đầy máu tại chỗ. Ra bằng F3 (về quán).
 - Sàn rộng 40×22 ô; 6 hốc ở tường trên, mỗi hốc chặn bằng một chướng ngại (màn tro, tường nứt, tường ảo, vực có vòng móc, hố tro, rễ khô); một hình nộm có giáp (500 máu, không đánh, hồi đầy 3 s sau đòn cuối), một đèn lồng, một Bàn Thờ Lửa.
 - Phím: **1–7** gọi Thợ Mỏ Rỗng, bầy Dơi Tro, Kẻ Ném Đá, Bọ Giáp Than, đàn Sói Tro, Gốc Rễ Rỗng, Đốm Tro; **8** đặt lại hình nộm; **0** xóa quái; **R** vũ khí kế tiếp (sở hữu cả 4); **T** mở mọi kỹ năng + Hơi Ấm 100 + xóa hồi chiêu. Bảng phím hiện góc trên phải.
 - Số sát thương nổi lên trên mọi quái (chỉ trong phòng này).
@@ -244,6 +245,7 @@
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-12 | 0.28 | Phòng thử nghiệm sang phím `; bộ nhớ bấm đòn đặc biệt 0,2 s |
 | 2026-12-11 | 0.27 | C1.6: ô đặc biệt trên HUD, gợi ý C1, mục 5.15 phòng thử nghiệm |
 | 2026-12-11 | 0.26 | C1.5: 6 kỹ năng còn lại, 6 loại chướng ngại |
 | 2026-12-11 | 0.25 | C1.4: mục 5.14 Hơi Ấm, 3 ô kỹ năng, Bàn Thờ Lửa, 4 kỹ năng đầu |

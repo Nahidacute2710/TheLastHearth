@@ -1,11 +1,11 @@
 class_name TestRoom
 extends Level
-## Debug test room (C1.6, debug builds only, F8): an open arena to try every weapon, special and
+## Debug test room (C1.6, debug builds only, ` backtick): an open arena to try every weapon, special and
 ## skill. Six alcoves along the top wall are each closed by one skill obstacle; an armoured
 ## training dummy and a lantern stand in the arena; a Fire Altar picks the skills. Hits show
 ## floating damage numbers (only here). Keys (shown on screen):
 ## 1–7 spawn one enemy of each kind · 8 new training dummy · 0 clear enemies
-## R next weapon (all owned) · T unlock every skill, Warmth 100, cooldowns reset · F8 reset the room
+## R next weapon (all owned) · T unlock every skill, Warmth 100, cooldowns reset · ` reset the room
 ## Dying here just refills health.
 
 const SIZE: Vector2i = Vector2i(40, 22)

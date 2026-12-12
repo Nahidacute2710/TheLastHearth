@@ -1,8 +1,11 @@
 extends Node
 ## Debug-only hotkeys for quick playtesting. Freed immediately in release builds.
-## F1: toggle EN/VI · F2: go to the mine · F3: go to the tavern
-## F4: heal to full · F9: kill the player · F10: spawn a Hollow Miner next to the player · F11: toggle god mode
-## F5: spawn an Ash Bat flock · F6: spawn a Hollow Thrower · F7: spawn a Coal Beetle (next to the player)
+## Plain F5–F12 are left free: a game run from the Godot 4.7 editor hands F8 (stop) and, in the
+## embedded Game view, F9 (suspend) and F10 (next frame) to the editor, and F5–F7/F11/F12 are editor
+## run/debug shortcuts. Editor shortcuts match modifiers exactly, so Shift/Ctrl/Alt+F keys are safe.
+## F1: toggle EN/VI · F2: go to the mine · F3: go to the tavern · F4: heal to full
+## ` (backtick): the test room (C1.6; again resets it) · Ctrl+`: toggle god mode · Ctrl+0: kill the player
+## Ctrl+1: spawn a Hollow Miner · Ctrl+2: an Ash Bat flock · Ctrl+3: a Hollow Thrower · Ctrl+4: a Coal Beetle
 ## Shift+F1: +5 Cave Mushroom in the bag · Shift+F2: +5 in the stash · Shift+F3: next day · Shift+F4: +50 gold
 ## Shift+F9: delete the save file · Shift+F10: +10 Ember Coal in the stash
 ## Shift+F11: raise the Hearth Flame to the next level for free · Shift+F5: own every weapon
@@ -15,7 +18,6 @@ extends Node
 ## Ctrl+F7: the lost mail bag quest: start it, or (when active) put the mail bag in the bag (S3)
 ## Ctrl+F9: show the first-play hints again (clears the hint flags) · Ctrl+F10: replay the intro (S4)
 ## Alt+F keys (Lô Rừng Tro): see forest_debug_tools.gd.
-## F8 (C1.6): the test room (weapons, skills, obstacles, armoured dummy); F8 again resets it.
 ## Ctrl+F1: reach the demo goal (Foreman beaten, Hearth level 4, screen not seen yet); the screen opens in the tavern (S5)
 
 const MineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
@@ -62,7 +64,7 @@ func handle_debug_key(keycode: Key, shift: bool, ctrl: bool) -> void:
 		_handle_ctrl_key(keycode)
 		return
 	match keycode:
-		KEY_F8:
+		KEY_QUOTELEFT:
 			SceneRouter.go_to(SceneRouter.TEST_ROOM, &"default")
 			print("Debug: test room")
 		KEY_F1:
@@ -77,24 +79,6 @@ func handle_debug_key(keycode: Key, shift: bool, ctrl: bool) -> void:
 			var player: Player = _get_player()
 			if player != null:
 				player.heal_full()
-		KEY_F9:
-			var player: Player = _get_player()
-			if player != null:
-				player.get_health().take_damage(9999)
-		KEY_F10:
-			_spawn_enemy(MINER_SCENE, SPAWN_OFFSET)
-		KEY_F5:
-			_spawn_enemy(BAT_FLOCK_SCENE, FAR_SPAWN_OFFSET)
-		KEY_F6:
-			_spawn_enemy(THROWER_SCENE, FAR_SPAWN_OFFSET)
-		KEY_F7:
-			_spawn_enemy(BEETLE_SCENE, FAR_SPAWN_OFFSET)
-		KEY_F11:
-			var player: Player = _get_player()
-			if player != null:
-				player.set_god_mode(not player.is_god_mode())
-				print("Debug: god mode = %s" % player.is_god_mode())
-
 
 func _handle_shift_key(keycode: Key) -> void:
 	match keycode:
@@ -138,6 +122,23 @@ func _get_player() -> Player:
 
 func _handle_ctrl_key(keycode: Key) -> void:
 	match keycode:
+		KEY_QUOTELEFT:
+			var player: Player = _get_player()
+			if player != null:
+				player.set_god_mode(not player.is_god_mode())
+				print("Debug: god mode = %s" % player.is_god_mode())
+		KEY_0:
+			var player: Player = _get_player()
+			if player != null:
+				player.get_health().take_damage(9999)
+		KEY_1:
+			_spawn_enemy(MINER_SCENE, SPAWN_OFFSET)
+		KEY_2:
+			_spawn_enemy(BAT_FLOCK_SCENE, FAR_SPAWN_OFFSET)
+		KEY_3:
+			_spawn_enemy(THROWER_SCENE, FAR_SPAWN_OFFSET)
+		KEY_4:
+			_spawn_enemy(BEETLE_SCENE, FAR_SPAWN_OFFSET)
 		KEY_F2:
 			var seed_value: int = int(MineScript.get("last_seed"))
 			MineScript.set("next_seed", seed_value)

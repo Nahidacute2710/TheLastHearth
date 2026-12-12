@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## C1.6: the debug test room (F8): obstacles, armoured dummy, enemy keys, weapon/skill keys,
+## C1.6: the debug test room (` key): obstacles, armoured dummy, enemy keys, weapon/skill keys,
 ## floating damage numbers, death refill. Also the C1 first-play hints.
 
 
@@ -18,7 +18,7 @@ func _body() -> Player:
 func _enter() -> void:
 	await start_main()
 	var debug: Node = main.find_child("DebugTools", true, false)
-	debug.call("handle_debug_key", KEY_F8, false, false)
+	debug.call("handle_debug_key", KEY_QUOTELEFT, false, false)
 	await wait(0.8)
 
 
@@ -28,7 +28,7 @@ func _skill_hud() -> Control:
 
 func test_f8_opens_the_room_with_dummy_obstacles_and_hud() -> void:
 	await _enter()
-	check_eq(router().get("current_level_id"), &"test_room", "F8 goes to the test room")
+	check_eq(router().get("current_level_id"), &"test_room", "` goes to the test room")
 	var room: TestRoom = _room()
 	check(room.dummy != null and room.dummy.data.super_armor, "an armoured dummy stands there")
 	check_eq(room.obstacles.size(), 6, "six skill obstacles")
@@ -145,3 +145,73 @@ func test_c1_first_play_hints() -> void:
 	router().call("go_to", &"tavern", &"cellar_door")
 	await wait(0.8)
 	check(banner.get_queue().has(&"altar") or banner.get_current() == &"altar", "altar hint in the tavern")
+
+func test_debug_keys_avoid_editor_shortcuts() -> void:
+	await start_main()
+	var debug: Node = main.find_child("DebugTools", true, false)
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	var enemies_before: int = tree.get_nodes_in_group(&"enemies").size()
+	# A game run from the editor hands plain F8/F9/F10 to the editor; F5–F12 must do nothing here.
+	for key: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]:
+		debug.call("handle_debug_key", key, false, false)
+	await wait_physics(3)
+	check_eq(router().get("current_level_id"), &"dungeon", "no plain F5–F12 key changes the level")
+	check(not _body().is_dead(), "none kills Maren")
+	check(not _body().is_god_mode(), "none toggles god mode")
+	check_eq(tree.get_nodes_in_group(&"enemies").size(), enemies_before, "none spawns enemies")
+	for key: Key in [KEY_1, KEY_2, KEY_3, KEY_4]:
+		debug.call("handle_debug_key", key, false, true)
+	await wait_physics(3)
+	check(tree.get_nodes_in_group(&"enemies").size() >= enemies_before + 4, "Ctrl+1–4 spawn miner, bats, thrower, beetle")
+	debug.call("handle_debug_key", KEY_QUOTELEFT, false, true)
+	check(_body().is_god_mode(), "Ctrl+` toggles god mode")
+	debug.call("handle_debug_key", KEY_QUOTELEFT, false, true)
+	debug.call("handle_debug_key", KEY_0, false, true)
+	check(_body().is_dead(), "Ctrl+0 kills Maren")
+	await wait(1.5)
+	check_eq((main.find_child("HUD", true, false) as Node).get("current_health"), _body().get_health().current_health, "HUD follows the health")
+
+
+func test_special_pressed_mid_swing_fires_after_the_swing() -> void:
+	await _enter()
+	var room: TestRoom = _room()
+	_state().call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	_body().global_position = room.dummy.global_position + Vector2(-20, 8)
+	_body().reset_physics_interpolation()
+	await wait_physics(3)
+	var attack: PlayerAttack = _body().get_attack()
+	check(_body().attack_towards(Vector2.RIGHT), "a swing starts")
+	check(not _body().use_special(Vector2.RIGHT), "the special cannot start mid-swing")
+	check(attack.has_buffered_special(), "but the press is remembered")
+	await wait(0.25)
+	check(not attack.has_buffered_special(), "the buffer is used")
+	check(attack.get_special().is_busy(), "Armor Break starts right after the swing")
+	await wait(0.6)
+	check(attack.get_special().get_cooldown_ratio() > 0.0, "and goes on cooldown")
+	check(room.dummy.is_armor_broken(), "and broke the dummy's armour")
+	check((_skill_hud().call("get_special_state") as Dictionary)["cooldown"] > 0.0, "HUD shows the special cooling down")
+
+
+func test_special_buffer_expires_and_a_dodge_drops_it() -> void:
+	await _enter()
+	_state().call("equip_weapon", load("res://data/items/smith_hammer.tres"))
+	await wait_physics(3)
+	var attack: PlayerAttack = _body().get_attack()
+	var hammer: WeaponData = _state().call("get_active_weapon")
+	check(hammer.combo.size() > 0 and hammer.combo[0].startup > hammer.special_buffer, "the hammer winds up longer than the buffer")
+	_body().press_attack(Vector2.RIGHT)
+	_body().release_attack(Vector2.RIGHT)  # a tap: an uncharged swing
+	check(attack.is_swinging(), "a slow swing starts")
+	_body().use_special(Vector2.RIGHT)
+	check(attack.has_buffered_special(), "pressed during the wind-up")
+	await wait(hammer.special_buffer + 0.05)
+	check(not attack.has_buffered_special(), "an early press expires")
+	await wait(1.0)
+	check_eq(attack.get_special().get_cooldown_ratio(), 0.0, "the slam did not fire on its own")
+	_body().press_attack(Vector2.RIGHT)
+	_body().release_attack(Vector2.RIGHT)
+	_body().use_special(Vector2.RIGHT)
+	check(attack.has_buffered_special(), "pressed again mid-swing")
+	attack.cancel_for_dodge()
+	check(not attack.has_buffered_special(), "a dodge drops the buffered press")

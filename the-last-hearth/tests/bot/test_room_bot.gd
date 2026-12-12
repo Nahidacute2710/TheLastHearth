@@ -1,5 +1,5 @@
 extends SceneTree
-## C1.6: narrow-scope bot for the combat test room. Enters with F8 and plays only through input
+## C1.6: narrow-scope bot for the combat test room. Enters with ` (backtick) and plays only through input
 ## (keys, actions, pointer): every weapon against every enemy kind, with combos, specials and skills,
 ## then a round on the armoured dummy. Fails on any engine/script error or if nothing could be killed.
 ## Usage (from the-last-hearth/):
@@ -86,7 +86,7 @@ func _process(delta: float) -> bool:
 	_input.call(&"tick")
 	_error_lines.append_array((_errors as Object).call(&"take"))
 	if _frames == 30:
-		_key(KEY_F8)
+		_key(KEY_QUOTELEFT)
 		return false
 	if _frames < 90:
 		return false
@@ -112,7 +112,7 @@ func _step_limit() -> float:
 	return DUMMY_TIME if _plan[_step]["kind"] < 0 else float(args["fight"])
 
 
-## Each step starts in a fresh room (F8): a skill may have left Maren in an alcove.
+## Each step starts in a fresh room (`): a skill may have left Maren in an alcove.
 func _next_step() -> void:
 	_input.call(&"release_all")
 	_step += 1
@@ -120,7 +120,7 @@ func _next_step() -> void:
 	if _step >= _plan.size():
 		_finish()
 		return
-	_key(KEY_F8)
+	_key(KEY_QUOTELEFT)
 	_setup_wait = SETUP_FRAMES
 
 

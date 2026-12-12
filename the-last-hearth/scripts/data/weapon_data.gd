@@ -70,6 +70,8 @@ extends ItemData
 @export var special_id: StringName = &""
 ## Seconds before the special can be used again.
 @export var special_cooldown: float = 6.0
+## A special pressed this long before the current step's swing ends fires right after it (input buffer).
+@export var special_buffer: float = 0.2
 
 @export_group("Dodge")
 ## The dodge also cancels a step's startup (Kitchen Cleaver); every weapon's dodge cancels recovery.
