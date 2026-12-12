@@ -859,132 +859,13 @@ func _on_fire_lit(_at: Vector2) -> void:
 
 ## Saved data (see SaveManager). The bag is not saved: saves only happen in the tavern, where it is empty.
 func to_dict() -> Dictionary:
-	var served: Dictionary = {}
-	for customer_id: StringName in customer_served_day:
-		served[String(customer_id)] = customer_served_day[customer_id]
-	return {
-		"day": day,
-		"gold": gold,
-		"equipped_weapon": String(equipped_weapon.id) if equipped_weapon != null else "",
-		"owned_weapons": owned_weapons.map(func(id: StringName) -> String: return String(id)),
-		"stash": stash.to_array(),
-		"customer_served_day": served,
-		"max_health_buff": max_health_buff,
-		"food_buff": String(food_buff.id) if food_buff != null else "",
-		"hearth_level": hearth_level,
-		"hearth_letters": hearth_letters.map(func(key: StringName) -> String: return String(key)),
-		"foreman_defeated": foreman_defeated,
-		"antler_defeated": antler_defeated,
-		"weapon_levels": _weapon_levels_to_dict(),
-		"affinity": _affinity_to_dict(),
-		"quests": _quests_to_dict(),
-		"forge_discount_percent": forge_discount_percent,
-		"story_flags": story_flags.map(func(flag: StringName) -> String: return String(flag)),
-		"play_time": snappedf(play_time, 0.1),
-		"unlocked_areas": unlocked_areas.map(func(id: StringName) -> String: return String(id)),
-		"inn_rooms": inn.to_save(),
-		"bonfire_warmth": bonfire_warmth,
-		"skills": skills.to_save(),
-	}
+	return GameStateCodec.encode(self)
 
 
 ## Applies data that SaveManager already validated. Replaces the whole session: nothing from the
 ## game that was running is kept.
 func from_dict(data: Dictionary) -> void:
 	_clear_session()
-	day = maxi(int(data["day"]), 1)
-	gold = maxi(int(data["gold"]), 0)
-	var weapon_id: StringName = StringName(str(data["equipped_weapon"]))
-	equipped_weapon = ItemDB.get_item(weapon_id) as WeaponData if weapon_id != &"" else null
-	# Saves from before L3 have no owned list: the equipped weapon is the only one owned.
-	for id: Variant in data.get("owned_weapons", []) as Array:
-		var owned_id: StringName = StringName(str(id))
-		if ItemDB.get_item(owned_id) is WeaponData and not owned_weapons.has(owned_id):
-			owned_weapons.append(owned_id)
-	if equipped_weapon != null and not owned_weapons.has(equipped_weapon.id):
-		owned_weapons.append(equipped_weapon.id)
-	stash.load_array(data["stash"] as Array)
-	var served: Dictionary = data.get("customer_served_day", {}) as Dictionary
-	for customer_id: Variant in served:
-		customer_served_day[StringName(str(customer_id))] = int(served[customer_id])
-	max_health_buff = maxi(int(data.get("max_health_buff", 0)), 0)
-	# Saves from before L5 only have max_health_buff: that was always the Mushroom Stew.
-	var food_id: StringName = StringName(str(data.get("food_buff", "")))
-	if food_id == &"" and max_health_buff > 0:
-		food_id = &"mushroom_stew"
-	food_buff = ItemDB.get_item(food_id) if food_id != &"" else null
-	max_health_buff = food_buff.buff_max_health if food_buff != null else 0
-	# Saves from before VS-E1 have no hearth fields: level 1, no letters.
-	hearth_level = clampi(int(data.get("hearth_level", 1)), 1, HEARTH_TABLE.max_level())
-	for key: Variant in data.get("hearth_letters", []) as Array:
-		var letter: StringName = StringName(str(key))
-		if not hearth_letters.has(letter):
-			hearth_letters.append(letter)
-	# ember_trade_day / ember_trade_count (L0 trade, removed in S0) in old saves are ignored.
-	# Saves from before S0 have no forge levels: nothing upgraded. Unknown weapons are dropped.
-	var levels: Dictionary = data.get("weapon_levels", {}) as Dictionary
-	for key: Variant in levels:
-		var weapon: WeaponData = ItemDB.get_item(StringName(str(key))) as WeaponData
-		if weapon != null:
-			var level: int = clampi(int(levels[key]), 0, weapon.max_forge_level())
-			if level > 0:
-				weapon_levels[weapon.id] = level
-	foreman_defeated = bool(data.get("foreman_defeated", false))
-	antler_defeated = bool(data.get("antler_defeated", false))
-	# Saves from before R0 have no area list: beating the Foreman is what opens the forest.
-	for id: Variant in data.get("unlocked_areas", []) as Array:
-		unlock_area(StringName(str(id)), false)
-	if foreman_defeated:
-		unlock_area(FOREST_AREA, false)
-	# Saves from before R5 have no inn: empty rooms for the Hearth level.
-	inn.from_save(data.get("inn_rooms", []))
-	bonfire_warmth = bool(data.get("bonfire_warmth", false))
-	skills.from_save(data.get("skills", {}))
+	GameStateCodec.decode(self, data)
 	_sync_inn_rooms()
-	# Saves from before S5 have no play time.
-	play_time = maxf(float(data.get("play_time", 0.0)), 0.0)
-	# Saves from before S3 have no quests. Unknown quest ids are dropped.
-	var quests: Dictionary = data.get("quests", {}) as Dictionary
-	for key: Variant in quests:
-		var quest: QuestData = QuestBook.get_quest(StringName(str(key)))
-		if quest != null:
-			quest_states[quest.id] = clampi(int(quests[key]), QuestData.State.NONE, QuestData.State.DONE)
-	# Saves from before S2 have no affinity.
-	var bonds: Dictionary = data.get("affinity", {}) as Dictionary
-	for key: Variant in bonds:
-		affinity[StringName(str(key))] = maxi(int(bonds[key]), 0)
-	forge_discount_percent = clampi(int(data.get("forge_discount_percent", 0)), 0, 50)
-	# Saves from before S1 have no story flags.
-	for flag: Variant in data.get("story_flags", []) as Array:
-		set_flag(StringName(str(flag)))
-	# Saves from before S4 never saw the intro or the hints: the fire is already lit.
-	if not has_flag(INTRO_SEEN_FLAG):
-		mark_intro_seen(false)
-		for hint: StringName in HINT_IDS:
-			set_flag(StringName("hint_" + String(hint)))
-	# Every level reached reveals its letter part, even if the saved list missed it.
-	for letter: StringName in HEARTH_TABLE.letters_up_to(hearth_level):
-		if not hearth_letters.has(letter):
-			hearth_letters.append(letter)
 	_notify_session_changed()
-
-
-func _weapon_levels_to_dict() -> Dictionary:
-	var result: Dictionary = {}
-	for id: StringName in weapon_levels:
-		result[String(id)] = weapon_levels[id]
-	return result
-
-
-func _affinity_to_dict() -> Dictionary:
-	var result: Dictionary = {}
-	for id: StringName in affinity:
-		result[String(id)] = affinity[id]
-	return result
-
-
-func _quests_to_dict() -> Dictionary:
-	var result: Dictionary = {}
-	for id: StringName in quest_states:
-		result[String(id)] = quest_states[id]
-	return result
