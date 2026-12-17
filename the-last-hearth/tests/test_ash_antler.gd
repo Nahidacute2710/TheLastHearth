@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
 ## R4 (Lô Rừng Tro): the Ash Antler, boss of the Ash Forest. Fixed boss room at the end of the forest,
-## 64×64 sprite, 2 phases; antler sweep (sector), charge stopped by trees (stun), calls 2 Ash Wolves.
-## Its antlers light the fog; phase 2 thickens the fog. First kill: letter part, smoked stew recipe,
-## lots of Ash Wood.
+## 64×64 sprite; antler sweep (sector), charge stopped by trees (stun), calls 2 Ash Wolves. Its
+## antlers light the fog. First kill: letter part, smoked stew recipe, lots of Ash Wood.
+## C5.2: the three looping phases are in test_antler_loops.gd.
 
 const AshForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
 const SEED: int = 5
@@ -70,7 +70,7 @@ func test_antler_looks_and_sounds_its_own() -> void:
 		check(data.get(field) != foreman.get(field), "%s differs from the Foreman's" % field)
 	check_eq(foreman.slam_windup_sfx, &"boss_slam_windup", "the Foreman keeps its sounds")
 	check_eq(foreman.slam_arc_degrees, 360.0, "the Foreman keeps its round slam")
-	# C3: the Foreman has 3 phases (260); the Antler gets its own 3 phases and 320 in C5.
+	# C3: the Foreman has 3 phases (260); the Antler gets its own 3 phases in C5 (290 after the boss bot).
 	check(data.max_health > 0, "the Antler has its own health")
 	scene.free()
 	TranslationServer.set_locale("vi")
@@ -95,7 +95,19 @@ func test_antler_fire_lights_the_dark() -> void:
 	var fog: AshFog = _fog()
 	check(fog.is_point_lit(boss.global_position), "the boss stands in its own light")
 	check(boss.visible, "so it is visible in the dark room")
-	check(not fog.is_point_lit(boss.global_position + Vector2(0, -boss.light_radius - 60)), "the light has an edge")
+	# C5.2: the arena lanterns light their own spots; pick a point far from both.
+	var lanterns: Array[Lantern] = boss.arena_props.get_lanterns()
+	var dark_spot: Vector2 = Vector2.INF
+	for angle: float in [0.0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6]:
+		var spot: Vector2 = boss.global_position + Vector2.from_angle(angle) * (boss.light_radius + 20.0)
+		if not boss.arena.has_point(spot) or spot.distance_to(player().global_position) < 120.0:
+			continue
+		if lanterns.all(func(l: Lantern) -> bool: return l.global_position.distance_to(spot) > 70.0):
+			dark_spot = spot
+			break
+	check(dark_spot != Vector2.INF, "a spot between the lanterns")
+	if dark_spot != Vector2.INF:
+		check(not fog.is_point_lit(dark_spot), "the light has an edge")
 
 
 func test_sweep_is_aimed_and_hurts_in_front_only() -> void:
@@ -183,23 +195,6 @@ func test_a_called_wolf_freed_mid_list_is_dropped() -> void:
 	check_eq(boss.get_alive_minions(), 1, "the freed wolf leaves the list")
 	await wait_physics(5)
 	check_eq(boss.get_alive_minions(), 1, "no error after a frame")
-
-
-func test_phase_two_thickens_the_fog() -> void:
-	var boss: AshAntler = await _at_boss_gate()
-	_teleport(boss.arena.get_center() + Vector2(-80, 0))
-	await wait(0.2)
-	boss.set("_summon_cooldown_left", 99.0)
-	var fog: AshFog = _fog()
-	var sight: float = fog.get_vision_radius()
-	_played().clear()
-	boss.get_health().take_damage(boss.get_health().max_health / 2)
-	check_eq(boss.phase, 2, "phase 2 at half health")
-	check(_played().has(&"antler_roar"), "roar on phase 2")
-	check(fog.get_vision_radius() < sight * 0.7, "Maren sees less (%.0f → %.0f)" % [sight, fog.get_vision_radius()])
-	check(boss.get_light_radius() < boss.light_radius, "the antler light shrinks")
-	await wait_physics(2)
-	check(fog.is_point_lit(boss.global_position), "the boss is still lit by its antlers")
 
 
 func test_first_kill_rewards_then_wood_only() -> void:

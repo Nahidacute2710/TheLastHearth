@@ -89,6 +89,8 @@ signal sfx_requested(id: StringName)
 
 ## C1: Warmth bar changed (run-only resource spent on skills).
 signal warmth_changed(value: int, maximum: int)
+## C5: Warmth stops filling for `seconds` (the Ash Antler's fire ring hit Maren).
+signal warmth_frozen(seconds: float)
 ## C1: unlocked or equipped skills changed (altar, unlock, load).
 signal skills_changed
 ## C1: the "Mắt Lửa" skill started or ended.

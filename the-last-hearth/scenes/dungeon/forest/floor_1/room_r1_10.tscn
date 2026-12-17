@@ -4,7 +4,7 @@
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_forest_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="3_lantern"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="4_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="5_ash_wolf"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/ash_alpha.tscn" id="5_ash_alpha"]
 [ext_resource type="Resource" path="res://data/items/ash_wolf_meat.tres" id="6_ash_wolf_meat"]
 
 [node name="ForestRoom_R1_10" type="Node2D"]
@@ -27,9 +27,9 @@ position = Vector2(88, 76)
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("4_mini_boss_spawn")
-enemy_scene = ExtResource("5_ash_wolf")
+enemy_scene = ExtResource("5_ash_alpha")
 flag_id = &"miniboss_r1_10"
-health_factor = 4.0
+health_factor = 1.0
 size_factor = 1.25
 name_key = &"MINIBOSS_ASH_ALPHA"
 grants = PackedStringArray("key_ash_bark")

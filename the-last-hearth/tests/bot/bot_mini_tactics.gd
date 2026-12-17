@@ -33,6 +33,8 @@ var _last_swing: float = 0.0
 var _plan_roll: float = 0.0
 var _plan_roll_at: float = -99.0
 var _hatch_dodged: Dictionary = {}
+var _lines_seen: Dictionary = {}
+var _lure_rolled: bool = false
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_goal: Vector2 = Vector2.INF
 var _path_age: float = 0.0
@@ -52,7 +54,7 @@ func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Diction
 ## One frame of fighting `boss` (a mini-boss Enemy).
 func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	time += delta
-	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player):
+	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player):
 		return
 	if follows_plan() and loop_move(level, player, boss, delta):
 		return
@@ -88,6 +90,29 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 			var fuse: FuseLine = demolisher.fuse
 			hit(level, player, fuse, delta, boss, fuse.global_position + fuse.direction * fuse.length * 0.3)
 			return true
+	elif boss is AshAlpha:
+		var alpha: AshAlpha = boss as AshAlpha
+		if alpha.is_ring_up():
+			var wolf: Node2D = _nearest(player, alpha.ring.get_wolves())
+			if wolf != null:
+				hit(level, player, wolf, delta, boss)
+				return true
+	elif boss is ElderRoot:
+		var heart: HeartRoot = (boss as ElderRoot).get_lit_heart()
+		if heart != null:
+			hit(level, player, heart, delta, boss)
+			return true
+	elif boss is MotherWisp:
+		var mother: MotherWisp = boss as MotherWisp
+		if mother.split:
+			var core: WispSpark = mother.get_core()
+			if core != null:
+				hit(level, player, core, delta, boss)
+			else:
+				_input.call(&"stop")
+			return true
+	elif boss is AshAntler:
+		return _antler_loop(level, player, boss as AshAntler, delta)
 	elif boss is BroodMother:
 		var brood: BroodMother = boss as BroodMother
 		if brood.flipped_over:
@@ -101,9 +126,55 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 
 
 ## Lit side fuses: cut the one nearest Maren if it is close, else walk out of the blasts.
+## C5.2 Ash Antler: relight the dark lanterns in the window; stand behind a dry tree during the lure
+## charge; roll through the fire ring as it reaches Maren.
+func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) -> bool:
+	var props: AntlerArena = boss.arena_props
+	if props == null:
+		return false
+	var ring: FireRing = boss.get_ring()
+	if ring != null:
+		var gap: float = ring.global_position.distance_to(player.global_position) - ring.radius
+		if gap > 0.0 and gap < 14.0 and not ring.is_on_island(player.global_position):
+			_input.call(&"move", ring.global_position - player.global_position)
+			_input.call(&"tap", &"dodge")
+			return true
+		return false
+	if boss.phase == 1 and boss.loop != null and boss.loop.is_window_open():
+		var lantern: Lantern = null
+		for dark: Lantern in props.dark_lanterns():
+			if lantern == null or dark.global_position.distance_to(player.global_position) < lantern.global_position.distance_to(player.global_position):
+				lantern = dark
+		if lantern != null:
+			if player.global_position.distance_to(lantern.global_position) > 16.0:
+				walk(level, player, lantern.global_position + lantern.global_position.direction_to(boss.arena.get_center()) * 10.0, delta)
+			else:
+				_input.call(&"stop")
+				_input.call(&"tap", &"interact")
+			return true
+	if boss.is_luring() and boss.state == Enemy.State.WINDUP:
+		var best: DeadTree = null
+		for tree: DeadTree in props.standing_trees():
+			if best == null or tree.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
+				best = tree
+		if best != null:
+			var spot: Vector2 = best.global_position + boss.global_position.direction_to(best.global_position) * 22.0
+			if player.global_position.distance_to(spot) > 4.0:
+				if boss.glint != null and boss.glint.is_showing() and not _lure_rolled and player.global_position.distance_to(spot) > 10.0:
+					# Not behind the tree in time: the charge is locked in, roll off its line.
+					_lure_rolled = true
+					_input.call(&"move", (player.global_position - boss.global_position).orthogonal())
+					_input.call(&"tap", &"dodge")
+					dodges += 1
+					return true
+				walk(level, player, spot, delta)
+			else:
+				_input.call(&"stop")
+			return true
+	_lure_rolled = false
+	return false
 
 
-## Lit side fuses: cut the one nearest Maren if it is close, else walk out of the blasts.
 func _escape_barrels(level: Node, player: Player, spots: Array[Vector2], boss: HollowDemolisher, delta: float) -> bool:
 	var radius: float = (boss.data as MiniBossData).blast_radius + 10.0
 	var threat: Vector2 = Vector2.INF
@@ -159,6 +230,9 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 func dodge(player: Player, boss: Enemy) -> bool:
 	# The Demolisher's throws are dodged as rocks; only its kick is dodged here.
 	var winding: bool = boss.state == Enemy.State.WINDUP and (not boss is HollowDemolisher or bool(boss.get(&"_kicking")))
+	# The Antler's lure charge is met behind a tree, not dodged.
+	if boss is AshAntler and (boss as AshAntler).is_luring():
+		winding = false
 	if winding and not _was_winding:
 		_windup_serial += 1
 		var feint: bool = bool(boss.call(&"is_feinting"))
@@ -173,6 +247,8 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	if w.is_empty() or w["done"] or not w["will"]:
 		return false
 	var danger: float = 200.0 if boss is BroodMother else 120.0
+	if boss is AshAntler and (boss as AshAntler).current_attack == BossEnemy.Attack.CHARGE:
+		danger = boss.data.dash_speed * boss.data.dash_time + 30.0  # the charge crosses the arena
 	if boss.global_position.distance_to(player.global_position) > danger:
 		return false
 	var glint_seen: bool = boss.glint != null and boss.glint.is_showing()
@@ -219,9 +295,6 @@ func dodge_rock(player: Player) -> bool:
 
 
 ## A swelling hatchling next to Maren: roll away after the glint (style's dodge chance).
-
-
-## A swelling hatchling next to Maren: roll away after the glint (style's dodge chance).
 func dodge_hatchling(player: Player) -> bool:
 	for enemy: Node in player.get_tree().get_nodes_in_group(&"enemies"):
 		if not enemy is CoalHatchling or (enemy as Enemy).state != Enemy.State.WINDUP:
@@ -237,6 +310,26 @@ func dodge_hatchling(player: Player) -> bool:
 		_input.call(&"tap", &"dodge")
 		dodges += 1
 		return true
+	return false
+
+
+## The Elder's chasing roots: a marked spot under Maren about to burst → roll across the line
+## (it turns slowly, so a sidestep loses it). Style's dodge chance per line.
+func dodge_root_line(player: Player) -> bool:
+	for node: Node in player.get_tree().get_nodes_in_group(&"root_lines"):
+		var line: RootLine = node as RootLine
+		var id: int = line.get_instance_id()
+		if not _lines_seen.has(id):
+			_lines_seen[id] = _rng.randf() < float(_style["dodge"])
+		if not bool(_lines_seen[id]):
+			continue
+		for spot: Vector2 in line.pending_spots():
+			if spot.distance_to(player.global_position) > RootLine.BURST_RADIUS + 8.0:
+				continue
+			_input.call(&"move", line.direction.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0))
+			_input.call(&"tap", &"dodge")
+			dodges += 1
+			return true
 	return false
 
 

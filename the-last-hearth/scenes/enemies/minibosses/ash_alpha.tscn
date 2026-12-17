@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/ash_alpha.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/ash_alpha.tres" id="3_data"]
+
+[node name="AshAlpha" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")

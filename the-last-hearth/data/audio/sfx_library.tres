@@ -92,6 +92,24 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_egg_hatch_placeholder.wav" id="90_egg_hatch"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_furnace_alarm_placeholder.wav" id="92_furnace_alarm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_beetle_flip_placeholder.wav" id="91_beetle_flip"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_alpha_howl_placeholder.wav" id="93_alpha_howl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_alpha_whimper_placeholder.wav" id="94_alpha_whimper"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_alpha_snarl_placeholder.wav" id="95_alpha_snarl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_heart_glow_placeholder.wav" id="96_heart_glow"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_root_retreat_placeholder.wav" id="97_root_retreat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_split_placeholder.wav" id="98_wisp_split"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_puff_placeholder.wav" id="99_wisp_puff"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_spit_placeholder.wav" id="100_wisp_spit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_recall_placeholder.wav" id="101_wisp_recall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_dim_placeholder.wav" id="102_wisp_dim"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wisp_merge_placeholder.wav" id="103_wisp_merge"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_lantern_snuff_placeholder.wav" id="104_lantern_snuff"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_lantern_relight_placeholder.wav" id="105_lantern_relight"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_tree_fall_placeholder.wav" id="106_tree_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_ring_placeholder.wav" id="107_antler_ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_dim_placeholder.wav" id="108_antler_dim"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_blaze_placeholder.wav" id="109_antler_blaze"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_stomp_placeholder.wav" id="110_antler_stomp"]
 
 [resource]
 script = ExtResource("1_script")
@@ -186,6 +204,24 @@ sounds = Dictionary[StringName, AudioStream]({
 &"egg_lay": ExtResource("89_egg_lay"),
 &"egg_hatch": ExtResource("90_egg_hatch"),
 &"beetle_flip": ExtResource("91_beetle_flip"),
-&"furnace_alarm": ExtResource("92_furnace_alarm")
+&"furnace_alarm": ExtResource("92_furnace_alarm"),
+&"alpha_howl": ExtResource("93_alpha_howl"),
+&"alpha_whimper": ExtResource("94_alpha_whimper"),
+&"alpha_snarl": ExtResource("95_alpha_snarl"),
+&"heart_glow": ExtResource("96_heart_glow"),
+&"root_retreat": ExtResource("97_root_retreat"),
+&"wisp_split": ExtResource("98_wisp_split"),
+&"wisp_puff": ExtResource("99_wisp_puff"),
+&"wisp_spit": ExtResource("100_wisp_spit"),
+&"wisp_recall": ExtResource("101_wisp_recall"),
+&"wisp_dim": ExtResource("102_wisp_dim"),
+&"wisp_merge": ExtResource("103_wisp_merge"),
+&"lantern_snuff": ExtResource("104_lantern_snuff"),
+&"lantern_relight": ExtResource("105_lantern_relight"),
+&"tree_fall": ExtResource("106_tree_fall"),
+&"antler_ring": ExtResource("107_antler_ring"),
+&"antler_dim": ExtResource("108_antler_dim"),
+&"antler_blaze": ExtResource("109_antler_blaze"),
+&"antler_stomp": ExtResource("110_antler_stomp")
 })
 volume_db = Dictionary[StringName, float]({})

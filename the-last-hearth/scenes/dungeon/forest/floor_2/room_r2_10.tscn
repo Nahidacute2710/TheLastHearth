@@ -4,7 +4,7 @@
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_forest_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="3_lantern"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="4_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="5_hollow_root"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/elder_root.tscn" id="5_elder_root"]
 [ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="6_tree_sap"]
 
 [node name="ForestRoom_R2_10" type="Node2D"]
@@ -27,9 +27,9 @@ position = Vector2(88, 76)
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("4_mini_boss_spawn")
-enemy_scene = ExtResource("5_hollow_root")
+enemy_scene = ExtResource("5_elder_root")
 flag_id = &"miniboss_r2_10"
-health_factor = 3.0
+health_factor = 1.0
 size_factor = 1.25
 name_key = &"MINIBOSS_ELDER_ROOT"
 grants = PackedStringArray("key_antler")

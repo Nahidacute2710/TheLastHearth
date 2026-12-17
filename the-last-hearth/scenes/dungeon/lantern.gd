@@ -5,6 +5,8 @@ extends StaticBody2D
 ## the fog so it can be found in the dark.
 
 signal lit
+## C5: put out by the Ash Antler.
+signal snuffed
 
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
 
@@ -40,6 +42,17 @@ func light(free: bool = false) -> bool:
 	if not free:
 		EventBus.fire_lit.emit(global_position)
 	lit.emit()
+	return true
+
+
+## C5: the Ash Antler's roar puts it out; it can be lit again (coal or Root Torch).
+func snuff() -> bool:
+	if not is_lit:
+		return false
+	is_lit = false
+	_refresh()
+	EventBus.sfx_requested.emit(&"lantern_snuff")
+	snuffed.emit()
 	return true
 
 

@@ -86,7 +86,7 @@ Chuyển pha: boss đập lò vỡ, ôm một khối than đỏ (Than Gốc gi�
 
 > Thần giữ rừng. Khi người ta đốt rừng để chặn tro, nó cố dập lửa bằng chính gạc mình, và lửa ăn vào gạc. Nó vẫn đi tuần, nhưng đã quên mình giữ rừng khỏi cái gì.
 
-- Máu 320 🧪. Phòng: khoảng trống tròn 24 × 18 ô, viền là **6 đèn lồng** cắm trên cột đá (dấu đèn của Ysolde), và **4 cây khô** nghiêng.
+- Máu 320 🧪 (C5.2: **290** sau bot boss, xem DECISION_LOG). Phòng: khoảng trống tròn 24 × 18 ô, viền là **6 đèn lồng** cắm trên cột đá (dấu đèn của Ysolde), và **4 cây khô** nghiêng.
 
 | Pha | Vòng lặp | Chu kỳ / cửa sổ | Thành công | Thất bại |
 |---|---|---|---|---|
@@ -95,6 +95,14 @@ Chuyển pha: boss đập lò vỡ, ôm một khối than đỏ (Than Gốc gi�
 | 3 (35–0 %) **Rừng Cháy** | boss đốt cỏ thành **vòng lửa lan** từ tâm ra ngoài | 18 s; cửa sổ = 3 s khi vòng lửa đi qua chỗ đứng | Bước Tro xuyên qua vòng lửa, hoặc đứng trong "đảo" chưa cháy (bóng đèn lồng còn sáng) → boss bị lửa của chính nó liếm: mất giáp 5 s | trúng lửa: mất 1 máu, Hơi Ấm của Maren bị **đóng băng** 5 s (không nạp) |
 
 - Đòn chung: **Quét Gạc** (quạt 140°), **Húc**, **Gọi Sói** (2 Sói Tro), **Giẫm** (vòng nhỏ). Combo pha 2: Quét – Quét – Húc. Combo pha 3 (4 nhát): Giẫm – Quét – Quét ngược – Húc. **Đòn giả:** cúi gạc như Húc, khựng, rồi Quét Gạc (âm thật có tiếng gạc kêu "rắc" cuối).
+
+**Đã làm ở C5.2 (2026-12-17, số 🧪):** `scenes/enemies/ash_antler.gd` (`AshAntler` kế thừa `BossEnemy`), dữ liệu `data/enemies/ash_antler.tres` (`AntlerData`), sân `scenes/enemies/antler/` (`AntlerArena`, `DeadTree`, `FireRing`). Khác bảng trên:
+- 6 đèn lồng của sân **không tốn Than Hồng** khi thắp lại (E là đủ; Đuốc Gốc thắp từ xa vẫn được). Tiếng gầm tắt **2 đèn đứng cạnh nhau** để chạy thắp kịp trong 6 s.
+- Gạc tối: đòn trúng boss **×2** (thay "+1": cùng mức với choáng, để thắp đèn đáng công). Gạc Rực bắn 3 tàn lửa nhắm vào Maren mỗi 1,6 s.
+- Pha 2: cây đổ thì nằm đó; đầu chu kỳ nếu còn dưới 2 cây đứng thì cây mọc lại. Có vệt chấm từ boss qua từng cây ("DỤ NÓ HÚC VÀO CÂY KHÔ!").
+- Pha 3: vòng lửa có **dải cảnh báo** chạy trước 16 px; "đảo" = vùng quanh đèn lồng còn sáng. Lăn (bất tử) qua vòng cũng tính là thành công. Trúng lửa: −1 máu, Hơi Ấm đóng băng 5 s (thanh Hơi Ấm hiện màu xanh lạnh).
+- Mỗi vòng lặp lần đầu xuất hiện có chữ báo trên đầu + câu gợi ý của Maren (1 lần mỗi save). Đòn thật lóe 0,35 s; đòn giả (cúi gạc như Húc) không lóe. Sói gọi ra mọc cạnh Maren và thấy cô ngay.
+- Hạ lần đầu: mở Tàn Lửa **Vòng Lửa** (`fire_ring`), thắp lại mọi đèn trong sân.
 
 ## 4. Mini-boss
 
@@ -124,6 +132,15 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 | 2 | **Gốc Rễ Cổ Thụ** | rễ trồi theo đường thẳng đuổi Maren | 3 "tim rễ" sáng lần lượt; đánh tim đang sáng → rễ rút 3 s | Búa |
 | 3 | **Đom Đóm Mẹ** | tách thành 5 Đốm Tro nhỏ rồi nhập lại | lúc tách, 1 đốm có lõi sáng; hạ nó trước khi nhập → không hồi máu | Dao Phay |
 
+**Đã làm ở C5.2 (2026-12-17, `scenes/enemies/minibosses/`, số 🧪 chỉnh theo bot boss):**
+
+| Mini-boss (phòng) | Máu | Vòng lặp như đã làm | Pha 2 ở 50 % (gầm + bất tử 1 s) | Đòn giả (không lóe) | Rơi lần đầu |
+|---|---|---|---|---|---|
+| Sói Đầu Đàn Mắt Tro (R1-10) | 70 | mỗi 13 s hú (vòng vàng lan ra), 3 Sói Tro trồi thành vòng quanh Maren nối bằng vạch cam, "PHÁ VÒNG VÂY!" + đồng hồ: hạ 1 con trong 4 s → choáng 3 s, mất giáp; không phá → cuồng 5 s | luôn vồ 3 lần (nhắm lại giữa mỗi lần), hú thường hơn | cúi + vạch vồ, khựng, rồi vồ thật từ góc khác | Chìa Vỏ Tro (cổng R1-12) |
+| Gốc Rễ Cổ Thụ (R2-10) | 100 | 3 tim rễ quanh phòng, mỗi 9 s một tim sáng 3 s nối với boss bằng tia sáng, "CHÉM TIM RỄ ĐANG SÁNG!": trúng → rễ rút, choáng 3 s; trượt → 2 đường rễ cùng lúc. Chiêu riêng: đường rễ đuổi theo Maren, mỗi điểm đánh dấu 0,35 s trước khi trồi | đường rễ đi thành cặp (xòe), tim sáng ngắn hơn | rít + ngẩng, không lóe, không rễ; rồi rễ thật | Chìa Gạc (cửa boss tầng 3) |
+| Đom Đóm Mẹ (R3-06) | 84 | mỗi 12 s tách 5 đốm, 1 đốm có lõi trắng "DẬP ĐỐM TRẮNG!"; 5 s sau đốm bay về theo vạch chấm rồi nhập: lõi chết trước → về mờ, không hồi máu, choáng 2,5 s; lõi sống → hồi máu | loạt tàn lửa rộng hơn, tách thường hơn | phồng lên, không lóe, xì hơi; rồi loạt thật | Mảnh Ký Ức Rừng 2 |
+
+
 ## 5. Ghi chú kỹ thuật
 
 - **Quái do boss/mini-boss gọi ra** (sau chơi thử C3, 2026-12-12; áp dụng cho mọi boss và mini-boss): mọc ở chỗ hợp lệ cách Maren **80–120 px** (không trong tường, trong phòng boss, có đường thẳng tới Maren), **trồi lên từ đất 0,5 s** (không đánh, không bị đẩy lúc trồi), rồi **thấy Maren ngay** bất kể tầm nhìn (`SummonSpot`, `Enemy.hunts`). Thợ Mang Than vẫn ra ở cửa hầm (chúng đi về lò, không săn Maren) nhưng cũng trồi lên.
@@ -138,3 +155,4 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 | 2026-12-11 | 0.1 | C0: Quản Đốc 3 pha (lò than, gọi ca, sập trần), Lão Gạc 3 pha (đèn lồng, cây khô, rừng cháy), 6 mini-boss |
 | 2026-12-12 | 0.2 | Sau chơi thử C3: pha 1 Lò Than có thanh 3 nấc, bao than, vệt đường, "ĐẬP LÒ!", câu gợi ý Maren; Ném Đá nhắm + đón đầu, quạt 3 ở pha 3; quái gọi ra mọc gần Maren, trồi lên 0,5 s, thấy ngay |
 | 2026-12-12 | 0.3 | Sau chơi thử C3: pha 2 cho 3 mini-boss mỏ (đòn mới, đòn giả, chuỗi thùng dây chính, bọ con tự nổ), máu +40 %; Quản Đốc 260 → 300 |
+| 2026-12-17 | 0.4 | C5.2: Lão Gạc Tro 3 pha vòng lặp đã làm (đèn sân không tốn than, gầm tắt 2 đèn cạnh nhau, gạc tối ×2, cây mọc lại, dải cảnh báo vòng lửa), 290 máu, Húc 1 sát thương; 3 mini-boss rừng đã làm, máu 70/100/84 |

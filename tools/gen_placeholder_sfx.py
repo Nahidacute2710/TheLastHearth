@@ -854,6 +854,100 @@ def beetle_flip(rng):
     return notes([(140, 0.08), (90, 0.25)], kind="square", volume=0.35, decay=9.0)
 
 
+def alpha_howl(rng):
+    # C5: the pack alpha howls to call the ring: a long rising wail.
+    length = 0.9
+    return [tone(330 + 260 * min(1.0, i / RATE / 0.5), i / RATE) * 0.22 * envelope(i / RATE, length, 0.15) for i in range(int(length * RATE))]
+
+
+def alpha_whimper(rng):
+    # C5: the ring broke and the alpha is stunned: a falling whine.
+    length = 0.5
+    return [tone(700 - 400 * (i / RATE / length), i / RATE) * 0.18 * envelope(i / RATE, length) for i in range(int(length * RATE))]
+
+
+def alpha_snarl(rng):
+    # C5: the ring held, the alpha frenzies: a rough growl.
+    return lowpass(_noise_burst(rng, 0.45, 5.0, 0.45, 0.6), 0.2)
+
+
+def heart_glow(rng):
+    # C5: a heart-root lights up: a soft rising chime.
+    return notes([(523, 0.1), (659, 0.1), (784, 0.25)], volume=0.25, decay=6.0)
+
+
+def root_retreat(rng):
+    # C5: the elder root's lines sink back: a dry rustle.
+    return _noise_burst(rng, 0.35, 7.0, 0.3, 0.5)
+
+
+def wisp_split(rng):
+    # C5: the mother wisp bursts into sparks: a bright pop.
+    return notes([(1046, 0.04), (1568, 0.12)], kind="square", volume=0.2, decay=14.0)
+
+
+def wisp_puff(rng):
+    # C5: a spark goes out: a tiny puff.
+    return _noise_burst(rng, 0.12, 30.0, 0.3, 0.9)
+
+
+def wisp_spit(rng):
+    # C5: the mother wisp spits embers.
+    return notes([(880, 0.05), (660, 0.06)], kind="square", volume=0.15, decay=20.0)
+
+
+def wisp_recall(rng):
+    # C5: the sparks fly home: a rising whistle.
+    length = 0.6
+    return [tone(400 + 900 * (i / RATE / length), i / RATE) * 0.12 * envelope(i / RATE, length, 0.1) for i in range(int(length * RATE))]
+
+
+def wisp_dim(rng):
+    # C5: the core spark was lost: the mother wisp dims, a falling tone.
+    return notes([(440, 0.12), (330, 0.12), (220, 0.3)], volume=0.25, decay=6.0)
+
+
+def wisp_merge(rng):
+    # C5: the sparks merge again and the wisp heals: a warm chord.
+    return [a + b for a, b in zip(notes([(392, 0.4)], volume=0.2, decay=4.0), notes([(587, 0.4)], volume=0.15, decay=4.0))]
+
+
+def lantern_snuff(rng):
+    # C5: the antler's roar puts a lantern out: a short hiss.
+    return _noise_burst(rng, 0.3, 10.0, 0.35, 0.8)
+
+
+def lantern_relight(rng):
+    # C5: an arena lantern is lit again: a soft whoomp and a chime.
+    return [a + b for a, b in zip(lowpass(_noise_burst(rng, 0.3, 10.0, 0.3, 0.4), 0.3), notes([(659, 0.3)], volume=0.15, decay=8.0))]
+
+
+def tree_fall(rng):
+    # C5: a dead tree cracks and falls on the antler.
+    return [a + b for a, b in zip(_noise_burst(rng, 0.7, 5.0, 0.55, 0.45), notes([(110, 0.2), (70, 0.5)], kind="square", volume=0.2, decay=5.0))]
+
+
+def antler_ring(rng):
+    # C5: the antler sets a ring of fire spreading out: a roaring rush.
+    length = 0.9
+    return lowpass([noise(rng) * 0.35 * envelope(i / RATE, length, 0.3) for i in range(int(length * RATE))], 0.25)
+
+
+def antler_dim(rng):
+    # C5: both lanterns relit: the antlers dim and the boss staggers.
+    return notes([(392, 0.12), (294, 0.12), (196, 0.35)], kind="square", volume=0.2, decay=6.0)
+
+
+def antler_blaze(rng):
+    # C5: most lanterns out: the antlers blaze up.
+    return [a + b for a, b in zip(_noise_burst(rng, 0.8, 3.0, 0.4, 0.5), notes([(147, 0.8)], kind="square", volume=0.15, decay=3.0))]
+
+
+def antler_stomp(rng):
+    # C5: the antler stomps: a deep thump.
+    return lowpass(_noise_burst(rng, 0.4, 9.0, 0.6, 0.3), 0.25)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -946,6 +1040,24 @@ SOUNDS = {
     "egg_lay": egg_lay,
     "egg_hatch": egg_hatch,
     "beetle_flip": beetle_flip,
+    "alpha_howl": alpha_howl,
+    "alpha_whimper": alpha_whimper,
+    "alpha_snarl": alpha_snarl,
+    "heart_glow": heart_glow,
+    "root_retreat": root_retreat,
+    "wisp_split": wisp_split,
+    "wisp_puff": wisp_puff,
+    "wisp_spit": wisp_spit,
+    "wisp_recall": wisp_recall,
+    "wisp_dim": wisp_dim,
+    "wisp_merge": wisp_merge,
+    "lantern_snuff": lantern_snuff,
+    "lantern_relight": lantern_relight,
+    "tree_fall": tree_fall,
+    "antler_ring": antler_ring,
+    "antler_dim": antler_dim,
+    "antler_blaze": antler_blaze,
+    "antler_stomp": antler_stomp,
 }
 
 

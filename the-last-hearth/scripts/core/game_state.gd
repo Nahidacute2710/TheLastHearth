@@ -105,6 +105,8 @@ var story_flags: Array[StringName] = []
 var weapon_levels: Dictionary[StringName, int] = {}
 ## S5: seconds played in this save (counted by Main's PlayClock while a level is loaded).
 var play_time: float = 0.0
+## C5: play_time until which Warmth does not fill (Ash Antler fire ring).
+var _warmth_frozen_until: float = -1.0
 ## R0: map board areas unlocked by story events (AreaData.id). Areas open from the start are not listed.
 var unlocked_areas: Array[StringName] = []
 ## C1: unlocked skills, the one in each slot, and the run-only Warmth bar.
@@ -782,6 +784,7 @@ func _clear_session() -> void:
 	quest_states.clear()
 	forge_discount_percent = 0
 	play_time = 0.0
+	_warmth_frozen_until = -1.0
 	unlocked_areas.clear()
 	inn.clear()
 	skills.clear()
@@ -866,9 +869,22 @@ func set_warmth(value: int) -> void:
 	EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
 
 
+## C5: the Ash Antler's fire ring stops Warmth filling for `seconds` (play time).
+func freeze_warmth(seconds: float) -> void:
+	_warmth_frozen_until = maxf(_warmth_frozen_until, play_time + seconds)
+	EventBus.warmth_frozen.emit(seconds)
+
+
+func is_warmth_frozen() -> bool:
+	return play_time < _warmth_frozen_until
+
+
 ## Adds Warmth (only on an expedition: the bar does not exist in the tavern). Returns the change.
+## While frozen (freeze_warmth) only spending works.
 func add_warmth(amount: int) -> int:
 	if amount == 0 or not SceneRouter.in_expedition():
+		return 0
+	if amount > 0 and is_warmth_frozen():
 		return 0
 	var changed: int = skills.add_warmth(amount)
 	if changed != 0:

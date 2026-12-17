@@ -9,7 +9,7 @@ uniform vec4 fog_color : source_color = vec4(0.086, 0.078, 0.11, 0.9);
 uniform float lit_room_clear = 0.88;
 uniform vec4 lit_rects[16];
 uniform int lit_count = 0;
-uniform vec3 lights[4];
+uniform vec3 lights[10];
 uniform int light_count = 0;
 
 varying vec2 world_pos;

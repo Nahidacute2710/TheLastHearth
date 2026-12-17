@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MiniBossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mini_boss_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mother_wisp"
+name_key = &"MINIBOSS_MOTHER_WISP"
+max_health = 84
+move_speed = 34.0
+detection_radius = 200.0
+lose_interest_radius = 280.0
+attack_range = 170.0
+windup_time = 0.7
+attack_recover_time = 0.9
+attack_damage = 1
+attack_knockback = 120.0
+hurt_stun_time = 0.2
+windup_sfx = &"wisp_hiss"
+projectile_speed = 95.0
+projectile_range = 230.0
+stunned_damage_factor = 2
+super_armor = true
+stun_immune = true
+max_armor_break = 1.0
+warmth_on_kill = 25
+special_interval = 12.0
+window_time = 5.0
+success_stun = 2.5
+success_damage_ratio = 0.12
+child_count = 5
+child_health = 3
+fan_count = 3
+fan_degrees = 14.0
+chain_barrels = 5
+phase2_ratio = 0.5
+feint_chance = 0.3
+feint_pause = 0.4
+follow_windup = 0.45

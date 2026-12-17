@@ -181,9 +181,9 @@ PROP_NODE_TYPES = {"chest": "StaticBody2D", "note": "StaticBody2D", "altar": "St
                    "stairs": "StaticBody2D"}
 # Mini-boss scene and health factor (stand-ins with a factor until each has its own scene, C5.2).
 MINIBOSS_SCENES = {
-    "alpha": ("res://scenes/enemies/ash_wolf.tscn", 4.0),
-    "elder_root": ("res://scenes/enemies/hollow_root.tscn", 3.0),
-    "mother_wisp": ("res://scenes/enemies/hollow_root.tscn", 3.0),
+    "alpha": ("res://scenes/enemies/minibosses/ash_alpha.tscn", 1.0),
+    "elder_root": ("res://scenes/enemies/minibosses/elder_root.tscn", 1.0),
+    "mother_wisp": ("res://scenes/enemies/minibosses/mother_wisp.tscn", 1.0),
 }
 
 

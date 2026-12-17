@@ -1,7 +1,8 @@
 extends Node
-## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one Mine mini-boss with simulated input
+## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
+## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -14,6 +15,11 @@ const TARGETS: Dictionary = {
 	"overseer": {"floor": 1, "room": &"1-10", "hearth": 1, "forge": 0},
 	"demolisher": {"floor": 2, "room": &"2-11", "hearth": 2, "forge": 0},
 	"brood": {"floor": 3, "room": &"3-06", "hearth": 3, "forge": 1},
+	# C5.2: the forest opens after the Foreman (hearth 4–5 by then).
+	"alpha": {"forest": true, "floor": 1, "room": &"R1-10", "hearth": 4, "forge": 1},
+	"elder": {"forest": true, "floor": 2, "room": &"R2-10", "hearth": 5, "forge": 2},
+	"mother": {"forest": true, "floor": 3, "room": &"R3-06", "hearth": 5, "forge": 2},
+	"antler": {"forest": true, "floor": 3, "room": &"R3-12", "hearth": 5, "forge": 2, "boss": true},
 }
 
 var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer"}
@@ -38,6 +44,7 @@ var _fight_started: float = -1.0
 var _player_died: bool = false
 var _won: bool = false
 var _spawn: Node = null
+var _boss: Enemy = null
 var _boss_low: float = 1.0
 var _phase_max: int = 1
 var _tries_log: Array[Dictionary] = []
@@ -48,6 +55,8 @@ var _hurt_by: Dictionary = {}
 var _tactics: RefCounted = null
 var _stall_hp: int = -1
 var _stall_since: float = 0.0
+var _antler_loop_watch: bool = false
+var _antler_loop: Object = null
 
 
 func setup(given: Dictionary, errors: Object) -> void:
@@ -61,6 +70,7 @@ func setup(given: Dictionary, errors: Object) -> void:
 	seed(_rng.seed)
 	_input = BotInput.new(get_tree())
 	_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(_input, _rng, _style, _style_name)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.player_died.connect(func() -> void: _player_died = true)
 	while GameState.hearth_level < int(_target["hearth"]) and GameState.kindle_hearth(true):
 		pass
@@ -72,6 +82,13 @@ func setup(given: Dictionary, errors: Object) -> void:
 
 func _process(delta: float) -> void:
 	if _input == null or _done:
+		return
+	if get_tree().paused:
+		# C5.3: a first kill that gives a Memory Fragment opens the Memory Book (game paused): close it.
+		var book: Node = get_tree().root.find_child("MemoryBookPanel", true, false)
+		if book != null and book.has_method(&"is_open") and bool(book.call(&"is_open")):
+			_input.call(&"tap", &"ui_cancel")
+			_input.call(&"tick")
 		return
 	_time += delta
 	_input.call(&"tick")
@@ -86,7 +103,7 @@ func _process(delta: float) -> void:
 	var level: Node = SceneRouter.call(&"get_current_level")
 	if level == null:
 		return
-	if not level is AbandonedMine:
+	if not _is_target_level(level):
 		if _in_fight:
 			_end_try("died" if _player_died else "left")
 			_wait = 2.0  # back in the tavern: let the scene settle
@@ -116,26 +133,42 @@ func _begin_try() -> void:
 	_input.call(&"release_all")
 	if _style_name == &"poor":
 		GameState.call(&"_set_food_buff", load("res://data/items/mushroom_stew.tres"))
-	MineTravel.next_floor = int(_target["floor"])
-	SceneRouter.call(&"go_to", &"dungeon", &"entrance")
+	if bool(_target.get("forest", false)):
+		GameState.unlock_area(GameState.FOREST_AREA, false)
+		MineTravel.next_forest_floor = int(_target["floor"])
+		(load("res://scenes/dungeon/ash_forest.gd") as GDScript).set(&"start_at_boss_gate", bool(_target.get("boss", false)))
+		SceneRouter.call(&"go_to", &"forest", &"entrance")
+	else:
+		MineTravel.next_floor = int(_target["floor"])
+		SceneRouter.call(&"go_to", &"dungeon", &"entrance")
 	_entering = _time
+
+
+func _is_target_level(level: Node) -> bool:
+	return level is AshForest if bool(_target.get("forest", false)) else level is AbandonedMine
 
 
 ## Setup shortcut: stand in the mini-boss's room, the rest of the floor emptied.
 func _enter_fight(level: Node) -> void:
 	_spawn = null
-	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
-		_spawn = node
-	if _spawn == null or _spawn.get(&"enemy") == null:
-		_error_lines.append("no mini-boss on floor %d" % int(_target["floor"]))
+	_boss = null
+	if bool(_target.get("boss", false)):
+		_boss = level.get(&"boss") as Enemy
+	else:
+		for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
+			_spawn = node
+		if _spawn != null:
+			_boss = _spawn.get(&"enemy")
+	if _boss == null:
+		_error_lines.append("no %s on floor %d" % [args["target"], int(_target["floor"])])
 		_finish()
 		return
-	var boss: Enemy = _spawn.get(&"enemy")
+	var boss: Enemy = _boss
 	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
 		if enemy != boss:
 			enemy.remove_from_group(&"enemies")
 			enemy.queue_free()
-	var mine: AbandonedMine = level as AbandonedMine
+	var mine: FixedDungeon = level as FixedDungeon
 	var room: Rect2 = mine.rooms[mine.room_index_of(_target["room"])]["rect"]
 	var center: Vector2 = mine.to_global(room.get_center())
 	var away: Vector2 = boss.global_position.direction_to(center)
@@ -144,7 +177,10 @@ func _enter_fight(level: Node) -> void:
 	var player: Player = level.call(&"get_player") as Player
 	player.global_position = boss.global_position + away * 80.0
 	player.reset_physics_interpolation()
-	(_spawn as MiniBossSpawn).defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
+	if _spawn != null:
+		(_spawn as MiniBossSpawn).defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
+	else:
+		EventBus.antler_defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	boss.get_health().health_changed.connect(_on_boss_health)
 	_connect_windows(boss)
 	_in_fight = true
@@ -159,7 +195,7 @@ func _enter_fight(level: Node) -> void:
 
 func _connect_windows(boss: Enemy) -> void:
 	var record: Callable = func(ok: bool) -> void:
-		var phase: int = (boss.get(&"rage") as MiniBossRage).phase if boss.get(&"rage") != null else 1
+		var phase: int = (boss.get(&"rage") as MiniBossRage).phase if boss.get(&"rage") != null else int(boss.get(&"phase"))
 		var pair: Array = _windows.get(phase, [0, 0])
 		pair[0 if ok else 1] += 1
 		_windows[phase] = pair
@@ -169,6 +205,25 @@ func _connect_windows(boss: Enemy) -> void:
 		(boss as HollowDemolisher).fuse_ended.connect(record)
 	elif boss is BroodMother:
 		(boss as BroodMother).flip_ended.connect(record)
+	elif boss is AshAlpha:
+		(boss as AshAlpha).ring_ended.connect(record)
+	elif boss is ElderRoot:
+		(boss as ElderRoot).heart_ended.connect(record)
+	elif boss is MotherWisp:
+		(boss as MotherWisp).merged.connect(record)
+	elif boss is AshAntler:
+		_antler_loop_watch = true
+
+
+## The Antler's loops change with its phase: follow the current BossLoop's results.
+func _watch_antler_loop(boss: AshAntler) -> void:
+	if boss.loop == null or boss.loop == _antler_loop:
+		return
+	_antler_loop = boss.loop
+	boss.loop.window_closed.connect(func(ok: bool) -> void:
+		var pair: Array = _windows.get(boss.phase, [0, 0])
+		pair[0 if ok else 1] += 1
+		_windows[boss.phase] = pair)
 
 
 func _on_boss_health(current: int, maximum: int) -> void:
@@ -191,10 +246,12 @@ func _play(level: Node, delta: float) -> void:
 		_end_try("won")
 		_finish()
 		return
-	var boss: Enemy = _spawn.get(&"enemy") if is_instance_valid(_spawn) else null
-	if boss == null or not is_instance_valid(boss) or boss.is_dead():
+	var boss: Enemy = _boss if is_instance_valid(_boss) else null
+	if boss == null or boss.is_dead():
 		_input.call(&"stop")
 		return
+	if _antler_loop_watch and boss is AshAntler:
+		_watch_antler_loop(boss as AshAntler)
 	if not player.get_hurtbox().hurt.is_connected(_on_player_hurt):
 		player.get_hurtbox().hurt.connect(_on_player_hurt)
 	var hp: int = player.get_health().current_health
@@ -204,6 +261,8 @@ func _play(level: Node, delta: float) -> void:
 	var rage: MiniBossRage = boss.get(&"rage")
 	if rage != null:
 		_phase_max = maxi(_phase_max, rage.phase)
+	elif boss is BossEnemy:
+		_phase_max = maxi(_phase_max, (boss as BossEnemy).phase)
 	var boss_hp: int = boss.get_health().current_health
 	if boss_hp != _stall_hp:
 		_stall_hp = boss_hp
@@ -221,9 +280,11 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 	var who: String = "?"
 	if source != null and is_instance_valid(source):
 		who = source.get_script().resource_path.get_file().get_basename() if source.get_script() != null else source.name
-		var boss: Enemy = _spawn.get(&"enemy") if is_instance_valid(_spawn) else null
+		var boss: Enemy = _boss if is_instance_valid(_boss) else null
 		if boss != null and source == boss:
 			who = "boss:%s" % str(boss.get(&"move")) if boss is ChainOverseer else "boss"
+			if boss is BossEnemy:
+				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage
 
 

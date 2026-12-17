@@ -19,6 +19,8 @@ const FAIL_COLOR: Color = Color(0.9, 0.2, 0.15)
 const COOLDOWN_SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
 const FLASH_TIME: float = 0.35
 const SPECIAL_COLOR: Color = Color(0.85, 0.85, 0.8)
+## C5: the bar while Warmth is frozen (Ash Antler fire ring).
+const FROZEN_COLOR: Color = Color(0.55, 0.75, 1.0)
 const ACTIONS: Dictionary[SkillData.Slot, StringName] = {
 	SkillData.Slot.MOVE: &"skill_move",
 	SkillData.Slot.COMBAT: &"skill_combat",
@@ -34,6 +36,7 @@ var _flash_left: Dictionary[int, float] = {}
 ## Last drawn special cooldown (0..1), polled from the player's weapon special.
 var _special_ratio: float = 0.0
 var _has_special: bool = false
+var _frozen_left: float = 0.0
 
 
 func _ready() -> void:
@@ -43,6 +46,7 @@ func _ready() -> void:
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.skill_used.connect(_on_skill_used)
 	EventBus.skill_failed.connect(_on_skill_failed)
+	EventBus.warmth_frozen.connect(_on_warmth_frozen)
 	warmth = GameState.get_warmth()
 	_on_level_changed(SceneRouter.current_level_id)
 
@@ -55,6 +59,9 @@ func _process(delta: float) -> void:
 	for slot: int in _flash_left.keys():
 		_flash_left[slot] = maxf(_flash_left[slot] - delta, 0.0)
 		busy = busy or _flash_left[slot] > 0.0
+	if _frozen_left > 0.0:
+		_frozen_left = maxf(_frozen_left - delta, 0.0)
+		busy = true
 	if busy:
 		queue_redraw()
 
@@ -118,6 +125,15 @@ func _on_skill_used(slot: int, cooldown: float) -> void:
 	queue_redraw()
 
 
+func is_frozen_shown() -> bool:
+	return _frozen_left > 0.0
+
+
+func _on_warmth_frozen(seconds: float) -> void:
+	_frozen_left = seconds
+	queue_redraw()
+
+
 func _on_skill_failed(slot: int) -> void:
 	_flash_left[slot] = FLASH_TIME
 	queue_redraw()
@@ -142,7 +158,7 @@ func _draw_bar() -> void:
 	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
 	draw_rect(rect, BAR_EMPTY)
 	var fill: float = BAR_SIZE.x * clampf(float(warmth) / float(warmth_max), 0.0, 1.0)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(fill, BAR_SIZE.y)), BAR_COLOR)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(fill, BAR_SIZE.y)), FROZEN_COLOR if _frozen_left > 0.0 else BAR_COLOR)
 	for mark: int in range(1, 4):
 		var x: float = BAR_SIZE.x * mark / 4.0
 		draw_line(Vector2(x, 0.0), Vector2(x, BAR_SIZE.y), BAR_MARK, 1.0)

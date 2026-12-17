@@ -12,7 +12,7 @@ extends Node2D
 const FOG_Z: int = 3
 const ABOVE_FOG_Z: int = FOG_Z + 1
 const MAX_LIT_ROOMS: int = 16
-const MAX_LIGHTS: int = 4
+const MAX_LIGHTS: int = 10
 ## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
 const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
 const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")

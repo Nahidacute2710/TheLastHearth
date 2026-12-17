@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/elder_root.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/elder_root.tres" id="3_data"]
+
+[node name="ElderRoot" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")

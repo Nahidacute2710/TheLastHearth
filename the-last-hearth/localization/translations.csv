@@ -549,7 +549,7 @@ MINIBOSS_ASH_ALPHA,Ash-Eyed Alpha,Sói Đầu Đàn Mắt Tro
 MINIBOSS_ELDER_ROOT,Elder Root,Gốc Rễ Cổ Thụ
 MINIBOSS_MOTHER_WISP,Mother Wisp,Đom Đóm Mẹ
 DOC_FOREST_BURNING,Record of the Burning,Biên bản đốt rừng
-RELIC_YSOLDE_LANTERN,Ysolde's broken lantern,Đèn Lồng Vỡ của Ysolde
+RELIC_YSOLDE_LANTERN,Broken lantern marked Y,Đèn lồng vỡ khắc chữ Y
 DOC_RANGER_OATH,Forest Warden's Oath,Lời thề người giữ rừng
 MEM_FOREST_1,Memory Fragment: the lantern road,Mảnh Ký Ức: con đường đèn lồng
 MEM_FOREST_2,Memory Fragment: fireflies,Mảnh Ký Ức: đom đóm
@@ -559,3 +559,29 @@ TOAST_CAMP_NONE,No campfire burns deeper in the forest yet. Light one further in
 TOAST_CAMP_LIT,The campfire catches. You can rest here from now on.,"Lửa trại bén rồi. Từ giờ có thể nghỉ ở đây."
 PROMPT_TURN_ROOT,Move the root,Xoay rễ
 PROMPT_CUT_BRANCH,Cut the branch,Chặt cành
+ALPHA_RING_PROMPT,BREAK THE RING!,PHÁ VÒNG VÂY!
+MAREN_HINT_RING,"The pack moves when he howls. Kill one before the ring closes...","Cả đàn chạy theo tiếng hú của nó. Hạ một con trước khi vòng khép lại…"
+ELDER_HEART_PROMPT,STRIKE THE GLOWING HEART!,CHÉM TIM RỄ ĐANG SÁNG!
+MAREN_HINT_HEART,"Its roots all lead to that glowing knot...","Rễ của nó đều dẫn về cái nút đang sáng kia…"
+MOTHER_CORE_PROMPT,PUT OUT THE WHITE SPARK!,DẬP ĐỐM TRẮNG!
+MAREN_HINT_CORE,"One spark burns whiter than the rest...","Có một đốm cháy trắng hơn hẳn những đốm kia…"
+BOSS_LOOP_LANTERNS,Lanterns,Đèn
+BOSS_LOOP_TREES,Dead trees,Cây khô
+BOSS_LOOP_FIRE_RING,Fire ring,Vòng lửa
+ANTLER_LANTERN_PROMPT,RELIGHT THE LANTERNS!,THẮP LẠI ĐÈN!
+ANTLER_TREE_PROMPT,LURE IT INTO A DEAD TREE!,DỤ NÓ HÚC VÀO CÂY KHÔ!
+ANTLER_RING_PROMPT,ROLL THROUGH THE FIRE RING!,LĂN QUA VÒNG LỬA!
+ANTLER_LANTERN_COUNT,Lanterns lit: %d/%d,Đèn sáng: %d/%d
+MAREN_HINT_LANTERNS,"Its antlers flare whenever the lanterns die...","Gạc nó bùng lên mỗi khi đèn tắt…"
+MAREN_HINT_TREES,"Those trees are dry as tinder. If it charges into one...","Mấy cây kia khô như bùi nhùi. Nếu nó húc phải…"
+MAREN_HINT_FIRE_RING,"The ring is thin. Roll through, or stand by a lantern...","Vòng lửa mỏng thôi. Lăn qua, hoặc đứng sát một ngọn đèn…"
+ANTLER_LINE_PHASE2,"...the forest... burns... let it burn...","…rừng… cháy… cứ để nó cháy…"
+ANTLER_LINE_PHASE3,"I guarded... I guarded the light... where is it?","Ta đã giữ… đã giữ ánh sáng… nó đâu rồi?"
+ANTLER_LINE_DEATH,"...the lantern-woman... she passed this way...","…người đàn bà cầm đèn… bà ấy đã đi qua đây…"
+MEM_FOREST_1_BODY,"Ash on the road like snow that never melts. A hand holds mine, warm and rough. Every few steps there is a lantern on a post, and I count them out loud: one, two, three... At each one the hand squeezes mine, as if it is counting with me. — Whose hand was it?","Tro phủ đường như tuyết không bao giờ tan. Một bàn tay nắm tay mình, ấm và chai sạn. Cứ vài bước lại có một ngọn đèn trên cột, và mình đếm thành tiếng: một, hai, ba… Mỗi lần như thế bàn tay lại siết nhẹ, như đang cùng đếm với mình. — Bàn tay đó là của ai?"
+MEM_FOREST_2_BODY,"Night in the forest, and still not dark. Little lights drift between the trees and I try to catch one. ""Leave them be,"" the voice above me laughs. ""They are only looking for the way home, same as us."" I open my hands. The light settles on the lantern we carry and stays there. — Who did I walk this road with?","Đêm trong rừng mà vẫn không tối. Những đốm sáng nhỏ trôi giữa các thân cây, mình cố bắt một con. ""Để chúng yên,"" giọng nói phía trên bật cười. ""Chúng chỉ đang tìm đường về nhà, như mình thôi."" Mình mở tay ra. Đốm sáng đậu lên ngọn đèn chúng mình mang theo và ở yên đó. — Mình đã đi con đường này cùng ai?"
+MEM_FOREST_3_BODY,"A clearing full of moonlight. A great stag stands in it, and its antlers shine like a lantern nobody needs to light. I hide behind a coat. The hand lets go of mine, walks up to the stag and speaks to it softly, like to an old friend. The stag bows its head. I don't remember what was said. I remember it let us pass. — Why did it know her?","Một khoảng trống đầy ánh trăng. Một con hươu lớn đứng đó, gạc nó sáng như ngọn đèn chẳng cần ai thắp. Mình nấp sau một vạt áo. Bàn tay buông tay mình, bước tới, nói khẽ với con hươu như với một người quen cũ. Con hươu cúi đầu. Mình không nhớ họ đã nói gì. Mình chỉ nhớ nó đã cho chúng mình đi qua. — Sao nó lại nhận ra người ấy?"
+DOC_FOREST_BURNING_BODY,"Record, by order of House Vael. The ash spreads faster than the wardens can count. The eastern woods are to be burned from the road to the river, so the ash finds nothing left to feed on. The forest guardian stood in the flames and would not leave. Let it be written that we did not wait for it.","Biên bản, theo lệnh nhà Vael. Tro lan nhanh hơn người giữ rừng kịp đếm. Rừng phía đông sẽ bị đốt từ con đường tới bờ sông, để tro không còn gì mà ăn. Thần giữ rừng đứng giữa lửa và không chịu rời đi. Hãy ghi lại rằng chúng ta đã không chờ nó."
+RELIC_YSOLDE_LANTERN_BODY,"A small lantern, its glass cracked, the wick burned out long ago. A ""Y"" is scratched into the brass. The same lanterns stand along the Ash Road, one every hundred steps. Someone lit them for whoever would walk this way next.","Một ngọn đèn lồng nhỏ, kính nứt, bấc đã cháy hết từ lâu. Chữ ""Y"" khắc trên lớp đồng. Dọc Đường Tro cũng có những ngọn đèn như thế, cứ trăm bước một cây. Ai đó đã thắp chúng cho người sẽ đi qua sau mình."
+DOC_RANGER_OATH_BODY,"I will walk the road at dusk and light what has gone out. I will not let the forest forget its paths. If the ash takes me, may the next warden find my lantern still burning. (Carved inside a warden's hut, half buried in ash.)","Ta sẽ đi con đường lúc chạng vạng và thắp lại những gì đã tắt. Ta sẽ không để rừng quên lối mòn của nó. Nếu tro mang ta đi, mong người giữ rừng kế tiếp thấy đèn của ta vẫn còn cháy. (Khắc trong một chòi gác, tro vùi quá nửa.)"
+RELIC_YSOLDE_NOTE,Scrap of a letter signed Y.,"Mẩu thư ký ""Y."""
