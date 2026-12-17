@@ -71,6 +71,7 @@ finisher = true
 
 [resource]
 script = ExtResource("1_script")
+blueprint_flag = &"blueprint_woodcutter_axe"
 damage = 2
 hit_stop_time = 0.05
 swing_tint = Color(0.75, 1, 0.7, 1)

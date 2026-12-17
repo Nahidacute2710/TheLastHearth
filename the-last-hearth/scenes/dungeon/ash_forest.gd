@@ -1,45 +1,35 @@
 class_name AshForest
-extends RoomDungeon
-## Ash Forest (R1, Lô Rừng Tro): assembled like the mine (RoomDungeon) from 8 hand-made rooms where
-## trees are the walls (tools/gen_forest_rooms.py). Ash Fog hides everything far from Maren; each
-## room has a lantern that, lit with 1 Ember Coal, keeps the room lit for the rest of the run.
-## The start room (the road home) is lit from the start. Same seed, death and carry rules as the mine.
+extends FixedDungeon
+## Ash Forest (C5.1, docs/redesign/MINE_LEVEL_DESIGN.md §7): three fixed, hand-made floors read from
+## FloorData (rooms written by tools/gen_forest_floors.py), built like the mine (FixedDungeon).
+## Trees are the walls. Ash Fog hides everything far from Maren; a lantern lit with 1 Ember Coal
+## keeps its room lit for the rest of the run. The entrance room is lit from the start; a solved
+## lantern puzzle lights its room too. Campfires take the place of the mine's lifts.
 
-const START_ROOM: PackedScene = preload("res://scenes/dungeon/forest_rooms/forest_room_start.tscn")
-const BOSS_ROOM: PackedScene = preload("res://scenes/dungeon/forest_rooms/forest_room_boss.tscn")
-const ROOM_POOL: Array[PackedScene] = [
-	preload("res://scenes/dungeon/forest_rooms/forest_room_glade.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_thicket.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_deadfall.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_berry_hollow.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_twin_paths.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_stump_ring.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_burnt_grove.tscn"),
-	preload("res://scenes/dungeon/forest_rooms/forest_room_root_den.tscn"),
+const FLOORS: Array[FloorData] = [
+	preload("res://data/floors/forest_floor_1.tres"),
+	preload("res://data/floors/forest_floor_2.tres"),
+	preload("res://data/floors/forest_floor_3.tres"),
 ]
+const WOLF_PACK_SCENE: PackedScene = preload("res://scenes/enemies/ash_wolf_pack.tscn")
+const TRUNK_SCENE: PackedScene = preload("res://scenes/dungeon/ash_trunk.tscn")
+const WISP_SCENE: PackedScene = preload("res://scenes/enemies/ash_wisp.tscn")
+## Room holding the items of active forest quests (the courier's tin of the Ash Road).
+const QUEST_ROOM: StringName = &"R1-03"
 
-## Seed of the next forest (0 = random). Read and cleared when a forest is built (tests, debug key).
+## Variant seed of the next forest (0 = from the day). Read and cleared when a forest is built.
 static var next_seed: int = 0
-## Seed of the last forest built (debug key Alt+F2 replays it).
+## Variant seed of the last forest built.
 static var last_seed: int = 0
-## Debug (Alt+F3): the next forest places the player at the boss door.
+## Debug (Alt+F3): the next forest is floor 3 with Maren before the boss door.
 static var start_at_boss_gate: bool = false
 
 @onready var _fog: AshFog = %Fog
 
 
 func _init() -> void:
-	start_room = START_ROOM
-	boss_room_scene = BOSS_ROOM
-	room_pool = ROOM_POOL
+	super()
 	area_level_id = SceneRouter.FOREST
-
-
-func place_player(spawn_id: StringName) -> void:
-	super.place_player(spawn_id)
-	if start_at_boss_gate:
-		start_at_boss_gate = false
-		move_player_to_boss_gate()
 
 
 func get_fog() -> AshFog:
@@ -58,24 +48,110 @@ func is_room_lit(index: int) -> bool:
 	return _fog.is_room_lit(get_room_rect_global(index))
 
 
-func _take_seed() -> int:
+func _floors() -> Array[FloorData]:
+	return FLOORS
+
+
+func _pop_travel_floor() -> int:
+	var wanted: int = MineTravel.next_forest_floor
+	MineTravel.next_forest_floor = 0
+	return wanted
+
+
+func _pop_seed() -> int:
 	var seed_value: int = next_seed
 	next_seed = 0
 	return seed_value
+
+
+func _boss_gate_requested() -> bool:
+	return start_at_boss_gate
+
+
+func _clear_boss_gate_request() -> void:
+	start_at_boss_gate = false
+
+
+func day_seed_for(day: int, floor_index: int) -> int:
+	return day_seed(day, floor_index)
+
+
+static func day_seed(day: int, floor_index: int) -> int:
+	return absi(hash("forest:%d:%d" % [day, floor_index])) % 2147483646 + 1
 
 
 func _remember_seed(seed_value: int) -> void:
 	last_seed = seed_value
 
 
-func _after_build(_seed_value: int) -> void:
+func _arrange_exit() -> void:
+	if floor_number == 1:
+		return
+	var path: Node = find_child("ExitPath", true, false)
+	if path != null:
+		path.free()
+	for child: Node in _entities.get_children():
+		if child is CampfireStation:
+			child.name = "ExitPath"
+
+
+func _spawn_variant(kind: String, index: int) -> bool:
+	var scene: PackedScene = {"wolves": WOLF_PACK_SCENE, "trunk": TRUNK_SCENE, "wisp": WISP_SCENE}.get(kind)
+	if scene == null or index < 0:
+		return false
+	var node: Node2D = scene.instantiate() as Node2D
+	node.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(24, 0)
+	node.set_meta(&"room_index", index)
+	if node is OreVein:
+		(node as OreVein).room = StringName("%d_variant" % index)
+		node.set_meta(&"spawn_key", "%d:%s:VariantTrunk" % [floor_number, get_room_id(index)])
+	_entities.add_child(node)
+	return true
+
+
+## Quest items lie in a fixed room on floor 1.
+func _place_quest_items(_seed_value: int) -> void:
+	if floor_number != 1:
+		return
+	var index: int = room_index_of(QUEST_ROOM)
+	for quest: QuestData in GameState.get_quests(QuestData.State.ACTIVE):
+		if quest.item == null or GameState.has_quest_item(quest) or quest.area_level_id != area_level_id:
+			continue
+		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup
+		pickup.item = quest.item
+		pickup.count = 1
+		pickup.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(-32, 16)
+		pickup.set_meta(&"room_index", index)
+		pickup.set_meta(&"quest_id", quest.id)
+		_entities.add_child(pickup)
+
+
+func _after_build(seed_value: int) -> void:
+	super._after_build(seed_value)
 	var bounds: Rect2 = get_layout_rect()
 	_fog.setup(_player, Rect2(to_global(bounds.position), bounds.size))
-	_fog.light_room(get_room_rect_global(0))
+	_fog.light_room(get_room_rect_global(room_index_of(floor_data.entrance)))
 	for lantern: Lantern in get_lanterns():
 		lantern.lit.connect(_on_lantern_lit.bind(int(lantern.get_meta(&"room_index", -1))))
+	for child: Node in _entities.get_children():
+		if child is SequencePuzzle:
+			var puzzle: SequencePuzzle = child as SequencePuzzle
+			var room: int = int(puzzle.get_meta(&"room_index", -1))
+			if puzzle.is_solved():
+				_on_lantern_lit(room)
+			else:
+				puzzle.solved.connect(_on_lantern_lit.bind(room))
 
 
 func _on_lantern_lit(room: int) -> void:
 	if room >= 0:
 		_fog.light_room(get_room_rect_global(room))
+
+
+## Every room scene of every floor (tests).
+static func all_room_scenes() -> Array[PackedScene]:
+	var scenes: Array[PackedScene] = []
+	for data: FloorData in FLOORS:
+		for room: RoomData in data.rooms:
+			scenes.append(room.scene)
+	return scenes

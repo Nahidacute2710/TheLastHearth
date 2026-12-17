@@ -34,6 +34,7 @@ func _at_boss_gate(god: bool = true) -> AshAntler:
 	TranslationServer.set_locale("en")
 	_state().call("unlock_area", &"ash_forest")
 	AshForestScript.set("next_seed", SEED)
+	AshForestScript.set("start_at_boss_gate", true)
 	router().call("go_to", &"forest", &"entrance")
 	await wait(0.8)
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
@@ -80,7 +81,7 @@ func test_boss_room_is_the_deepest_and_the_bar_shows_the_antler() -> void:
 	var boss: AshAntler = await _at_boss_gate()
 	check(boss != null, "the forest boss is the Ash Antler")
 	check(boss.arena.size != Vector2.ZERO, "it has an arena")
-	check_eq(level().get("layout").get("boss_room"), (level().get("rooms") as Array).size() - 1, "boss room is the last room")
+	check_eq(level().get("floor_data").boss_room(), &"R3-12", "C5.1: the boss clearing is R3-12 on forest floor 3")
 	_teleport(boss.arena.get_center() + Vector2(-80, 0))
 	await wait(0.5)
 	var bar: Node = main.find_child("BossBar", true, false)
@@ -223,6 +224,7 @@ func test_first_kill_rewards_then_wood_only() -> void:
 	AshForestScript.set("next_seed", SEED)
 	router().call("go_to", &"tavern", &"front_door")
 	await wait(0.8)
+	MineTravel.next_forest_floor = 3
 	router().call("go_to", &"forest", &"entrance")
 	await wait(0.8)
 	var again: AshAntler = _boss()

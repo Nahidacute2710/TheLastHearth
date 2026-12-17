@@ -47,6 +47,12 @@
 | C4.4 Cân bằng nhịp demo | ✅ | b09e3a3 | Bot `preset=demo`: thường 65 phút (46–83), đạt mục tiêu 45–70; thử tăng giá lửa 3–5 quá chậm → giữ giá; vàng dư cuối demo còn mở (ECONOMY_BALANCING 7d) |
 | C4.5 Báo cáo | ✅ | xem git log | `D:\Thanh\Báo cáo TLH\2026-12-13_c4-demo-moi.md`; chờ chủ dự án chơi thử demo mới |
 
+## C5 — Rừng Tro theo chuẩn mới (đang làm, 2026-12-17)
+
+| Mốc | Trạng thái | Commit | Ghi chú |
+|---|---|---|---|
+| C5.1 3 tầng rừng vẽ tay | ✅ | xem git log | `FixedDungeon` dùng chung cho Mỏ và Rừng; 3 tầng 13/13/12 phòng (`tools/gen_forest_floors.py` → `data/floors/forest_floor_N.tres`, `scenes/dungeon/forest/floor_N/`); câu đố đèn lồng dấu Ysolde (R1-04 → Bản vẽ Rìu), dòng nhựa (R2-04 → cuộn Thịt Sói Nướng Nhựa), ánh trăng (R3-04 → Mảnh Ký Ức Rừng 3); cầu treo/thang dây một chiều; lửa trại thay thang máy; phòng bí mật rễ khô / đầm (Cầu Than) / vực móc; bỏ ghép rừng ngẫu nhiên. Mini-boss tạm (quái thường nhân máu) tới C5.2 |
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
@@ -62,3 +68,4 @@
 | 2026-12-12 | Sửa theo chơi thử: phím debug tránh phím editor (phòng thử nghiệm sang `), bộ nhớ bấm chuột phải |
 | 2026-12-12 | C3.1–C3.3 xong |
 | 2026-12-12 | C3.4 xong, C3 chờ chơi thử |
+| 2026-12-17 | C5.1 xong (Rừng Tro cố định 3 tầng) |

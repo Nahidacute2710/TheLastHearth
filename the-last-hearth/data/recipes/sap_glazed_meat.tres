@@ -19,6 +19,7 @@ count = 1
 [resource]
 script = ExtResource("1_script")
 id = &"sap_glazed_meat"
+unlock_flag = &"recipe_sap_glazed"
 ingredients = Array[ExtResource("2_ingredient")]([SubResource("Resource_ash_wolf_meat"), SubResource("Resource_tree_sap")])
 result = ExtResource("3_result")
 result_count = 1

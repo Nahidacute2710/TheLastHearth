@@ -62,3 +62,34 @@ static func skill_for(obstacle: StringName) -> StringName:
 		&"dry_roots":
 			return &"root_torch"
 	return &""
+
+
+## Safety rule (§1.5): with `link` shut, the stairs, the boss room and every mini-boss room stay
+## reachable without any skill (keys earned on the way count).
+static func is_safe_to_block(data: FloorData, link: FloorLink) -> bool:
+	if link.main:
+		return false
+	var none: Array[StringName] = []
+	var blocked: Array[FloorLink] = [link]
+	var seen: Array[StringName] = reachable(data, held_from_above(data), none, blocked, true)
+	for id: StringName in essential_rooms(data):
+		if not seen.has(id):
+			return false
+	return true
+
+
+## Keys earned on an upper floor count as held on this one (Maren needs them to get here anyway).
+static func held_from_above(data: FloorData) -> Callable:
+	return func(flag: StringName) -> bool: return flag.begins_with("key_") and not data.key_sources.has(flag)
+
+
+## Rooms a variant must never cut off: stairs down, boss, and rooms whose key opens the way on.
+static func essential_rooms(data: FloorData) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for id: StringName in [data.stairs_down, data.boss_room()]:
+		if id != &"":
+			result.append(id)
+	for flag: StringName in data.key_sources:
+		if not result.has(data.key_sources[flag]):
+			result.append(data.key_sources[flag])
+	return result

@@ -1,8 +1,8 @@
 extends Node
 ## Debug-only hotkeys of the Ash Forest batch (Lô Rừng Tro). Alt+F keys; Alt+F4 is never used (it
 ## closes the window on Windows) and F11 stays god mode. Freed immediately in release builds.
-## Alt+F1: unlock the Ash Forest and go there · Alt+F2: the forest again with the same layout
-## Alt+F3: the boss door of the forest (from anywhere)
+## Alt+F1: unlock the Ash Forest and go there · Alt+F2: next forest floor (1 → 2 → 3 → 1, C5.1)
+## Alt+F3: forest floor 3 before the boss door, opened (from anywhere)
 ## Alt+F5: +3 Ember Coal in the bag (lanterns) · Alt+F12: light every lantern of this forest
 ## Alt+F6: an Ash Wolf pack · Alt+F7: a Hollow Root · Alt+F8: an Ash Wisp (beside Maren, any level)
 ## Alt+F9: +5 Ash Wood, Night Berry, Ash Wolf Meat and Tree Sap in the stash
@@ -46,17 +46,16 @@ func _handle_alt_key(keycode: Key) -> void:
 			SceneRouter.go_to(SceneRouter.FOREST, &"entrance")
 			print("Debug: Ash Forest")
 		KEY_F2:
-			var seed_value: int = int(ForestScript.get("last_seed"))
-			ForestScript.set("next_seed", seed_value)
+			GameState.unlock_area(GameState.FOREST_AREA)
+			var current: AshForest = SceneRouter.get_current_level() as AshForest
+			var target: int = current.floor_number % MineTravel.FLOOR_COUNT + 1 if current != null else 1
+			MineTravel.next_forest_floor = target
 			SceneRouter.go_to(SceneRouter.FOREST, &"entrance")
-			print("Debug: forest again with seed %d" % seed_value)
+			print("Debug: forest floor %d" % target)
 		KEY_F3:
-			var level: Level = SceneRouter.get_current_level()
-			if level is AshForest:
-				(level as AshForest).move_player_to_boss_gate()
-			else:
-				ForestScript.set("start_at_boss_gate", true)
-				SceneRouter.go_to(SceneRouter.FOREST, &"entrance")
+			GameState.unlock_area(GameState.FOREST_AREA)
+			ForestScript.set("start_at_boss_gate", true)
+			SceneRouter.go_to(SceneRouter.FOREST, &"entrance")
 			print("Debug: forest boss door")
 		KEY_F5:
 			GameState.bag.add(EMBER_COAL, DEBUG_COAL_IN_BAG)

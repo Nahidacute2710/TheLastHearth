@@ -1,21 +1,21 @@
 extends "res://tests/test_case.gd"
-## R1 (Lô Rừng Tro): the Ash Forest is assembled from 8 room templates like the mine. Every layout is
-## walkable, the same seed gives the same forest, Ash Fog hides what is far from Maren except in lit
-## rooms and while an enemy telegraphs, and a lantern lit with 1 Ember Coal lights its room.
+## R1 (Lô Rừng Tro), C5.1: the Ash Forest's three fixed floors are walkable, the same day gives the
+## same forest, Ash Fog hides what is far from Maren except in lit rooms and while an enemy
+## telegraphs, and a lantern lit with 1 Ember Coal lights its room.
 
 const AshForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
 const FOREST_SCENE: String = "res://scenes/dungeon/ash_forest.tscn"
 const MINER_SCENE: String = "res://scenes/enemies/hollow_miner.tscn"
 const COAL: String = "res://data/items/ember_coal.tres"
-const SEEDS: int = 40
 
 
 func _state() -> Node:
 	return tree.root.get_node("GameState")
 
 
-func _build(seed_value: int) -> Node2D:
+func _build(seed_value: int, floor_index: int = 1) -> Node2D:
 	AshForestScript.set("next_seed", seed_value)
+	MineTravel.next_forest_floor = floor_index
 	var forest: Node2D = (load(FOREST_SCENE) as PackedScene).instantiate() as Node2D
 	tree.root.add_child(forest)
 	return forest
@@ -52,8 +52,9 @@ func _go_to_forest(seed_value: int) -> void:
 
 
 func test_every_forest_is_walkable_from_the_road_and_back() -> void:
-	for seed_value: int in range(1, SEEDS + 1):
-		var forest: Node2D = _build(seed_value)
+	for floor_index: int in [1, 2, 3]:
+		var seed_value: int = floor_index
+		var forest: Node2D = _build(seed_value, floor_index)
 		var spawn: Vector2i = _cell(forest, (forest.get_node("Spawns/entrance") as Node2D).position)
 		var from_road: Dictionary = _reachable(forest, spawn)
 		var floor: TileMapLayer = forest.get_node("Floor") as TileMapLayer
@@ -64,8 +65,8 @@ func test_every_forest_is_walkable_from_the_road_and_back() -> void:
 				unreachable += 1
 		check_eq(unreachable, 0, "seed %d: every ground tile can be reached from the road" % seed_value)
 		var layout: MineLayout = forest.get("layout")
-		check(layout.room_count() >= 6 and layout.room_count() <= 8, "seed %d: start + 4–6 rooms + boss clearing" % seed_value)
-		check(layout.boss_room == layout.room_count() - 1, "seed %d: the boss clearing is the last, deepest room" % seed_value)
+		check(layout.room_count() >= 12, "floor %d: 11–12 rooms + secret" % floor_index)
+		check((layout.boss_room >= 0) == (floor_index == 3), "floor %d: the boss clearing only on floor 3" % floor_index)
 		for child: Node in forest.get_node("Entities").get_children():
 			if child is Node2D and child.name != "Player":
 				check(from_road.has(_cell(forest, (child as Node2D).position)), "seed %d: %s can be reached" % [seed_value, child.name])
@@ -75,7 +76,7 @@ func test_every_forest_is_walkable_from_the_road_and_back() -> void:
 func test_same_seed_same_forest_and_trees_block() -> void:
 	var first: Node2D = _build(777)
 	var ids: Array = (first.get("rooms") as Array).map(func(r: Dictionary) -> StringName: return r["id"])
-	check_eq(AshForestScript.get("last_seed"), 777, "the forest keeps its seed")
+	check_eq(AshForestScript.get("last_seed"), 777, "the forest keeps its variant seed")
 	check_eq(AshForestScript.get("next_seed"), 0, "the seed is used once")
 	var walls: TileMapLayer = first.get_node("Walls") as TileMapLayer
 	var tree_cells: int = 0
@@ -216,13 +217,12 @@ func test_debug_alt_keys_open_the_forest_and_its_boss_door() -> void:
 	await wait(0.8)
 	check_eq(router().get("current_level_id"), &"forest", "Alt+F1 goes to the forest")
 	check(_state().call("is_area_unlocked", load("res://data/areas/ash_forest.tres")), "Alt+F1 unlocks it")
-	var seed_value: int = AshForestScript.get("last_seed")
 	await _press_alt(KEY_F2)
 	await wait(0.8)
 	check_eq(router().get("current_level_id"), &"forest", "Alt+F2 stays in the forest (not the mine)")
-	check_eq(AshForestScript.get("last_seed"), seed_value, "Alt+F2 rebuilds the same forest")
+	check_eq(int(level().get("floor_number")), 2, "Alt+F2 goes one forest floor down")
 	await _press_alt(KEY_F3)
-	await wait_physics(2)
+	await wait(0.8)
 	var gate: Node2D = level().get("boss_gate")
 	check(gate != null and player().global_position.distance_to(gate.global_position) < 130.0, "Alt+F3 goes to the boss door")
 	await _press_alt(KEY_F5)

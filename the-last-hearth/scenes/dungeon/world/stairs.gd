@@ -10,6 +10,8 @@ extends WorldProp
 const ROAR_TIME: float = 2.5
 const ROAR_COLOR: Color = Color(1.0, 0.35, 0.2)
 
+## Area the stairs belong to (C5.1: the forest has its own floors).
+@export var level_id: StringName = &"dungeon"
 @export var target_floor: int = 2
 @export var target_spawn: StringName = &"entrance"
 @export var going_down: bool = true
@@ -26,7 +28,7 @@ func _ready() -> void:
 
 ## True for the stairs that end the demo (down from GameState.DEMO_LAST_FLOOR).
 func ends_demo() -> bool:
-	return going_down and target_floor == GameState.DEMO_LAST_FLOOR + 1
+	return going_down and level_id == SceneRouter.DUNGEON and target_floor == GameState.DEMO_LAST_FLOOR + 1
 
 
 func _use(_actor: Node2D) -> void:
@@ -37,8 +39,8 @@ func _use(_actor: Node2D) -> void:
 		if GameState.is_demo_build():
 			EventBus.toast_requested.emit(tr(&"TOAST_DEMO_STAIRS"))
 			return
-	MineTravel.next_floor = target_floor
-	SceneRouter.go_to(SceneRouter.DUNGEON, target_spawn)
+	MineTravel.set_next(level_id, target_floor)
+	SceneRouter.go_to(level_id, target_spawn)
 
 
 func _draw() -> void:

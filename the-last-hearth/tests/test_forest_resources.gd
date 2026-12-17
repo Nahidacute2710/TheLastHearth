@@ -136,7 +136,7 @@ func test_berry_bush_is_picked_once() -> void:
 func test_forest_rooms_have_trunks_and_bushes() -> void:
 	var trunks: int = 0
 	var bushes: int = 0
-	for scene: PackedScene in AshForestScript.get("ROOM_POOL"):
+	for scene: PackedScene in AshForestScript.call("all_room_scenes"):
 		var room: Node = scene.instantiate()
 		for child: Node in room.get_node("Entities").get_children():
 			if child.scene_file_path == TRUNK_SCENE:
@@ -231,7 +231,12 @@ func test_axe_is_forged_only_after_the_forest_opens() -> void:
 	stash.add(_item("ash_wood"), 6)
 	_state().call("add_gold", 250)
 	await _use_at(FORGE_POS)
-	check_eq(forge_panel.call("get_row_count"), 2, "the forge lists the axe once the forest opens")
+	check_eq(forge_panel.call("get_row_count"), 1, "C5.1: the forest alone does not teach the axe")
+	forge_panel.call("close")
+	await wait_physics(2)
+	(_state().get("world") as WorldFlags).set_flag(&"blueprint_woodcutter_axe")
+	await _use_at(FORGE_POS)
+	check_eq(forge_panel.call("get_row_count"), 2, "the forge lists the axe once its blueprint is found")
 	check_eq(forge_panel.call("get_level_text", 1), "Blueprint: Woodcutter Axe", "axe craft row")
 	check_eq(forge_panel.call("get_cost_text", 1), "100 gold + 10 Ember Coal (have 30) + 6 Ash Wood (have 6)", "axe cost with wood")
 	forge_panel.call("press_upgrade", 1)
@@ -253,7 +258,9 @@ func test_forest_dishes_appear_after_the_forest_and_cook() -> void:
 	var stove: Node = level().find_child("CookingStation", true, false)
 	check_eq((stove.call("get_offered_recipes") as Array).size(), 1, "C4.1: only the stew before the forest")
 	_unlock_forest()
-	check_eq((stove.call("get_offered_recipes") as Array).size(), 3, "tart + glazed meat after (Antler's stew hidden until it falls)")
+	check_eq((stove.call("get_offered_recipes") as Array).size(), 2, "the tart after the forest opens (C5.1: glazed meat needs its scroll)")
+	(_state().get("world") as WorldFlags).set_flag(&"recipe_sap_glazed")
+	check_eq((stove.call("get_offered_recipes") as Array).size(), 3, "tart + glazed meat with the scroll (Antler's stew hidden until it falls)")
 	var stash: Inventory = _state().get("stash")
 	stash.add(_item("night_berry"), 3)
 	stash.add(_item("cave_mushroom"), 1)

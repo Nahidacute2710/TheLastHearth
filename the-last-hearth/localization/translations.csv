@@ -541,3 +541,21 @@ STORY_LETTER_TITLE,Letter %d,Thư %d
 PROMPT_READ_BOOK,Read,Đọc
 STORY_BOOK_PICK,Choose a page on the left.,Chọn một trang bên trái.
 SKILL_MEMORY_LINE,Its memory: %s,Ký ức của nó: %s
+ITEM_BLUEPRINT_AXE,Blueprint: Woodcutter Axe,Bản vẽ: Rìu Tiều Phu
+ITEM_RECIPE_SAP_GLAZED,Recipe scroll: Sap-Glazed Wolf Meat,Cuộn công thức: Thịt Sói Nướng Nhựa
+ITEM_KEY_ASH_BARK,Ash-Bark Key,Chìa Vỏ Tro
+ITEM_KEY_ANTLER,Antler Key,Chìa Gạc
+MINIBOSS_ASH_ALPHA,Ash-Eyed Alpha,Sói Đầu Đàn Mắt Tro
+MINIBOSS_ELDER_ROOT,Elder Root,Gốc Rễ Cổ Thụ
+MINIBOSS_MOTHER_WISP,Mother Wisp,Đom Đóm Mẹ
+DOC_FOREST_BURNING,Record of the Burning,Biên bản đốt rừng
+RELIC_YSOLDE_LANTERN,Ysolde's broken lantern,Đèn Lồng Vỡ của Ysolde
+DOC_RANGER_OATH,Forest Warden's Oath,Lời thề người giữ rừng
+MEM_FOREST_1,Memory Fragment: the lantern road,Mảnh Ký Ức: con đường đèn lồng
+MEM_FOREST_2,Memory Fragment: fireflies,Mảnh Ký Ức: đom đóm
+MEM_FOREST_3,Memory Fragment: the moonlit stones,Mảnh Ký Ức: những hòn đá dưới trăng
+PROMPT_CAMPFIRE,Rest at the campfire,Nghỉ bên lửa trại
+TOAST_CAMP_NONE,No campfire burns deeper in the forest yet. Light one further in.,Sâu trong rừng chưa có lửa trại nào cháy. Hãy nhóm một đống lửa ở tầng sâu hơn.
+TOAST_CAMP_LIT,The campfire catches. You can rest here from now on.,"Lửa trại bén rồi. Từ giờ có thể nghỉ ở đây."
+PROMPT_TURN_ROOT,Move the root,Xoay rễ
+PROMPT_CUT_BRANCH,Cut the branch,Chặt cành

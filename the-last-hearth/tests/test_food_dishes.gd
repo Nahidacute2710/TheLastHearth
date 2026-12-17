@@ -199,7 +199,7 @@ func test_hotpot_unlocks_after_the_foreman() -> void:
 	_state().call("record_foreman_kill", &"LETTER_FOREMAN")
 	check(hotpot.is_unlocked(), "unlocked after the Foreman")
 	await tap(&"interact")
-	check_eq(panel.call("get_row_count"), 4, "stew + hotpot + the two forest dishes (the Foreman opens the forest)")
+	check_eq(panel.call("get_row_count"), 3, "stew + hotpot + the tart (the Foreman opens the forest; C5.1: glazed meat needs its scroll)")
 	check(panel.call("is_button_enabled", 1), "hotpot can be cooked now")
 	await cook_in_panel(1)
 	check(stove.call("is_cooking"), "hotpot cooking")

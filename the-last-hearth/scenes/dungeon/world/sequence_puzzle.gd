@@ -1,12 +1,14 @@
 class_name SequencePuzzle
 extends Node2D
 ## A "use the parts in the right order" puzzle on a fixed floor (C2, MINE_LEVEL_DESIGN.md):
-## the shift lamps of 1-04 (E on each lamp) and the Vael badge plates of 3-08 (step on them).
+## the shift lamps of 1-04 (E on each lamp), the Vael badge plates of 3-08 (step on them) and the
+## forest lanterns of R1-04 (C5.1: light them in the order of Ysolde's carved notches; the lantern
+## with a scratched cross instead of her mark lets the wolves out).
 ## Parts are built in code at `part_offsets`, each showing `part_symbols[i]`; using them in the
 ## order of `solution` (symbols) solves it for good: `flag_id` set, `reward_flag` (a key) given.
 ## A wrong part resets every part; a `trap_symbol` part also lets `trap_scene` out (×trap_count).
 
-enum Mode { LAMPS, PLATES }
+enum Mode { LAMPS, PLATES, LANTERNS }
 
 signal solved
 
@@ -32,9 +34,11 @@ var _lit: Array[bool] = []
 
 
 func _ready() -> void:
+	if mode == Mode.LANTERNS:
+		z_index = AshFog.ABOVE_FOG_Z
 	for i: int in part_offsets.size():
 		_lit.append(false)
-		if mode == Mode.LAMPS:
+		if mode != Mode.PLATES:
 			var area: Interactable = WorldProp.make_interactable(self, 14.0, &"PROMPT_LIGHT_LAMP")
 			area.position = part_offsets[i]
 			area.interacted.connect(func(_actor: Node2D) -> void: use_part(i))
@@ -111,6 +115,9 @@ func _reset(trap: bool) -> void:
 
 
 func _draw() -> void:
+	if mode == Mode.LANTERNS:
+		_draw_lanterns()
+		return
 	for i: int in part_offsets.size():
 		var at: Vector2 = part_offsets[i]
 		var symbol: int = part_symbols[i] if i < part_symbols.size() else 0
@@ -152,3 +159,36 @@ func _draw_symbol(at: Vector2, symbol: int) -> void:
 		_:  # key
 			draw_circle(at + Vector2(-2, 0), 2.0, ink)
 			draw_line(at, at + Vector2(5, 0), ink, 2.0)
+
+
+## C5.1 forest lanterns: a post and lamp per part, Ysolde's star and 1–4 notches carved below it
+## (the decoy has a scratched cross); the stone in the middle shows her star and the 1 → 4 order.
+func _draw_lanterns() -> void:
+	var ink: Color = Color(0.95, 0.85, 0.6)
+	draw_rect(Rect2(-10, -6, 20, 12), Color(0.32, 0.3, 0.3))
+	_draw_star(Vector2(-6, 0), 3.0, ink)
+	for n: int in 4:
+		draw_line(Vector2(-1 + n * 3, -3), Vector2(-1 + n * 3, -3 + (n + 1) * 1.5), ink, 1.0)
+	for i: int in part_offsets.size():
+		var at: Vector2 = part_offsets[i]
+		var symbol: int = part_symbols[i] if i < part_symbols.size() else 0
+		var on: bool = is_solved() or _lit[i]
+		draw_rect(Rect2(at + Vector2(-2, -18), Vector2(4, 18)), Color(0.28, 0.22, 0.16))
+		draw_rect(Rect2(at + Vector2(-5, -26), Vector2(10, 9)), Color(0.2, 0.18, 0.16))
+		draw_circle(at + Vector2(0, -21.5), 3.5, Color(1.0, 0.75, 0.35) if on else Color(0.25, 0.2, 0.17))
+		if on:
+			draw_circle(at + Vector2(0, -21.5), 10.0, Color(1.0, 0.7, 0.3, 0.18))
+		var mark: Vector2 = at + Vector2(0, 6)
+		if symbol == trap_symbol:
+			draw_line(mark + Vector2(-3, -3), mark + Vector2(3, 3), Color(0.6, 0.6, 0.6), 1.0)
+			draw_line(mark + Vector2(3, -3), mark + Vector2(-3, 3), Color(0.6, 0.6, 0.6), 1.0)
+			continue
+		_draw_star(mark + Vector2(-5, 0), 2.5, ink)
+		for n: int in symbol:
+			draw_line(mark + Vector2(n * 3, -3), mark + Vector2(n * 3, 3), ink, 1.0)
+
+
+func _draw_star(at: Vector2, radius: float, color: Color) -> void:
+	for k: int in 4:
+		var angle: float = k * PI * 0.25
+		draw_line(at - Vector2.from_angle(angle) * radius, at + Vector2.from_angle(angle) * radius, color, 1.0)

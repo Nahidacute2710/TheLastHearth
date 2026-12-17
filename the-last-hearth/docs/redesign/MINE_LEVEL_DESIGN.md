@@ -262,6 +262,49 @@ Văn bản nháp EN + VI ở [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 - Lối tắt: cầu treo (một chiều), thang dây, trạm "lửa trại" thay cho thang máy.
 - Phòng Mỏ cũ cũng có chỗ chỉ Đuốc Gốc / Cầu Than (mở ở rừng) mới vào được, để quay lại Mỏ có việc làm (xem SKILLS.md mục 4).
 
+### 7.1 Bản đồ rừng đã dựng (C5.1, 2026-12-17)
+
+Sinh bằng `tools/gen_forest_floors.py`. `==` / `||` mở, `>>` một chiều (cầu treo/thang dây, đi từ phòng ghi trước), `XX` cổng chìa, `~~` chướng ngại kỹ năng.
+
+```
+forest floor 1: 13 rooms
+[R1-01]==[R1-02]==[R1-03]==[R1-04]
+  ||      ||              ||
+[R1-05]  [R1-06]==[R1-07]==[R1-08]
+  >>              ||
+[R1-11]==[R1-10]==[R1-09]
+  ~~      XX
+[R1-S]  [R1-12]
+
+forest floor 2: 13 rooms
+[R2-01]==[R2-02]==[R2-03]
+  ||      ||      ||
+[R2-04]  [R2-05]==[R2-06]~~[R2-S]
+  >>      ||      ||
+[R2-11]==[R2-07]  [R2-08]==[R2-09]
+                  ||
+                [R2-10]==[R2-12]
+
+forest floor 3: 12 rooms
+[R3-01]==[R3-02]==[R3-03]~~[R3-S]
+  ||      ||      ||
+[R3-04]  [R3-05]  [R3-06]
+  >>      ||      ||
+[R3-10]==[R3-09]==[R3-08]
+                  ||
+                [R3-11]
+                  XX
+                [R3-12]
+```
+
+| Tầng | Lối chính | Chìa / cổng | Câu đố → thưởng | Bí mật (kỹ năng) | Lối tắt |
+|---|---|---|---|---|---|
+| 1 | R1-01 → 02 → 06 → 07 → 09 → 10 → 12 | Sói Đầu Đàn (R1-10) → Chìa Vỏ Tro → cổng R1-12 | đèn lồng R1-04 → rương Bản vẽ Rìu | R1-S sau rễ khô (Đuốc Gốc): Biên bản đốt rừng | cầu treo R1-11 → R1-05 |
+| 2 | R2-01 → 02 → 03 → 06 → 08 → 10 → 12 | Gốc Rễ Cổ Thụ (R2-10) → Chìa Gạc (cửa boss tầng 3) | dòng nhựa R2-04 → cuộn Thịt Sói Nướng Nhựa | R2-S qua đầm (Cầu Than): Đèn Lồng Vỡ của Ysolde | thang dây R2-11 → R2-04 |
+| 3 | R3-01 → 02 → 03 → 06 → 08 → 11 → 12 | Chìa Gạc mở cửa R3-12 (Lão Gạc Tro) | ánh trăng R3-04 → Mảnh Ký Ức Rừng 3 | R3-S qua vực (Móc Xích): Lời thề người giữ rừng | thang dây R3-10 → R3-04 |
+
+Mảnh Ký Ức Rừng 1 nằm ở R3-03, Mảnh 2 rơi từ Đom Đóm Mẹ (R3-06). Lửa trại ở phòng đầu mỗi tầng.
+
 ## 8. Ghi chú kỹ thuật
 
 - Mỗi phòng là một scene `.tscn` vẽ tay (`scenes/dungeon/mine/floor_1/room_1_04.tscn`…), có `RoomData` (id, cửa nối, nhóm quái, danh sách biến thể). Tầng là một `FloorData` liệt kê phòng và cửa. Bỏ ghép ngẫu nhiên.

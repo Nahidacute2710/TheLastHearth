@@ -17,7 +17,7 @@ func _unlock_everything() -> void:
 	_state().call("unlock_area", &"ash_forest", true)
 	_state().call("record_antler_kill", &"LETTER_ANTLER")
 	_state().call("record_foreman_kill", &"LETTER_FOREMAN")
-	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_tea", &"recipe_moss_cake"]:
+	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_tea", &"recipe_moss_cake", &"recipe_sap_glazed"]:
 		GameState.world.set_flag(flag)
 	while _state().call("kindle_hearth", true):
 		pass
