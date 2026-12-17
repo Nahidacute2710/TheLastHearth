@@ -633,7 +633,7 @@ func _on_level_entered(level_id: StringName) -> void:
 
 ## Room indices Maren can walk into right now: gates she has not opened yet (even with the key
 ## in hand), closed one-way doors and skill obstacles still standing count as walls.
-func _walkable_rooms(level: AbandonedMine) -> Dictionary:
+func _walkable_rooms(level: FixedDungeon) -> Dictionary:
 	var data: FloorData = level.floor_data
 	var gate_keys: Array[StringName] = []
 	var blocked: Array[FloorLink] = []
@@ -656,9 +656,9 @@ func _walkable_rooms(level: AbandonedMine) -> Dictionary:
 ## station, open a gate she has the key for (or a one-way door from its bolt side), open chests,
 ## pick up story items, solve the puzzles (the bot knows the answers: it reads the clues), wake
 ## a mini-boss that waits for its first fight once Maren is rested.
-func _world_goal(level: AbandonedMine, player: Player) -> Dictionary:
+func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 	var open: Dictionary = _walkable_rooms(level)
-	if level.floor_number == 1 and LiftStation.deepest_station() > 1 and _floor_cleared(level):
+	if level.floor_number == 1 and _deepest_shortcut(level) > 1 and _floor_cleared(level):
 		var lift: Dictionary = _onward_goal(level, player, open)
 		if not lift.is_empty():
 			return lift  # floor 1 holds nothing new: straight down to the deepest station
@@ -668,6 +668,12 @@ func _world_goal(level: AbandonedMine, player: Player) -> Dictionary:
 		var goal: Dictionary = {}
 		if node is LiftStation and (node as LiftStation).floor_number > 1 and not (node as LiftStation).is_done():
 			goal = _use_goal_at(node as Node2D, (node as LiftStation).interactable)
+		elif node is CampfireStation and (node as CampfireStation).floor_number > 1 and not (node as CampfireStation).is_done():
+			goal = _use_goal_at(node as Node2D, (node as CampfireStation).interactable)
+		elif node is SapFlowPuzzle:
+			goal = _sap_goal(node as SapFlowPuzzle)
+		elif node is MoonlightPuzzle:
+			goal = _moon_goal(node as MoonlightPuzzle)
 		elif node is FloorGate:
 			goal = _gate_goal(level, node as FloorGate, open)
 		elif node is Chest and not (node as Chest).is_done() and not (node as Chest).is_locked():
@@ -698,8 +704,61 @@ func _world_goal(level: AbandonedMine, player: Player) -> Dictionary:
 	return best
 
 
+## Deepest floor the area's shortcut reaches (Mine lift stations, forest campfires).
+func _deepest_shortcut(level: Node) -> int:
+	return CampfireStation.deepest_camp() if level is AshForest else LiftStation.deepest_station()
+
+
+## Key for "mini-boss tried on this floor this run": the forest's floors count apart from the Mine's.
+func _floor_key(level: Node) -> int:
+	if not level is FixedDungeon:
+		return 0
+	return (level as FixedDungeon).floor_number + (10 if level is AshForest else 0)
+
+
+## Sap flow: the root to turn next on the shortest way to "sap fills the mould only".
+func _sap_goal(puzzle: SapFlowPuzzle) -> Dictionary:
+	if puzzle.is_solved() or SapFlowPuzzle.fills(puzzle.open):
+		return {}
+	var queue: Array = [[puzzle.open, -1]]
+	var seen: Dictionary = {str(puzzle.open): true}
+	var root: int = -1
+	while not queue.is_empty() and root < 0:
+		var entry: Array = queue.pop_front()
+		for r: int in SapFlowPuzzle.FLIPS.size():
+			var next: Array[bool] = SapFlowPuzzle.flipped(entry[0], r)
+			if seen.has(str(next)):
+				continue
+			var first: int = r if int(entry[1]) < 0 else int(entry[1])
+			if SapFlowPuzzle.fills(next):
+				root = first
+				break
+			seen[str(next)] = true
+			queue.append([next, first])
+	return _part_goal(puzzle, root)
+
+
+## Moonlight: cut the next branch whose beam lands on a rune stone.
+func _moon_goal(puzzle: MoonlightPuzzle) -> Dictionary:
+	if puzzle.is_solved():
+		return {}
+	for i: int in puzzle.cut.size():
+		if not puzzle.cut[i] and MoonlightPuzzle.stone_of(i) >= 0:
+			return _part_goal(puzzle, i)
+	return {}
+
+
+## A "use" goal on the `index`-th Interactable child of a puzzle.
+func _part_goal(puzzle: Node2D, index: int) -> Dictionary:
+	var parts: Array[Interactable] = []
+	for child: Node in puzzle.get_children():
+		if child is Interactable:
+			parts.append(child)
+	return _use_goal_at(puzzle, parts[index]) if index >= 0 and index < parts.size() else {}
+
+
 ## The floor's first mini-boss fight is won (what floor 1 still had to give on the way down).
-func _floor_cleared(level: AbandonedMine) -> bool:
+func _floor_cleared(level: FixedDungeon) -> bool:
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
 		if (node as MiniBossSpawn).is_first_fight():
 			return false
@@ -716,7 +775,7 @@ func _use_goal_at(node: Node2D, thing: Interactable) -> Dictionary:
 	return {"kind": &"use", "interactable": thing, "at": thing.global_position + USE_SIDES[side]}
 
 
-func _gate_goal(level: AbandonedMine, gate: FloorGate, open: Dictionary) -> Dictionary:
+func _gate_goal(level: FixedDungeon, gate: FloorGate, open: Dictionary) -> Dictionary:
 	if gate.is_open() or not gate.interactable.enabled or _use_side(gate.interactable) < 0:
 		return {}
 	var link: FloorLink = null
@@ -740,7 +799,7 @@ func _gate_goal(level: AbandonedMine, gate: FloorGate, open: Dictionary) -> Dict
 
 
 func _lamp_goal(puzzle: SequencePuzzle) -> Dictionary:
-	if puzzle.is_solved() or puzzle.mode != SequencePuzzle.Mode.LAMPS or puzzle.progress >= puzzle.solution.size():
+	if puzzle.is_solved() or puzzle.mode == SequencePuzzle.Mode.PLATES or puzzle.progress >= puzzle.solution.size():
 		return {}
 	var parts: Array[Interactable] = []
 	for child: Node in puzzle.get_children():
@@ -800,15 +859,19 @@ func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
 
 ## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
 ## end), or from floor 1 the cage lift to the deepest station switched on.
-func _onward_goal(level: AbandonedMine, player: Player, open: Dictionary) -> Dictionary:
+func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dictionary:
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
 			return _use_goal_at(node as Node2D, (node as LiftStation).interactable)
+		if node is CampfireStation and (node as CampfireStation).floor_number == 1 and CampfireStation.deepest_camp() > 1:
+			return _use_goal_at(node as Node2D, (node as CampfireStation).interactable)
 	for node: Node in level.find_children("*", "MineStairs", true, false):
 		var stairs: MineStairs = node as MineStairs
 		if not stairs.going_down or not open.has(int(level.call(&"room_index_at", stairs.global_position))):
 			continue
-		if stairs.ends_demo():
+		if stairs.level_id != SceneRouter.DUNGEON:
+			pass  # the forest has no demo rules
+		elif stairs.ends_demo():
 			if GameState.has_flag(GameState.DEMO_GOAL_FLAG) or not GameState.world.has(GameState.DEMO_KEY_FLAG):
 				continue
 		elif stairs.target_floor > GameState.DEMO_LAST_FLOOR + 1:
@@ -822,7 +885,7 @@ func _onward_goal(level: AbandonedMine, player: Player, open: Dictionary) -> Dic
 
 ## A mini-boss fighting Maren close by (its room's spawn reports the fight).
 func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
-	if not level is AbandonedMine:
+	if not level is FixedDungeon:
 		return null
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
 		var spawn: MiniBossSpawn = node as MiniBossSpawn
@@ -834,8 +897,8 @@ func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
 			continue
 		if enemy.global_position.distance_to(player.global_position) < 220.0:
 			enemy.set_meta(&"first_fight", spawn.is_first_fight())
-			if spawn.is_first_fight() and int(_mini_tried_run.get((level as AbandonedMine).floor_number, -1)) != _expedition_runs:
-				_mini_tried_run[(level as AbandonedMine).floor_number] = _expedition_runs
+			if spawn.is_first_fight() and int(_mini_tried_run.get(_floor_key(level), -1)) != _expedition_runs:
+				_mini_tried_run[_floor_key(level)] = _expedition_runs
 				logged.emit(&"mini_boss_try", {"flag": String(spawn.flag_id)})
 			return enemy
 	return null
@@ -850,7 +913,7 @@ func _rested(player: Player) -> bool:
 ## in a run, before the gathering, like a player who banks the loot first.
 func _ready_for_mini_boss(player: Player) -> bool:
 	var level: Node = SceneRouter.get_current_level()
-	var floor_key: int = (level as AbandonedMine).floor_number if level is AbandonedMine else 0
+	var floor_key: int = _floor_key(level)
 	if _mini_tried_run.has(floor_key) and _expedition_runs - int(_mini_tried_run[floor_key]) <= int(MINI_BOSS_RETRY_RUNS.get(style_name, 1)):
 		return false
 	return _rested(player) and GameState.bag.get_stacks().size() <= MINI_BOSS_BAG_STACKS
@@ -859,7 +922,7 @@ func _ready_for_mini_boss(player: Player) -> bool:
 ## Room of a mini-boss still waiting for its first fight, while Maren is not at full health (-1 =
 ## none): the bot goes in rested, like a careful player.
 func _waiting_mini_boss_room(level: Node, player: Player) -> int:
-	if not level is AbandonedMine or _ready_for_mini_boss(player):
+	if not level is FixedDungeon or _ready_for_mini_boss(player):
 		return -1
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
 		var spawn: MiniBossSpawn = node as MiniBossSpawn
@@ -883,8 +946,8 @@ func _mine(delta: float, level: Node) -> void:
 	_goal_age += delta
 	var room: int = level.call(&"room_index_at", player.global_position)
 	if room >= 0:
-		if not _visited.has(room) and level is AbandonedMine:
-			logged.emit(&"room", {"id": String((level as AbandonedMine).get_room_id(room))})
+		if not _visited.has(room) and level is FixedDungeon:
+			logged.emit(&"room", {"id": String((level as FixedDungeon).get_room_id(room))})
 		_visited[room] = true
 	var boss_room: int = (level.get(&"layout") as MineLayout).boss_room
 	var arena: bool = room == boss_room and room >= 0
@@ -895,6 +958,13 @@ func _mine(delta: float, level: Node) -> void:
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
 	_in_arena = arena
+	var antler: Variant = level.get(&"boss") if level is AshForest else null
+	if arena and antler != null and is_instance_valid(antler) and not (antler as Enemy).is_dead():
+		# C5.2: the Antler's loops (lanterns, dead trees, fire ring) are played like the boss bot's.
+		if _tactics == null:
+			_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
+		_tactics.call(&"step", level, player, antler, delta)
+		return
 	var mini: Enemy = _engaged_mini_boss(level, player)
 	# A first fight is fought to the end (the key is behind it); a rematch is left like any fight.
 	if mini != null and (bool(mini.get_meta(&"first_fight", false)) or player.get_health().current_health > int(_style["retreat_hp"])):
@@ -977,11 +1047,13 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		_boss_run = false  # badly hurt on the way: not worth entering the boss room like this
 		logged.emit(&"boss_run_abort", {"hp": hp})
 	var boss_ready: bool = _boss_run and not _area_boss_defeated(level)
+	if boss_ready and level is FixedDungeon and boss_room >= 0 and not _open_rooms(level).has(boss_room):
+		boss_ready = false  # the boss door is still shut: its key first
 	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
 		# C4: stairs down close by and no lift switched on below yet: go down, switch the station on
 		# in the next floor's entrance and ride it home (what a player who knows the lift does).
-		if level is AbandonedMine and LiftStation.deepest_station() <= (level as AbandonedMine).floor_number:
-			var mine: AbandonedMine = level as AbandonedMine
+		if level is FixedDungeon and _deepest_shortcut(level) <= (level as FixedDungeon).floor_number:
+			var mine: FixedDungeon = level as FixedDungeon
 			var open: Dictionary = _walkable_rooms(mine)
 			var down: Dictionary = _onward_goal(mine, player, open)
 			if not down.is_empty() and (down["at"] as Vector2).distance_to(player.global_position) < 200.0:
@@ -1005,8 +1077,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	if _mine_time > float(_style["mine_time"]):
 		return exit_goal
 	var use_goal: Dictionary = _forest_use_goal(level, player, boss_room)
-	if use_goal.is_empty() and level is AbandonedMine:
-		use_goal = _world_goal(level as AbandonedMine, player)
+	if use_goal.is_empty() and level is FixedDungeon:
+		use_goal = _world_goal(level as FixedDungeon, player)
 	if not use_goal.is_empty():
 		return use_goal
 	var best: Node2D = null
@@ -1037,8 +1109,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 			continue
 		var rect: Rect2 = rooms[i]["rect"]
 		return {"kind": &"walk", "at": (level as Node2D).to_global(rect.get_center())}
-	if level is AbandonedMine:
-		var onward: Dictionary = _onward_goal(level as AbandonedMine, player, open_rooms)
+	if level is FixedDungeon:
+		var onward: Dictionary = _onward_goal(level as FixedDungeon, player, open_rooms)
 		if not onward.is_empty():
 			return onward
 	return exit_goal
@@ -1095,15 +1167,15 @@ func _boss_nearly_dead(level: Node) -> bool:
 	var boss: Variant = level.get(&"boss")
 	if boss == null or not is_instance_valid(boss):
 		return false
-	var health: HealthComponent = (boss as HollowForeman).get_health()
+	var health: HealthComponent = (boss as Enemy).get_health()
 	return health.current_health <= ceili(health.max_health * BOSS_PUSH_RATIO)
 
 
 ## Fixed Mine: indices of rooms Maren can walk into now. Empty means "no limit" (forest, test room).
 func _open_rooms(level: Node) -> Dictionary:
 	var open: Dictionary = {}
-	if level is AbandonedMine:
-		return _walkable_rooms(level as AbandonedMine)
+	if level is FixedDungeon:
+		return _walkable_rooms(level as FixedDungeon)
 	if not level.has_method(&"is_room_reachable"):
 		return open
 	var rooms: Array = level.get(&"rooms")
@@ -1207,7 +1279,13 @@ func _try_dodge(level: Node, player: Player) -> bool:
 			danger = enemy.data.dash_speed * enemy.data.dash_time + 30.0
 		if enemy is HollowForeman:
 			danger = 90.0 if (enemy as HollowForeman).current_attack == HollowForeman.Attack.SLAM else 240.0
-		var d: float = enemy.global_position.distance_to(player.global_position)
+		var from: Vector2 = enemy.global_position
+		var d: float = from.distance_to(player.global_position)
+		if enemy is HollowRoot:
+			# C5: the root bursts in its marked circle under Maren, not at the root: roll out of the circle.
+			from = (enemy as HollowRoot).get_eruption_position()
+			d = from.distance_to(player.global_position)
+			danger = (enemy as HollowRoot).eruption_radius + 8.0
 		if d > danger:
 			continue
 		if not _windups.has(key):
@@ -1216,7 +1294,7 @@ func _try_dodge(level: Node, player: Player) -> bool:
 		if w["done"] or not w["will"] or _time - float(w["seen"]) < float(_style["react"]):
 			continue
 		w["done"] = true
-		_dodge(player, enemy.global_position)
+		_dodge(player, from if from != player.global_position else enemy.global_position)
 		return true
 	for node: Node in level.find_children("*", "Area2D", true, false):
 		var rock: ThrownRock = node as ThrownRock

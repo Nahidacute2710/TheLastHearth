@@ -252,7 +252,17 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 | `DOC_VAEL_CARVING_1` (1-S) | *Khắc trên đá:* "Lửa giữ tên của …" (phần sau bị đục mất) | *Carved in stone:* "The flame keeps the names of …" (the rest is chiselled away) |
 | `DOC_VAEL_CARVING_2` (3-7) | *Khắc đá:* Ngọn lửa ngồi trong vương miện. Dưới chân là búa và chìa. Kẻ nào mở mắt nhìn thẳng vào lửa thì lửa lấy đi những gì nó thấy. | *Carved:* The flame sits within the crown. At its feet, hammer and key. Whoever looks straight into the fire, the fire takes what they see. |
 | `RELIC_YSOLDE_HOOK` (3-S) | *Móc đèn bằng sắt.* Khắc chữ "Y." bên dưới. Hình dáng giống hệt chiếc móc treo đèn trên cửa quán. Ai đó từng ngồi nghỉ ở đây, để lại một ngọn đèn cho người đi sau. | *An iron lamp hook.* Engraved "Y." underneath. It is the same shape as the hook above the inn door. Someone rested here once and left a lamp for whoever came next. |
-| `RELIC_YSOLDE_NOTE` (2-9, sau demo) | *Mẩu thư cháy dở.* "…cho họ lên nghỉ một đêm thôi. Ở quán tôi còn lửa, còn súp. Họ sẽ nhớ lại tên mình. — Y." | *A half-burnt note.* "…let them up for one night. I still have a fire at the inn, and stew. They will remember their names. — Y." |
+| `RELIC_YSOLDE_NOTE` (3-R, sau demo; C5.3 dời từ 2-9) | *Mẩu thư cháy dở.* "…cho họ lên nghỉ một đêm thôi. Ở quán tôi còn lửa, còn súp. Họ sẽ nhớ lại tên mình. — Y." | *A half-burnt note.* "…let them up for one night. I still have a fire at the inn, and stew. They will remember their names. — Y." |
+
+**Đồ cốt truyện trong Rừng Tro (C5.3, 2026-12-17, bản nháp; chờ góp ý):**
+
+| Id | Tiếng Việt | English |
+|---|---|---|
+| `DOC_FOREST_BURNING` (R1-S, Đuốc Gốc) | *Biên bản, theo lệnh nhà Vael.* Tro lan nhanh hơn người giữ rừng kịp đếm. Rừng phía đông sẽ bị đốt từ con đường tới bờ sông, để tro không còn gì mà ăn. Thần giữ rừng đứng giữa lửa và không chịu rời đi. Hãy ghi lại rằng chúng ta đã không chờ nó. | *Record, by order of House Vael.* The ash spreads faster than the wardens can count. The eastern woods are to be burned from the road to the river, so the ash finds nothing left to feed on. The forest guardian stood in the flames and would not leave. Let it be written that we did not wait for it. |
+| `RELIC_YSOLDE_LANTERN` (R2-S, hố tro) | *Đèn lồng vỡ khắc chữ Y.* Kính nứt, bấc đã cháy hết từ lâu. Dọc Đường Tro cũng có những ngọn đèn như thế, cứ trăm bước một cây. Ai đó đã thắp chúng cho người sẽ đi qua sau mình. | *Broken lantern marked Y.* Cracked glass, the wick long burned out. The same lanterns stand along the Ash Road, one every hundred steps. Someone lit them for whoever would walk this way next. |
+| `DOC_RANGER_OATH` (R3-S, Móc Xích) | *Lời thề người giữ rừng* (khắc trong chòi gác): Ta sẽ đi con đường lúc chạng vạng và thắp lại những gì đã tắt. Ta sẽ không để rừng quên lối mòn của nó. Nếu tro mang ta đi, mong người giữ rừng kế tiếp thấy đèn của ta vẫn còn cháy. | *Forest Warden's Oath* (carved in a hut): I will walk the road at dusk and light what has gone out. I will not let the forest forget its paths. If the ash takes me, may the next warden find my lantern still burning. |
+
+Tên Ysolde không xuất hiện trong tiêu đề di vật (chỉ chữ "Y"), giữ đúng luật "tên chỉ là chữ ký cuối thư".
 
 ### 5.5 Mảnh Ký Ức của Maren (bản nháp)
 
@@ -263,7 +273,9 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 | `MEM_MINE_1` (3-11, khăn len) | Bếp quán. Mình ngủ gục trên bàn, tay còn cầm thìa. Ai đó đắp lên vai mình một chiếc khăn len, mùi khói và quế. Tiếng hát rất khẽ. — *Khăn này là của ai nhỉ?* | The inn kitchen. I fell asleep at the table, still holding a spoon. Someone laid a wool scarf over my shoulders, smelling of smoke and cinnamon. Very quiet singing. — *Whose scarf was this?* |
 | `MEM_MINE_2` (Bọ Mẹ) | Hai bàn tay nhăn nheo đặt tay mình lên que củi. "Thổi nhẹ thôi, lửa cũng biết sợ." Mình thổi mạnh quá, tro bay đầy mặt. Có tiếng cười. — *Mình đã từng nhóm cái bếp này rồi sao?* | Two wrinkled hands placed mine on the kindling. "Blow gently, fire gets frightened too." I blew too hard and ash went everywhere. Someone laughed. — *Have I lit this hearth before?* |
 | `MEM_MINE_3` (Quản Đốc) | Đêm tro rơi lần đầu. Không ai nói to. Ai đó quấn khăn cho mình, đặt mình lên xe thư, dặn: "Đừng quay lại cho tới khi nhận được thư." Xe chạy. Cửa quán sáng một ngọn đèn. — *Mình đã nhận được thư đó rồi.* | The first night of ash. No one spoke aloud. Someone wrapped me in a scarf, set me on the mail cart and said: "Don't come back until you get a letter." The cart moved. One lamp burned at the inn door. — *I did get that letter.* |
-| `MEM_FOREST_1..3` (Rừng, C5) | dàn ý: đi dọc Đường Tro, một bàn tay dắt, đếm đèn lồng; lần đầu thấy Lão Gạc khi nó còn là con hươu sáng; người dắt tay dừng lại nói chuyện với nó như với một người quen. | outline only |
+| `MEM_FOREST_1` (R3-03) | Tro phủ đường như tuyết không bao giờ tan. Một bàn tay nắm tay mình, ấm và chai sạn. Cứ vài bước lại có một ngọn đèn trên cột, mình đếm thành tiếng: một, hai, ba… Mỗi lần như thế bàn tay lại siết nhẹ, như đang cùng đếm với mình. — *Bàn tay đó là của ai?* | Ash on the road like snow that never melts. A hand holds mine, warm and rough. Every few steps there is a lantern on a post, and I count them out loud: one, two, three... At each one the hand squeezes mine, as if it is counting with me. — *Whose hand was it?* |
+| `MEM_FOREST_2` (Mẹ Đốm Tro, R3-06) | Đêm trong rừng mà vẫn không tối. Những đốm sáng nhỏ trôi giữa các thân cây, mình cố bắt một con. "Để chúng yên," giọng nói phía trên bật cười. "Chúng chỉ đang tìm đường về nhà, như mình thôi." Mình mở tay ra. Đốm sáng đậu lên ngọn đèn chúng mình mang theo và ở yên đó. — *Mình đã đi con đường này cùng ai?* | Night in the forest, and still not dark. Little lights drift between the trees and I try to catch one. "Leave them be," the voice above me laughs. "They are only looking for the way home, same as us." I open my hands. The light settles on the lantern we carry and stays there. — *Who did I walk this road with?* |
+| `MEM_FOREST_3` (rương đá trăng, R3-04) | Một khoảng trống đầy ánh trăng. Một con hươu lớn đứng đó, gạc nó sáng như ngọn đèn chẳng cần ai thắp. Mình nấp sau một vạt áo. Bàn tay buông tay mình, bước tới, nói khẽ với con hươu như với một người quen cũ. Con hươu cúi đầu. Mình không nhớ họ đã nói gì. Mình chỉ nhớ nó đã cho chúng mình đi qua. — *Sao nó lại nhận ra người ấy?* | A clearing full of moonlight. A great stag stands in it, and its antlers shine like a lantern nobody needs to light. I hide behind a coat. The hand lets go of mine, walks up to the stag and speaks to it softly, like to an old friend. The stag bows its head. I don't remember what was said. I remember it let us pass. — *Why did it know her?* |
 
 ### 5.6 Sổ Ký Ức (ở quán)
 
@@ -285,6 +297,7 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-17 | 0.13 | C5.3: 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng (bản nháp); mẩu thư ký "Y." dời sang 3-R |
 | 2026-12-12 | 0.12 | C4.3: Sổ Ký Ức, chữ mục 5.3–5.5 vào game |
 | 2026-12-11 | 0.11 | C0: mục 5 chủ đề Lửa = Ký Ức, mạch 4 khu, câu ký ức Tàn Lửa, đồ cốt truyện Mỏ (EN + VI), Mảnh Ký Ức Mỏ 1–3, Sổ Ký Ức (bản nháp) |
 | 2026-12-11 | 0.10 | R5: mục 2f Thợ Săn Tro (3 mốc) và nhiệm vụ Đường Tro, đoạn thư `LETTER_ASH_ROAD` (bản nháp) |

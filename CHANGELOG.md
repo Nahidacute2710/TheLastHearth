@@ -4,6 +4,14 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### C5.3 — Đồ cốt truyện Rừng Tro (2026-12-17)
+- 7 trang mới trong Sổ Ký Ức: 3 Mảnh Ký Ức rừng (đi dọc Đường Tro đếm đèn, đom đóm, con hươu dưới trăng), Biên bản đốt rừng, Đèn lồng vỡ khắc chữ Y, Lời thề người giữ rừng. Mẩu thư ký "Y." (Đuốc Gốc) và rương hố tro (Cầu Than) nằm ở hai hốc mới của Mỏ tầng 3; tầng 1–2 (demo) không đổi.
+- Bot chơi thử đi được Rừng Tro cố định: cổng chìa, rương, câu đố đèn lồng / dòng nhựa / ánh trăng, lửa trại, mini-boss.
+
+### C5.2 — Mini-boss rừng và Lão Gạc Tro 3 pha (2026-12-17)
+- Sói Đầu Đàn Mắt Tro, Gốc Rễ Cổ Thụ, Đom Đóm Mẹ: mỗi con có vòng lặp tự dạy bằng hình (vòng vây sói nối vạch cam, tim rễ sáng nối tia, đốm lõi trắng), chữ báo, câu gợi ý của Maren lần đầu, pha 2 ở 50 % và đòn giả không lóe.
+- Lão Gạc Tro 3 pha: Đèn Lồng (thắp lại 2 đèn bị gầm tắt → gạc tối, để 4 đèn tắt → Gạc Rực), Cây Khô (dụ nó Húc vào cây khô theo vệt chấm → choáng), Vòng Lửa (lăn qua hoặc đứng cạnh đèn còn sáng → mất giáp; trúng → Hơi Ấm đóng băng 5 s, thanh hiện xanh). Hạ lần đầu dạy Vòng Lửa.
+
 ### C4.4 — Đo nhịp demo mới (2026-12-12)
 - Bot chơi demo mới từ đầu tới hết: kiểu thường 65 phút (46–83), đạt mục tiêu 45–70 phút. Giá lửa giữ nguyên (thử tăng thì quá chậm). Số liệu ở `docs/BOT_REPORT_DEMO.md`, `ECONOMY_BALANCING.md` mục 7d.
 

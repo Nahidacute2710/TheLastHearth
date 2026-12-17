@@ -270,6 +270,12 @@
 - **Bọ Mẹ Than** (tầng 3, 98 máu): húc dài như Bọ Giáp (lấy đà 0,8 s); đâm tường → lật ngửa 1,6 s. Mỗi 8 s đẻ 4 trứng (4 máu, 2 nhát vỡ); trứng nở thành Bọ Giáp con sau 6 s. Bổ Giáp trúng lúc lật → mất 10 % máu hiện tại và vỡ hết trứng. **Pha 2:** **húc 2 lần liền** (nhắm lại Maren giữa 2 lần); trứng nở sau **4 s** (viền đỏ) thành **Bọ Con Tự Nổ**: chạy tới Maren, sát người thì phồng lên + tia lóe 0,5 s rồi nổ (r22, 1 sát thương).
 - Bot đo mini-boss: `tests/bot/boss_bot.gd -- target=overseer|demolisher|brood` (mục 8 CLAUDE.md).
 
+### 5.19 Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5, 🧪 2026-12-17)
+- Rừng không còn ghép ngẫu nhiên: 3 tầng vẽ tay như Mỏ (`FixedDungeon` dùng chung), sơ đồ ở `redesign/MINE_LEVEL_DESIGN.md` mục 7.1. Câu đố: đèn lồng dấu Ysolde (R1-04), dòng nhựa (R2-04), ánh trăng (R3-04). Lửa trại thay thang máy. Mục 5.8 (phòng ngẫu nhiên) không còn đúng; Sương Tro và Đèn Lồng giữ nguyên.
+- Mini-boss: Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, cho Chìa Vỏ Tro), Gốc Rễ Cổ Thụ (R2-10, 100, cho Chìa Gạc mở cửa boss), Đom Đóm Mẹ (R3-06, 84, cho Mảnh Ký Ức Rừng 2). Mỗi con có vòng lặp tự dạy bằng hình, pha 2 ở 50 %, đòn giả không lóe; chi tiết `redesign/BOSSES.md` mục 4.2.
+- Lão Gạc Tro (R3-12, 290 máu) thay mục 5.11: 3 pha Đèn Lồng / Cây Khô / Vòng Lửa (`redesign/BOSSES.md` mục 3). Vòng lửa trúng Maren làm **Hơi Ấm đóng băng 5 s** (`GameState.freeze_warmth`, thanh hiện xanh, không nạp).
+- Đồ cốt truyện rừng: 3 Mảnh Ký Ức, Biên bản đốt rừng, Đèn lồng vỡ khắc chữ Y, Lời thề người giữ rừng (Sổ Ký Ức 17 trang).
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -308,3 +314,4 @@
 | 2026-11-27 | 0.4 | Thông số di chuyển khởi đầu của mốc 1.2 |
 | 2026-11-27 | 0.3 | Luật chết chi tiết; tương tác theo layer 6 `interactable` dò player |
 | 2026-11-27 | 0.2 | Luật chết đã chốt và hệ quả cho inventory; vai trò Ngọn Lửa Gốc; action `dodge`; thêm mục 5.5 Localization |
+| 2026-12-17 | — | Mục 5.19: Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5) |

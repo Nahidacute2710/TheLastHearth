@@ -56,7 +56,7 @@ func _no_flags() -> Callable:
 # --- data and graph ------------------------------------------------------------------------------
 
 func test_floor_data_is_consistent() -> void:
-	var expected_rooms: Array[int] = [13, 14, 13]
+	var expected_rooms: Array[int] = [13, 14, 15]
 	for i: int in 3:
 		var data: FloorData = _floors()[i]
 		check_eq(data.number, i + 1, "floor number")

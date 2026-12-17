@@ -295,6 +295,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Đổi tầng:** `MineTravel.next_floor` (class riêng để tránh vòng preload phòng → cầu thang → mỏ) + `SceneRouter.go_to(DUNGEON, spawn)`; điểm xuất hiện `entrance`, `lift`, `from_below`.
 - **Cờ thế giới:** `WorldFlags` (`scripts/world/world_flags.gd`, signal `changed`) ở `GameState.world`; save khóa `"world_flags"` (thiếu thì rỗng, nên `save_version` vẫn 2). `GameState.session_serial` tăng mỗi lần xóa phiên (chơi mới/tải).
 - **Sổ Ký Ức (C4.3):** `StoryBook` / `StoryEntryData` (`data/story/story_book.tres`, id = cờ thế giới), `MemoryBookStand` (WorldProp trong quán), `MemoryBookPanel` (dựng bằng code), signal `memory_book_requested`, cờ lấp lánh `new_story`, `SkillData.memory_key`.
+- **Rừng cố định và boss rừng (C5):** `FixedDungeon` (`scripts/core/fixed_dungeon.gd`) là khung chung cho `AbandonedMine` và `AshForest` (tầng từ `data/floors/`, sinh bằng `tools/gen_mine_floors.py` / `tools/gen_forest_floors.py`; tham số tầng giới hạn tầng được ghi). Mini-boss rừng ở `scenes/enemies/minibosses/` (`AshAlpha` + `PackRing`, `ElderRoot` + `HeartRoot` + `RootLine`, `MotherWisp` + `WispSpark`). Lão Gạc Tro `AshAntler` (kế thừa `BossEnemy`, dữ liệu `AntlerData`) dựng sân `AntlerArena` (đèn lồng, `DeadTree`) và `FireRing`. `AshFog.MAX_LIGHTS` = 10 (shader cùng số). `GameState.freeze_warmth()` + `EventBus.warmth_frozen`.
 - **Lời Thì Thầm (C4.2):** `RunModifiers` (thuần, ở `GameState.blessings`, không lưu) giữ lời của chuyến; Player, vũ khí, kỹ năng, sương, vỉa than hỏi các hàm của nó. `BlessingZone` (vòng nóng / vệt tro), `RevealOutline`, `HealthComponent.last_stand`. Signal `blessing_altar_requested`, `blessing_taken`, `blessings_cleared`.
 - **Mở khóa dần (C4.1):** `Unlocks` (`scripts/core/unlocks.gd`, hàm tĩnh) đọc cờ thế giới `recipe_*` / `blueprint_*` và cờ lấp lánh `new_recipe` / `new_blueprint` / `new_skill`; `NewMarker` (`scenes/interactions/new_marker.gd`) vẽ dấu lấp lánh trên trạm trong quán. `WorldProp.give_grants` đặt cả cờ lấp lánh.
 - **Đồ thị:** `FloorGraph.reachable()` tính phòng tới được theo cờ, kỹ năng, lối bị chặn và chìa nhặt dọc đường; dùng cho test biến thể, bot và `is_room_reachable`.
@@ -421,6 +422,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-17 | C5 | `FixedDungeon` chung cho Mỏ và Rừng; mini-boss rừng, Lão Gạc Tro (`AntlerArena`, `FireRing`), sương 10 nguồn sáng, đóng băng Hơi Ấm; ghép ngẫu nhiên không còn dùng cho rừng |
 | 2026-12-12 | C2 | Mục 6.17 Mỏ cố định (FloorData, WorldFlags, FloorGraph, MineTravel, vật thể thế giới); mục 6.5 ghép ngẫu nhiên giờ chỉ cho rừng |
 | 2026-12-12 | C1.6 sửa | Quy ước phím debug tránh phím editor; bộ nhớ bấm đòn đặc biệt |
 | 2026-12-11 | C1.6 | Mục 6.16: phòng thử nghiệm, hình nộm, số sát thương, ô đặc biệt trên HUD, bot phòng thử nghiệm |

@@ -67,6 +67,53 @@ section = 2
 title_key = &"RELIC_YSOLDE_HOOK"
 body_key = &"RELIC_YSOLDE_HOOK_BODY"
 
+[sub_resource type="Resource" id="Entry_10"]
+script = ExtResource("2_entry")
+id = &"mem_forest_1"
+section = 0
+title_key = &"MEM_FOREST_1"
+body_key = &"MEM_FOREST_1_BODY"
+
+[sub_resource type="Resource" id="Entry_11"]
+script = ExtResource("2_entry")
+id = &"mem_forest_2"
+section = 0
+title_key = &"MEM_FOREST_2"
+body_key = &"MEM_FOREST_2_BODY"
+
+[sub_resource type="Resource" id="Entry_12"]
+script = ExtResource("2_entry")
+id = &"mem_forest_3"
+section = 0
+title_key = &"MEM_FOREST_3"
+body_key = &"MEM_FOREST_3_BODY"
+
+[sub_resource type="Resource" id="Entry_13"]
+script = ExtResource("2_entry")
+id = &"doc_forest_burning"
+title_key = &"DOC_FOREST_BURNING"
+body_key = &"DOC_FOREST_BURNING_BODY"
+
+[sub_resource type="Resource" id="Entry_14"]
+script = ExtResource("2_entry")
+id = &"doc_ranger_oath"
+title_key = &"DOC_RANGER_OATH"
+body_key = &"DOC_RANGER_OATH_BODY"
+
+[sub_resource type="Resource" id="Entry_15"]
+script = ExtResource("2_entry")
+id = &"relic_ysolde_lantern"
+section = 2
+title_key = &"RELIC_YSOLDE_LANTERN"
+body_key = &"RELIC_YSOLDE_LANTERN_BODY"
+
+[sub_resource type="Resource" id="Entry_16"]
+script = ExtResource("2_entry")
+id = &"relic_ysolde_note"
+section = 2
+title_key = &"RELIC_YSOLDE_NOTE"
+body_key = &"RELIC_YSOLDE_NOTE_BODY"
+
 [resource]
 script = ExtResource("1_script")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16")])

@@ -163,6 +163,9 @@ func _setup_forest_trial() -> void:
 	GameState.record_foreman_kill(&"LETTER_FOREMAN")
 	GameState.set_flag(GameState.DEMO_END_FLAG)
 	GameState.unlock_area(GameState.FOREST_AREA)
+	# C5: the forest opens after the Foreman, so the Mine's first mini-boss fights, keys and lift are done.
+	for flag: StringName in [&"miniboss_1_10", &"miniboss_2_11", &"miniboss_3_06", &"key_copper", &"key_iron", &"lift_2", &"lift_3"]:
+		GameState.world.set_flag(flag)
 	var hammer: WeaponData = load("res://data/items/smith_hammer.tres")
 	for id: StringName in [&"smith_hammer", &"rusty_pickaxe"]:
 		if not GameState.owned_weapons.has(id):

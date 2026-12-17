@@ -47,11 +47,13 @@
 | C4.4 Cân bằng nhịp demo | ✅ | b09e3a3 | Bot `preset=demo`: thường 65 phút (46–83), đạt mục tiêu 45–70; thử tăng giá lửa 3–5 quá chậm → giữ giá; vàng dư cuối demo còn mở (ECONOMY_BALANCING 7d) |
 | C4.5 Báo cáo | ✅ | xem git log | `D:\Thanh\Báo cáo TLH\2026-12-13_c4-demo-moi.md`; chờ chủ dự án chơi thử demo mới |
 
-## C5 — Rừng Tro theo chuẩn mới (đang làm, 2026-12-17)
+## C5 — Rừng Tro theo chuẩn mới (làm xong 2026-12-17, chờ chơi thử)
 
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
 | C5.1 3 tầng rừng vẽ tay | ✅ | xem git log | `FixedDungeon` dùng chung cho Mỏ và Rừng; 3 tầng 13/13/12 phòng (`tools/gen_forest_floors.py` → `data/floors/forest_floor_N.tres`, `scenes/dungeon/forest/floor_N/`); câu đố đèn lồng dấu Ysolde (R1-04 → Bản vẽ Rìu), dòng nhựa (R2-04 → cuộn Thịt Sói Nướng Nhựa), ánh trăng (R3-04 → Mảnh Ký Ức Rừng 3); cầu treo/thang dây một chiều; lửa trại thay thang máy; phòng bí mật rễ khô / đầm (Cầu Than) / vực móc; bỏ ghép rừng ngẫu nhiên. Mini-boss tạm (quái thường nhân máu) tới C5.2 |
+| C5.2 Mini-boss rừng + Lão Gạc Tro 3 pha | ✅ | xem git log | Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, vòng vây sói), Gốc Rễ Cổ Thụ (R2-10, 100, tim rễ + đường rễ đuổi), Đom Đóm Mẹ (R3-06, 84, tách 5 đốm có lõi trắng): pha 2 ở 50 %, đòn giả không lóe. Lão Gạc Tro 290 máu, 3 pha vòng lặp: đèn lồng (gầm tắt 2 đèn → thắp lại → gạc tối, ≥ 4 tắt → Gạc Rực), cây khô (dụ Húc vào cây → choáng), vòng lửa (lăn qua / đứng đảo đèn → mất giáp; trúng → Hơi Ấm đóng băng). 18 âm báo tạm mới. Bot boss thường: mini-boss 2/3, 2/3, 3/3 (≤ 3 lượt), Lão Gạc 3/6 (≤ 5 lượt, trận thắng 82–86 s) |
+| C5.3 Đồ cốt truyện rừng | ✅ | xem git log | 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng vào Sổ Ký Ức (17 trang); mẩu thư ký "Y." và hố tro dời sang hốc 3-R / 3-P của Mỏ tầng 3 (không sửa demo tầng 1–2). Bot chơi thử đi rừng cố định (cổng, rương, câu đố đèn lồng/nhựa/ánh trăng, lửa trại, mini-boss) |
 
 ## Lịch sử thay đổi
 
@@ -69,3 +71,4 @@
 | 2026-12-12 | C3.1–C3.3 xong |
 | 2026-12-12 | C3.4 xong, C3 chờ chơi thử |
 | 2026-12-17 | C5.1 xong (Rừng Tro cố định 3 tầng) |
+| 2026-12-17 | C5.2 + C5.3 xong, hết C5; dừng chờ chơi thử |

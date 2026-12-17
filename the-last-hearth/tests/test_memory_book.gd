@@ -20,7 +20,7 @@ func _stand() -> MemoryBookStand:
 func test_every_page_and_ember_has_texts_in_both_languages() -> void:
 	await start_main()
 	var book: StoryBook = MemoryBookPanel.BOOK
-	check_eq(book.entries.size(), 10, "10 Mine pages")
+	check_eq(book.entries.size(), 17, "10 Mine pages + 7 forest pages (C5.3)")
 	for entry: StoryEntryData in book.entries:
 		for locale: String in ["en", "vi"]:
 			TranslationServer.set_locale(locale)
@@ -30,7 +30,12 @@ func test_every_page_and_ember_has_texts_in_both_languages() -> void:
 		var skill: SkillData = SkillDB.get_skill(id)
 		check(skill.memory_key != &"" and tr(skill.memory_key) != String(skill.memory_key), "%s memory line" % id)
 	TranslationServer.set_locale("vi")
-	check(not tr(&"MEM_MINE_3_BODY").to_lower().contains("bà ngoại"), "nobody says grandmother")
+	for entry: StoryEntryData in book.entries:
+		for locale: String in ["en", "vi"]:
+			TranslationServer.set_locale(locale)
+			var text: String = (tr(entry.title_key) + " " + tr(entry.body_key)).to_lower()
+			check(not text.contains("bà ngoại") and not text.contains("grandmother"), "%s: nobody says grandmother" % entry.id)
+			check(not tr(entry.title_key).contains("Ysolde"), "%s: the name is only a letter signature" % entry.id)
 
 
 func test_lectern_appears_with_the_first_page_and_reads_it() -> void:

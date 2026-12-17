@@ -13,6 +13,7 @@ Run from the repo root:  python3 tools/gen_mine_floors.py
 The scenes are the source of truth afterwards (hand-tuning in the editor is fine, but running this
 again overwrites it). Only the Python standard library is used.
 """
+import sys
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "the-last-hearth")
@@ -287,6 +288,9 @@ FLOORS = {
             "3-11": ((1, 2), "nooks", [("E", 9, 8)], [("note", (12, 3), {"flag_id": "mem_mine_1", "title_key": "MEM_MINE_1"})], {}),
             "3-12": ((1, 3), "boss", [("F", 11, 7)], [], {"boss": True}),
             "3-S": ((3, 1), "open", [], [("note", (12, 7), {"flag_id": "relic_ysolde_hook", "title_key": "RELIC_YSOLDE_HOOK"})], {"secret": True}),
+            # C5.3: places to come back to once the forest skills are known (MINE_LEVEL_DESIGN §5b).
+            "3-P": ((0, 3), "nooks", [], [("chest", (12, 8), dict(items(("ember", 15), ("moss", 4))))], {"secret": True}),
+            "3-R": ((3, 2), "open", [], [("note", (12, 7), {"flag_id": "relic_ysolde_note", "title_key": "RELIC_YSOLDE_NOTE"})], {"secret": True}),
         },
         "links": [
             ("3-01", "3-02", "OPEN", "", True), ("3-02", "3-03", "OPEN", "", True), ("3-03", "3-04", "OPEN", "", False),
@@ -295,6 +299,7 @@ FLOORS = {
             ("3-08", "3-10", "OPEN", "", False), ("3-08", "3-11", "OPEN", "", True), ("3-07", "3-11", "OPEN", "", False),
             ("3-05", "3-09", "OPEN", "", False), ("3-09", "3-11", "SKILL", "ash_veil", False),
             ("3-11", "3-12", "KEY_GATE", "key_iron", True),
+            ("3-09", "3-P", "SKILL", "ash_pit", False), ("3-08", "3-R", "SKILL", "dry_roots", False),
         ],
         "key_sources": {"key_stone": "3-08"},
         "variants": ["collapse 3-08>3-10", "bats 3-05", "vein 3-03", "collapse 3-05>3-07"],
@@ -502,7 +507,11 @@ def ascii_map(number, data):
 
 
 if __name__ == "__main__":
+    # C5.3: `gen_mine_floors.py 3` rewrites floor 3 only (floors 1–2 are the demo and stay as they are).
+    only = [int(a) for a in sys.argv[1:]]
     for number, data in FLOORS.items():
+        if only and number not in only:
+            continue
         write_floor(number, data)
         print("floor %d: %d rooms" % (number, len(data["rooms"])))
         print(ascii_map(number, data))

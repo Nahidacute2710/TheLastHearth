@@ -226,8 +226,10 @@ Không nằm trên đường chính. Mỗi chỗ cho một phần thưởng nh�
 | 2-6 nam | tường ảo | Mắt Lửa | phòng bí mật 2-S (Móc Xích) |
 | 3-10 | công tắc ẩn trên cột | Mắt Lửa | mở hốc tường: Than Hồng ×6 + Sổ Ca trang 4 (`DOC_SHIFT_LOG_4`) |
 | 3-4 | vực có vòng móc | Móc Xích | phòng bí mật 3-S (Di vật Ysolde) |
-| 2-9 | rễ khô (rễ cây trên mặt đất đã mọc xuyên xuống mỏ) | Đuốc Gốc | quan tài thợ mỏ có **Thư Ysolde gửi Quản Đốc** (`RELIC_YSOLDE_NOTE`), chỉ ký "Y." |
-| 3-5 | hố tro sâu | Cầu Than | rương lớn: Than Hồng ×15 + 1 Lời Thì Thầm hiếm vào bàn thờ (mục BLESSINGS 3) |
+| ~~2-9~~ → **3-R** (C5.3) | rễ khô ở cửa 3-08 → 3-R (rễ cây trên mặt đất đã mọc xuyên xuống mỏ) | Đuốc Gốc | quan tài thợ mỏ có **mẩu thư ký "Y."** (`RELIC_YSOLDE_NOTE`) |
+| ~~3-5~~ → **3-P** (C5.3) | hố tro sâu ở cửa 3-09 → 3-P | Cầu Than | rương: Than Hồng ×15 + Rêu ×4 |
+
+> **C5.3 (2026-12-17):** tầng 2 là bản demo chủ dự án sắp chơi nên **không sửa**; hai chỗ quay lại 2-9 và 3-5 dời sang hai hốc mới của tầng 3 (3-R sau 3-08, 3-P sau 3-09), dựng bằng `python3 tools/gen_mine_floors.py 3` (chỉ ghi tầng 3). Phần "1 Lời Thì Thầm hiếm" của hố tro chưa làm (cần cơ chế ở bàn thờ), thay bằng Rêu ×4 🧪.
 
 ## 6. Đồ cốt truyện trong Mỏ
 
@@ -246,7 +248,7 @@ Văn bản nháp EN + VI ở [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 | `MEM_MINE_3` | Mảnh Ký Ức | rơi từ Quản Đốc (3-12) | đêm có tro lần đầu, ai đó đẩy Maren lên xe đi xa |
 | `RELIC_YSOLDE_HOOK` | Di vật Ysolde | 3-S | móc đèn khắc chữ "Y.", giống móc đèn trên cửa quán |
 | `DOC_SHIFT_LOG_4` | Sổ Ca trang 4 | 3-10 (Mắt Lửa) | trang cuối, chữ run: "tôi không nhớ tên vợ tôi" |
-| `RELIC_YSOLDE_NOTE` | Di vật Ysolde: mẩu thư | 2-9 (Đuốc Gốc, sau demo) | Ysolde xin Quản Đốc cho thợ lên nghỉ, ký "Y." |
+| `RELIC_YSOLDE_NOTE` | Di vật: mẩu thư ký "Y." | 3-R (Đuốc Gốc, sau demo; C5.3 dời từ 2-9) | Ysolde xin Quản Đốc cho thợ lên nghỉ, ký "Y." |
 | `TANLUA_*` | Tàn Lửa (kỹ năng) | xem SKILLS.md | mỗi Tàn Lửa có 1 dòng ký ức ngắn |
 
 ## 7. Rừng Tro (tóm tắt, chi tiết ở C5)
@@ -318,3 +320,4 @@ Mảnh Ký Ức Rừng 1 nằm ở R3-03, Mảnh 2 rơi từ Đom Đóm Mẹ (R3
 |---|---|---|
 | 2026-12-11 | 0.1 | C0: 3 tầng Mỏ (37 phòng + 3 bí mật), câu đố, lối tắt, mọc lại, biến thể, đồ cốt truyện; tóm tắt Rừng Tro |
 | 2026-12-12 | 0.2 | C2 làm xong: vị trí lưới chỉnh lại để mọi phòng kề nối đúng (sơ đồ thật ở báo cáo C2 và `tools/gen_mine_floors.py`); phòng 24×16 ô; mini-boss tạm; biến thể chỉ sập lối/tổ dơi/vỉa lộ; các điểm "quay lại" (gờ 2-4, hố tro 3-5, công tắc ẩn 3-10, rễ 2-9) để C4; tầng 1 thêm 3 vỉa giữ nhịp kinh tế |
+| 2026-12-17 | 0.3 | C5.1: mục 7.1 bản đồ rừng đã dựng. C5.3: chỗ quay lại 2-9 (rễ khô) và 3-5 (hố tro) dời sang hốc 3-R và 3-P của tầng 3 vì không sửa demo (tầng 1–2) |
