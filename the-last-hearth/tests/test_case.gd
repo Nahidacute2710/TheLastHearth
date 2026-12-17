@@ -30,6 +30,10 @@ func before_each() -> void:
 func after_each() -> void:
 	for action: StringName in _ACTIONS:
 		Input.action_release(action)
+	# C5: a test that drove the game with simulated input (the bot) must not leave any action held.
+	for action: StringName in InputMap.get_actions():
+		if not String(action).begins_with("ui_"):
+			Input.action_release(action)
 	tree.paused = false
 	if main != null:
 		main.queue_free()

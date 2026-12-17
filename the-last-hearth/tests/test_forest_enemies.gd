@@ -119,12 +119,12 @@ func test_wolf_growls_shows_the_pounce_and_hurts() -> void:
 	check((wolf.get_node("%PounceLine") as Line2D).visible, "a line shows where it will pounce")
 	check(wolf.is_telegraphing(), "counts as a telegraph (shown through fog)")
 	check(_played().has(&"wolf_growl"), "growl on the wind-up")
+	# Stand in the pounce path (a pounce from a flank slot can fall short of where Maren was).
+	var path: Vector2 = wolf.get("_pounce_direction")
+	player().global_position = wolf.global_position + path * 14.0
+	player().reset_physics_interpolation()
 	check(await _wait_for_state(wolf, Enemy.State.ATTACK, 60), "then pounces")
-	# Under a loaded full run the first pounce can land a frame off; allow the follow-up pounce.
-	for i: int in 240:
-		if _player_health() < 5:
-			break
-		await tree.physics_frame
+	await wait(0.5)
 	check(_player_health() < 5, "the pounce hurts the player")
 	check_eq(int(main.find_child("HUD", true, false).get("current_health")), _player_health(), "HUD shows the health")
 
