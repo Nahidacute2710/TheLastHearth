@@ -322,11 +322,13 @@ func test_phase_combos_queue_three_and_four_moves() -> void:
 	ad.combo_chance = 1.0
 	ad.feint_chance = 0.0
 	boss.loop.time = 0.0
+	(boss.get("_queue") as Array).clear()  # the AI may have queued a move of its own meanwhile
 	boss.call("_pick_close_move")
 	check_eq(boss.queued_moves(), 2, "phase 2: Sweep – Sweep – Charge (two left after the first)")
 	check_eq(boss.current_attack, BossEnemy.Attack.SLAM, "starting with a sweep")
 	await _to_phase(boss, 3)
 	boss.loop.time = 0.0
+	(boss.get("_queue") as Array).clear()
 	boss.call("_pick_close_move")
 	check_eq(boss.queued_moves(), 3, "phase 3: Stomp – Sweep – Sweep – Charge")
 	check_eq(boss.current_attack, BossEnemy.Attack.BASH, "starting with a stomp")
