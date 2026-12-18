@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
 
+### P5 — Thiết kế Tàn Tích (2026-12-18)
+
+- Thêm `docs/redesign/RUINS_DESIGN.md` (bản nháp, chỉ tài liệu): kinh đô Vael và Hội Người Giữ Lửa, 3 tầng, câu đố, 3 mini-boss, boss Chủ Lễ Rỗng, phần thưởng quay lại Mỏ/Rừng, đồ cốt truyện và dấu vết chủ cũ, kết nối tầng hầm quán, 12 câu hỏi cần chốt.
+
 ### P4 — Bản xuất Windows (2026-12-18)
 - Preset xuất `windows_demo` (bản demo, chặn tầng 3) và `windows_full_debug` (đủ nội dung, phím debug). Bản demo .exe đầu tiên được xuất từ cloud.
 

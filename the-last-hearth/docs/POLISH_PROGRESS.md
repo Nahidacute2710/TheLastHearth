@@ -17,7 +17,7 @@
 | P2 | Tay cầm: mọi action có nút mặc định, nhắm bằng cần phải, menu bằng focus, nhãn đổi theo thiết bị (Xbox/PS), đổi nút tay cầm trong Cài đặt | ✅ |
 | P3 | Cài đặt: cỡ chữ Thường/Lớn, chớp sáng Đầy đủ/Giảm, âm lượng Giao diện riêng (bus UI), tạm dừng khi rời cửa sổ | ✅ |
 | P4 | Bản xuất Windows: preset `windows_demo` (tính năng demo, release) và `windows_full_debug`; đã xuất thử được cả hai trong cloud bằng template 4.7.2 | ✅ |
-| P5 | Tài liệu thiết kế Tàn Tích | ○ |
+| P5 | Tài liệu thiết kế Tàn Tích `docs/redesign/RUINS_DESIGN.md` (chỉ tài liệu, chờ duyệt) | ✅ |
 
 ## Nhật ký
 
@@ -25,3 +25,4 @@
 - **P2:** sửa `project.godot` Input Map (được yêu cầu). `InputGlyphs` + `InputWatcher`; `GameSettings` lưu bàn phím và tay cầm riêng; `SettingsMenu` bắt nút tay cầm khi đổi phím (Start/Options hoặc Esc để hủy), B đóng Cài đặt. **Cần kiểm tra thủ công với tay cầm thật** (headless chỉ giả lập sự kiện; tên tay cầm thật để nhận PS/Xbox).
 - **P3:** `GameSettings` thêm `large_text`, `reduced_flashes` (static `flashes_reduced` cho hiệu ứng đọc), `pause_on_focus_loss`, bus `UI` (`default_bus_layout.tres`). Cỡ chữ Lớn chỉ đổi chữ HUD 10 px (Galmuri9) sang 12 px (Galmuri11) vì font pixel chỉ đẹp ở cỡ gốc. Chớp Giảm: quái trúng đòn ánh nhẹ, nhấp nháy báo đòn/choáng thành màu đứng yên, tia lóe báo đòn thành vòng viền cam (vẫn cùng thời điểm, cùng âm), viền đỏ nhẹ hơn, sao chí mạng chỉ là viền, Maren bất tử mờ đứng yên, chữ nổi và lò Quản Đốc không nhấp nháy. **Cần kiểm tra thủ công:** nhìn tia lóe kiểu viền trong trận boss có đủ rõ không.
 - **P4:** `export_presets.cfg`; template tải từ GitHub release 4.7.2 (chỉ giải nén 4 file Windows). Chạy thử PCK của bản demo bằng Godot Linux headless: không lỗi, `OS.has_feature("demo")` = true, không có `res://tests`. **Chưa chạy được .exe thật** (cloud không có Windows): cần anh mở thử.
+- **P5:** `docs/redesign/RUINS_DESIGN.md` 0.1: 3 tầng (38 phòng + 3 bí mật), 4 câu đố, 5 quái, 3 mini-boss 2 pha, boss Chủ Lễ Rỗng 3 pha vòng lặp, Ấn Hội + Thức Tỉnh để quay lại Mỏ tầng 3/Rừng, 10 đồ cốt truyện, nối tầng hầm, 12 câu hỏi (mục 10). Không có code.

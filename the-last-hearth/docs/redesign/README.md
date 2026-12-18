@@ -11,5 +11,6 @@
 | [UNLOCKS.md](UNLOCKS.md) | luật ẩn hẳn, bảng mở khóa theo ngày/phút |
 | [BLESSINGS.md](BLESSINGS.md) | bàn thờ và 15 Lời Thì Thầm của Lửa |
 | [MIGRATION.md](MIGRATION.md) | code bỏ/sửa/giữ, save v2, test và bot, điểm hết demo |
+| [RUINS_DESIGN.md](RUINS_DESIGN.md) | **ĐỀ XUẤT** (2026-12-18): khu 3 Tàn Tích, 3 tầng, câu đố, 3 mini-boss, boss Chủ Lễ Rỗng, câu hỏi cần chốt; chờ duyệt trước khi code |
 | [PLAN.md](PLAN.md) | C1 → C5, ước lượng, rủi ro, câu hỏi cần chốt |
 | [../STORY_BIBLE.md](../STORY_BIBLE.md) mục 5 | Lửa = Ký Ức, mạch 4 khu, văn bản nháp EN + VI |
