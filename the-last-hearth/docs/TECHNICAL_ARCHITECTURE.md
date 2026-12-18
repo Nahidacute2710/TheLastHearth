@@ -415,6 +415,19 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - **Level (từ A3):** mọi scene phòng chơi được gắn script kế thừa `Level` (`scripts/core/level.gd`). Một tầng kế thừa duy nhất, chỉ chứa phần chung: giới hạn camera và `place_player(spawn_id)`. Phòng phải có `%Floor`, `%Player`, `%Spawns` (các `Marker2D`, luôn có `default`). Level tự chứa instance Player của mình.
 - Đồ vật nằm sát sàn (nắp hầm, thang) đặt trong `FloorProps`, vẽ dưới `Entities`.
 
+## 9.2 Bản xuất Windows (Lô Hoàn Thiện P4, 2026-12-18)
+
+`export_presets.cfg` (được commit theo TECH-001) có 2 preset Windows x86_64, PCK nhúng trong .exe, bỏ `tests/*`:
+
+| Preset | Tính năng | Xuất bằng | Ghi chú |
+|---|---|---|---|
+| `windows_demo` | `demo` | Export **Release** (tắt "Export With Debug") | Chặn tầng 3 + Quản Đốc (`GameState.is_demo_build()`), không có phím debug (bản release) |
+| `windows_full_debug` | — | Export **Debug** | Đủ nội dung, có phím debug, kèm `.console.exe` để xem log |
+
+- `application/modify_resources=false`: không cần rcedit; icon/tên trong Properties của .exe chưa đặt (làm khi có icon thật).
+- Cần export template 4.7.2 (Editor → Manage Export Templates → Download and Install). File .exe **không** commit vào repo; thư mục xuất mặc định `D:/Thanh/TLH_build/...` nằm ngoài repo.
+- Dòng lệnh: `godot --headless --path . --export-release windows_demo <đường dẫn .exe>` (hoặc `--export-debug windows_full_debug ...`).
+
 ## 10. Kiểm thử
 
 - **Kiểm tra headless** (không cần mở editor):
@@ -464,3 +477,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-11-27 | 0.2 | Chốt nguyên tắc kiến trúc, 4 autoload, Resource + ID, save JSON, static typing; thêm mục 5.1 Localization; đề xuất collision 6 layer, input `movement_*`, cấu hình TECH-003 |
 | 2026-12-18 | — | Mục 6.19: nhân viên quán (`StaffRoster`, `StaffWork`, khóa save `staff`) |
 | 2026-12-18 | — | Mục 8: cột tay cầm, `InputGlyphs`, `InputWatcher`, đổi nút tay cầm (Lô Hoàn Thiện P2) |
+| 2026-12-18 | — | Mục 9.2: preset xuất Windows `windows_demo` / `windows_full_debug` (Lô Hoàn Thiện P4) |

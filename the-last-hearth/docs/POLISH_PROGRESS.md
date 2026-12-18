@@ -16,7 +16,7 @@
 | P1 | Cảm giác đánh: chớp trắng 2 khung, hạt theo hướng đòn, âm trúng theo vũ khí × giáp, quái tan tro + âm, Maren bị trúng (viền đỏ + âm riêng), ≤1 máu (viền đỏ nhẹ + nhịp tim), đồ bay về Maren + "ting" theo loại, chuyển cảnh mờ dần (đã có 0,25 s) | ✅ |
 | P2 | Tay cầm: mọi action có nút mặc định, nhắm bằng cần phải, menu bằng focus, nhãn đổi theo thiết bị (Xbox/PS), đổi nút tay cầm trong Cài đặt | ✅ |
 | P3 | Cài đặt: cỡ chữ Thường/Lớn, chớp sáng Đầy đủ/Giảm, âm lượng Giao diện riêng (bus UI), tạm dừng khi rời cửa sổ | ✅ |
-| P4 | Bản xuất Windows | ○ |
+| P4 | Bản xuất Windows: preset `windows_demo` (tính năng demo, release) và `windows_full_debug`; đã xuất thử được cả hai trong cloud bằng template 4.7.2 | ✅ |
 | P5 | Tài liệu thiết kế Tàn Tích | ○ |
 
 ## Nhật ký
@@ -24,3 +24,4 @@
 - **P1:** `CombatFx` (`scripts/combat/combat_fx.gd`) tạo hạt một lần (tia khi trúng, tro khi chết), gắn vào cha của quái nên còn sau khi quái bị xóa. `Enemy.HURT_FLASH_TIME` 0,08 → 0,034 s (hình, không phải số cân bằng). `WeaponData.hit_sfx` / `armored_hit_sfx`; `Player.hit_sound_for()` chọn âm theo giáp đang còn. `HurtVignette` (`scenes/ui/hurt_vignette.gd`) trong UILayer. `ItemData.pickup_sfx` (rỗng = `pickup`, vật nhiệm vụ = `pickup_quest`). 15 âm placeholder mới (`tools/gen_placeholder_sfx.py <id...>` chỉ ghi các id đã nêu). Chuyển cảnh: `SceneRouter` đã mờ dần 0,25 s ra + 0,25 s vào; trong một tầng các phòng liền nhau, camera đi theo nên không có chỗ giật.
 - **P2:** sửa `project.godot` Input Map (được yêu cầu). `InputGlyphs` + `InputWatcher`; `GameSettings` lưu bàn phím và tay cầm riêng; `SettingsMenu` bắt nút tay cầm khi đổi phím (Start/Options hoặc Esc để hủy), B đóng Cài đặt. **Cần kiểm tra thủ công với tay cầm thật** (headless chỉ giả lập sự kiện; tên tay cầm thật để nhận PS/Xbox).
 - **P3:** `GameSettings` thêm `large_text`, `reduced_flashes` (static `flashes_reduced` cho hiệu ứng đọc), `pause_on_focus_loss`, bus `UI` (`default_bus_layout.tres`). Cỡ chữ Lớn chỉ đổi chữ HUD 10 px (Galmuri9) sang 12 px (Galmuri11) vì font pixel chỉ đẹp ở cỡ gốc. Chớp Giảm: quái trúng đòn ánh nhẹ, nhấp nháy báo đòn/choáng thành màu đứng yên, tia lóe báo đòn thành vòng viền cam (vẫn cùng thời điểm, cùng âm), viền đỏ nhẹ hơn, sao chí mạng chỉ là viền, Maren bất tử mờ đứng yên, chữ nổi và lò Quản Đốc không nhấp nháy. **Cần kiểm tra thủ công:** nhìn tia lóe kiểu viền trong trận boss có đủ rõ không.
+- **P4:** `export_presets.cfg`; template tải từ GitHub release 4.7.2 (chỉ giải nén 4 file Windows). Chạy thử PCK của bản demo bằng Godot Linux headless: không lỗi, `OS.has_feature("demo")` = true, không có `res://tests`. **Chưa chạy được .exe thật** (cloud không có Windows): cần anh mở thử.

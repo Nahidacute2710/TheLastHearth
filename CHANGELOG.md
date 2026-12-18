@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
 
+### P4 — Bản xuất Windows (2026-12-18)
+- Preset xuất `windows_demo` (bản demo, chặn tầng 3) và `windows_full_debug` (đủ nội dung, phím debug). Bản demo .exe đầu tiên được xuất từ cloud.
+
 ### P3 — Cài đặt (2026-12-18)
 - Cỡ chữ Thường/Lớn (chữ HUD to bằng chữ chính). Chớp sáng Đầy đủ/Giảm cho người nhạy sáng: không còn nhấp nháy, tia lóe báo đòn thật đổi thành vòng viền vẫn nhìn thấy rõ. Âm lượng Giao diện riêng (cạnh Chung / Nhạc / Hiệu ứng). Tạm dừng khi rời cửa sổ (bật/tắt). Lưu trong settings.cfg.
 
