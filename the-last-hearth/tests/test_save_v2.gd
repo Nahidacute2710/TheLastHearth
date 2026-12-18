@@ -53,7 +53,8 @@ func test_new_actions_have_default_bindings_and_are_rebindable() -> void:
 	for action: StringName in NEW_ACTIONS:
 		check(InputMap.has_action(action), "%s exists" % action)
 		check(GameSettings.REBINDABLE_ACTIONS.has(action), "%s is rebindable" % action)
-		check_eq(InputMap.action_get_events(action).size(), 1, "%s has one default input" % action)
+		# One keyboard/mouse input plus one gamepad input (Polish P2).
+		check_eq(InputMap.action_get_events(action).size(), 2, "%s has a key and a pad default" % action)
 	var special: InputEvent = InputMap.action_get_events(&"special")[0]
 	check(special is InputEventMouseButton and (special as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT, "special on the right mouse button")
 	var keys: Dictionary[StringName, Key] = {&"skill_move": KEY_SHIFT, &"skill_combat": KEY_Q, &"skill_spell": KEY_F}
@@ -76,4 +77,4 @@ func test_settings_menu_lists_the_new_actions() -> void:
 		check(button != null, "row for %s" % action)
 		if button != null:
 			check(button.text != "", "%s shows its key" % action)
-	check_eq(settings_menu.call("get_key_text", &"skill_combat"), "Q", "Q shown for the combat skill")
+	check_eq(settings_menu.call("get_key_text", &"skill_combat"), "Q / LB", "Q and the pad button shown for the combat skill")
