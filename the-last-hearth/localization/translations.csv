@@ -585,3 +585,29 @@ DOC_FOREST_BURNING_BODY,"Record, by order of House Vael. The ash spreads faster 
 RELIC_YSOLDE_LANTERN_BODY,"A small lantern, its glass cracked, the wick burned out long ago. A ""Y"" is scratched into the brass. The same lanterns stand along the Ash Road, one every hundred steps. Someone lit them for whoever would walk this way next.","Một ngọn đèn lồng nhỏ, kính nứt, bấc đã cháy hết từ lâu. Chữ ""Y"" khắc trên lớp đồng. Dọc Đường Tro cũng có những ngọn đèn như thế, cứ trăm bước một cây. Ai đó đã thắp chúng cho người sẽ đi qua sau mình."
 DOC_RANGER_OATH_BODY,"I will walk the road at dusk and light what has gone out. I will not let the forest forget its paths. If the ash takes me, may the next warden find my lantern still burning. (Carved inside a warden's hut, half buried in ash.)","Ta sẽ đi con đường lúc chạng vạng và thắp lại những gì đã tắt. Ta sẽ không để rừng quên lối mòn của nó. Nếu tro mang ta đi, mong người giữ rừng kế tiếp thấy đèn của ta vẫn còn cháy. (Khắc trong một chòi gác, tro vùi quá nửa.)"
 RELIC_YSOLDE_NOTE,Scrap of a letter signed Y.,"Mẩu thư ký ""Y."""
+PROMPT_STAFF_BOARD,Hiring Board,Bảng Tuyển Người
+STAFF_BOARD_TITLE,Hiring Board,Bảng Tuyển Người
+STAFF_WAGE_TOTAL,Wages each morning: %d gold. Staff who cannot be paid take that day off.,Lương mỗi sáng: %d vàng. Không đủ vàng trả ai thì người đó nghỉ hôm ấy.
+STAFF_OFF_TODAY,day off,nghỉ hôm nay
+STAFF_HIRE,Hire %d g (%d/day),Thuê %d vàng (%d/ngày)
+STAFF_DISMISS,Dismiss (%d/day),Cho nghỉ (%d/ngày)
+STAFF_COOK_NAME,Brenna,Brenna
+STAFF_COOK_ROLE,Cook,Phụ Bếp
+STAFF_COOK_INTRO,"Once cooked for a whole miners' crew. She remembers every recipe, not one face.","Từng nấu cho cả một đoàn thợ mỏ. Nhớ hết công thức, chẳng nhớ nổi một gương mặt."
+STAFF_COOK_EFFECT,Every morning cooks up to %d dishes from the stash for today's guests. Cooking at the stove is %d%% faster.,Mỗi sáng nấu sẵn tối đa %d món từ kho cho khách hôm nay. Nấu ở bếp nhanh hơn %d%%.
+STAFF_SERVER_NAME,Pip,Pip
+STAFF_SERVER_ROLE,Server,Chạy Bàn
+STAFF_SERVER_INTRO,"A runner from the Ash Road. Quick feet, quick smile, never says where home is.","Đứa nhóc chạy việc trên Đường Tro. Nhanh chân, hay cười, chưa bao giờ nói nhà ở đâu."
+STAFF_SERVER_EFFECT,Carries dishes from the stash to waiting guests and lodgers. Each guest tips +%d gold.,Bưng món trong kho ra cho khách và khách trọ đang chờ. Mỗi khách boa thêm %d vàng.
+STAFF_PORTER_NAME,Old Odo,Lão Odo
+STAFF_PORTER_ROLE,Porter,Khuân Vác
+STAFF_PORTER_INTRO,Has hauled wood past the ash for forty years. Says this fire feels warmer than any other.,Gánh củi qua vùng tro bốn mươi năm. Bảo ngọn lửa này ấm hơn mọi ngọn lửa khác.
+STAFF_PORTER_EFFECT,Brings every morning: %s.,Mỗi sáng mang về: %s.
+TOAST_STAFF_HIRED,%s joins the tavern.,%s vào làm ở quán.
+TOAST_STAFF_DISMISSED,%s leaves the tavern.,%s thôi việc.
+TOAST_STAFF_WAGES,Staff wages: -%d gold,Trả lương nhân viên: -%d vàng
+TOAST_STAFF_OFF,%s takes the day off (no wage).,%s nghỉ hôm nay (thiếu tiền lương).
+TOAST_STAFF_DELIVERED,%s brought %s.,%s mang về %s.
+TOAST_STAFF_COOKED,%s cooked %s.,%s nấu sẵn %s.
+TOAST_STAFF_SERVED,%s brings %s to %s (+%d gold),%s bưng %s cho %s (+%d vàng)
+TOAST_STAFF_BOARD,Someone pinned notices on a board by the tavern door.,Có ai đó dán giấy lên tấm bảng cạnh cửa quán.

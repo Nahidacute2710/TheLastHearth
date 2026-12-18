@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StaffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/staff_data.gd" id="1_staff"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="10_rd"]
+[ext_resource type="Resource" path="res://data/recipes/mushroom_stew.tres" id="2_r1"]
+[ext_resource type="Resource" path="res://data/recipes/bat_wing_skewer.tres" id="3_r2"]
+[ext_resource type="Resource" path="res://data/recipes/glow_moss_tea.tres" id="4_r3"]
+[ext_resource type="Resource" path="res://data/recipes/moss_cake.tres" id="5_r4"]
+[ext_resource type="Resource" path="res://data/recipes/ember_hotpot.tres" id="6_r5"]
+[ext_resource type="Resource" path="res://data/recipes/night_berry_tart.tres" id="7_r6"]
+[ext_resource type="Resource" path="res://data/recipes/sap_glazed_meat.tres" id="8_r7"]
+[ext_resource type="Resource" path="res://data/recipes/smoked_wolf_stew.tres" id="9_r8"]
+
+[resource]
+script = ExtResource("1_staff")
+id = &"cook"
+role = 0
+name_key = &"STAFF_COOK_NAME"
+role_key = &"STAFF_COOK_ROLE"
+effect_key = &"STAFF_COOK_EFFECT"
+intro_key = &"STAFF_COOK_INTRO"
+hire_cost = 60
+wage = 15
+color = Color(0.85, 0.85, 0.75, 1)
+cook_per_day = 3
+cook_time_factor = 0.5
+recipes = Array[ExtResource("10_rd")]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5"), ExtResource("7_r6"), ExtResource("8_r7"), ExtResource("9_r8")])

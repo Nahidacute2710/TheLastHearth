@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StaffTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/staff_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/staff_data.gd" id="2_staff"]
+[ext_resource type="Resource" path="res://data/staff/cook.tres" id="3_cook"]
+[ext_resource type="Resource" path="res://data/staff/server.tres" id="4_server"]
+[ext_resource type="Resource" path="res://data/staff/porter.tres" id="5_porter"]
+
+[resource]
+script = ExtResource("1_table")
+staff = Array[ExtResource("2_staff")]([ExtResource("3_cook"), ExtResource("4_server"), ExtResource("5_porter")])

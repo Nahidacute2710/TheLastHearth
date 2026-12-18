@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StaffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/staff_data.gd" id="1_staff"]
+
+[resource]
+script = ExtResource("1_staff")
+id = &"server"
+role = 1
+name_key = &"STAFF_SERVER_NAME"
+role_key = &"STAFF_SERVER_ROLE"
+effect_key = &"STAFF_SERVER_EFFECT"
+intro_key = &"STAFF_SERVER_INTRO"
+hire_cost = 80
+wage = 20
+color = Color(0.55, 0.75, 0.9, 1)
+serve_interval = 3.0
+tip = 5

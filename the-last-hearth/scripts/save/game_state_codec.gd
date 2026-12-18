@@ -30,6 +30,7 @@ static func encode(gs: Node) -> Dictionary:
 		"play_time": snappedf(gs.play_time, 0.1),
 		"unlocked_areas": gs.unlocked_areas.map(func(id: StringName) -> String: return String(id)),
 		"inn_rooms": gs.inn.to_save(),
+		"staff": gs.staff.to_save(),
 		"bonfire_warmth": gs.bonfire_warmth,
 		"skills": gs.skills.to_save(),
 		"world_flags": gs.world.to_save(),
@@ -85,6 +86,8 @@ static func decode(gs: Node, data: Dictionary) -> void:
 		gs.unlock_area(gs.FOREST_AREA, false)
 	# Saves from before R5 have no inn: empty rooms for the Hearth level.
 	gs.inn.from_save(data.get("inn_rooms", []))
+	# Saves from before Lô Nhân Viên have no staff: nobody hired.
+	gs.staff.from_save(data.get("staff"), gs.STAFF_TABLE)
 	gs.bonfire_warmth = bool(data.get("bonfire_warmth", false))
 	gs.skills.from_save(data.get("skills", {}))
 	gs.world.from_save(data.get("world_flags", {}))

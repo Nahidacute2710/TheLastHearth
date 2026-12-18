@@ -11,6 +11,8 @@ const NEW_RECIPE: StringName = &"new_recipe"
 const NEW_BLUEPRINT: StringName = &"new_blueprint"
 const NEW_SKILL: StringName = &"new_skill"
 const NEW_STORY: StringName = &"new_story"
+## Lô Nhân Viên: the Hiring Board appeared (Iron Key found) and has not been read yet.
+const NEW_STAFF: StringName = &"new_staff"
 ## World-flag prefixes of story items (Memory Book pages, C4.3).
 const STORY_PREFIXES: Array[String] = ["doc_", "mem_", "relic_"]
 const RECIPE_PREFIX: String = "recipe_"

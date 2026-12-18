@@ -107,5 +107,11 @@ signal blessing_taken(id: StringName)
 signal blessings_cleared
 ## C4.3: open the Memory Book (on `page` when not empty, MemoryBookPanel page id).
 signal memory_book_requested(page: String)
+## Lô Nhân Viên: open the Hiring Board panel.
+signal staff_panel_requested()
+## Lô Nhân Viên: someone was hired or dismissed, wages were paid, or a game was loaded.
+signal staff_changed()
+## Lô Nhân Viên: the server carried `dish` to a customer (or a lodger) for `gold` (tip included).
+signal staff_served(dish: ItemData, gold: int)
 ## C1: Maren lit a fire on an expedition (lantern, furnace, torch): +Warmth.
 signal fire_lit(at: Vector2)

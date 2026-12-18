@@ -18,6 +18,9 @@
 [ext_resource type="Resource" path="res://data/customers/hunter.tres" id="25_hunter"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/fire_altar.tscn" id="26_fire_altar"]
 [ext_resource type="Script" path="res://scenes/interactions/memory_book_stand.gd" id="27_memory_book"]
+[ext_resource type="Script" path="res://scenes/interactions/hiring_board.gd" id="28_hiring_board"]
+[ext_resource type="Script" path="res://scenes/tavern/staff_member.gd" id="29_staff_member"]
+[ext_resource type="Script" path="res://scenes/tavern/staff_server.gd" id="30_staff_server"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -96,6 +99,26 @@ position = Vector2(664, 112)
 [node name="MemoryBook" type="StaticBody2D" parent="Entities"]
 position = Vector2(704, 112)
 script = ExtResource("27_memory_book")
+
+[node name="HiringBoard" type="StaticBody2D" parent="Entities"]
+position = Vector2(416, 456)
+script = ExtResource("28_hiring_board")
+
+[node name="StaffCook" type="Node2D" parent="Entities"]
+position = Vector2(548, 116)
+script = ExtResource("29_staff_member")
+stove_path = NodePath("../CookingStation")
+
+[node name="StaffServer" type="Node2D" parent="Entities"]
+position = Vector2(160, 150)
+script = ExtResource("30_staff_server")
+role = 1
+ledger_path = NodePath("../InnLedger")
+
+[node name="StaffPorter" type="Node2D" parent="Entities"]
+position = Vector2(336, 448)
+script = ExtResource("29_staff_member")
+role = 2
 
 [node name="Player" parent="Entities" instance=ExtResource("3_player")]
 unique_name_in_owner = true

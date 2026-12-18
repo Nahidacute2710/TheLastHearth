@@ -7,6 +7,7 @@ extends Node
 ## Alt+F6: an Ash Wolf pack · Alt+F7: a Hollow Root · Alt+F8: an Ash Wisp (beside Maren, any level)
 ## Alt+F9: +5 Ash Wood, Night Berry, Ash Wolf Meat and Tree Sap in the stash
 ## Alt+F10: count the Ash Antler as defeated (letter part, smoked stew recipe)
+## Alt+F11 (Lô Nhân Viên): the Iron Key (opens the Hiring Board), then every staff member hired free
 ## Ctrl+F8: a lodger in every free guest room (R5) · Ctrl+F12: Ash Road quest step (R5: mail bag
 ## quest done → quest started → tin in the bag)
 
@@ -73,6 +74,11 @@ func _handle_alt_key(keycode: Key) -> void:
 		KEY_F10:
 			GameState.record_antler_kill(&"LETTER_ANTLER")
 			print("Debug: Ash Antler counted as defeated")
+		KEY_F11:
+			GameState.world.set_flag(GameState.DEMO_KEY_FLAG)
+			for data: StaffData in GameState.STAFF_TABLE.staff:
+				GameState.hire_staff(data, true)
+			print("Debug: Hiring Board open, every staff member hired")
 		KEY_F12:
 			var forest: AshForest = SceneRouter.get_current_level() as AshForest
 			if forest != null:

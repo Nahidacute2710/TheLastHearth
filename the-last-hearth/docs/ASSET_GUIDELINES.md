@@ -301,6 +301,16 @@ Hiện là hình khối tạm vẽ bằng code + 20 âm tạm `_placeholder` sin
 | ASSET-133 | `enm_chain_overseer`, `enm_hollow_demolisher`, `enm_brood_mother` (mini-boss, to hơn quái gốc) | 24×24 / 32×24 | đi 4×4, đánh 4×3 | P1 | Quái gốc phóng to ×1,25 đổi màu | `hollow mine overseer with a long chain whip`, `hollow miner carrying dynamite barrels`, `giant armoured coal beetle mother` |
 | ASSET-134 | `env_whip_snag` xích mắc cột, `env_fuse_line` dây cháy + thùng nổ, `env_coal_egg` trứng bọ | 16×16 | 1×2 | P2 | Vạch đỏ; chấm vàng chạy trên dây; ô đen viền cam | `chain caught on a wooden post`, `powder barrel with a burning fuse`, `black coal egg glowing cracks` |
 
+### 8.13 Lô Nhân Viên (ĐỀ XUẤT 2026-12-18)
+Hiện là hình khối vẽ bằng code (`HiringBoard`, `StaffMember`, `StaffServer`); chưa sinh art.
+
+| ID | Asset | Kích thước | Khung | Ưu tiên | Placeholder | Prompt gợi ý |
+|---|---|---|---|---|---|---|
+| ASSET-135 | `env_hiring_board` Bảng Tuyển Người cạnh cửa quán | 24×32 | 1 | P2 | Tấm gỗ nâu dán 3 tờ giấy kem | `wooden notice board with three pinned paper notices, top-down, dark fantasy tavern` |
+| ASSET-136 | `chr_staff_cook` Brenna, Phụ Bếp (khuấy nồi) | 16×32 | đứng 1×4, khuấy 1×4 | P2 | Thân kem, mũ trắng, vá khuấy xoay; hơi nước khi bếp đang nấu | `middle-aged tavern cook stirring a pot, white cap, apron, top-down pixel art` |
+| ASSET-137 | `chr_staff_server` Pip, Chạy Bàn (đi + bưng khay) | 16×32 | đi 4×4, bưng 4×4 | P2 | Thân xanh nhạt, khay xám, chấm cam = món đang bưng | `young errand runner carrying a tray with a bowl, top-down pixel art` |
+| ASSET-138 | `chr_staff_porter` Lão Odo + `env_supply_crate` thùng hàng | 16×32 / 24×16 | đứng 1×4 | P2 | Thân nâu đeo bao; thùng gỗ có khúc gỗ và than chất theo hàng sáng nay | `old porter with a sack on his back`, `wooden supply crate with logs and coal` |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -322,6 +332,7 @@ Hiện là hình khối tạm vẽ bằng code + 20 âm tạm `_placeholder` sin
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-18 | 0.12 | Mục 8.13 Lô Nhân Viên (ASSET-135…138) |
 | 2026-12-12 | 0.9 | Mục 8.11 Mỏ cố định C2 (ASSET-125…129, 5 âm tạm) |
 | 2026-12-12 | 0.10 | Mục 8.12 boss + mini-boss mỏ C3 (ASSET-130…134, 20 âm tạm) |
 | 2026-12-11 | 0.8 | C1: mục 8.10 ASSET-115…124 (Bàn Thờ Lửa, icon kỹ năng, ô HUD, chướng ngại, hiệu ứng, hình nộm, số sát thương) |

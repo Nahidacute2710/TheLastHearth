@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StaffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/staff_data.gd" id="1_staff"]
+[ext_resource type="Script" path="res://scripts/data/recipe_ingredient.gd" id="2_line"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_coal"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="4_mushroom"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="5_wood"]
+
+[sub_resource type="Resource" id="Line_coal"]
+script = ExtResource("2_line")
+item = ExtResource("3_coal")
+count = 2
+
+[sub_resource type="Resource" id="Line_mushroom"]
+script = ExtResource("2_line")
+item = ExtResource("4_mushroom")
+count = 2
+
+[sub_resource type="Resource" id="Line_wood"]
+script = ExtResource("2_line")
+item = ExtResource("5_wood")
+count = 2
+
+[resource]
+script = ExtResource("1_staff")
+id = &"porter"
+role = 2
+name_key = &"STAFF_PORTER_NAME"
+role_key = &"STAFF_PORTER_ROLE"
+effect_key = &"STAFF_PORTER_EFFECT"
+intro_key = &"STAFF_PORTER_INTRO"
+hire_cost = 100
+wage = 25
+color = Color(0.7, 0.55, 0.35, 1)
+deliveries = Array[ExtResource("2_line")]([SubResource("Line_coal"), SubResource("Line_mushroom")])
+forest_deliveries = Array[ExtResource("2_line")]([SubResource("Line_wood")])

@@ -7,6 +7,9 @@ extends Node
 const BAG_SLOTS: int = 12
 const STASH_SLOTS: int = 30
 const HEARTH_TABLE: HearthTable = preload("res://data/hearth/hearth_levels.tres")
+const STAFF_TABLE: StaffTable = preload("res://data/staff/staff_table.tres")
+## Lô Nhân Viên: set once the Hiring Board has been read (its sparkle does not come back).
+const STAFF_BOARD_SEEN_FLAG: StringName = &"staff_board_seen"
 ## S4 intro flags and the letter Maren reads in the intro.
 const INTRO_SEEN_FLAG: StringName = &"intro_seen"
 const HEARTH_LIT_FLAG: StringName = &"hearth_lit"
@@ -65,6 +68,10 @@ const CRAFT_NO_BLUEPRINT: StringName = &"no_blueprint"
 const CRAFT_NEED_GOLD: StringName = &"need_gold"
 const CRAFT_NEED_EMBER: StringName = &"need_ember"
 const CRAFT_NEED_WOOD: StringName = &"need_wood"
+const HIRE_OK: StringName = &""
+const HIRE_LOCKED: StringName = &"locked"
+const HIRE_HIRED: StringName = &"hired"
+const HIRE_NEED_GOLD: StringName = &"need_gold"
 
 var equipped_weapon: WeaponData = null
 ## Weapons bought (or taken) at the rack: kept for good, also after death. Ids, in order of getting them.
@@ -73,6 +80,8 @@ var bag: Inventory = Inventory.new(BAG_SLOTS)
 var stash: Inventory = Inventory.new(STASH_SLOTS)
 ## R5: guest rooms of the inn (Hearth level 6+).
 var inn: InnBook = InnBook.new()
+## Lô Nhân Viên: hired tavern staff (full build, after the demo goal).
+var staff: StaffRoster = StaffRoster.new()
 var day: int = 1
 var gold: int = 0
 ## Extra max health from food eaten in the tavern, for the next dungeon run (0 = none).
@@ -130,6 +139,7 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.enemy_died.connect(_on_enemy_died_warmth)
 	EventBus.fire_lit.connect(_on_fire_lit)
+	world.changed.connect(_on_world_flag_changed)
 
 
 ## Carries `weapon` (and owns it from now on).
@@ -635,7 +645,9 @@ func get_cook_batch_size() -> int:
 
 
 func get_cook_time_factor() -> float:
-	return HEARTH_TABLE.cook_time_factor(hearth_level)
+	var cook: StaffData = STAFF_TABLE.get_role(StaffData.Role.COOK)
+	var helped: bool = cook != null and staff.is_working(cook.id)
+	return HEARTH_TABLE.cook_time_factor(hearth_level) * (cook.cook_time_factor if helped else 1.0)
 
 
 func get_customer_slots() -> int:
@@ -691,6 +703,7 @@ func add_gold(amount: int) -> void:
 func advance_day() -> void:
 	day += 1
 	_settle_inn()
+	StaffWork.start_day(self)
 	EventBus.day_changed.emit(day)
 
 
@@ -704,18 +717,19 @@ func check_in_lodger(customer: CustomerData) -> bool:
 
 
 ## R5: serves the breakfast of room `index` from the stash: tip + affinity, the lodger leaves.
+## `extra_tip`: the server's tip when they carried it (Lô Nhân Viên).
 ## Returns false (and changes nothing) when the room is not waiting or the dish is missing.
-func serve_breakfast(index: int) -> bool:
+func serve_breakfast(index: int, extra_tip: int = 0) -> bool:
 	if index < 0 or index >= inn.room_count() or inn.get_state(index) != InnBook.RoomState.BREAKFAST:
 		return false
 	var customer: CustomerData = CustomerDB.get_customer(inn.get_guest(index))
 	if customer == null or customer.breakfast_item == null or not stash.remove(customer.breakfast_item, 1):
 		return false
 	inn.finish_breakfast(index)
-	add_gold(HEARTH_TABLE.breakfast_tip)
+	add_gold(HEARTH_TABLE.breakfast_tip + extra_tip)
 	add_affinity(customer, HEARTH_TABLE.breakfast_points)
 	EventBus.sfx_requested.emit(&"coin")
-	EventBus.toast_requested.emit(tr(&"TOAST_INN_BREAKFAST") % [tr(customer.name_key), HEARTH_TABLE.breakfast_tip])
+	EventBus.toast_requested.emit(tr(&"TOAST_INN_BREAKFAST") % [tr(customer.name_key), HEARTH_TABLE.breakfast_tip + extra_tip])
 	return true
 
 
@@ -787,6 +801,7 @@ func _clear_session() -> void:
 	_warmth_frozen_until = -1.0
 	unlocked_areas.clear()
 	inn.clear()
+	staff.clear()
 	skills.clear()
 	_end_run_blessings()
 	world.clear()
@@ -807,6 +822,7 @@ func _notify_session_changed() -> void:
 	EventBus.hearth_level_changed.emit(hearth_level)
 	EventBus.skills_changed.emit()
 	EventBus.warmth_changed.emit(skills.warmth, skills.warmth_max)
+	EventBus.staff_changed.emit()
 
 
 func _on_level_changed(level_id: StringName) -> void:
@@ -961,4 +977,54 @@ func from_dict(data: Dictionary) -> void:
 	_clear_session()
 	GameStateCodec.decode(self, data)
 	_sync_inn_rooms()
+	StaffWork.after_load(self)
 	_notify_session_changed()
+
+
+# --- Lô Nhân Viên: the Hiring Board (GAMEPLAY_SYSTEMS §4.5) ---
+
+## The board shows up after the demo goal (the Iron Key), in the full build only.
+func is_staff_unlocked() -> bool:
+	return world.has(DEMO_KEY_FLAG) and not is_demo_build()
+
+
+func get_hire_block(data: StaffData) -> StringName:
+	if not is_staff_unlocked():
+		return HIRE_LOCKED
+	if staff.is_hired(data.id):
+		return HIRE_HIRED
+	if gold < data.hire_cost:
+		return HIRE_NEED_GOLD
+	return HIRE_OK
+
+
+## Hires `data` for its hire cost (free: debug). They start working at once; wages from tomorrow.
+func hire_staff(data: StaffData, free: bool = false) -> bool:
+	if data == null or (not free and get_hire_block(data) != HIRE_OK) or not staff.hire(data.id):
+		return false
+	if not free:
+		add_gold(-data.hire_cost)
+	EventBus.staff_changed.emit()
+	EventBus.toast_requested.emit(tr(&"TOAST_STAFF_HIRED") % tr(data.name_key))
+	EventBus.autosave_requested.emit()
+	return true
+
+
+func dismiss_staff(data: StaffData) -> bool:
+	if data == null or not staff.dismiss(data.id):
+		return false
+	EventBus.staff_changed.emit()
+	EventBus.toast_requested.emit(tr(&"TOAST_STAFF_DISMISSED") % tr(data.name_key))
+	EventBus.autosave_requested.emit()
+	return true
+
+
+## True when the member in `role` is hired and was paid this morning.
+func is_staff_working(role: StaffData.Role) -> bool:
+	var data: StaffData = STAFF_TABLE.get_role(role)
+	return data != null and staff.is_working(data.id)
+
+
+func _on_world_flag_changed(id: StringName, value: int) -> void:
+	if id == DEMO_KEY_FLAG and value != 0:
+		StaffWork.announce_board(self)

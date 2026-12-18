@@ -20,6 +20,7 @@ var _bond_after_dialogue: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"tavern_customers")
 	_sprite.texture = data.sprite
 	_interactable.prompt_key = data.prompt_key
 	_interactable.interacted.connect(_on_interacted)
@@ -155,6 +156,23 @@ func serve() -> bool:
 	return _serve(data.wanted_item, data.payment, data.favorite_points)
 
 
+## Lô Nhân Viên: the server may bring the wanted dish (in the stash) unless there is something new
+## to say to Maren (a bond line, a quest): that conversation stays hers.
+func can_staff_serve() -> bool:
+	return is_present() and GameState.stash.count_of(data.wanted_item) > 0 and not has_new_dialogue()
+
+
+## Lô Nhân Viên: the server brings the wanted dish; the customer pays and tips `staff.tip`.
+func serve_by_staff(staff: StaffData) -> bool:
+	if not can_staff_serve():
+		return false
+	var price: int = data.payment + staff.tip
+	if not _serve(data.wanted_item, price, data.favorite_points, false, staff):
+		return false
+	EventBus.staff_served.emit(data.wanted_item, price)
+	return true
+
+
 ## Hands over another dish (get_other_dish) for part of the price. Returns false without one.
 func serve_other() -> bool:
 	var other: ItemData = get_other_dish()
@@ -163,13 +181,15 @@ func serve_other() -> bool:
 	return _serve(other, ceili(data.payment * data.other_pay_percent / 100.0), data.other_points)
 
 
-func _serve(dish: ItemData, price: int, points: int, quick: bool = false) -> bool:
+func _serve(dish: ItemData, price: int, points: int, quick: bool = false, staff: StaffData = null) -> bool:
 	if not is_present() or not GameState.stash.remove(dish, 1):
 		return false
 	GameState.add_gold(price)
 	EventBus.sfx_requested.emit(&"coin")
 	GameState.mark_customer_served(get_visit_id())
-	if quick:
+	if staff != null:
+		EventBus.toast_requested.emit(tr(&"TOAST_STAFF_SERVED") % [tr(staff.name_key), tr(dish.name_key), tr(data.name_key), price])
+	elif quick:
 		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_QUICK_SERVED") % [tr(dish.name_key), tr(data.name_key), price, points])
 	else:
 		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
