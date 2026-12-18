@@ -51,9 +51,17 @@ LANGUAGE_NAME,English,Tiếng Việt
 SETTINGS_VOLUME_MASTER,Master volume,Âm lượng chung
 SETTINGS_VOLUME_MUSIC,Music,Nhạc
 SETTINGS_VOLUME_SFX,Sound effects,Hiệu ứng âm thanh
+SETTINGS_VOLUME_UI,Interface,Giao diện
+SETTINGS_TEXT_SIZE,Text size,Cỡ chữ
+SETTINGS_TEXT_NORMAL,Normal,Thường
+SETTINGS_TEXT_LARGE,Large,Lớn
+SETTINGS_FLASHES,Flashes,Chớp sáng
+SETTINGS_FLASHES_FULL,Full,Đầy đủ
+SETTINGS_FLASHES_REDUCED,Reduced,Giảm
+SETTINGS_PAUSE_ON_FOCUS_LOSS,Pause when the window loses focus,Tạm dừng khi rời cửa sổ
 SETTINGS_FULLSCREEN,Fullscreen,Toàn màn hình
 SETTINGS_CONTROLS,Controls,Phím điều khiển
-SETTINGS_PRESS_KEY,Press a key...,Nhấn phím...
+SETTINGS_PRESS_KEY,Press a key or button...,Nhấn phím hoặc nút...
 SETTINGS_KEY_IN_USE,Already used by: %s,Phím này đang dùng cho: %s
 SETTINGS_RESET_KEYS,Reset controls,Khôi phục phím mặc định
 SETTINGS_BACK,Back,Quay lại

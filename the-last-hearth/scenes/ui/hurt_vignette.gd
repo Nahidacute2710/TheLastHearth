@@ -8,6 +8,8 @@ extends Control
 const EDGE_COLOR: Color = Color(0.85, 0.08, 0.06)
 const FLASH_TIME: float = 0.3
 const FLASH_ALPHA: float = 0.55
+## Reduced flashes: the hit flash peaks at this share of FLASH_ALPHA.
+const REDUCED_FACTOR: float = 0.4
 const LOW_ALPHA_MIN: float = 0.12
 const LOW_ALPHA_MAX: float = 0.26
 const HEARTBEAT_INTERVAL: float = 0.95
@@ -52,11 +54,14 @@ func is_flashing() -> bool:
 ## Strength (0–1) of the red edge drawn this frame.
 func get_edge_alpha() -> float:
 	var alpha: float = 0.0
+	var calm: bool = GameSettings.flashes_reduced
 	if _low:
-		var pulse: float = 0.5 + 0.5 * sin(_beat_time / HEARTBEAT_INTERVAL * TAU)
+		# P3 reduced flashes: a steady faint edge instead of a pulse.
+		var pulse: float = 0.5 if calm else 0.5 + 0.5 * sin(_beat_time / HEARTBEAT_INTERVAL * TAU)
 		alpha = lerpf(LOW_ALPHA_MIN, LOW_ALPHA_MAX, pulse)
 	if _flash_left > 0.0:
-		alpha = maxf(alpha, FLASH_ALPHA * _flash_left / FLASH_TIME)
+		var peak: float = FLASH_ALPHA * (REDUCED_FACTOR if calm else 1.0)
+		alpha = maxf(alpha, peak * _flash_left / FLASH_TIME)
 	return alpha
 
 

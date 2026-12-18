@@ -11,6 +11,10 @@ const SHOW_TIME: float = LEAD
 const SIZE: float = 8.0
 const COLOR: Color = Color(1.0, 1.0, 1.0)
 const HALO_COLOR: Color = Color(1.0, 0.97, 0.85, 0.45)
+## P3 reduced flashes: the warning stays (same timing, same sound) but as a bright outline ring
+## around a dimmer star, instead of a white flash with a halo.
+const REDUCED_RING_COLOR: Color = Color(1.0, 0.8, 0.3)
+const REDUCED_STAR_COLOR: Color = Color(0.95, 0.88, 0.7)
 
 ## Times flashed (tests).
 var flashes: int = 0
@@ -48,6 +52,11 @@ func _draw() -> void:
 	# Pulses once: full size at the flash, a touch smaller as the hit comes.
 	var scale_now: float = lerpf(0.8, 1.0, clampf(_left / SHOW_TIME, 0.0, 1.0))
 	var size: float = SIZE * scale_now
+	if GameSettings.flashes_reduced:
+		draw_arc(Vector2.ZERO, size * 0.9, 0.0, TAU, 20, REDUCED_RING_COLOR, 1.5)
+		draw_line(Vector2(-size * 0.6, 0), Vector2(size * 0.6, 0), REDUCED_STAR_COLOR, 1.0)
+		draw_line(Vector2(0, -size * 0.6), Vector2(0, size * 0.6), REDUCED_STAR_COLOR, 1.0)
+		return
 	draw_circle(Vector2.ZERO, size * 0.6, HALO_COLOR)
 	draw_line(Vector2(-size, 0), Vector2(size, 0), COLOR, 2.0)
 	draw_line(Vector2(0, -size), Vector2(0, size), COLOR, 2.0)

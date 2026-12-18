@@ -77,6 +77,19 @@ func _notification(what: int) -> void:
 		_leave_level_and_save_if_in_tavern()
 		if quit_on_close:
 			get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pause_for_focus_loss()
+
+
+## P3: the window lost focus (alt-tab): open the pause menu when the setting is on and the game is
+## being played (not already paused, no menu or transition). True when it paused.
+func pause_for_focus_loss() -> bool:
+	if not SaveManager.settings.pause_on_focus_loss or get_tree().paused:
+		return false
+	if SceneRouter.get_current_level() == null or SceneRouter.is_transitioning() or _pause_menu.visible:
+		return false
+	_pause_menu.open()
+	return true
 
 
 func _exit_tree() -> void:

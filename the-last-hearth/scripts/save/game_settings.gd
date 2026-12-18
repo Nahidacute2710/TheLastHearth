@@ -10,7 +10,16 @@ extends RefCounted
 
 const SETTINGS_VERSION: int = 1
 const LOCALES: Array[String] = ["en", "vi"]
-const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
+const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI"]
+## P3 text size: pixel fonts only render cleanly at their native sizes, so "large" moves the small
+## HUD font (Galmuri9 10 px) to the main one (Galmuri11 12 px); body text is already 12 px.
+const HUD_FONT_NORMAL: FontVariation = preload("res://resources/ui/fnt_hud.tres")
+const HUD_FONT_LARGE: FontVariation = preload("res://resources/ui/fnt_main.tres")
+const HUD_SIZE_NORMAL: int = 10
+const HUD_SIZE_LARGE: int = 12
+
+## P3 reduced flashes, read by visual effects (enemy blink, glints, screen edge, crits).
+static var flashes_reduced: bool = false
 ## Actions the player can rebind. `pause` (Esc) stays fixed so menus can always be closed.
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
@@ -24,6 +33,10 @@ var volumes: Dictionary[StringName, float] = {}
 var fullscreen: bool = false
 ## S4: first-play hints on screen.
 var show_hints: bool = true
+## P3 accessibility and comfort.
+var large_text: bool = false
+var reduced_flashes: bool = false
+var pause_on_focus_loss: bool = true
 ## Only actions that differ from the defaults are stored here (custom events of either device).
 var bindings: Dictionary[StringName, Array] = {}
 
@@ -43,6 +56,9 @@ func reset_to_defaults() -> void:
 		volumes[bus] = 1.0
 	fullscreen = false
 	show_hints = true
+	large_text = false
+	reduced_flashes = false
+	pause_on_focus_loss = true
 	bindings.clear()
 
 
@@ -52,7 +68,22 @@ func apply() -> void:
 	for bus: StringName in BUSES:
 		apply_volume(bus)
 	apply_fullscreen()
+	apply_text_size()
+	apply_flashes()
 	apply_bindings()
+
+
+## Swaps the HUD font in the project theme (every Label using HudLabel follows at once).
+func apply_text_size() -> void:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme == null:
+		return
+	theme.set_font(&"font", &"HudLabel", HUD_FONT_LARGE if large_text else HUD_FONT_NORMAL)
+	theme.set_font_size(&"font_size", &"HudLabel", HUD_SIZE_LARGE if large_text else HUD_SIZE_NORMAL)
+
+
+func apply_flashes() -> void:
+	flashes_reduced = reduced_flashes
 
 
 func apply_locale() -> void:
@@ -142,6 +173,9 @@ func to_config() -> ConfigFile:
 		config.set_value("audio", String(bus).to_lower(), volumes.get(bus, 1.0))
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("general", "show_hints", show_hints)
+	config.set_value("general", "pause_on_focus_loss", pause_on_focus_loss)
+	config.set_value("display", "large_text", large_text)
+	config.set_value("display", "reduced_flashes", reduced_flashes)
 	for action: StringName in bindings:
 		var list: Array = []
 		for event: Variant in bindings[action]:
@@ -167,6 +201,15 @@ func from_config(config: ConfigFile) -> void:
 	var saved_hints: Variant = config.get_value("general", "show_hints", true)
 	if saved_hints is bool:
 		show_hints = saved_hints
+	var saved_focus: Variant = config.get_value("general", "pause_on_focus_loss", true)
+	if saved_focus is bool:
+		pause_on_focus_loss = saved_focus
+	var saved_large: Variant = config.get_value("display", "large_text", false)
+	if saved_large is bool:
+		large_text = saved_large
+	var saved_flashes: Variant = config.get_value("display", "reduced_flashes", false)
+	if saved_flashes is bool:
+		reduced_flashes = saved_flashes
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
 			var action: StringName = StringName(key)

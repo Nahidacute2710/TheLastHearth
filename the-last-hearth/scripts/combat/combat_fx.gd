@@ -31,6 +31,8 @@ static func hit_sparks(parent: Node, at: Vector2, direction: Vector2, armored: b
 		return null
 	sparks.name = "HitSparks"
 	sparks.amount = SPARK_AMOUNT_ARMORED if armored else SPARK_AMOUNT
+	if GameSettings.flashes_reduced:
+		sparks.amount = maxi(sparks.amount / 2, 3)
 	sparks.lifetime = SPARK_LIFETIME
 	sparks.explosiveness = 1.0
 	sparks.direction = direction.normalized() if direction != Vector2.ZERO else Vector2.RIGHT
@@ -43,6 +45,8 @@ static func hit_sparks(parent: Node, at: Vector2, direction: Vector2, armored: b
 	sparks.scale_amount_min = 1.0
 	sparks.scale_amount_max = 2.0
 	sparks.color = SPARK_COLOR_ARMORED if armored else SPARK_COLOR
+	if GameSettings.flashes_reduced:
+		sparks.color = sparks.color.darkened(0.35)
 	sparks.color_ramp = _fade_ramp()
 	sparks.emitting = true
 	return sparks

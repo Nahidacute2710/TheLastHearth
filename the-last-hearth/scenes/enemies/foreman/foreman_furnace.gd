@@ -170,7 +170,7 @@ func _draw() -> void:
 		for i: int in 4:
 			draw_rect(Rect2(rect.position + Vector2(i * 7.0, 8.0 + (i % 2) * 4.0), Vector2(6, 5)), BODY_COLOR)
 		return
-	var lit: bool = loading and int(_blink_time / BLINK) % 2 == 0
+	var lit: bool = loading and (GameSettings.flashes_reduced or int(_blink_time / BLINK) % 2 == 0)
 	draw_rect(rect, Color(1.0, 0.55, 0.15) if lit else BODY_COLOR)
 	if loading:
 		draw_rect(rect.grow(2.0), GLOW_COLOR, false, 1.0)

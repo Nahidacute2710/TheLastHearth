@@ -16,7 +16,10 @@ const VOLUME_ROWS: Dictionary[StringName, StringName] = {
 	&"Master": &"SETTINGS_VOLUME_MASTER",
 	&"Music": &"SETTINGS_VOLUME_MUSIC",
 	&"SFX": &"SETTINGS_VOLUME_SFX",
+	&"UI": &"SETTINGS_VOLUME_UI",
 }
+## P3 rows built in code, inserted after the hints switch.
+const OPTION_BUTTON_WIDTH: float = 90.0
 
 @onready var _dim: ColorRect = $Dim
 @onready var _language_button: Button = %LanguageButton
@@ -32,6 +35,9 @@ var _sliders: Dictionary[StringName, HSlider] = {}
 var _volume_labels: Dictionary[StringName, Label] = {}
 var _key_buttons: Dictionary[StringName, Button] = {}
 var _capturing: StringName = &""
+var _text_size_button: Button = null
+var _flashes_button: Button = null
+var _focus_pause_check: CheckButton = null
 var _return_to: Control = null
 
 
@@ -40,6 +46,7 @@ func _ready() -> void:
 	hide()
 	_build_volume_rows()
 	_build_key_rows()
+	_build_comfort_rows()
 	_language_button.pressed.connect(_on_language_pressed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_hints_check.toggled.connect(SaveManager.set_show_hints)
@@ -123,6 +130,26 @@ func is_hints_checked() -> bool:
 	return _hints_check.button_pressed
 
 
+func press_text_size() -> void:
+	_text_size_button.pressed.emit()
+
+
+func get_text_size_text() -> String:
+	return _text_size_button.text
+
+
+func press_flashes() -> void:
+	_flashes_button.pressed.emit()
+
+
+func get_flashes_text() -> String:
+	return _flashes_button.text
+
+
+func set_focus_pause_check(enabled: bool) -> void:
+	_focus_pause_check.button_pressed = enabled
+
+
 func start_rebind(action: StringName) -> void:
 	_key_buttons[action].pressed.emit()
 
@@ -161,6 +188,42 @@ func _build_volume_rows() -> void:
 		_volume_labels[bus] = percent
 
 
+func _build_comfort_rows() -> void:
+	var column: Node = _hints_check.get_parent()
+	var at: int = _hints_check.get_index() + 1
+	_text_size_button = _add_option_row(column, at, &"SETTINGS_TEXT_SIZE", "TextSizeButton")
+	_text_size_button.pressed.connect(func() -> void:
+		SaveManager.set_large_text(not SaveManager.settings.large_text)
+		_refresh())
+	_flashes_button = _add_option_row(column, at + 1, &"SETTINGS_FLASHES", "FlashesButton")
+	_flashes_button.pressed.connect(func() -> void:
+		SaveManager.set_reduced_flashes(not SaveManager.settings.reduced_flashes)
+		_refresh())
+	_focus_pause_check = CheckButton.new()
+	_focus_pause_check.name = "FocusPauseCheck"
+	_focus_pause_check.text = "SETTINGS_PAUSE_ON_FOCUS_LOSS"
+	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
+	column.add_child(_focus_pause_check)
+	column.move_child(_focus_pause_check, at + 2)
+
+
+func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:
+	var row: HBoxContainer = HBoxContainer.new()
+	var label: Label = Label.new()
+	label.text = label_key
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var button: Button = Button.new()
+	button.name = button_name
+	button.theme_type_variation = &"CompactButton"
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.custom_minimum_size = Vector2(OPTION_BUTTON_WIDTH, 0.0)
+	row.add_child(button)
+	column.add_child(row)
+	column.move_child(row, at)
+	return button
+
+
 func _build_key_rows() -> void:
 	for action: StringName in GameSettings.REBINDABLE_ACTIONS:
 		var label: Label = Label.new()
@@ -183,6 +246,9 @@ func _refresh() -> void:
 		_sliders[bus].set_value_no_signal(settings.volumes.get(bus, 1.0))
 		_volume_labels[bus].text = "%d%%" % roundi(settings.volumes.get(bus, 1.0) * 100.0)
 	_fullscreen_check.set_pressed_no_signal(settings.fullscreen)
+	_text_size_button.text = tr(&"SETTINGS_TEXT_LARGE" if settings.large_text else &"SETTINGS_TEXT_NORMAL")
+	_flashes_button.text = tr(&"SETTINGS_FLASHES_REDUCED" if settings.reduced_flashes else &"SETTINGS_FLASHES_FULL")
+	_focus_pause_check.set_pressed_no_signal(settings.pause_on_focus_loss)
 	_hints_check.set_pressed_no_signal(settings.show_hints)
 	for action: StringName in _key_buttons:
 		if action == _capturing:

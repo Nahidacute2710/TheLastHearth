@@ -31,6 +31,7 @@ const REPATH_DISTANCE: float = 8.0
 const WINDUP_COLOR: Color = Color(1.0, 0.35, 0.2)
 const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
+const HURT_FLASH_SOFT_COLOR: Color = Color(1.5, 1.5, 1.5)
 ## About two frames at 60 fps (Lô Hoàn Thiện P1: a crisp white blink, not a long glow).
 const HURT_FLASH_TIME: float = 0.034
 const DEATH_FADE_TIME: float = 0.3
@@ -412,12 +413,14 @@ func _change_state(new_state: State) -> void:
 
 
 func _update_tint() -> void:
+	# P3 reduced flashes: a soft hit tint, and steady (not blinking) wind-up and stun tints.
+	var calm: bool = GameSettings.flashes_reduced
 	if _flash_time_left > 0.0:
-		_sprite.modulate = HURT_FLASH_COLOR
-	elif _is_telegraphing() and int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0:
+		_sprite.modulate = HURT_FLASH_SOFT_COLOR if calm else HURT_FLASH_COLOR
+	elif _is_telegraphing() and (calm or int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0):
 		_sprite.modulate = WINDUP_COLOR
 	elif state == State.STUNNED and _hold_left > 0.0:
-		_sprite.modulate = STUN_TINT if int(_state_time / STUN_BLINK_INTERVAL) % 2 == 0 else Color.WHITE
+		_sprite.modulate = STUN_TINT if calm or int(_state_time / STUN_BLINK_INTERVAL) % 2 == 0 else Color.WHITE
 	elif is_armor_broken() and data.super_armor:
 		_sprite.modulate = ARMOR_BROKEN_TINT
 	elif state != State.DEAD:
@@ -485,7 +488,7 @@ func _on_died() -> void:
 	_cancel_attack()
 	_body_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_deferred(&"monitorable", false)
-	_sprite.modulate = HURT_FLASH_COLOR
+	_sprite.modulate = HURT_FLASH_SOFT_COLOR if GameSettings.flashes_reduced else HURT_FLASH_COLOR
 	EventBus.enemy_died.emit(data, global_position)
 	# P1: the Hollow crumbles to ash (Ash = Forgetting): grey out, then fade, with drifting ash.
 	CombatFx.ash_burst(get_parent(), global_position, _body_radius())

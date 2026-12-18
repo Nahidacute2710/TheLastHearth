@@ -116,7 +116,7 @@ func test_rebinding_a_key_in_the_menu() -> void:
 	check_eq(menu.call("get_key_text", &"inventory"), "Tab / I / View", "inventory shows both keys")
 	menu.call("start_rebind", &"dodge")
 	check(menu.call("is_capturing"), "waiting for a key")
-	check_eq(menu.call("get_key_text", &"dodge"), "Press a key...", "button asks for a key")
+	check_eq(menu.call("get_key_text", &"dodge"), "Press a key or button...", "button asks for a key")
 	await _press_key(KEY_L)
 	check(not menu.call("is_capturing"), "capture finished")
 	check_eq(menu.call("get_key_text", &"dodge"), "L / B", "button shows the new key")

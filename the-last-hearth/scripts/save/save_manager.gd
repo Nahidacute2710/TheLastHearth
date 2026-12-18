@@ -99,6 +99,23 @@ func set_show_hints(enabled: bool) -> void:
 	save_settings()
 
 
+func set_large_text(enabled: bool) -> void:
+	settings.large_text = enabled
+	settings.apply_text_size()
+	save_settings()
+
+
+func set_reduced_flashes(enabled: bool) -> void:
+	settings.reduced_flashes = enabled
+	settings.apply_flashes()
+	save_settings()
+
+
+func set_pause_on_focus_loss(enabled: bool) -> void:
+	settings.pause_on_focus_loss = enabled
+	save_settings()
+
+
 ## Returns the action already using the input (nothing changed), or &"" when the binding was saved.
 func rebind_action(action: StringName, event: InputEvent) -> StringName:
 	var conflict: StringName = settings.rebind(action, event)

@@ -5,6 +5,7 @@ extends Node2D
 const LIFETIME: float = 0.28
 const RADIUS: float = 9.0
 const COLOR: Color = Color(1.6, 1.45, 0.8)
+const COLOR_REDUCED: Color = Color(1.0, 0.85, 0.45)
 
 var _age: float = 0.0
 
@@ -33,5 +34,10 @@ func _draw() -> void:
 		if i % 4 == 2:
 			r = RADIUS * 0.6
 		points.append(Vector2.from_angle(angle) * r)
+	if GameSettings.flashes_reduced:
+		# P3 reduced flashes: an outline star, no over-bright core.
+		points.append(points[0])
+		draw_polyline(points, COLOR_REDUCED, 1.0)
+		return
 	draw_colored_polygon(points, COLOR)
 	draw_circle(Vector2.ZERO, RADIUS * 0.3, Color(2.0, 2.0, 2.0))

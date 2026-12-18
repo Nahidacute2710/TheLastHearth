@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
 
+### P3 — Cài đặt (2026-12-18)
+- Cỡ chữ Thường/Lớn (chữ HUD to bằng chữ chính). Chớp sáng Đầy đủ/Giảm cho người nhạy sáng: không còn nhấp nháy, tia lóe báo đòn thật đổi thành vòng viền vẫn nhìn thấy rõ. Âm lượng Giao diện riêng (cạnh Chung / Nhạc / Hiệu ứng). Tạm dừng khi rời cửa sổ (bật/tắt). Lưu trong settings.cfg.
+
 ### P2 — Tay cầm (2026-12-18)
 - Chơi được bằng tay cầm Xbox / PlayStation: cần trái đi, cần phải nhắm, A tương tác, X đánh, B né, Y đặc biệt, RB / LB / RT kỹ năng, View túi đồ, Menu tạm dừng. Menu và bảng điều khiển bằng D-pad + A/B. Nhãn nút trên màn hình tự đổi theo thiết bị đang dùng. Đổi nút tay cầm trong Cài đặt (riêng với bàn phím).
 

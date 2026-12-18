@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if blink and int((life - _left) / BLINK) % 2 == 1:
+	if blink and not GameSettings.flashes_reduced and int((life - _left) / BLINK) % 2 == 1:
 		return
 	var font: Font = THEME.default_font
 	var alpha: float = clampf(_left / 0.4, 0.0, 1.0)

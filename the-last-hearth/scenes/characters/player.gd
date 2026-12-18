@@ -368,7 +368,10 @@ func _update_visual(delta: float) -> void:
 		_sprite.modulate = Color(1.0, 1.0, 1.0, DODGE_ALPHA)
 	elif _hurtbox.is_invulnerable() and not _hurtbox.debug_invulnerable:
 		var visible_phase: bool = int(_blink_time / INVULNERABLE_BLINK_INTERVAL) % 2 == 0
-		_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0 if visible_phase else 0.3)
+		if GameSettings.flashes_reduced:
+			_sprite.modulate = Color(1.0, 1.0, 1.0, 0.6)  # P3: steady see-through, no blink
+		else:
+			_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0 if visible_phase else 0.3)
 	else:
 		_sprite.modulate = Color.WHITE
 
