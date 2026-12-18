@@ -31,8 +31,10 @@ const REPATH_DISTANCE: float = 8.0
 const WINDUP_COLOR: Color = Color(1.0, 0.35, 0.2)
 const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
-const HURT_FLASH_TIME: float = 0.08
+## About two frames at 60 fps (Lô Hoàn Thiện P1: a crisp white blink, not a long glow).
+const HURT_FLASH_TIME: float = 0.034
 const DEATH_FADE_TIME: float = 0.3
+const DEATH_ASH_TINT: Color = Color(0.55, 0.52, 0.5)
 const ROAR_COLOR: Color = Color(1.0, 0.3, 0.2)
 ## Tints for the C1 statuses (placeholder readability).
 const ARMOR_BROKEN_TINT: Color = Color(0.75, 0.85, 1.0)
@@ -438,6 +440,7 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 	var flinch_seconds: float = _pending_flinch
 	_pending_stun = 0.0
 	_pending_flinch = 0.0
+	_spawn_hit_sparks(knockback, source)
 	if state == State.DEAD:
 		return
 	_flash_time_left = HURT_FLASH_TIME
@@ -484,9 +487,25 @@ func _on_died() -> void:
 	_hurtbox.set_deferred(&"monitorable", false)
 	_sprite.modulate = HURT_FLASH_COLOR
 	EventBus.enemy_died.emit(data, global_position)
+	# P1: the Hollow crumbles to ash (Ash = Forgetting): grey out, then fade, with drifting ash.
+	CombatFx.ash_burst(get_parent(), global_position, _body_radius())
+	EventBus.sfx_requested.emit(&"enemy_ash")
 	var tween: Tween = create_tween()
-	tween.tween_property(_sprite, "modulate", Color(1.0, 1.0, 1.0, 0.0), DEATH_FADE_TIME)
+	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, DEATH_FADE_TIME * 0.4)
+	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), DEATH_FADE_TIME * 0.6)
 	tween.tween_callback(queue_free)
+
+
+func _spawn_hit_sparks(knockback: Vector2, source: Node2D) -> void:
+	var direction: Vector2 = knockback
+	if direction.length_squared() < 0.01 and source != null and is_instance_valid(source):
+		direction = global_position - source.global_position
+	CombatFx.hit_sparks(get_parent(), global_position, direction, has_active_armor())
+
+
+func _body_radius() -> float:
+	var circle: CircleShape2D = _body_shape.shape as CircleShape2D
+	return circle.radius if circle != null else 6.0
 
 
 func _tick_warmth(delta: float) -> void:

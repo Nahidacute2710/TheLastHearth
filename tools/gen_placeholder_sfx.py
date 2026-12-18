@@ -10,6 +10,7 @@ import math
 import os
 import random
 import struct
+import sys
 import wave
 
 RATE = 22050
@@ -948,6 +949,112 @@ def antler_stomp(rng):
     return lowpass(_noise_burst(rng, 0.4, 9.0, 0.6, 0.3), 0.25)
 
 
+# --- Lô Hoàn Thiện P1: hit feel -------------------------------------------------------------------
+
+def _impact(rng, length, pitch_start, pitch_drop, noise_amount, noise_decay, ring=0.0, ring_freq=0.0, volume=0.8):
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        body = math.sin(2 * math.pi * (pitch_start - pitch_drop * t) * t)
+        crack = noise(rng) * noise_amount * math.exp(-t * noise_decay)
+        bell = ring * math.sin(2 * math.pi * ring_freq * t) * math.exp(-t * 18) if ring else 0.0
+        out.append((0.7 * body + crack + bell) * envelope(t, length, 0.002, length * 0.7) * volume)
+    return out
+
+
+def hit_pickaxe(rng):
+    # Balanced thud with a short pick "tick".
+    return _impact(rng, 0.12, 170, 600, 0.5, 70, ring=0.15, ring_freq=1400)
+
+
+def hit_cleaver(rng):
+    # Quick bright slice: little body, high hiss.
+    out = _impact(rng, 0.08, 320, 900, 0.7, 90, volume=0.7)
+    return [s * 0.9 for s in lowpass(out, 0.8)]
+
+
+def hit_hammer(rng):
+    # Heavy low thump.
+    return lowpass(_impact(rng, 0.2, 90, 200, 0.6, 30, volume=1.0), 0.25)
+
+
+def hit_axe(rng):
+    # Woody chop.
+    return lowpass(_impact(rng, 0.13, 200, 500, 0.65, 55, ring=0.1, ring_freq=600), 0.5)
+
+
+def _armored(base, ring_freq):
+    def make(rng):
+        hit_part = base(rng)
+        out = []
+        for i in range(int(0.22 * RATE)):
+            t = i / RATE
+            clang = (math.sin(2 * math.pi * ring_freq * t) + 0.5 * math.sin(2 * math.pi * ring_freq * 1.47 * t)) * math.exp(-t * 14)
+            out.append(clang * 0.32 + (hit_part[i] * 0.55 if i < len(hit_part) else 0.0))
+        return out
+    return make
+
+
+hit_pickaxe_armored = _armored(hit_pickaxe, 1180)
+hit_cleaver_armored = _armored(hit_cleaver, 1650)
+hit_hammer_armored = _armored(hit_hammer, 620)
+hit_axe_armored = _armored(hit_axe, 880)
+
+
+def enemy_ash(rng):
+    # Dry crumble, then a soft falling hiss (ash).
+    length = 0.6
+    raw = render(length, lambda t: noise(rng))
+    out, last = [], 0.0
+    for i, s in enumerate(raw):
+        t = i / RATE
+        grains = 1.0 if rng.random() < 0.08 * math.exp(-t * 4) else 0.25
+        amount = 0.6 - 0.5 * (t / length)
+        last += amount * (s - last)
+        out.append(last * grains * envelope(t, length, 0.005, 0.4) * 0.75)
+    return out
+
+
+def player_hurt(rng):
+    # Clear, mid "ugh"-like blip: falling square + noise, unlike enemy hits.
+    length = 0.18
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += (420 - 900 * t) / RATE
+        square = 1.0 if (phase % 1.0) < 0.5 else -1.0
+        out.append((square * 0.5 + noise(rng) * 0.4 * math.exp(-t * 40)) * envelope(t, length, 0.002, 0.1) * 0.6)
+    return lowpass(out, 0.5)
+
+
+def heartbeat(rng):
+    # Two soft low thumps (lub-dub).
+    out = []
+    for start, freq, vol in [(0.0, 55, 0.7), (0.16, 48, 0.5)]:
+        pad = int(start * RATE) - len(out)
+        out.extend([0.0] * max(0, pad))
+        for i in range(int(0.12 * RATE)):
+            t = i / RATE
+            out.append(math.sin(2 * math.pi * freq * t) * math.exp(-t * 28) * vol)
+    return lowpass(out, 0.3)
+
+
+def pickup_ore(rng):
+    return notes([(880, 0.05), (1175, 0.09)], kind="square", volume=0.2, decay=14.0)
+
+
+def pickup_wood(rng):
+    return notes([(392, 0.05), (523, 0.09)], volume=0.4, decay=16.0)
+
+
+def pickup_soft(rng):
+    return notes([(587, 0.05), (784, 0.08)], volume=0.35, decay=12.0)
+
+
+def pickup_quest(rng):
+    return notes([(784, 0.07), (988, 0.07), (1319, 0.16)], volume=0.35, decay=6.0)
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -1058,6 +1165,21 @@ SOUNDS = {
     "antler_dim": antler_dim,
     "antler_blaze": antler_blaze,
     "antler_stomp": antler_stomp,
+    "hit_pickaxe": hit_pickaxe,
+    "hit_cleaver": hit_cleaver,
+    "hit_hammer": hit_hammer,
+    "hit_axe": hit_axe,
+    "hit_pickaxe_armored": hit_pickaxe_armored,
+    "hit_cleaver_armored": hit_cleaver_armored,
+    "hit_hammer_armored": hit_hammer_armored,
+    "hit_axe_armored": hit_axe_armored,
+    "enemy_ash": enemy_ash,
+    "player_hurt": player_hurt,
+    "heartbeat": heartbeat,
+    "pickup_ore": pickup_ore,
+    "pickup_wood": pickup_wood,
+    "pickup_soft": pickup_soft,
+    "pickup_quest": pickup_quest,
 }
 
 
@@ -1070,8 +1192,12 @@ def write(path, samples):
 
 
 def main():
+    # Optional ids on the command line: write only those (keeps the other files untouched).
+    wanted = set(sys.argv[1:])
     os.makedirs(OUT_DIR, exist_ok=True)
     for sound_id, make in SOUNDS.items():
+        if wanted and sound_id not in wanted:
+            continue
         path = os.path.join(OUT_DIR, "sfx_%s_placeholder.wav" % sound_id)
         write(path, make(random.Random(sound_id)))
         print("wrote", os.path.normpath(path))

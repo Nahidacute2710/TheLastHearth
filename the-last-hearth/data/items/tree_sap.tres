@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_script")
+pickup_sfx = &"pickup_soft"
 id = &"tree_sap"
 name_key = &"ITEM_TREE_SAP_NAME"
 icon = ExtResource("2_icon")

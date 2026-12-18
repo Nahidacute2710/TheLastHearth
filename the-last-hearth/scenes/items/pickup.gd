@@ -10,6 +10,9 @@ const SPARKLE_PULSE_SPEED: float = 5.0
 const WORLD_MASK: int = 1
 ## Free room needed around a drop so the player's body can touch it (px).
 const DROP_CLEARANCE: float = 5.0
+## P1: what was picked up flies into Maren (a ghost of the icon; the item is already in the bag).
+const FLY_TIME: float = 0.18
+const FLY_END_SCALE: float = 0.35
 
 @export var item: ItemData
 @export var count: int = 1
@@ -85,9 +88,28 @@ func _on_body_entered(body: Node2D) -> void:
 		return  # a dead player lying on loot must not keep it past the death penalty (BUG-006)
 	var left: int = GameState.bag.add(item, count)
 	if left < count:
-		EventBus.sfx_requested.emit(&"pickup")
+		EventBus.sfx_requested.emit(item.get_pickup_sfx())
+		_fly_to(body)
 	if left == 0:
 		set_deferred(&"monitoring", false)
 		queue_free()
 	else:
 		count = left
+
+
+func _fly_to(body: Node2D) -> void:
+	var parent: Node = get_parent()
+	if parent == null or _sprite.texture == null:
+		return
+	var ghost: Sprite2D = Sprite2D.new()
+	ghost.name = "PickupGhost"
+	ghost.texture = _sprite.texture
+	ghost.z_index = 5
+	parent.add_child(ghost)
+	ghost.global_position = _sprite.global_position
+	ghost.reset_physics_interpolation()
+	var tween: Tween = ghost.create_tween().set_parallel(true)
+	tween.tween_property(ghost, "global_position", body.global_position + Vector2(0, -10), FLY_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(ghost, "scale", Vector2.ONE * FLY_END_SCALE, FLY_TIME)
+	tween.chain().tween_callback(ghost.queue_free)

@@ -11,6 +11,8 @@ extends Resource
 @export var is_quest_item: bool = false
 ## R3: only offered (weapon rack, forge) once this map board area is unlocked (&"" = always).
 @export var requires_area: StringName = &""
+## Pickup "ting" (P1). &"" = the default: pickup_quest for quest items, else pickup.
+@export var pickup_sfx: StringName = &""
 
 @export_group("Food buff (next dungeon run)")
 ## Eating it in the tavern gives this much extra max health for the next dungeon run.
@@ -58,3 +60,10 @@ func get_buff_text() -> String:
 	if buff_heal_on_kill > 0:
 		parts.append(TranslationServer.translate(&"BUFF_HEAL_ON_KILL") % buff_heal_on_kill)
 	return ", ".join(parts)
+
+
+## The sound played when this item is picked up from the ground.
+func get_pickup_sfx() -> StringName:
+	if pickup_sfx != &"":
+		return pickup_sfx
+	return &"pickup_quest" if is_quest_item else &"pickup"

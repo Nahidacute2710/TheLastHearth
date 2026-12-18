@@ -14,6 +14,9 @@ extends ItemData
 @export var swing_tint: Color = Color.WHITE
 ## Movement speed multiplier during a step (startup to recovery).
 @export var swing_move_factor: float = 0.4
+## Sound when it lands on flesh, and on an enemy whose super armour holds (P1 hit feel).
+@export var hit_sfx: StringName = &"hit"
+@export var armored_hit_sfx: StringName = &"hit"
 
 @export_group("Combo")
 ## The combo in order. Pressing again within the chain rule goes to the next step; after the last

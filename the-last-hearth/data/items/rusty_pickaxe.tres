@@ -72,6 +72,8 @@ finisher = true
 
 [resource]
 script = ExtResource("1_script")
+hit_sfx = &"hit_pickaxe"
+armored_hit_sfx = &"hit_pickaxe_armored"
 damage = 2
 hit_stop_time = 0.05
 swing_tint = Color(1, 1, 1, 1)

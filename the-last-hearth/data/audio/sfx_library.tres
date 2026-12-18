@@ -110,6 +110,21 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_dim_placeholder.wav" id="108_antler_dim"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_blaze_placeholder.wav" id="109_antler_blaze"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_antler_stomp_placeholder.wav" id="110_antler_stomp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_pickaxe_placeholder.wav" id="111_hit_pickaxe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_cleaver_placeholder.wav" id="112_hit_cleaver"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_hammer_placeholder.wav" id="113_hit_hammer"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_axe_placeholder.wav" id="114_hit_axe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_pickaxe_armored_placeholder.wav" id="115_hit_pickaxe_armored"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_cleaver_armored_placeholder.wav" id="116_hit_cleaver_armored"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_hammer_armored_placeholder.wav" id="117_hit_hammer_armored"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_hit_axe_armored_placeholder.wav" id="118_hit_axe_armored"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_enemy_ash_placeholder.wav" id="119_enemy_ash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_player_hurt_placeholder.wav" id="120_player_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_heartbeat_placeholder.wav" id="121_heartbeat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_ore_placeholder.wav" id="122_pickup_ore"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_wood_placeholder.wav" id="123_pickup_wood"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_soft_placeholder.wav" id="124_pickup_soft"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_quest_placeholder.wav" id="125_pickup_quest"]
 
 [resource]
 script = ExtResource("1_script")
@@ -222,6 +237,21 @@ sounds = Dictionary[StringName, AudioStream]({
 &"antler_ring": ExtResource("107_antler_ring"),
 &"antler_dim": ExtResource("108_antler_dim"),
 &"antler_blaze": ExtResource("109_antler_blaze"),
-&"antler_stomp": ExtResource("110_antler_stomp")
+&"antler_stomp": ExtResource("110_antler_stomp"),
+&"hit_pickaxe": ExtResource("111_hit_pickaxe"),
+&"hit_cleaver": ExtResource("112_hit_cleaver"),
+&"hit_hammer": ExtResource("113_hit_hammer"),
+&"hit_axe": ExtResource("114_hit_axe"),
+&"hit_pickaxe_armored": ExtResource("115_hit_pickaxe_armored"),
+&"hit_cleaver_armored": ExtResource("116_hit_cleaver_armored"),
+&"hit_hammer_armored": ExtResource("117_hit_hammer_armored"),
+&"hit_axe_armored": ExtResource("118_hit_axe_armored"),
+&"enemy_ash": ExtResource("119_enemy_ash"),
+&"player_hurt": ExtResource("120_player_hurt"),
+&"heartbeat": ExtResource("121_heartbeat"),
+&"pickup_ore": ExtResource("122_pickup_ore"),
+&"pickup_wood": ExtResource("123_pickup_wood"),
+&"pickup_soft": ExtResource("124_pickup_soft"),
+&"pickup_quest": ExtResource("125_pickup_quest")
 })
 volume_db = Dictionary[StringName, float]({})

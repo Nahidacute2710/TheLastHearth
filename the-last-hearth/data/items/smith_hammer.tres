@@ -85,6 +85,8 @@ finisher = true
 
 [resource]
 script = ExtResource("1_script")
+hit_sfx = &"hit_hammer"
+armored_hit_sfx = &"hit_hammer_armored"
 damage = 4
 hit_stop_time = 0.08
 swing_tint = Color(1, 0.7, 0.45, 1)

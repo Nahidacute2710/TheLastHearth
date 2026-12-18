@@ -336,8 +336,24 @@ func _update_visual(delta: float) -> void:
 func _on_attack_landed(hurtbox: HurtboxComponent) -> void:
 	# The ore vein plays its own sounds (ore_hit / ore_break).
 	if hurtbox.hit_sfx == &"hit":
-		EventBus.sfx_requested.emit(&"hit")
+		EventBus.sfx_requested.emit(hit_sound_for(GameState.get_active_weapon(), _enemy_of(hurtbox)))
 	attack_landed.emit(hurtbox)
+
+
+## P1: each weapon sounds its own, and duller/metallic when the enemy's super armour holds.
+static func hit_sound_for(weapon: WeaponData, enemy: Enemy) -> StringName:
+	if weapon == null:
+		return &"hit"
+	if enemy != null and enemy.has_active_armor():
+		return weapon.armored_hit_sfx
+	return weapon.hit_sfx
+
+
+static func _enemy_of(hurtbox: HurtboxComponent) -> Enemy:
+	var node: Node = hurtbox.get_parent()
+	while node != null and not node is Enemy:
+		node = node.get_parent() if not node is Level else null
+	return node as Enemy
 
 
 ## C1 Warmth: a normal hit gives the weapon's amount, a special's hit more.
@@ -368,7 +384,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _on_hurt(_damage: int, knockback: Vector2, source: Node2D) -> void:
 	if state == State.DEAD:
 		return
-	EventBus.sfx_requested.emit(&"hit")
+	EventBus.sfx_requested.emit(&"player_hurt")
 	if GameState.blessings.reveals_attackers() and source is Enemy and is_instance_valid(source):
 		RevealOutline.mark(source, RunModifiers.REVEAL_TIME)
 	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.

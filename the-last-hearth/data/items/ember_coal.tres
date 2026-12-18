@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_script")
+pickup_sfx = &"pickup_ore"
 id = &"ember_coal"
 name_key = &"ITEM_EMBER_COAL_NAME"
 icon = ExtResource("2_icon")

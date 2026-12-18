@@ -1,0 +1,24 @@
+# THE LAST HEARTH — Tiến độ Lô Hoàn Thiện (P1–P5)
+
+> File này để làm tiếp nếu phiên bị ngắt hoặc hết lượt dùng. Yêu cầu gốc: chủ dự án, 2026-12-18 20:57 (giờ VN). Quy trình: skill `.claude/skills/checkpoint/SKILL.md`, chế độ lô (commit + test mỗi mốc, merge fast-forward, push, không dừng giữa mốc trừ điều kiện 1–4).
+
+## Quy tắc cứng
+
+- **KHÔNG đổi số liệu cân bằng** (máu, sát thương, giá, thời gian vòng lặp, hồi chiêu) và **KHÔNG đổi nội dung/nhịp demo**: buổi chơi thử sắp tới phải đánh giá đúng bản `6a4b8b6`.
+- Không rung màn hình (ART_BIBLE).
+- Làm theo thứ tự ưu tiên P1 → P5. Sắp hết lượt thì dừng ở mốc đang xong, ghi tiến độ ở đây.
+- Cuối lô (hoặc khi dừng): báo cáo `D:\Thanh\Báo cáo TLH\<ngày>_hoan-thien.md`, đồng bộ máy, hash.
+
+## Trạng thái
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| P1 | Cảm giác đánh: chớp trắng 2 khung, hạt theo hướng đòn, âm trúng theo vũ khí × giáp, quái tan tro + âm, Maren bị trúng (viền đỏ + âm riêng), ≤1 máu (viền đỏ nhẹ + nhịp tim), đồ bay về Maren + "ting" theo loại, chuyển cảnh mờ dần (đã có 0,25 s) | ✅ |
+| P2 | Tay cầm | ○ |
+| P3 | Cài đặt (cỡ chữ, độ mạnh chớp, âm lượng riêng, tạm dừng khi mất focus) | ○ |
+| P4 | Bản xuất Windows | ○ |
+| P5 | Tài liệu thiết kế Tàn Tích | ○ |
+
+## Nhật ký
+
+- **P1:** `CombatFx` (`scripts/combat/combat_fx.gd`) tạo hạt một lần (tia khi trúng, tro khi chết), gắn vào cha của quái nên còn sau khi quái bị xóa. `Enemy.HURT_FLASH_TIME` 0,08 → 0,034 s (hình, không phải số cân bằng). `WeaponData.hit_sfx` / `armored_hit_sfx`; `Player.hit_sound_for()` chọn âm theo giáp đang còn. `HurtVignette` (`scenes/ui/hurt_vignette.gd`) trong UILayer. `ItemData.pickup_sfx` (rỗng = `pickup`, vật nhiệm vụ = `pickup_quest`). 15 âm placeholder mới (`tools/gen_placeholder_sfx.py <id...>` chỉ ghi các id đã nêu). Chuyển cảnh: `SceneRouter` đã mờ dần 0,25 s ra + 0,25 s vào; trong một tầng các phòng liền nhau, camera đi theo nên không có chỗ giật.

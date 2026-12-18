@@ -103,7 +103,7 @@ func test_world_events_play_sounds() -> void:
 	await wait_physics(2)
 	player().global_position = Vector2(64, 120)
 	await wait_physics(5)
-	check(_played().has(&"pickup"), "pickup sound")
+	check(_played().has(&"pickup_soft"), "pickup sound of its kind (mushroom: soft) (%s)" % str(_played()))
 
 
 func test_enemy_windup_and_hit_sounds() -> void:
@@ -117,7 +117,7 @@ func test_enemy_windup_and_hit_sounds() -> void:
 	await wait(0.3)
 	check(_played().has(&"enemy_windup"), "wind-up sound when the miner starts its attack")
 	await wait(0.7)
-	check(_played().has(&"hit"), "hit sound when the player is struck")
+	check(_played().has(&"player_hurt"), "Maren's own hurt sound when she is struck")
 
 
 func test_leaving_mid_cook_is_silent() -> void:

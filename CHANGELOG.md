@@ -2,6 +2,12 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
+
+### P1 — Cảm giác đánh (2026-12-18)
+- Quái trúng đòn chớp trắng 2 khung, tia văng theo hướng đòn (nhiều và nóng hơn khi đánh vào giáp). Mỗi vũ khí có âm trúng riêng, khác nhau khi đánh vào thịt và vào giáp.
+- Quái chết hóa xám rồi tan thành tro bay lên, có âm riêng. Maren bị trúng: viền màn hình chớp đỏ + âm riêng; còn 1 máu: viền đỏ nhẹ + nhịp tim. Nhặt đồ: biểu tượng bay vào Maren, "ting" theo loại. Không rung màn hình, không đổi số cân bằng.
+
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
 ### Lô Nhân Viên (2026-12-18)

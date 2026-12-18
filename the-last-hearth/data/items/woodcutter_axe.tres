@@ -71,6 +71,8 @@ finisher = true
 
 [resource]
 script = ExtResource("1_script")
+hit_sfx = &"hit_axe"
+armored_hit_sfx = &"hit_axe_armored"
 blueprint_flag = &"blueprint_woodcutter_axe"
 damage = 2
 hit_stop_time = 0.05

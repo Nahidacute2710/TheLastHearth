@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/blessing_panel.tscn" id="26_blessing_panel"]
 [ext_resource type="Script" path="res://scenes/ui/memory_book_panel.gd" id="27_memory_book"]
 [ext_resource type="Script" path="res://scenes/ui/staff_panel.gd" id="28_staff_panel"]
+[ext_resource type="Script" path="res://scenes/ui/hurt_vignette.gd" id="29_hurt_vignette"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -38,6 +39,16 @@ unique_name_in_owner = true
 [node name="UILayer" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 layer = 10
+
+[node name="HurtVignette" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("29_hurt_vignette")
 
 [node name="HUD" parent="UILayer" instance=ExtResource("4_hud")]
 

@@ -81,6 +81,8 @@ sfx = &"swing"
 
 [resource]
 script = ExtResource("1_script")
+hit_sfx = &"hit_cleaver"
+armored_hit_sfx = &"hit_cleaver_armored"
 damage = 1
 hit_stop_time = 0.03
 swing_tint = Color(0.72, 0.88, 1, 1)
