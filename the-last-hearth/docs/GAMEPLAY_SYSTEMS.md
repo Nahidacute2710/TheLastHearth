@@ -136,9 +136,17 @@
 - **S0 — Lò Rèn (2026-12-04):** trạm trong quán, nâng cấp vũ khí đã có (không chế tạo đồ mới). Mỗi vũ khí 3 cấp hợp tính cách (Cuốc Chim cân bằng, Dao Phay Bếp tốc độ + chí mạng, Búa Thợ Rèn sát thương + đẩy lùi); giá vàng + Than Hồng tăng dần; cấp n cần lửa ≥ n + 2. Dữ liệu `WeaponUpgrade` trong `upgrades` của `WeaponData`. Cấp rèn lưu trong save, Chơi mới xóa. Giá và nhịp: `ECONOMY_BALANCING.md` mục 7.
 - **C4.1 — Mở khóa dần (2026-12-12):** Lò Rèn hiện từ lửa cấp 2 và giờ **rèn vũ khí mới** từ bản vẽ tìm trong mỏ (Dao Phay 1-7, Búa từ Kẻ Phá Đá); giá vũ khí chỉ chọn vũ khí đã rèn. Bếp chỉ hiện món đã có cuộn công thức. Lửa cấp 2 dạy Nổ Than. Chi tiết `redesign/UNLOCKS.md` mục 1b.
 
-### 4.5 Nhân viên (Staff)
-- **Chi tiết:** Thuê NPC tự động phục vụ/nấu ăn, có chỉ số, có lương. Vận hành quán khi player ở dungeon, tạo thu nhập thụ động.
-- **MVP:** ❌
+### 4.5 Nhân viên (Staff) — Lô Nhân Viên, 🧪 2026-12-18
+- **Mục đích:** chỗ tiêu vàng chính sau lửa cấp 5. Chỉ có ở **bản đầy đủ**: mở khi có Chìa Sắt (cờ thế giới `key_iron`, tức đạt mục tiêu demo); bản xuất có tính năng `demo` không bao giờ mở. Demo (Mỏ tầng 1–2, nhịp, giá) không đổi.
+- **Bảng Tuyển Người** (cạnh cửa quán, dưới bảng bản đồ): ẩn hẳn tới khi mở; lúc mở hiện thông báo và lấp lánh (`Unlocks.NEW_STAFF`) tới lần đầu bấm E. Bảng liệt kê 3 người, mỗi dòng có lời giới thiệu, tác dụng, nút Thuê (phí thuê + lương/ngày) hoặc Cho nghỉ, và tổng lương mỗi sáng.
+- **Lương mỗi sáng** (khi sang ngày, sau tiền phòng trọ): trả theo thứ tự trên bảng tới khi hết vàng; người không được trả **nghỉ hôm đó** (xám, có chữ "z"), vẫn còn trong danh sách, sáng hôm sau trả được thì làm lại. Không bao giờ âm vàng.
+- **3 vai, mỗi vai có tác dụng thấy được trong quán:**
+  - **Phụ Bếp Brenna** (thuê 60, lương 15): đứng cạnh bếp khuấy nồi; bếp nấu nhanh gấp đôi khi chị làm (hơi bốc lên). Mỗi sáng nấu tối đa 3 phần từ kho, ưu tiên món khách hôm nay và khách trọ sẽ gọi, chỉ nấu món đã biết công thức.
+  - **Chạy Bàn Pip** (thuê 80, lương 20): đi lại giữa quầy sổ trọ và khách, bưng khay; cứ 3 s chọn một khách đang chờ có món trong kho (hoặc khách trọ chờ ăn sáng) rồi mang món tới, khách trả tiền như bình thường + 5 vàng tiền boa. Không bưng cho khách đang có hội thoại mới (để người chơi tự nghe).
+  - **Khuân Vác Lão Odo** (thuê 100, lương 25): đứng cạnh thùng hàng; mỗi sáng mang về 2 Than Hồng + 2 Nấm Hang (thêm 2 Gỗ Tro khi rừng đã mở), thùng hiện đúng những món vừa mang. Phụ Bếp dùng được hàng này ngay buổi sáng đó.
+- **Save:** khóa `staff` (`hired`, `off_today`) trong save ván chơi; trường mới, save cũ đọc được (không ai được thuê) nên không tăng `save_version`.
+- **Debug:** Alt+F11 = có Chìa Sắt + thuê đủ 3 người miễn phí.
+- Số liệu đo bằng bot: `ECONOMY_BALANCING.md` mục 7e.
 
 ### 4.6 Nâng cấp cơ sở vật chất
 - **Chi tiết:** Tiêu tiền + vật liệu dungeon để mở phòng, thêm bàn, nâng bếp.
@@ -315,3 +323,4 @@
 | 2026-11-27 | 0.3 | Luật chết chi tiết; tương tác theo layer 6 `interactable` dò player |
 | 2026-11-27 | 0.2 | Luật chết đã chốt và hệ quả cho inventory; vai trò Ngọn Lửa Gốc; action `dodge`; thêm mục 5.5 Localization |
 | 2026-12-17 | — | Mục 5.19: Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5) |
+| 2026-12-18 | — | Mục 4.5: Lô Nhân Viên (Bảng Tuyển Người, 3 vai, lương mỗi sáng, nghỉ khi không được trả) |

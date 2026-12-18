@@ -4,6 +4,10 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Đợt cải tổ gameplay
 
+### Lô Nhân Viên (2026-12-18)
+- Bảng Tuyển Người cạnh cửa quán, chỉ ở bản đầy đủ: hiện (lấp lánh) khi có Chìa Sắt. 3 người: Phụ Bếp Brenna (bếp nhanh gấp đôi, nấu sẵn tối đa 3 phần mỗi sáng), Chạy Bàn Pip (tự bưng món cho khách đang chờ, +5 vàng boa), Khuân Vác Lão Odo (mỗi sáng mang 2 Than Hồng + 2 Nấm Hang, thêm 2 Gỗ Tro khi rừng mở). Lương trả mỗi sáng; không đủ vàng thì người cuối bảng nghỉ hôm đó.
+- Bot thử bản đầy đủ `trial=staff`. Demo không đổi.
+
 ### C5.3 — Đồ cốt truyện Rừng Tro (2026-12-17)
 - 7 trang mới trong Sổ Ký Ức: 3 Mảnh Ký Ức rừng (đi dọc Đường Tro đếm đèn, đom đóm, con hươu dưới trăng), Biên bản đốt rừng, Đèn lồng vỡ khắc chữ Y, Lời thề người giữ rừng. Mẩu thư ký "Y." (Đuốc Gốc) và rương hố tro (Cầu Than) nằm ở hai hốc mới của Mỏ tầng 3; tầng 1–2 (demo) không đổi.
 - Bot chơi thử đi được Rừng Tro cố định: cổng chìa, rương, câu đố đèn lồng / dòng nhựa / ánh trăng, lửa trại, mini-boss.

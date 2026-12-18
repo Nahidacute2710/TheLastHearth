@@ -49,6 +49,7 @@ var _died_this_run: bool = false
 var _run: Dictionary = {}
 var _stash_at_departure: Dictionary = {}
 var _bag_last: Dictionary = {}
+var _staff_mornings: int = 0
 var _pending_arrival_check: int = -1
 ## The main menu opened during this mine run (chaos: back to menu loses the run, then Continue).
 var _menu_seen: bool = false
@@ -143,6 +144,7 @@ func _on_level_entered(level: Node) -> void:
 		_menu_seen = false
 		_stash_at_departure = _totals(GameState.stash)
 		_bag_last = _totals(GameState.bag)
+		_staff_mornings = GameState.staff.mornings
 		_run = {"start": _time, "damage": 0, "kills": 0, "rooms": {}, "hp_start": _player_hp(level), "area": String(_level_id)}
 	elif _level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _menu_seen:
 		_pending_arrival_check = 2
@@ -163,8 +165,14 @@ func _check_arrival() -> void:
 	for source: Dictionary in [stash, bag, _stash_at_departure, _bag_last]:
 		for id: Variant in source:
 			ids[id] = true
+	# Staff morning work (cook, porter) changed the stash overnight: count it as expected.
+	var staff_delta: Dictionary = {}
+	if GameState.staff.mornings != _staff_mornings:
+		for id: StringName in GameState.staff.last_stash_delta:
+			staff_delta[String(id)] = GameState.staff.last_stash_delta[id]
+			ids[String(id)] = true
 	for id: Variant in ids:
-		var before: int = int(_stash_at_departure.get(id, 0))
+		var before: int = int(_stash_at_departure.get(id, 0)) + int(staff_delta.get(id, 0))
 		var carried: int = int(_bag_last.get(id, 0))
 		var now: int = int(stash.get(id, 0)) + int(bag.get(id, 0))
 		var item: ItemData = ItemDB.get_item(StringName(id))

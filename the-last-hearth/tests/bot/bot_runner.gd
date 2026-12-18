@@ -13,10 +13,13 @@ extends SceneTree
 ## trial=forest: skip the demo (typical demo-end state on reaching the tavern) and play forest=1.
 ## forest=1 (Lô Rừng Tro): keep playing after the demo end (Ash Forest, Hearth 6–7, inn) and stop at
 ## the first Ash Antler kill; exit code 0 = the Antler fell within the minutes cap.
+## trial=staff (Lô Nhân Viên economy): start at Hearth 7 with the whole Mine and the forest done,
+## play Mine runs and the tavern for `minutes`, hiring `staff` (0–3) applicants at the Hiring Board
+## when affordable. Exit code 0 = the time cap was reached without problems; gold per day is logged.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
-var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0"}
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0", "staff": "0"}
 var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
@@ -105,6 +108,8 @@ func _process(_delta: float) -> bool:
 		_finish(true)
 	elif args["long"] == "1" and _bonfires > 0 and SceneRouter.current_level_id == &"tavern":
 		_finish(true)
+	elif args["trial"] == "staff" and _frames >= _limit_frames:
+		_finish(true)
 	elif bot.get(&"finished") or _frames >= _limit_frames:
 		_finish(bot.get(&"finished"))
 	return false
@@ -123,6 +128,8 @@ func _on_level_changed(level_id: StringName) -> void:
 		_setup_boss_trial()
 	elif level_id == &"tavern" and args["trial"] == "forest" and not _trial_ready:
 		_setup_forest_trial()
+	elif level_id == &"tavern" and args["trial"] == "staff" and not _trial_ready:
+		_setup_staff_trial()
 	if level_id == &"tavern" or level_id == &"":
 		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 		load("res://scenes/dungeon/ash_forest.gd").set("next_seed", _rng.randi_range(1, 2147483646))
@@ -178,6 +185,24 @@ func _setup_forest_trial() -> void:
 	args["forest"] = "1"
 	SaveManager.save_game()
 	_on_logged(&"trial", {"forest": true})
+
+
+## Lô Nhân Viên economy check: the late game (Hearth 7, Mine and forest bosses down, Mine recipes
+## known, Iron Key held) with some gold and goods; `staff` applicants are hired by the bot itself.
+func _setup_staff_trial() -> void:
+	_setup_forest_trial()
+	bot.set(&"forest_mode", false)
+	args["forest"] = "0"
+	while GameState.hearth_level < 7 and GameState.kindle_hearth(true):
+		pass
+	GameState.record_antler_kill(&"LETTER_ANTLER")
+	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_cake", &"recipe_moss_tea", &"recipe_sap_glazed"]:
+		GameState.world.set_flag(flag)
+	GameState.add_gold(150)
+	GameState.stash.add(load("res://data/items/ash_wood.tres"), 10)
+	bot.set(&"staff_target", int(args["staff"]))
+	SaveManager.save_game()
+	_on_logged(&"trial", {"staff": int(args["staff"])})
 
 
 func _on_logged(kind: StringName, data: Dictionary) -> void:

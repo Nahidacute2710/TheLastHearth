@@ -258,6 +258,23 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 - Kiểu kém nhanh hơn thường là do luật của bot (bot kém đợi 2 chuyến sau khi thua mini-boss và về sớm hơn, nên ít chết mất túi), không phải game dễ hơn cho người kém.
 - **Còn mở cho chủ dự án:** lửa cấp 5 tới ở khoảng phút 24, trước hết demo 40 phút; vàng dư 200–555 lúc hết demo (chỗ tiêu trong demo: rèn Dao 60, Búa 120, nâng cấp vũ khí). Bảng ngày của UNLOCKS.md (lửa 4 ở cuối demo) chưa khớp. Hướng có thể: thêm chỗ tiêu vàng trong demo (ví dụ đồ trang trí quán, trả tiền mở thang máy) thay vì đẩy giá lửa.
 
+## 7e. Nhân viên (Lô Nhân Viên, 2026-12-18) 🧪
+
+Đo bằng bot `trial=staff` (kiểu thường, 40 phút chơi): bắt đầu như người vừa hạ cả Quản Đốc lẫn Lão Gạc Tro, lửa cấp 7, có Chìa Sắt, đủ công thức rừng, +150 vàng + 10 Gỗ Tro. `staff=0` không thuê; `staff=3` thuê theo thứ tự Phụ Bếp → Chạy Bàn → Khuân Vác ngay khi có phí thuê + 60 vàng dự trữ. Bot vẫn đốt Đêm Lửa Lớn và rèn như bình thường.
+
+| Số người | Lương/ngày | Ván | Ngày chơi trong 40 phút | Vàng tăng mỗi ngày (nửa sau) | Vàng cuối |
+|---|---|---|---|---|---|
+| 0 | 0 | 3 seed | 13–16 | **+75 … +97** (trung bình ~88) | 1031–1369 |
+| 3 (Khuân Vác lương 30) | 65 | 2 seed | 16–17 | +17 … +20 | 195–220 |
+| 3 (Khuân Vác lương 25, **chốt**) | 60 | 3 seed | 14–18 | **+15 … +53** (trung bình ~36) | 152–471 |
+
+- **Không thuê:** vàng tăng đều ~88/ngày, không có chỗ tiêu nào đủ lớn sau lửa 7 (đúng như mục 7c: Đêm Lửa Lớn hút một phần).
+- **Thuê đủ 3:** vàng tăng chậm hơn khoảng 2,5 lần nhưng **vẫn dương** (có lời). Có ngày vàng chạm 0–5 rồi hồi lại: khi thiếu tiền người cuối bảng nghỉ một ngày, nên quán tự điều chỉnh, không bao giờ âm.
+- Ngoài vàng, nhân viên trả bằng **thời gian và hàng**: bot có nhân viên chơi được nhiều ngày hơn trong cùng 40 phút (14–18 so với 13–16) vì không phải đứng chờ bếp và bưng từng món; Khuân Vác mang 2 than + 2 nấm (+2 gỗ) mỗi sáng.
+- Lương 30 cho Khuân Vác làm lãi chỉ còn ~+18/ngày và hay chạm 0 → hạ còn 25.
+- Phí thuê (60 / 80 / 100) chỉ là cửa vào; chỗ tiêu chính là lương 60/ngày, ăn khoảng 2/3 số vàng dư sau lửa 7.
+- Bot có giới hạn: không nói chuyện với khách, ít dùng phòng trọ; người thật có thể lời hơn (tiền phòng, boa ăn sáng).
+
 ## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -269,3 +286,4 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 | 2026-11-28 | 0.1 | Bản đầu (VS-E1): 5 cấp lửa, Than Hồng, giá Súp 30, mô phỏng 3 cách chơi |
 | 2026-12-04 | 0.3 | L1: mô phỏng lấy trung bình 400 bố cục mỏ ngẫu nhiên |
 | 2026-12-04 | 0.2 | L0: 3 vỉa mỗi chuyến, 5 nấm mọc sẵn, cấp 5 cần 25 than, đổi 15 vàng lấy 1 than (3 lần/ngày); mô phỏng có đổi than |
+| 2026-12-18 | 0.9 | Lô Nhân Viên: mục 7e đo bằng bot `trial=staff`, lương Khuân Vác 30 → 25 |

@@ -48,6 +48,10 @@ var finished: bool = false
 var forest_mode: bool = false
 ## Forest runs so far: the Antler is tried only after a couple of runs to learn the forest.
 var forest_runs: int = 0
+## Lô Nhân Viên (trial=staff): how many staff to hire at the Hiring Board (in board order).
+var staff_target: int = 0
+## Gold kept after paying a hire cost (for the next day's wages and the forge).
+const HIRE_RESERVE: int = 60
 const BONFIRE_RESERVE: int = 200
 const FOREST_RUNS_BEFORE_BOSS: int = 2
 ## Sides to stand on to reach a lantern or bush; one that does not give focus within USE_SIDE_TIME
@@ -208,7 +212,7 @@ func _ui_step(delta: float) -> bool:
 
 
 func _any_panel_open() -> bool:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			return true
 	return false
@@ -423,6 +427,18 @@ func _use_task(level: Node) -> void:
 				_wait = delay
 			else:
 				_task = {}
+		&"hire":
+			var panel: Node = _ui(&"StaffPanel")
+			if panel.call(&"is_open"):
+				for i: int in panel.call(&"get_row_count"):
+					if panel.call(&"is_button_enabled", i) and not GameState.staff.is_hired(panel.call(&"get_staff_id", i)):
+						logged.emit(&"hire", {"staff": String(panel.call(&"get_staff_id", i)), "gold": GameState.gold})
+						panel.call(&"press_button", i)
+						break
+				_task["step"] = &"close"
+				_wait = delay
+			else:
+				_task = {}
 		&"breakfast":
 			var panel: Node = _ui(&"InnPanel")
 			if panel.call(&"is_open"):
@@ -454,6 +470,8 @@ func _next_task(level: Node) -> Dictionary:
 		return _at(level.find_child("HearthFlame", true, false), &"kindle", Vector2(0, 22))
 	if _wants_bonfire():
 		return _at(level.find_child("HearthFlame", true, false), &"kindle", Vector2(0, 22))
+	if _wants_hire():
+		return _at(level.find_child("HiringBoard", true, false), &"hire", Vector2(0, -14))
 	var customers: Array[Node2D] = _customers(level)
 	for customer: Node2D in customers:
 		var data: CustomerData = customer.get(&"data")
@@ -488,6 +506,17 @@ func _next_task(level: Node) -> Dictionary:
 	if forest_mode and _wants_forest():
 		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.FOREST_AREA})
 	return _at(level.find_child("CellarHatch", true, false), &"hatch", Vector2(0, -12))
+
+
+## Lô Nhân Viên: the next applicant (board order) while fewer than staff_target are hired and the
+## hire cost leaves HIRE_RESERVE gold.
+func _wants_hire() -> bool:
+	if staff_target <= GameState.staff.hired.size() or not GameState.is_staff_unlocked():
+		return false
+	for data: StaffData in GameState.STAFF_TABLE.staff:
+		if not GameState.staff.is_hired(data.id):
+			return GameState.gold >= data.hire_cost + HIRE_RESERVE
+	return false
 
 
 ## After the demo: the forest, unless the next Hearth level only lacks Ember Coal (then the mine).
@@ -595,7 +624,7 @@ func _focused(player: Node) -> Interactable:
 
 
 func _close_panels() -> void:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			input.tap(&"pause")
 			return

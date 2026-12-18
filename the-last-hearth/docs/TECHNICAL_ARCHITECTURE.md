@@ -312,6 +312,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Quái gọi ra** (sau chơi thử C3): `SummonSpot` (`scripts/enemies/summon_spot.gd`, hàm tĩnh) tìm chỗ trống cách Maren 80–120 px (query hình tròn trên layer World + tia thẳng) trong khung phòng boss rồi đặt quái (`Enemy.hunts = true`: `can_see_target()` bỏ qua tầm nhìn; `Enemy.rise(0.5)`: không đánh/không di chuyển lúc trồi lên). `ThrownRock.aim_at()` tính hướng ném có đón đầu.
 - **`WorldText`** (`scenes/ui/world_text.gd`): dòng chữ nổi trong thế giới (lời nhắc "ĐẬP LÒ!", Maren nghĩ thành tiếng), font theme chính, có viền, nhấp nháy tùy chọn.
 
+## 6.19 Nhân viên quán (Lô Nhân Viên, 2026-12-18)
+- **Dữ liệu:** `StaffData` (`scripts/data/staff_data.gd`: vai `COOK`/`SERVER`/`PORTER`, khóa dịch, phí thuê, lương, số riêng từng vai) và `StaffTable` (`data/staff/staff_table.tres`, thứ tự trên bảng = thứ tự trả lương). Mỗi người một `.tres` ở `data/staff/`.
+- **`StaffRoster`** (`scripts/tavern/staff_roster.gd`, RefCounted, logic thuần): `hired`, `off_today`, `pay_wages()`, hàm tĩnh `cook_morning()` / `deliver()`; `last_cooked` / `last_delivery` / `last_stash_delta` / `mornings` chỉ ở runtime (đạo cụ trong quán và bot đọc). `GameState.staff` giữ một roster.
+- **`StaffWork`** (`scripts/tavern/staff_work.gd`, hàm tĩnh): buổi sáng trong `GameState.advance_day()` sau `_settle_inn()`: lương → Khuân Vác → Phụ Bếp → `EventBus.staff_changed`. Mở bảng: `GameState` nghe `world.changed`; cờ `key_iron` (không phải bản `demo`) → `Unlocks.NEW_STAFF` + thông báo.
+- **Scene:** `HiringBoard` (`scenes/interactions/`, kế thừa `WorldProp`), `StaffPanel` (`scenes/ui/`, dựng bằng code, dừng cây), `StaffMember` / `StaffServer` (`scenes/tavern/`) đặt sẵn trong `tavern_main_hall.tscn`, tự ẩn khi chưa thuê. Chạy Bàn tìm khách qua nhóm `tavern_customers` (`Customer.can_staff_serve()` / `serve_by_staff()`), bỏ mục tiêu khi node bị giải phóng.
+- **EventBus:** `staff_panel_requested()`, `staff_changed()`, `staff_served(dish, gold)`.
+- **Save:** khóa `staff` = `{"hired": [...], "off_today": [...]}`; thiếu khóa = không ai được thuê; id lạ bị bỏ. Không tăng `save_version` (trường thêm vào).
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -447,3 +455,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-11-27 | 0.4 | Mốc 1.1: autoload đã đăng ký, integer scaling, cảnh báo untyped, main scene |
 | 2026-11-27 | 0.3 | Chốt collision layers (6 layer, hitbox dò hurtbox) và Input Map (9 action, thêm `pause`); ghi rủi ro Tab |
 | 2026-11-27 | 0.2 | Chốt nguyên tắc kiến trúc, 4 autoload, Resource + ID, save JSON, static typing; thêm mục 5.1 Localization; đề xuất collision 6 layer, input `movement_*`, cấu hình TECH-003 |
+| 2026-12-18 | — | Mục 6.19: nhân viên quán (`StaffRoster`, `StaffWork`, khóa save `staff`) |
