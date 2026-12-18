@@ -90,7 +90,7 @@ teleport=[{"type": "key", "physical_keycode": 76}]
 	check_eq(_settings().volumes[&"SFX"], 1.0, "volume clamped to 1")
 	check(not _settings().fullscreen, "non-bool fullscreen ignored")
 	check(_bound_to(&"dodge", KEY_SPACE), "bad key code ignored")
-	check(InputMap.action_get_events(&"attack").size() == 1, "bad binding list ignored")
+	check(InputMap.action_get_events(&"attack").size() == 2, "bad binding list ignored (mouse + pad defaults)")
 	check(not InputMap.has_action(&"teleport"), "unknown actions are not created")
 
 
@@ -141,7 +141,7 @@ func test_rebinding_refuses_keys_already_in_use() -> void:
 	var saves: Node = _saves()
 	check_eq(saves.call("rebind_action", &"attack", _key_event(KEY_W)), &"movement_up", "W belongs to movement_up")
 	check_eq(saves.call("rebind_action", &"attack", _key_event(KEY_ESCAPE)), &"pause", "Esc belongs to pause")
-	check_eq(InputMap.action_get_events(&"attack").size(), 1, "attack unchanged")
+	check_eq(InputMap.action_get_events(&"attack").size(), 2, "attack unchanged (mouse + pad)")
 	check(InputMap.action_get_events(&"attack")[0] is InputEventMouseButton, "attack still on the mouse")
 	check_eq(saves.call("rebind_action", &"dodge", _key_event(KEY_SPACE)), &"", "rebinding to its own key is fine")
 	saves.call("rebind_action", &"dodge", _key_event(KEY_CTRL))

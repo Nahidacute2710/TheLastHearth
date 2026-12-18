@@ -14,7 +14,7 @@
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | P1 | Cảm giác đánh: chớp trắng 2 khung, hạt theo hướng đòn, âm trúng theo vũ khí × giáp, quái tan tro + âm, Maren bị trúng (viền đỏ + âm riêng), ≤1 máu (viền đỏ nhẹ + nhịp tim), đồ bay về Maren + "ting" theo loại, chuyển cảnh mờ dần (đã có 0,25 s) | ✅ |
-| P2 | Tay cầm | ○ |
+| P2 | Tay cầm: mọi action có nút mặc định, nhắm bằng cần phải, menu bằng focus, nhãn đổi theo thiết bị (Xbox/PS), đổi nút tay cầm trong Cài đặt | ✅ |
 | P3 | Cài đặt (cỡ chữ, độ mạnh chớp, âm lượng riêng, tạm dừng khi mất focus) | ○ |
 | P4 | Bản xuất Windows | ○ |
 | P5 | Tài liệu thiết kế Tàn Tích | ○ |
@@ -22,3 +22,4 @@
 ## Nhật ký
 
 - **P1:** `CombatFx` (`scripts/combat/combat_fx.gd`) tạo hạt một lần (tia khi trúng, tro khi chết), gắn vào cha của quái nên còn sau khi quái bị xóa. `Enemy.HURT_FLASH_TIME` 0,08 → 0,034 s (hình, không phải số cân bằng). `WeaponData.hit_sfx` / `armored_hit_sfx`; `Player.hit_sound_for()` chọn âm theo giáp đang còn. `HurtVignette` (`scenes/ui/hurt_vignette.gd`) trong UILayer. `ItemData.pickup_sfx` (rỗng = `pickup`, vật nhiệm vụ = `pickup_quest`). 15 âm placeholder mới (`tools/gen_placeholder_sfx.py <id...>` chỉ ghi các id đã nêu). Chuyển cảnh: `SceneRouter` đã mờ dần 0,25 s ra + 0,25 s vào; trong một tầng các phòng liền nhau, camera đi theo nên không có chỗ giật.
+- **P2:** sửa `project.godot` Input Map (được yêu cầu). `InputGlyphs` + `InputWatcher`; `GameSettings` lưu bàn phím và tay cầm riêng; `SettingsMenu` bắt nút tay cầm khi đổi phím (Start/Options hoặc Esc để hủy), B đóng Cài đặt. **Cần kiểm tra thủ công với tay cầm thật** (headless chỉ giả lập sự kiện; tên tay cầm thật để nhận PS/Xbox).

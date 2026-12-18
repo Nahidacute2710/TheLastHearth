@@ -69,6 +69,7 @@ func wait_physics(frames: int) -> void:
 
 ## Boots Main, starts a new game (tavern) and waits for the fade-in to finish.
 func start_main() -> Node:
+	InputGlyphs.using_gamepad = false
 	main = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	main.call("start_new_game")
@@ -78,6 +79,7 @@ func start_main() -> Node:
 
 ## Boots Main and stays on the main menu.
 func boot_to_menu() -> Node:
+	InputGlyphs.using_gamepad = false
 	main = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	await tree.process_frame

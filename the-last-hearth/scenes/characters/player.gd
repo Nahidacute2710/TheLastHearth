@@ -13,6 +13,9 @@ enum State { NORMAL, DODGE, KNOCKBACK, DEAD }
 const INVULNERABLE_BLINK_INTERVAL: float = 0.08
 const DODGE_ALPHA: float = 0.5
 const DEAD_TINT: Color = Color(0.55, 0.25, 0.25)
+## P2 gamepad aim: how far ahead the aim point sits, and the stick deflection that counts.
+const PAD_AIM_DISTANCE: float = 48.0
+const PAD_AIM_DEADZONE: float = 0.35
 
 @export var data: PlayerData
 
@@ -28,6 +31,9 @@ var _regen_time: float = 0.0
 var _kills_toward_heal: int = 0
 ## B1: last pointer position from mouse input events (viewport px); x < 0 before the first one.
 var _pointer: Vector2 = Vector2(-1.0, -1.0)
+## P2 gamepad aim: right stick direction, else the last walking direction.
+var _pad_aim: Vector2 = Vector2.RIGHT
+var _pad_stick: Vector2 = Vector2.ZERO
 ## C1: one near-miss Warmth bonus per dodge.
 var _near_miss_given: bool = true
 
@@ -86,6 +92,8 @@ func _physics_process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_pointer = (event as InputEventMouse).position
+	elif event is InputEventJoypadMotion:
+		_note_pad_aim(event as InputEventJoypadMotion)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -114,9 +122,41 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## World position the player aims at: the pointer from the last mouse event, else the OS cursor.
 func get_aim_position() -> Vector2:
+	if InputGlyphs.using_gamepad:
+		return _attack.global_position + get_pad_aim_direction() * PAD_AIM_DISTANCE
 	if _pointer.x < 0.0:
 		return get_global_mouse_position()
 	return get_canvas_transform().affine_inverse() * _pointer
+
+
+## Gamepad aim (P2): the right stick when pushed past PAD_AIM_DEADZONE, else where Maren last walked.
+func get_pad_aim_direction() -> Vector2:
+	var stick: Vector2 = Vector2.ZERO
+	for device: int in Input.get_connected_joypads():
+		stick = Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
+		if stick.length() >= PAD_AIM_DEADZONE:
+			break
+	if stick.length() >= PAD_AIM_DEADZONE:
+		_pad_aim = stick.normalized()
+	else:
+		var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
+		if walking.length() >= PAD_AIM_DEADZONE:
+			_pad_aim = walking.normalized()
+	return _pad_aim
+
+
+## Right stick read from events too (simulated input in tests has no connected pad).
+func _note_pad_aim(motion: InputEventJoypadMotion) -> void:
+	if motion.axis != JOY_AXIS_RIGHT_X and motion.axis != JOY_AXIS_RIGHT_Y:
+		return
+	var stick: Vector2 = _pad_stick
+	if motion.axis == JOY_AXIS_RIGHT_X:
+		stick.x = motion.axis_value
+	else:
+		stick.y = motion.axis_value
+	_pad_stick = stick
+	if stick.length() >= PAD_AIM_DEADZONE:
+		_pad_aim = stick.normalized()
 
 
 ## A single attack press + release toward a direction (tests, debug). True when a step started.

@@ -2,8 +2,11 @@ class_name GameSettings
 extends RefCounted
 ## Player settings, kept apart from the game save (user://settings.cfg, read and written by SaveManager):
 ## language, bus volumes, fullscreen, first-play hints and key bindings. "New Game" never touches them.
-## Key bindings are stored as plain dictionaries ({"type": "key", "physical_keycode": n} or
-## {"type": "mouse", "button_index": n}); nothing else in the file is turned into an object.
+## Key bindings are stored as plain dictionaries ({"type": "key", "physical_keycode": n},
+## {"type": "mouse", "button_index": n}, {"type": "joy_button", "button_index": n} or
+## {"type": "joy_axis", "axis": n, "value": ±1}); nothing else in the file is turned into an object.
+## P2: keyboard/mouse and gamepad are bound separately: rebinding one never removes the other, and
+## an action with no custom binding for a device keeps that device's defaults.
 
 const SETTINGS_VERSION: int = 1
 const LOCALES: Array[String] = ["en", "vi"]
@@ -21,7 +24,7 @@ var volumes: Dictionary[StringName, float] = {}
 var fullscreen: bool = false
 ## S4: first-play hints on screen.
 var show_hints: bool = true
-## Only actions that differ from the defaults are stored here.
+## Only actions that differ from the defaults are stored here (custom events of either device).
 var bindings: Dictionary[StringName, Array] = {}
 
 var _default_events: Dictionary[StringName, Array] = {}
@@ -85,13 +88,16 @@ func apply_bindings() -> void:
 			InputMap.action_add_event(action, event)
 
 
-## Events currently bound to an action (custom binding or the default).
+## Events currently bound to an action: per device (keyboard/mouse, gamepad), the custom binding
+## when there is one, else the default.
 func get_events(action: StringName) -> Array[InputEvent]:
 	var events: Array[InputEvent] = []
-	var source: Array = bindings[action] if bindings.has(action) else _default_events.get(action, [])
-	for event: Variant in source:
-		if event is InputEvent:
-			events.append(event as InputEvent)
+	var custom: Array = bindings.get(action, [])
+	for gamepad: bool in [false, true]:
+		var source: Array = custom if _has_device(custom, gamepad) else _default_events.get(action, [])
+		for event: Variant in source:
+			if event is InputEvent and is_gamepad(event as InputEvent) == gamepad:
+				events.append(event as InputEvent)
 	return events
 
 
@@ -104,15 +110,21 @@ func find_action_using(event: InputEvent) -> StringName:
 	return &""
 
 
-## Binds one key or mouse button to an action. Returns the action that already uses it (and changes
-## nothing), or &"" on success.
+## Binds one key, mouse button or gamepad input to an action, replacing only that device's binding.
+## Returns the action that already uses it (and changes nothing), or &"" on success.
 func rebind(action: StringName, event: InputEvent) -> StringName:
 	if not REBINDABLE_ACTIONS.has(action) or not is_bindable(event):
 		return &"invalid"
+	event = dict_to_event(event_to_dict(event))
 	var owner: StringName = find_action_using(event)
 	if owner != &"" and owner != action:
 		return owner
-	bindings[action] = [event]
+	var kept: Array = []
+	for custom: Variant in bindings.get(action, []):
+		if custom is InputEvent and is_gamepad(custom as InputEvent) != is_gamepad(event):
+			kept.append(custom)
+	kept.append(event)
+	bindings[action] = kept
 	apply_bindings()
 	return &""
 
@@ -132,8 +144,9 @@ func to_config() -> ConfigFile:
 	config.set_value("general", "show_hints", show_hints)
 	for action: StringName in bindings:
 		var list: Array = []
-		for event: InputEvent in get_events(action):
-			list.append(event_to_dict(event))
+		for event: Variant in bindings[action]:
+			if event is InputEvent:
+				list.append(event_to_dict(event as InputEvent))
 		config.set_value("keys", String(action), list)
 	return config
 
@@ -169,16 +182,26 @@ func from_config(config: ConfigFile) -> void:
 				bindings[action] = events
 
 
-## Keys and mouse buttons can be bound; the mouse wheel cannot.
+## Keys, mouse buttons, gamepad buttons and a pushed stick/trigger can be bound; the wheel cannot.
 static func is_bindable(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		return true
+	if event is InputEventJoypadMotion:
+		return absf((event as InputEventJoypadMotion).axis_value) >= 0.5
 	if event is InputEventMouseButton:
 		var index: MouseButton = (event as InputEventMouseButton).button_index
 		return index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 	return event is InputEventKey and not event_to_dict(event).is_empty()
 
 
-## Short name of a key or mouse button for the settings menu (translated for the mouse).
+static func is_gamepad(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton or event is InputEventJoypadMotion
+
+
+## Short name of a key, mouse button (translated) or gamepad input for menus and the HUD.
 static func describe_event(event: InputEvent) -> String:
+	if is_gamepad(event):
+		return InputGlyphs.describe(event)
 	if event is InputEventKey:
 		var key: InputEventKey = event as InputEventKey
 		return key.as_text_physical_keycode() if key.physical_keycode != KEY_NONE else key.as_text_keycode()
@@ -214,6 +237,11 @@ static func event_to_dict(event: InputEvent) -> Dictionary:
 		return {"type": "key", "physical_keycode": code}
 	if event is InputEventMouseButton:
 		return {"type": "mouse", "button_index": (event as InputEventMouseButton).button_index}
+	if event is InputEventJoypadButton:
+		return {"type": "joy_button", "button_index": (event as InputEventJoypadButton).button_index}
+	if event is InputEventJoypadMotion:
+		var motion: InputEventJoypadMotion = event as InputEventJoypadMotion
+		return {"type": "joy_axis", "axis": motion.axis, "value": 1 if motion.axis_value > 0.0 else -1}
 	return {}
 
 
@@ -236,9 +264,33 @@ static func dict_to_event(value: Variant) -> InputEvent:
 		var button: InputEventMouseButton = InputEventMouseButton.new()
 		button.button_index = index as MouseButton
 		return button
+	if type == "joy_button" and (data.get("button_index") is int or data.get("button_index") is float):
+		var joy_index: int = int(data["button_index"])
+		if joy_index < 0 or joy_index >= JOY_BUTTON_SDL_MAX:
+			return null
+		var joy_button: InputEventJoypadButton = InputEventJoypadButton.new()
+		joy_button.button_index = joy_index as JoyButton
+		return joy_button
+	if type == "joy_axis" and (data.get("axis") is int or data.get("axis") is float) \
+			and (data.get("value") is int or data.get("value") is float):
+		var axis: int = int(data["axis"])
+		var direction: float = float(data["value"])
+		if axis < 0 or axis >= JOY_AXIS_SDL_MAX or absf(direction) < 0.5:
+			return null
+		var motion: InputEventJoypadMotion = InputEventJoypadMotion.new()
+		motion.axis = axis as JoyAxis
+		motion.axis_value = signf(direction)
+		return motion
 	return null
 
 
 static func _default_locale() -> String:
 	var from_os: String = normalize_locale(OS.get_locale_language())
 	return from_os if from_os != "" else "en"
+
+
+static func _has_device(events: Array, gamepad: bool) -> bool:
+	for event: Variant in events:
+		if event is InputEvent and is_gamepad(event as InputEvent) == gamepad:
+			return true
+	return false

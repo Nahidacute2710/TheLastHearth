@@ -83,7 +83,7 @@ func test_language_button_switches_text_everywhere() -> void:
 	check_eq(_settings_menu().call("get_language_text"), "Tiếng Việt", "button shows the new language")
 	check_eq(_display().call("get_day_text"), "Ngày 1", "HUD switched too")
 	check_eq(str(_saved_config().get_value("general", "locale")), "vi", "saved to settings.cfg")
-	check_eq(_settings_menu().call("get_key_text", &"attack"), "Chuột trái", "mouse names are translated")
+	check_eq(_settings_menu().call("get_key_text", &"attack"), "Chuột trái / X", "mouse names are translated")
 
 
 func test_volume_slider_changes_bus_and_file() -> void:
@@ -112,14 +112,14 @@ func test_rebinding_a_key_in_the_menu() -> void:
 	await boot_to_menu()
 	var menu: Node = _settings_menu()
 	menu.call("open", _menu())
-	check_eq(menu.call("get_key_text", &"dodge"), "Space", "dodge shows Space")
-	check_eq(menu.call("get_key_text", &"inventory"), "Tab / I", "inventory shows both keys")
+	check_eq(menu.call("get_key_text", &"dodge"), "Space / B", "dodge shows Space")
+	check_eq(menu.call("get_key_text", &"inventory"), "Tab / I / View", "inventory shows both keys")
 	menu.call("start_rebind", &"dodge")
 	check(menu.call("is_capturing"), "waiting for a key")
 	check_eq(menu.call("get_key_text", &"dodge"), "Press a key...", "button asks for a key")
 	await _press_key(KEY_L)
 	check(not menu.call("is_capturing"), "capture finished")
-	check_eq(menu.call("get_key_text", &"dodge"), "L", "button shows the new key")
+	check_eq(menu.call("get_key_text", &"dodge"), "L / B", "button shows the new key")
 	check(_bound_to(&"dodge", KEY_L), "InputMap uses the new key")
 	check(menu.call("is_open"), "menu still open")
 
@@ -132,7 +132,7 @@ func test_rebinding_to_a_used_key_is_refused() -> void:
 	await _press_key(KEY_W)
 	check_eq(menu.call("get_error_text"), "Already used by: Move up", "conflict explained")
 	check(_bound_to(&"dodge", KEY_SPACE), "dodge unchanged")
-	check_eq(menu.call("get_key_text", &"dodge"), "Space", "button unchanged")
+	check_eq(menu.call("get_key_text", &"dodge"), "Space / B", "button unchanged")
 
 
 func test_esc_cancels_capture_without_closing() -> void:
@@ -144,7 +144,7 @@ func test_esc_cancels_capture_without_closing() -> void:
 	check(not menu.call("is_capturing"), "capture cancelled")
 	check(menu.call("is_open"), "menu stays open")
 	check(_bound_to(&"interact", KEY_E), "interact unchanged")
-	check_eq(menu.call("get_key_text", &"interact"), "E", "button shows the old key")
+	check_eq(menu.call("get_key_text", &"interact"), "E / A", "button shows the old key")
 
 
 func test_reset_controls_button() -> void:
@@ -155,5 +155,5 @@ func test_reset_controls_button() -> void:
 	await _press_key(KEY_L)
 	menu.call("press_reset_keys")
 	check(_bound_to(&"dodge", KEY_SPACE), "dodge back to Space")
-	check_eq(menu.call("get_key_text", &"dodge"), "Space", "button back to Space")
+	check_eq(menu.call("get_key_text", &"dodge"), "Space / B", "button back to Space")
 	check(not _saved_config().has_section("keys"), "no custom keys saved")

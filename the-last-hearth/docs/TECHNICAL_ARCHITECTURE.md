@@ -351,18 +351,25 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 
 ## 8. Input Map — ✅ ĐÃ CHỐT (2026-11-27)
 
-| Action | Phím | Ghi chú |
-|---|---|---|
-| `movement_up` / `movement_down` / `movement_left` / `movement_right` | W / S / A / D | Physical key: giữ đúng vị trí trên bàn phím AZERTY/QWERTZ |
-| `interact` | E | |
-| `attack` | Chuột trái | |
-| `dodge` | Space | Cơ chế né ở mốc B4 (MVP) |
-| `inventory` | Tab, I | |
-| `pause` | Escape | Menu tạm dừng tối thiểu ở mốc D2 |
-| `special` | Chuột phải | Đòn đặc biệt của vũ khí (C1, chủ dự án duyệt sửa `project.godot` 2026-12-11) |
-| `skill_move` / `skill_combat` / `skill_spell` | Shift / Q / F | 3 ô kỹ năng Tàn Lửa (C1). Tên action dùng chung cho tay cầm sau này (chưa gán nút tay cầm) |
+| Action | Phím | Tay cầm (Xbox / PlayStation) | Ghi chú |
+|---|---|---|---|
+| `movement_up` / `movement_down` / `movement_left` / `movement_right` | W / S / A / D | Cần trái + D-pad | Physical key: giữ đúng vị trí trên bàn phím AZERTY/QWERTZ |
+| `interact` | E | A / Cross | |
+| `attack` | Chuột trái | X / Square | Giữ để tụ lực Búa |
+| `dodge` | Space | B / Circle | Cơ chế né ở mốc B4 (MVP) |
+| `inventory` | Tab, I | View / Share | |
+| `pause` | Escape | Menu / Options | Không đổi được (luôn đóng được menu) |
+| `special` | Chuột phải | Y / Triangle | Đòn đặc biệt của vũ khí (C1, chủ dự án duyệt sửa `project.godot` 2026-12-11) |
+| `skill_move` / `skill_combat` / `skill_spell` | Shift / Q / F | RB / LB / RT (R1 / L1 / R2) | 3 ô kỹ năng Tàn Lửa (C1) |
+| `ui_accept` / `ui_cancel` (ghi đè mặc định Godot) | Enter, Space / Escape | A / B | Godot 4.7 mặc định không có nút tay cầm cho hai action này |
 
-Đọc hướng di chuyển bằng `Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")`. Code chỉ dùng tên action, không đọc phím trực tiếp. Tay cầm: thêm sau MVP.
+Đọc hướng di chuyển bằng `Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")`. Code chỉ dùng tên action, không đọc phím trực tiếp.
+
+**Tay cầm (Lô Hoàn Thiện P2, 2026-12-18, chủ dự án yêu cầu hỗ trợ cho mọi action):**
+- `InputGlyphs` (`scripts/core/input_glyphs.gd`, static): thiết bị dùng gần nhất và tên nút theo loại tay cầm (tên tay cầm chứa PlayStation/DualSense/Sony… → tên PS). `InputWatcher` (`scenes/main/input_watcher.gd`, con của Main, chạy cả khi tạm dừng) đưa mọi sự kiện vào `InputGlyphs.note_event()` và phát `EventBus.input_device_changed(using_gamepad)`. Nhãn trên lời nhắc tương tác, gợi ý, ô kỹ năng, gợi ý hội thoại đổi theo.
+- Nhắm: `Player.get_aim_position()` khi dùng tay cầm = 48 px theo cần phải (vùng chết 0,35), thả cần thì theo hướng đi cuối.
+- Menu: các bảng tự `grab_focus`; khi cây đang tạm dừng mà chưa có control nào có focus, `InputWatcher` đặt focus vào nút đầu tiên của bảng trên cùng khi tay cầm điều hướng. Khi đang chơi (không tạm dừng) không ép focus vì A cũng là `interact`.
+- Đổi nút: `GameSettings` lưu riêng bàn phím/chuột và tay cầm; đổi một bên không xóa bên kia; action chưa có tùy chỉnh cho một thiết bị dùng mặc định của thiết bị đó (settings.cfg cũ vẫn có nút tay cầm). Kiểu mới trong settings.cfg: `joy_button`, `joy_axis` (value ±1).
 
 **Rủi ro đã biết (chưa xử lý):** Tab trùng action mặc định `ui_focus_next`. Khi một `Control` đang có focus, Tab sẽ chuyển focus thay vì mở inventory. Phải xử lý khi làm UI inventory (mốc 1.6), ví dụ đặt `focus_mode` phù hợp hoặc xử lý `inventory` trong `_unhandled_input`/`_input` trước UI. Theo dõi ở BUG_TRACKER.md (TECH-006).
 
@@ -456,3 +463,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-11-27 | 0.3 | Chốt collision layers (6 layer, hitbox dò hurtbox) và Input Map (9 action, thêm `pause`); ghi rủi ro Tab |
 | 2026-11-27 | 0.2 | Chốt nguyên tắc kiến trúc, 4 autoload, Resource + ID, save JSON, static typing; thêm mục 5.1 Localization; đề xuất collision 6 layer, input `movement_*`, cấu hình TECH-003 |
 | 2026-12-18 | — | Mục 6.19: nhân viên quán (`StaffRoster`, `StaffWork`, khóa save `staff`) |
+| 2026-12-18 | — | Mục 8: cột tay cầm, `InputGlyphs`, `InputWatcher`, đổi nút tay cầm (Lô Hoàn Thiện P2) |

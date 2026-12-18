@@ -43,6 +43,7 @@ func _ready() -> void:
 	clip_contents = false
 	EventBus.warmth_changed.connect(_on_warmth_changed)
 	EventBus.skills_changed.connect(queue_redraw)
+	EventBus.input_device_changed.connect(func(_pad: bool) -> void: queue_redraw())
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.skill_used.connect(_on_skill_used)
 	EventBus.skill_failed.connect(_on_skill_failed)
@@ -191,6 +192,8 @@ func _draw_special(at: Vector2) -> void:
 
 
 func _key_name(action: StringName) -> String:
+	if InputGlyphs.using_gamepad:
+		return InputGlyphs.label(action)
 	for event: InputEvent in InputMap.action_get_events(action):
 		var mouse: InputEventMouseButton = event as InputEventMouseButton
 		if mouse != null:

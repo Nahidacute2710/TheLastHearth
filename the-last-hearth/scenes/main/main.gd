@@ -15,6 +15,9 @@ var quit_on_close: bool = true
 
 
 func _ready() -> void:
+	var watcher: InputWatcher = InputWatcher.new()
+	watcher.name = "InputWatcher"
+	add_child(watcher)
 	_main_menu.continue_requested.connect(continue_game)
 	_main_menu.new_game_requested.connect(start_new_game.bind(true))
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)

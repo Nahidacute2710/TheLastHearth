@@ -21,6 +21,9 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
+	EventBus.input_device_changed.connect(func(_pad: bool) -> void:
+		if _current != &"":
+			_refresh_text())
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	EventBus.level_changed.connect(_on_level_changed)
@@ -82,9 +85,7 @@ static func flag_for(id: StringName) -> StringName:
 
 ## Name of the first key or button bound to `action`.
 static func key_label(action: StringName) -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		return GameSettings.describe_event(event)
-	return "?"
+	return InputGlyphs.label(action)
 
 
 func clear() -> void:

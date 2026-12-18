@@ -9,6 +9,9 @@ var _target: Interactable = null
 func _ready() -> void:
 	hide()
 	EventBus.interaction_focus_changed.connect(_on_focus_changed)
+	EventBus.input_device_changed.connect(func(_pad: bool) -> void:
+		if _target != null and is_instance_valid(_target):
+			_refresh_text())
 
 
 func _process(_delta: float) -> void:
@@ -38,7 +41,4 @@ func _refresh_text() -> void:
 
 
 static func _get_interact_key_label() -> String:
-	for event: InputEvent in InputMap.action_get_events(&"interact"):
-		if event is InputEventKey:
-			return (event as InputEventKey).as_text_physical_keycode()
-	return "?"
+	return InputGlyphs.label(&"interact")

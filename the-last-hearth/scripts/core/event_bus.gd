@@ -115,3 +115,6 @@ signal staff_changed()
 signal staff_served(dish: ItemData, gold: int)
 ## C1: Maren lit a fire on an expedition (lantern, furnace, torch): +Warmth.
 signal fire_lit(at: Vector2)
+
+## P2: the player switched between keyboard/mouse and a gamepad (button labels change).
+signal input_device_changed(using_gamepad: bool)

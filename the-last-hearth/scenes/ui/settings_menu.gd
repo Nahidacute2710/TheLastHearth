@@ -58,7 +58,7 @@ func _input(event: InputEvent) -> void:
 	if _capturing != &"":
 		_capture(event)
 		return
-	if event.is_action_pressed(&"pause") and not event.is_echo():
+	if (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")) and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -188,20 +188,38 @@ func _refresh() -> void:
 		if action == _capturing:
 			_key_buttons[action].text = tr(&"SETTINGS_PRESS_KEY")
 			continue
-		var names: PackedStringArray = []
-		for event: InputEvent in settings.get_events(action):
+		_key_buttons[action].text = describe_binding(settings.get_events(action))
+
+
+## "Key / Gamepad" text of a binding row: every key or mouse button, then the first gamepad input.
+static func describe_binding(events: Array[InputEvent]) -> String:
+	var names: PackedStringArray = []
+	var pad_name: String = ""
+	for event: InputEvent in events:
+		if GameSettings.is_gamepad(event):
+			if pad_name == "":
+				pad_name = GameSettings.describe_event(event)
+		else:
 			names.append(GameSettings.describe_event(event))
-		_key_buttons[action].text = " / ".join(names)
+	if pad_name != "":
+		names.append(pad_name)
+	return " / ".join(names)
 
 
 func _capture(event: InputEvent) -> void:
-	var pressed: bool = (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo()
-	if event is InputEventKey or event is InputEventMouseButton or event.is_action(&"pause"):
+	var device_input: bool = event is InputEventKey or event is InputEventMouseButton or GameSettings.is_gamepad(event)
+	var pressed: bool = device_input and event.is_pressed() and not event.is_echo()
+	if event is InputEventJoypadMotion:
+		pressed = GameSettings.is_bindable(event)
+	if device_input or event.is_action(&"pause"):
 		get_viewport().set_input_as_handled()
 	if not pressed:
 		return
 	var action: StringName = _capturing
-	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+	# Esc, or the gamepad's fixed pause button (Start/Options), cancels the capture.
+	var cancel: bool = event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE
+	cancel = cancel or (event is InputEventJoypadButton and event.is_action(&"pause"))
+	if cancel:
 		_capturing = &""
 		_refresh()
 		_key_buttons[action].grab_focus()

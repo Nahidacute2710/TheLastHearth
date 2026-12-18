@@ -169,7 +169,8 @@ COOK_BUSY,Cooking…,Đang nấu…
 COOK_LOCKED_NAME,???,???
 COOK_LOCKED,Defeat the Hollow Foreman to learn this dish,Hạ Quản Đốc Rỗng để học món này
 COOK_HINT,"Dishes go to the stash. Eat one per run (Tab) or serve it for gold.","Món ăn vào kho. Mỗi chuyến ăn 1 món (Tab), hoặc bán cho khách."
-DIALOGUE_HINT,Click / E to continue · Esc to skip,Click / E để tiếp · Esc để bỏ qua
+DIALOGUE_HINT,{next} to continue · {skip} to skip,{next} để tiếp · {skip} để bỏ qua
+KEY_CLICK,Click,Click
 DIALOGUE_SERVE,Serve {dish} (have {have}),Đưa {dish} (có {have})
 DIALOGUE_ASK_MINE,Ask about the mine,Hỏi chuyện dưới mỏ
 DIALOGUE_LEAVE,Leave,Thôi

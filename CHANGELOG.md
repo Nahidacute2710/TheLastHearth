@@ -4,6 +4,9 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 ## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
 
+### P2 — Tay cầm (2026-12-18)
+- Chơi được bằng tay cầm Xbox / PlayStation: cần trái đi, cần phải nhắm, A tương tác, X đánh, B né, Y đặc biệt, RB / LB / RT kỹ năng, View túi đồ, Menu tạm dừng. Menu và bảng điều khiển bằng D-pad + A/B. Nhãn nút trên màn hình tự đổi theo thiết bị đang dùng. Đổi nút tay cầm trong Cài đặt (riêng với bàn phím).
+
 ### P1 — Cảm giác đánh (2026-12-18)
 - Quái trúng đòn chớp trắng 2 khung, tia văng theo hướng đòn (nhiều và nóng hơn khi đánh vào giáp). Mỗi vũ khí có âm trúng riêng, khác nhau khi đánh vào thịt và vào giáp.
 - Quái chết hóa xám rồi tan thành tro bay lên, có âm riêng. Maren bị trúng: viền màn hình chớp đỏ + âm riêng; còn 1 máu: viền đỏ nhẹ + nhịp tim. Nhặt đồ: biểu tượng bay vào Maren, "ting" theo loại. Không rung màn hình, không đổi số cân bằng.

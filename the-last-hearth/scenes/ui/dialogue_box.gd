@@ -27,6 +27,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	EventBus.dialogue_requested.connect(open)
+	EventBus.input_device_changed.connect(func(_pad: bool) -> void: _refresh_hint())
+	_refresh_hint()
 
 
 func _process(delta: float) -> void:
@@ -201,6 +203,7 @@ func _on_text_complete() -> void:
 	_text.visible_characters = -1
 	_choice_list.visible = not _choices.is_empty()
 	_hint.visible = _choices.is_empty()
+	_refresh_hint()
 	for button: Button in _buttons:
 		if not button.disabled:
 			button.grab_focus()
@@ -217,3 +220,13 @@ func _close(skipped: bool) -> void:
 	_on_action = Callable()
 	_index = -1
 	EventBus.dialogue_finished.emit(id, skipped)
+
+
+## P2: "E to continue · Esc to skip" with the buttons of the device in use.
+func _refresh_hint() -> void:
+	_hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var next_key: String = InputGlyphs.label(&"interact")
+	if not InputGlyphs.using_gamepad:
+		next_key = tr(&"KEY_CLICK") + " / " + next_key
+	var skip_key: String = InputGlyphs.label(&"pause") if not InputGlyphs.using_gamepad else InputGlyphs.label(&"ui_cancel")
+	_hint.text = tr(&"DIALOGUE_HINT").format({"next": next_key, "skip": skip_key})
