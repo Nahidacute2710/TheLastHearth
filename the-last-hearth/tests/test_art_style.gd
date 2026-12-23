@@ -241,3 +241,30 @@ func test_hollow_miner_art_reads_windup_and_crumbles() -> void:
 	await wait_physics(2)
 	if is_instance_valid(anim):
 		check_eq(anim.animation, &"death", "crumbles to ash")
+
+
+func test_icons_and_hud_follow_the_switch() -> void:
+	await start_main()
+	var pickaxe: ItemData = load("res://data/items/rusty_pickaxe.tres") as ItemData
+	var stew: ItemData = load("res://data/items/mushroom_stew.tres") as ItemData
+	check_eq(pickaxe.icon.resource_path, "res://assets/items/itm_rusty_pickaxe.png", "Mới: drawn weapon icon")
+	check(stew.icon.resource_path.ends_with("_placeholder.png"), "an item not drawn yet keeps its placeholder")
+	for id: String in ["ash_step", "chain_hook", "coal_bridge", "fire_parry", "coal_blast", "ember_mark", "fire_ring", "fire_eye", "root_torch", "warm_spread"]:
+		check(ArtStyle.has_art("res://assets/ui/skills/ui_skill_%s.png" % id), "skill icon %s" % id)
+	for state: String in ["full", "empty", "buff", "buff_empty"]:
+		check(ArtStyle.has_art("res://assets/ui/hud/ui_heart_%s.png" % state), "heart %s" % state)
+	var hud: Node = main.find_child("HUD", true, false)
+	var coal_icon: TextureRect = hud.get("_coal_icon") as TextureRect if hud != null else null
+	if coal_icon != null:
+		check_eq(coal_icon.texture.resource_path, "res://assets/items/itm_ember_coal.png", "HUD shows the drawn coal icon")
+	var menu: SettingsMenu = main.find_child("SettingsMenu", true, false) as SettingsMenu
+	menu.open()
+	menu.press_art()
+	await tree.process_frame
+	check(pickaxe.icon.resource_path.ends_with("itm_rusty_pickaxe_placeholder.png"), "Tạm: placeholder weapon icon back")
+	if coal_icon != null:
+		check(coal_icon.texture.resource_path.ends_with("_placeholder.png"), "Tạm: HUD coal icon back to the placeholder")
+	menu.press_art()
+	await tree.process_frame
+	check_eq(pickaxe.icon.resource_path, "res://assets/items/itm_rusty_pickaxe.png", "Mới again")
+	menu.close()

@@ -91,7 +91,7 @@ func apply_flashes() -> void:
 
 
 func apply_art() -> void:
-	ArtStyle.set_use_new(new_art)
+	ArtStyle.set_use_new(new_art, true)
 
 
 func apply_locale() -> void:

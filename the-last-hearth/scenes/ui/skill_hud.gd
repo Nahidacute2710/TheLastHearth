@@ -10,6 +10,9 @@ const BAR_EMPTY: Color = Color(0.22, 0.15, 0.1)
 const BAR_MARK: Color = Color(0.0862745, 0.0784314, 0.109804)
 const OUTLINE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804)
 const SLOT_SIZE: float = 20.0
+## Lô Art Thử Nghiệm: drawn icons / bar (ArtStyle "Mới"); the code drawing stays as the placeholder.
+const SKILL_ART: String = "res://assets/ui/skills/ui_skill_%s.png"
+const WARMTH_ART: String = "res://assets/ui/hud/ui_warmth_bar_%s.png"
 const SLOT_GAP: float = 4.0
 ## Slots sit at the bottom left of the 640×360 view (the HUD is at 8, 8).
 const SLOTS_ORIGIN: Vector2 = Vector2(0.0, 308.0)
@@ -46,6 +49,7 @@ func _ready() -> void:
 	EventBus.input_device_changed.connect(func(_pad: bool) -> void: queue_redraw())
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.skill_used.connect(_on_skill_used)
+	ArtStyle.watch(self)
 	EventBus.skill_failed.connect(_on_skill_failed)
 	EventBus.warmth_frozen.connect(_on_warmth_frozen)
 	warmth = GameState.get_warmth()
@@ -155,10 +159,18 @@ func _draw() -> void:
 
 
 func _draw_bar() -> void:
+	var fill: float = BAR_SIZE.x * clampf(float(warmth) / float(warmth_max), 0.0, 1.0)
+	var empty_art: Texture2D = ArtStyle.texture(WARMTH_ART % "empty")
+	var full_art: Texture2D = ArtStyle.texture(WARMTH_ART % "full")
+	if empty_art != null and full_art != null and _frozen_left <= 0.0:
+		draw_rect(Rect2(Vector2.ZERO, BAR_SIZE).grow(1.0), OUTLINE_COLOR)
+		draw_texture(empty_art, Vector2.ZERO)
+		var width: float = floorf(fill)
+		draw_texture_rect_region(full_art, Rect2(Vector2.ZERO, Vector2(width, BAR_SIZE.y)), Rect2(Vector2.ZERO, Vector2(width, BAR_SIZE.y)))
+		return
 	var rect: Rect2 = Rect2(Vector2.ZERO, BAR_SIZE)
 	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
 	draw_rect(rect, BAR_EMPTY)
-	var fill: float = BAR_SIZE.x * clampf(float(warmth) / float(warmth_max), 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(fill, BAR_SIZE.y)), FROZEN_COLOR if _frozen_left > 0.0 else BAR_COLOR)
 	for mark: int in range(1, 4):
 		var x: float = BAR_SIZE.x * mark / 4.0
@@ -171,7 +183,11 @@ func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
 	draw_rect(rect.grow(1.0), FAIL_COLOR if flashing else OUTLINE_COLOR)
 	draw_rect(rect, SLOT_BG)
 	var affordable: bool = warmth >= skill.warmth_cost
-	draw_circle(rect.get_center(), SLOT_SIZE * 0.3, skill.icon_color if affordable else skill.icon_color * SLOT_DIM)
+	var art: Texture2D = ArtStyle.texture(SKILL_ART % skill.id)
+	if art != null:
+		draw_texture(art, at + Vector2(2.0, 2.0), Color.WHITE if affordable else Color(SLOT_DIM, 1.0))
+	else:
+		draw_circle(rect.get_center(), SLOT_SIZE * 0.3, skill.icon_color if affordable else skill.icon_color * SLOT_DIM)
 	var cooling: float = _cooldown_left.get(slot, 0.0)
 	if cooling > 0.0:
 		var ratio: float = cooling / _cooldown_total.get(slot, 1.0)

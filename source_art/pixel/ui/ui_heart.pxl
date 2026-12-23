@@ -1,0 +1,41 @@
+# ASSET-061 ui_heart (Lô Art Thử Nghiệm). Grid characters: tools/pixel_art/palette.py.
+@asset ASSET-061 ui_heart
+@kind image
+@out the-last-hearth/assets/ui/hud/ui_heart_{name}.png
+@size 8x8
+== full
+.II..II.
+IJJIIPPI
+IJPPPPPI
+IPPPPPLI
+.IPPPLI.
+..IPLI..
+...II...
+........
+== empty
+.II..II.
+IFFIIGGI
+IFGGGGGI
+IGGGGGHI
+.IGGGHI.
+..IGHI..
+...II...
+........
+== buff
+.II..II.
+I00II11I
+I011111I
+I111112I
+.I1112I.
+..I12I..
+...II...
+........
+== buff_empty
+.II..II.
+I77II88I
+I788888I
+I888888I
+.I8888I.
+..I88I..
+...II...
+........

@@ -5,6 +5,8 @@ extends Control
 
 const PIP_SIZE: Vector2 = Vector2(7.0, 7.0)
 const PIP_GAP: float = 2.0
+## Lô Art Thử Nghiệm: heart pips drawn for "Đồ họa: Mới" (ASSET-061).
+const HEART_ART: String = "res://assets/ui/hud/ui_heart_%s.png"
 const FULL_COLOR: Color = Color(0.85, 0.27, 0.2)
 const EMPTY_COLOR: Color = Color(0.2, 0.16, 0.16)
 const BUFF_COLOR: Color = Color(0.95, 0.7, 0.25)
@@ -31,13 +33,21 @@ var buff_pips: int = 0
 func _ready() -> void:
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.max_health_buff_changed.connect(_on_buff_changed)
+	ArtStyle.watch(self)
+	EventBus.art_style_changed.connect(func(_on: bool) -> void: _refresh_icons())
 	buff_pips = GameState.max_health_buff
 	EventBus.food_buff_changed.connect(_on_food_buff_changed)
 	_on_food_buff_changed(GameState.food_buff)
 	GameState.bag.changed.connect(_refresh_item_count)
+	_refresh_icons()
+	_refresh_item_count()
+
+
+## Item icons follow "Đồ họa: Mới / Tạm" (ArtStyle swaps ItemData.icon).
+func _refresh_icons() -> void:
 	_item_icon.texture = tracked_item.icon if tracked_item != null else null
 	_coal_icon.texture = coal_item.icon if coal_item != null else null
-	_refresh_item_count()
+	_on_food_buff_changed(GameState.food_buff)
 
 
 func get_item_count_text() -> String:
@@ -62,8 +72,11 @@ func _on_food_buff_changed(item: ItemData) -> void:
 func _draw() -> void:
 	for i: int in max_health:
 		var rect: Rect2 = Rect2(Vector2(i * (PIP_SIZE.x + PIP_GAP), 0.0), PIP_SIZE)
-		draw_rect(rect.grow(1.0), OUTLINE_COLOR)
 		var is_buff: bool = i >= max_health - buff_pips
+		var state: String = ("buff" if is_buff else "full") if i < current_health else ("buff_empty" if is_buff else "empty")
+		if ArtStyle.draw(self, HEART_ART % state, rect.position - Vector2.ONE):
+			continue
+		draw_rect(rect.grow(1.0), OUTLINE_COLOR)
 		if i < current_health:
 			draw_rect(rect, BUFF_COLOR if is_buff else FULL_COLOR)
 		else:

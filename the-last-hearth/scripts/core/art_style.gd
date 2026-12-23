@@ -24,17 +24,25 @@ const TILESETS: Dictionary[String, String] = {
 	"res://resources/tilesets/mine_placeholder_tileset.tres": "res://resources/tilesets/tls_mine.tres",
 }
 
+const ITEM_DIR: String = "res://data/items"
+const META_PLACEHOLDER_ICON: StringName = &"art_placeholder_icon"
+
 ## Live value of the "Đồ họa: Mới / Tạm" setting.
 static var use_new: bool = true
 
 static var _cache: Dictionary[String, Resource] = {}
+## Item resources whose icon was swapped: held so the resource cache keeps these very instances
+## (an unreferenced resource would be freed and reloaded from disk with its placeholder icon).
+static var _items: Array[Resource] = []
 
 
-## Sets the style and tells every swapped node (EventBus.art_style_changed).
-static func set_use_new(enabled: bool) -> void:
-	if use_new == enabled:
+## Sets the style and tells every swapped node (EventBus.art_style_changed). `force` re-applies
+## an unchanged style (settings loaded at boot, after the HUD already read the item icons).
+static func set_use_new(enabled: bool, force: bool = false) -> void:
+	if use_new == enabled and not force:
 		return
 	use_new = enabled
+	apply_item_icons()
 	EventBus.art_style_changed.emit(enabled)
 
 
@@ -61,6 +69,27 @@ static func draw(item: CanvasItem, path: String, at: Vector2) -> bool:
 ## Redraws `item` whenever the style switches (code-drawn props). Freed items drop the link.
 static func watch(item: CanvasItem) -> void:
 	EventBus.art_style_changed.connect(item.queue_redraw.unbind(1))
+
+
+## Points every ItemData in data/items at its drawn icon ("Mới") or back at its placeholder ("Tạm").
+## The icon "itm_x.png" next to "itm_x_placeholder.png" is the drawn one. Item resources are shared
+## through the resource cache, so every panel that reads item.icon afterwards follows.
+static func apply_item_icons() -> void:
+	for file: String in DirAccess.get_files_at(ITEM_DIR):
+		file = file.trim_suffix(".remap")
+		if not file.ends_with(".tres"):
+			continue
+		var item: Resource = load(ITEM_DIR.path_join(file))
+		if item == null or not "icon" in item:
+			continue
+		var placeholder: Texture2D = item.get_meta(META_PLACEHOLDER_ICON, item.get(&"icon")) as Texture2D
+		if placeholder == null:
+			continue
+		item.set_meta(META_PLACEHOLDER_ICON, placeholder)
+		if not item in _items:
+			_items.append(item)
+		var drawn: Texture2D = texture(placeholder.resource_path.replace("_placeholder.png", ".png")) if placeholder.resource_path.ends_with("_placeholder.png") else null
+		item.set(&"icon", drawn if drawn != null else placeholder)
 
 
 static func frames_for(placeholder: Texture2D) -> SpriteFrames:
