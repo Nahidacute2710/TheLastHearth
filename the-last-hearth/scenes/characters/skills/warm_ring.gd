@@ -18,6 +18,8 @@ const LINGER: float = 0.1
 const GLOW_COLOR: Color = Color(1.0, 0.62, 0.25)
 const EMBER_COLOR: Color = Color(1.0, 0.8, 0.4)
 const HEAL_COLOR: Color = Color(0.55, 0.95, 0.45)
+const FLAMES: int = 16
+const LIGHT_ENERGY: float = 0.6
 const EMBERS: int = 14
 
 var player: Player = null
@@ -25,15 +27,20 @@ var time_left: float = DURATION
 var heals: int = 0
 
 var _inside_time: float = 0.0
+var _light: PointLight2D = null
 
 
 func _ready() -> void:
 	z_index = -1
+	Vfx.make_emissive(self)
+	_light = Vfx.steady_light(self, Vector2.ZERO, Vfx.FIRE_YELLOW, RADIUS * 1.6, LIGHT_ENERGY)
 
 
 func _physics_process(delta: float) -> void:
 	time_left -= delta
 	queue_redraw()
+	if _light != null:
+		_light.energy = LIGHT_ENERGY * clampf(time_left / 0.6, 0.0, 1.0) * (0.85 + 0.15 * sin(time_left * 11.0))
 	if time_left <= 0.0:
 		faded.emit()
 		queue_free()
@@ -84,6 +91,9 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS, Color(GLOW_COLOR, 0.12 * fade * pulse))
 	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 48, Color(GLOW_COLOR, 0.7 * fade), 1.5)
 	draw_arc(Vector2.ZERO, RADIUS * 0.6, 0.0, TAU, 32, Color(GLOW_COLOR, 0.25 * fade), 1.0)
+	if Vfx.enabled():
+		# VFX batch V6: warm flames dancing around the ring.
+		SkillFx.draw_flames(self, Vector2.ZERO, RADIUS, FLAMES, DURATION - time_left, 6.0, 0.85 * fade)
 	# Rising embers: fixed spots per index, each looping upward on its own phase.
 	for i: int in EMBERS:
 		var angle: float = TAU * float(i) / EMBERS + float(i) * 0.7

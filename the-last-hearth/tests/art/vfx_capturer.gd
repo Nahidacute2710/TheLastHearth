@@ -156,7 +156,7 @@ func _scene_fire_parry(take: String) -> void:
 	_record(take)
 	# Parry just before the miner's real swing lands (the glint shows 0.35 s before).
 	for i: int in 400:
-		if miner.state == Enemy.State.WINDUP and miner.call(&"get_windup_left") <= 0.12 if miner.has_method(&"get_windup_left") else miner.state == Enemy.State.ATTACK:
+		if miner.state == Enemy.State.WINDUP and float(miner.call(&"_current_windup")) - float(miner.get(&"_state_time")) <= 0.1:
 			break
 		await get_tree().physics_frame
 	player.use_skill(parry.slot)

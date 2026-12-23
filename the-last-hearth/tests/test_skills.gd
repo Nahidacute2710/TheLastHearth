@@ -232,7 +232,8 @@ func test_fire_parry_stuns_counters_and_refunds() -> void:
 	check_eq(_hp(miner), 3, "3-damage counter")
 	check_eq(_warmth(), 30, "+15 refund")
 	check(_played().has(&"parry_success"), "parry clang")
-	await wait(1.6)
+	# VFX batch V6: a timed parry freezes everything 0.1 s (like a hit-stop), cooldown included.
+	await wait(1.6 + 0.1)
 	check(_body().use_skill(SkillData.Slot.COMBAT), "again after the cooldown")
 	await wait(0.25)
 	check(_body().get_skills().is_busy(), "a miss leaves Maren open")

@@ -131,6 +131,9 @@ func _on_chain_arrived() -> void:
 		_pull_to = origin + origin.direction_to(enemy.global_position) * STOP_SHORT
 		enemy.stun(ENEMY_PULL_STUN)
 	EventBus.sfx_requested.emit(&"knife_return")
+	if Vfx.enabled():
+		SkillFx.sparks(player.get_parent(), _tip, origin - _tip, 8, 60.0)
+		Vfx.flash_light(player.get_parent(), _tip, Vfx.METAL, 24.0, 1.0, 0.15)
 
 
 func _start_self_pull(to: Vector2) -> void:
@@ -152,6 +155,16 @@ func _origin() -> Vector2:
 
 func _draw() -> void:
 	if stage == Stage.IDLE:
+		return
+	if Vfx.enabled():
+		# VFX batch V6: real links (alternating light/dark), a glinting hook.
+		var from: Vector2 = to_local(_origin())
+		var to: Vector2 = to_local(_tip)
+		var links: int = maxi(int(from.distance_to(to) / 3.0), 1)
+		for i: int in links:
+			var at: Vector2 = from.lerp(to, (i + 0.5) / links).round()
+			draw_rect(Rect2(at - Vector2.ONE, Vector2(2, 2) if i % 2 == 0 else Vector2(1, 1)), Vfx.METAL if i % 2 == 0 else Vfx.SLATE)
+		draw_circle(to, 2.5, Vfx.glow(Vfx.METAL, 1.4))
 		return
 	draw_line(to_local(_origin()), to_local(_tip), CHAIN_COLOR, 1.0)
 	draw_circle(to_local(_tip), 2.0, CHAIN_COLOR)

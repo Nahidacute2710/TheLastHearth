@@ -23,6 +23,7 @@ func _ready() -> void:
 	_area.monitoring = false
 	_area.position = Vector2(0, -8)
 	add_child(_area)
+	Vfx.make_emissive(self)
 
 
 func activate(_direction: Vector2) -> bool:
@@ -31,6 +32,9 @@ func activate(_direction: Vector2) -> bool:
 	ticks = 0
 	_area.monitoring = true
 	EventBus.sfx_requested.emit(&"fire_ring")
+	if Vfx.enabled():
+		SkillFx.flame_burst(player.get_parent(), player.global_position, RADIUS)
+		Vfx.flash_light(player.get_parent(), player.global_position, Vfx.FIRE_ORANGE, RADIUS * 2.5, 1.2, 0.4)
 	return true
 
 
@@ -80,3 +84,5 @@ func _draw() -> void:
 		return
 	var flicker: float = 0.6 + 0.4 * sin(time_left * 18.0)
 	draw_arc(Vector2(0, -8), RADIUS, 0.0, TAU, 40, Color(RING_COLOR, flicker), 2.0)
+	if Vfx.enabled():
+		SkillFx.draw_flames(self, Vector2(0, -6), RADIUS, 18, time_left * -1.5, 7.0, clampf(time_left / 0.3, 0.0, 1.0))

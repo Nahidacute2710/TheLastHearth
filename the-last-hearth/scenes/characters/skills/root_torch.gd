@@ -12,6 +12,7 @@ const LIGHT_ID: StringName = &"root_torch"
 const POLE_COLOR: Color = Color(0.35, 0.25, 0.15)
 const FLAME_COLOR: Color = Color(1.0, 0.55, 0.15)
 const FIRE_COLOR: Color = Color(1.0, 0.45, 0.12)
+const SPARK_EVERY: float = 0.06
 const FLIGHT_SPEED: float = 260.0
 const ARC_HEIGHT: float = 14.0
 const TICK: float = 0.5
@@ -36,8 +37,12 @@ var _tick_left: float = TICK
 var _area: Area2D = null
 
 
+var _light: PointLight2D = null
+var _spark_left: float = 0.0
+
 func _ready() -> void:
 	z_index = AshFog.ABOVE_FOG_Z
+	Vfx.make_emissive(self)
 	_area = CombatArea.make_area(fire_radius)
 	_area.monitoring = false
 	add_child(_area)
@@ -60,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	if _flying:
 		_flight_left -= delta
 		global_position = _flight_from.lerp(target, clampf(1.0 - _flight_left / _flight_time, 0.0, 1.0))
+		_spark_trail(delta)
 		if _flight_left <= 0.0:
 			_land()
 		return
@@ -93,6 +99,10 @@ func _land() -> void:
 	reset_physics_interpolation()
 	_area.monitoring = true
 	EventBus.sfx_requested.emit(&"root_torch")
+	if Vfx.enabled():
+		SkillFx.sparks(get_parent(), global_position + Vector2(0, -12), Vector2.UP, 12, 70.0)
+		Vfx.flash_light(get_parent(), global_position, Vfx.FIRE_YELLOW, fire_radius * 2.5, 1.3, 0.4)
+		_light = Vfx.steady_light(self, Vector2(0, -12), Vfx.FIRE_ORANGE, fire_radius * 2.0, 0.7)
 	_reach_out()
 	landed.emit()
 
@@ -152,3 +162,21 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, fire_radius, 0.0, TAU, 40, Color(FIRE_COLOR, (0.55 + 0.25 * sin(time_left * 9.0)) * fade), 1.5)
 	draw_line(Vector2.ZERO, Vector2(0, -12), POLE_COLOR, 2.0)
 	draw_circle(Vector2(0, -14), 3.0 * flicker, FLAME_COLOR)
+	if Vfx.enabled():
+		SkillFx.draw_flames(self, Vector2(0, -12), 1.5, 3, time_left * 1.3, 7.0 * flicker, fade)
+		SkillFx.draw_flames(self, Vector2.ZERO, fire_radius, 10, time_left, 4.0, 0.6 * fade)
+		if _light != null:
+			_light.energy = 0.7 * fade * flicker
+
+
+## VFX batch V6: sparks fall off the torch along its flight.
+func _spark_trail(delta: float) -> void:
+	if not Vfx.enabled():
+		return
+	_spark_left -= delta
+	if _spark_left > 0.0:
+		return
+	_spark_left = SPARK_EVERY
+	var progress: float = clampf(1.0 - _flight_left / _flight_time, 0.0, 1.0)
+	var tip: Vector2 = global_position + Vector2(0, -ARC_HEIGHT * sin(progress * PI) - 9.0)
+	SkillFx.sparks(get_parent(), tip, Vector2.DOWN, 3, 120.0)

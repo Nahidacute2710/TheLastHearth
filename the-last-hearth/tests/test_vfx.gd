@@ -371,3 +371,83 @@ func test_slam_leaves_marks_that_fade() -> void:
 		check_eq((node as GroundMark).z_index, Vfx.Z_GROUND, "on the floor, under warnings")
 	await wait(BossEnemy.MARK_TIME + 0.3)
 	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 0, "faded away")
+
+
+func _skill_room() -> void:
+	await start_main()
+	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	router().call("go_to", &"test_room", &"default")
+	await wait(1.0)
+	level().call("clear_enemies")
+	level().call("unlock_everything")
+	await wait_physics(2)
+
+
+func _use(id: StringName) -> bool:
+	var skill: SkillData = SkillDB.get_skill(id)
+	tree.root.get_node("GameState").call("equip_skill", skill.slot, id)
+	tree.root.get_node("GameState").call("set_warmth", 100)
+	(player() as Player).get_skills().reset_cooldowns()
+	await wait_physics(2)
+	return (player() as Player).use_skill(skill.slot)
+
+
+func _skill_fx() -> int:
+	return tree.get_nodes_in_group(&"skill_fx").size()
+
+
+func test_every_skill_has_layered_effects_in_moi() -> void:
+	await _skill_room()
+	var sounds: Array[StringName] = []
+	var record: Callable = func(id: StringName) -> void: sounds.append(id)
+	EventBus.sfx_requested.connect(record)
+	# Ash Step: afterimages.
+	check(await _use(&"ash_step"), "ash step")
+	check(_skill_fx() >= 3, "ash afterimages (%d)" % _skill_fx())
+	await wait(0.6)
+	# Coal Blast: shockwave, light, scorch, heavy low layer.
+	var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", miner, player().global_position + Vector2(40, 0))
+	miner.set_target(null)
+	check(await _use(&"coal_blast"), "coal blast")
+	for i: int in 90:
+		if sounds.has(&"coal_blast"):
+			break
+		await tree.physics_frame
+	await wait_physics(2)
+	check(_skill_fx() >= 1, "a shockwave")
+	check(tree.get_node_count_in_group(Vfx.GROUP_MARKS) >= 1, "a scorch on the floor")
+	check(sounds.has(&"impact_heavy_low"), "a heavy low sound layer")
+	await wait(0.6)
+	# Fire Parry: freeze + flame burst.
+	var attacker: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", attacker, player().global_position + Vector2(16, 0))
+	attacker.set_target(null)
+	check(await _use(&"fire_parry"), "parry")
+	check(not (player() as Player).get_hurtbox().receive_hit(1, Vector2(100, 0), attacker), "parried")
+	check((level() as Level).is_hit_stop_active(), "the moment freezes")
+	check(_skill_fx() >= 1, "a ring of fire bursts")
+	check(sounds.has(&"impact_heavy_high"), "a bright clang layer")
+	await wait(1.0)
+	# Spreading Warmth: flames + its own light.
+	check(await _use(&"warm_spread"), "warm ring")
+	await wait_physics(2)
+	var lit: Array[Node] = tree.get_nodes_in_group(&"vfx_steady_lights")
+	check(lit.size() >= 1, "the warm ring lights the floor")
+	await wait(0.4)
+	# Fire Ring, Fire Eye: bursts / waves.
+	var before: int = _skill_fx()
+	check(await _use(&"fire_eye"), "fire eye")
+	check(_skill_fx() > before, "a wave of sight")
+	await wait(0.6)
+	EventBus.sfx_requested.disconnect(record)
+
+
+func test_skills_fall_back_to_plain_looks_in_tam() -> void:
+	await _skill_room()
+	ArtStyle.set_use_new(false)
+	check(await _use(&"ash_step"), "ash step")
+	await wait(0.5)
+	check(await _use(&"fire_eye"), "fire eye")
+	check_eq(_skill_fx(), 0, "Tạm: no layered effects")
+	ArtStyle.set_use_new(true)

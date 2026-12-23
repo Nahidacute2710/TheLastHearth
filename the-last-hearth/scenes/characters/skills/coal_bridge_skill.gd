@@ -10,6 +10,7 @@ const FALL_DAMAGE: int = 1
 const PIT_GROUP: StringName = &"ash_pit"
 const HOT_COLOR: Color = Color(1.0, 0.45, 0.15, 0.85)
 const COOL_COLOR: Color = Color(0.35, 0.25, 0.2, 0.85)
+const EMBERS: int = 14
 
 var time_left: float = 0.0
 ## Pits the current bridge covers (tests).
@@ -40,6 +41,10 @@ func is_active() -> bool:
 
 func cancel() -> void:
 	_end_bridge(false)
+
+
+func _ready() -> void:
+	Vfx.make_emissive(self)
 
 
 func _tick(delta: float) -> void:
@@ -87,5 +92,16 @@ func _exit_tree() -> void:
 func _draw() -> void:
 	if time_left <= 0.0:
 		return
-	var color: Color = COOL_COLOR.lerp(HOT_COLOR, clampf(time_left / 2.0, 0.0, 1.0))
+	var heat: float = clampf(time_left / 2.0, 0.0, 1.0)
+	var color: Color = COOL_COLOR.lerp(HOT_COLOR, heat)
 	draw_line(to_local(_start), to_local(_start + _direction * LENGTH), color, WIDTH)
+	if Vfx.enabled() and heat > 0.0:
+		# VFX batch V6: glowing cracks and embers rising off the hot coal.
+		var from: Vector2 = to_local(_start)
+		var side: Vector2 = _direction.orthogonal()
+		var t: float = Time.get_ticks_msec() / 1000.0
+		for i: int in EMBERS:
+			var along: float = fmod(i * 0.618, 1.0)
+			var rise: float = fmod(t * 0.9 + i * 0.37, 1.0)
+			var at: Vector2 = from + _direction * LENGTH * along + side * (fmod(i * 0.41, 1.0) - 0.5) * WIDTH + Vector2(0, -10.0 * rise)
+			draw_rect(Rect2(at.round(), Vector2.ONE), Color(Vfx.glow(Vfx.FIRE_YELLOW, 1.7), heat * (1.0 - rise)))

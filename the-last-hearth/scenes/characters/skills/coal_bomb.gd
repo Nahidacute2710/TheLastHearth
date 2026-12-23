@@ -12,6 +12,7 @@ const CRACKED_WALL_GROUP: StringName = &"cracked_wall"
 const COAL_COLOR: Color = Color(0.25, 0.18, 0.15)
 const GLOW_COLOR: Color = Color(1.0, 0.45, 0.15)
 const FLASH_TIME: float = 0.2
+const TRAIL_POINTS: int = 6
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 160.0
@@ -27,6 +28,8 @@ var walls_broken: int = 0
 var _touch: Area2D = null
 var _flash_left: float = 0.0
 var _exploded: bool = false
+## VFX batch V6: last positions of the flying coal (global), drawn as a spark trail.
+var _trail: PackedVector2Array = PackedVector2Array()
 
 
 func _ready() -> void:
@@ -58,6 +61,9 @@ func _physics_process(delta: float) -> void:
 		global_position = (result["position"] as Vector2) - direction * 2.0
 		explode()
 		return
+	_trail.insert(0, global_position)
+	if _trail.size() > TRAIL_POINTS:
+		_trail.resize(TRAIL_POINTS)
 	global_position += step
 	distance_left -= step.length()
 	queue_redraw()
@@ -78,6 +84,7 @@ func explode() -> void:
 			wall.call(&"blast")
 			walls_broken += 1
 	EventBus.sfx_requested.emit(&"coal_blast")
+	_blast_fx(center)
 	exploded.emit(center)
 	queue_redraw()
 
@@ -88,5 +95,23 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, blast_radius * (0.5 + 0.5 * progress), Color(GLOW_COLOR, 0.5 * (1.0 - progress)))
 		draw_arc(Vector2.ZERO, blast_radius, 0.0, TAU, 24, Color(GLOW_COLOR, 0.8 * (1.0 - progress)), 1.0)
 		return
+	if Vfx.enabled():
+		for i: int in _trail.size():
+			var fade: float = 1.0 - float(i + 1) / (TRAIL_POINTS + 1)
+			draw_rect(Rect2((to_local(_trail[i]) - Vector2.ONE).round(), Vector2.ONE * (2.0 if i < 2 else 1.0)), Color(Vfx.glow(Vfx.FIRE_ORANGE, 1.6), fade))
 	draw_circle(Vector2.ZERO, 3.0, COAL_COLOR)
-	draw_circle(Vector2(1, -1), 1.2, GLOW_COLOR)
+	draw_circle(Vector2(1, -1), 1.2, Vfx.glow(GLOW_COLOR, 1.8) if Vfx.enabled() else GLOW_COLOR)
+
+
+## VFX batch V6 "Nổ Than": shockwave, rocks thrown out, smoke, sparks, a big flash and a scorch.
+func _blast_fx(center: Vector2) -> void:
+	if not Vfx.enabled():
+		return
+	var level: Node = get_parent()
+	SkillFx.shockwave(level, center, blast_radius * 1.3)
+	SkillFx.rocks(level, center, 10)
+	SkillFx.smoke(level, center, blast_radius)
+	SkillFx.sparks(level, center, Vector2.UP, 14, 180.0)
+	Vfx.flash_light(level, center, Vfx.FIRE_ORANGE, blast_radius * 3.0, 1.1, 0.35)
+	GroundMark.spawn(level, center, GroundMark.Kind.SCORCH, blast_radius * 0.7, 3.0)
+	EventBus.sfx_requested.emit(&"impact_heavy_low")

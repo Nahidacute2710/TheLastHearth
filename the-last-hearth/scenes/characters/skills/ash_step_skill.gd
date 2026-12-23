@@ -8,13 +8,18 @@ const INVULNERABILITY: float = 0.2
 ## Veils stay passable a little after the dash so Maren is never left inside one.
 const VEIL_GRACE: float = 0.12
 const VEIL_GROUP: StringName = &"ash_veil"
+const AFTERIMAGES: int = 4
 
 var _left: float = 0.0
 
 
 func activate(direction: Vector2) -> bool:
+	var from: Vector2 = player.global_position
 	if not player.skill_dash(direction, DISTANCE, DURATION, INVULNERABILITY):
 		return false
+	# VFX batch V6: ash afterimages along the dash, puffs of ash where she leaves and lands.
+	var along: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
+	SkillFx.afterimages(player, from, from + along * DISTANCE, AFTERIMAGES)
 	pass_through([VEIL_GROUP])
 	_left = DURATION + VEIL_GRACE
 	EventBus.sfx_requested.emit(&"ash_step")

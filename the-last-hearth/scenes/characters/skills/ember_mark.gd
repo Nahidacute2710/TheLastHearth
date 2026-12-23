@@ -16,6 +16,10 @@ var _enemy: Enemy = null
 var _burst: bool = false
 
 
+func _ready() -> void:
+	Vfx.make_emissive(self)
+
+
 func attach(enemy: Enemy) -> void:
 	_enemy = enemy
 	enemy.add_child(self)
@@ -51,6 +55,10 @@ func _burst_now() -> void:
 	var level: Node2D = SceneRouter.get_current_level()
 	burst_count = CombatArea.blast(level if level != null else _enemy, center, burst_radius, burst_damage, 120.0, source)
 	EventBus.sfx_requested.emit(&"coal_blast")
+	if Vfx.enabled() and level != null:
+		SkillFx.shockwave(level, center, burst_radius)
+		SkillFx.sparks(level, center, Vector2.UP, 12, 180.0)
+		Vfx.flash_light(level, center, Vfx.FIRE_ORANGE, burst_radius * 2.5, 1.3, 0.3)
 	queue_free()
 
 

@@ -23,6 +23,8 @@ const GROUP_MARKS: StringName = &"vfx_marks"
 const MAX_PARTICLE_NODES: int = 40
 const MAX_LIGHTS: int = 10
 const MAX_MARKS: int = 24
+## Each light already shining dims a new flash by this share (see flash_light).
+const LIGHT_CROWD_DIM: float = 0.35
 
 ## Palette (ART_BIBLE 10.2), by name.
 const FIRE_CORE: Color = Color("ffe9a8")
@@ -159,13 +161,31 @@ static func flash_light(parent: Node, at: Vector2, color: Color, radius: float, 
 	light.texture = light_texture()
 	light.texture_scale = radius / 32.0
 	light.color = color
-	light.energy = energy * (0.5 if GameSettings.flashes_reduced else 1.0)
+	# Many hits in the same instant (a blast in a pack) share the brightness instead of whiting out.
+	var crowd: int = (Engine.get_main_loop() as SceneTree).get_node_count_in_group(GROUP_LIGHTS)
+	light.energy = energy * (0.5 if GameSettings.flashes_reduced else 1.0) / (1.0 + LIGHT_CROWD_DIM * crowd)
 	light.blend_mode = Light2D.BLEND_MODE_ADD
 	parent.add_child(light)
 	light.global_position = at
 	var tween: Tween = light.create_tween()
 	tween.tween_property(light, "energy", 0.0, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(light.queue_free)
+	return light
+
+
+## A light that stays on `owner_node` (a burning torch, a warm ring) until it is freed. Not
+## counted in the flash budget; null with "Tạm".
+static func steady_light(owner_node: Node2D, offset: Vector2, color: Color, radius: float, energy: float) -> PointLight2D:
+	if not enabled() or owner_node == null:
+		return null
+	var light: PointLight2D = PointLight2D.new()
+	light.add_to_group(&"vfx_steady_lights")
+	light.texture = light_texture()
+	light.texture_scale = radius / 32.0
+	light.color = color
+	light.energy = energy * (0.5 if GameSettings.flashes_reduced else 1.0)
+	light.position = offset
+	owner_node.add_child(light)
 	return light
 
 
