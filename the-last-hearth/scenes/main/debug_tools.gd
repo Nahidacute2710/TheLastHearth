@@ -180,6 +180,9 @@ func _handle_ctrl_key(keycode: Key) -> void:
 		KEY_F10:
 			get_parent().call(&"play_intro")
 			print("Debug: intro replayed")
+		KEY_F11:
+			SaveManager.set_new_art(not SaveManager.settings.new_art)
+			print("Debug: art %s" % ("new" if SaveManager.settings.new_art else "placeholder"))
 		KEY_F6:
 			if GameState.upgrade_weapon(GameState.equipped_weapon, true):
 				print("Debug: carried weapon forged to level %d" % GameState.get_weapon_level(GameState.equipped_weapon.id))

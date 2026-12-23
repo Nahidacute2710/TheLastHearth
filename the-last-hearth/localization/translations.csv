@@ -58,6 +58,9 @@ SETTINGS_TEXT_LARGE,Large,Lớn
 SETTINGS_FLASHES,Flashes,Chớp sáng
 SETTINGS_FLASHES_FULL,Full,Đầy đủ
 SETTINGS_FLASHES_REDUCED,Reduced,Giảm
+SETTINGS_ART,Graphics,Đồ họa
+SETTINGS_ART_NEW,New,Mới
+SETTINGS_ART_PLACEHOLDER,Placeholder,Tạm
 SETTINGS_PAUSE_ON_FOCUS_LOSS,Pause when the window loses focus,Tạm dừng khi rời cửa sổ
 SETTINGS_FULLSCREEN,Fullscreen,Toàn màn hình
 SETTINGS_CONTROLS,Controls,Phím điều khiển

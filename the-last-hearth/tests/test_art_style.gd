@@ -1,0 +1,150 @@
+extends "res://tests/test_case.gd"
+## Lô Art Thử Nghiệm: the new pixel art keeps to the 32-colour palette and the canvas sizes of
+## ART_BIBLE 10, and "Đồ họa: Mới / Tạm" swaps it in and out without touching gameplay nodes.
+
+## ART_BIBLE 10.2, in order (#1..#32).
+const PALETTE: PackedStringArray = [
+	"ffe9a8", "f7b54a", "e07b2e", "a9432a", "c98e5a", "8a5a3b", "6e4a3a", "5a3626", "33201a",
+	"e3e1da", "c9c6c0", "9aa3ad", "8e8c8a", "5f6670", "4a5a5e", "3e4452", "24303a", "2e2838",
+	"16141c", "e8b796", "b07a5a", "7a2e35", "4e5b3a", "3b4e6b", "b9c2c9", "c23b3b", "6fa35a",
+	"9fd67a", "8fb8d9", "cfe6f2", "ffd35c", "fff4d6",
+]
+## Foot shadow: #19 at 50 % (ART_BIBLE 10.5); every other pixel is opaque or empty.
+const SHADOW_ALPHA: int = 128
+## File name prefix -> size every frame/cell must divide into (ART_BIBLE 10.3–10.4).
+const FRAME_SIZES: Dictionary[String, Vector2i] = {
+	"tls_": Vector2i(16, 16),
+	"chr_": Vector2i(32, 32),
+	"enm_": Vector2i(32, 32),
+	"itm_": Vector2i(16, 16),
+	"ui_skill_": Vector2i(16, 16),
+	"vfx_": Vector2i(8, 8),
+	"env_": Vector2i(16, 16),
+	"ui_": Vector2i(4, 4),
+}
+
+
+func after_each() -> void:
+	tree.root.get_node("SaveManager").call("reset_settings")
+	await super.after_each()
+
+
+## Every non-placeholder PNG under res://assets (the new art).
+func _art_files(dir: String = "res://assets") -> PackedStringArray:
+	var out: PackedStringArray = []
+	for sub: String in DirAccess.get_directories_at(dir):
+		out.append_array(_art_files(dir.path_join(sub)))
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(".png") and not file.ends_with("_placeholder.png"):
+			out.append(dir.path_join(file))
+	return out
+
+
+func _image(path: String) -> Image:
+	var image: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if image != null and image.get_format() != Image.FORMAT_RGBA8:
+		image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+func test_every_pixel_is_in_the_palette() -> void:
+	var files: PackedStringArray = _art_files()
+	check(files.size() > 0, "there is new art to check")
+	var allowed: Dictionary[String, bool] = {}
+	for hex: String in PALETTE:
+		allowed[hex] = true
+	for path: String in files:
+		var image: Image = _image(path)
+		check(image != null, "%s loads" % path)
+		if image == null:
+			continue
+		var bad: int = 0
+		var first: String = ""
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				var c: Color = image.get_pixel(x, y)
+				var alpha: int = c.a8
+				if alpha == 0:
+					continue
+				var hex: String = c.to_html(false)
+				var ok: bool = (alpha == 255 and allowed.has(hex)) or (alpha == SHADOW_ALPHA and hex == PALETTE[18])
+				if not ok:
+					bad += 1
+					if first == "":
+						first = "%s a=%d at %d,%d" % [hex, alpha, x, y]
+		check_eq(bad, 0, "%s: pixels outside the palette (first: %s)" % [path, first])
+
+
+func test_every_sprite_has_its_canvas_size() -> void:
+	for path: String in _art_files():
+		var file: String = path.get_file()
+		var image: Image = _image(path)
+		if image == null:
+			continue
+		var frame: Vector2i = Vector2i.ZERO
+		for prefix: String in FRAME_SIZES:
+			if file.begins_with(prefix):
+				frame = FRAME_SIZES[prefix]
+				break
+		check(frame != Vector2i.ZERO, "%s has a known asset prefix" % file)
+		if frame == Vector2i.ZERO:
+			continue
+		check(image.get_width() % frame.x == 0 and image.get_height() % frame.y == 0,
+			"%s is %dx%d, a grid of %dx%d" % [file, image.get_width(), image.get_height(), frame.x, frame.y])
+	var tiles: Image = _image("res://assets/tilesets/tls_mine.png")
+	check_eq(Vector2i(tiles.get_width(), tiles.get_height()), Vector2i(ArtTiles.COLS * 16, 64), "mine atlas 8x4 tiles")
+
+
+func test_switch_swaps_the_mine_tiles_and_keeps_collision() -> void:
+	await start_main()
+	router().call("go_to", &"dungeon")
+	await wait(0.8)
+	var floor_layer: TileMapLayer = level().get_node("Floor") as TileMapLayer
+	var walls: TileMapLayer = level().get_node("Walls") as TileMapLayer
+	check(ArtSwapper.is_showing_new(walls) and ArtSwapper.is_showing_new(floor_layer), "new tiles by default")
+	var art: ArtTiles = walls.get_node(NodePath(ArtTiles.NODE_NAME)) as ArtTiles
+	check_eq(art.get_used_cells().size(), walls.get_used_cells().size(), "one art tile per wall cell")
+	check(not art.collision_enabled and not art.navigation_enabled, "the art layer has no physics")
+	check(walls.collision_enabled, "the placeholder layer keeps its collision")
+	check_eq(walls.self_modulate.a, 0.0, "placeholder walls hidden")
+	# A wall cell right above the floor shows a face, an enclosed one a plain top.
+	for cell: Vector2i in walls.get_used_cells():
+		var index: int = ArtTiles.wall_tile(walls, cell)
+		if walls.get_cell_source_id(cell + Vector2i.DOWN) == -1:
+			check(index >= ArtTiles.WALL_FACE, "face above the floor at %s" % cell)
+			break
+	var menu: SettingsMenu = main.find_child("SettingsMenu", true, false) as SettingsMenu
+	TranslationServer.set_locale("vi")
+	menu.open()
+	check_eq(menu.get_art_text(), "Mới", "settings shows Mới")
+	menu.press_art()
+	await tree.process_frame
+	check(not ArtStyle.use_new, "switched to placeholders")
+	check_eq(menu.get_art_text(), "Tạm", "settings shows Tạm")
+	check(not ArtSwapper.is_showing_new(walls) and not art.visible, "art layer hidden")
+	check_eq(walls.self_modulate.a, 1.0, "placeholder walls visible again")
+	var config: ConfigFile = ConfigFile.new()
+	var settings_dir: String = tree.root.get_node("SaveManager").get("settings_dir")
+	config.load(settings_dir.path_join("settings.cfg"))
+	check_eq(config.get_value("display", "new_art", true), false, "saved in settings.cfg")
+	menu.press_art()
+	await tree.process_frame
+	check(ArtStyle.use_new and ArtSwapper.is_showing_new(walls), "back to the new art")
+	menu.close()
+	TranslationServer.set_locale("en")
+
+
+func test_floor_variants_do_not_repeat_in_a_row() -> void:
+	var walls: TileMapLayer = TileMapLayer.new()
+	var counts: Dictionary[int, int] = {}
+	var same_as_left: int = 0
+	var last: int = -1
+	for x: int in 200:
+		var index: int = ArtTiles.floor_tile(walls, Vector2i(x, 7))
+		counts[index] = counts.get(index, 0) + 1
+		if index == last:
+			same_as_left += 1
+		last = index
+	walls.free()
+	check(counts.size() >= 6, "at least 6 floor looks in a row of 200 (%d)" % counts.size())
+	check(same_as_left < 80, "neighbours often differ (%d of 200 repeat)" % same_as_left)

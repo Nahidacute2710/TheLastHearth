@@ -118,3 +118,5 @@ signal fire_lit(at: Vector2)
 
 ## P2: the player switched between keyboard/mouse and a gamepad (button labels change).
 signal input_device_changed(using_gamepad: bool)
+## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" switched (ArtStyle.use_new).
+signal art_style_changed(use_new: bool)

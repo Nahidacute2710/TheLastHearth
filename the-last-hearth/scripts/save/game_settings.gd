@@ -37,6 +37,8 @@ var show_hints: bool = true
 var large_text: bool = false
 var reduced_flashes: bool = false
 var pause_on_focus_loss: bool = true
+## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" (true = new pixel art where it exists).
+var new_art: bool = true
 ## Only actions that differ from the defaults are stored here (custom events of either device).
 var bindings: Dictionary[StringName, Array] = {}
 
@@ -59,6 +61,7 @@ func reset_to_defaults() -> void:
 	large_text = false
 	reduced_flashes = false
 	pause_on_focus_loss = true
+	new_art = true
 	bindings.clear()
 
 
@@ -70,6 +73,7 @@ func apply() -> void:
 	apply_fullscreen()
 	apply_text_size()
 	apply_flashes()
+	apply_art()
 	apply_bindings()
 
 
@@ -84,6 +88,10 @@ func apply_text_size() -> void:
 
 func apply_flashes() -> void:
 	flashes_reduced = reduced_flashes
+
+
+func apply_art() -> void:
+	ArtStyle.set_use_new(new_art)
 
 
 func apply_locale() -> void:
@@ -176,6 +184,7 @@ func to_config() -> ConfigFile:
 	config.set_value("general", "pause_on_focus_loss", pause_on_focus_loss)
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "reduced_flashes", reduced_flashes)
+	config.set_value("display", "new_art", new_art)
 	for action: StringName in bindings:
 		var list: Array = []
 		for event: Variant in bindings[action]:
@@ -210,6 +219,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_flashes: Variant = config.get_value("display", "reduced_flashes", false)
 	if saved_flashes is bool:
 		reduced_flashes = saved_flashes
+	var saved_art: Variant = config.get_value("display", "new_art", true)
+	if saved_art is bool:
+		new_art = saved_art
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
 			var action: StringName = StringName(key)

@@ -37,6 +37,7 @@ var _key_buttons: Dictionary[StringName, Button] = {}
 var _capturing: StringName = &""
 var _text_size_button: Button = null
 var _flashes_button: Button = null
+var _art_button: Button = null
 var _focus_pause_check: CheckButton = null
 var _return_to: Control = null
 
@@ -138,6 +139,14 @@ func get_text_size_text() -> String:
 	return _text_size_button.text
 
 
+func press_art() -> void:
+	_art_button.pressed.emit()
+
+
+func get_art_text() -> String:
+	return _art_button.text
+
+
 func press_flashes() -> void:
 	_flashes_button.pressed.emit()
 
@@ -199,12 +208,16 @@ func _build_comfort_rows() -> void:
 	_flashes_button.pressed.connect(func() -> void:
 		SaveManager.set_reduced_flashes(not SaveManager.settings.reduced_flashes)
 		_refresh())
+	_art_button = _add_option_row(column, at + 2, &"SETTINGS_ART", "ArtButton")
+	_art_button.pressed.connect(func() -> void:
+		SaveManager.set_new_art(not SaveManager.settings.new_art)
+		_refresh())
 	_focus_pause_check = CheckButton.new()
 	_focus_pause_check.name = "FocusPauseCheck"
 	_focus_pause_check.text = "SETTINGS_PAUSE_ON_FOCUS_LOSS"
 	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
 	column.add_child(_focus_pause_check)
-	column.move_child(_focus_pause_check, at + 2)
+	column.move_child(_focus_pause_check, at + 3)
 
 
 func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:
@@ -248,6 +261,7 @@ func _refresh() -> void:
 	_fullscreen_check.set_pressed_no_signal(settings.fullscreen)
 	_text_size_button.text = tr(&"SETTINGS_TEXT_LARGE" if settings.large_text else &"SETTINGS_TEXT_NORMAL")
 	_flashes_button.text = tr(&"SETTINGS_FLASHES_REDUCED" if settings.reduced_flashes else &"SETTINGS_FLASHES_FULL")
+	_art_button.text = tr(&"SETTINGS_ART_NEW" if settings.new_art else &"SETTINGS_ART_PLACEHOLDER")
 	_focus_pause_check.set_pressed_no_signal(settings.pause_on_focus_loss)
 	_hints_check.set_pressed_no_signal(settings.show_hints)
 	for action: StringName in _key_buttons:

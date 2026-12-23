@@ -1,0 +1,82 @@
+extends Node
+## Drives tests/art/capture_art.gd: walks Maren to each review scene and saves two screenshots.
+
+var out_dir: String = "user://art_shots"
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	await _wait(1.0)
+	var router: Node = get_tree().root.get_node("SceneRouter")
+	var state: Node = get_tree().root.get_node("GameState")
+	var settings: Node = get_tree().root.get_node("SaveManager")
+	settings.call(&"set_show_hints", false)
+	router.call(&"go_to", &"dungeon")
+	await _wait(1.5)
+	var level: Node2D = router.call(&"get_current_level") as Node2D
+	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	for scene: String in ["1_01_entrance", "1_02_fight", "1_03_chest"]:
+		await _stage(scene, level, player)
+		await _shoot(scene + "_new", true)
+		await _shoot(scene + "_placeholder", false)
+	settings.call(&"set_new_art", true)
+	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
+	get_tree().quit(0)
+
+
+func _stage(scene: String, level: Node2D, player: Node2D) -> void:
+	match scene:
+		"1_01_entrance":
+			pass
+		"1_02_fight":
+			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-02"))
+			var miner: Node2D = _nearest_enemy(level, rect)
+			player.global_position = miner.global_position + Vector2(-22, 6) if miner != null else rect.get_center()
+			player.reset_physics_interpolation()
+			await _wait(0.5)
+			Input.action_press(&"attack")
+			await _wait(0.12)
+			Input.action_release(&"attack")
+		"1_03_chest":
+			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-03"))
+			var chest: Node2D = null
+			for node: Node in level.find_children("*", "Chest", true, false):
+				if rect.has_point((node as Node2D).global_position):
+					chest = node as Node2D
+			player.global_position = (chest.global_position + Vector2(-28, 14)) if chest != null else rect.get_center()
+			player.reset_physics_interpolation()
+			for enemy: Node in level.find_children("*", "Enemy", true, false):
+				if rect.has_point((enemy as Node2D).global_position):
+					enemy.queue_free()
+	await _wait(0.6)
+
+
+func _nearest_enemy(level: Node2D, rect: Rect2) -> Node2D:
+	for node: Node in level.find_children("*", "Enemy", true, false):
+		if rect.has_point((node as Node2D).global_position):
+			return node as Node2D
+	return null
+
+
+func _shoot(file: String, new_art: bool) -> void:
+	get_tree().root.get_node("SaveManager").call(&"set_new_art", new_art)
+	var paused: bool = get_tree().paused
+	get_tree().paused = true
+	await _frames(3)
+	var image: Image = get_viewport().get_texture().get_image()
+	image.save_png(out_dir.path_join(file + ".png"))
+	get_tree().paused = paused
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await RenderingServer.frame_post_draw

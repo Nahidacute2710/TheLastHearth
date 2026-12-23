@@ -111,6 +111,12 @@ func set_reduced_flashes(enabled: bool) -> void:
 	save_settings()
 
 
+func set_new_art(enabled: bool) -> void:
+	settings.new_art = enabled
+	settings.apply_art()
+	save_settings()
+
+
 func set_pause_on_focus_loss(enabled: bool) -> void:
 	settings.pause_on_focus_loss = enabled
 	save_settings()
