@@ -44,6 +44,9 @@ const STUN_BLINK_INTERVAL: float = 0.12
 ## Sprite shake when its armor is broken (no screen shake, VS-B decision).
 const ARMOR_SHAKE_TIME: float = 0.2
 const ARMOR_SHAKE_PIXELS: float = 1.5
+## VFX batch V3: knockback of a blow drawn with the biggest impact burst; armour shards per break.
+const IMPACT_HEAVY_KNOCKBACK: float = 320.0
+const ARMOR_SHARDS: int = 10
 ## VFX batch V1: short point light where a hit lands (visual only) 🧪.
 const HIT_LIGHT_RADIUS: float = 22.0
 const HIT_LIGHT_ENERGY: float = 0.55
@@ -157,6 +160,7 @@ func break_armor(seconds: float) -> void:
 		return
 	if _armor_broken_left <= 0.0 and data.super_armor:
 		EventBus.sfx_requested.emit(&"armor_break")
+		_spawn_armor_shards()
 	_armor_broken_left = maxf(_armor_broken_left, seconds)
 
 
@@ -509,8 +513,37 @@ func _spawn_hit_sparks(knockback: Vector2, source: Node2D) -> void:
 	if direction.length_squared() < 0.01 and source != null and is_instance_valid(source):
 		direction = global_position - source.global_position
 	CombatFx.hit_sparks(get_parent(), global_position, direction, has_active_armor())
+	ImpactBurst.spawn(get_parent(), global_position + CombatFx.BODY_OFFSET, direction, clampf(knockback.length() / IMPACT_HEAVY_KNOCKBACK, 0.0, 1.0), has_active_armor())
 	if Vfx.enabled():
 		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_YELLOW if has_active_armor() else Vfx.FIRE_CORE, HIT_LIGHT_RADIUS, HIT_LIGHT_ENERGY, HIT_LIGHT_TIME)
+
+
+## VFX batch V3: plates of armour fly off when it breaks (grey metal, a few hot edges).
+func _spawn_armor_shards() -> void:
+	if not Vfx.enabled():
+		return
+	var shards: CPUParticles2D = Vfx.burst(get_parent(), global_position + CombatFx.BODY_OFFSET, ARMOR_SHARDS, 0.7)
+	if shards == null:
+		return
+	shards.direction = Vector2.UP
+	shards.spread = 75.0
+	shards.initial_velocity_min = 60.0
+	shards.initial_velocity_max = 120.0
+	shards.gravity = Vector2(0, 320)
+	shards.damping_min = 20.0
+	shards.damping_max = 40.0
+	shards.angular_velocity_min = -720.0
+	shards.angular_velocity_max = 720.0
+	shards.scale_amount_min = 2.0
+	shards.scale_amount_max = 3.0
+	var colors: Gradient = Gradient.new()
+	colors.set_color(0, Vfx.METAL)
+	colors.set_color(1, Vfx.SLATE)
+	shards.color_initial_ramp = colors
+	shards.color_ramp = Vfx.fade_ramp(Color.WHITE, Color(1, 1, 1, 0))
+	Vfx.fire(shards)
+	ImpactBurst.spawn(get_parent(), global_position + CombatFx.BODY_OFFSET, Vector2.UP, 1.0, true)
+	Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_YELLOW, 30.0, 0.8, 0.2)
 
 
 func _body_radius() -> float:

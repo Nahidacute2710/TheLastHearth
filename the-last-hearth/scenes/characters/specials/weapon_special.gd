@@ -85,7 +85,7 @@ func hit_creature(hurtbox: HurtboxComponent, damage: int, from: Vector2, knockba
 	if not CombatArea.hit(hurtbox, damage, from, knockback, source, effects):
 		return false
 	if attack != null:
-		attack.report_special_hit(hurtbox, crit)
+		attack.report_special_hit(hurtbox, crit, damage)
 	return true
 
 

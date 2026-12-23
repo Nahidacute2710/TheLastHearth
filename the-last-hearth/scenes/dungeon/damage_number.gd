@@ -15,12 +15,15 @@ var amount: int = 0
 var prefix: String = ""
 ## Alpha 0 = use the damage colours.
 var color_override: Color = Color(0, 0, 0, 0)
+## VFX batch V3: crits and backstabs use a big number.
+var font_size: int = 10
 
 var _left: float = LIFE
 
 
 func _ready() -> void:
-	z_index = 20
+	z_as_relative = false
+	z_index = Vfx.Z_FX
 
 
 func _process(delta: float) -> void:
@@ -36,5 +39,6 @@ func _draw() -> void:
 	var color: Color = color_override if color_override.a > 0.0 else (BIG_COLOR if amount >= BIG_HIT else COLOR)
 	color.a = clampf(_left / LIFE * 1.5, 0.0, 1.0)
 	var text: String = prefix + str(amount)
-	draw_string_outline(font, Vector2(-4, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, 3, Color(0.08, 0.07, 0.1, color.a))
-	draw_string(font, Vector2(-4, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, color)
+	var at: Vector2 = Vector2(-font_size * 0.4 * text.length(), 0)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, 3, Color(0.08, 0.07, 0.1, color.a))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)

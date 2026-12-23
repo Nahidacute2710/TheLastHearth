@@ -215,3 +215,43 @@ func test_axe_spin_draws_an_ash_tornado() -> void:
 	check(special.is_busy(), "spinning")
 	special.call(&"release")
 	await wait(1.0)
+
+
+func test_hits_get_an_impact_frame_that_the_hit_stop_holds() -> void:
+	await _to_mine()
+	var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", miner, player().global_position + Vector2(30, 0))
+	miner.set_target(null)
+	await wait_physics(2)
+	var hurtbox: HurtboxComponent = miner.get_node("%Hurtbox") as HurtboxComponent
+	hurtbox.receive_hit(1, Vector2(60, 0), player())
+	await tree.process_frame
+	var light: Array[Node] = tree.get_nodes_in_group(&"impact_burst")
+	check_eq(light.size(), 1, "an impact burst where the blow lands")
+	var weak: float = (light[0] as ImpactBurst).weight if light.size() == 1 else 0.0
+	check(light.size() == 1 and light[0].get_parent() == level().get_node("%Entities"), "with the entities: frozen by the existing hit-stop")
+	await wait(0.5)
+	check(tree.get_nodes_in_group(&"impact_burst").is_empty(), "gone after a moment")
+	hurtbox.receive_hit(1, Vector2(320, 0), player())
+	await tree.process_frame
+	var heavy: Array[Node] = tree.get_nodes_in_group(&"impact_burst")
+	check(heavy.size() == 1 and (heavy[0] as ImpactBurst).weight > weak, "a heavier blow, a bigger burst")
+	await wait(0.5)
+	ArtStyle.set_use_new(false)
+	hurtbox.receive_hit(1, Vector2(60, 0), player())
+	await tree.process_frame
+	check(tree.get_nodes_in_group(&"impact_burst").is_empty(), "Tạm: no burst")
+	ArtStyle.set_use_new(true)
+
+
+func test_armor_break_throws_plates_off() -> void:
+	await _to_mine()
+	var beetle: Enemy = (load("res://scenes/enemies/coal_beetle.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", beetle, player().global_position + Vector2(40, 0))
+	beetle.set_target(null)
+	await wait_physics(2)
+	var before: int = tree.get_node_count_in_group(Vfx.GROUP_PARTICLES)
+	beetle.break_armor(1.0)
+	check(beetle.is_armor_broken(), "armour off (same rule as before)")
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_PARTICLES), before + 1, "a shower of armour plates")
+	check_eq(tree.get_nodes_in_group(&"impact_burst").size(), 1, "and a burst")

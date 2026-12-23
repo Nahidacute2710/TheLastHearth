@@ -24,6 +24,9 @@ const CRIT_TINT: Color = Color(1.0, 0.9, 0.55)
 const STARTUP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.45)
 ## VFX batch: screen shake strength (0..1) of a top-level hammer charge (heavy hits only).
 const SHAKE_CHARGE_3: float = 0.8
+## VFX batch V3: the big gold number of a crit/backstab.
+const CRIT_NUMBER_SIZE: int = 16
+const CRIT_NUMBER_OFFSET: Vector2 = Vector2(0, -20)
 const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
 const SPECIALS: Dictionary[StringName, String] = {
 	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
@@ -289,9 +292,9 @@ func cancel_for_dodge() -> void:
 
 ## A special hit a creature outside the pivot hitbox (thrown knife, slam ring, spin): same feedback
 ## and signal as a normal hit.
-func report_special_hit(hurtbox: HurtboxComponent, crit: bool) -> void:
+func report_special_hit(hurtbox: HurtboxComponent, crit: bool, damage: int = 0) -> void:
 	if crit:
-		_crit_feedback(hurtbox.global_position)
+		_crit_feedback(hurtbox.global_position, damage)
 	attack_landed.emit(hurtbox)
 	creature_hit.emit(hurtbox, true)
 
@@ -524,19 +527,41 @@ func _backstab_bonus(hurtbox: HurtboxComponent) -> int:
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
 	var creature: bool = not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage
 	if creature and (last_swing_crit or _backstabbed.has(hurtbox)):
-		_crit_feedback(hurtbox.global_position)
+		var amount: int = _hitbox.damage
+		if _backstabbed.has(hurtbox):
+			amount += _backstab_amount()
+		_crit_feedback(hurtbox.global_position, amount)
 	attack_landed.emit(hurtbox)
 	if creature:
 		creature_hit.emit(hurtbox, _strike_is_special)
 
 
 ## B0: a critical hit gets its own sound and a bright burst on the target, not only a tinted arc.
-func _crit_feedback(at: Vector2) -> void:
+## VFX batch V3: with "Mới" also a big gold number (the damage dealt) and a gold light.
+func _crit_feedback(at: Vector2, amount: int) -> void:
 	EventBus.sfx_requested.emit(&"crit_hit")
 	var flash: Node2D = CritFlash.new()
 	var level: Node = SceneRouter.get_current_level()
-	(level if level != null else get_tree().current_scene).add_child(flash)
+	var parent: Node = level if level != null else get_tree().current_scene
+	parent.add_child(flash)
 	flash.global_position = at
+	if not Vfx.enabled():
+		return
+	Vfx.flash_light(parent, at, Vfx.GOLD, 34.0, 1.0, 0.22)
+	if amount <= 0:
+		return
+	var number: DamageNumber = DamageNumber.new()
+	number.amount = amount
+	number.font_size = CRIT_NUMBER_SIZE
+	number.color_override = Vfx.glow(Vfx.GOLD, 1.3)
+	parent.add_child(number)
+	number.global_position = at + CRIT_NUMBER_OFFSET
+	number.add_to_group(&"crit_number")
+
+
+func _backstab_amount() -> int:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	return (weapon.backstab_bonus if weapon != null else 0) + GameState.blessings.backstab_bonus()
 
 
 ## Startup telegraph: a faint circle where the hit will land, filling as the step comes out.

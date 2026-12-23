@@ -118,6 +118,14 @@ func test_cleaver_crit_plays_its_sound_and_flashes_the_target() -> void:
 	await wait_physics(4)
 	check(sounds.has(&"crit_hit"), "crit sound (%s)" % str(sounds))
 	check(not tree.get_nodes_in_group(&"crit_flash").is_empty(), "burst on the target")
+	# VFX batch V3: with "Mới" a big gold number shows the damage of the crit.
+	var numbers: Array[Node] = tree.get_nodes_in_group(&"crit_number")
+	check_eq(numbers.size(), 1, "one big crit number")
+	if numbers.size() == 1:
+		var number: DamageNumber = numbers[0] as DamageNumber
+		check(number.font_size > 10, "bigger than a normal number")
+		var health: HealthComponent = (miner as Enemy).get_health()
+		check_eq(number.amount, health.max_health - health.current_health, "shows the damage dealt")
 	await wait(0.4)
 	check(tree.get_nodes_in_group(&"crit_flash").is_empty(), "burst fades and frees")
 	EventBus.sfx_requested.disconnect(record)
