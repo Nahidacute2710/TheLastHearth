@@ -130,5 +130,25 @@ func _repel_wolves() -> void:
 func _draw() -> void:
 	if stage != Stage.SPIN:
 		return
+	if Vfx.enabled():
+		_draw_ash_tornado()
+		return
 	draw_arc(Vector2.ZERO, RADIUS, _angle, _angle + PI * 1.2, 16, Color(SPIN_COLOR, 0.8), 2.0)
 	draw_arc(Vector2.ZERO, RADIUS * 0.7, _angle + PI, _angle + PI * 1.8, 12, Color(SPIN_COLOR, 0.5), 1.0)
+
+
+## VFX batch V2: an ash tornado (layered spinning rings, flakes swirling up, ember glints).
+func _draw_ash_tornado() -> void:
+	for ring: int in 4:
+		var r: float = RADIUS * (0.45 + 0.18 * ring)
+		var start: float = _angle * (1.0 + 0.25 * ring) + ring * 1.7
+		var color: Color = Color(Vfx.ASH_LIGHT if ring % 2 == 0 else Vfx.ASH, 0.75 - ring * 0.12)
+		draw_arc(Vector2(0, -ring * 1.5), r, start, start + PI * (1.1 - ring * 0.12), 18, color, 2.5 - ring * 0.4)
+	for flake: int in 18:
+		var phase: float = flake * 2.39996
+		var angle: float = _angle * (1.3 + (flake % 3) * 0.2) + phase
+		var r: float = RADIUS * (0.35 + 0.65 * fmod(phase * 0.618, 1.0))
+		var rise: float = fmod(_angle * 2.0 + phase, 8.0)
+		var spot: Vector2 = (Vector2.from_angle(angle) * Vector2(r, r * 0.6) + Vector2(0, -rise)).round()
+		var color: Color = Vfx.glow(Vfx.FIRE_ORANGE, 1.6) if flake % 6 == 0 else Color(Vfx.ASH_WHITE, 0.8)
+		draw_rect(Rect2(spot, Vector2.ONE * (2.0 if flake % 4 == 0 else 1.0)), color)

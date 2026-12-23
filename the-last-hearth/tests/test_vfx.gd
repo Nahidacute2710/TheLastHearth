@@ -95,3 +95,123 @@ func test_enemy_eyes_glow_and_hits_flash_a_light() -> void:
 	await tree.process_frame
 	check_eq(tree.get_node_count_in_group(Vfx.GROUP_LIGHTS), 0, "Tạm: no new light (P1 effects only)")
 	ArtStyle.set_use_new(true)
+
+
+const WEAPONS: Dictionary[String, SwingTrail.Style] = {
+	"res://data/items/rusty_pickaxe.tres": SwingTrail.Style.PICKAXE,
+	"res://data/items/kitchen_cleaver.tres": SwingTrail.Style.CLEAVER,
+	"res://data/items/smith_hammer.tres": SwingTrail.Style.HAMMER,
+	"res://data/items/woodcutter_axe.tres": SwingTrail.Style.AXE,
+}
+
+
+func _attack() -> PlayerAttack:
+	return player().get_node("WeaponPivot") as PlayerAttack
+
+
+func _swing_sprite() -> Sprite2D:
+	return _attack().get_node("SwingSprite") as Sprite2D
+
+
+## One plain swing (the hammer charges on press: release it at once for the uncharged blow).
+func _swing() -> void:
+	if _attack().begin_charge():
+		await tree.physics_frame
+		_attack().release_charge(Vector2.RIGHT)
+	else:
+		(player() as Player).attack_towards(Vector2.RIGHT)
+
+
+func _wait_idle() -> void:
+	for i: int in 120:
+		if _attack().get_phase() == PlayerAttack.Phase.IDLE:
+			return
+		await tree.physics_frame
+
+
+func test_each_weapon_has_its_own_trail_and_tam_keeps_the_old_arc() -> void:
+	await _to_mine()
+	for path: String in WEAPONS:
+		tree.root.get_node("GameState").call("equip_weapon", load(path))
+		await wait_physics(2)
+		await _swing()
+		for i: int in 30:
+			if _attack().get_trail().is_playing():
+				break
+			await tree.physics_frame
+		check(_attack().get_trail().is_playing(), "%s: trail plays" % path.get_file())
+		check_eq(_attack().get_trail().style, WEAPONS[path], "%s: its own style" % path.get_file())
+		check_eq(_swing_sprite().self_modulate.a, 0.0, "%s: placeholder arc hidden in Mới" % path.get_file())
+		await _wait_idle()
+		await wait(0.3)
+	ArtStyle.set_use_new(false)
+	await _wait_idle()
+	await _swing()
+	for i: int in 30:
+		if _swing_sprite().visible:
+			break
+		await tree.physics_frame
+	check(_swing_sprite().visible and _swing_sprite().self_modulate.a == 1.0, "Tạm: the old swing arc")
+	check(not _attack().get_trail().is_playing(), "Tạm: no new trail")
+	ArtStyle.set_use_new(true)
+
+
+func test_trails_do_not_change_the_hit() -> void:
+	await _to_mine()
+	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	var lost: Array[int] = []
+	for use_new: bool in [true, false]:
+		ArtStyle.set_use_new(use_new)
+		var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+		level().call("add_enemy", miner, player().global_position + Vector2(14, 0))
+		miner.set_target(null)
+		await wait_physics(2)
+		var before: int = miner.get_health().current_health
+		await _wait_idle()
+		(player() as Player).attack_towards(Vector2.RIGHT)
+		await wait(0.4)
+		lost.append(before - miner.get_health().current_health)
+		miner.queue_free()
+		await wait(0.5)
+	check(lost[0] > 0, "the swing hits")
+	check_eq(lost[0], lost[1], "same damage with Mới and Tạm")
+	ArtStyle.set_use_new(true)
+
+
+func test_charged_hammer_cracks_the_floor_and_raises_dust() -> void:
+	await _to_mine()
+	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/smith_hammer.tres"))
+	await wait_physics(2)
+	await _swing()
+	await wait(0.3)
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 0, "an uncharged blow leaves no crack")
+	await _wait_idle()
+	await wait(0.6)
+	check(_attack().begin_charge(), "charge")
+	for i: int in 240:
+		if _attack().get_charge_level() >= 3:
+			break
+		await tree.physics_frame
+	_attack().release_charge(Vector2.RIGHT)
+	for i: int in 60:
+		if tree.get_node_count_in_group(Vfx.GROUP_MARKS) > 0:
+			break
+		await tree.physics_frame
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 1, "level 3: a crack on the floor")
+	check(_attack().get_trail().strength == 3, "the heaviest trail")
+	var mark: GroundMark = tree.get_first_node_in_group(Vfx.GROUP_MARKS) as GroundMark
+	check_eq(mark.z_index, Vfx.Z_GROUND, "the crack lies on the floor layer")
+	await wait(mark.life + 0.3)
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 0, "the crack fades away")
+
+
+func test_axe_spin_draws_an_ash_tornado() -> void:
+	await _to_mine()
+	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/woodcutter_axe.tres"))
+	await wait_physics(2)
+	check((player() as Player).use_special(Vector2.RIGHT), "spin")
+	await wait(0.2)
+	var special: WeaponSpecial = _attack().get_special()
+	check(special.is_busy(), "spinning")
+	special.call(&"release")
+	await wait(1.0)

@@ -72,6 +72,8 @@ var _backstabbed: Array[HurtboxComponent] = []
 var _arc_left: float = 0.0
 var _weapon_id: StringName = &""
 
+var _trail: SwingTrail = null
+
 @onready var _hitbox: HitboxComponent = $Hitbox
 @onready var _swing_sprite: Sprite2D = $SwingSprite
 
@@ -81,6 +83,13 @@ func _ready() -> void:
 	_hitbox.hit_landed.connect(_on_hit_landed)
 	_hitbox.damage_modifier = _backstab_bonus
 	_swing_sprite.visible = false
+	_trail = SwingTrail.new()
+	add_child(_trail)
+
+
+## VFX batch V2: the slash trail of the last swing (tests).
+func get_trail() -> SwingTrail:
+	return _trail
 
 
 func _physics_process(delta: float) -> void:
@@ -444,6 +453,9 @@ func _go_active(weapon: WeaponData) -> void:
 	_hitbox.activate(_phase_left)
 	var tint: Color = CRIT_TINT if last_swing_crit else weapon.swing_tint * (FINISHER_TINT_BOOST if step.finisher or last_swing_charged else 1.0)
 	_show_arc(step.reach, _hitbox.scale, tint, _phase_left + 0.04)
+	if Vfx.enabled():
+		var power: int = _step_charge_level if _step_charge_level > 0 else (1 if step.finisher else 0)
+		_trail.play(weapon, step.reach, radius, _phase_left, maxi(_step_index, 0), power)
 	EventBus.sfx_requested.emit(step.sfx)
 
 
@@ -451,6 +463,8 @@ func _show_arc(reach: float, hit_scale: Vector2, tint: Color, duration: float) -
 	_swing_sprite.position = Vector2(reach - SWING_SPRITE_BACK, 0.0)
 	_swing_sprite.scale = hit_scale
 	_swing_sprite.modulate = Color(tint.r, tint.g, tint.b, 1.0)
+	# VFX batch: with the new art the trail replaces the placeholder arc (kept, invisible, for tests).
+	_swing_sprite.self_modulate.a = 0.0 if Vfx.enabled() and not _strike_is_special else 1.0
 	_swing_sprite.visible = true
 	_arc_left = maxf(duration, 0.05)
 

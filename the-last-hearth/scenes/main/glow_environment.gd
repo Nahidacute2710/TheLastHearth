@@ -8,6 +8,7 @@ extends WorldEnvironment
 const INTENSITY: float = 0.8
 const INTENSITY_REDUCED: float = 0.45
 const THRESHOLD: float = 1.0
+const LUMINANCE_CAP: float = 1.6
 ## Weight of each blur level 0..6 (small halo + a softer wide one) 🧪.
 const GLOW_LEVELS: Array[float] = [0.0, 1.0, 0.7, 0.35, 0.0, 0.0, 0.0]
 
@@ -25,6 +26,8 @@ func _ready() -> void:
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = THRESHOLD
 	env.glow_hdr_scale = 2.0
+	# A 3× white hit flash must not bloom into a fog ball: brightness over this is ignored.
+	env.glow_hdr_luminance_cap = LUMINANCE_CAP
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	for level: int in 7:
 		env.set_glow_level(level, GLOW_LEVELS[level])

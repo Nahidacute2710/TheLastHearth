@@ -45,8 +45,8 @@ const STUN_BLINK_INTERVAL: float = 0.12
 const ARMOR_SHAKE_TIME: float = 0.2
 const ARMOR_SHAKE_PIXELS: float = 1.5
 ## VFX batch V1: short point light where a hit lands (visual only) 🧪.
-const HIT_LIGHT_RADIUS: float = 26.0
-const HIT_LIGHT_ENERGY: float = 0.9
+const HIT_LIGHT_RADIUS: float = 22.0
+const HIT_LIGHT_ENERGY: float = 0.55
 const HIT_LIGHT_TIME: float = 0.14
 
 @export var data: EnemyData
