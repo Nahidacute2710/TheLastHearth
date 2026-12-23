@@ -24,6 +24,9 @@ const TILESETS: Dictionary[String, String] = {
 	"res://resources/tilesets/mine_placeholder_tileset.tres": "res://resources/tilesets/tls_mine.tres",
 }
 
+## Small fire (coal furnace, Fire Altar): 4 frames played at FIRE_FPS by the code-drawn props.
+const FIRE_ART: String = "res://assets/effects/vfx_fire_small_%d.png"
+const FIRE_FPS: float = 8.0
 const ITEM_DIR: String = "res://data/items"
 const META_PLACEHOLDER_ICON: StringName = &"art_placeholder_icon"
 

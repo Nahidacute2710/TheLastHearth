@@ -22,6 +22,7 @@ const BODY_OFFSET: Vector2 = Vector2(0, -8)
 
 ## Group of every particle node made here (tests count them; settings may thin them).
 const GROUP: StringName = &"combat_fx"
+const ASH_FLAKE_ART: String = "res://assets/effects/vfx_ash_flake.png"
 
 
 ## Sparks at `at` (global) flying along `direction`. Returns the node (already emitting).
@@ -72,6 +73,12 @@ static func ash_burst(parent: Node, at: Vector2, radius: float) -> CPUParticles2
 	ash.damping_max = 16.0
 	ash.scale_amount_min = 1.0
 	ash.scale_amount_max = 2.5
+	# Lô Art Thử Nghiệm: drawn flakes (white, tinted by the colour ramp) instead of square dots.
+	var flake: Texture2D = ArtStyle.texture(ASH_FLAKE_ART)
+	if flake != null:
+		ash.texture = flake
+		ash.scale_amount_min = 0.8
+		ash.scale_amount_max = 1.2
 	var colors: Gradient = Gradient.new()
 	colors.set_color(0, ASH_EMBER_COLOR)
 	colors.set_color(1, Color(ASH_COLOR, 0.0))

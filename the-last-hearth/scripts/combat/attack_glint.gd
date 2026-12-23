@@ -16,6 +16,8 @@ const HALO_COLOR: Color = Color(1.0, 0.97, 0.85, 0.45)
 const REDUCED_RING_COLOR: Color = Color(1.0, 0.8, 0.3)
 const REDUCED_STAR_COLOR: Color = Color(0.95, 0.88, 0.7)
 
+const GLINT_ART: String = "res://assets/effects/vfx_attack_glint_%d.png"
+
 ## Times flashed (tests).
 var flashes: int = 0
 
@@ -56,6 +58,10 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, size * 0.9, 0.0, TAU, 20, REDUCED_RING_COLOR, 1.5)
 		draw_line(Vector2(-size * 0.6, 0), Vector2(size * 0.6, 0), REDUCED_STAR_COLOR, 1.0)
 		draw_line(Vector2(0, -size * 0.6), Vector2(0, size * 0.6), REDUCED_STAR_COLOR, 1.0)
+		return
+	# Lô Art Thử Nghiệm: drawn star frames (ASSET-130), tightening toward the hit.
+	var frame: int = clampi(int((1.0 - _left / SHOW_TIME) * 4.0), 0, 3)
+	if ArtStyle.draw(self, GLINT_ART % frame, Vector2(-8, -8)):
 		return
 	draw_circle(Vector2.ZERO, size * 0.6, HALO_COLOR)
 	draw_line(Vector2(-size, 0), Vector2(size, 0), COLOR, 2.0)

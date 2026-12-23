@@ -268,3 +268,19 @@ func test_icons_and_hud_follow_the_switch() -> void:
 	await tree.process_frame
 	check_eq(pickaxe.icon.resource_path, "res://assets/items/itm_rusty_pickaxe.png", "Mới again")
 	menu.close()
+
+
+func test_effects_have_art_and_fall_back() -> void:
+	for i: int in 4:
+		check(ArtStyle.has_art(ArtStyle.FIRE_ART % i), "flame frame %d" % i)
+		check(ArtStyle.has_art(AttackGlint.GLINT_ART % i), "glint frame %d" % i)
+	check(ArtStyle.has_art(CombatFx.ASH_FLAKE_ART), "ash flake")
+	var holder: Node2D = Node2D.new()
+	tree.root.add_child(holder)
+	var ash: CPUParticles2D = CombatFx.ash_burst(holder, Vector2.ZERO, 6.0)
+	check(ash != null and ash.texture != null, "Mới: ash burst uses the drawn flake")
+	ArtStyle.use_new = false
+	var plain: CPUParticles2D = CombatFx.ash_burst(holder, Vector2.ZERO, 6.0)
+	check(plain != null and plain.texture == null, "Tạm: square ash dots as before")
+	ArtStyle.use_new = true
+	holder.free()

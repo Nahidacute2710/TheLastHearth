@@ -73,7 +73,7 @@ func _stage(scene: String, level: Node2D, player: Node2D) -> void:
 				var furnace: Node2D = (load("res://scenes/enemies/foreman/foreman_furnace.gd") as GDScript).new() as Node2D
 				furnace.position = level.to_local(chest.global_position + Vector2(56, 4))
 				level.add_child(furnace)
-				_stage_sprite(level, "res://assets/environments/mine/env_mine_cart.png", chest.global_position + Vector2(-60, 0))
+				_stage_sprite(level, "res://assets/environments/mine/env_mine_cart.png", chest.global_position + Vector2(140, 2))
 				_stage_sprite(level, "res://assets/environments/tavern/env_fire_altar.png", chest.global_position + Vector2(100, 0))
 		"1_04_lamps":
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-04"))

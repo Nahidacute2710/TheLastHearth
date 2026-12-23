@@ -41,6 +41,7 @@ var _strong_hit: bool = false
 var _smoke_left: float = 0.0
 var _burst_left: float = 0.0
 var _blink_time: float = 0.0
+var _art_time: float = 0.0
 var _hurtbox: HurtboxComponent = null
 
 
@@ -140,6 +141,13 @@ func break_apart() -> void:
 	queue_redraw()
 
 
+func _process(delta: float) -> void:
+	# Only the drawn art animates (its flame); the placeholder stays still as before.
+	if ArtStyle.use_new and not broken:
+		_art_time += delta
+		queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	if loading:
 		_load_left = maxf(_load_left - delta, 0.0)
@@ -175,7 +183,12 @@ func _draw() -> void:
 			draw_rect(Rect2(rect.position + Vector2(i * 7.0, 8.0 + (i % 2) * 4.0), Vector2(6, 5)), BODY_COLOR)
 		return
 	var lit: bool = loading and (GameSettings.flashes_reduced or int(_blink_time / BLINK) % 2 == 0)
-	if not ArtStyle.draw(self, ART_PATH % ("hot" if lit else "normal"), Vector2(-24, -32)):
+	if ArtStyle.draw(self, ART_PATH % ("hot" if lit else "normal"), Vector2(-24, -32)):
+		# Animated fire inside the mouth (rows 5-15 of the flame frame fill it).
+		var flame: Texture2D = ArtStyle.texture(ArtStyle.FIRE_ART % (int(_art_time * ArtStyle.FIRE_FPS) % 4))
+		if flame != null:
+			draw_texture_rect_region(flame, Rect2(-8, -16, 16, 11), Rect2(0, 5, 16, 11))
+	else:
 		draw_rect(rect, Color(1.0, 0.55, 0.15) if lit else BODY_COLOR)
 	if loading:
 		draw_rect(rect.grow(2.0), GLOW_COLOR, false, 1.0)

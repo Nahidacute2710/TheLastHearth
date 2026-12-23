@@ -69,8 +69,15 @@ func _register(node: Node) -> void:
 	if node.is_in_group(GROUP):
 		return
 	node.add_to_group(GROUP)
-	# The node is still entering the tree: children can only be added afterwards.
-	ArtSwapper.apply.call_deferred(node)
+	# The node is still entering the tree: children can only be added afterwards. Passed by id:
+	# a node freed before the deferred call (a minion killed at once) is skipped, not an error.
+	_apply_by_id.call_deferred(node.get_instance_id())
+
+
+static func _apply_by_id(id: int) -> void:
+	var node: Node = instance_from_id(id) as Node
+	if node != null:
+		apply(node)
 
 
 static func _apply_sprite(sprite: Sprite2D) -> void:

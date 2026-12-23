@@ -57,6 +57,10 @@ func _draw() -> void:
 	if not ArtStyle.draw(self, "res://assets/environments/tavern/env_fire_altar.png", Vector2(-16, -30)):
 		draw_rect(Rect2(-8, -10, 16, 10), STONE_COLOR)
 		draw_rect(Rect2(-10, -12, 20, 3), STONE_DARK)
+	var flame: Texture2D = ArtStyle.texture(ArtStyle.FIRE_ART % (int(_time * ArtStyle.FIRE_FPS) % 4))
+	if flame != null:
+		draw_texture(flame, Vector2(-8, -30))
+		return
 	var flicker: float = 1.0 + 0.15 * sin(_time * 9.0)
 	draw_circle(Vector2(0, -16), 4.0 * flicker, FLAME_COLOR)
 	draw_circle(Vector2(0, -15), 2.0 * flicker, FLAME_CORE)
