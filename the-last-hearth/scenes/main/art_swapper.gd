@@ -94,6 +94,8 @@ static func _apply_sprite(sprite: Sprite2D) -> void:
 			anim = SpriteAnimator.new()
 			anim.name = ART_CHILD
 			anim.centered = sprite.centered
+			# VFX batch: the art shares the placeholder's material (emissive eyes/flames).
+			anim.use_parent_material = true
 			sprite.add_child(anim)
 		anim.sprite_frames = frames
 		anim.offset = sprite.offset

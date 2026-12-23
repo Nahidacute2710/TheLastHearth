@@ -30,6 +30,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	Vfx.make_emissive(_sprite)
 	_hurtbox.hurt.connect(_on_hurt)
 	_health.died.connect(_on_broken)
 

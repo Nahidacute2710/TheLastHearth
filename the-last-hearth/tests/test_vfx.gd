@@ -45,3 +45,53 @@ func test_glow_colour_keeps_the_palette_hue() -> void:
 	var hot: Color = Vfx.glow(Vfx.FIRE_ORANGE, 2.0)
 	check(is_equal_approx(hot.r / hot.g, Vfx.FIRE_ORANGE.r / Vfx.FIRE_ORANGE.g), "same hue, brighter")
 	check(hot.r > 1.0, "bright enough to glow")
+
+
+func _glow() -> GlowEnvironment:
+	return main.find_child("GlowEnvironment", true, false) as GlowEnvironment
+
+
+func test_glow_follows_the_art_switch_and_hdr_is_on() -> void:
+	check(ProjectSettings.get_setting("rendering/viewport/hdr_2d", false), "HDR 2D on (needed for glow)")
+	await start_main()
+	check(_glow() != null, "glow environment in Main")
+	check(_glow().is_glowing(), "Mới: glow on")
+	check_eq(Vfx.emissive_material().get_shader_parameter(&"energy"), Vfx.EMISSIVE_ENERGY, "Mới: fire pixels pushed over 1")
+	check_eq(_glow().environment.background_canvas_max_layer, 0, "the UI layer does not glow")
+	ArtStyle.set_use_new(false)
+	await tree.process_frame
+	check(not _glow().is_glowing(), "Tạm: glow off")
+	check_eq(Vfx.emissive_material().get_shader_parameter(&"energy"), 1.0, "Tạm: colours unchanged")
+	ArtStyle.set_use_new(true)
+	await tree.process_frame
+	check(_glow().is_glowing(), "Mới again: glow on")
+	var full: float = _glow().environment.glow_intensity
+	GameSettings.flashes_reduced = true
+	await tree.process_frame
+	check(_glow().environment.glow_intensity < full, "reduced flashes: softer glow")
+	GameSettings.flashes_reduced = false
+
+
+func test_enemy_eyes_glow_and_hits_flash_a_light() -> void:
+	await _to_mine()
+	var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", miner, player().global_position + Vector2(30, 0))
+	miner.set_target(null)
+	await wait_physics(2)
+	var sprite: Sprite2D = miner.get_node("%Sprite") as Sprite2D
+	check(sprite.material == Vfx.emissive_material(), "enemy sprite uses the emissive material (eyes glow)")
+	var art: Node = sprite.get_node_or_null("ArtSprite")
+	if art != null:
+		check((art as CanvasItem).use_parent_material, "the new art shares it")
+	var hurtbox: HurtboxComponent = miner.get_node("%Hurtbox") as HurtboxComponent
+	hurtbox.receive_hit(1, Vector2(100, 0), player())
+	await tree.process_frame
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_LIGHTS), 1, "Mới: a short light where the hit lands")
+	await wait(0.3)
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_LIGHTS), 0, "the light is gone after a moment")
+	ArtStyle.set_use_new(false)
+	await wait(0.4)
+	hurtbox.receive_hit(1, Vector2(100, 0), player())
+	await tree.process_frame
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_LIGHTS), 0, "Tạm: no new light (P1 effects only)")
+	ArtStyle.set_use_new(true)

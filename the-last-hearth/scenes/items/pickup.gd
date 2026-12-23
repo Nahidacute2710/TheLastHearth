@@ -42,6 +42,7 @@ static func clear_spot(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vect
 
 func _ready() -> void:
 	_sprite.texture = item.icon if item != null else null
+	Vfx.make_emissive(_sprite)
 	body_entered.connect(_on_body_entered)
 	if item != null and item.is_quest_item:
 		_add_sparkle()

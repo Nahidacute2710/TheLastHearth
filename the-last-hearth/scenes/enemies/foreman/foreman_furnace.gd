@@ -47,6 +47,7 @@ var _hurtbox: HurtboxComponent = null
 
 func _ready() -> void:
 	ArtStyle.watch(self)
+	Vfx.make_emissive(self)
 	collision_layer = 1
 	collision_mask = 0
 	var body: CollisionShape2D = CollisionShape2D.new()

@@ -15,6 +15,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	ArtStyle.watch(self)
+	Vfx.make_emissive(self)
 	_interactable.interacted.connect(_on_interacted)
 	var marker: NewMarker = NewMarker.new()
 	marker.name = "NewMarker"

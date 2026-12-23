@@ -24,6 +24,7 @@ var is_lit: bool = false
 func _ready() -> void:
 	add_to_group(&"lanterns")
 	z_index = AshFog.ABOVE_FOG_Z
+	Vfx.make_emissive(self)
 	_interactable.interacted.connect(_on_interacted)
 	_refresh()
 

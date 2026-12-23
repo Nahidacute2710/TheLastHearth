@@ -16,6 +16,7 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	z_index = AshFog.ABOVE_FOG_Z
+	Vfx.make_emissive(self)
 
 
 ## Deepest forest floor with a lit campfire (0 = none).

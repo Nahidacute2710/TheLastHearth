@@ -45,13 +45,37 @@ const HUSH_BRIGHT: Color = Color("cfe6f2")
 const GOLD: Color = Color("ffd35c")
 const MEMORY: Color = Color("fff4d6")
 
+## HDR multiplier of fire-coloured pixels under the emissive shader (eyes, flames, coal) 🧪.
+const EMISSIVE_ENERGY: float = 1.8
+const EMISSIVE_SHADER: Shader = preload("res://resources/shaders/emissive.gdshader")
+
 static var _light_texture: Texture2D = null
+static var _emissive: ShaderMaterial = null
 static var _dot_texture: Texture2D = null
 
 
 ## True when the new effects are on ("Đồ họa: Mới").
 static func enabled() -> bool:
 	return ArtStyle.use_new
+
+
+## One shared material: fire-coloured pixels of the item glow (energy 1 with "Tạm" = no change).
+static func emissive_material() -> ShaderMaterial:
+	if _emissive == null:
+		_emissive = ShaderMaterial.new()
+		_emissive.shader = EMISSIVE_SHADER
+		_emissive.set_shader_parameter(&"energy", EMISSIVE_ENERGY if enabled() else 1.0)
+	return _emissive
+
+
+static func set_emissive_energy(energy: float) -> void:
+	emissive_material().set_shader_parameter(&"energy", energy)
+
+
+## Makes the fire-coloured pixels of `item` glow (keeps a material it already has).
+static func make_emissive(item: CanvasItem) -> void:
+	if item != null and item.material == null:
+		item.material = emissive_material()
 
 
 ## A palette colour made to glow: rgb × energy (HDR), alpha kept.

@@ -44,6 +44,10 @@ const STUN_BLINK_INTERVAL: float = 0.12
 ## Sprite shake when its armor is broken (no screen shake, VS-B decision).
 const ARMOR_SHAKE_TIME: float = 0.2
 const ARMOR_SHAKE_PIXELS: float = 1.5
+## VFX batch V1: short point light where a hit lands (visual only) 🧪.
+const HIT_LIGHT_RADIUS: float = 26.0
+const HIT_LIGHT_ENERGY: float = 0.9
+const HIT_LIGHT_TIME: float = 0.14
 
 @export var data: EnemyData
 
@@ -94,6 +98,7 @@ var _sprite_base_scale: Vector2 = Vector2.ONE
 func _ready() -> void:
 	add_to_group(&"enemies")
 	_sprite_base_offset = _sprite.offset
+	Vfx.make_emissive(_sprite)
 	_health.reset(data.max_health)
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
@@ -504,6 +509,8 @@ func _spawn_hit_sparks(knockback: Vector2, source: Node2D) -> void:
 	if direction.length_squared() < 0.01 and source != null and is_instance_valid(source):
 		direction = global_position - source.global_position
 	CombatFx.hit_sparks(get_parent(), global_position, direction, has_active_armor())
+	if Vfx.enabled():
+		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_YELLOW if has_active_armor() else Vfx.FIRE_CORE, HIT_LIGHT_RADIUS, HIT_LIGHT_ENERGY, HIT_LIGHT_TIME)
 
 
 func _body_radius() -> float:
