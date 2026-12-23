@@ -55,6 +55,10 @@ func _land() -> void:
 	var hit: bool = boss != null and is_instance_valid(boss) and not boss.is_dead() \
 			and boss.global_position.distance_to(global_position) <= radius + BOSS_REACH
 	landed.emit(hit)
+	# VFX batch V5: rubble and dust stay a moment where the rock fell.
+	GroundMark.spawn(get_parent(), global_position, GroundMark.Kind.RUBBLE, radius * 0.6, 3.0)
+	if Vfx.enabled():
+		CombatFx.ash_burst(get_parent(), global_position - CombatFx.BODY_OFFSET, radius * 0.4)
 	queue_free()
 
 

@@ -36,6 +36,8 @@ const REWARD_SCATTER: float = 14.0
 const SHAKE_SLAM: float = 0.7
 const SHAKE_CHARGE: float = 0.8
 const SHAKE_PHASE: float = 1.0
+## VFX batch V5: how long slam cracks / charge rubble stay on the floor.
+const MARK_TIME: float = 4.0
 ## Where the weapon glint shows, from the feet (px). Sub-classes may move it.
 const GLINT_OFFSET: Vector2 = Vector2(12.0, -30.0)
 ## Seconds between loop clock updates to the HUD.
@@ -183,6 +185,8 @@ func _physics_process(delta: float) -> void:
 			loop.tick(delta)
 			_send_loop_hud(delta)
 	super._physics_process(delta)
+	if state == State.WINDUP and _marker.visible:
+		_marker.progress = clampf(_state_time / maxf(_windup_time(), 0.01), 0.0, 1.0)
 	_update_engaged()
 
 
@@ -352,6 +356,7 @@ func _release_attack() -> void:
 			_slam_hitbox.activate(SLAM_ACTIVE_TIME)
 			EventBus.sfx_requested.emit(_boss.slam_sfx)
 			EventBus.screen_shake_requested.emit(SHAKE_SLAM)
+			_leave_slam_marks()
 			_change_state(State.ATTACK)
 		Attack.CHARGE:
 			_charge_line.visible = false
@@ -372,6 +377,7 @@ func _end_charge(hit_wall: bool) -> void:
 		_stun_time = _boss.wall_stun_time
 		_change_state(State.STUNNED)
 		EventBus.screen_shake_requested.emit(SHAKE_CHARGE)
+		GroundMark.spawn(get_parent(), global_position + _charge_direction * 10.0, GroundMark.Kind.RUBBLE, 12.0, MARK_TIME)
 		EventBus.sfx_requested.emit(_boss.stun_sfx)
 	elif phase >= 2:
 		_start_slam(true)
@@ -501,11 +507,32 @@ func _start_phase(number: int) -> void:
 		target.call(&"shove", (away if away != Vector2.ZERO else Vector2.DOWN) * _boss.transition_push)
 	EventBus.sfx_requested.emit(_boss.roar_sfx)
 	EventBus.screen_shake_requested.emit(SHAKE_PHASE)
+	PhaseFx.play(self, number)
 	var phase_data: BossPhase = _boss.phases[number - 1]
 	if phase_data.line_key != &"":
 		EventBus.toast_requested.emit(tr(phase_data.line_key))
 	_make_loop(phase_data)
 	_enter_phase(number)
+
+
+## VFX batch V5: the slam leaves cracks and rubble where it landed (fade in MARK_TIME).
+func _leave_slam_marks() -> void:
+	var at: Vector2 = _slam_hitbox.global_position
+	GroundMark.spawn(get_parent(), at, GroundMark.Kind.CRACK, _boss.slam_radius * 0.8, MARK_TIME)
+	GroundMark.spawn(get_parent(), at, GroundMark.Kind.RUBBLE, _boss.slam_radius * 0.6, MARK_TIME)
+	var dust: CPUParticles2D = Vfx.burst(get_parent(), at, 16, 0.6)
+	if dust != null:
+		dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		dust.emission_sphere_radius = _boss.slam_radius * 0.6
+		dust.direction = Vector2.UP
+		dust.spread = 180.0
+		dust.initial_velocity_min = 10.0
+		dust.initial_velocity_max = 40.0
+		dust.damping_min = 40.0
+		dust.damping_max = 60.0
+		dust.scale_amount_max = 3.0
+		dust.color_ramp = Vfx.fade_ramp(Color(Vfx.ASH_LIGHT, 0.8))
+		Vfx.fire(dust)
 
 
 ## Extra changes when phase `number` starts (sub-classes: room changes, moveset).
@@ -534,6 +561,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 		_summon_cooldown_left = 0.0
 		EventBus.sfx_requested.emit(_boss.roar_sfx)
 		EventBus.screen_shake_requested.emit(SHAKE_PHASE)
+		PhaseFx.play(self, 2)
 		_enter_phase2()
 
 

@@ -305,3 +305,69 @@ func test_mini_boss_death_slows_time_briefly_and_frees_memories() -> void:
 	check(lasted > 0.3 and lasted < 0.7, "about 0.4 s of real time (%.2f)" % lasted)
 	await wait(1.2)
 	check_eq(tree.get_nodes_in_group(&"memory_mote").size(), Enemy.BOSS_MOTES, "several memory motes")
+
+
+func _foreman() -> BossEnemy:
+	var boss: BossEnemy = (load("res://scenes/enemies/hollow_foreman.tscn") as PackedScene).instantiate() as BossEnemy
+	level().call("add_enemy", boss, player().global_position + Vector2(90, 0))
+	boss.set_target(null)
+	return boss
+
+
+func test_boss_phase_change_slows_tints_and_names_the_phase() -> void:
+	await _to_mine()
+	var boss: BossEnemy = _foreman()
+	await wait_physics(2)
+	var health: HealthComponent = boss.get_health()
+	var ratio: float = (boss.data as BossData).phases[1].from_ratio if not (boss.data as BossData).phases.is_empty() else (boss.data as BossData).phase2_health_ratio
+	health.take_damage(health.current_health - int(health.max_health * ratio))
+	await tree.process_frame
+	check(boss.phase >= 2, "phase 2 (same rule as before)")
+	check(Vfx.is_slow_motion(), "a short slow motion")
+	check_eq(tree.get_nodes_in_group(&"phase_fx").size(), 1, "a roar wave")
+	check(SceneTint.current != null and is_instance_valid(SceneTint.current), "the room is tinted")
+	await wait(1.0)
+	check(not Vfx.is_slow_motion(), "normal speed again")
+	check(SceneTint.current.color != Color.WHITE, "the tint stays for the fight")
+	health.take_damage(99999)
+	await wait(1.6)
+	check(SceneTint.current == null or not is_instance_valid(SceneTint.current), "tint gone after the fight")
+
+
+func test_big_attack_zone_spreads_with_the_windup_and_stays_on_top() -> void:
+	await _to_mine()
+	var marker: GroundMarker = GroundMarker.new()
+	level().add_child(marker)
+	marker.show_circles([Vector3(0, 0, 30)] as Array[Vector3])
+	check_eq(marker.progress, -1.0, "no spread until the attacker drives it")
+	marker.progress = 0.5
+	marker.queue_redraw()
+	await tree.process_frame
+	check_eq(marker.z_index, Vfx.Z_WARNING, "above every effect")
+	marker.show_circles([Vector3(0, 0, 30)] as Array[Vector3])
+	check_eq(marker.progress, -1.0, "a new telegraph starts empty")
+	var boss: BossEnemy = _foreman()
+	boss.set_target(player())
+	var seen: Array[float] = []
+	for i: int in 900:
+		var zone: GroundMarker = boss.get_node("%GroundMarker") as GroundMarker
+		if zone != null and zone.visible and boss.state == Enemy.State.WINDUP and zone.progress >= 0.0:
+			seen.append(zone.progress)
+			if seen.size() > 20:
+				break
+		await tree.physics_frame
+	check(seen.size() > 5, "the boss drives the spread during its wind-up")
+	if seen.size() > 5:
+		check(seen[-1] > seen[0], "it grows toward the hit")
+
+
+func test_slam_leaves_marks_that_fade() -> void:
+	await _to_mine()
+	var boss: BossEnemy = _foreman()
+	await wait_physics(2)
+	boss.call(&"_leave_slam_marks")
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 2, "cracks and rubble")
+	for node: Node in tree.get_nodes_in_group(Vfx.GROUP_MARKS):
+		check_eq((node as GroundMark).z_index, Vfx.Z_GROUND, "on the floor, under warnings")
+	await wait(BossEnemy.MARK_TIME + 0.3)
+	check_eq(tree.get_node_count_in_group(Vfx.GROUP_MARKS), 0, "faded away")

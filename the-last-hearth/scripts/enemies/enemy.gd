@@ -216,6 +216,7 @@ func roar(seconds: float) -> void:
 	_hurtbox.start_invulnerability(seconds)
 	shake(seconds)
 	EventBus.sfx_requested.emit(&"boss_roar")
+	PhaseFx.play(self, 2)
 	WorldText.show_at(get_parent(), global_position + Vector2(0.0, -40.0), tr(&"MINIBOSS_ROAR"), ROAR_COLOR, seconds + 0.3)
 
 

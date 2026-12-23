@@ -269,6 +269,9 @@ func _blast(at: Vector2) -> void:
 		var hurtbox: HurtboxComponent = target.call(&"get_hurtbox") as HurtboxComponent
 		if hurtbox != null:
 			hurtbox.receive_hit(_md.blast_damage, at.direction_to(target.global_position) * 180.0, self)
+	GroundMark.spawn(get_parent(), at, GroundMark.Kind.SCORCH, _md.blast_radius * 0.8, _md.burn_time + 3.0)
+	CombatFx.ash_burst(get_parent(), at, _md.blast_radius * 0.5)
+	Vfx.flash_light(get_parent(), at, Vfx.FIRE_ORANGE, _md.blast_radius * 2.0, 1.4, 0.4)
 	var hole: BurnZone = BurnZone.new()
 	hole.radius = _md.blast_radius * 0.6
 	hole.life = _md.burn_time

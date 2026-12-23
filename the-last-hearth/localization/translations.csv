@@ -470,6 +470,7 @@ ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng
 FOREMAN_SMASH_PROMPT,SMASH THE FURNACE!,ĐẬP LÒ!
 MAREN_HINT_FURNACE,"He draws his strength from that furnace...","Hắn lấy sức từ cái lò đó…"
 MINIBOSS_ROAR,RRAAARGH!,GRÀAAO!
+VFX_PHASE,PHASE %s,PHA %s
 FOREMAN_ROAR_DIG,KEEP DIGGING!,ĐÀO TIẾP!
 TOAST_DEMO_STAIRS,"The way down ends here in the demo. Thank you for playing!","Bản demo dừng ở đây. Cảm ơn bạn đã chơi!"
 BLESSING_SMOLDERING_COAL_NAME,Smoldering Coal,Than Âm Ỉ
