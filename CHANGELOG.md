@@ -2,6 +2,19 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô Hiệu Ứng "WOW" (2026-12-23)
+
+Chỉ hình, âm, cảm giác; không đổi số liệu, hitbox, thời gian đòn. Hiệu ứng mới chạy khi Đồ họa: Mới (Tạm = như cũ).
+- **Rung màn hình tùy chọn** (Cài đặt: Tắt / Nhẹ / Mạnh, mặc định Nhẹ), chỉ cho búa tụ cấp 3, Nện Đất, boss nện/húc trúng, chuyển pha boss, nổ thùng.
+- **Glow 2D** cho lửa, than, tia lửa, mắt quái, kỹ năng lửa; mỗi cú trúng có chớp sáng ngắn.
+- **Vệt chém** riêng từng vũ khí: Cuốc vệt cam + tia lửa, Dao nhiều vệt bạc mảnh, Búa vệt nặng + nứt đất + bụi (lớn dần theo cấp tụ), Rìu vòng gió tro, Xoay Rìu thành lốc tro.
+- **Va chạm:** chùm tia theo độ nặng, mảnh giáp văng khi phá giáp, chí mạng/đánh lén có chữ số to + lóe vàng.
+- **Chết:** tro + than hồng + một đốm sáng ký ức bay lên tan dần (chuông xa). Mini-boss/boss: chậm hình 0,4 s, nổ tro lớn, ánh sáng tắt dần.
+- **Boss:** chuyển pha có chậm hình, đổi màu cảnh, sóng gầm, chữ "PHA II/III", âm riêng; vùng cảnh báo lan dần theo lấy đà; vết nứt/cháy/đá vụn sau đòn.
+- **10 kỹ năng** nhiều lớp (lõi + hạt + ánh sáng + âm); Đỡ Lửa đúng lúc đứng hình 0,1 s.
+- **Môi trường:** tro trôi nhiều tầng, nước nhỏ giọt ở Mỏ, sương thấp ở Rừng, quầng sáng chập chờn có bụi quanh đèn/lò/bàn thờ/lửa trại.
+- **Âm:** lớp trầm + cao cho va chạm nặng, âm chuyển pha boss, chuông đốm ký ức (âm tạm `_placeholder`).
+
 ## [Chưa phát hành] — Lô Art Thử Nghiệm (2026-12-23)
 
 - Pixel art tự vẽ bằng code (không PixelLab) cho một lát cắt: tileset Mỏ tầng 1, đồ vật mỏ (rương, cổng, đèn ca, xe goòng, cầu thang, lò than, Bàn Thờ Lửa, vỉa than), Maren (đứng, đi, combo Cuốc 3 nhát, né, bị trúng), Thợ Mỏ Rỗng (đi, lấy đà, đánh, choáng, bị trúng, vỡ tro), icon 4 vũ khí / 10 kỹ năng / 6 nguyên liệu, tim máu, thanh Hơi Ấm, lửa lò, tia lóe, vảy tro.

@@ -448,6 +448,15 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - Icon vật phẩm: `ArtStyle.apply_item_icons()` trỏ `ItemData.icon` của mọi `.tres` trong `data/items` sang `itm_x.png` cạnh `itm_x_placeholder.png` (giữ tham chiếu để cache tài nguyên không nạp lại bản gốc). Đồ rơi đã nằm dưới đất giữ icon lúc sinh ra tới khi nhặt.
 - `SpriteAnimator` thêm biến thể theo bước combo: vũ khí trong `COMBO_ART` (Cuốc Chim → `pick1..3`) phát hoạt ảnh riêng cho từng nhát, đọc `PlayerAttack.get_step_index()`.
 
+### Hệ thống hiệu ứng (Lô Hiệu Ứng "WOW", 2026-12-23)
+
+- `Vfx` (`scripts/combat/vfx.gd`, chỉ hàm static): công tắc chung `Vfx.enabled()` = `ArtStyle.use_new` (hiệu ứng mới chỉ chạy khi Đồ họa: Mới); `glow(màu, energy)` = màu trong bảng 32 màu × hệ số (>1 thì phát sáng); `burst()` hạt một lần tự xóa; `flash_light()` / `steady_light()` ánh sáng; `make_emissive()` shader `resources/shaders/emissive.gdshader` làm phần lửa/mắt phát sáng; `slow_motion()` (Engine.time_scale, có token khôi phục); `heavy_hit_sound()`.
+- **Thứ tự vẽ (bắt buộc):** vết trên đất z −1 < thân nhân vật < hiệu ứng z 4 (sương tro z 3) < vùng cảnh báo z 5 (`GroundMarker`, vòng đá rơi) < tia lóe z 6. Hiệu ứng không bao giờ che cảnh báo đòn.
+- **Giới hạn để giữ 60 FPS:** tối đa 40 nút hạt, 10 đèn chớp, 24 vết trên đất cùng lúc (`Vfx.MAX_*`); vượt thì bỏ hiệu ứng mới, không bỏ gameplay.
+- **Glow:** `project.godot` `rendering/viewport/hdr_2d=true` (chủ dự án yêu cầu glow HDR) + `GlowEnvironment` trong `Main` (UI không bị glow, giảm khi Chớp Giảm).
+- Node hiệu ứng ở `scenes/effects/`: `ScreenShake` (con của camera, theo tùy chọn), `SwingTrail`, `ImpactBurst`, `GroundMark`, `MemoryMote`, `PhaseFx`, `SceneTint`, `SkillFx`, `AmbientFx` (thêm bởi `RoomDungeon`), `LightPool` (đèn, bàn thờ, lò, lửa trại).
+- Hiệu ứng chỉ là hình/âm: không đổi số liệu, hitbox, thời gian đòn. Ngoại lệ đã ghi: Đỡ Lửa đúng lúc dùng `Level.hit_stop(0.1)` nên mọi thứ (cả hồi chiêu) dừng 0,1 s.
+
 ## 11. Hiệu năng (mục tiêu)
 
 - 60 FPS ổn định trên máy tầm thấp (GPU tích hợp).
@@ -458,6 +467,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | Hiệu ứng | Mục 10 "Hệ thống hiệu ứng": `Vfx`, thứ tự vẽ, giới hạn hạt/đèn, glow HDR 2D, rung màn hình tùy chọn |
 | 2026-12-23 | Art thử | `ArtStyle`, `ArtSwapper`, `ArtTiles`, công tắc Đồ họa Mới/Tạm, biến thể combo trong `SpriteAnimator` |
 | 2026-12-17 | C5 | `FixedDungeon` chung cho Mỏ và Rừng; mini-boss rừng, Lão Gạc Tro (`AntlerArena`, `FireRing`), sương 10 nguồn sáng, đóng băng Hơi Ấm; ghép ngẫu nhiên không còn dùng cho rừng |
 | 2026-12-12 | C2 | Mục 6.17 Mỏ cố định (FloorData, WorldFlags, FloorGraph, MineTravel, vật thể thế giới); mục 6.5 ghép ngẫu nhiên giờ chỉ cho rừng |

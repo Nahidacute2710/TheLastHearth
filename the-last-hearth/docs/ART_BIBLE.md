@@ -263,6 +263,16 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 - Đá mỏ dùng #17 (đêm) + #16/#14 cho mặt, giằng gỗ trong mỏ dùng xanh xám (#23/#13/#18) thay vì nâu để mỏ giữ tông lạnh; màu ấm chỉ ở lửa, vỉa than, Maren.
 - Hiệu ứng ánh sáng (lửa, tia lóe, vảy tro) không có viền tối; mọi vật và nhân vật có viền #19.
 
+### 10.10 Quy tắc hiệu ứng (Lô Hiệu Ứng "WOW", 2026-12-23, 🧪)
+
+- Màu hiệu ứng lấy từ bảng 32 màu; phát sáng = màu trong bảng × hệ số năng lượng (glow HDR), không thêm màu mới.
+- Chỉ những thứ có lửa/ánh sáng mới phát sáng: lửa, than, tia lửa, mắt quái, kỹ năng lửa, đốm sáng ký ức.
+- Đọc đòn trước hết: vùng đỏ cảnh báo và tia lóe luôn vẽ trên mọi hiệu ứng (ART_BIBLE 10.5, TECHNICAL_ARCHITECTURE mục 10).
+- Rung màn hình là tùy chọn (Tắt / Nhẹ / Mạnh, mặc định Nhẹ), chỉ cho đòn rất nặng: búa tụ cấp 3, Nện Đất, boss nện/húc trúng, chuyển pha boss, nổ thùng. Đòn thường không bao giờ rung.
+- Dấu ấn: mỗi quái chết để lại một đốm sáng ký ức bay lên tan dần (Lửa = Ký Ức), kèm tiếng chuông xa nhỏ.
+- Vết sau đòn (nứt, cháy, đá vụn) mờ dần trong vài giây, nằm dưới thân nhân vật.
+- Chậm hình chỉ cho lúc kết: chuyển pha boss (0,25 s) và boss/mini-boss chết (0,4 s).
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -273,3 +283,4 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 | 2026-11-27 | 0.2 | Ghi rõ palette và tile 16×16 là 🧪 cần thử nghiệm |
 | 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |
 | 2026-12-10 | 0.4 | Chủ dự án duyệt tạm palette 32 màu, tile 16×16, boss 64×64 (chốt sau mockup); mục 5 bỏ rung camera: không rung màn hình, nếu thêm thì là tùy chọn mặc định tắt |
+| 2026-12-23 | 0.7 | Mục 10.10: quy tắc hiệu ứng (glow theo bảng màu, thứ tự vẽ, rung tùy chọn, đốm sáng ký ức, vết sau đòn) |
