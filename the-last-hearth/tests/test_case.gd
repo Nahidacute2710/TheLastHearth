@@ -35,6 +35,7 @@ func after_each() -> void:
 		if not String(action).begins_with("ui_"):
 			Input.action_release(action)
 	tree.paused = false
+	Engine.time_scale = 1.0
 	if main != null:
 		main.queue_free()
 		main = null

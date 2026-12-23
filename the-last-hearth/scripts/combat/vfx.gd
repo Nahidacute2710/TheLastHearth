@@ -49,6 +49,7 @@ const MEMORY: Color = Color("fff4d6")
 const EMISSIVE_ENERGY: float = 1.8
 const EMISSIVE_SHADER: Shader = preload("res://resources/shaders/emissive.gdshader")
 
+static var _slow_token: int = 0
 static var _light_texture: Texture2D = null
 static var _emissive: ShaderMaterial = null
 static var _dot_texture: Texture2D = null
@@ -57,6 +58,24 @@ static var _dot_texture: Texture2D = null
 ## True when the new effects are on ("Đồ họa: Mới").
 static func enabled() -> bool:
 	return ArtStyle.use_new
+
+
+## Slow motion for `seconds` of real time (boss death, phase change), then normal speed again.
+## Only for moments where the fight pauses anyway (a boss dying or roaring, invulnerable).
+static func slow_motion(seconds: float, scale: float) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null or not enabled():
+		return
+	_slow_token += 1
+	var token: int = _slow_token
+	Engine.time_scale = clampf(scale, 0.05, 1.0)
+	await tree.create_timer(seconds, true, false, true).timeout
+	if token == _slow_token:
+		Engine.time_scale = 1.0
+
+
+static func is_slow_motion() -> bool:
+	return Engine.time_scale < 1.0
 
 
 ## One shared material: fire-coloured pixels of the item glow (energy 1 with "Tạm" = no change).

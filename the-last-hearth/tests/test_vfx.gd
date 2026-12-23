@@ -255,3 +255,53 @@ func test_armor_break_throws_plates_off() -> void:
 	check(beetle.is_armor_broken(), "armour off (same rule as before)")
 	check_eq(tree.get_node_count_in_group(Vfx.GROUP_PARTICLES), before + 1, "a shower of armour plates")
 	check_eq(tree.get_nodes_in_group(&"impact_burst").size(), 1, "and a burst")
+
+
+func test_a_dying_hollow_lets_one_memory_mote_rise() -> void:
+	await _to_mine()
+	var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", miner, player().global_position + Vector2(40, 0))
+	miner.set_target(null)
+	await wait_physics(2)
+	var sounds: Array[StringName] = []
+	var record: Callable = func(id: StringName) -> void: sounds.append(id)
+	EventBus.sfx_requested.connect(record)
+	miner.get_health().take_damage(999)
+	await wait(0.3)
+	var motes: Array[Node] = tree.get_nodes_in_group(&"memory_mote")
+	check_eq(motes.size(), 1, "exactly one memory mote")
+	check(sounds.has(&"memory_mote"), "with its soft chime")
+	check(not Vfx.is_slow_motion(), "a common Hollow does not slow time")
+	if motes.size() == 1:
+		var mote: MemoryMote = motes[0] as MemoryMote
+		var y: float = mote.global_position.y
+		await wait(0.6)
+		check(is_instance_valid(mote) and mote.global_position.y < y - 4.0, "it rises")
+	await wait(1.6)
+	check(tree.get_nodes_in_group(&"memory_mote").is_empty(), "and fades away")
+	EventBus.sfx_requested.disconnect(record)
+	ArtStyle.set_use_new(false)
+	var other: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", other, player().global_position + Vector2(40, 0))
+	await wait_physics(2)
+	other.get_health().take_damage(999)
+	await wait(0.3)
+	check(tree.get_nodes_in_group(&"memory_mote").is_empty(), "Tạm: no mote")
+	ArtStyle.set_use_new(true)
+
+
+func test_mini_boss_death_slows_time_briefly_and_frees_memories() -> void:
+	await _to_mine()
+	var boss: Enemy = (load("res://scenes/enemies/minibosses/chain_overseer.tscn") as PackedScene).instantiate() as Enemy
+	level().call("add_enemy", boss, player().global_position + Vector2(60, 0))
+	boss.set_target(null)
+	await wait_physics(2)
+	boss.get_health().take_damage(9999)
+	check(Vfx.is_slow_motion(), "slow motion as it dies")
+	var start: int = Time.get_ticks_msec()
+	while Vfx.is_slow_motion() and Time.get_ticks_msec() - start < 2000:
+		await tree.process_frame
+	var lasted: float = (Time.get_ticks_msec() - start) / 1000.0
+	check(lasted > 0.3 and lasted < 0.7, "about 0.4 s of real time (%.2f)" % lasted)
+	await wait(1.2)
+	check_eq(tree.get_nodes_in_group(&"memory_mote").size(), Enemy.BOSS_MOTES, "several memory motes")

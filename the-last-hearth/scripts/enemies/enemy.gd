@@ -46,6 +46,14 @@ const ARMOR_SHAKE_TIME: float = 0.2
 const ARMOR_SHAKE_PIXELS: float = 1.5
 ## VFX batch V3: knockback of a blow drawn with the biggest impact burst; armour shards per break.
 const IMPACT_HEAVY_KNOCKBACK: float = 320.0
+## VFX batch V4: death 🧪.
+const DEATH_EMBERS: int = 10
+const DEATH_EMBERS_BIG: int = 28
+const MOTE_DELAY: float = 0.15
+const BOSS_MOTES: int = 4
+const BOSS_DEATH_SLOW_TIME: float = 0.4
+const BOSS_DEATH_SLOW_SCALE: float = 0.3
+const BOSS_LIGHT_FADE: float = 1.4
 const ARMOR_SHARDS: int = 10
 ## VFX batch V1: short point light where a hit lands (visual only) 🧪.
 const HIT_LIGHT_RADIUS: float = 22.0
@@ -501,6 +509,7 @@ func _on_died() -> void:
 	EventBus.enemy_died.emit(data, global_position)
 	# P1: the Hollow crumbles to ash (Ash = Forgetting): grey out, then fade, with drifting ash.
 	CombatFx.ash_burst(get_parent(), global_position, _body_radius())
+	_death_fx()
 	EventBus.sfx_requested.emit(&"enemy_ash")
 	var tween: Tween = create_tween()
 	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, DEATH_FADE_TIME * 0.4)
@@ -516,6 +525,37 @@ func _spawn_hit_sparks(knockback: Vector2, source: Node2D) -> void:
 	ImpactBurst.spawn(get_parent(), global_position + CombatFx.BODY_OFFSET, direction, clampf(knockback.length() / IMPACT_HEAVY_KNOCKBACK, 0.0, 1.0), has_active_armor())
 	if Vfx.enabled():
 		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_YELLOW if has_active_armor() else Vfx.FIRE_CORE, HIT_LIGHT_RADIUS, HIT_LIGHT_ENERGY, HIT_LIGHT_TIME)
+
+
+## VFX batch V4: embers rise from the ash and ONE memory mote leaves (Fire = Memory). Mini-bosses
+## and bosses: 0.4 s slow motion, a big ash burst, a light that dies out, several motes.
+func _death_fx() -> void:
+	if not Vfx.enabled():
+		return
+	var parent: Node = get_parent()
+	var at: Vector2 = global_position + CombatFx.BODY_OFFSET
+	var big: bool = data is MiniBossData or data is BossData
+	var embers: CPUParticles2D = Vfx.burst(parent, at, DEATH_EMBERS_BIG if big else DEATH_EMBERS, 1.1)
+	if embers != null:
+		embers.explosiveness = 0.7
+		embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		embers.emission_sphere_radius = _body_radius() * (1.5 if big else 0.8)
+		embers.direction = Vector2.UP
+		embers.spread = 35.0
+		embers.gravity = Vector2(0, -40)
+		embers.initial_velocity_min = 8.0
+		embers.initial_velocity_max = 30.0 if big else 20.0
+		embers.color_ramp = Vfx.fade_ramp(Vfx.glow(Vfx.FIRE_YELLOW, 1.8), Vfx.glow(Vfx.EMBER_RED, 1.1))
+		Vfx.fire(embers)
+	if not big:
+		MemoryMote.spawn(parent, at, MOTE_DELAY)
+		return
+	Vfx.slow_motion(BOSS_DEATH_SLOW_TIME, BOSS_DEATH_SLOW_SCALE)
+	CombatFx.ash_burst(parent, global_position, _body_radius() * 2.5)
+	ImpactBurst.spawn(parent, at, Vector2.UP, 1.0, false)
+	Vfx.flash_light(parent, at, Vfx.FIRE_ORANGE, 90.0, 1.4, BOSS_LIGHT_FADE)
+	for i: int in BOSS_MOTES:
+		MemoryMote.spawn(parent, at + Vector2(randf_range(-10.0, 10.0), randf_range(-6.0, 6.0)), MOTE_DELAY + i * 0.25)
 
 
 ## VFX batch V3: plates of armour fly off when it breaks (grey metal, a few hot edges).
