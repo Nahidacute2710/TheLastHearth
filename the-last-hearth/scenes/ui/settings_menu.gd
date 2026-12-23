@@ -20,6 +20,7 @@ const VOLUME_ROWS: Dictionary[StringName, StringName] = {
 }
 ## P3 rows built in code, inserted after the hints switch.
 const OPTION_BUTTON_WIDTH: float = 90.0
+const SHAKE_KEYS: Array[StringName] = [&"SETTINGS_SHAKE_OFF", &"SETTINGS_SHAKE_LIGHT", &"SETTINGS_SHAKE_STRONG"]
 
 @onready var _dim: ColorRect = $Dim
 @onready var _language_button: Button = %LanguageButton
@@ -38,6 +39,7 @@ var _capturing: StringName = &""
 var _text_size_button: Button = null
 var _flashes_button: Button = null
 var _art_button: Button = null
+var _shake_button: Button = null
 var _focus_pause_check: CheckButton = null
 var _return_to: Control = null
 
@@ -147,6 +149,14 @@ func get_art_text() -> String:
 	return _art_button.text
 
 
+func press_shake() -> void:
+	_shake_button.pressed.emit()
+
+
+func get_shake_text() -> String:
+	return _shake_button.text
+
+
 func press_flashes() -> void:
 	_flashes_button.pressed.emit()
 
@@ -212,12 +222,16 @@ func _build_comfort_rows() -> void:
 	_art_button.pressed.connect(func() -> void:
 		SaveManager.set_new_art(not SaveManager.settings.new_art)
 		_refresh())
+	_shake_button = _add_option_row(column, at + 3, &"SETTINGS_SHAKE", "ShakeButton")
+	_shake_button.pressed.connect(func() -> void:
+		SaveManager.set_screen_shake((SaveManager.settings.screen_shake + 1) % (GameSettings.SHAKE_STRONG + 1))
+		_refresh())
 	_focus_pause_check = CheckButton.new()
 	_focus_pause_check.name = "FocusPauseCheck"
 	_focus_pause_check.text = "SETTINGS_PAUSE_ON_FOCUS_LOSS"
 	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
 	column.add_child(_focus_pause_check)
-	column.move_child(_focus_pause_check, at + 3)
+	column.move_child(_focus_pause_check, at + 4)
 
 
 func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:
@@ -262,6 +276,7 @@ func _refresh() -> void:
 	_text_size_button.text = tr(&"SETTINGS_TEXT_LARGE" if settings.large_text else &"SETTINGS_TEXT_NORMAL")
 	_flashes_button.text = tr(&"SETTINGS_FLASHES_REDUCED" if settings.reduced_flashes else &"SETTINGS_FLASHES_FULL")
 	_art_button.text = tr(&"SETTINGS_ART_NEW" if settings.new_art else &"SETTINGS_ART_PLACEHOLDER")
+	_shake_button.text = tr(SHAKE_KEYS[clampi(settings.screen_shake, 0, SHAKE_KEYS.size() - 1)])
 	_focus_pause_check.set_pressed_no_signal(settings.pause_on_focus_loss)
 	_hints_check.set_pressed_no_signal(settings.show_hints)
 	for action: StringName in _key_buttons:

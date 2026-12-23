@@ -12,7 +12,8 @@ var _age: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"crit_flash")
-	z_index = 20
+	z_as_relative = false
+	z_index = Vfx.Z_FX
 	scale = Vector2.ONE * 0.5
 
 

@@ -1,0 +1,153 @@
+class_name Vfx
+extends RefCounted
+## VFX batch (owner 2026-12-23): shared rules for the "wow" effects. Visual only: no effect here
+## touches damage, hitboxes, attack timing or the logic hit-stop.
+## - Colours come from the 32-colour palette (ART_BIBLE 10.2); glowing parts multiply a palette
+##   colour by an HDR `energy` (> 1 lets WorldEnvironment glow pick it up), never a new hue.
+## - Draw order keeps attack reads on top: ground marks < bodies < effects < red warning zones
+##   (Z_WARNING) < the real-attack glint (AttackGlint, z 6).
+## - Every spawn checks a budget (particle nodes, lights) so a crowded fight keeps 60 FPS.
+## - New effects show only with "Đồ họa: Mới" (ArtStyle.use_new); "Tạm" keeps the P1 effects.
+
+## Cracks, scorch marks and dust lying on the floor: under bodies and under warning zones.
+const Z_GROUND: int = -1
+## Particles, trails, flashes and lights: above bodies and the ash fog.
+const Z_FX: int = 4
+## Red warning zones (GroundMarker, falling-rock rings): above every effect, below the glint.
+const Z_WARNING: int = 5
+
+const GROUP_PARTICLES: StringName = &"vfx_particles"
+const GROUP_LIGHTS: StringName = &"vfx_lights"
+const GROUP_MARKS: StringName = &"vfx_marks"
+## Live particle emitters at once (each up to ~24 particles). Values 🧪.
+const MAX_PARTICLE_NODES: int = 40
+const MAX_LIGHTS: int = 10
+const MAX_MARKS: int = 24
+
+## Palette (ART_BIBLE 10.2), by name.
+const FIRE_CORE: Color = Color("ffe9a8")
+const FIRE_YELLOW: Color = Color("f7b54a")
+const FIRE_ORANGE: Color = Color("e07b2e")
+const EMBER_RED: Color = Color("a9432a")
+const ASH_WHITE: Color = Color("e3e1da")
+const ASH_LIGHT: Color = Color("c9c6c0")
+const STONE_LIGHT: Color = Color("9aa3ad")
+const ASH: Color = Color("8e8c8a")
+const SLATE: Color = Color("5f6670")
+const STONE_COLD: Color = Color("3e4452")
+const SHADOW_PURPLE: Color = Color("2e2838")
+const ASH_BLACK: Color = Color("16141c")
+const WINE: Color = Color("7a2e35")
+const METAL: Color = Color("b9c2c9")
+const DANGER: Color = Color("c23b3b")
+const HUSH_MAGIC: Color = Color("8fb8d9")
+const HUSH_BRIGHT: Color = Color("cfe6f2")
+const GOLD: Color = Color("ffd35c")
+const MEMORY: Color = Color("fff4d6")
+
+static var _light_texture: Texture2D = null
+static var _dot_texture: Texture2D = null
+
+
+## True when the new effects are on ("Đồ họa: Mới").
+static func enabled() -> bool:
+	return ArtStyle.use_new
+
+
+## A palette colour made to glow: rgb × energy (HDR), alpha kept.
+static func glow(color: Color, energy: float) -> Color:
+	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+
+
+## True while `group` has fewer than `cap` live nodes.
+static func room_for(group: StringName, cap: int) -> bool:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	return tree != null and tree.get_node_count_in_group(group) < cap
+
+
+## A one-shot particle burst at `at` (global) that frees itself; null when over budget or the
+## parent is gone. The caller sets direction, speed, colours; `amount` is halved with reduced flashes.
+static func burst(parent: Node, at: Vector2, amount: int, lifetime: float) -> CPUParticles2D:
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	if not room_for(GROUP_PARTICLES, MAX_PARTICLE_NODES):
+		return null
+	var particles: CPUParticles2D = CPUParticles2D.new()
+	particles.add_to_group(GROUP_PARTICLES)
+	particles.z_index = Z_FX
+	particles.z_as_relative = false
+	particles.one_shot = true
+	particles.emitting = false
+	particles.explosiveness = 1.0
+	particles.amount = maxi(amount / 2, 2) if GameSettings.flashes_reduced else maxi(amount, 1)
+	particles.lifetime = lifetime
+	particles.gravity = Vector2.ZERO
+	particles.local_coords = false
+	particles.finished.connect(particles.queue_free)
+	parent.add_child(particles)
+	particles.global_position = at
+	return particles
+
+
+## Starts a burst made by `burst` (after its settings).
+static func fire(particles: CPUParticles2D) -> void:
+	if particles != null:
+		particles.restart()
+		particles.emitting = true
+
+
+## Fade-out gradient for particle colour ramps: `from` → transparent.
+static func fade_ramp(from: Color, to: Color = Color(0, 0, 0, 0)) -> Gradient:
+	var ramp: Gradient = Gradient.new()
+	ramp.set_color(0, from)
+	ramp.set_color(1, Color(to.r, to.g, to.b, 0.0) if to.a == 0.0 else to)
+	return ramp
+
+
+## A short point light at `at` that fades out and frees itself (hit flash, spark, explosion).
+## Null when over budget. Reduced flashes: half the energy.
+static func flash_light(parent: Node, at: Vector2, color: Color, radius: float, energy: float, time: float) -> PointLight2D:
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	if not room_for(GROUP_LIGHTS, MAX_LIGHTS):
+		return null
+	var light: PointLight2D = PointLight2D.new()
+	light.add_to_group(GROUP_LIGHTS)
+	light.texture = light_texture()
+	light.texture_scale = radius / 32.0
+	light.color = color
+	light.energy = energy * (0.5 if GameSettings.flashes_reduced else 1.0)
+	light.blend_mode = Light2D.BLEND_MODE_ADD
+	parent.add_child(light)
+	light.global_position = at
+	var tween: Tween = light.create_tween()
+	tween.tween_property(light, "energy", 0.0, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_callback(light.queue_free)
+	return light
+
+
+## 64 px soft radial light (white centre to clear edge).
+static func light_texture() -> Texture2D:
+	if _light_texture == null:
+		var gradient: Gradient = Gradient.new()
+		gradient.set_color(0, Color.WHITE)
+		gradient.set_color(1, Color(1, 1, 1, 0))
+		gradient.add_point(0.45, Color(1, 1, 1, 0.45))
+		var texture: GradientTexture2D = GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		texture.width = 64
+		texture.height = 64
+		_light_texture = texture
+	return _light_texture
+
+
+## 2×2 white square for particles that should read as pixels, not blurry dots.
+static func dot_texture() -> Texture2D:
+	if _dot_texture == null:
+		var image: Image = Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		_dot_texture = ImageTexture.create_from_image(image)
+	return _dot_texture

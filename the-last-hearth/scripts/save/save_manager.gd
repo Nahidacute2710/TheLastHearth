@@ -117,6 +117,12 @@ func set_new_art(enabled: bool) -> void:
 	save_settings()
 
 
+func set_screen_shake(level: int) -> void:
+	settings.screen_shake = clampi(level, GameSettings.SHAKE_OFF, GameSettings.SHAKE_STRONG)
+	settings.apply_shake()
+	save_settings()
+
+
 func set_pause_on_focus_loss(enabled: bool) -> void:
 	settings.pause_on_focus_loss = enabled
 	save_settings()

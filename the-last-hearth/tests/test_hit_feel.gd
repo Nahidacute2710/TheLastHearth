@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Lô Hoàn Thiện P1: hit feel is visual + audio only (white blink, sparks along the hit, sounds per
 ## weapon and armour, ash on death, red screen edge when Maren is hurt, heartbeat at 1 health,
-## pickups flying into Maren). No screen shake, no balance number touched.
+## pickups flying into Maren). No balance number touched; shake is optional, heavy hits only (VFX batch).
 
 const MINER_SCENE: String = "res://scenes/enemies/hollow_miner.tscn"
 const BEETLE_SCENE: String = "res://scenes/enemies/coal_beetle.tscn"
@@ -141,14 +141,17 @@ func test_maren_hurt_flashes_the_edges_and_low_health_beats() -> void:
 	check(not vignette.is_low_health(), "dead is not 'about to die'")
 
 
-func test_real_hit_on_maren_plays_her_sound_and_no_camera_shake() -> void:
+## VFX batch: shake is now an option for very heavy hits only; a normal hit on Maren never shakes,
+## even on Strong (was "no camera shake" while the 2026-12-10 rule held).
+func test_real_hit_on_maren_plays_her_sound_and_does_not_shake() -> void:
 	await _to_mine()
+	tree.root.get_node("SaveManager").call("set_screen_shake", GameSettings.SHAKE_STRONG)
 	var camera: Camera2D = player().get_node("%Camera") as Camera2D
 	var miner: Enemy = _enemy(MINER_SCENE, Vector2(14, 0))
 	miner.call("set_target", player())
 	check(await _wait_until(func() -> bool: return _played().has(&"player_hurt"), 120), "Maren's hurt sound")
 	check(_vignette().is_flashing() or _vignette().get_edge_alpha() > 0.0, "edge flash after the real hit")
-	check_eq(camera.offset, Vector2.ZERO, "no screen shake (ART_BIBLE)")
+	check_eq(camera.offset, Vector2.ZERO, "a normal hit does not shake (only heavy hits may, ART_BIBLE)")
 
 
 func test_pickups_fly_into_maren_with_a_sound_by_kind() -> void:

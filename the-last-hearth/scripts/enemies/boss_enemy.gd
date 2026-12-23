@@ -32,6 +32,10 @@ const SUMMON_SPREAD: float = 30.0
 const SUMMON_FORWARD: float = 22.0
 const SUMMON_SPOT_RADIUS: float = 8.0
 const REWARD_SCATTER: float = 14.0
+## VFX batch: screen shake strengths (0..1) of the boss's heavy moments.
+const SHAKE_SLAM: float = 0.7
+const SHAKE_CHARGE: float = 0.8
+const SHAKE_PHASE: float = 1.0
 ## Where the weapon glint shows, from the feet (px). Sub-classes may move it.
 const GLINT_OFFSET: Vector2 = Vector2(12.0, -30.0)
 ## Seconds between loop clock updates to the HUD.
@@ -79,6 +83,8 @@ func _ready() -> void:
 	_slam_hitbox.knockback_force = _boss.slam_knockback
 	_setup_slam_shape()
 	_body_hitbox.attacker = self
+	_body_hitbox.hit_landed.connect(func(_hurtbox: HurtboxComponent) -> void:
+		EventBus.screen_shake_requested.emit(SHAKE_CHARGE))
 	_body_hitbox.damage = _boss.attack_damage
 	_body_hitbox.knockback_force = _boss.attack_knockback
 	_charge_line.visible = false
@@ -345,6 +351,7 @@ func _release_attack() -> void:
 		Attack.SLAM:
 			_slam_hitbox.activate(SLAM_ACTIVE_TIME)
 			EventBus.sfx_requested.emit(_boss.slam_sfx)
+			EventBus.screen_shake_requested.emit(SHAKE_SLAM)
 			_change_state(State.ATTACK)
 		Attack.CHARGE:
 			_charge_line.visible = false
@@ -364,6 +371,7 @@ func _end_charge(hit_wall: bool) -> void:
 		current_attack = Attack.NONE
 		_stun_time = _boss.wall_stun_time
 		_change_state(State.STUNNED)
+		EventBus.screen_shake_requested.emit(SHAKE_CHARGE)
 		EventBus.sfx_requested.emit(_boss.stun_sfx)
 	elif phase >= 2:
 		_start_slam(true)
@@ -492,6 +500,7 @@ func _start_phase(number: int) -> void:
 		var away: Vector2 = global_position.direction_to(target.global_position)
 		target.call(&"shove", (away if away != Vector2.ZERO else Vector2.DOWN) * _boss.transition_push)
 	EventBus.sfx_requested.emit(_boss.roar_sfx)
+	EventBus.screen_shake_requested.emit(SHAKE_PHASE)
 	var phase_data: BossPhase = _boss.phases[number - 1]
 	if phase_data.line_key != &"":
 		EventBus.toast_requested.emit(tr(phase_data.line_key))
@@ -524,6 +533,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 		phase = 2
 		_summon_cooldown_left = 0.0
 		EventBus.sfx_requested.emit(_boss.roar_sfx)
+		EventBus.screen_shake_requested.emit(SHAKE_PHASE)
 		_enter_phase2()
 
 

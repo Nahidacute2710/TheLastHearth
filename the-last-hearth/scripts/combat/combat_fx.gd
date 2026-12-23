@@ -94,7 +94,7 @@ static func _make(parent: Node, at: Vector2) -> CPUParticles2D:
 	var particles: CPUParticles2D = CPUParticles2D.new()
 	particles.one_shot = true
 	particles.emitting = false
-	particles.z_index = 5
+	particles.z_index = Vfx.Z_FX
 	particles.add_to_group(GROUP)
 	parent.add_child(particles)
 	particles.global_position = at

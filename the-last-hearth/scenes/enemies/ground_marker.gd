@@ -15,6 +15,12 @@ var _sector: PackedFloat32Array = PackedFloat32Array()
 var _time: float = 0.0
 
 
+func _ready() -> void:
+	# VFX batch: warning zones stay on top of every effect (only the real-attack glint is higher).
+	z_as_relative = false
+	z_index = Vfx.Z_WARNING
+
+
 func _process(delta: float) -> void:
 	if _circles.is_empty() and _sector.is_empty():
 		return

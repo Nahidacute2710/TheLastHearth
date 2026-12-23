@@ -20,6 +20,11 @@ const HUD_SIZE_LARGE: int = 12
 
 ## P3 reduced flashes, read by visual effects (enemy blink, glints, screen edge, crits).
 static var flashes_reduced: bool = false
+const SHAKE_OFF: int = 0
+const SHAKE_LIGHT: int = 1
+const SHAKE_STRONG: int = 2
+## VFX batch: optional screen shake for very heavy hits only (SHAKE_*). Read by ScreenShake.
+static var shake_level: int = SHAKE_LIGHT
 ## Actions the player can rebind. `pause` (Esc) stays fixed so menus can always be closed.
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
@@ -39,6 +44,8 @@ var reduced_flashes: bool = false
 var pause_on_focus_loss: bool = true
 ## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" (true = new pixel art where it exists).
 var new_art: bool = true
+## VFX batch: Settings "Rung màn hình: Tắt / Nhẹ / Mạnh", default Light (owner 2026-12-23).
+var screen_shake: int = SHAKE_LIGHT
 ## Only actions that differ from the defaults are stored here (custom events of either device).
 var bindings: Dictionary[StringName, Array] = {}
 
@@ -62,6 +69,7 @@ func reset_to_defaults() -> void:
 	reduced_flashes = false
 	pause_on_focus_loss = true
 	new_art = true
+	screen_shake = SHAKE_LIGHT
 	bindings.clear()
 
 
@@ -74,6 +82,7 @@ func apply() -> void:
 	apply_text_size()
 	apply_flashes()
 	apply_art()
+	apply_shake()
 	apply_bindings()
 
 
@@ -88,6 +97,10 @@ func apply_text_size() -> void:
 
 func apply_flashes() -> void:
 	flashes_reduced = reduced_flashes
+
+
+func apply_shake() -> void:
+	shake_level = clampi(screen_shake, SHAKE_OFF, SHAKE_STRONG)
 
 
 func apply_art() -> void:
@@ -185,6 +198,7 @@ func to_config() -> ConfigFile:
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "reduced_flashes", reduced_flashes)
 	config.set_value("display", "new_art", new_art)
+	config.set_value("display", "screen_shake", screen_shake)
 	for action: StringName in bindings:
 		var list: Array = []
 		for event: Variant in bindings[action]:
@@ -222,6 +236,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_art: Variant = config.get_value("display", "new_art", true)
 	if saved_art is bool:
 		new_art = saved_art
+	var saved_shake: Variant = config.get_value("display", "screen_shake", SHAKE_LIGHT)
+	if saved_shake is int and saved_shake >= SHAKE_OFF and saved_shake <= SHAKE_STRONG:
+		screen_shake = saved_shake
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
 			var action: StringName = StringName(key)

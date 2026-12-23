@@ -47,6 +47,7 @@ var _near_miss_given: bool = true
 
 
 func _ready() -> void:
+	_camera.add_child(ScreenShake.new())
 	_attack.aim_provider = get_aim_position
 	_attack.special_gate = _can_use_special
 	_attack.attack_landed.connect(_on_attack_landed)

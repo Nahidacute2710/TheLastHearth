@@ -23,7 +23,9 @@ var _left: float = 0.0
 
 
 func _ready() -> void:
-	z_index = -1
+	# VFX batch: the red landing ring must stay readable over dust and sparks.
+	z_as_relative = false
+	z_index = Vfx.Z_WARNING
 	_left = fuse
 
 

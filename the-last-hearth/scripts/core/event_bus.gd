@@ -120,3 +120,6 @@ signal fire_lit(at: Vector2)
 signal input_device_changed(using_gamepad: bool)
 ## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" switched (ArtStyle.use_new).
 signal art_style_changed(use_new: bool)
+## VFX batch: a very heavy hit (hammer charge 3, Ground Slam, boss slam/charge, phase change, barrel
+## blast) asks for screen shake; `strength` 0..1. ScreenShake obeys GameSettings.shake_level.
+signal screen_shake_requested(strength: float)

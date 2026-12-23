@@ -61,6 +61,10 @@ SETTINGS_FLASHES_REDUCED,Reduced,Giảm
 SETTINGS_ART,Graphics,Đồ họa
 SETTINGS_ART_NEW,New,Mới
 SETTINGS_ART_PLACEHOLDER,Placeholder,Tạm
+SETTINGS_SHAKE,Screen shake,Rung màn hình
+SETTINGS_SHAKE_OFF,Off,Tắt
+SETTINGS_SHAKE_LIGHT,Light,Nhẹ
+SETTINGS_SHAKE_STRONG,Strong,Mạnh
 SETTINGS_PAUSE_ON_FOCUS_LOSS,Pause when the window loses focus,Tạm dừng khi rời cửa sổ
 SETTINGS_FULLSCREEN,Fullscreen,Toàn màn hình
 SETTINGS_CONTROLS,Controls,Phím điều khiển

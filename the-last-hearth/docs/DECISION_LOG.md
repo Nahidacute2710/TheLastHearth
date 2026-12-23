@@ -395,3 +395,5 @@
 | 2026-12-23 | Art thử | Công tắc Đồ họa mặc định "Mới"; phím debug Ctrl+F11 (không trùng editor) | Để chơi thử thấy art mới ngay | Claude |
 | 2026-12-23 | Art thử | Combo Cuốc Chim có hoạt ảnh riêng từng nhát (`pick1..3`); vũ khí khác dùng `attack` (vung tay không, vệt chém vẫn là placeholder) | Phạm vi lát cắt chỉ có Cuốc | Claude |
 | 2026-12-23 | Art thử | Hình nộm phòng thử nghiệm giữ placeholder (dùng chung texture với Thợ Mỏ nhưng không được trông như quái) | Tránh nhầm lẫn khi test | Claude |
+| 2026-12-23 | Hiệu ứng V0 | Rung màn hình thành tùy chọn (Cài đặt Tắt/Nhẹ/Mạnh, mặc định Nhẹ), chỉ cho búa tụ cấp 3, Nện Đất, boss nện/húc trúng, chuyển pha boss, nổ thùng; thay quyết định "không rung" 2026-12-10. Biên độ Nhẹ 2 px / Mạnh 4 px, 0,26 s, nhảy 30 lần/giây theo pixel nguyên 🧪 | Quyết định của chủ dự án; số liệu biên độ do Claude chọn | Thanh / Claude |
+| 2026-12-23 | Hiệu ứng V0 | Thứ tự vẽ: vết dưới đất (z −1) < thân < hiệu ứng (z 4) < vùng cảnh báo đỏ (z 5, GroundMarker và vòng đá rơi) < tia lóe đòn thật (z 6). Ngân sách 40 bộ hạt, 10 đèn chớp, 24 vết đất cùng lúc 🧪 | Yêu cầu "đọc đòn không được kém đi" + giữ 60 FPS | Claude |

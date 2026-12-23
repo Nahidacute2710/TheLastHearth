@@ -93,7 +93,7 @@ Palette giới hạn **32 màu**, chia thành 4 nhóm. File palette chính thứ
 - 4 hướng (lên, xuống, trái, phải). Trái là phải lật ngang, trừ khi thiết kế bất đối xứng.
 - Tấn công cần frame "anticipation" (lấy đà) rõ ràng để người chơi đọc được đòn của quái.
 - Hit feedback: nháy trắng 1 đến 2 frame bằng shader, hitstop ngắn (0,05 đến 0,08 giây).
-- **Không rung màn hình.** Phản hồi bằng hit-stop, chớp sáng, âm thanh. Nếu thêm sau này thì phải là tùy chọn, mặc định tắt. (✅ chủ dự án chốt 2026-12-10)
+- **Rung màn hình là TÙY CHỌN, chỉ cho đòn thật nặng.** Cài đặt "Rung màn hình: Tắt / Nhẹ / Mạnh", mặc định **Nhẹ** (✅ chủ dự án chốt 2026-12-23, thay quyết định "không rung" ngày 2026-12-10). Chỉ rung khi: búa tụ cấp 3, Nện Đất, boss nện/húc trúng, boss chuyển pha, nổ thùng. Đòn thường không bao giờ rung. Rung chỉ dời `Camera2D.offset` theo số nguyên pixel (Nhẹ tối đa 2 px, Mạnh 4 px, 0,26 s 🧪), không đụng nhân vật, hitbox hay thời gian đòn. Phản hồi chính vẫn là hit-stop, chớp sáng, âm thanh.
 
 ## 6. UI
 
@@ -253,7 +253,7 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 
 ### 10.7 Mâu thuẫn tìm thấy
 
-- ~~**Mục 5** ghi "rung camera nhẹ"~~: đã sửa 2026-12-10 theo chủ dự án (không rung màn hình).
+- ~~**Mục 5** ghi "rung camera nhẹ"~~: đã sửa 2026-12-10 theo chủ dự án (không rung màn hình). 2026-12-23: chủ dự án đổi lại thành rung tùy chọn, chỉ cho đòn thật nặng (mục 5).
 - **Mục 2** ghi boss 48–96 px; mục 10.4 đề xuất canvas 64×64 (thân 40×52), nằm trong khoảng đó nhưng placeholder hiện là 32×40.
 - **Mục 5** ghi 4 hướng; mục 10.6 dùng 3 hướng vẽ + lật ngang (đúng ý "trái là phải lật ngang" của mục 5).
 
@@ -267,6 +267,7 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | 0.6 | Mục 5: rung màn hình thành tùy chọn Tắt/Nhẹ/Mạnh (mặc định Nhẹ), chỉ đòn thật nặng (Lô Hiệu Ứng, chủ dự án chốt) |
 | 2026-12-23 | 0.5 | Mục 10.9: file bảng màu, màu giằng gỗ mỏ, hiệu ứng không viền (Lô Art Thử Nghiệm) |
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Ghi rõ palette và tile 16×16 là 🧪 cần thử nghiệm |

@@ -13,6 +13,8 @@ const KNOCKBACK: float = 320.0
 const WINDUP_MOVE_FACTOR: float = 0.2
 const ZONE_COLOR: Color = Color(0.9, 0.2, 0.15)
 const WAVE_COLOR: Color = Color(1.0, 0.75, 0.4)
+## VFX batch: screen shake (0..1) when the hammer hits the floor.
+const SHAKE: float = 1.0
 
 enum Stage { IDLE, WINDUP, WAVE, RECOVERY }
 
@@ -90,6 +92,7 @@ func _tick(delta: float) -> void:
 			_area.monitoring = true
 			cooldown_left = weapon.special_cooldown
 			EventBus.sfx_requested.emit(&"ground_slam")
+			EventBus.screen_shake_requested.emit(SHAKE)
 		Stage.WAVE:
 			_shape.radius = RADIUS
 			_hit_wave()

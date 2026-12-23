@@ -22,6 +22,8 @@ const FINISHER_TINT_BOOST: float = 1.4
 ## Arc colour of a critical or backstab hit 🧪.
 const CRIT_TINT: Color = Color(1.0, 0.9, 0.55)
 const STARTUP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.45)
+## VFX batch: screen shake strength (0..1) of a top-level hammer charge (heavy hits only).
+const SHAKE_CHARGE_3: float = 0.8
 const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
 const SPECIALS: Dictionary[StringName, String] = {
 	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
@@ -433,6 +435,8 @@ func _go_active(weapon: WeaponData) -> void:
 	last_charge_level = _step_charge_level
 	last_swing_combo = step.finisher
 	last_step_index = _step_index
+	if _step_charge_level >= 3:
+		EventBus.screen_shake_requested.emit(SHAKE_CHARGE_3)
 	# C4.2 Ringing Anvil: a top-level hammer charge leaves a hot ring where it lands.
 	if _step_charge_level >= 3 and GameState.blessings.leaves_hot_ring():
 		BlessingZone.spawn(_hitbox.global_position, 32.0, 2.0, 1, 0.0, owner as Node2D)

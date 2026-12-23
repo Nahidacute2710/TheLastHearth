@@ -17,6 +17,9 @@ extends HollowThrower
 signal fuse_set
 signal fuse_ended(cut: bool)
 
+## VFX batch: screen shake (0..1) when the barrels blow up.
+const SHAKE_BLAST: float = 1.0
+
 var fuse: FuseLine = null
 var chain: FuseChain = null
 var rage: MiniBossRage = null
@@ -228,6 +231,7 @@ func _on_chain_finished(spots: Array[Vector2]) -> void:
 	fuse_ended.emit(false)
 	if not spots.is_empty():
 		EventBus.sfx_requested.emit(&"barrel_blast")
+		EventBus.screen_shake_requested.emit(SHAKE_BLAST)
 	for spot: Vector2 in spots:
 		_blast(spot)
 
@@ -255,6 +259,7 @@ func _on_fuse_burnt() -> void:
 	fuse = null
 	fuse_ended.emit(false)
 	EventBus.sfx_requested.emit(&"barrel_blast")
+	EventBus.screen_shake_requested.emit(SHAKE_BLAST)
 	for spot: Vector2 in spots:
 		_blast(spot)
 
