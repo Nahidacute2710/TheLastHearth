@@ -6,6 +6,7 @@ const WEAPONS: Array[String] = ["res://data/items/rusty_pickaxe.tres", "res://da
 		"res://data/items/smith_hammer.tres", "res://data/items/woodcutter_axe.tres"]
 const MINER: String = "res://scenes/enemies/hollow_miner.tscn"
 const BAT: String = "res://scenes/enemies/ash_bat.tscn"
+const FOREMAN: String = "res://scenes/enemies/hollow_foreman.tscn"
 const OVERSEER: String = "res://scenes/enemies/minibosses/chain_overseer.tscn"
 
 var out_dir: String = "user://vfx_shots"
@@ -165,27 +166,19 @@ func _scene_fire_parry(take: String) -> void:
 
 
 func _scene_foreman_phase(take: String) -> void:
-	_router.call(&"go_to", &"dungeon", &"default")
-	await _wait(1.0)
-	var debug: Node = get_tree().root.find_child("DebugTools", true, false)
-	debug.call(&"go_to_boss_gate") if debug.has_method(&"go_to_boss_gate") else null
-	await _wait(1.5)
-	var level: Node = _router.call(&"get_current_level")
-	var boss: BossEnemy = null
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is BossEnemy:
-			boss = node as BossEnemy
-	if boss == null:
-		push_warning("VFX capture: no boss found")
-		return
+	# The Foreman is spawned in the test room (same as test_vfx): the phase change is what matters.
+	var level: Node = await _room()
 	var player: Player = _player(level)
-	player.global_position = boss.global_position + Vector2(-50, 10)
+	player.global_position = Vector2(260, 170)
 	player.reset_physics_interpolation()
-	await _wait(0.8)
+	var boss: BossEnemy = _enemy(level, FOREMAN, Vector2(70, 0), true) as BossEnemy
+	await _wait(1.0)
 	_record(take)
+	await _wait(0.4)
+	var data: BossData = boss.data as BossData
+	var ratio: float = data.phases[1].from_ratio if not data.phases.is_empty() else data.phase2_health_ratio
 	var health: HealthComponent = boss.get_health()
-	var phase_two: int = int(health.max_health * 0.66)
-	health.take_damage(health.current_health - phase_two)
+	health.take_damage(health.current_health - int(health.max_health * ratio))
 	await _wait(2.4)
 	_stop()
 
