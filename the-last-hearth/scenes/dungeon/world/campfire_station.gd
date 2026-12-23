@@ -17,6 +17,7 @@ func _ready() -> void:
 	super._ready()
 	z_index = AshFog.ABOVE_FOG_Z
 	Vfx.make_emissive(self)
+	LightPool.attach(self, Vector2(0, -6), 56.0, Vfx.FIRE_ORANGE, 0.65)
 
 
 ## Deepest forest floor with a lit campfire (0 = none).

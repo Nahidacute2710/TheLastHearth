@@ -47,6 +47,14 @@ func _ready() -> void:
 		seed_value = randi_range(1, 2147483646)
 	build(seed_value)
 	super._ready()
+	_add_ambient()
+
+
+## VFX batch V7: drifting ash layers (and Mine drips / Forest mist) over the whole level.
+func _add_ambient() -> void:
+	var ambient: AmbientFx = AmbientFx.new()
+	ambient.place = AmbientFx.Place.FOREST if self is AshForest else AmbientFx.Place.MINE
+	add_child(ambient)
 
 
 func get_walls() -> TileMapLayer:

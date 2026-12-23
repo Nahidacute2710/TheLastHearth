@@ -25,6 +25,7 @@ func _ready() -> void:
 	add_to_group(&"lanterns")
 	z_index = AshFog.ABOVE_FOG_Z
 	Vfx.make_emissive(self)
+	LightPool.attach(self, Vector2(0, -10), 46.0, Vfx.FIRE_YELLOW, 0.55, func() -> bool: return is_lit)
 	_interactable.interacted.connect(_on_interacted)
 	_refresh()
 

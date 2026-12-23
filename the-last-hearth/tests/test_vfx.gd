@@ -451,3 +451,56 @@ func test_skills_fall_back_to_plain_looks_in_tam() -> void:
 	check(await _use(&"fire_eye"), "fire eye")
 	check_eq(_skill_fx(), 0, "Tạm: no layered effects")
 	ArtStyle.set_use_new(true)
+
+
+func test_dungeon_air_drifts_and_the_mine_drips() -> void:
+	await _to_mine()
+	var ambient: AmbientFx = level().get_node_or_null("AmbientFx") as AmbientFx
+	check(ambient != null, "the Mine has an ambient layer")
+	if ambient == null:
+		return
+	check_eq(ambient.place, AmbientFx.Place.MINE, "Mine air")
+	check(ambient.visible, "on with Mới")
+	var layers: int = 0
+	for child: Node in ambient.get_children():
+		if child is CPUParticles2D and (child as CPUParticles2D).emitting:
+			layers += 1
+	check(layers >= 2, "several drifting layers (%d)" % layers)
+	await wait(2.5)
+	check(ambient.get_drop_count() >= 0, "drips tick")
+	var dripped: bool = false
+	for i: int in 240:
+		if ambient.get_drop_count() > 0:
+			dripped = true
+			break
+		await tree.process_frame
+	check(dripped, "water drips from the ceiling")
+	ArtStyle.set_use_new(false)
+	await tree.process_frame
+	check(not ambient.visible, "Tạm: no ambient layer")
+	ArtStyle.set_use_new(true)
+
+
+func test_flames_cast_a_flickering_pool_with_dust() -> void:
+	await _skill_room()
+	var pools: Array[Node] = tree.get_nodes_in_group(&"light_pool")
+	check(pools.size() >= 1, "the altar and lantern have light pools (%d)" % pools.size())
+	var any_burning: bool = false
+	var energies: Array[float] = []
+	for node: Node in pools:
+		var pool: LightPool = node as LightPool
+		if pool.is_burning():
+			any_burning = true
+			var light: PointLight2D = pool.get_child(0) as PointLight2D
+			for i: int in 20:
+				energies.append(light.energy)
+				await tree.process_frame
+			break
+	check(any_burning, "at least the altar burns")
+	if energies.size() > 2:
+		check(energies.max() > energies.min(), "the light flickers")
+	ArtStyle.set_use_new(false)
+	await tree.process_frame
+	for node: Node in pools:
+		check(not (node as LightPool).is_burning(), "Tạm: no light pool")
+	ArtStyle.set_use_new(true)

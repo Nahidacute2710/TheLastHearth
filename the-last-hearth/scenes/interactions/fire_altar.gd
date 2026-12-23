@@ -16,6 +16,7 @@ var _time: float = 0.0
 func _ready() -> void:
 	ArtStyle.watch(self)
 	Vfx.make_emissive(self)
+	LightPool.attach(self, Vector2(0, -20), 56.0, Vfx.FIRE_ORANGE, 0.6)
 	_interactable.interacted.connect(_on_interacted)
 	var marker: NewMarker = NewMarker.new()
 	marker.name = "NewMarker"
