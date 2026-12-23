@@ -93,6 +93,7 @@ func _tick(delta: float) -> void:
 			cooldown_left = weapon.special_cooldown
 			EventBus.sfx_requested.emit(&"ground_slam")
 			EventBus.screen_shake_requested.emit(SHAKE)
+			Vfx.heavy_hit_sound()
 		Stage.WAVE:
 			_shape.radius = RADIUS
 			_hit_wave()

@@ -232,6 +232,7 @@ func _on_chain_finished(spots: Array[Vector2]) -> void:
 	if not spots.is_empty():
 		EventBus.sfx_requested.emit(&"barrel_blast")
 		EventBus.screen_shake_requested.emit(SHAKE_BLAST)
+		Vfx.heavy_hit_sound()
 	for spot: Vector2 in spots:
 		_blast(spot)
 
@@ -260,6 +261,7 @@ func _on_fuse_burnt() -> void:
 	fuse_ended.emit(false)
 	EventBus.sfx_requested.emit(&"barrel_blast")
 	EventBus.screen_shake_requested.emit(SHAKE_BLAST)
+	Vfx.heavy_hit_sound()
 	for spot: Vector2 in spots:
 		_blast(spot)
 

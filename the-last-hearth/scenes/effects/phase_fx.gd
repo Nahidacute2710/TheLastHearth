@@ -24,6 +24,7 @@ var _age: float = 0.0
 static func play(enemy: Node2D, number: int) -> PhaseFx:
 	if not Vfx.enabled() or enemy == null or not enemy.is_inside_tree():
 		return null
+	EventBus.sfx_requested.emit(&"boss_phase")
 	var parent: Node = enemy.get_parent()
 	var wave: PhaseFx = PhaseFx.new()
 	wave.position = (parent as Node2D).to_local(enemy.global_position) if parent is Node2D else enemy.global_position

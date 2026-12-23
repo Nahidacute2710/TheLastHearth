@@ -449,6 +449,7 @@ func _go_active(weapon: WeaponData) -> void:
 	last_step_index = _step_index
 	if _step_charge_level >= 3:
 		EventBus.screen_shake_requested.emit(SHAKE_CHARGE_3)
+		Vfx.heavy_hit_sound()
 	# C4.2 Ringing Anvil: a top-level hammer charge leaves a hot ring where it lands.
 	if _step_charge_level >= 3 and GameState.blessings.leaves_hot_ring():
 		BlessingZone.spawn(_hitbox.global_position, 32.0, 2.0, 1, 0.0, owner as Node2D)

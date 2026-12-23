@@ -64,6 +64,15 @@ static func enabled() -> bool:
 
 ## Slow motion for `seconds` of real time (boss death, phase change), then normal speed again.
 ## Only for moments where the fight pauses anyway (a boss dying or roaring, invulnerable).
+## VFX V8: the two extra layers under a very heavy hit (a low thump + a high crack), on top of
+## the hit's own sound. Same hits as the optional screen shake. "Mới" only.
+static func heavy_hit_sound() -> void:
+	if not enabled():
+		return
+	EventBus.sfx_requested.emit(&"impact_heavy_low")
+	EventBus.sfx_requested.emit(&"impact_heavy_high")
+
+
 static func slow_motion(seconds: float, scale: float) -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	if tree == null or not enabled():

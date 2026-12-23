@@ -125,6 +125,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_wood_placeholder.wav" id="123_pickup_wood"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_soft_placeholder.wav" id="124_pickup_soft"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_pickup_quest_placeholder.wav" id="125_pickup_quest"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_impact_heavy_low_placeholder.wav" id="126_impact_heavy_low"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_impact_heavy_high_placeholder.wav" id="127_impact_heavy_high"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_phase_placeholder.wav" id="128_boss_phase"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_memory_mote_placeholder.wav" id="129_memory_mote"]
 
 [resource]
 script = ExtResource("1_script")
@@ -252,6 +256,12 @@ sounds = Dictionary[StringName, AudioStream]({
 &"pickup_ore": ExtResource("122_pickup_ore"),
 &"pickup_wood": ExtResource("123_pickup_wood"),
 &"pickup_soft": ExtResource("124_pickup_soft"),
-&"pickup_quest": ExtResource("125_pickup_quest")
+&"pickup_quest": ExtResource("125_pickup_quest"),
+&"impact_heavy_low": ExtResource("126_impact_heavy_low"),
+&"impact_heavy_high": ExtResource("127_impact_heavy_high"),
+&"boss_phase": ExtResource("128_boss_phase"),
+&"memory_mote": ExtResource("129_memory_mote")
 })
-volume_db = Dictionary[StringName, float]({})
+volume_db = Dictionary[StringName, float]({
+&"memory_mote": -8.0
+})

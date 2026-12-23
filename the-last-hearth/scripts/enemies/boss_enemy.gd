@@ -86,7 +86,8 @@ func _ready() -> void:
 	_setup_slam_shape()
 	_body_hitbox.attacker = self
 	_body_hitbox.hit_landed.connect(func(_hurtbox: HurtboxComponent) -> void:
-		EventBus.screen_shake_requested.emit(SHAKE_CHARGE))
+		EventBus.screen_shake_requested.emit(SHAKE_CHARGE)
+		Vfx.heavy_hit_sound())
 	_body_hitbox.damage = _boss.attack_damage
 	_body_hitbox.knockback_force = _boss.attack_knockback
 	_charge_line.visible = false
@@ -356,6 +357,7 @@ func _release_attack() -> void:
 			_slam_hitbox.activate(SLAM_ACTIVE_TIME)
 			EventBus.sfx_requested.emit(_boss.slam_sfx)
 			EventBus.screen_shake_requested.emit(SHAKE_SLAM)
+			Vfx.heavy_hit_sound()
 			_leave_slam_marks()
 			_change_state(State.ATTACK)
 		Attack.CHARGE:
@@ -377,6 +379,7 @@ func _end_charge(hit_wall: bool) -> void:
 		_stun_time = _boss.wall_stun_time
 		_change_state(State.STUNNED)
 		EventBus.screen_shake_requested.emit(SHAKE_CHARGE)
+		Vfx.heavy_hit_sound()
 		GroundMark.spawn(get_parent(), global_position + _charge_direction * 10.0, GroundMark.Kind.RUBBLE, 12.0, MARK_TIME)
 		EventBus.sfx_requested.emit(_boss.stun_sfx)
 	elif phase >= 2:

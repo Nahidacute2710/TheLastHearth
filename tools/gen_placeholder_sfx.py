@@ -1055,6 +1055,60 @@ def pickup_quest(rng):
     return notes([(784, 0.07), (988, 0.07), (1319, 0.16)], volume=0.35, decay=6.0)
 
 
+def impact_heavy_low(rng):
+    # VFX V8: low layer under very heavy hits, a short sub thump with a dark rumble tail.
+    length = 0.45
+    out, last = [], 0.0
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        freq = 70.0 - 30.0 * (t / length)
+        body = math.sin(2 * math.pi * freq * t) * math.exp(-t * 9)
+        last += 0.04 * (noise(rng) - last)
+        out.append((body * 0.9 + last * 2.5 * math.exp(-t * 5)) * envelope(t, length, 0.002, 0.25))
+    return out
+
+
+def impact_heavy_high(rng):
+    # VFX V8: bright layer on top of very heavy hits, a cracking snap with a metallic ring.
+    length = 0.3
+    out = []
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        crack = noise(rng) * math.exp(-t * 45)
+        ring = (tone(1850.0, t) * 0.5 + tone(2730.0, t) * 0.3) * math.exp(-t * 14)
+        out.append((crack * 0.7 + ring * 0.35) * envelope(t, length, 0.001, 0.15))
+    return out
+
+
+def boss_phase(rng):
+    # VFX V8: boss phase change, a rising dark swell that bursts into a low boom.
+    length = 1.2
+    out, last = [], 0.0
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        rise = min(1.0, t / 0.7)
+        freq = 55.0 + 55.0 * rise
+        swell = (tone(freq, t, "saw") * 0.35 + tone(freq * 1.5, t) * 0.2) * rise
+        boom = 0.0
+        if t > 0.7:
+            u = t - 0.7
+            last += 0.05 * (noise(rng) - last)
+            boom = math.sin(2 * math.pi * 48.0 * u) * math.exp(-u * 6) + last * 2.0 * math.exp(-u * 4)
+        out.append((swell * (1.0 if t < 0.7 else math.exp(-(t - 0.7) * 10)) + boom) * envelope(t, length, 0.05, 0.3) * 0.7)
+    return out
+
+
+def memory_mote(rng):
+    # VFX V8: a memory mote rising, a soft far-away bell (quiet, long, gentle attack).
+    length = 1.6
+    out = []
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        bell = tone(1318.5, t) * 0.5 + tone(1975.5, t) * 0.25 + tone(3290.0, t) * 0.08
+        out.append(bell * math.exp(-t * 2.6) * envelope(t, length, 0.03, 0.6) * 0.3)
+    return out
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -1180,6 +1234,10 @@ SOUNDS = {
     "pickup_wood": pickup_wood,
     "pickup_soft": pickup_soft,
     "pickup_quest": pickup_quest,
+    "impact_heavy_low": impact_heavy_low,
+    "impact_heavy_high": impact_heavy_high,
+    "boss_phase": boss_phase,
+    "memory_mote": memory_mote,
 }
 
 

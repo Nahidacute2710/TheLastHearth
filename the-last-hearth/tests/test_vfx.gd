@@ -504,3 +504,35 @@ func test_flames_cast_a_flickering_pool_with_dust() -> void:
 	for node: Node in pools:
 		check(not (node as LightPool).is_burning(), "Tạm: no light pool")
 	ArtStyle.set_use_new(true)
+
+
+func test_heavy_sounds_exist_and_layer_only_on_heavy_hits() -> void:
+	var library: SfxLibrary = load("res://data/audio/sfx_library.tres") as SfxLibrary
+	for id: StringName in [&"impact_heavy_low", &"impact_heavy_high", &"boss_phase", &"memory_mote"]:
+		check(library.get_stream(id) != null, "sound %s exists" % id)
+	check(library.volume_db.get(&"memory_mote", 0.0) < 0.0, "the memory bell is quiet")
+	var heard: Array[StringName] = []
+	var listen: Callable = func(id: StringName) -> void: heard.append(id)
+	EventBus.sfx_requested.connect(listen)
+	Vfx.heavy_hit_sound()
+	check(heard.has(&"impact_heavy_low") and heard.has(&"impact_heavy_high"), "heavy hit: low + high layers")
+	heard.clear()
+	ArtStyle.set_use_new(false)
+	Vfx.heavy_hit_sound()
+	check(heard.is_empty(), "Tạm: no extra layers")
+	ArtStyle.set_use_new(true)
+	EventBus.sfx_requested.disconnect(listen)
+
+
+func test_boss_phase_plays_its_own_sound() -> void:
+	var heard: Array[StringName] = []
+	var listen: Callable = func(id: StringName) -> void: heard.append(id)
+	EventBus.sfx_requested.connect(listen)
+	await _skill_room()
+	var dummy: Node2D = Node2D.new()
+	level().add_child(dummy)
+	PhaseFx.play(dummy, 2)
+	check(heard.has(&"boss_phase"), "phase change sound")
+	EventBus.sfx_requested.disconnect(listen)
+	await wait(0.6)
+	dummy.queue_free()
