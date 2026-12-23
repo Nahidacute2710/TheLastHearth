@@ -222,7 +222,7 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 |---|---|---|---|
 | **Mỏ Bỏ Hoang** | Vương triều Vael đào tìm **Than Gốc** để nuôi một "Ngọn Lửa Không Tắt". Thợ mỏ ở dưới sâu gần tro nhất, thành **những Kẻ Rỗng đầu tiên**. Quản Đốc vẫn bắt đào, đã quên vì sao. | Sổ Ca thợ mỏ (4 trang, thợ quên dần), Lệnh Vael, 2 khắc đá, 3 Mảnh Ký Ức (tuổi thơ ở quán, đêm phải rời đi) | móc đèn khắc "Y." (3-S); mẩu thư xin cho thợ lên nghỉ (2-9, sau demo) |
 | **Rừng Tro** | Người Vael **đốt rừng** để chặn tro lan. Lão Gạc là thần giữ rừng, dập lửa bằng gạc mình và bị lửa ăn vào. | biên bản đốt rừng, Mảnh Ký Ức Rừng (Maren đi theo ai đó dọc Đường Tro, đếm đèn) | **dấu đèn lồng** dọc Đường Tro, Đèn Lồng Vỡ |
-| **Tàn Tích** (sau này) | Kinh đô cũ, **Hội Người Giữ Lửa**. Nghi lễ thắp Ngọn Lửa Không Tắt bằng Than Gốc **thất bại**: lửa "nuốt" ký ức người dự lễ, sinh ra Tro Lặng. | sổ của Hội, danh sách người giữ lửa (có một cái tên quen) | huy hiệu Hội có tên Ysolde |
+| **Tàn Tích** (sau này) | Kinh đô cũ, **Hội Người Giữ Lửa**. Nghi lễ thắp Ngọn Lửa Không Tắt bằng Than Gốc **thất bại**: lửa "nuốt" ký ức người dự lễ, sinh ra Tro Lặng. | sổ của Hội, danh sách người giữ lửa (có một cái tên quen) | huy hiệu học trò của Hội, mặt sau chỉ khắc "Y." (chốt 2026-12-23; danh sách Hội ghi "Y—") |
 | **Tầng hầm** (cuối) | Ngọn Lửa Gốc của quán là mẩu cuối của ngọn lửa cũ, đã được thuần. Ysolde xuống dưới giữ phong ấn. | Ysolde. Ở đây, và **chỉ ở đây**, quan hệ bà cháu được nói ra. | — |
 
 ### 5.3 Câu ký ức của Tàn Lửa (bản nháp)
@@ -297,6 +297,7 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | 0.14 | Mục 5.2: dấu vết Ysolde ở Tàn Tích là huy hiệu chỉ khắc "Y." (chủ dự án chốt) |
 | 2026-12-17 | 0.13 | C5.3: 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng (bản nháp); mẩu thư ký "Y." dời sang 3-R |
 | 2026-12-12 | 0.12 | C4.3: Sổ Ký Ức, chữ mục 5.3–5.5 vào game |
 | 2026-12-11 | 0.11 | C0: mục 5 chủ đề Lửa = Ký Ức, mạch 4 khu, câu ký ức Tàn Lửa, đồ cốt truyện Mỏ (EN + VI), Mảnh Ký Ức Mỏ 1–3, Sổ Ký Ức (bản nháp) |

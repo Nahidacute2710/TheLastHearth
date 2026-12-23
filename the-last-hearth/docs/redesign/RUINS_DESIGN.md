@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Thiết kế khu 3: Tàn Tích (bản nháp)
 
-> Trạng thái: **ĐỀ XUẤT** (Claude viết 2026-12-18, Lô Hoàn Thiện P5). **Chỉ là tài liệu, chưa có code.** Claude (chat) và chủ dự án duyệt trước khi làm. Mọi con số là 🧪. Câu hỏi cần chốt ở mục 10.
+> Trạng thái: **ĐỀ XUẤT** (Claude viết 2026-12-18, Lô Hoàn Thiện P5). **Chỉ là tài liệu, chưa có code** (làm sau buổi chơi thử). 12 câu hỏi ở mục 10 **✅ ĐÃ CHỐT** bởi chủ dự án ngày 2026-12-23 (cột "Đã chốt"). Mọi con số là 🧪.
 > Theo chuẩn của [MINE_LEVEL_DESIGN.md](MINE_LEVEL_DESIGN.md) (Mỏ) và mục 7.1 của file đó (Rừng Tro). Liên quan: [BOSSES.md](BOSSES.md) (nguyên tắc boss), [SKILLS.md](SKILLS.md) (chướng ngại theo kỹ năng), [WEAPONS.md](WEAPONS.md), [UNLOCKS.md](UNLOCKS.md), [STORY_BIBLE.md](../STORY_BIBLE.md) mục 0 và mục 5.
 
 ## 0. Tóm tắt một trang
@@ -227,13 +227,13 @@ T3-01 → T3-02 → T3-03 → T3-06 → T3-07 → T3-08 → T3-10 → T3-11 → 
 ### 5.3 Pha 2 (70–35 %) — Tro Nuốt Tên
 
 - Chuyển pha: ông dập cả 4 lò bằng tay, phòng tối đi, tro rơi dày.
-- **Vòng lặp (chu kỳ ~18 s):** ông **thổi tro** thành một đợt sóng xám chậm qua phòng. Bị sóng chạm thì Maren nhận một **Dấu Tro** (biểu tượng xám nhỏ trên đầu, tối đa 3). Đủ 3 Dấu Tro thì **một ô kỹ năng bị "quên" 5 s** (ô xám đi, có viền tro, tiếng thì thầm). Đứng trong vòng sáng của **lò đang cháy** 1 s xóa hết Dấu Tro.
+- **Vòng lặp (chu kỳ ~18 s):** ông **thổi tro** thành một đợt sóng xám chậm qua phòng. Bị sóng chạm thì Maren nhận một **Dấu Tro** (biểu tượng xám nhỏ trên đầu, tối đa 3). Đủ 3 Dấu Tro thì **một ô kỹ năng bị "quên" 3 s** (có báo trước 1 s) (ô xám đi, có viền tro, tiếng thì thầm). Đứng trong vòng sáng của **lò đang cháy** 1 s xóa hết Dấu Tro.
 - **Cửa sổ:** mỗi chu kỳ ông **thắp lại 1 lò ngẫu nhiên** để tự sưởi (lò lóe sáng, có vạch chấm từ ông tới lò). Đánh ông trong lúc ông sưởi (đứng trong vòng sáng lò, 3 s) thì ông **bị chính lửa đó đốt**: choáng 2,5 s và lò tắt. Bỏ lỡ: ông hồi 4 % máu (không vượt vạch pha).
 - Gọi **2 Người Giữ Lửa Rỗng** (áo choàng, đánh như Lính Gác không khiên) mỗi 20 s, trồi cách Maren 80–120 px.
 - Đòn mới: **Gậy Lễ 4 nhát** (thêm nhát đập xoay), **Bước Lễ đôi** (nhắm lại giữa 2 lần).
 - Đòn giả mới: **giả thổi tro**: hít vào, ngực phồng, không lóe, rồi đánh Gậy Lễ thật.
 - Câu gợi ý lần đầu: "Tro làm mình quên. Đứng gần lửa thì nhớ lại."
-- Ghi chú công bằng: ô bị quên chỉ 5 s, mỗi lần chỉ 1 ô, và luôn có ít nhất 1 lò sáng trong phòng để xóa dấu (Q5 nếu chủ dự án thấy khó chịu: đổi thành chậm 20 % thay vì quên ô).
+- Ghi chú công bằng: **✅ chốt 2026-12-23 (Q5): ô bị quên chỉ 3 s, mỗi lần chỉ 1 ô, có báo trước** (Dấu Tro thứ 3 nhấp nháy trên đầu + ô sắp bị quên rung viền xám 1 s trước khi tắt); luôn có ít nhất 1 lò sáng trong phòng để xóa dấu.
 
 ### 5.4 Pha 3 (35–0 %) — Ngọn Lửa Không Tắt
 
@@ -335,20 +335,20 @@ Văn bản dưới đây là **bản nháp** (EN sẽ viết khi duyệt nội d
 
 ## 10. Câu hỏi cần chủ dự án chốt
 
-| # | Câu hỏi | Đề xuất của Claude |
-|---|---|---|
-| Q1 | Tàn Tích mở khi nào? | sau khi hạ Lão Gạc Tro **và** lửa cấp 7. Không mở ở bản demo. |
-| Q2 | Phần thưởng quay lại khu cũ: "Tàn Lửa Thức Tỉnh" (mục 7.2) hay thêm kỹ năng thứ 11–12? | Thức Tỉnh: không thêm phím, không đổi cân bằng chiến đấu đã chơi thử, có lý do quay lại cả Mỏ lẫn Rừng. |
-| Q3 | Có thêm vũ khí thứ 5 (Gậy Rước Lửa) không? | chưa thêm; dùng bản vẽ cấp 3 cho 4 vũ khí. Xét lại sau khi chơi thử Tàn Tích. |
-| Q4 | Huy hiệu khắc "Y." hay khắc đầy đủ tên? STORY_BIBLE 5.2 ghi "huy hiệu Hội có tên Ysolde", nhưng mục 0 chỉ cho tên xuất hiện ở chữ ký thư. | khắc "Y." và danh sách ghi "Y—". Người chơi tự nối với chữ ký "— Ysolde" ở thư túi thư. Sửa STORY_BIBLE 5.2 cho khớp. |
-| Q5 | Pha 2 boss "quên một ô kỹ năng 5 s" có quá khó chịu? | giữ (đúng chủ đề Tro = Quên, có cách xóa rõ ràng); bot đo, nếu tỉ lệ thắng thấp thì đổi thành chậm 20 %. |
-| Q6 | Pha 3 cần nhớ thứ tự 4 cột. Có thêm số thứ tự khi bật "Gợi ý" không? | có, cho người chơi khó nhớ/khó nghe; mặc định tắt số. |
-| Q7 | Máu khởi điểm: boss 340, mini-boss 90 / 110 / 130? | dùng làm điểm bắt đầu, chỉnh theo bot boss như C3/C5 (mục tiêu kiểu thường thắng 3/6 trong 5 lượt với boss, 4/6 trong 3 lượt với mini-boss). |
-| Q8 | Tàn Tích có nguyên liệu và món riêng không (ví dụ Sáp Nến Hội, Thảo Mộc Đền)? Có khách mới gắn với khu này (một học giả đi tìm kinh đô)? | có 1 nguyên liệu + 2 món + 1 khách, nhưng làm ở lô riêng sau, không nằm trong lô dựng màn. |
-| Q9 | Than Gốc Vỡ (rơi từ boss) có dùng cho lửa cấp 8 không? | chưa; để dành cho khu Tầng Hầm quyết định. |
-| Q10 | Tầng Hầm mở từ trong quán (cầu thang hầm) hay đi thẳng từ Đường Than Gốc? | từ quán: đúng câu "tầng hầm sẽ là nơi cuối cùng", và lần đầu bước xuống là ở nhà. |
-| Q11 | Tên tiếng Anh: Tàn Tích Vael = **Vael Ruins**, Hội Người Giữ Lửa = **Hearthkeepers**, Chủ Lễ Rỗng = **The Hollow Celebrant**, Kẻ Chép Tên = **The Name-Scribe**, Đội Trưởng Cấm Vệ = **Hollow Guard-Captain**, Người Rước Đuốc = **The Torchbearer**? | dùng các tên này nếu không có ý khác. |
-| Q12 | Quái Tượng Canh (chỉ đi khi Maren không nhắm vào) có giữ không? | giữ thử ở tầng 1–2; bỏ được mà không ảnh hưởng gì khác. |
+| # | Câu hỏi | Đề xuất của Claude | Đã chốt (2026-12-23) |
+|---|---|---|---|
+| Q1 | Tàn Tích mở khi nào? | sau khi hạ Lão Gạc Tro **và** lửa cấp 7. Không mở ở bản demo. | ✅ đồng ý |
+| Q2 | Phần thưởng quay lại khu cũ: "Tàn Lửa Thức Tỉnh" (mục 7.2) hay thêm kỹ năng thứ 11–12? | Thức Tỉnh: không thêm phím, không đổi cân bằng chiến đấu đã chơi thử, có lý do quay lại cả Mỏ lẫn Rừng. | ✅ Tàn Lửa Thức Tỉnh, không thêm kỹ năng mới |
+| Q3 | Có thêm vũ khí thứ 5 (Gậy Rước Lửa) không? | chưa thêm; dùng bản vẽ cấp 3 cho 4 vũ khí. Xét lại sau khi chơi thử Tàn Tích. | ✅ chưa thêm vũ khí thứ 5 |
+| Q4 | Huy hiệu khắc "Y." hay khắc đầy đủ tên? STORY_BIBLE 5.2 ghi "huy hiệu Hội có tên Ysolde", nhưng mục 0 chỉ cho tên xuất hiện ở chữ ký thư. | khắc "Y." và danh sách ghi "Y—". Người chơi tự nối với chữ ký "— Ysolde" ở thư túi thư. Sửa STORY_BIBLE 5.2 cho khớp. | ✅ chỉ khắc "Y."; STORY_BIBLE 5.2 đã sửa |
+| Q5 | Pha 2 boss "quên một ô kỹ năng 5 s" có quá khó chịu? | giữ (đúng chủ đề Tro = Quên, có cách xóa rõ ràng); bot đo, nếu tỉ lệ thắng thấp thì đổi thành chậm 20 %. | ✅ giảm còn 3 s, chỉ 1 ô, có báo trước |
+| Q6 | Pha 3 cần nhớ thứ tự 4 cột. Có thêm số thứ tự khi bật "Gợi ý" không? | có, cho người chơi khó nhớ/khó nghe; mặc định tắt số. | ✅ có hiện số thứ tự khi bật Gợi ý |
+| Q7 | Máu khởi điểm: boss 340, mini-boss 90 / 110 / 130? | dùng làm điểm bắt đầu, chỉnh theo bot boss như C3/C5 (mục tiêu kiểu thường thắng 3/6 trong 5 lượt với boss, 4/6 trong 3 lượt với mini-boss). | ✅ đồng ý (🧪) |
+| Q8 | Tàn Tích có nguyên liệu và món riêng không (ví dụ Sáp Nến Hội, Thảo Mộc Đền)? Có khách mới gắn với khu này (một học giả đi tìm kinh đô)? | có 1 nguyên liệu + 2 món + 1 khách, nhưng làm ở lô riêng sau, không nằm trong lô dựng màn. | ✅ để lô sau |
+| Q9 | Than Gốc Vỡ (rơi từ boss) có dùng cho lửa cấp 8 không? | chưa; để dành cho khu Tầng Hầm quyết định. | ✅ dùng cho lửa cấp 8 |
+| Q10 | Tầng Hầm mở từ trong quán (cầu thang hầm) hay đi thẳng từ Đường Than Gốc? | từ quán: đúng câu "tầng hầm sẽ là nơi cuối cùng", và lần đầu bước xuống là ở nhà. | ✅ mở từ cầu thang trong quán |
+| Q11 | Tên tiếng Anh: Tàn Tích Vael = **Vael Ruins**, Hội Người Giữ Lửa = **Hearthkeepers**, Chủ Lễ Rỗng = **The Hollow Celebrant**, Kẻ Chép Tên = **The Name-Scribe**, Đội Trưởng Cấm Vệ = **Hollow Guard-Captain**, Người Rước Đuốc = **The Torchbearer**? | dùng các tên này nếu không có ý khác. | ✅ dùng tên Claude đề xuất |
+| Q12 | Quái Tượng Canh (chỉ đi khi Maren không nhắm vào) có giữ không? | giữ thử ở tầng 1–2; bỏ được mà không ảnh hưởng gì khác. | ✅ giữ Tượng Canh |
 
 ## 11. Ước lượng khi làm (để lập kế hoạch, chưa làm)
 
@@ -368,4 +368,5 @@ Dùng lại: `FixedDungeon`, `BossEnemy` / `BossLoop` / `AttackGlint`, `MiniBoss
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | 0.2 | Chủ dự án chốt 12 câu hỏi mục 10; Pha 2 quên ô 3 s có báo trước |
 | 2026-12-18 | 0.1 | Lô Hoàn Thiện P5: bản nháp khu 3 Tàn Tích (3 tầng 38 phòng + 3 bí mật, 4 câu đố, 5 quái, 3 mini-boss 2 pha, boss Chủ Lễ Rỗng 3 pha, Ấn Hội + Thức Tỉnh để quay lại Mỏ/Rừng, 10 đồ cốt truyện, kết nối tầng hầm, 12 câu hỏi) |
