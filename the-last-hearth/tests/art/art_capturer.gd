@@ -16,6 +16,7 @@ func _run() -> void:
 	var state: Node = get_tree().root.get_node("GameState")
 	var settings: Node = get_tree().root.get_node("SaveManager")
 	settings.call(&"set_show_hints", false)
+	state.call(&"equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
 	router.call(&"go_to", &"dungeon")
 	await _wait(1.5)
 	var level: Node2D = router.call(&"get_current_level") as Node2D
@@ -24,6 +25,8 @@ func _run() -> void:
 		await _stage(scene, level, player)
 		await _shoot(scene + "_new", true)
 		await _shoot(scene + "_placeholder", false)
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+		_maren_pose = []
 	settings.call(&"set_new_art", true)
 	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
 	get_tree().quit(0)
@@ -36,12 +39,23 @@ func _stage(scene: String, level: Node2D, player: Node2D) -> void:
 		"1_02_fight":
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-02"))
 			var miner: Node2D = _nearest_enemy(level, rect)
-			player.global_position = miner.global_position + Vector2(-22, 6) if miner != null else rect.get_center()
+			player.global_position = miner.global_position + Vector2(-30, 2) if miner != null else rect.get_center()
 			player.reset_physics_interpolation()
-			await _wait(0.5)
-			Input.action_press(&"attack")
-			await _wait(0.12)
-			Input.action_release(&"attack")
+			# Staged pose: the miner frozen at the top of its wind-up (facing Maren), Maren mid-swing.
+			if miner != null:
+				miner.process_mode = Node.PROCESS_MODE_DISABLED
+				miner.set(&"state", Enemy.State.WINDUP)
+				miner.set(&"target", player)
+			await _wait(0.2)
+			# Maren posed mid-swing (pickaxe combo step 1, strike frame) for the shot.
+			player.process_mode = Node.PROCESS_MODE_DISABLED
+			_maren_pose = [&"pick1_side", 1]
+			if miner != null:
+				var art: AnimatedSprite2D = miner.get_node("Sprite").get_node_or_null(^"ArtSprite") as AnimatedSprite2D
+				if art != null:
+					art.call(&"refresh")
+					art.frame = art.sprite_frames.get_frame_count(art.animation) - 1
+					art.pause()
 		"1_03_chest":
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-03"))
 			var chest: Node2D = null
@@ -91,10 +105,23 @@ func _nearest_enemy(level: Node2D, rect: Rect2) -> Node2D:
 	return null
 
 
+## [animation, frame] Maren's art is posed in for the next shots (empty: as the game draws her).
+var _maren_pose: Array = []
+
+
 func _shoot(file: String, new_art: bool) -> void:
 	get_tree().root.get_node("SaveManager").call(&"set_new_art", new_art)
 	var paused: bool = get_tree().paused
 	get_tree().paused = true
+	await _frames(1)
+	# Posed after the swapper's own refresh, which would put the game's state back.
+	var maren: Node = get_tree().root.find_child("Player", true, false)
+	var maren_art: AnimatedSprite2D = maren.get_node("Sprite").get_node_or_null(^"ArtSprite") as AnimatedSprite2D if maren != null else null
+	if maren_art != null and not _maren_pose.is_empty():
+		maren_art.play(_maren_pose[0])
+		maren_art.frame = _maren_pose[1]
+		maren_art.flip_h = false
+		maren_art.pause()
 	await _frames(3)
 	var image: Image = get_viewport().get_texture().get_image()
 	image.save_png(out_dir.path_join(file + ".png"))

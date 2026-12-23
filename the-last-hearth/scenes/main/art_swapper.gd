@@ -55,6 +55,9 @@ func _on_node_added(node: Node) -> void:
 		if sprite.texture == null:
 			return
 		if ArtStyle.SPRITE_FRAMES.has(sprite.texture.resource_path) or ArtStyle.TEXTURES.has(sprite.texture.resource_path):
+			# The training dummy borrows the miner placeholder but must not walk and swing like one.
+			if sprite.owner != null and sprite.owner.scene_file_path in ArtStyle.KEEP_PLACEHOLDER_SCENES:
+				return
 			_register(sprite)
 	elif node is TileMapLayer:
 		var layer: TileMapLayer = node as TileMapLayer

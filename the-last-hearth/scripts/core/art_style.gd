@@ -14,6 +14,8 @@ const SPRITE_FRAMES: Dictionary[String, String] = {
 	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": "res://assets/enemies/hollow_miner/enm_hollow_miner_frames.tres",
 }
 ## Placeholder texture -> new texture of the same canvas (static sprites).
+## Scenes whose sprites share a placeholder with drawn art but have no art of their own yet.
+const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
 const TEXTURES: Dictionary[String, String] = {
 	"res://assets/environments/mine/env_coal_vein_placeholder.png": "res://assets/environments/mine/env_coal_vein.png",
 }

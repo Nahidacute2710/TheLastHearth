@@ -63,7 +63,7 @@ def build(pxl):
         folder = os.path.dirname(os.path.join(ROOT, pxl.out))
         prefix = os.path.basename(pxl.out)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_sprite_frames.py"), folder,
-                        "--prefix", prefix, "--frame", f"{w}x{h}"], check=True, stdout=subprocess.DEVNULL)
+                        "--prefix", prefix, "--frame", f"{w}x{h}"] + [a for item in pxl.fps for a in ("--fps", item)], check=True, stdout=subprocess.DEVNULL)
         return outs
     raise ValueError(f"{pxl.asset}: unknown kind {pxl.kind}")
 

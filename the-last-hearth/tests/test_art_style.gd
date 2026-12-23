@@ -208,3 +208,36 @@ func test_maren_art_follows_state_and_combo_steps() -> void:
 	await tree.process_frame
 	check(sprite.get_node_or_null(NodePath(ArtSwapper.ART_CHILD)) == null, "Tạm: art child removed")
 	check_eq(sprite.self_modulate.a, 1.0, "Tạm: placeholder Maren back")
+
+
+func test_hollow_miner_art_reads_windup_and_crumbles() -> void:
+	await start_main()
+	router().call("go_to", &"dungeon")
+	await wait(0.8)
+	var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+	level().add_child(miner)
+	miner.global_position = player().global_position + Vector2(120, 0)
+	var dummy: Node2D = (load("res://scenes/enemies/training_dummy.tscn") as PackedScene).instantiate() as Node2D
+	level().add_child(dummy)
+	dummy.global_position = player().global_position + Vector2(-120, 0)
+	await wait_physics(3)
+	var anim: SpriteAnimator = miner.get_node("Sprite").get_node_or_null(NodePath(ArtSwapper.ART_CHILD)) as SpriteAnimator
+	check(anim != null, "the miner gets the animated art")
+	check(dummy.get_node("Sprite").get_node_or_null(NodePath(ArtSwapper.ART_CHILD)) == null, "the dummy keeps its placeholder")
+	if anim == null:
+		return
+	for action: String in ["idle", "walk", "windup", "attack", "stunned", "hurt"]:
+		for dir: String in ["down", "up", "side"]:
+			check(anim.sprite_frames.has_animation(StringName("%s_%s" % [action, dir])), "%s_%s" % [action, dir])
+	check(anim.sprite_frames.has_animation(&"death"), "death")
+	miner.state = Enemy.State.WINDUP
+	anim.refresh()
+	check(str(anim.animation).begins_with("windup"), "wind-up pose: %s" % anim.animation)
+	check(not anim.sprite_frames.get_animation_loop(anim.animation), "the wind-up holds its last frame")
+	miner.state = Enemy.State.STUNNED
+	anim.refresh()
+	check(str(anim.animation).begins_with("stunned"), "stunned: %s" % anim.animation)
+	miner.get_node("Health").call("take_damage", 999)
+	await wait_physics(2)
+	if is_instance_valid(anim):
+		check_eq(anim.animation, &"death", "crumbles to ash")

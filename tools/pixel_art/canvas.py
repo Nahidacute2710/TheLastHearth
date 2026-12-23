@@ -208,6 +208,7 @@ class PxlFile:
         self.size = size
         self.cols = cols
         self.cells = []  # (name, Canvas)
+        self.fps = []  # "action=N" overrides for kind=sheet (line "@fps death=20 ...")
 
     def add(self, name, canvas):
         if (canvas.w, canvas.h) != self.size:
@@ -251,6 +252,7 @@ class PxlFile:
             cells.append((name, Canvas.from_rows(rows)))
         w, h = (int(v) for v in meta["size"].split("x"))
         out = PxlFile(meta["asset"], meta["kind"], meta["out"], (w, h), int(meta.get("cols", 0)))
+        out.fps = [item for item in meta.get("fps", "").split() if "=" in item]
         for n, c in cells:
             out.add(n, c)
         return out
