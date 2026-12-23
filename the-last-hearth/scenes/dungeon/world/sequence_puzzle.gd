@@ -34,6 +34,7 @@ var _lit: Array[bool] = []
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	if mode == Mode.LANTERNS:
 		z_index = AshFog.ABOVE_FOG_Z
 	for i: int in part_offsets.size():
@@ -123,6 +124,10 @@ func _draw() -> void:
 		var symbol: int = part_symbols[i] if i < part_symbols.size() else 0
 		var on: bool = is_solved() or _lit[i]
 		if mode == Mode.LAMPS:
+			var lamp: String = "res://assets/environments/mine/env_puzzle_lamp_%s.png" % ("on_%d" % (symbol % 4) if on else "off")
+			if ArtStyle.draw(self, lamp, at + Vector2(-8, -33)):
+				_draw_symbol(at + Vector2(0, 4), symbol)
+				continue
 			draw_rect(Rect2(at + Vector2(-3, -14), Vector2(6, 12)), Color(0.3, 0.25, 0.2))
 			draw_circle(at + Vector2(0, -16), 5.0, LAMP_COLORS[symbol % LAMP_COLORS.size()] if on else Color(0.2, 0.18, 0.16))
 			_draw_symbol(at + Vector2(0, 4), symbol)

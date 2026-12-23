@@ -14,6 +14,7 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	_interactable.interacted.connect(_on_interacted)
 	var marker: NewMarker = NewMarker.new()
 	marker.name = "NewMarker"
@@ -53,8 +54,9 @@ func _on_interacted(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-8, -10, 16, 10), STONE_COLOR)
-	draw_rect(Rect2(-10, -12, 20, 3), STONE_DARK)
+	if not ArtStyle.draw(self, "res://assets/environments/tavern/env_fire_altar.png", Vector2(-16, -30)):
+		draw_rect(Rect2(-8, -10, 16, 10), STONE_COLOR)
+		draw_rect(Rect2(-10, -12, 20, 3), STONE_DARK)
 	var flicker: float = 1.0 + 0.15 * sin(_time * 9.0)
 	draw_circle(Vector2(0, -16), 4.0 * flicker, FLAME_COLOR)
 	draw_circle(Vector2(0, -15), 2.0 * flicker, FLAME_CORE)

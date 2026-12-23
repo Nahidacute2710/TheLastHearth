@@ -12,6 +12,7 @@ extends StaticBody2D
 signal smashed
 
 const SIZE: Vector2 = Vector2(30.0, 18.0)
+const ART_PATH: String = "res://assets/environments/mine/env_foreman_furnace_%s.png"
 const HURT_GROW: float = 4.0
 const BODY_COLOR: Color = Color(0.22, 0.2, 0.22)
 const GLOW_COLOR: Color = Color(1.0, 0.45, 0.1)
@@ -44,6 +45,7 @@ var _hurtbox: HurtboxComponent = null
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	collision_layer = 1
 	collision_mask = 0
 	var body: CollisionShape2D = CollisionShape2D.new()
@@ -166,12 +168,15 @@ func _on_hurt(_damage: int, _knockback: Vector2, _source: Node2D) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2(-SIZE.x * 0.5, -SIZE.y), SIZE)
+	if broken and ArtStyle.draw(self, ART_PATH % "broken", Vector2(-24, -32)):
+		return
 	if broken:
 		for i: int in 4:
 			draw_rect(Rect2(rect.position + Vector2(i * 7.0, 8.0 + (i % 2) * 4.0), Vector2(6, 5)), BODY_COLOR)
 		return
 	var lit: bool = loading and (GameSettings.flashes_reduced or int(_blink_time / BLINK) % 2 == 0)
-	draw_rect(rect, Color(1.0, 0.55, 0.15) if lit else BODY_COLOR)
+	if not ArtStyle.draw(self, ART_PATH % ("hot" if lit else "normal"), Vector2(-24, -32)):
+		draw_rect(rect, Color(1.0, 0.55, 0.15) if lit else BODY_COLOR)
 	if loading:
 		draw_rect(rect.grow(2.0), GLOW_COLOR, false, 1.0)
 	var glow: float = 0.25 + 0.75 * load_progress() if smashable else 0.15

@@ -28,6 +28,7 @@ func _ready() -> void:
 	interactable = make_interactable(self, INTERACT_RADIUS, prompt_key)
 	interactable.interacted.connect(_use)
 	_restore()
+	ArtStyle.watch(self)
 	queue_redraw()
 
 

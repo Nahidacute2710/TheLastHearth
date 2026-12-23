@@ -69,6 +69,8 @@ func _on_world_changed(id: StringName, _value: int) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_mine_gate_%s.png" % _art_name(), Vector2(-16, -32)):
+		return
 	if is_open():
 		draw_rect(Rect2(-16, -32, 32, 4), Color(0.3, 0.25, 0.2))
 		draw_rect(Rect2(-16, 28, 32, 4), Color(0.3, 0.25, 0.2))
@@ -87,3 +89,16 @@ func _draw() -> void:
 		Kind.RUBBLE:
 			for i: int in 6:
 				draw_circle(Vector2((i % 2) * 10 - 5, -26 + i * 10), 8.0, Color(0.38, 0.34, 0.32))
+
+
+func _art_name() -> String:
+	if is_open():
+		return "open"
+	match kind:
+		Kind.ONE_WAY:
+			return "door"
+		Kind.KEY_GATE:
+			return "copper" if key == &"key_copper" else "iron"
+		Kind.FLAG_GATE:
+			return "fence"
+	return "rubble"

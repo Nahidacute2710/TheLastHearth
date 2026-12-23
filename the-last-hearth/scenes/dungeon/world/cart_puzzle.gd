@@ -24,6 +24,7 @@ var _back_left: float = -1.0
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	for i: int in lever_offsets.size():
 		var area: Interactable = WorldProp.make_interactable(self, 14.0, &"PROMPT_PULL_LEVER")
 		area.position = lever_offsets[i]
@@ -115,6 +116,8 @@ func _draw() -> void:
 		draw_line(at, at + Vector2(6 if levers[i] else -6, -10), Color(0.8, 0.7, 0.4), 2.0)
 		draw_string(ThemeDB.fallback_font, at + Vector2(-3, 14), "AB"[i] if i < 2 else "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 	var c: Vector2 = _cart.position if _cart != null else Vector2.ZERO
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_mine_cart.png", c + Vector2(-16, -10)):
+		return
 	draw_rect(Rect2(c + Vector2(-9, -7), Vector2(18, 12)), Color(0.45, 0.3, 0.2))
 	draw_circle(c + Vector2(-6, 6), 2.5, Color(0.2, 0.2, 0.2))
 	draw_circle(c + Vector2(6, 6), 2.5, Color(0.2, 0.2, 0.2))

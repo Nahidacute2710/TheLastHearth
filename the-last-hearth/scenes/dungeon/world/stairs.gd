@@ -44,6 +44,8 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_mine_stairs_%s.png" % ("down" if going_down else "up"), Vector2(-16, -16)):
+		return
 	for i: int in 4:
 		var shade: float = 0.45 - i * 0.08 if going_down else 0.2 + i * 0.08
 		draw_rect(Rect2(-14, -14 + i * 7, 28, 7), Color(shade, shade * 0.9, shade * 0.8))

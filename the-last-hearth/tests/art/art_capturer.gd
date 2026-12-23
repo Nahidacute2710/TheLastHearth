@@ -20,7 +20,7 @@ func _run() -> void:
 	await _wait(1.5)
 	var level: Node2D = router.call(&"get_current_level") as Node2D
 	var player: Node2D = level.find_child("Player", true, false) as Node2D
-	for scene: String in ["1_01_entrance", "1_02_fight", "1_03_chest"]:
+	for scene: String in ["1_01_entrance", "1_02_fight", "1_03_chest", "1_04_lamps"]:
 		await _stage(scene, level, player)
 		await _shoot(scene + "_new", true)
 		await _shoot(scene + "_placeholder", false)
@@ -53,7 +53,35 @@ func _stage(scene: String, level: Node2D, player: Node2D) -> void:
 			for enemy: Node in level.find_children("*", "Enemy", true, false):
 				if rect.has_point((enemy as Node2D).global_position):
 					enemy.queue_free()
+			# Staged for the review only: Mine floor 1 has no furnace, cart or altar, so this shot
+			# borrows the floor-3 furnace, the floor-2 cart and the tavern altar beside the chest.
+			if chest != null:
+				var furnace: Node2D = (load("res://scenes/enemies/foreman/foreman_furnace.gd") as GDScript).new() as Node2D
+				furnace.position = level.to_local(chest.global_position + Vector2(56, 4))
+				level.add_child(furnace)
+				_stage_sprite(level, "res://assets/environments/mine/env_mine_cart.png", chest.global_position + Vector2(-60, 0))
+				_stage_sprite(level, "res://assets/environments/tavern/env_fire_altar.png", chest.global_position + Vector2(100, 0))
+		"1_04_lamps":
+			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", &"1-04"))
+			for node: Node in level.find_children("*", "SequencePuzzle", true, false):
+				var puzzle: Node2D = node as Node2D
+				if rect.has_point(puzzle.global_position):
+					player.global_position = puzzle.global_position + Vector2(0, 40)
+					player.reset_physics_interpolation()
+					var first: int = (puzzle.get(&"solution") as PackedInt32Array)[0]
+					var symbols: PackedInt32Array = puzzle.get(&"part_symbols")
+					puzzle.call(&"use_part", symbols.find(first))
 	await _wait(0.6)
+
+
+func _stage_sprite(level: Node2D, path: String, at: Vector2) -> void:
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = load(path) as Texture2D
+	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)
+	sprite.position = level.to_local(at)
+	level.add_child(sprite)
+	# A staged sprite has no placeholder: hide it in the "Tạm" shot.
+	EventBus.art_style_changed.connect(func(on: bool) -> void: sprite.visible = on)
 
 
 func _nearest_enemy(level: Node2D, rect: Rect2) -> Node2D:

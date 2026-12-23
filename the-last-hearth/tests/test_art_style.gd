@@ -148,3 +148,25 @@ func test_floor_variants_do_not_repeat_in_a_row() -> void:
 	walls.free()
 	check(counts.size() >= 6, "at least 6 floor looks in a row of 200 (%d)" % counts.size())
 	check(same_as_left < 80, "neighbours often differ (%d of 200 repeat)" % same_as_left)
+
+
+func test_props_draw_new_art_only_when_on() -> void:
+	var names: PackedStringArray = [
+		"env_chest_closed", "env_chest_open", "env_chest_locked_closed", "env_chest_locked_open",
+		"env_mine_gate_door", "env_mine_gate_copper", "env_mine_gate_iron", "env_mine_gate_fence",
+		"env_mine_gate_rubble", "env_mine_gate_open", "env_mine_stairs_down", "env_mine_stairs_up",
+		"env_puzzle_lamp_off", "env_puzzle_lamp_on_0", "env_puzzle_lamp_on_1", "env_puzzle_lamp_on_2",
+		"env_puzzle_lamp_on_3", "env_mine_cart", "env_foreman_furnace_normal", "env_foreman_furnace_hot",
+		"env_foreman_furnace_broken", "env_coal_vein",
+	]
+	for file: String in names:
+		check(ArtStyle.has_art("res://assets/environments/mine/%s.png" % file), "%s drawn" % file)
+	check(ArtStyle.has_art("res://assets/environments/tavern/env_fire_altar.png"), "fire altar drawn")
+	var item: Node2D = Node2D.new()
+	tree.root.add_child(item)
+	ArtStyle.use_new = true
+	check(ArtStyle.texture("res://assets/environments/mine/env_chest_closed.png") != null, "Mới: chest art")
+	ArtStyle.use_new = false
+	check(ArtStyle.texture("res://assets/environments/mine/env_chest_closed.png") == null, "Tạm: placeholder")
+	ArtStyle.use_new = true
+	item.free()

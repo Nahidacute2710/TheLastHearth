@@ -46,6 +46,21 @@ static func has_art(path: String) -> bool:
 	return _load(path) != null
 
 
+## Draws the new art at `path` with its top-left at `at` on `item` (call from _draw). Returns false
+## when there is none to draw ("Tạm", or not drawn yet): the caller draws its placeholder then.
+static func draw(item: CanvasItem, path: String, at: Vector2) -> bool:
+	var tex: Texture2D = texture(path)
+	if tex == null:
+		return false
+	item.draw_texture(tex, at)
+	return true
+
+
+## Redraws `item` whenever the style switches (code-drawn props). Freed items drop the link.
+static func watch(item: CanvasItem) -> void:
+	EventBus.art_style_changed.connect(item.queue_redraw.unbind(1))
+
+
 static func frames_for(placeholder: Texture2D) -> SpriteFrames:
 	if placeholder == null or not SPRITE_FRAMES.has(placeholder.resource_path):
 		return null

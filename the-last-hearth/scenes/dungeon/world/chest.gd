@@ -7,6 +7,7 @@ extends WorldProp
 
 const PICKUP_SCENE: PackedScene = preload("res://scenes/items/pickup.tscn")
 const SPREAD: float = 14.0
+const ART_DIR: String = "res://assets/environments/mine/"
 
 @export var items: Array[ItemData] = []
 @export var counts: PackedInt32Array = []
@@ -58,6 +59,9 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	var art: String = "%senv_chest_%s%s.png" % [ART_DIR, "locked_" if key != &"" else "", "open" if is_done() else "closed"]
+	if ArtStyle.draw(self, art, Vector2(-8, -14)):
+		return
 	var lid: Color = Color(0.45, 0.3, 0.16) if not is_done() else Color(0.25, 0.18, 0.1)
 	draw_rect(Rect2(-9, -10, 18, 12), Color(0.35, 0.22, 0.12))
 	draw_rect(Rect2(-9, -14 if not is_done() else -18, 18, 5), lid)
