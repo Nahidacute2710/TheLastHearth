@@ -227,6 +227,11 @@ func get_phase() -> Phase:
 	return _phase
 
 
+## Combo step (0-based) of the current or last swing; -1 before any (art reads it).
+func get_step_index() -> int:
+	return _step_index
+
+
 ## Seconds the current (or last) step lasts from start to end of recovery (animation timing).
 func get_step_duration() -> float:
 	var weapon: WeaponData = GameState.get_active_weapon()

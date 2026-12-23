@@ -24,9 +24,14 @@ const FALLBACK: Dictionary = {
 }
 ## Below this speed (px/s) the body counts as standing.
 const MOVING_SPEED: float = 5.0
+## Lô Art Thử Nghiệm: a weapon with its own combo art plays "<prefix><step>" (pick1, pick2...) for
+## each combo step, falling back to "attack" when that animation is missing.
+const COMBO_ART: Dictionary = {&"rusty_pickaxe": "pick"}
 
 var _body: CharacterBody2D = null
 var _facing: Vector2 = Vector2.DOWN
+var _last_action: StringName = &""
+var _last_variant: StringName = &""
 
 
 func _ready() -> void:
@@ -47,7 +52,10 @@ func refresh() -> void:
 	var action: StringName = current_action()
 	_facing = _facing_direction(action)
 	var dir: StringName = direction_name(_facing)
-	var anim: StringName = resolve(action, dir)
+	var variant: StringName = action_variant(action)
+	var anim: StringName = resolve(variant, dir) if variant != action else &""
+	if anim == &"":
+		anim = resolve(action, dir)
 	if anim == &"":
 		return
 	flip_h = dir == &"side" and _facing.x < 0.0
@@ -57,8 +65,14 @@ func refresh() -> void:
 		speed_scale = natural / duration
 	else:
 		speed_scale = 1.0
-	if animation != anim or (not is_playing() and sprite_frames.get_animation_loop(anim)):
+	var restarted: bool = action != _last_action or variant != _last_variant
+	_last_action = action
+	_last_variant = variant
+	if animation != anim or restarted or (not is_playing() and sprite_frames.get_animation_loop(anim)):
 		play(anim)
+		if restarted:
+			frame = 0
+			frame_progress = 0.0
 
 
 ## The gameplay action the body is doing now (before fallbacks).
@@ -90,6 +104,19 @@ func current_action() -> StringName:
 			Enemy.State.ATTACK:
 				return &"attack"
 	return &"walk" if _body.velocity.length() > MOVING_SPEED else &"idle"
+
+
+## The art variant of `action`: the player's combo step art for weapons in COMBO_ART, else `action`.
+func action_variant(action: StringName) -> StringName:
+	if action != &"attack" or not _body is Player:
+		return action
+	var attack: Node = _body.get_node_or_null(^"%WeaponPivot")
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if attack == null or weapon == null or not COMBO_ART.has(weapon.id):
+		return action
+	if not attack.has_method(&"get_step_index") or int(attack.call(&"get_phase")) == 0:
+		return action  # a special, not a combo step
+	return StringName("%s%d" % [COMBO_ART[weapon.id], maxi(int(attack.call(&"get_step_index")), 0) + 1])
 
 
 ## First animation that exists for `action` (with `dir`, then without), following FALLBACK.

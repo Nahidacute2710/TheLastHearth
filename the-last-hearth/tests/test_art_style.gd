@@ -170,3 +170,41 @@ func test_props_draw_new_art_only_when_on() -> void:
 	check(ArtStyle.texture("res://assets/environments/mine/env_chest_closed.png") == null, "Tạm: placeholder")
 	ArtStyle.use_new = true
 	item.free()
+
+
+func test_maren_art_follows_state_and_combo_steps() -> void:
+	await start_main()
+	router().call("go_to", &"dungeon")
+	await wait(0.8)
+	var sprite: Sprite2D = player().get_node("Sprite") as Sprite2D
+	var anim: SpriteAnimator = sprite.get_node_or_null(NodePath(ArtSwapper.ART_CHILD)) as SpriteAnimator
+	check(anim != null, "Maren gets the animated art")
+	if anim == null:
+		return
+	check_eq(sprite.self_modulate.a, 0.0, "placeholder Maren hidden")
+	check(str(anim.animation).begins_with("idle"), "stands idle: %s" % anim.animation)
+	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	for frame_set: StringName in [&"idle", &"walk", &"pick1", &"pick2", &"pick3", &"dodge", &"hurt"]:
+		for dir: String in ["down", "up", "side"]:
+			check(anim.sprite_frames.has_animation(StringName("%s_%s" % [frame_set, dir])), "%s_%s" % [frame_set, dir])
+	var steps: Array[String] = []
+	for i: int in 3:
+		var pivot: Node = player().get_node("%WeaponPivot")
+		for _f: int in 60:
+			if pivot.call("get_phase") == 0 or pivot.call("get_phase") == 3:
+				break
+			await wait_physics(1)
+		player().call("press_attack", Vector2.DOWN)
+		for _f: int in 60:
+			if pivot.call("get_step_index") == i and pivot.call("get_phase") != 0:
+				break
+			await wait_physics(1)
+		await wait_physics(2)
+		steps.append(str(anim.animation).get_slice("_", 0))
+	check_eq(steps, ["pick1", "pick2", "pick3"], "one pickaxe animation per combo step")
+	await wait(0.8)
+	ArtStyle.set_use_new(false)
+	EventBus.art_style_changed.emit(false)
+	await tree.process_frame
+	check(sprite.get_node_or_null(NodePath(ArtSwapper.ART_CHILD)) == null, "Tạm: art child removed")
+	check_eq(sprite.self_modulate.a, 1.0, "Tạm: placeholder Maren back")
