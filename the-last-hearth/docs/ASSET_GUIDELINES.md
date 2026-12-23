@@ -328,10 +328,19 @@ Hiện là hình khối vẽ bằng code (`HiringBoard`, `StaffMember`, `StaffSe
 7. **Tileset:** tạo `resources/tilesets/tavern_tileset.tres` mới với terrain "Match Corners". Riêng bước này **chạm tới code dựng màn** (`tools/gen_mine_rooms.py` và cách `abandoned_mine.gd` chép ô), vì placeholder hiện chỉ có 2 ô (sàn, tường) đặt theo tọa độ; sẽ làm như một mốc riêng của VS-B, không phải code gameplay.
 8. **Kiểm tra:** chạy 3 lệnh headless + `test_sprite_animator.gd`; mở game ở 1× và 2×, chụp grayscale (ART_BIBLE 10.1). Ghi `assets/CREDITS.md` (prompt nguyên văn, tham số, ngày, chỉnh tay) và `assets/ASSET_STATUS.md`.
 
+### 9b. Lô Art Thử Nghiệm: vẽ bằng code (2026-12-23, 🧪 chờ duyệt)
+
+Không dùng PixelLab. Lưới pixel ở `source_art/pixel/**/*.pxl` (ngoài `res://`) là nguồn; mỗi ký tự là một màu của bảng 32 màu (`.` trong suốt, `,` bóng chân, `0-9A-V` = màu #1–#32, `tools/pixel_art/palette.py`). Sửa từng pixel trong file `.pxl` rồi chạy `python3 tools/pixel_art/build_art.py` để ra PNG (và SpriteFrames qua `build_sprite_frames.py`). Các `tools/pixel_art/draw_*.py` chỉ dựng bản đầu (cần `--force` mới ghi đè). Bảng ghép duyệt: `tools/pixel_art/contact_sheet.py`. Cách dùng chi tiết: `source_art/pixel/README.md`.
+
+Đã vẽ (lát cắt thử): ASSET-040/041 `tls_mine` (32 ô: 4 sàn + 4 trang trí + ray + đống đá + bậu + 8 đỉnh tường + 8 mặt tường có/không giằng gỗ), ASSET-042 `env_coal_vein`, ASSET-125 `env_chest` (thường/khóa × đóng/mở), ASSET-126 `env_mine_gate` (6 loại), ASSET-127 `env_puzzle_lamp` (tắt + 4 ký hiệu sáng), ASSET-128 `env_mine_cart`, ASSET-129 `env_mine_stairs` (xuống/lên), ASSET-131 `env_foreman_furnace` (thường/đỏ rực/vỡ), ASSET-115 `env_fire_altar`, ASSET-001/002 `chr_innkeeper` (idle, walk, attack, pick1–3, dodge, hurt; 84 khung), ASSET-010 `enm_hollow_miner` (idle, walk, windup, attack, stunned, hurt, death; 66 khung), ASSET-020/021/022/108 icon vũ khí, ASSET-050/052/053/054/104/105 icon nguyên liệu, ASSET-116 10 icon kỹ năng, ASSET-061 `ui_heart` (4 trạng thái), ASSET-118 `ui_warmth_bar`, ASSET-130 `vfx_attack_glint`, `vfx_fire_small` (lửa lò/Bàn Thờ 4 khung), `vfx_ash_flake`. Mọi thứ khác vẫn là placeholder.
+
+Gắn vào game không sửa scene: `ArtSwapper` (node trong Main) phủ art mới lên placeholder khi bật **Cài đặt → Đồ họa: Mới** (Ctrl+F11 khi debug). Xem TECHNICAL_ARCHITECTURE "Đồ họa Mới / Tạm".
+
 ## 10. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | 0.13 | Mục 9b Lô Art Thử Nghiệm: vẽ bằng code từ lưới `.pxl`, danh sách ASSET đã vẽ |
 | 2026-12-18 | 0.12 | Mục 8.13 Lô Nhân Viên (ASSET-135…138) |
 | 2026-12-12 | 0.9 | Mục 8.11 Mỏ cố định C2 (ASSET-125…129, 5 âm tạm) |
 | 2026-12-12 | 0.10 | Mục 8.12 boss + mini-boss mỏ C3 (ASSET-130…134, 20 âm tạm) |

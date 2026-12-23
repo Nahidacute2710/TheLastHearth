@@ -440,6 +440,14 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - `physics/common/physics_interpolation` bật từ VSA5: dịch chuyển tức thời (spawn, vào level, hồi sinh) phải gọi `reset_physics_interpolation()`; camera player chạy ở chế độ physics.
 - **Scene test:** mỗi scene thực thể phải chạy được độc lập bằng F6.
 
+### Đồ họa Mới / Tạm (Lô Art Thử Nghiệm, 2026-12-23)
+
+- `ArtStyle` (`scripts/core/art_style.gd`, lớp tĩnh): giá trị sống của cài đặt `display/new_art` (settings.cfg, mặc định Mới) và bảng tra placeholder → art mới (`SPRITE_FRAMES`, `TEXTURES`, `TILESETS`). Đổi kiểu phát `EventBus.art_style_changed`. Thuần hình ảnh: không hitbox, số liệu hay luật chơi nào đọc nó.
+- `ArtSwapper` (node con của Main) nghe `SceneTree.node_added`: Sprite2D có placeholder trong `SPRITE_FRAMES` được thêm con `SpriteAnimator` "ArtSprite" (placeholder ẩn bằng `self_modulate`, con vẫn nhận tint/xoay của code); trong `TEXTURES` thì đổi texture; TileMapLayer có tileset placeholder được thêm con `ArtTiles` (lớp vẽ, không va chạm/điều hướng) chọn ô tường theo hàng xóm và biến thể sàn theo hash ô. Áp dụng hoãn theo instance id (node bị xóa ngay thì bỏ qua).
+- Đạo cụ vẽ bằng code gọi `ArtStyle.draw(self, path, top_left)` trong `_draw()` (trả false thì vẽ placeholder như cũ) và `ArtStyle.watch(self)`. HUD: tim máu, thanh Hơi Ấm, icon kỹ năng cũng vậy.
+- Icon vật phẩm: `ArtStyle.apply_item_icons()` trỏ `ItemData.icon` của mọi `.tres` trong `data/items` sang `itm_x.png` cạnh `itm_x_placeholder.png` (giữ tham chiếu để cache tài nguyên không nạp lại bản gốc). Đồ rơi đã nằm dưới đất giữ icon lúc sinh ra tới khi nhặt.
+- `SpriteAnimator` thêm biến thể theo bước combo: vũ khí trong `COMBO_ART` (Cuốc Chim → `pick1..3`) phát hoạt ảnh riêng cho từng nhát, đọc `PlayerAttack.get_step_index()`.
+
 ## 11. Hiệu năng (mục tiêu)
 
 - 60 FPS ổn định trên máy tầm thấp (GPU tích hợp).
@@ -450,6 +458,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | Art thử | `ArtStyle`, `ArtSwapper`, `ArtTiles`, công tắc Đồ họa Mới/Tạm, biến thể combo trong `SpriteAnimator` |
 | 2026-12-17 | C5 | `FixedDungeon` chung cho Mỏ và Rừng; mini-boss rừng, Lão Gạc Tro (`AntlerArena`, `FireRing`), sương 10 nguồn sáng, đóng băng Hơi Ấm; ghép ngẫu nhiên không còn dùng cho rừng |
 | 2026-12-12 | C2 | Mục 6.17 Mỏ cố định (FloorData, WorldFlags, FloorGraph, MineTravel, vật thể thế giới); mục 6.5 ghép ngẫu nhiên giờ chỉ cho rừng |
 | 2026-12-12 | C1.6 sửa | Quy ước phím debug tránh phím editor; bộ nhớ bấm đòn đặc biệt |

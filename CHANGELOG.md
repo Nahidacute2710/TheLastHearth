@@ -2,6 +2,12 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Lô Art Thử Nghiệm (2026-12-23)
+
+- Pixel art tự vẽ bằng code (không PixelLab) cho một lát cắt: tileset Mỏ tầng 1, đồ vật mỏ (rương, cổng, đèn ca, xe goòng, cầu thang, lò than, Bàn Thờ Lửa, vỉa than), Maren (đứng, đi, combo Cuốc 3 nhát, né, bị trúng), Thợ Mỏ Rỗng (đi, lấy đà, đánh, choáng, bị trúng, vỡ tro), icon 4 vũ khí / 10 kỹ năng / 6 nguyên liệu, tim máu, thanh Hơi Ấm, lửa lò, tia lóe, vảy tro.
+- Cài đặt **Đồ họa: Mới / Tạm** (Ctrl+F11 khi debug) để so sánh; chưa vẽ thì tự dùng hình tạm. Không đổi hitbox, số liệu, gameplay.
+- Ghi quyết định 12 câu hỏi Tàn Tích (chưa code).
+
 ## [Chưa phát hành] — Lô Hoàn Thiện (P1–P5)
 
 ### P5 — Thiết kế Tàn Tích (2026-12-18)

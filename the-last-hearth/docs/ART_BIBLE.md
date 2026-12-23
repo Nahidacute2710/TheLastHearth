@@ -257,10 +257,17 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 - **Mục 2** ghi boss 48–96 px; mục 10.4 đề xuất canvas 64×64 (thân 40×52), nằm trong khoảng đó nhưng placeholder hiện là 32×40.
 - **Mục 5** ghi 4 hướng; mục 10.6 dùng 3 hướng vẽ + lật ngang (đúng ý "trái là phải lật ngang" của mục 5).
 
+### 10.9 Ghi chú từ Lô Art Thử Nghiệm (2026-12-23, 🧪)
+
+- File bảng màu `assets/palette/the_last_hearth.gpl` (GIMP/Aseprite) sinh từ `tools/pixel_art/palette.py`; test `test_art_style.gd` đánh trượt mọi pixel ngoài 32 màu.
+- Đá mỏ dùng #17 (đêm) + #16/#14 cho mặt, giằng gỗ trong mỏ dùng xanh xám (#23/#13/#18) thay vì nâu để mỏ giữ tông lạnh; màu ấm chỉ ở lửa, vỉa than, Maren.
+- Hiệu ứng ánh sáng (lửa, tia lóe, vảy tro) không có viền tối; mọi vật và nhân vật có viền #19.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-23 | 0.5 | Mục 10.9: file bảng màu, màu giằng gỗ mỏ, hiệu ứng không viền (Lô Art Thử Nghiệm) |
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Ghi rõ palette và tile 16×16 là 🧪 cần thử nghiệm |
 | 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |
