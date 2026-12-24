@@ -29,6 +29,10 @@ const ARRIVE_DISTANCE: float = 6.0
 ## The navigation target is moved only when the goal moved further than this (px).
 const REPATH_DISTANCE: float = 8.0
 const WINDUP_COLOR: Color = Color(1.0, 0.35, 0.2)
+## Art S3: over drawn v2 art a full red multiply turned the whole body into a red blob (the cold
+## Hollow look and the wind-up pose were lost). The blink stays, as a warm brightening instead;
+## the glint and the red warning zones still carry the telegraph.
+const WINDUP_COLOR_ART: Color = Color(1.45, 0.85, 0.7)
 const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
 const HURT_FLASH_SOFT_COLOR: Color = Color(1.5, 1.5, 1.5)
@@ -436,7 +440,7 @@ func _update_tint() -> void:
 	if _flash_time_left > 0.0:
 		_sprite.modulate = HURT_FLASH_SOFT_COLOR if calm else HURT_FLASH_COLOR
 	elif _is_telegraphing() and (calm or int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0):
-		_sprite.modulate = WINDUP_COLOR
+		_sprite.modulate = WINDUP_COLOR_ART if ArtStyle.use_new and ArtStyle.version >= 2 else WINDUP_COLOR
 	elif state == State.STUNNED and _hold_left > 0.0:
 		_sprite.modulate = STUN_TINT if calm or int(_state_time / STUN_BLINK_INTERVAL) % 2 == 0 else Color.WHITE
 	elif is_armor_broken() and data.super_armor:

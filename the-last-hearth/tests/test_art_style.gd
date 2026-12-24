@@ -422,6 +422,36 @@ func test_tavern_and_mine_floor_2_have_their_own_tiles_and_props() -> void:
 		ArtStyle.set_version(2)
 
 
+## Regression (art S3): the S2 shot of the Chain Overseer was red in v2. Not the elite tint: the
+## wind-up blink multiplied the whole drawn body by red. In v2 the body stays readable.
+func test_mini_boss_is_not_painted_red_in_v2() -> void:
+	await start_main()
+	MineTravel.next_floor = 1
+	await router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.5)
+	var mine: Node = router().call("get_current_level")
+	var boss: Enemy = null
+	for spawn: Node in mine.find_children("*", "MiniBossSpawn", true, false):
+		if spawn.get("enemy") != null and String((spawn.get("enemy") as Node).scene_file_path).ends_with("chain_overseer.tscn"):
+			boss = spawn.get("enemy") as Enemy
+	check(boss != null, "the Chain Overseer is on floor 1")
+	if boss == null:
+		return
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	var sprite: Sprite2D = boss.get_node("Sprite") as Sprite2D
+	boss.set("state", Enemy.State.WINDUP)
+	boss.set("_state_time", 0.0)
+	boss.call("_update_tint")
+	check_eq(boss.modulate, Color.WHITE, "v2: no elite tint")
+	check(sprite.modulate != Enemy.WINDUP_COLOR, "v2: the wind-up blink does not paint the body red")
+	check(sprite.modulate.g > 0.6 and sprite.modulate.b > 0.5, "v2: wind-up tint keeps the cold colours (%s)" % sprite.modulate)
+	ArtStyle.set_version(1)
+	boss.call("_update_tint")
+	check_eq(sprite.modulate, Enemy.WINDUP_COLOR, "v1: red wind-up blink as before")
+	check_eq(boss.modulate, MiniBossSpawn.ELITE_TINT, "v1: elite tint as before")
+	ArtStyle.set_version(2)
+
+
 func test_hollow_shed_ash_only_in_v2() -> void:
 	await start_main()
 	await router().call("go_to", &"dungeon", &"default")
