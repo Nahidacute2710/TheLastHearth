@@ -94,7 +94,7 @@ func test_panel_in_vietnamese_and_after_new_game_and_continue() -> void:
 	tree.root.get_node("SaveManager").call("set_locale", "vi")
 	await _open_from_fireplace()
 	check_eq(_panel().call("get_level_text"), "Cấp 3 / 5", "Vietnamese level text")
-	check_eq(_panel().call("get_gold_text"), "Vàng: 0 / 200", "Vietnamese gold text")
+	check_eq(_panel().call("get_gold_text"), "Vàng: 0 / 230", "Vietnamese gold text")
 	check_eq((_panel().call("get_letter_texts") as PackedStringArray).size(), 2, "2 letter parts")
 	check((_panel().call("get_letter_texts") as PackedStringArray)[0].begins_with("Maren. Nếu lửa"), "Vietnamese letter")
 	await tap(&"pause")

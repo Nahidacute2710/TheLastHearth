@@ -26,8 +26,8 @@
 | 1 | (bắt đầu) | Ngọn lửa le lói | 0 / 0 |
 | 2 | 30 vàng + 5 Than Hồng | Bếp nấu 2 bát một lần (4 nấm ra 2 bát), thời gian nấu × 0,6 | 30 / 5 |
 | 3 | **100 + 10** (D1; trước 80 + 10) | Thêm một Lữ Khách mỗi ngày (bàn thứ hai) | 130 / 15 |
-| 4 | **200 + 18** (D1; trước 150 + 18) | +1 máu tối đa vĩnh viễn (cộng dồn với Súp Nấm) | 330 / 33 |
-| 5 | **340 + 24** (D1; trước 250 + 25) | Né lướt xa hơn: tốc độ lướt × 1,45, cùng thời gian, cùng i-frame (khoảng 40 px thành 57 px) | 670 / 57 |
+| 4 | **230 + 18** (D1; trước 150 + 18) | +1 máu tối đa vĩnh viễn (cộng dồn với Súp Nấm) | 360 / 33 |
+| 5 | **390 + 24** (D1; trước 250 + 25) | Né lướt xa hơn: tốc độ lướt × 1,45, cùng thời gian, cùng i-frame (khoảng 40 px thành 57 px) | 750 / 57 |
 
 Giá cấp giữ nguyên như chủ dự án đặt. Chỉ chỉnh **giá Súp từ 15 lên 30 vàng** để khớp nhịp (xem mục 4).
 

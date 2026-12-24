@@ -111,7 +111,7 @@ Một phòng cố định mỗi người. Không tấn công trước khi Maren 
 | 2 | Bước Tro | lướt xuyên quái | **Tro Nổ**: chỗ xuất phát nổ | **Xuyên Tim**: đi qua là chém | Đốc Công Xích |
 | 3 | Mắt Lửa | thấy thứ ẩn | **Nhìn Thấu**: quái bị thấy ăn Nứt ×1,5 | **Chớp Lòa**: lóe sáng làm khựng | 1-S |
 | 4 | Bật Than *(mới)* | nhảy bổ xuống nổ | **Nhún Đôi**: bấm lần nữa nhảy tiếp | **Miệng Lò**: để lại vùng cháy | 2-08 |
-| 5 | Nổ Than | ném than nổ | **Than Dính**: bám rồi bấm để nổ | **Than Chùm**: tách 3 | Lửa cấp 3 |
+| 5 | Nổ Than | ném than nổ | **Than Dính**: bám rồi bấm để nổ | **Than Chùm**: tách 3 | Lửa quán cấp 2 |
 | 6 | Móc Xích | kéo / đu | **Kéo Sập**: kéo cả quái nặng | **Bám Đà**: tới nơi là đạp | 2-S |
 | 7 | Kéo Tro *(mới)* | hút quái về một chỗ | **Mắt Bão**: giữ lâu, làm chậm | **Nén Tro**: kết thúc bằng một cú ép | Kẻ Phá Đá Rỗng |
 | 8 | Bóng Ký Ức *(mới)* | để lại bóng nhử quái | **Bóng Vỡ**: bóng nổ khi bị đánh | **Đổi Chỗ**: bấm để tráo với bóng | 3-09 |
@@ -170,6 +170,7 @@ Lần đầu gặp: tên hiện lên, ghi vào Sổ Ký Ức mục "Kết hợp"
 - Câu cuối giữ nguyên: "…ta đào… để làm gì nhỉ?"
 
 ## 6. Phòng Mỏ
+- Cầu thang xuống tầng dưới bị cái lạnh chặn: cần lửa quán cấp 3 (xuống tầng 2) và cấp 5 (cầu thang 2-13). Bàn thờ phòng nghỉ sưởi lại 2 máu mỗi chuyến.
 - Phòng 40 × 22 ô (640 × 352 px): đúng một màn hình. Camera khóa theo phòng, trượt 0,25 s khi qua cửa. Phòng boss 56 × 32 ô, camera theo Maren trong phòng.
 - Cửa ở giữa cạnh Bắc/Đông/Nam/Tây, chỉ mở nơi có lối. Vào phòng còn quái thì **cửa sập**, dọn xong thì mở; trong ngày đi lại tự do.
 - **Bản đồ nhỏ** góc trên phải: phòng đã tới, phòng thấy cửa mà chưa vào, cửa khóa, thang máy, chỗ đang đứng.
