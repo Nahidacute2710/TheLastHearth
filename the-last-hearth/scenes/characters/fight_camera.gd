@@ -43,8 +43,10 @@ func _physics_process(delta: float) -> void:
 		return
 	var top: float = ScreenInsets.top(get_tree())
 	var bottom: float = ScreenInsets.bottom(get_tree())
-	_extra_top = move_toward(_extra_top, top, LIMIT_SPEED * delta)
-	_extra_bottom = move_toward(_extra_bottom, bottom, LIMIT_SPEED * delta)
+	# D1: a room that is one screen never moves: its top and bottom rows are rock, under the bars.
+	var still: bool = Vector2(_limits.size).is_equal_approx(_camera.get_viewport_rect().size)
+	_extra_top = move_toward(_extra_top, 0.0 if still else top, LIMIT_SPEED * delta)
+	_extra_bottom = move_toward(_extra_bottom, 0.0 if still else bottom, LIMIT_SPEED * delta)
 	_apply_limits()
 	_camera.position.y = move_toward(_camera.position.y, roundf(wanted_shift(top, bottom)), SLIDE_SPEED * delta)
 

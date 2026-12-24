@@ -26,6 +26,7 @@ func test_mine_has_preplaced_mushrooms_outside_walls() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var walls: TileMapLayer = level().get_node("Walls") as TileMapLayer
 	var count: int = 0
 	for child: Node in level().get_node("Entities").get_children():
@@ -40,6 +41,7 @@ func test_walking_over_pickup_adds_to_bag_and_hud() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var mushroom: Resource = load(MUSHROOM_PATH)
 	var pickup: Node = level().call("spawn_pickup", mushroom, 2, Vector2(64, 120))
 	await wait_physics(2)
@@ -71,6 +73,7 @@ func test_killed_miner_drops_loot() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var miner: Node2D = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Node2D
 	var data: Resource = (load("res://data/enemies/hollow_miner.tres") as Resource).duplicate(true)
 	(data.get("loot") as Array)[0].set("chance", 1.0)

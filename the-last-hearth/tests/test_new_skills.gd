@@ -24,11 +24,12 @@ func _room() -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()
 	await wait_physics(2)
-	player().global_position = Vector2(150, 140)
+	player().global_position = Vector2(300, 220)
 	player().reset_physics_interpolation()
 	await wait_physics(2)
 

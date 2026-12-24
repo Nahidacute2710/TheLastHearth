@@ -66,6 +66,7 @@ func test_each_trigger_queues_its_hint() -> void:
 	banner.call("clear")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	queue = banner.call("get_queue")
 	check(queue.has(&"pick_up") or banner.call("get_current") == &"pick_up", "pick up hint in the mine")
 	_state().get("bag").call("add", load("res://data/items/cave_mushroom.tres"), 1)

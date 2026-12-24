@@ -15,6 +15,8 @@ const TILE_SIZE: int = 16
 const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
 const WALL_ATLAS: Vector2i = Vector2i(1, 0)
 const DOOR_WIDTH: int = 4
+## Deepest rock a doorway is cut through on each side (tiles).
+const MAX_DOOR_DEPTH: int = 8
 const BOSS_GATE: PackedScene = preload("res://scenes/dungeon/boss_gate.tscn")
 ## The boss room minus its 1-tile border wall: every floor tile of the room counts (BUG-003).
 const ARENA_MARGIN: float = 16.0
@@ -150,13 +152,17 @@ func build(seed_value: int) -> void:
 	var spots: Dictionary[int, Array] = {}
 	for i: int in layout.room_count():
 		var room: MineRoom = _room_scene(i).instantiate() as MineRoom
-		var origin: Vector2i = layout.cells[i] * MineRoom.ROOM_SIZE
+		var origin: Vector2i = layout.origin_of(i)
 		rooms.append({
 			"id": room.room_id,
-			"rect": Rect2(Vector2(origin * TILE_SIZE), Vector2(MineRoom.ROOM_SIZE * TILE_SIZE)),
+			"rect": Rect2(Vector2(origin * TILE_SIZE), Vector2(room.size_tiles * TILE_SIZE)),
 			"coal_rich": room.coal_rich,
 			"depth": layout.depths[i],
+			"lights": room.lights,
+			"solids": room.solids,
+			"landmark": room.landmark,
 		})
+		rooms[i]["inner"] = _inner_rect(room, rooms[i]["rect"] as Rect2)
 		_copy_tiles(room.get_floor(), _floor, origin)
 		_copy_tiles(room.get_walls(), _walls, origin)
 		# Floor under the walls too, so the floor covers the whole room (camera limits).
@@ -165,8 +171,7 @@ func build(seed_value: int) -> void:
 		spots[i] = _move_entities(room, i, Vector2(origin * TILE_SIZE))
 		room.free()
 	for link: Vector2i in layout.links:
-		_open_door(link.x, layout.cells[link.y] - layout.cells[link.x])
-		_open_door(link.y, layout.cells[link.x] - layout.cells[link.y])
+		_open_door(link)
 	_fill_empty_cells()
 	# Phong cách v2 S2 (A4): the layers hold copied room tiles, so the art swapper is told which
 	# rooms they came from (ArtStyle.TILESETS_BY_SCENE_V2 gives Mine floor 2 its own tiles).
@@ -180,6 +185,18 @@ func build(seed_value: int) -> void:
 	_after_build(seed_value)
 	_bake_navigation()
 	print("%s layout seed %d: %s" % [name, seed_value, ", ".join(rooms.map(func(r: Dictionary) -> String: return String(r["id"])))])
+
+
+## The room without the rock around it (level px): the bounding box of its own floor.
+func _inner_rect(room: MineRoom, rect: Rect2) -> Rect2:
+	var low: Vector2i = room.size_tiles
+	var high: Vector2i = Vector2i.ZERO
+	for y: int in room.size_tiles.y:
+		for x: int in room.size_tiles.x:
+			if room.get_walls().get_cell_source_id(Vector2i(x, y)) == -1:
+				low = low.min(Vector2i(x, y))
+				high = high.max(Vector2i(x + 1, y + 1))
+	return Rect2(rect.position + Vector2(low * TILE_SIZE), Vector2((high - low) * TILE_SIZE))
 
 
 func _copy_tiles(from: TileMapLayer, to: TileMapLayer, origin: Vector2i) -> void:
@@ -212,59 +229,86 @@ func _setup_boss() -> void:
 	for child: Node in _entities.get_children():
 		if child is Enemy and &"arena" in child and int(child.get_meta(&"room_index", -1)) == layout.boss_room:
 			boss = child as Enemy
-	var rect: Rect2 = rooms[layout.boss_room]["rect"]
+	var inner: Rect2 = rooms[layout.boss_room]["inner"]
 	if boss != null:
-		boss.set(&"arena", Rect2(to_global(rect.position), rect.size).grow(-ARENA_MARGIN))
+		boss.set(&"arena", Rect2(to_global(inner.position), inner.size).grow(TILE_SIZE - ARENA_MARGIN))
 	for link: Vector2i in layout.links:
 		if link.y != layout.boss_room:
 			continue
-		var direction: Vector2i = layout.cells[link.y] - layout.cells[link.x]
-		var room_rect: Rect2 = rooms[link.x]["rect"]
-		var half: Vector2 = room_rect.size * 0.5
-		var centre: Vector2 = room_rect.position + half
+		var spot: Array = door_between(link.x, link.y)
+		var direction: Vector2i = spot[1]
 		boss_gate = BOSS_GATE.instantiate() as BossGate
-		boss_gate.position = centre + Vector2(direction) * (half - Vector2(TILE_SIZE, TILE_SIZE) * 0.5)
+		boss_gate.position = (spot[0] as Vector2) - Vector2(direction) * TILE_SIZE * 0.5
 		boss_gate.rotation = Vector2(direction).angle()
 		_entities.add_child(boss_gate)
 		# C6: only the way in (the first link) warns; the Ruins go on behind their boss.
 		break
 
 
-## Opens the border wall of room `index` on side `direction` (a door 4 tiles wide, centred).
-func _open_door(index: int, direction: Vector2i) -> void:
-	var origin: Vector2i = layout.cells[index] * MineRoom.ROOM_SIZE
-	var size: Vector2i = MineRoom.ROOM_SIZE
-	var cells: Array[Vector2i] = []
-	for i: int in DOOR_WIDTH:
-		match direction:
-			Vector2i.RIGHT:
-				cells.append(Vector2i(size.x - 1, size.y / 2 - DOOR_WIDTH / 2 + i))
-			Vector2i.LEFT:
-				cells.append(Vector2i(0, size.y / 2 - DOOR_WIDTH / 2 + i))
-			Vector2i.DOWN:
-				cells.append(Vector2i(size.x / 2 - DOOR_WIDTH / 2 + i, size.y - 1))
-			Vector2i.UP:
-				cells.append(Vector2i(size.x / 2 - DOOR_WIDTH / 2 + i, 0))
-	for cell: Vector2i in cells:
-		_walls.erase_cell(origin + cell)
-		_floor.set_cell(origin + cell, 0, FLOOR_ATLAS)
+## Centre (level px) of the doorway between two touching rooms and the direction from a to b. The
+## door sits in the middle of the wall they share.
+func door_between(a: int, b: int) -> Array:
+	var from: Rect2 = rooms[a]["rect"]
+	var to: Rect2 = rooms[b]["rect"]
+	var direction: Vector2i = layout.cells[b] - layout.cells[a]
+	var centre: Vector2 = Vector2.ZERO
+	if direction.x != 0:
+		var top: float = maxf(from.position.y, to.position.y)
+		var bottom: float = minf(from.end.y, to.end.y)
+		centre = Vector2(from.end.x if direction.x > 0 else from.position.x, snappedf((top + bottom) * 0.5, TILE_SIZE))
+	else:
+		var left: float = maxf(from.position.x, to.position.x)
+		var right: float = minf(from.end.x, to.end.x)
+		centre = Vector2(snappedf((left + right) * 0.5, TILE_SIZE), from.end.y if direction.y > 0 else from.position.y)
+	return [centre, direction]
 
 
-## Grid cells inside the layout's bounds with no room become solid wall (no grey void on screen).
+## Opens the walls between two linked rooms: DOOR_WIDTH tiles wide, from each side's border inwards
+## until the room's own floor begins (rooms may have thick rock around them).
+func _open_door(link: Vector2i) -> void:
+	var spot: Array = door_between(link.x, link.y)
+	var middle: Vector2i = Vector2i((spot[0] as Vector2) / TILE_SIZE)
+	var direction: Vector2i = spot[1]
+	var across: Vector2i = Vector2i(absi(direction.y), absi(direction.x))
+	for side: int in [-1, 1]:
+		for depth: int in MAX_DOOR_DEPTH:
+			var open: int = 0
+			for i: int in DOOR_WIDTH:
+				# The tile on the far side of the border line starts at the line itself.
+				var step: int = depth if side > 0 else -depth - 1
+				if direction.x + direction.y < 0:
+					step = -depth - 1 if side > 0 else depth
+				var cell: Vector2i = middle + across * (i - DOOR_WIDTH / 2) + Vector2i(absi(direction.x), absi(direction.y)) * step
+				if _walls.get_cell_source_id(cell) == -1:
+					open += 1
+				_walls.erase_cell(cell)
+				_floor.set_cell(cell, 0, FLOOR_ATLAS)
+			if open == DOOR_WIDTH:
+				break
+
+
+## What lies between and around the rooms becomes solid wall (no grey void on screen).
 func _fill_empty_cells() -> void:
-	var low: Vector2i = layout.cells[0]
-	var high: Vector2i = layout.cells[0]
-	for cell: Vector2i in layout.cells:
-		low = Vector2i(mini(low.x, cell.x), mini(low.y, cell.y))
-		high = Vector2i(maxi(high.x, cell.x), maxi(high.y, cell.y))
-	for gx: int in range(low.x, high.x + 1):
-		for gy: int in range(low.y, high.y + 1):
-			if layout.room_at_cell(Vector2i(gx, gy)) != -1:
-				continue
-			var origin: Vector2i = Vector2i(gx, gy) * MineRoom.ROOM_SIZE
-			for x: int in MineRoom.ROOM_SIZE.x:
-				for y: int in MineRoom.ROOM_SIZE.y:
-					_walls.set_cell(origin + Vector2i(x, y), 0, WALL_ATLAS)
+	var bounds: Rect2 = get_layout_rect()
+	var used: Array[Rect2i] = []
+	for room: Dictionary in rooms:
+		var rect: Rect2 = room["rect"]
+		used.append(Rect2i(Vector2i(rect.position / TILE_SIZE), Vector2i(rect.size / TILE_SIZE)))
+	var first: Vector2i = Vector2i(bounds.position / TILE_SIZE)
+	var last: Vector2i = Vector2i(bounds.end / TILE_SIZE)
+	for y: int in range(first.y, last.y):
+		var x: int = first.x
+		while x < last.x:
+			var cell: Vector2i = Vector2i(x, y)
+			var inside: bool = false
+			for rect: Rect2i in used:
+				if rect.has_point(cell):
+					x = rect.end.x
+					inside = true
+					break
+			if not inside:
+				_walls.set_cell(cell, 0, WALL_ATLAS)
+				x += 1
 
 
 ## S3: for every active quest whose item the player does not have and that belongs to this area,

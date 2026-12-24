@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 
 const HATCH_POS: Vector2 = Vector2(688, 418)
-const LADDER_POS: Vector2 = Vector2(64, 44)
+const LADDER_POS: Vector2 = Vector2(72, 88)
 
 
 func test_hatch_and_ladder_switch_levels() -> void:
@@ -12,7 +12,7 @@ func test_hatch_and_ladder_switch_levels() -> void:
 	await tap(&"interact")
 	await wait(0.8)
 	check_eq(level().name, &"AbandonedMine", "hatch leads to mine")
-	check_eq(player().global_position, Vector2(64, 72), "spawn at mine entrance")
+	check_eq(player().global_position, Vector2(72, 108), "spawn at mine entrance")
 	check_eq(main.get_node("LevelRoot").get_child_count(), 1, "only one level loaded")
 	player().global_position = LADDER_POS
 	await wait(0.2)

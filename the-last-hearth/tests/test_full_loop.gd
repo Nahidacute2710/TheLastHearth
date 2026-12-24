@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 const RACK_POS: Vector2 = Vector2(708, 386)
 const HATCH_POS: Vector2 = Vector2(688, 418)
-const LADDER_POS: Vector2 = Vector2(64, 44)
+const LADDER_POS: Vector2 = Vector2(72, 88)
 const STOVE_POS: Vector2 = Vector2(520, 110)
 const TRAVELER_POS: Vector2 = Vector2(430, 340)
 const MUSHROOM_PATH: String = "res://data/items/cave_mushroom.tres"
@@ -81,12 +81,10 @@ func test_full_mvp_loop() -> void:
 	await wait(0.4)
 
 	# Pick up the drop and three mushrooms that grow in the mine.
-	var picked: int = 0
 	for pickup: Node2D in _mushroom_pickups():
-		if picked == 4:
+		if int(_state().get("bag").call("count_of", mushroom)) >= 4:
 			break
 		await _walk_to(pickup.global_position)
-		picked += 1
 	check_eq(_state().get("bag").call("count_of", mushroom), 4, "4 mushrooms in the bag")
 	check_eq(hud.call("get_item_count_text"), "×4", "HUD counts 4 mushrooms")
 

@@ -21,6 +21,7 @@ func test_mini_bosses_stand_in_their_rooms_with_a_boss_bar() -> void:
 	MineTravel.next_floor = 1
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var spawn: MiniBossSpawn = null
 	for node: Node in level().find_children("*", "MiniBossSpawn", true, false):
 		spawn = node as MiniBossSpawn

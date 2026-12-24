@@ -27,6 +27,7 @@ func _stash() -> Inventory:
 func _go_down() -> void:
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()

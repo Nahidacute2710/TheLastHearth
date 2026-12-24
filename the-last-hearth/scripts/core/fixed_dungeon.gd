@@ -42,6 +42,9 @@ var variant_link: FloorLink = null
 var doorway_nodes: Dictionary[FloorLink, Node2D] = {}
 ## Debug: this visit starts on the last floor before the boss door.
 var _to_boss_gate: bool = false
+## D1 (floors made of one-screen rooms): camera on the room, doors that shut during a fight.
+var room_view: RoomCamera = null
+var room_lock: RoomLock = null
 var _tracked: Dictionary[String, Node] = {}
 
 
@@ -187,16 +190,53 @@ func _boss_link() -> FloorLink:
 	return null
 
 
+## D1: floors whose rooms are one screen each get the room camera, shutting doors and the small map.
+func _add_room_view() -> void:
+	room_view = RoomCamera.new()
+	room_view.setup(self)
+	add_child(room_view)
+	room_lock = RoomLock.new()
+	room_lock.setup(self)
+	add_child(room_lock)
+
+
+func has_room_view() -> bool:
+	return room_view != null
+
+
+## Secret room marked on the small map before it was found (-1 = none).
+func revealed_room() -> int:
+	return -1
+
+
+## Nothing stands in the doorway of `link` now.
+func is_link_open(link: FloorLink) -> bool:
+	if not doorway_nodes.has(link):
+		return true
+	var node: Node2D = doorway_nodes[link] if is_instance_valid(doorway_nodes[link]) else null
+	if node is FloorGate:
+		return (node as FloorGate).is_open()
+	if node is SkillObstacle:
+		return not (node as SkillObstacle).is_blocking()
+	return true
+
+
+## Doorways of room `index` one can walk through now: [centre (level px), direction out of the room].
+func open_doorways(index: int) -> Array[Array]:
+	var spots: Array[Array] = []
+	var id: StringName = get_room_id(index)
+	for link: FloorLink in floor_data.links:
+		if link.joins(id) and is_link_open(link):
+			var other: StringName = link.b if link.a == id else link.a
+			spots.append(door_between(index, room_index_of(other)))
+	return spots
+
+
 # --- doorways ------------------------------------------------------------------------------------
 
 ## Centre of the doorway of `link` (level px) and the direction from room a to room b.
 func doorway_of(link: FloorLink) -> Array:
-	var a: int = room_index_of(link.a)
-	var b: int = room_index_of(link.b)
-	var direction: Vector2i = layout.cells[b] - layout.cells[a]
-	var rect: Rect2 = rooms[a]["rect"]
-	var centre: Vector2 = rect.get_center() + Vector2(direction) * rect.size * 0.5
-	return [centre, direction]
+	return door_between(room_index_of(link.a), room_index_of(link.b))
 
 
 func _fill_doorway(link: FloorLink, rubble: bool = false) -> void:

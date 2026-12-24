@@ -23,7 +23,7 @@ unique_name_in_owner = true
 [node name="FloorProps" type="Node2D" parent="."]
 
 [node name="ExitLadder" parent="FloorProps" instance=ExtResource("4_door")]
-position = Vector2(64, 32)
+position = Vector2(72, 76)
 texture = ExtResource("5_ladder")
 target_level = &"tavern"
 target_spawn = &"cellar_door"
@@ -35,13 +35,13 @@ y_sort_enabled = true
 
 [node name="Player" parent="Entities" instance=ExtResource("2_player")]
 unique_name_in_owner = true
-position = Vector2(64, 72)
+position = Vector2(72, 108)
 
 [node name="Spawns" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="default" type="Marker2D" parent="Spawns"]
-position = Vector2(64, 72)
+position = Vector2(72, 108)
 
 [node name="entrance" type="Marker2D" parent="Spawns"]
-position = Vector2(64, 72)
+position = Vector2(72, 108)

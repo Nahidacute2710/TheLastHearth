@@ -88,6 +88,7 @@ func test_mine_has_miners_targeting_the_player() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var miners: Array[Node] = tree.get_nodes_in_group(&"enemies")
 	check(miners.size() >= 8, "the rooms bring their miners (%d)" % miners.size())
 	var all_target_player: bool = true

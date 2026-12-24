@@ -128,8 +128,9 @@ func test_every_sprite_has_its_canvas_size() -> void:
 			frame = Vector2i(ph.get_width(), ph.get_height())
 		if file == "env_powder_barrel.png":
 			frame = Vector2i(12, 14)
-		# S3 tavern decor and C6 Ruins props are single free-size images, one per file.
-		if file.begins_with("env_decor_") or file.begins_with("env_ruins_"):
+		# S3 tavern decor, C6 Ruins props and the painted Mine rooms (D1) are single free-size images, one per file.
+		if file.begins_with("env_decor_") or file.begins_with("env_ruins_") or path.contains("/mine/rooms/") or path.contains("/mine/solids/") \
+				or file.get_basename() in ["env_push_cart", "env_roof_prop", "env_door_shutter", "env_door_shutter_side"]:
 			frame = Vector2i(image.get_width(), image.get_height())
 		# A9 props are free-size too: the PNG must match the size its grid file declares.
 		if frame == Vector2i.ZERO and file.begins_with("env_"):
@@ -437,6 +438,7 @@ func test_tavern_and_mine_floor_2_have_their_own_tiles_and_props() -> void:
 	MineTravel.next_floor = 2
 	await router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.5)
+	no_room_lock()
 	var mine: Node = router().call("get_current_level")
 	check_eq(int(mine.get("floor_number")), 2, "on Mine floor 2")
 	var mine_art: ArtTiles = (mine.get_node("Walls") as TileMapLayer).get_node(NodePath(ArtTiles.NODE_NAME)) as ArtTiles
@@ -464,6 +466,7 @@ func test_mini_boss_is_not_painted_red_in_v2() -> void:
 	MineTravel.next_floor = 1
 	await router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.5)
+	no_room_lock()
 	var mine: Node = router().call("get_current_level")
 	var boss: Enemy = null
 	for spawn: Node in mine.find_children("*", "MiniBossSpawn", true, false):

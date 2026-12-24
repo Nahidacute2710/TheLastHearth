@@ -60,6 +60,7 @@ func test_hearth_two_teaches_coal_blast_and_shows_the_warmth_bar() -> void:
 	check(not _marker(altar).is_shown(), "altar quiet at first")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(hud.get("visible"), "skill HUD on an expedition (special slot)")
 	check(not hud.call("is_warmth_shown"), "no Warmth bar before the first skill")
 	router().call("go_to", &"tavern", &"cellar_door")
@@ -75,6 +76,7 @@ func test_hearth_two_teaches_coal_blast_and_shows_the_warmth_bar() -> void:
 	check(not _marker(altar).is_shown(), "seen clears it")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(hud.call("is_warmth_shown"), "the Warmth bar shows once a skill is known")
 
 

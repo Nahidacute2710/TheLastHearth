@@ -74,6 +74,8 @@ var stance_regen_factor: float = 1.0
 @onready var _charge_indicator: ChargeIndicator = %ChargeIndicator
 @onready var _skills: PlayerSkills = %Skills
 @onready var _guard: PlayerGuard = %Guard
+## D1: speed left by the water she stands in, this frame only.
+var _wade: float = 1.0
 @onready var _lunch: PlayerLunch = %Lunch
 @onready var _relight: PlayerRelight = %Relight
 
@@ -545,9 +547,15 @@ func set_camera_limits(rect: Rect2i) -> void:
 	_framing.set_limits(rect)
 
 
+## D1: standing in shallow water this frame.
+func wade(factor: float) -> void:
+	_wade = minf(_wade, factor)
+
+
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor() * _skills.move_factor() * _guard.move_factor() * _lunch.move_factor()
+	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor() * _skills.move_factor() * _guard.move_factor() * _lunch.move_factor() * _wade
+	_wade = 1.0
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:

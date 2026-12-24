@@ -124,6 +124,7 @@ func test_continue_after_menu_replaces_state_with_the_save() -> void:
 	state.call("advance_day")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	state.get("bag").call("add", load(MUSHROOM_PATH), 4)
 	state.call("add_gold", 100)
 	await _back_to_menu()

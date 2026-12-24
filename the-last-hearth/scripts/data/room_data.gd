@@ -7,6 +7,8 @@ extends Resource
 @export var id: StringName = &""
 ## Grid cell on the floor (one cell = MineRoom.ROOM_SIZE tiles).
 @export var cell: Vector2i = Vector2i.ZERO
+## Moves the room (tiles) from its cell's corner, for rooms bigger than a cell (D1).
+@export var shift: Vector2i = Vector2i.ZERO
 @export var scene: PackedScene
 ## Translation key of the room name (map, debug).
 @export var name_key: StringName = &""

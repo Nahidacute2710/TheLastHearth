@@ -4,6 +4,8 @@ extends Resource
 ## between them, where Maren arrives and where the stairs lead. Written by tools/gen_mine_floors.py.
 
 @export var number: int = 1
+## Tiles per grid cell.
+@export var cell_size: Vector2i = Vector2i(24, 16)
 @export var rooms: Array[RoomData] = []
 @export var links: Array[FloorLink] = []
 ## Room with the lift station / ladder (arrival from above or from the tavern).

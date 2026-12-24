@@ -32,6 +32,7 @@ func test_closing_in_mine_does_not_save() -> void:
 	var state: Node = tree.root.get_node("GameState")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	state.call("add_gold", 50)
 	state.get("bag").call("add", load("res://data/items/cave_mushroom.tres"), 3)
 	await _close_window()

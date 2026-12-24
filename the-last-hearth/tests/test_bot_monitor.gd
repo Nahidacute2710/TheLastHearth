@@ -79,6 +79,7 @@ func test_reports_a_body_inside_a_wall() -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	_watch()
 	var walls: TileMapLayer = level().find_child("Walls", true, false) as TileMapLayer
 	var wall_cell: Vector2i = walls.get_used_cells()[0]
@@ -97,6 +98,7 @@ func test_enemy_flush_against_a_wall_is_not_in_the_wall() -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var walls: TileMapLayer = level().find_child("Walls", true, false) as TileMapLayer
 	var floor_layer: TileMapLayer = level().find_child("Floor", true, false) as TileMapLayer
 	var edge_cell: Vector2i = Vector2i(-9999, -9999)
@@ -129,6 +131,7 @@ func test_paused_game_does_not_count_as_an_enemy_stuck() -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	player().call("set_god_mode", true)
 	var enemy: Enemy = (load(MINER_SCENE) as PackedScene).instantiate() as Enemy
 	level().call("add_enemy", enemy, player().global_position + Vector2(90, 0))
@@ -151,6 +154,7 @@ func test_enemy_freed_while_tracked() -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	_watch()
 	var enemy: Node2D = (load(MINER_SCENE) as PackedScene).instantiate() as Node2D
 	level().call("add_enemy", enemy, player().global_position + Vector2(120, 0))

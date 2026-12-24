@@ -69,19 +69,22 @@ func _on_struck(_damage: int, _knockback: Vector2, by: Node2D, _effects: HitEffe
 	if enemy != null and on_fire:
 		enemy.burn.ignite(3.0)
 	if bursts:
-		_burst.call_deferred()
+		_burst.call_deferred(enemy)
 	elif hits_left <= 0:
 		_fade.call_deferred()
 	return -1
 
 
-func _burst() -> void:
+## Whoever struck it is always caught, even one that thrust from farther than the burst reaches.
+func _burst(striker: Enemy = null) -> void:
 	if is_queued_for_deletion():
 		return
 	var effects: HitEffects = HitEffects.new()
 	effects.crack = BURST_CRACK
 	effects.burn = 2.0 if on_fire else 0.0
 	CombatArea.blast(self, global_position, BURST_RADIUS, BURST_DAMAGE, 140.0, source, effects)
+	if is_instance_valid(striker) and striker.global_position.distance_to(global_position) > BURST_RADIUS + striker.get_body_radius():
+		CombatArea.hit(striker.get_hurtbox(), BURST_DAMAGE, global_position, 140.0, source, effects)
 	EventBus.sfx_requested.emit(&"armor_break")
 	if Vfx.enabled():
 		SkillFx.shockwave(get_parent(), global_position, BURST_RADIUS)

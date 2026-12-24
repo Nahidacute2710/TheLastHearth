@@ -99,6 +99,7 @@ func test_world_events_play_sounds() -> void:
 	check(_played().has(&"coin"), "coin sound when the customer pays")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	level().call("spawn_pickup", mushroom, 1, Vector2(64, 120))
 	await wait_physics(2)
 	player().global_position = Vector2(64, 120)
@@ -110,6 +111,7 @@ func test_enemy_windup_and_hit_sounds() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
 	var miner: CharacterBody2D = (load(MINER_SCENE) as PackedScene).instantiate() as CharacterBody2D
 	level().call("add_enemy", miner, player().global_position + Vector2(14, 0))
@@ -131,5 +133,6 @@ func test_leaving_mid_cook_is_silent() -> void:
 	_played().clear()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(not _played().has(&"cook_done"), "no cooking sound while the tavern unloads")
 	check_eq(state.get("stash").call("count_of", load("res://data/items/mushroom_stew.tres")), 1, "dish still stored")

@@ -52,6 +52,7 @@ func test_serving_stew_pays_gold_and_traveler_returns_next_day() -> void:
 	check(_messages().has("Served Mushroom Stew to Weary Traveler: +30 gold, bond +3"), "payment message")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	router().call("go_to", &"tavern", &"cellar_door")
 	await wait(0.8)
 	check(_traveler().call("is_present"), "traveler is back the next day")

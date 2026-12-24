@@ -75,6 +75,7 @@ func test_memory_fragment_opens_the_book_at_once() -> void:
 	MineTravel.next_floor = 1
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	WorldProp.give_grants(PackedStringArray(["mem_mine_2"]))
 	await wait_physics(2)
 	check(_panel().is_open(), "the fragment is relived at once")

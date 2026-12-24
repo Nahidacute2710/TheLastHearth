@@ -28,6 +28,7 @@ func _go_to_mine_without_miners() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for child: Node in level().get_node("Entities").get_children():
 		if child.is_in_group(&"enemies"):
 			child.queue_free()
@@ -76,6 +77,7 @@ func test_floor_one_has_its_fixed_veins() -> void:
 	for visit: int in 2:
 		router().call("go_to", &"dungeon", &"entrance")
 		await wait(0.8)
+		no_room_lock()
 		var veins: Array[Node] = _veins(level())
 		check(veins.size() >= 3, "visit %d: 3+ veins on floor 1 (got %d)" % [visit, veins.size()])
 		var positions: Array = veins.map(func(v: Node) -> Vector2: return (v as Node2D).position)
@@ -147,12 +149,14 @@ func test_coal_follows_bag_rules() -> void:
 	var coal: Resource = _coal()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	_state().get("bag").call("add", coal, 3)
 	router().call("go_to", &"tavern", &"cellar_door")
 	await wait(0.8)
 	check_eq(_state().get("stash").call("count_of", coal), 3, "safe return stores the coal")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	_state().get("bag").call("add", coal, 2)
 	player().get("_health").call("take_damage", 999)
 	await wait(1.6)

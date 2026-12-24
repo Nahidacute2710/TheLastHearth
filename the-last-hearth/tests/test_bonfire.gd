@@ -73,6 +73,7 @@ func test_lighting_pays_and_adds_health_for_one_expedition() -> void:
 	await tap(&"pause")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check_eq(player().call("get_health").get("max_health"), base_max + 1, "bonus in the mine")
 	check_eq(_hud().get("current_health"), base_max + 1, "HUD full pips in the mine")
 	router().call("go_to", &"tavern", &"cellar_door")

@@ -132,6 +132,7 @@ func test_owned_weapons_survive_death_save_and_reset_on_new_game() -> void:
 	check(not _state().call("craft_weapon", load(HAMMER), true), "cannot forge twice")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	player().call("get_health").call("take_damage", 99)
 	await wait(2.5)
 	check_eq(_state().get("equipped_weapon"), load(HAMMER), "death keeps the carried weapon")

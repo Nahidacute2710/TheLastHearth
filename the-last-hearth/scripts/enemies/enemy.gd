@@ -98,6 +98,8 @@ var _pending_stun: float = 0.0
 var _pending_flinch: float = 0.0
 ## Spreading Warmth (C1): fraction of speed lost and wind-up stretch, refreshed while in the ring.
 var _warm_slow: float = 0.0
+## D1: speed left by the water it stands in, this frame only.
+var _wade: float = 1.0
 var _warm_windup: float = 1.0
 var _warm_left: float = 0.0
 var _shake_left: float = 0.0
@@ -144,6 +146,8 @@ var moves: MoveRunner = null
 
 
 func _ready() -> void:
+	if not flies():
+		collision_mask |= RoomPit.LAYER
 	add_to_group(&"enemies")
 	_sprite_base_offset = _sprite.offset
 	Vfx.make_emissive(_sprite)
@@ -732,6 +736,25 @@ func _notice_target() -> void:
 	_change_state(State.CHASE)
 
 
+## D1: standing in shallow water this frame.
+func wade(factor: float) -> void:
+	_wade = minf(_wade, factor)
+
+
+## Crosses pits and water (bats, wisps: they never bump into other enemies either).
+func flies() -> bool:
+	return not get_collision_mask_value(3)
+
+
+## D1: the doors shut on her: it knows where she is, wherever it stood.
+func wake(player: Node2D) -> void:
+	if state != State.IDLE or player == null:
+		return
+	if target == null:
+		target = player
+	_notice_target()
+
+
 ## Walks toward `point` (navigation path when there is one). Returns true once there.
 func _walk_to(point: Vector2, speed: float) -> bool:
 	if global_position.distance_to(point) <= ARRIVE_DISTANCE:
@@ -964,7 +987,8 @@ func _tick_warmth(delta: float) -> void:
 
 ## move_and_slide with the warmth slow applied to this frame only (velocity keeps its own meaning).
 func _move_slowed() -> void:
-	var scale_by: float = 1.0 - _warm_slow
+	var scale_by: float = (1.0 - _warm_slow) * _wade
+	_wade = 1.0
 	velocity *= scale_by
 	move_and_slide()
 	if scale_by > 0.0:

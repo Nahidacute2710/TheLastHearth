@@ -89,6 +89,8 @@ static func explode(world: Node2D, center: Vector2, radius: float, damage: int, 
 
 ## Fire within `radius` of `center`: a Memory Shade standing there catches it.
 static func touch_with_fire(tree: SceneTree, center: Vector2, radius: float) -> void:
+	for node: Node in tree.get_nodes_in_group(RoomTrap.GROUP):
+		(node as RoomTrap).touch_fire(center, radius)
 	for node: Node in tree.get_nodes_in_group(MemoryShade.GROUP):
 		var shade: MemoryShade = node as MemoryShade
 		if not shade.on_fire and shade.global_position.distance_to(center) <= radius + 6.0:

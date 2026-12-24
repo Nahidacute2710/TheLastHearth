@@ -16,6 +16,8 @@
 | E1 | Luật quái chung, 4 quái thường | ✅ |
 | E2–E4 | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than | ✅ |
 | E5 | Quản Đốc Rỗng; bot biết đỡ, phản đòn, thắp lại, dùng kỹ năng | ✅ |
-| F1–F3 | Phòng một màn hình, camera, cửa sập, bản đồ nhỏ; dựng lại 3 tầng; art | ○ |
+| F1 | Phòng một màn hình, camera khóa phòng, cửa sập, bản đồ nhỏ | ✅ |
+| F2 | 44 phòng mới (`redesign/MINE_ROOMS.md`), hố và 6 loại bẫy | ✅ |
+| F3 | Tranh nền 44 phòng, 38 điểm nhấn, đèn, tiền cảnh | ✅ |
 | G | Tên gọi, Quản Đốc ra Kẻ Rỗng, bảng rà cốt truyện | ○ |
 | H | Bot, cân bằng, demo 45–70 phút, phòng thử nghiệm, trọn bộ test | ○ |

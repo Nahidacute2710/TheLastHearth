@@ -1,4 +1,6 @@
 extends "res://tests/test_case.gd"
+## D1: the painted rooms (MineRoomArt) replaced it in the game; the class stays for tile-built floors
+## and is built by hand here.
 ## Art S3: Mine floor 2 has its own look (rails, puddles, steam from the walls, twinkling coal).
 ## Decoration only: floor 1 has none of it, it follows the Mới / Tạm switch, it never collides and
 ## the steam stays inside its particle budget.
@@ -9,13 +11,20 @@ func _to_floor(number: int) -> Node:
 	MineTravel.next_floor = number
 	await router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.5)
+	no_room_lock()
 	return router().call("get_current_level")
 
 
 func test_floor_two_is_dressed_and_floor_one_is_not() -> void:
 	var mine: Node = await _to_floor(2)
 	check_eq(int(mine.get("floor_number")), 2, "on Mine floor 2")
-	var dressing: MineFloorDressing = mine.get_node_or_null("MineFloorDressing") as MineFloorDressing
+	check(mine.get_node_or_null("MineFloorDressing") == null, "painted floors do without it")
+	var veins: Array[Vector2] = []
+	for vein: Node2D in mine.call("get_veins"):
+		veins.append(vein.global_position)
+	var dressing: MineFloorDressing = MineFloorDressing.new()
+	dressing.setup(mine.get_node("%Floor") as TileMapLayer, mine.get_node("%Walls") as TileMapLayer, mine.get("rooms"), veins, 2)
+	mine.add_child(dressing)
 	check(dressing != null, "floor 2 is dressed")
 	if dressing == null:
 		return
@@ -43,4 +52,5 @@ func test_floor_two_is_dressed_and_floor_one_is_not() -> void:
 	MineTravel.next_floor = 1
 	await router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.5)
+	no_room_lock()
 	check(router().call("get_current_level").get_node_or_null("MineFloorDressing") == null, "floor 1 keeps its own plainer look")

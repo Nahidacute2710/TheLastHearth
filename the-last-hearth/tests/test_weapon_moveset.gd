@@ -34,6 +34,7 @@ func _room(at: Vector2, weapon_path: String) -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()

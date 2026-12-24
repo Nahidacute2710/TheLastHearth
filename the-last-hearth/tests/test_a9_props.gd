@@ -9,7 +9,7 @@ const FOLDERS: Array[String] = [
 const NOT_PROPS: PackedStringArray = [
 	"damage_number.gd", "ash_fog.gd", "new_marker.gd", "cooking_station.gd", "cellar_crack.gd", "guild_carving.gd",
 	"antler_arena.gd", "fire_ring.gd", "burn_zone.gd", "falling_rock.gd", "pack_ring.gd", "root_line.gd",
-	"mother_wisp.gd", "ash_alpha.gd", "chain_overseer.gd", "brood_mother.gd", "chain_fx.gd", "wisp_spark.gd"]
+	"shift_board.gd", "mother_wisp.gd", "ash_alpha.gd", "chain_overseer.gd", "brood_mother.gd", "chain_fx.gd", "wisp_spark.gd"]
 
 
 func test_no_object_is_left_as_plain_shapes() -> void:

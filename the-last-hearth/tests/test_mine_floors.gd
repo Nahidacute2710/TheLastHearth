@@ -147,7 +147,7 @@ func test_floor_one_builds_with_its_rooms_gates_and_props() -> void:
 	check(_entity(mine, "SequencePuzzle", &"1-04") != null, "lamp puzzle in 1-04")
 	check(_entity(mine, "MiniBossSpawn", &"1-10") != null, "mini-boss in 1-10")
 	check(_entity(mine, "MineStairs", &"1-12") != null, "stairs in 1-12")
-	check(player().global_position.distance_to(mine.get_room_rect_global(mine.room_index_of(&"1-01")).position + Vector2(64, 72)) < 2.0, "Maren starts by the ladder")
+	check(player().global_position.distance_to(mine.get_room_rect_global(mine.room_index_of(&"1-01")).position + AbandonedMine.LADDER_SPOT) < 2.0, "Maren starts by the ladder")
 	check(not mine.is_room_reachable(mine.room_index_of(&"1-12")), "1-12 out of reach before the key")
 	check(mine.is_room_reachable(mine.room_index_of(&"1-10")), "1-10 in reach")
 

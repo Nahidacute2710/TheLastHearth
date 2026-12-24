@@ -113,6 +113,7 @@ func test_no_damage_numbers_outside_the_test_room() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(level().find_children("*", "DamageNumber", true, false).is_empty(), "none in the mine")
 	check(not (level() is TestRoom), "the mine is not the test room")
 
@@ -137,6 +138,7 @@ func test_c1_first_play_hints() -> void:
 	_state().call("equip_weapon", load("res://data/items/smith_hammer.tres"))
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(banner.get_queue().has(&"special") or banner.get_current() == &"special", "special-move hint on an expedition")
 	check(banner.get_queue().has(&"charge") or banner.get_current() == &"charge", "charge hint with the hammer")
 	_state().call("unlock_skill", &"coal_blast")
@@ -151,6 +153,7 @@ func test_debug_keys_avoid_editor_shortcuts() -> void:
 	var debug: Node = main.find_child("DebugTools", true, false)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var enemies_before: int = tree.get_nodes_in_group(&"enemies").size()
 	# A game run from the editor hands plain F8/F9/F10 to the editor; F5–F12 must do nothing here.
 	for key: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]:

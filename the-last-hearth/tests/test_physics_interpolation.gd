@@ -14,6 +14,7 @@ func test_player_and_enemies_are_interpolated() -> void:
 	check(player().is_physics_interpolated(), "player is interpolated")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check(player().is_physics_interpolated(), "player in the mine is interpolated")
 	var miner: Node2D = level().find_child("Miner*", true, false) as Node2D
 	check(miner != null and miner.is_physics_interpolated(), "miners are interpolated")
@@ -26,6 +27,7 @@ func test_spawn_places_the_player_on_the_marker() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var marker: Node2D = level().find_child("entrance", true, false) as Node2D
 	check(marker != null, "entrance marker exists")
 	if marker != null:

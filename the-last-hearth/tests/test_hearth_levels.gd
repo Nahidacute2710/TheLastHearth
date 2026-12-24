@@ -153,6 +153,7 @@ func test_level_4_adds_permanent_health_that_stacks_with_stew() -> void:
 	check_eq(_hud().get("buff_pips"), 2, "the last 2 are the stew buff")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check_eq(player().call("get_health").get("max_health"), 8, "8 max health in the mine")
 	check_eq(_hud().get("current_health"), 8, "HUD shows 8 full pips in the mine")
 	router().call("go_to", &"tavern", &"cellar_door")

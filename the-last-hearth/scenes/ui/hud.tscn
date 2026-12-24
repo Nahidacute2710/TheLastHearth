@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="2_mushroom"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_coal"]
 [ext_resource type="Script" path="res://scenes/ui/skill_hud.gd" id="4_skills"]
+[ext_resource type="Script" path="res://scenes/ui/minimap.gd" id="9_minimap"]
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -73,3 +74,9 @@ offset_right = 120.0
 offset_bottom = 13.0
 mouse_filter = 2
 script = ExtResource("4_skills")
+
+[node name="Minimap" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("9_minimap")

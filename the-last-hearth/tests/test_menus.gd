@@ -116,6 +116,7 @@ func test_main_menu_from_mine_does_not_save() -> void:
 	var state: Node = tree.root.get_node("GameState")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	state.call("add_gold", 99)
 	_pause().call("open")
 	(_pause().find_child("MainMenuButton", true, false) as Button).pressed.emit()
@@ -144,7 +145,8 @@ func test_inventory_slot_shows_item_name() -> void:
 	tree.root.get_node("GameState").get("stash").call("add", load("res://data/items/cave_mushroom.tres"), 3)
 	await tap(&"inventory")
 	var panel: Node = main.find_child("InventoryPanel", true, false)
-	check_eq(panel.call("get_item_name_text"), "", "no name before hovering")
+	# D1: the first slot has the focus at once (pads), so its name shows without hovering.
+	check_eq(panel.call("get_item_name_text"), "Cave Mushroom", "the focused slot is named")
 	panel.call("hover_slot", &"stash", 0)
 	check_eq(panel.call("get_item_name_text"), "Cave Mushroom", "hover shows the name")
 	panel.call("hover_slot", &"stash", 5)

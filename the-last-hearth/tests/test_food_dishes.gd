@@ -34,6 +34,7 @@ func _eat(id: String) -> bool:
 func _go_down() -> void:
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	player().call("set_god_mode", true)
 
 

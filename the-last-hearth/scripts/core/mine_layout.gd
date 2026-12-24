@@ -14,6 +14,9 @@ const BOSS_TEMPLATE: int = -2
 var seed_value: int = 0
 ## Grid cell of each room. Index 0 is the start room.
 var cells: Array[Vector2i] = []
+## D1: tiles per grid cell, and how far each room is moved from its cell's corner (empty = not).
+var cell_size: Vector2i = Vector2i(24, 16)
+var shifts: Array[Vector2i] = []
 ## Index in the template pool of each room; -1 for the start room.
 var templates: Array[int] = []
 ## Pairs of room indices joined by a door (x = the older room, y = the newer one).
@@ -63,8 +66,10 @@ static func generate(seed_value: int, pool_size: int, min_rooms: int, max_rooms:
 ## follow floor_data.links with the boss room always second; depths count doors from the entrance.
 static func from_floor(floor_data: FloorData) -> MineLayout:
 	var layout: MineLayout = MineLayout.new()
+	layout.cell_size = floor_data.cell_size
 	for i: int in floor_data.rooms.size():
 		layout.cells.append(floor_data.rooms[i].cell)
+		layout.shifts.append(floor_data.rooms[i].shift)
 		layout.templates.append(i)
 		layout.depths.append(-1)
 		if floor_data.rooms[i].is_boss:
@@ -108,6 +113,11 @@ func door_directions(room: int) -> Array[Vector2i]:
 		elif link.y == room:
 			result.append(cells[link.x] - cells[link.y])
 	return result
+
+
+## Top-left tile of a room.
+func origin_of(room: int) -> Vector2i:
+	return cells[room] * cell_size + (shifts[room] if room < shifts.size() else Vector2i.ZERO)
 
 
 func room_at_cell(cell: Vector2i) -> int:

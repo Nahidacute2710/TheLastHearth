@@ -473,3 +473,11 @@
 | 2026-12-25 | D1.E5 | Quản Đốc Rỗng: bốn ca làm (trưa, sáng, tối, nửa đêm) đổi trận bằng chuông; 15 chiêu và đòn nối, 2 đòn giả; thắp lại thợ làm ông quên một lệnh. | "Người chỉ huy" theo yêu cầu D1. |
 | 2026-12-25 | D1.E5 | Máu trùm Mỏ: Đốc Công Xích 96, Kẻ Phá Đá Rỗng 120, Bọ Mẹ Than 145, Quản Đốc 380; Nứt của trùm không tăng trong 9 giây sau khi thắp lại 🧪. | Bot hạ trùm quá nhanh vì cửa đánh nhiều hơn trước. |
 | 2026-12-25 | D1.E5 | Sàn và tường vẽ ở z -10 để vết nứt, lửa sàn, đường ray (z -1) nhìn thấy được. | BUG-018. |
+| 2026-12-25 | D1.F1 | Mỗi phòng Mỏ 40 × 22 ô = một màn hình, camera đứng yên theo phòng, trượt 0,25 s khi qua cửa. Riêng phòng Quản Đốc 56 × 32 ô. | Theo yêu cầu. |
+| 2026-12-25 | D1.F1 | Cửa sập khi Maren cách mọi cửa 58 px và còn quái trong phòng; 40 giây không ai trúng ai thì cửa tự mở và không sập lại cho tới khi ra khỏi phòng 🧪. | Không bao giờ nhốt người chơi vì một con quái kẹt. |
+| 2026-12-25 | D1.F1 | Bản đồ nhỏ nằm dưới số vàng; phòng đã tới lưu trong cờ thế giới `seen_<phòng>`. | Không đổi định dạng save. |
+| 2026-12-25 | D1.F2 | Thêm lớp va chạm 7 "Pit" (hố): người và quái đi bộ dừng ở mép, dơi, đá ném và tầm nhìn qua được. | Hố chia luồng mà không che tầm nhìn. |
+| 2026-12-25 | D1.F2 | Bẫy phòng 🧪: giàn chống sập 3 sát thương + Nứt 50; xe goòng 3 + 45; vũng nước chậm còn 72%, gặp lửa bốc hơi Nứt 22; túi khí nổ sau 0,9 s; ống hơi đẩy + Nứt 30. Bọ Giáp Than húc cũng kích hoạt. | Vật cản có lý do và dùng được. |
+| 2026-12-25 | D1.F2 | Một Bọ Giáp Than ở phòng cuối tầng 1 (1-12) cạnh túi khí. | Dạy quái giáp trước khi xuống tầng 2. |
+| 2026-12-25 | D1.F2 | Bóng Ký Ức nhánh nổ luôn trúng kẻ vừa đánh nó, kể cả đâm từ xa. | Đòn đâm của Thợ Mỏ xa hơn tầm nổ. |
+| 2026-12-25 | D1.F3 | Nền phòng Mỏ là tranh vẽ từ `tools/mine/rooms.py` (mỗi phòng 1 tranh + 1 lớp tiền cảnh, vẫn 36 màu); ô gạch chỉ còn để va chạm và cho "Đồ họa: Tạm". | Tường cao, điểm nhấn lớn, sàn đổi vật liệu mà ô gạch không làm được. |

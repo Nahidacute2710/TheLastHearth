@@ -119,6 +119,9 @@ func _charge(_delta: float) -> void:
 	_charge_line.visible = false
 	velocity = _charge_direction * data.dash_speed
 	moves.hit_touching(13.0)
+	for node: Node in get_tree().get_nodes_in_group(RoomTrap.GROUP):
+		if (node as Node2D).global_position.distance_to(global_position) <= 20.0:
+			(node as RoomTrap).ram(_charge_direction)
 	if learned_to_brake and state == State.ATTACK and _wall_ahead(BRAKE_DISTANCE):
 		velocity = Vector2.ZERO
 		SkillFx.sparks(get_parent(), global_position, _charge_direction, 8, 60.0)

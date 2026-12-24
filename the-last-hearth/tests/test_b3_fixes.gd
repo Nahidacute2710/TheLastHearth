@@ -39,8 +39,8 @@ func _in_arena() -> HollowForeman:
 ## The boss room in global px (border wall included).
 func _room() -> Rect2:
 	var mine: Node2D = level()
-	var rect: Rect2 = (mine.get("rooms") as Array)[(mine.get("layout") as MineLayout).boss_room]["rect"]
-	return Rect2(mine.to_global(rect.position), rect.size)
+	var rect: Rect2 = (mine.get("rooms") as Array)[(mine.get("layout") as MineLayout).boss_room]["inner"]
+	return Rect2(mine.to_global(rect.position), rect.size).grow(16.0)
 
 
 func _walls() -> TileMapLayer:

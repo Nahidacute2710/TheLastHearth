@@ -69,6 +69,7 @@ func test_reduced_flashes_soften_blinks_but_keep_the_glint() -> void:
 	menu.close()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var miner: Enemy = (load(MINER_SCENE) as PackedScene).instantiate() as Enemy
 	level().call("add_enemy", miner, player().global_position + Vector2(60, 0))
 	await wait_physics(2)

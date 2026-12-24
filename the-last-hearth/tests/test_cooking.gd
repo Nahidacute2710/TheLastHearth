@@ -69,4 +69,5 @@ func test_leaving_mid_cook_still_gives_the_dish() -> void:
 	await cook_in_panel(0)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check_eq(_stash().call("count_of", stew), 1, "dish finished when the tavern unloads")

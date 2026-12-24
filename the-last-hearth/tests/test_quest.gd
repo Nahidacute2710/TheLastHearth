@@ -115,6 +115,7 @@ func test_mail_bag_survives_death_and_is_turned_in_for_the_reward_and_letter() -
 	_state().call("start_quest", _quest())
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var pickups: Array[Pickup] = level().call("get_quest_pickups")
 	check_eq(pickups.size(), 1, "a mail bag in this mine")
 	player().global_position = pickups[0].global_position

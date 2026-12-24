@@ -44,6 +44,7 @@ func _room(weapon_path: String) -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()
@@ -114,6 +115,7 @@ func test_warmth_starts_each_run_and_resets_on_return_with_hud() -> void:
 	_state().set("hearth_level", 4)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	check_eq(_warmth(), 40, "40 from Hearth level 4")
 	check_eq(_skill_hud().call("get_shown_warmth"), 40, "HUD shows 40")
 

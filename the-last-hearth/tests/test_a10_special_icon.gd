@@ -12,6 +12,7 @@ func test_the_special_slot_shows_the_icon_of_the_carried_weapon() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var hud: Control = main.find_child("SkillHud", true, false) as Control
 	var state: Node = tree.root.get_node("GameState")
 	var seen: Array[Texture2D] = []

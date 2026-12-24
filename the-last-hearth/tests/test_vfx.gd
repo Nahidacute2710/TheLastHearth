@@ -7,6 +7,7 @@ func _to_mine() -> void:
 	await start_main()
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 
 
 func test_warning_zones_and_glint_draw_above_effects() -> void:

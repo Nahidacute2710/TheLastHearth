@@ -139,6 +139,7 @@ locale/translations=PackedStringArray("res://localization/translations.en.transl
 2d_physics/layer_4="PlayerHurtbox"
 2d_physics/layer_5="EnemyHurtbox"
 2d_physics/layer_6="Interactable"
+2d_physics/layer_7="Pit"
 
 [physics]
 

@@ -32,6 +32,7 @@ func _at_demo_stairs() -> MineStairs:
 	MineTravel.next_floor = 2
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var stairs: MineStairs = null
 	for node: Node in level().find_children("*", "MineStairs", true, false):
 		if (node as MineStairs).ends_demo():

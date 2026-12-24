@@ -17,6 +17,7 @@ func _empty_start_room(player_at: Vector2) -> void:
 	AbandonedMineScript.set("next_seed", 5)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()
@@ -67,9 +68,12 @@ func test_floors_bring_in_enemy_kinds_one_by_one() -> void:
 				var enemy_data: Variant = child.get("data")
 				if enemy_data is EnemyData:
 					kinds[(enemy_data as EnemyData).id] = true
+					if data == AbandonedMineScript.get("FLOORS")[0] and (enemy_data as EnemyData).id == &"coal_beetle":
+						# D1: the last room of floor 1 teaches the beetle, with gas to crack its shell.
+						check_eq(room_data.id, &"1-12", "the only beetle of floor 1 is in its last room")
 			room.free()
 		per_floor.append(kinds)
-	check(not per_floor[0].has(&"coal_beetle"), "floor 1 has no armoured beetle yet")
+	check(per_floor[0].has(&"coal_beetle"), "floor 1 ends with the first beetle")
 	check(per_floor[1].has(&"coal_beetle"), "floor 2 brings the beetle (Armor Break)")
 	var all_kinds: Dictionary = {}
 	for kinds: Dictionary in per_floor:
@@ -89,8 +93,8 @@ func test_bat_flock_spawns_three_or_four_bats() -> void:
 
 
 func test_bat_circles_then_dashes_with_a_screech() -> void:
-	await _empty_start_room(Vector2(180, 130))
-	var bat: Node2D = _spawn(BAT_SCENE, Vector2(260, 130))
+	await _empty_start_room(Vector2(300, 220))
+	var bat: Node2D = _spawn(BAT_SCENE, Vector2(380, 220))
 	# D1: the plain dive (it has other moves now, test_enemy_moves.gd).
 	for id: StringName in [&"loop", &"shriek", &"pincer"]:
 		(bat as Enemy).moves.get_move(id).weight = 0.0

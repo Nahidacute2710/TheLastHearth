@@ -95,6 +95,14 @@ func level() -> Node2D:
 	return router().call("get_current_level") as Node2D
 
 
+## D1: Mine rooms shut their doors and wake everyone in them; tests that set up one creature at a
+## time switch that off.
+func no_room_lock() -> void:
+	var mine: FixedDungeon = level() as FixedDungeon
+	if mine != null and mine.room_lock != null:
+		mine.room_lock.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func player() -> CharacterBody2D:
 	var current: Node2D = level()
 	return current.find_child("Player", true, false) as CharacterBody2D if current != null else null

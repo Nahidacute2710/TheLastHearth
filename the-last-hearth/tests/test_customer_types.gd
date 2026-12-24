@@ -59,6 +59,7 @@ func test_new_customers_arrive_with_the_hearth_flame() -> void:
 	check(_customer("AshCourier").call("is_present"), "courier from level 4")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	router().call("go_to", &"tavern", &"cellar_door")
 	await wait(0.8)
 	check(_customer("OldMiner").call("is_present"), "old miner after reloading the tavern")

@@ -76,6 +76,7 @@ func test_death_returns_to_tavern_with_full_health_and_keeps_weapon() -> void:
 	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
+	no_room_lock()
 	var old_player: CharacterBody2D = player()
 	old_player.call("get_health").call("take_damage", 99)
 	await tree.physics_frame
