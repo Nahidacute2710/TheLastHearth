@@ -314,3 +314,54 @@ func test_alt_digit_debug_keys_reach_the_ruins() -> void:
 	check(not (_gate(ruins, &"T3-11", &"T3-12") as FloorGate).is_open(), "but not the road behind it")
 	_alt(KEY_9)
 	check(_world().has(&"lamp_t2_01") and _world().has(&"key_guild_seal"), "Alt+9: lamps and keys")
+
+
+## C6.6 (found by the bot): Maren stood inside a wall at the city gate. Every way into every floor of
+## the Ruins must set her on free ground from which the next room can be walked to.
+func test_every_arrival_stands_free_and_can_walk_on() -> void:
+	for number: int in [1, 2, 3]:
+		for spawn: StringName in [&"entrance", &"lift", &"from_below"]:
+			var ruins: VaelRuins = await _enter(number, true, spawn)
+			var body: CharacterBody2D = player() as CharacterBody2D
+			check(not body.test_move(body.global_transform, Vector2.ZERO), "floor %d %s: not inside a wall" % [number, spawn])
+			var map: RID = ruins.get_world_2d().navigation_map
+			# From below she stands by the stairs, maybe behind a gate: the middle of that room will do.
+			var room: int = ruins.room_index_of(ruins.floor_data.links[0].b) if spawn != &"from_below" else ruins.room_index_at(body.global_position)
+			var goal: Vector2 = ruins.get_room_rect_global(room).get_center()
+			var path: PackedVector2Array = NavigationServer2D.map_get_path(map, body.global_position, goal, true)
+			check(not path.is_empty() and path[path.size() - 1].distance_to(goal) < 40.0 and path[0].distance_to(body.global_position) < 16.0, "floor %d %s: a way on" % [number, spawn])
+
+
+## C6.6: a guard knocked behind a vein in a corner stood there for good. Wherever a body can stand
+## in a room, a path must lead there from the middle of the same floor's open ground.
+func test_no_pocket_a_body_can_be_knocked_into() -> void:
+	for number: int in [1, 2, 3]:
+		var ruins: VaelRuins = await _enter(number)
+		var map: RID = ruins.get_world_2d().navigation_map
+		var space: PhysicsDirectSpaceState2D = ruins.get_world_2d().direct_space_state
+		var circle: CircleShape2D = CircleShape2D.new()
+		circle.radius = 6.0
+		var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+		query.shape = circle
+		query.collision_mask = 1
+		var pockets: PackedStringArray = []
+		for room: RoomData in ruins.floor_data.rooms:
+			var rect: Rect2 = ruins.get_room_rect_global(ruins.room_index_of(room.id))
+			var stands: Array[Vector2] = []
+			for y: int in range(20, int(rect.size.y) - 8, 8):
+				for x: int in range(20, int(rect.size.x) - 8, 8):
+					var at: Vector2 = rect.position + Vector2(x, y)
+					query.transform = Transform2D(0.0, at + Vector2(0, -5))
+					if space.intersect_shape(query, 1).is_empty():
+						stands.append(at)
+			if stands.is_empty():
+				continue
+			var middle: Vector2 = stands[0]
+			for at: Vector2 in stands:
+				if at.distance_to(rect.get_center()) < middle.distance_to(rect.get_center()):
+					middle = at
+			for at: Vector2 in stands:
+				var path: PackedVector2Array = NavigationServer2D.map_get_path(map, middle, at, true)
+				if path.is_empty() or path[path.size() - 1].distance_to(at) > 14.0:
+					pockets.append("%s %s" % [room.id, at - rect.position])
+		check(pockets.is_empty(), "floor %d: pockets %s" % [number, pockets])

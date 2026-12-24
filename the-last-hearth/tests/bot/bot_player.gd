@@ -63,6 +63,11 @@ var _use_tries: Dictionary = {}
 ## The last expedition area entered (mine or forest).
 var _last_expedition: StringName = &""
 var boss_attempts: int = 0
+## C6 (trial=ruins): keep going into the Vael Ruins until the Hollow Celebrant falls.
+var ruins_mode: bool = false
+var weapon_order: Array[StringName] = WEAPON_ORDER.duplicate()
+var ruins_runs: int = 0
+var _ruins: GDScript = null
 
 var _style: Dictionary = {}
 var _wait: float = 0.0
@@ -76,6 +81,8 @@ var _path_age: float = 0.0
 var _last_pos: Vector2 = Vector2.INF
 var _still_time: float = 0.0
 var _unstick_left: float = 0.0
+var _unstick_at: Vector2 = Vector2.INF
+var _unstick_again: int = 0
 var _unstick_dir: Vector2 = Vector2.ZERO
 var _charge_held: float = -1.0
 var _last_swing: float = -99.0
@@ -117,6 +124,7 @@ func setup(main_node: Node, style: StringName, seed_value: int, chaos_mode: bool
 	rng.seed = seed_value
 	_style = STYLES.get(style, STYLES[&"normal"])
 	input = BotInput.new(get_tree())
+	_ruins = load("res://tests/bot/bot_ruins.gd") as GDScript
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -177,7 +185,7 @@ func _ui_step(delta: float) -> bool:
 		logged.emit(&"demo_end", {})
 		_wait = 3.0
 		_click(_find(&"KeepPlayingButton") as Button)
-		finished = not chaos and not forest_mode
+		finished = not chaos and not forest_mode and not ruins_mode
 		return true
 	var settings: Control = _ui(&"SettingsMenu")
 	if settings.visible:
@@ -503,6 +511,8 @@ func _next_task(level: Node) -> Dictionary:
 					return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": i})
 		elif stove.call(&"is_cooking"):
 			return {"kind": &"wait_cook", "interactable": null}
+	if ruins_mode and _wants_ruins():
+		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.RUINS_AREA})
 	if forest_mode and _wants_forest():
 		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.FOREST_AREA})
 	return _at(level.find_child("CellarHatch", true, false), &"hatch", Vector2(0, -12))
@@ -538,6 +548,13 @@ func _wants_forest() -> bool:
 	return true
 
 
+## C6: the Ruins, but back to the Mine for mushrooms when there is no meal before the boss.
+func _wants_ruins() -> bool:
+	if not GameState.is_area_id_unlocked(GameState.RUINS_AREA):
+		return false
+	return not (_last_expedition == SceneRouter.RUINS and GameState.world.has(&"key_temple") and not GameState.has_food_buff())
+
+
 ## A lodger waits for a breakfast that is in the stash.
 func _breakfast_ready() -> bool:
 	var inn: InnBook = GameState.inn
@@ -557,7 +574,7 @@ func _weapon_task(level: Node) -> Dictionary:
 	if next != null:
 		reserve = next.gold_cost
 	var forge: Node2D = level.find_child("Forge", true, false)
-	for id: StringName in WEAPON_ORDER:
+	for id: StringName in weapon_order:
 		var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
 		if not GameState.is_area_id_unlocked(weapon.requires_area):
 			continue  # not offered yet
@@ -566,7 +583,7 @@ func _weapon_task(level: Node) -> Dictionary:
 				and GameState.gold >= weapon.craft_gold + reserve:
 			return _at(forge, &"forge", Vector2(0, 16), {"weapon": id})
 	var best: StringName = &""
-	for id: StringName in WEAPON_ORDER:
+	for id: StringName in weapon_order:
 		if GameState.owns_weapon(id):
 			best = id
 			break
@@ -645,6 +662,8 @@ func _on_level_entered(level_id: StringName) -> void:
 	_use_tries.clear()
 	if level_id == SceneRouter.FOREST:
 		forest_runs += 1
+	if level_id == SceneRouter.RUINS and previous != SceneRouter.RUINS:
+		ruins_runs += 1
 	if SceneRouter.is_expedition(level_id):
 		_last_expedition = level_id
 	if SceneRouter.is_expedition(level_id) and not SceneRouter.is_expedition(previous):
@@ -717,6 +736,8 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 			goal = _valve_goal(node as ValvePuzzle)
 		elif node is CartPuzzle:
 			goal = _cart_goal(node as CartPuzzle)
+		elif level is VaelRuins and not (node is MiniBossSpawn):
+			goal = _ruins.call(&"goal_for", self, node)
 		elif node is MiniBossSpawn and _ready_for_mini_boss(player):
 			var spawn: MiniBossSpawn = node as MiniBossSpawn
 			if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
@@ -735,6 +756,9 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 
 ## Deepest floor the area's shortcut reaches (Mine lift stations, forest campfires).
 func _deepest_shortcut(level: Node) -> int:
+	if level is VaelRuins:
+		var lamp: Array = ProcessionLamp.deepest_lit()
+		return int(lamp[1]) if not lamp.is_empty() else 1
 	return CampfireStation.deepest_camp() if level is AshForest else LiftStation.deepest_station()
 
 
@@ -742,7 +766,7 @@ func _deepest_shortcut(level: Node) -> int:
 func _floor_key(level: Node) -> int:
 	if not level is FixedDungeon:
 		return 0
-	return (level as FixedDungeon).floor_number + (10 if level is AshForest else 0)
+	return (level as FixedDungeon).floor_number + (10 if level is AshForest else (20 if level is VaelRuins else 0))
 
 
 ## Sap flow: the root to turn next on the shortest way to "sap fills the mould only".
@@ -892,6 +916,8 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
 			return _use_goal_at(node as Node2D, (node as LiftStation).interactable)
+		if node is ProcessionLamp and (node as ProcessionLamp).order == 1 and _deepest_shortcut(level) > 1:
+			return _use_goal_at(node as Node2D, (node as ProcessionLamp).interactable)
 		if node is CampfireStation and (node as CampfireStation).floor_number == 1 and CampfireStation.deepest_camp() > 1:
 			return _use_goal_at(node as Node2D, (node as CampfireStation).interactable)
 	for node: Node in level.find_children("*", "MineStairs", true, false):
@@ -987,7 +1013,7 @@ func _mine(delta: float, level: Node) -> void:
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
 	_in_arena = arena
-	var antler: Variant = level.get(&"boss") if level is AshForest else null
+	var antler: Variant = level.get(&"boss") if level is AshForest or level is VaelRuins else null
 	if arena and antler != null and is_instance_valid(antler) and not (antler as Enemy).is_dead():
 		# C5.2: the Antler's loops (lanterns, dead trees, fire ring) are played like the boss bot's.
 		if _tactics == null:
@@ -1001,6 +1027,12 @@ func _mine(delta: float, level: Node) -> void:
 			_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
 		_tactics.call(&"step", level, player, mini, delta)
 		return
+	if level is VaelRuins:
+		if _tactics == null:
+			_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
+		_tactics.set(&"time", float(_tactics.get(&"time")) + delta)
+		if bool(_tactics.call(&"leave_marked_ground", player)):
+			return
 	if _try_dodge(level, player) or _keep_out_of_slam(player):
 		return
 	if _goal_age > 0.3 or _goal.is_empty() or not _goal_valid():
@@ -1146,6 +1178,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 
 
 func _area_boss_defeated(level: Node) -> bool:
+	if level is VaelRuins:
+		return GameState.world.has(GameState.CELEBRANT_FLAG)
 	return GameState.antler_defeated if level is AshForest else GameState.foreman_defeated
 
 
@@ -1178,7 +1212,10 @@ func _use_side(thing: Node) -> int:
 
 func _boss_ready(player: Player) -> bool:
 	var level: Node = SceneRouter.get_current_level()
-	if level is AshForest:
+	if level is VaelRuins:
+		if not bool(_ruins.call(&"boss_room_ready", level, ruins_runs)):
+			return false
+	elif level is AshForest:
 		if GameState.antler_defeated or forest_runs <= FOREST_RUNS_BEFORE_BOSS:
 			return false
 	elif GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL or GameState.foreman_defeated:
@@ -1241,6 +1278,8 @@ func _nearest_enemy(level: Node, player: Player, boss_room: int, boss_ready: boo
 func _fight(level: Node, player: Player, target: Node2D, delta: float) -> void:
 	var weapon: WeaponData = GameState.get_active_weapon()
 	if weapon == null:
+		return
+	if level is VaelRuins and bool(_ruins.call(&"handle", self, level, player, target, delta)):
 		return
 	var aim: Vector2 = target.global_position + Vector2(0, -6 if target is Enemy else -5)
 	aim += Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * float(_style["aim_error"])
@@ -1416,7 +1455,13 @@ func _steer(player: Node2D, to: Vector2, delta: float) -> void:
 		_still_time = 0.0
 		var toward: Vector2 = (to - player.global_position).normalized()
 		_unstick_dir = toward.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0) - toward * 0.3
+		# Caught on the same corner again and again: walk further off, any way.
+		_unstick_again = _unstick_again + 1 if player.global_position.distance_to(_unstick_at) < 12.0 else 0
+		_unstick_at = player.global_position
 		_unstick_left = UNSTICK_TIME
+		if _unstick_again > 3:
+			_unstick_left = rng.randf_range(0.4, 1.2)
+			_unstick_dir = Vector2.from_angle(rng.randf() * TAU)
 		_path = PackedVector2Array()
 		logged.emit(&"unstick", {"at": player.global_position})
 		return

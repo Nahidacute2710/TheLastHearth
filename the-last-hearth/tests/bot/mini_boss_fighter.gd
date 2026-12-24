@@ -281,8 +281,8 @@ func _play(level: Node, delta: float) -> void:
 	if boss_hp != _stall_hp:
 		_stall_hp = boss_hp
 		_stall_since = _time
-	elif _time - _stall_since > 45.0:
-		_error_lines.append("mini-boss fight stalled 45 s without damage (state %s)" % Enemy.State.keys()[boss.state])
+	elif _time - _stall_since > (90.0 if boss is HollowCelebrant else 45.0):  # his rites run 20 s without an opening
+		_error_lines.append("mini-boss fight stalled without damage (state %s, boss at %s, Maren at %s)" % [Enemy.State.keys()[boss.state], boss.global_position.round(), player.global_position.round()])
 		_end_try("stalled")
 		_finish()
 		return

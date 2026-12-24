@@ -12,6 +12,8 @@ signal logged(kind: StringName, data: Dictionary)
 const BotLogger: GDScript = preload("res://tests/bot/bot_logger.gd")
 const STUCK_PLAYER_TIME: float = 20.0
 const DAY_STALLED_TIME: float = 600.0
+## The Ruins are walked in one long trip (three floors, puzzles, two mini-bosses).
+const DAY_STALLED_TIME_RUINS: float = 1200.0
 const UI_OPEN_TIME: float = 90.0
 const ENEMY_STUCK_TIME: float = 8.0
 const SLOW_FRAME_MS: float = 50.0
@@ -198,7 +200,7 @@ func _check_stuck(level: Node) -> void:
 	if GameState.day != _day or rewound:
 		_day = GameState.day
 		_day_since = _time
-	elif _time - _day_since > DAY_STALLED_TIME:
+	elif _time - _day_since > (DAY_STALLED_TIME_RUINS if _level_id == "ruins" else DAY_STALLED_TIME):
 		_problem(&"day_stalled", {"day": _day, "seconds": int(_time - _day_since)}, "day_stalled %d" % _day)
 	var player: Node2D = level.call(&"get_player")
 	if player == null or get_tree().paused or _any_ui_open():
@@ -272,10 +274,10 @@ static func _body_shape_centre(body: Node2D) -> Vector2:
 ## fight, a snapshot of both positions goes to the log for the repro.
 func _check_boss(level: Node) -> void:
 	var boss: Variant = level.get(&"boss")
-	if boss == null or not is_instance_valid(boss) or (boss as Enemy).is_dead() or not (boss as HollowForeman).is_engaged():
+	if boss == null or not is_instance_valid(boss) or (boss as Enemy).is_dead() or not (boss as BossEnemy).is_engaged():
 		_boss_since = -1.0
 		return
-	var foreman: HollowForeman = boss
+	var foreman: BossEnemy = boss
 	var player: Node2D = level.call(&"get_player")
 	if _boss_since < 0.0:
 		_boss_since = _time
@@ -380,7 +382,7 @@ func _on_boss_fight_ended(defeated: bool) -> void:
 		return
 	# The boss's own arena (the room's floor; the doorway is outside it, so walking out ends the fight).
 	var boss: Variant = level.get(&"boss")
-	if boss != null and is_instance_valid(boss) and (boss as HollowForeman).arena.has_point(player.global_position):
+	if boss != null and is_instance_valid(boss) and (boss as BossEnemy).arena.has_point(player.global_position):
 		_problem(&"boss_bar_hidden_in_arena", {"at": player.global_position}, "boss_bar %d" % _level_instance)
 
 
@@ -432,7 +434,7 @@ func _track_enemies(level: Node) -> void:
 		var info: Dictionary = _enemies[key]
 		if float(info["engaged"]) < 0.0 and int(enemy.state) in ENGAGED:
 			info["engaged"] = _game_time
-		if enemy.state == Enemy.State.CHASE and not enemy is HollowThrower:  # throwers keep their distance
+		if enemy.state == Enemy.State.CHASE and not (enemy is HollowThrower or enemy is LesserScribe or enemy is DriftLantern or enemy is WatchingStatue or enemy is NameScribe):  # they keep their distance or stand still
 			var player: Node2D = level.call(&"get_player")
 			if enemy.global_position.distance_to(info["anchor"]) > 4.0 or player == null:
 				info["anchor"] = enemy.global_position
@@ -448,7 +450,7 @@ func _track_enemies(level: Node) -> void:
 		var alive: bool = is_instance_valid(info["node"]) and not (info["node"] as Enemy).is_dead()
 		if alive:
 			continue
-		if float(info["engaged"]) >= 0.0 and not info["type"] in ["hollow_foreman", "ash_antler"]:
+		if float(info["engaged"]) >= 0.0 and not info["type"] in ["hollow_foreman", "ash_antler", "hollow_celebrant"]:
 			logged.emit(&"kill", {"enemy": info["type"], "seconds": snappedf(_game_time - float(info["engaged"]), 0.01)})
 			if not _run.is_empty():
 				_run["kills"] = int(_run["kills"]) + 1

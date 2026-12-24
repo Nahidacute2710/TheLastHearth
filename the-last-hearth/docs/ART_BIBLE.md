@@ -291,6 +291,8 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 
 **Art S3 (2026-12-24):** mini-boss phải khác quái thường ngay ở tô đen: dùng hết khung 64, dáng riêng (Đốc Công thẳng lưng, Kẻ Phá Đá vai u đầu thấp) và một chi tiết phát sáng riêng (mắt xích lạnh / ngòi cháy ấm). Nhấp nháy báo đòn ở v2 là sáng trung tính, không phủ màu. Quái "đáng sợ" không có mặt dễ thương (Đốm Tro: hốc mắt trũng, miệng há). Mỗi tầng có nhận diện riêng ngoài tile: Mỏ tầng 2 = ray goòng, vũng nước, hơi lạnh, than lấp lánh. Quán: đồ trang trí không va chạm, cửa sổ ánh lạnh đối lập lửa ấm.
 
+**Tàn Tích (C6, 2026-12-24, 🧪 chờ duyệt):** nhận diện là đá trắng đổ nát, cột vỡ, cờ đỏ sẫm rách, lò nghi lễ đã tắt; tầng 1 đá trắng ngoài trời, tầng 2 gạch xanh và thảm đỏ, tầng 3 đá đen có vết nứt lạnh. Mini-boss 80×80, boss 96×96, mỗi con một điểm nhấn (khiên tháp, cuốn sổ, đuốc trắng, vành lửa lễ). Lửa của Kẻ Rỗng là lửa **trắng lạnh**, lửa Maren thắp lại là lửa ấm, nên nhìn màu là biết chỗ an toàn. Vẫn 36 màu.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

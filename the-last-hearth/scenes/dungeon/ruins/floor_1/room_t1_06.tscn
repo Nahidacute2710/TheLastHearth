@@ -20,9 +20,6 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="Guard1" parent="Entities" instance=ExtResource("3_shield_guard")]
-position = Vector2(152, 140)
-
-[node name="Guard2" parent="Entities" instance=ExtResource("3_shield_guard")]
 position = Vector2(232, 140)
 
 [node name="Altar1" type="StaticBody2D" parent="Entities"]

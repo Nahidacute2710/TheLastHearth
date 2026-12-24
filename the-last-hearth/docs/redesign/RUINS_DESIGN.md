@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Thiết kế khu 3: Tàn Tích (bản nháp)
 
-> Trạng thái: **ĐỀ XUẤT** (Claude viết 2026-12-18, Lô Hoàn Thiện P5). **Chỉ là tài liệu, chưa có code** (làm sau buổi chơi thử). 12 câu hỏi ở mục 10 **✅ ĐÃ CHỐT** bởi chủ dự án ngày 2026-12-23 (cột "Đã chốt"). Mọi con số là 🧪.
+> Trạng thái: **ĐÃ CODE ở lô C6 (2026-12-24), 🧪 chờ chơi thử.** Chỗ làm khác bản thiết kế ghi ở DECISION_LOG (C6.1–C6.6). Viết 2026-12-18. 12 câu hỏi ở mục 10 **✅ ĐÃ CHỐT** bởi chủ dự án ngày 2026-12-23 (cột "Đã chốt"). Mọi con số là 🧪.
 > Theo chuẩn của [MINE_LEVEL_DESIGN.md](MINE_LEVEL_DESIGN.md) (Mỏ) và mục 7.1 của file đó (Rừng Tro). Liên quan: [BOSSES.md](BOSSES.md) (nguyên tắc boss), [SKILLS.md](SKILLS.md) (chướng ngại theo kỹ năng), [WEAPONS.md](WEAPONS.md), [UNLOCKS.md](UNLOCKS.md), [STORY_BIBLE.md](../STORY_BIBLE.md) mục 0 và mục 5.
 
 ## 0. Tóm tắt một trang

@@ -13,6 +13,8 @@ extends SceneTree
 ## trial=forest: skip the demo (typical demo-end state on reaching the tavern) and play forest=1.
 ## forest=1 (Lô Rừng Tro): keep playing after the demo end (Ash Forest, Hearth 6–7, inn) and stop at
 ## the first Ash Antler kill; exit code 0 = the Antler fell within the minutes cap.
+## trial=ruins (C6.6): start at Hearth 7 with the Mine and the forest done, play the Vael Ruins until
+## the Hollow Celebrant falls and Maren is back in the tavern.
 ## trial=staff (Lô Nhân Viên economy): start at Hearth 7 with the whole Mine and the forest done,
 ## play Mine runs and the tavern for `minutes`, hiring `staff` (0–3) applicants at the Hiring Board
 ## when affordable. Exit code 0 = the time cap was reached without problems; gold per day is logged.
@@ -90,6 +92,7 @@ func _start() -> void:
 	EventBus.player_died.connect(func() -> void: _on_logged(&"death", {}))
 	EventBus.foreman_defeated.connect(func(first: bool) -> void: _on_logged(&"boss_defeated", {"first": first}))
 	EventBus.antler_defeated.connect(func(first: bool) -> void: _on_logged(&"antler_defeated", {"first": first}))
+	EventBus.celebrant_defeated.connect(func(first: bool) -> void: _on_logged(&"celebrant_defeated", {"first": first}))
 	EventBus.boss_fight_started.connect(func(boss_name: StringName, current: int, maximum: int) -> void: _on_logged(&"boss_start", {"hp": current, "max": maximum, "boss": String(boss_name)}))
 	EventBus.boss_fight_ended.connect(func(defeated: bool) -> void: _on_logged(&"boss_end", {"defeated": defeated}))
 	_on_logged(&"start", {"seed": seed_value, "style": style, "chaos": chaos})
@@ -107,6 +110,8 @@ func _process(_delta: float) -> bool:
 	elif args["forest"] == "1" and args["long"] != "1" and GameState.antler_defeated and SceneRouter.current_level_id == &"tavern":
 		_finish(true)
 	elif args["long"] == "1" and _bonfires > 0 and SceneRouter.current_level_id == &"tavern":
+		_finish(true)
+	elif args["trial"] == "ruins" and GameState.world.has(GameState.CELEBRANT_FLAG) and SceneRouter.current_level_id == &"tavern":
 		_finish(true)
 	elif args["trial"] == "staff" and _frames >= _limit_frames:
 		_finish(true)
@@ -130,9 +135,12 @@ func _on_level_changed(level_id: StringName) -> void:
 		_setup_forest_trial()
 	elif level_id == &"tavern" and args["trial"] == "staff" and not _trial_ready:
 		_setup_staff_trial()
+	elif level_id == &"tavern" and args["trial"] == "ruins" and not _trial_ready:
+		_setup_ruins_trial()
 	if level_id == &"tavern" or level_id == &"":
 		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 		load("res://scenes/dungeon/ash_forest.gd").set("next_seed", _rng.randi_range(1, 2147483646))
+		load("res://scenes/dungeon/ruins.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 	elif level_id == &"dungeon" or level_id == &"forest":
 		var level: Node = SceneRouter.get_current_level()
 		_on_logged(&"mine_seed" if level_id == &"dungeon" else &"forest_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})
@@ -203,6 +211,25 @@ func _setup_staff_trial() -> void:
 	bot.set(&"staff_target", int(args["staff"]))
 	SaveManager.save_game()
 	_on_logged(&"trial", {"staff": int(args["staff"])})
+
+
+## C6.6: the state a player has when the Ruins open: Hearth 7, both bosses down, the Mine and forest
+## chests and keys taken, the Pickaxe forged twice, some food in the stash. No skill is used (the bot
+## plays without them everywhere).
+func _setup_ruins_trial() -> void:
+	_setup_staff_trial()
+	args["trial"] = "ruins"
+	bot.set(&"ruins_mode", true)
+	# The Pickaxe breaks armor: what the first Shield Guard teaches her to bring.
+	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
+	(bot.get(&"weapon_order") as Array).push_front(&"rusty_pickaxe")
+	GameState.equip_weapon(pickaxe)
+	for i: int in 2:
+		GameState.upgrade_weapon(pickaxe, true)
+	GameState.stash.add(load("res://data/items/cave_mushroom.tres"), 16)
+	GameState.open_ruins_if_ready(false)
+	SaveManager.save_game()
+	_on_logged(&"trial", {"ruins": GameState.is_area_id_unlocked(GameState.RUINS_AREA)})
 
 
 func _on_logged(kind: StringName, data: Dictionary) -> void:

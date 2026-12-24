@@ -35,6 +35,7 @@ var _plan_roll_at: float = -99.0
 var _hatch_dodged: Dictionary = {}
 var _lines_seen: Dictionary = {}
 var _marks_seen: Dictionary = {}
+var _marks_way: Dictionary = {}
 var _lure_rolled: bool = false
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_goal: Vector2 = Vector2.INF
@@ -235,10 +236,32 @@ func leave_marked_ground(player: Player) -> bool:
 				_marks_seen[id] = time if _rng.randf() < maxf(float(_style["dodge"]), 0.5) else INF
 			if time - float(_marks_seen[id]) < float(_style["react"]):
 				continue
-			var away: Vector2 = player.global_position - spot.global_position
-			_input.call(&"move", away if away.length() > 1.0 else Vector2.RIGHT.rotated(_rng.randf() * TAU))
+			if not _marks_way.has(id):
+				_marks_way[id] = _way_out(player, group, float(spot.get(&"radius")) + 10.0)
+			_input.call(&"move", _marks_way[id])
 			return true
 	return false
+
+
+## The way that leaves this mark without stepping into the one beside it, chosen once per mark (a
+## new choice every frame just shook her on the spot).
+func _way_out(player: Player, group: StringName, stride: float) -> Vector2:
+	var best: Vector2 = Vector2.RIGHT
+	var best_room: float = -INF
+	var space: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
+	for step: int in 8:
+		var way: Vector2 = Vector2.RIGHT.rotated(TAU * float(step) / 8.0)
+		var there: Vector2 = player.global_position + way * stride
+		var room: float = _rng.randf() * 4.0
+		if not space.intersect_ray(PhysicsRayQueryParameters2D.create(player.global_position, there, 1)).is_empty():
+			room -= 100.0
+		for node: Node in player.get_tree().get_nodes_in_group(group):
+			var mark: Node2D = node as Node2D
+			room += minf(mark.global_position.distance_to(there) - float(mark.get(&"radius")), 0.0)
+		if room > best_room:
+			best_room = room
+			best = way
+	return best
 
 
 ## Lit side fuses: cut the one nearest Maren if it is close, else walk out of the blasts.

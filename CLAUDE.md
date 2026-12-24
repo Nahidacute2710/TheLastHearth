@@ -120,13 +120,15 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=demo
 # Rừng Tro (lô Rừng Tro, 2026-12-11): bắt đầu từ lúc hết demo, giỏi/thường/kém × 6 seed tới khi hạ Lão Gạc Tro → docs/BOT_REPORT_FOREST.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=forest
+# Tàn Tích (C6, 2026-12-24): từ lúc vừa mở khu 3, giỏi/thường/kém × 4 seed tới khi hạ Chủ Lễ Rỗng → docs/BOT_REPORT_RUINS.md
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=ruins
 # Kinh tế hậu demo: chơi tiếp tới lửa cấp 7 + 1 Đêm Lửa Lớn (tới 120 phút) → docs/BOT_REPORT_FOREST_ECON.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=forest_econ
 # Phòng thử nghiệm (C1.6, ~10 giây): 4 vũ khí × 7 loại quái + hình nộm, chạy cùng preset=quick trước merge trong đợt cải tổ
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/test_room_bot.gd
 # Bot boss (C3.4, vài phút mỗi ván): Ctrl+F3 rồi đánh Quản Đốc theo vòng lặp, tối đa 5 lượt; in dòng BOSS_BOT {json}
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1
-# Bot mini-boss (sau chơi thử C3; C5 thêm rừng): target=overseer|demolisher|brood|alpha|elder|mother|antler, mặc định tối đa 3 lượt (antler: tries=5)
+# Bot mini-boss (sau chơi thử C3; C5 thêm rừng, C6 thêm Tàn Tích): target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer|celebrant, mặc định tối đa 3 lượt (antler: tries=5)
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1
 # Nhân viên (Lô Nhân Viên, 2026-12-18): bản đầy đủ từ lửa cấp 7 sau 2 boss, staff=0 (không thuê) hoặc staff=3 (thuê đủ), đo vàng mỗi ngày trong log
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal trial=staff staff=3 minutes=40
@@ -221,6 +223,8 @@ Trước mọi thay đổi lớn (nhiều file, kiến trúc mới): **trình b�
 **Phong cách v2, S2 ✅ (2026-12-24, S1 đã duyệt; S2 chờ duyệt):** sửa 4 điểm sau duyệt S1 + TECH-011; v2 cho Lữ Khách, Thợ Mỏ Già, Người Đưa Thư, Kẻ Ném Đá, Đốm Tro, Đốc Công Xích và Kẻ Phá Đá (64 px, `ArtStyle.SCENE_FRAMES_V2` theo scene, không nhuộm đỏ elite ở v2); A3 quán (`tls_tavern` + 9 đồ vật), A4 Mỏ tầng 2 (`tls_mine_f2`, `TILESETS_BY_SCENE_V2`), A7 icon, A8 lửa lò sưởi/đá ném/thang/thùng nổ. Chụp: `capture_art.gd -- out=DIR set=s2`. Tiến độ `the-last-hearth/docs/ART_PROGRESS.md`.
 
 **Phong cách v2, S3 ✅ (2026-12-24, ✅ ĐÃ DUYỆT, art demo coi như xong):** sửa nhuộm đỏ mini-boss khi báo đòn ở v2 (`WINDUP_COLOR_ART`); quán bày biện `TavernDecor` (không va chạm, test không cản đường); vẽ lại Đốc Công Xích / Kẻ Phá Đá Rỗng (`draw_minibosses_v2.py`); Đốm Tro mặt đau khổ; Mỏ tầng 2 `MineFloorDressing` (ray, vũng nước, hơi lạnh, than lấp lánh). Chụp: `capture_art.gd -- out=DIR set=s3`.
+
+**Lô C6 Tàn Tích C6.1–C6.6 ✅ (2026-12-24, chờ chủ dự án chơi thử):** khu 3 chỉ bản đầy đủ, mở sau Lão Gạc + lửa 7; 3 tầng (`scenes/dungeon/ruins/`, `tools/gen_ruins_floors.py`), 4 câu đố ghi nhớ, 5 quái, 3 mini-boss 90/110/130, boss Chủ Lễ Rỗng 340 máu 3 pha (`scenes/enemies/celebrant/`), Ấn Hội / Thức Tỉnh kỹ năng / Tôi lửa / lửa cấp 8 / vết nứt hầm (Tầng Hầm chưa mở). Phím debug: Alt+1 vào khu, Alt+2 tầng kế, Alt+3 cửa boss, Alt+4…8 gọi quái, Alt+9 thắp đèn + chìa, Alt+0 coi như đã hạ boss + mọi phần thưởng. Xem `docs/redesign/RUINS_DESIGN.md`, GAMEPLAY_SYSTEMS 5.20, TECHNICAL_ARCHITECTURE 6.20. Nguyên liệu/món/khách Tàn Tích và Tầng Hầm để lô sau.
 
 **Ghi chú kiến trúc VS-A:** cài đặt (ngôn ngữ, âm lượng, phím, toàn màn hình) nằm trong `GameSettings` (`scripts/save/game_settings.gd`), do `SaveManager` đọc/ghi ở `user://settings.cfg`, tách khỏi save ván chơi. Âm thanh: node `Audio` (`AudioDirector`) trong `Main`, phát theo id qua `EventBus.sfx_requested`; id → file ở `data/audio/sfx_library.tres`. Mọi UI lấy font/màu từ `resources/ui/main_theme.tres` (gán qua `gui/theme/custom`), dùng `theme_type_variation` thay vì LabelSettings. Test cố ý gây ERROR của engine phải khai báo `allowed_errors`. Dịch chuyển tức thời phải gọi `reset_physics_interpolation()`.
 

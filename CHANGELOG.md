@@ -2,6 +2,14 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — C6: Khu 3 Tàn Tích (2026-12-24)
+
+Demo (Mỏ tầng 1–2, giá, nhịp) và số liệu khu cũ không đổi. Khu chỉ có ở bản đầy đủ.
+- Thêm Tàn Tích Vael: 3 tầng vẽ tay, 41 phòng, 4 câu đố ghi nhớ, Đèn Rước, 14 trang Sổ Ký Ức mới; mở sau Lão Gạc Tro và lửa cấp 7.
+- Thêm 5 loại quái, 3 mini-boss (Đội Trưởng Cấm Vệ, Kẻ Chép Tên, Người Rước Đuốc) và boss Chủ Lễ Rỗng 3 pha, vẽ thẳng bằng art v2.
+- Phần thưởng nối về khu cũ: cửa Ấn Hội, Thức Tỉnh kỹ năng, Tôi lửa vũ khí, lửa cấp 8, vết nứt hầm quán.
+- Bot chơi Tàn Tích (`preset=ruins`) và 4 mục tiêu mới cho `boss_bot`.
+
 ## [Chưa phát hành] — Phong cách v2, S3 (2026-12-24)
 
 Không đổi hitbox, số liệu, gameplay.

@@ -284,6 +284,15 @@
 - Lão Gạc Tro (R3-12, 290 máu) thay mục 5.11: 3 pha Đèn Lồng / Cây Khô / Vòng Lửa (`redesign/BOSSES.md` mục 3). Vòng lửa trúng Maren làm **Hơi Ấm đóng băng 5 s** (`GameState.freeze_warmth`, thanh hiện xanh, không nạp).
 - Đồ cốt truyện rừng: 3 Mảnh Ký Ức, Biên bản đốt rừng, Đèn lồng vỡ khắc chữ Y, Lời thề người giữ rừng (Sổ Ký Ức 17 trang).
 
+### 5.20 Tàn Tích Vael (C6, 🧪 2026-12-24)
+- **Mở khu:** hạ Lão Gạc Tro + Ngọn Lửa cấp 7, chỉ bản đầy đủ. Ba tầng vẽ tay (`FixedDungeon`): Đường Rước Lửa, Sảnh Hội, Đền Không Tắt; bản đồ và cách kể ở `redesign/RUINS_DESIGN.md`. Đèn Rước thay lửa trại.
+- **Câu đố ghi nhớ:** Tượng Hướng Lửa, Sổ Tên, Gương Lửa, Bài Đếm. Công tắc Gợi ý thêm số thứ tự.
+- **Quái:** Dân Rỗng (rước lễ, chỉ đánh khi bị chạm), Lính Gác Khiên (chắn trước; vòng sau, nhử húc hoặc Bổ Giáp), Đèn Trôi, Thư Ký Tro (Dấu Tro làm quên 1 ô kỹ năng 3 s, có báo trước), Tượng Canh (chỉ đi khi Maren không nhìn).
+- **Mini-boss:** Đội Trưởng Cấm Vệ (T1-12, 90 máu: nhử húc vào tường, khiên kẹt), Kẻ Chép Tên (T2-12, 110: đánh cuốn sổ lúc đọc; pha 2 bản sao không có bóng), Người Rước Đuốc (T3-06, 130: xô đổ cột đuốc vừa cắm). Pha 2 ở 50 %.
+- **Boss Chủ Lễ Rỗng** (T3-11, 340 máu, 3 pha ở 70 % / 35 %): Bốn Lò (thắp / giữ lò), Tro Nuốt Tên (đứng trong vùng lửa khi tro thổi), Gọi Lại Tên (đánh các cột đúng thứ tự vừa đọc).
+- **Phần thưởng nối về khu cũ:** Ấn Hội mở 3 cửa (Mỏ 3-V, Rừng R2-V, R3-V); 4 lần **Thức Tỉnh** kỹ năng ở Bàn Thờ Lửa mở 3-C, R1-G, R2-W và 2 bia chữ cổ; **Tôi lửa** vũ khí (200 vàng + 15 Than Hồng, chỉ đổi hình); lửa cấp 8 (cần Than Gốc Vỡ, +1 máu); vết nứt ở quán dẫn tới màn "Tầng Hầm chưa mở".
+- Nguyên liệu, món và khách Tàn Tích để lô sau.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -324,3 +333,4 @@
 | 2026-11-27 | 0.2 | Luật chết đã chốt và hệ quả cho inventory; vai trò Ngọn Lửa Gốc; action `dodge`; thêm mục 5.5 Localization |
 | 2026-12-17 | — | Mục 5.19: Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5) |
 | 2026-12-18 | — | Mục 4.5: Lô Nhân Viên (Bảng Tuyển Người, 3 vai, lương mỗi sáng, nghỉ khi không được trả) |
+| 2026-12-24 | — | Mục 5.20: Tàn Tích (C6) |

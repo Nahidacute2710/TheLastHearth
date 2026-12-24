@@ -320,6 +320,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **EventBus:** `staff_panel_requested()`, `staff_changed()`, `staff_served(dish, gold)`.
 - **Save:** khóa `staff` = `{"hired": [...], "off_today": [...]}`; thiếu khóa = không ai được thuê; id lạ bị bỏ. Không tăng `save_version` (trường thêm vào).
 
+## 6.20 Tàn Tích (C6, 2026-12-24)
+- **Khu:** `Ruins` (`scenes/dungeon/ruins.gd`, kế thừa `FixedDungeon`); tầng sinh bằng `tools/gen_ruins_floors.py` → `data/floors/ruins_floor_N.tres` + `scenes/dungeon/ruins/`. `_nav_obstacles()` khoét mọi đồ vật tĩnh khỏi navigation. Đèn Rước, câu đố và boss lưu bằng cờ thế giới (`lamp_*`, `celebrant_down`), `save_version` không đổi.
+- **Câu đố** (`scenes/dungeon/world/`): `StatuePuzzle`, `NameStelePuzzle`, `MirrorPuzzle`, `ChantPuzzle`; phần chấm là hàm tĩnh để test.
+- **Quái** (`scenes/enemies/ruins/`): `RuinsMiniBoss` là lớp nền của 3 mini-boss; vật thể dùng chung `DangerLane` (vạch cảnh báo), `AshGlyph` (Dấu Tro), `RiteFire` (lửa sàn). Boss ở `scenes/enemies/celebrant/`: `HollowCelebrant` (kế thừa `BossEnemy`), `RiteArena` (4 lò, 4 cột), `RiteChant`, `AshWave`, số liệu `CelebrantData`.
+- **Quên kỹ năng:** `PlayerSkills` khóa 1 ô trong 3 s, `SkillHud` báo trước và đếm ngược; chỉ tạm thời, không lưu.
+- **Thức Tỉnh, Tôi lửa, lửa cấp 8:** cờ `awakening_1..4`, `awake_<skill>`, `tempered_<weapon>`; hàm trong `GameState`; `HearthLevelData.requires_flag` ẩn cấp 8 khi chưa có mảnh Than Gốc. `FloorGraph.held_after_ruins()` tính phòng tới được sau khu 3.
+- **Bot:** `tests/bot/bot_ruins.gd` (câu đố, đèn, cách đánh từng loại quái), `trial=ruins`, `preset=ruins`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -505,3 +513,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-18 | — | Mục 8: cột tay cầm, `InputGlyphs`, `InputWatcher`, đổi nút tay cầm (Lô Hoàn Thiện P2) |
 | 2026-12-18 | — | Mục 9.2: preset xuất Windows `windows_demo` / `windows_full_debug` (Lô Hoàn Thiện P4) |
 | 2026-12-24 | — | Art S3: `TavernDecor`, `MineFloorDressing` (mục 10) |
+| 2026-12-24 | — | Mục 6.20: Tàn Tích (C6) |

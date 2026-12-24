@@ -42,10 +42,12 @@ static func summarize(job: Dictionary) -> Dictionary:
 		"demo_end": -1.0, "minutes": 0.0, "days": 0, "hearth": {}, "runs": 0, "deaths": 0, "boss_attempts": 0,
 		"boss_win_attempt": -1, "boss_fight": -1.0, "kills": {}, "room_damage": {}, "problems": [], "worst_frame": 0.0,
 		"trial": job.get("trial", ""), "forest_runs": 0, "forest_deaths": 0, "antler_attempts": 0, "antler_win_attempt": -1,
-		"antler_fight": -1.0, "antler_minute": -1.0, "antler_fights_lost": [], "bonfires": 0}
+		"antler_fight": -1.0, "antler_minute": -1.0, "antler_fights_lost": [], "bonfires": 0,
+		"ruins_runs": 0, "ruins_deaths": 0, "ruins_minis": {}, "mini_tries": {}, "celebrant_tries": 0, "celebrant_minute": -1.0, "seen_wall": false}
 	var run_boss_start: float = -1.0
 	var run_had_boss: bool = false
 	var antler_start: float = -1.0
+	var celebrant_run: int = -1
 	for e: Dictionary in events:
 		var minute: float = float(e.get("play", 0.0)) / 60.0
 		match String(e.get("ev", "")):
@@ -67,8 +69,25 @@ static func summarize(job: Dictionary) -> Dictionary:
 					game["forest_runs"] += 1
 					if e.get("died", false):
 						game["forest_deaths"] += 1
+				if e.get("area", "") == "ruins":
+					game["ruins_runs"] += 1
+					if e.get("died", false):
+						game["ruins_deaths"] += 1
+			"mini_boss_try":
+				game["mini_tries"][e["flag"]] = int(game["mini_tries"].get(e["flag"], 0)) + 1
+			"mini_boss_down":
+				if String(e["flag"]).begins_with("miniboss_t") and e.get("first", false):
+					game["ruins_minis"][e["flag"]] = minute
+			"celebrant_defeated":
+				if game["celebrant_minute"] < 0.0:
+					game["celebrant_minute"] = minute
 			"boss_start":
-				if String(e.get("boss", "")).contains("ANTLER"):
+				if String(e.get("boss", "")).contains("CELEBRANT"):
+					# One try per trip: a dodge through the arena door and back starts the bar again.
+					if int(game["runs"]) != celebrant_run:
+						celebrant_run = int(game["runs"])
+						game["celebrant_tries"] += 1
+				elif String(e.get("boss", "")).contains("ANTLER"):
 					if antler_start < 0.0:
 						antler_start = float(e["t"])
 						game["antler_attempts"] += 1
@@ -154,6 +173,17 @@ static func write(games: Array[Dictionary], path: String, command: String) -> St
 			["Lửa cấp 6: ngày / phút", func(g: Array) -> String: return _hearth(g, 6)],
 			["Lửa cấp 7: ngày / phút", func(g: Array) -> String: return _hearth(g, 7)],
 			["Đêm Lửa Lớn (lần, tổng)", func(g: Array) -> String: return str(_sum(g, "bonfires"))],
+		])
+	if games.any(func(x: Dictionary) -> bool: return x["ruins_runs"] > 0):
+		rows.append_array([
+			["Tàn Tích: chuyến (tổng)", func(g: Array) -> String: return str(_sum(g, "ruins_runs"))],
+			["Tàn Tích: chết mỗi chuyến", func(g: Array) -> String: return _pct(_sum(g, "ruins_deaths"), _sum(g, "ruins_runs"))],
+			["Hạ Đội Trưởng: ván / lần thử (trung vị, max) / phút", func(g: Array) -> String: return _ruins_mini(g, "miniboss_t1_12")],
+			["Hạ Người Chép Tên: ván / lần thử / phút", func(g: Array) -> String: return _ruins_mini(g, "miniboss_t2_12")],
+			["Hạ Người Rước Đuốc: ván / lần thử / phút", func(g: Array) -> String: return _ruins_mini(g, "miniboss_t3_06")],
+			["Hạ Chủ Lễ Rỗng", func(g: Array) -> String: return "%d/%d" % [g.filter(func(x: Dictionary) -> bool: return x["celebrant_minute"] >= 0.0).size(), g.size()]],
+			["Lần đánh Chủ Lễ tới khi thắng (trung vị, max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["celebrant_minute"] >= 0.0).map(func(x: Dictionary) -> float: return float(x["celebrant_tries"])))],
+			["Phút tới khi hạ Chủ Lễ (trung vị, min–max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["celebrant_minute"] >= 0.0).map(func(x: Dictionary) -> float: return x["celebrant_minute"]))],
 		])
 	var by_style: Dictionary = {}
 	for style: String in STYLES:
@@ -317,3 +347,11 @@ static func _fmt(value: float) -> String:
 	if value < 0.0:
 		return "–"
 	return ("%.1f" % value).replace(".", ",")
+
+
+static func _ruins_mini(games: Array, flag: String) -> String:
+	var won: Array = games.filter(func(x: Dictionary) -> bool: return (x["ruins_minis"] as Dictionary).has(flag))
+	if won.is_empty():
+		return "0/%d" % games.size()
+	return "%d/%d · %s · %s" % [won.size(), games.size(), _spread(won.map(func(x: Dictionary) -> float: return float((x["mini_tries"] as Dictionary).get(flag, 1)))),
+		_spread(won.map(func(x: Dictionary) -> float: return float(x["ruins_minis"][flag])))]

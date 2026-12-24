@@ -440,3 +440,7 @@
 | 2026-12-24 | C6.5 | Rương ở R1-G và R2-W cho Than Hồng, Gỗ Tro và nguyên liệu rừng, không cho công thức mới. | Món Tàn Tích để lô sau. |
 | 2026-12-24 | C6.5 | Lửa cấp 8: 600 vàng, 50 Than Hồng, 45 Gỗ Tro, +1 máu tối đa 🧪; chỉ hiện khi có mảnh Than Gốc Vỡ. | Nối tiếp giá cấp 7, thưởng nhỏ. |
 | 2026-12-24 | C6.5 | Vết nứt hầm nằm ngay dưới nắp hầm, không va chạm, hiện sau khi xem bức tường ấm ở T3-12. | Không cản lối xuống Mỏ, game thường không thấy. |
+| 2026-12-24 | C6.6 | T1-02 còn một đoàn rước (trước hai), T1-06 còn một Lính Gác Khiên (trước hai) 🧪. | Bot thường chết liên tục ngay những phòng đầu, chưa kịp học cách đánh từng loại. |
+| 2026-12-24 | C6.6 | Chủ Lễ Rỗng nghỉ sau combo 1,1 → 1,5 s; lấy đà combo 0,7 / 0,58 / 0,9 / 0,7 → 0,8 / 0,65 / 0,9 / 0,7 s 🧪. Máu giữ 340. | Hai phần ba sát thương bot thường nhận là từ Quét Gậy; bản cũ thắng 2/34 lượt, Lão Gạc 6/22. Mục tiêu là khó hơn Lão Gạc một chút. |
+| 2026-12-24 | C6.6 | Mọi đồ vật tĩnh trong Tàn Tích được khoét khỏi navigation; có test bảo đảm không có hốc nào quái hay Maren bị đẩy vào mà không có đường ra. | Lính Gác từng mắc vào bệ thờ. |
+| 2026-12-24 | C6.6 | Bot Tàn Tích bắt đầu với lửa 7, đã hạ hai boss, Cuốc Chim rèn cấp 2, không có kỹ năng Tàn Lửa. | Cuốc có Bổ Giáp nên đánh được khiên; không dùng kỹ năng thì số đo là mức khó nhất người chơi gặp. |

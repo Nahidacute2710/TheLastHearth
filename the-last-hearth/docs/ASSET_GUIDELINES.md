@@ -311,6 +311,19 @@ Hiện là hình khối vẽ bằng code (`HiringBoard`, `StaffMember`, `StaffSe
 | ASSET-137 | `chr_staff_server` Pip, Chạy Bàn (đi + bưng khay) | 16×32 | đi 4×4, bưng 4×4 | P2 | Thân xanh nhạt, khay xám, chấm cam = món đang bưng | `young errand runner carrying a tray with a bowl, top-down pixel art` |
 | ASSET-138 | `chr_staff_porter` Lão Odo + `env_supply_crate` thùng hàng | 16×32 / 24×16 | đứng 1×4 | P2 | Thân nâu đeo bao; thùng gỗ có khúc gỗ và than chất theo hàng sáng nay | `old porter with a sack on his back`, `wooden supply crate with logs and coal` |
 
+### 8.14 Tàn Tích C6 (vẽ bằng code v2, 2026-12-24, 🧪 chờ duyệt)
+
+Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*.py`.
+
+| ID | Asset | Kích thước | Ghi chú |
+|---|---|---|---|
+| ASSET-139 | 3 tileset Tàn Tích (mỗi tầng một bộ) | 16×16/ô | Đá trắng / gạch xanh + thảm / đá đen vết lạnh |
+| ASSET-140 | `env_ruins_*` (cột, cờ, tượng, lò, đèn, bia, cửa Ấn Hội...) | theo vật | 24 món |
+| ASSET-141 | 5 quái Tàn Tích + Người Giữ Lửa Rỗng | 48×48 | Dân Rỗng, Lính Gác Khiên, Đèn Trôi, Thư Ký Tro, Tượng Canh |
+| ASSET-142 | 3 mini-boss Tàn Tích | 80×80 | Đội Trưởng Cấm Vệ, Kẻ Chép Tên, Người Rước Đuốc |
+| ASSET-143 | Boss Chủ Lễ Rỗng | 96×96 | 3 pha dùng chung một bộ khung |
+| ASSET-144 | 6 SFX tạm (`sfx_rite_note_*`, `sfx_name_whisper`, `sfx_statue_scrape`) | wav | Placeholder tạo bằng code |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -352,3 +365,4 @@ Gắn vào game không sửa scene: `ArtSwapper` (node trong Main) phủ art m�
 | 2026-11-28 | 0.3 | Thêm OFL cho font, quy định giấy phép âm thanh, quy trình art PixelLab |
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Chốt file nguồn art ngoài `res://`; ghi nhận quyết định chưa dùng Git LFS và điều kiện xem xét lại |
+| 2026-12-24 | — | Mục 8.14 Tàn Tích C6 (ASSET-139…144) |

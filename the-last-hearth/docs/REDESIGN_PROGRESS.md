@@ -55,7 +55,7 @@
 | C5.2 Mini-boss rừng + Lão Gạc Tro 3 pha | ✅ | xem git log | Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, vòng vây sói), Gốc Rễ Cổ Thụ (R2-10, 100, tim rễ + đường rễ đuổi), Đom Đóm Mẹ (R3-06, 84, tách 5 đốm có lõi trắng): pha 2 ở 50 %, đòn giả không lóe. Lão Gạc Tro 290 máu, 3 pha vòng lặp: đèn lồng (gầm tắt 2 đèn → thắp lại → gạc tối, ≥ 4 tắt → Gạc Rực), cây khô (dụ Húc vào cây → choáng), vòng lửa (lăn qua / đứng đảo đèn → mất giáp; trúng → Hơi Ấm đóng băng). 18 âm báo tạm mới. Bot boss thường: mini-boss 2/3, 2/3, 3/3 (≤ 3 lượt), Lão Gạc 3/6 (≤ 5 lượt, trận thắng 82–86 s) |
 | C5.3 Đồ cốt truyện rừng | ✅ | xem git log | 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng vào Sổ Ký Ức (17 trang); mẩu thư ký "Y." và hố tro dời sang hốc 3-R / 3-P của Mỏ tầng 3 (không sửa demo tầng 1–2). Bot chơi thử đi rừng cố định (cổng, rương, câu đố đèn lồng/nhựa/ánh trăng, lửa trại, mini-boss) |
 
-## C6 — Khu 3 Tàn Tích (đang làm từ 2026-12-24)
+## C6 — Khu 3 Tàn Tích ✅ (2026-12-24, chờ chủ dự án chơi thử)
 
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
@@ -64,6 +64,7 @@
 | C6.3 Mini-boss | ✅ | xem git log | `RuinsMiniBoss` chung; Đội Trưởng Cấm Vệ (90 máu, khiên kẹt), Kẻ Chép Tên (110, cuốn sổ, bản sao không bóng), Người Rước Đuốc (130, xô đổ cột đuốc); 2 pha ở 50 %, art 80×80; bot thường (6 seed, tối đa 3 lượt): 5/6, 6/6, 6/6 |
 | C6.4 Boss Chủ Lễ Rỗng | ✅ | xem git log | 340 máu, 3 pha vòng lặp (Bốn Lò / Tro Nuốt Tên / Gọi Lại Tên), Dấu Tro + ô kỹ năng bị quên 3 s có báo trước trên HUD, Người Giữ Lửa Rỗng, art 96×96; 13 test; bot thường (8 seed, tối đa 5 lượt): 3/8 (Lão Gạc: 6/22) |
 | C6.5 Phần thưởng nối về khu cũ | ✅ | xem git log | Ấn Hội mở 3 cửa (Mỏ 3-V, Rừng R2-V, R3-V có lửa trại thứ hai); 4 lần Thức Tỉnh chọn ở Bàn Thờ Lửa, mở 3-C / R1-G / R2-W và 2 bia chữ cổ; tôi lửa vũ khí (chỉ đổi hình); lửa cấp 8; vết nứt hầm + màn "chưa mở"; 4 trang Sổ Ký Ức; 11 test |
+| C6.6 Bot và cân bằng | ✅ | xem git log | `preset=ruins` đi trọn 3 tầng (`BOT_REPORT_RUINS.md`); sửa 2 lỗi bot tìm ra (BUG-016, BUG-017); nới Chủ Lễ Rỗng và hai phòng đầu; test không có hốc kẹt |
 
 ## Lịch sử thay đổi
 
@@ -86,3 +87,4 @@
 | 2026-12-24 | C6.2, C6.3 xong (quái, mini-boss Tàn Tích) |
 | 2026-12-24 | C6.4 xong (boss Chủ Lễ Rỗng) |
 | 2026-12-24 | C6.5 xong (phần thưởng nối về Mỏ, Rừng, quán) |
+| 2026-12-24 | C6.6 xong (bot, cân bằng, tài liệu) |

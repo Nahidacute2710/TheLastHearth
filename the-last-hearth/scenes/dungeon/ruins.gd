@@ -60,6 +60,24 @@ func _add_ambient() -> void:
 	move_child(dressing, get_walls().get_index() + 1)
 
 
+## C6.6 (bot): the Ruins' props stand in the middle of rooms and streets, so whoever walks here has
+## to go round them (guards got caught on an altar). Gates and obstacles come from the base.
+func _nav_obstacles() -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = super()
+	for shape: Node in _entities.find_children("*", "CollisionShape2D", true, false):
+		var body: StaticBody2D = shape.get_parent() as StaticBody2D
+		if body == null or body is FloorGate or body is SkillObstacle or not body.collision_layer & 1:
+			continue
+		var rect: RectangleShape2D = (shape as CollisionShape2D).shape as RectangleShape2D
+		if rect == null or (shape as CollisionShape2D).disabled:
+			continue
+		# Feet circles sit 5 px above the origin that follows the path.
+		var at: Vector2 = _entities.to_local((shape as CollisionShape2D).global_position) + Vector2(0, 4)
+		var half: Vector2 = rect.size * 0.5
+		outlines.append(PackedVector2Array([at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y)]))
+	return outlines
+
+
 func _floors() -> Array[FloorData]:
 	return FLOORS
 

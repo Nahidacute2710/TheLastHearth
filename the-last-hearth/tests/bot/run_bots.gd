@@ -16,6 +16,7 @@ const RUN_DIR: String = "user://bot_runs/"
 const REPORT_FULL: String = "res://docs/BOT_REPORT.md"
 const REPORT_DEMO: String = "res://docs/BOT_REPORT_DEMO.md"
 const REPORT_FOREST: String = "res://docs/BOT_REPORT_FOREST.md"
+const REPORT_RUINS: String = "res://docs/BOT_REPORT_RUINS.md"
 const REPORT_FOREST_ECON: String = "res://docs/BOT_REPORT_FOREST_ECON.md"
 const BotReport: GDScript = preload("res://tests/bot/bot_report.gd")
 const PRESETS: Dictionary = {
@@ -25,6 +26,8 @@ const PRESETS: Dictionary = {
 	"demo": {"styles": "good,normal,poor", "seeds": "1-4", "chaos": "0", "minutes": "100", "jobs": "6"},
 	# Lô Rừng Tro: from a typical demo-end state, play the Ash Forest until the first Antler kill.
 	"forest": {"styles": "good,normal,poor", "seeds": "1-6", "chaos": "0", "minutes": "60", "jobs": "4", "trial": "forest"},
+	# C6.6: from Hearth 7 through the three floors of the Vael Ruins to the Hollow Celebrant.
+	"ruins": {"styles": "good,normal,poor", "seeds": "1-4", "chaos": "0", "minutes": "90", "jobs": "4", "trial": "ruins"},
 	# Forest economy: keep playing after the Antler until Hearth 7 and one Bonfire Night.
 	"forest_econ": {"styles": "good,normal,poor", "seeds": "1-3", "chaos": "0", "minutes": "120", "jobs": "4", "trial": "forest", "long": "1"},
 }
@@ -72,7 +75,7 @@ func _process(_delta: float) -> bool:
 
 
 func _launch(job: Dictionary) -> void:
-	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else "", job["style"], job["seed"], "_chaos" if job["chaos"] else ""]
+	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else ("ruins_" if job.get("trial", "") == "ruins" else ""), job["style"], job["seed"], "_chaos" if job["chaos"] else ""]
 	var run_args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
 		"-s", RUNNER, "--", "seed=%d" % job["seed"], "style=" + job["style"], "chaos=" + ("1" if job["chaos"] else "0"),
 		"minutes=" + str(job["minutes"]), "out=" + job["log"], "trial=" + String(job.get("trial", "")), "long=" + String(job.get("long", "0"))]
@@ -88,6 +91,9 @@ func _describe(job: Dictionary) -> String:
 	if game["trial"] == "forest":
 		goal = "Antler down at %.1f min (fight %.0f s, try %d), forest runs %d, deaths %d" % [game["antler_minute"], game["antler_fight"],
 			game["antler_win_attempt"], game["forest_runs"], game["forest_deaths"]] if game["antler_minute"] >= 0.0 else "no Antler kill"
+	if game["trial"] == "ruins":
+		goal = "Celebrant down at %.1f min (try %d), ruins runs %d, deaths %d" % [game["celebrant_minute"], game["celebrant_tries"], game["ruins_runs"], game["ruins_deaths"]] \
+				if game["celebrant_minute"] >= 0.0 else "no Celebrant kill (tries %d, runs %d, deaths %d, mini-bosses %s)" % [game["celebrant_tries"], game["ruins_runs"], game["ruins_deaths"], ", ".join((game["ruins_minis"] as Dictionary).keys())]
 	return "%s, %.1f min, day %d, problems %d" % [goal,
 		game["minutes"], game["days"], (game["problems"] as Array).filter(BotReport.is_failure).size()]
 
@@ -102,7 +108,7 @@ func _summary() -> void:
 			failed += 1
 	var path: String = args.get("report", "")
 	if path == "":
-		path = {"full": REPORT_FULL, "demo": REPORT_DEMO, "forest": REPORT_FOREST, "forest_econ": REPORT_FOREST_ECON}.get(args.get("preset", ""), RUN_DIR + "BOT_REPORT_quick.md")
+		path = {"full": REPORT_FULL, "demo": REPORT_DEMO, "forest": REPORT_FOREST, "ruins": REPORT_RUINS, "forest_econ": REPORT_FOREST_ECON}.get(args.get("preset", ""), RUN_DIR + "BOT_REPORT_quick.md")
 	var command: String = "run_bots.gd -- " + " ".join(OS.get_cmdline_user_args())
 	BotReport.write(games, path, command)
 	print("run_bots: %d games, %d with problems. Report: %s" % [games.size(), failed, ProjectSettings.globalize_path(path)])
