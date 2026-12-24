@@ -37,7 +37,7 @@
 
 | # | Tên | Ô | Tác dụng | Hơi Ấm | Cooldown | Mở ở đâu | Mở lối gì |
 |---|---|---|---|---|---|---|---|
-| 1 | **Bước Tro** | Di chuyển | Hóa tro lướt 56 px theo hướng đi, **xuyên qua màn tro mỏng** và quái, bất tử trong 0,2 s | 20 | 2 s | Hạ mini-boss Mỏ tầng 1 (Đốc Công Roi Xích) | **Màn tro** (tường tro mỏng, lấp lánh xám) ở cả 3 khu; nhảy qua khe hở ≤ 2 ô |
+| 1 | **Bước Tro** | Di chuyển | Hóa tro lướt 56 px theo hướng đi, **xuyên qua màn tro mỏng** và quái, bất tử trong 0,2 s | 20 | 2 s | Hạ mini-boss Mỏ tầng 1 (Đốc Công Xích) | **Màn tro** (tường tro mỏng, lấp lánh xám) ở cả 3 khu; nhảy qua khe hở ≤ 2 ô |
 | 2 | **Móc Xích** | Di chuyển | Phóng xích tới 112 px: trúng **vòng móc sắt** thì kéo Maren qua; trúng quái nhẹ thì kéo quái lại gần (quái nặng/có giáp: kéo Maren tới quái) | 15 | 3 s | Phòng bí mật Mỏ tầng 2 (2-S, cần Mắt Lửa) | **Vực có vòng móc** (giếng mỏ sập, khe núi rừng) |
 | 3 | **Cầu Than** | Di chuyển | Đặt một dải than nóng dài tối đa 4 ô qua **hố tro/vũng nhựa**, đi được trong 6 s rồi nguội vỡ | 25 | 8 s | Ngọn Lửa cấp 5 | **Hố tro sâu** ở Mỏ tầng 3, **đầm nhựa** ở Rừng Tro |
 | 4 | **Đỡ Lửa** | Chiến đấu | Giơ tay lửa 0,2 s. Đòn cận chiến trúng trong khoảng đó bị **đỡ**: kẻ đánh **choáng 1,5 s** (kể cả có giáp) và Maren **phản đòn** 3 sát thương. Đỡ trượt: 0,4 s thu | 10 (đỡ trúng hoàn 15) | 1,5 s | **Hạ Quản Đốc Rỗng** | — (chiến đấu) |

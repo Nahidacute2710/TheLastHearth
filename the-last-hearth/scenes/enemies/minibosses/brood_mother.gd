@@ -11,6 +11,7 @@ signal flipped
 signal flip_ended(hit: bool)
 signal leg_broken(left: int)
 
+const HINT_FLAG: StringName = &"hint_brood_nest"
 const BEETLE_SCENE: PackedScene = preload("res://scenes/enemies/coal_beetle.tscn")
 const FLIP_TINT: Color = Color(1.0, 0.8, 0.5)
 const EGG_SPREAD: float = 22.0
@@ -47,6 +48,7 @@ var _under: bool = false
 var _up: bool = false
 var _spot: Vector2 = Vector2.ZERO
 var _chew_hits: int = 0
+var _hinted: bool = false
 
 
 func _ready() -> void:
@@ -89,6 +91,14 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"fake_stamp", 0.45, 0.0, 0.25).near(0.0, 46.0).circle(43.0).weighs(0.7, 6.0, 1).fake() \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 1.0),
 	]
+
+
+## The nest shows it, she says it: this one grew fat on coal that still remembered (MEM_MINE_2).
+func _process_chase(delta: float) -> void:
+	if not _hinted and target is Player:
+		_hinted = true
+		MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_NEST")
+	super._process_chase(delta)
 
 
 func get_move() -> StringName:

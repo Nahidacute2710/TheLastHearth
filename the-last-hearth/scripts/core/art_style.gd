@@ -71,6 +71,7 @@ const BODY_FLAKES: Dictionary[String, int] = {
 	"res://assets/enemies/torchbearer/enm_torchbearer_placeholder.png": 1,
 	"res://assets/enemies/hollow_keeper/enm_hollow_keeper_placeholder.png": 0,
 	"res://assets/enemies/hollow_celebrant/enm_hollow_celebrant_placeholder.png": 1,
+	"res://assets/enemies/hollow_foreman/enm_hollow_foreman_placeholder.png": 0,
 }
 ## Latest art style. "Mới" in Settings always means this one; v1 stays reachable from the debug
 ## key (Ctrl+F11 cycles Tạm → v1 → v2) and the capture tools, for side-by-side comparisons.

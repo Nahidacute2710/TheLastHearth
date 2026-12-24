@@ -35,7 +35,7 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | Sửa C6 | Dải lời Maren, chữ báo trên đầu mục tiêu, camera đánh boss, pha 3 Chủ Lễ bớt cháy, đoàn rước giãn hàng, TECH-013 | `thought_band`, `fight_camera.gd`, `test_screen_text.gd` |
 | Đồ vật còn tạm | Khoảng 53 hình: bàn thờ Lời Thì Thầm, tờ tài liệu, thang máy, cổng, công tắc, lò than boss, đồ vật Rừng Tro (đèn lồng, cây khô, lửa trại, nhựa, bụi quả) | `draw_a9_props.py` |
 | 2a Mỏ tầng 3 | `tls_mine_f3`; Bọ Mẹ Than (80, có khung lật ngửa); Quản Đốc Rỗng (96, 3 pha, quét, húc) | `draw_a9_tiles.py`, `draw_mine3_bosses.py` |
-| 2b Rừng Tro | `tls_forest_f1/f2/f3`; Sói Tro, Gốc Rễ Rỗng (48); Sói Đầu Đàn, Gốc Rễ Cổ Thụ, Đom Đóm Mẹ (80); Lão Gạc Tro (96, 3 pha, lao, gầm) | `draw_a9_tiles.py`, `draw_forest_beasts.py` |
+| 2b Rừng Tro | `tls_forest_f1/f2/f3`; Sói Tro, Gốc Rễ Rỗng (48); Sói Đầu Đàn, Gốc Rễ Cổ Thụ, Mẹ Đốm Tro (80); Lão Gạc Tro (96, 3 pha, lao, gầm) | `draw_a9_tiles.py`, `draw_forest_beasts.py` |
 | 2c Người | Thợ Săn Tro, Brenna, Pip, Lão Odo, thùng hàng của Odo | `draw_villagers_v2.py` |
 
 ## A10 ✅ LÀM XONG (2026-12-24, chờ duyệt)

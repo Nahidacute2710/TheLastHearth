@@ -229,7 +229,7 @@ FLOORS = {
                      [("chest", (12, 12), dict(items(("wood", 3), ("ember", 2))))], {}),
             "R1-09": ((2, 2), "marsh", [("O", 10, 8), ("K", 18, 7), ("S", 5, 4), ("L", 20, 10)], [], {}),
             "R1-10": ((1, 2), "arena", [("L", 5, 4)], [miniboss("alpha", "miniboss_r1_10", "MINIBOSS_ASH_ALPHA",
-                     ["key_ash_bark"], ["ITEM_KEY_ASH_BARK"], **items(("meat", 2)))], {}),
+                     ["key_ash_bark", "skill:orbit_lantern"], ["ITEM_KEY_ASH_BARK", "SKILL_ORBIT_LANTERN"], **items(("meat", 2)))], {}),
             "R1-11": ((0, 2), "trail", [("W", 12, 8), ("Y", 5, 9), ("L", 19, 5)], [], {}),
             "R1-12": ((1, 3), "trail", [("K", 6, 9), ("L", 6, 5)], [stairs(2, True)], {}),
             "R1-S": ((0, 3), "clearing", [], [("note", (12, 7), {"flag_id": "doc_forest_burning", "title_key": "DOC_FOREST_BURNING"}),

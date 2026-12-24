@@ -29,6 +29,7 @@ script = ExtResource("3_sequence_puzzle")
 flag_id = &"puzzle_1_04"
 reward_flag = &"key_small_copper"
 grants = PackedStringArray("skill:calling")
+notes = PackedStringArray("SKILL_CALLING")
 part_offsets = PackedVector2Array(8, -84, 152, 0, 8, 84, -136, 0)
 part_symbols = PackedInt32Array(2, 0, 3, 1)
 solution = PackedInt32Array(0, 1, 2, 3)

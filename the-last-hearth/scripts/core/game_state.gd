@@ -409,8 +409,7 @@ func kindle_hearth(free: bool = false) -> bool:
 		add_gold(-next.gold_cost)
 	hearth_level = next.level
 	_sync_inn_rooms()
-	if next.grants_skill != &"" and unlock_skill(next.grants_skill):
-		world.set_flag(Unlocks.NEW_SKILL)
+	pay_owed_skills()
 	if next.letter_key != &"" and not hearth_letters.has(next.letter_key):
 		hearth_letters.append(next.letter_key)
 	open_ruins_if_ready()
@@ -533,6 +532,8 @@ func add_affinity(customer: CustomerData, points: int) -> Array[int]:
 		set_flag(bond_flag(customer.id, i))
 		_give_bond_reward(customer, customer.milestones[i])
 		reached.append(i)
+	if not reached.is_empty():
+		pay_owed_skills()
 	EventBus.affinity_changed.emit(customer.id, get_affinity(customer.id))
 	# Serving saves before the points are added; save again so they and any gift are not lost (BUG-007).
 	EventBus.autosave_requested.emit()
@@ -605,6 +606,7 @@ func complete_quest(quest: QuestData) -> bool:
 		stash.remove(quest.item, 1)
 	quest_states[quest.id] = QuestData.State.DONE
 	set_flag(StringName("quest_%s_done" % quest.id))
+	pay_owed_skills()
 	add_gold(quest.reward_gold)
 	if quest.letter_key != &"" and not hearth_letters.has(quest.letter_key):
 		hearth_letters.append(quest.letter_key)
@@ -1103,6 +1105,17 @@ func spend_warmth(cost: int) -> bool:
 	return true
 
 
+## D1: hands over every skill whose source is already behind her (SkillSources): hearth levels,
+## bonds and quests at once, the rest when an old save is loaded.
+func pay_owed_skills(announce: bool = true) -> void:
+	for id: StringName in SkillSources.owed(self):
+		if not unlock_skill(id):
+			continue
+		world.set_flag(Unlocks.NEW_SKILL)
+		if announce:
+			EventBus.toast_requested.emit(tr(&"TOAST_STORY_FOUND") % tr(SkillDB.get_skill(id).name_key))
+
+
 ## Unlocks a skill (a Tàn Lửa picked up, C4). Returns false if unknown or already known.
 func unlock_skill(id: StringName) -> bool:
 	if not skills.unlock(id):
@@ -1191,6 +1204,7 @@ func from_dict(data: Dictionary) -> void:
 	GameStateCodec.decode(self, data)
 	_sync_inn_rooms()
 	StaffWork.after_load(self)
+	pay_owed_skills(false)
 	_notify_session_changed()
 
 

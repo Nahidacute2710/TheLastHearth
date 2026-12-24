@@ -50,7 +50,7 @@ F1 = {
         why="Giường, áo phơi, bát còn trên bàn: những người ở đây từng là người. Bàn giữa phòng để chạy vòng khi hai thợ cùng tới."),
     "1-04": dict(cell=(2, 1), name="Bốn ngọn đèn", intent=PUZZLE, carve=[("ell", 19.5, 11.5, 16, 8)], rough=0, floor="slab",
         mats=[("emblem", "ell", 19.5, 11.5, 6, 4)], land=("guild_arch", 7, 4, 6, 4), solid=[], marks=[],
-        props=[("lamps", (19, 11), {"flag_id": "puzzle_1_04", "reward_flag": "key_small_copper", "grants": ["skill:calling"],
+        props=[("lamps", (19, 11), {"flag_id": "puzzle_1_04", "reward_flag": "key_small_copper", "grants": ["skill:calling"], "notes": ["SKILL_CALLING"],
             "part_offsets": [(8, -84), (152, 0), (8, 84), (-136, 0)], "part_symbols": [2, 0, 3, 1],
             "solution": [0, 1, 2, 3], "fail_spawns_trap": True, "trap_scene": "res://scenes/enemies/hollow_miner.tscn"})], traps=[],
         lights=[(9, 7, WARM, 80), (30, 7, COLD, 70)], decor=[],

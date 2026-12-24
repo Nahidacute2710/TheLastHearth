@@ -34,14 +34,14 @@ Giả định 🧪: một ngày = 1 chuyến 7–10 phút + 2–3 phút ở quá
 | 3 | 24–36 | 3 | Rèn **Dao Phay**; mini-boss **Đốc Công** → **Bước Tro** + Chìa Đồng; quay lại 1-11; **1-S** bằng Nổ Than → **Mắt Lửa** | mini-boss, phòng bí mật |
 | 4 | 36–48 | 4 | **Mỏ tầng 2**, thang máy 2-1; **Trà Rêu Sáng** (2-3); câu đố xe goòng; **lửa cấp 3** | khám phá |
 | 5 | 48–60 | 5 | câu đố van → **Bánh Rêu** (2-8); **2-S** bằng Mắt Lửa → **Móc Xích**; Lữ Khách mốc 2 | phòng bí mật |
-| 6 | 60–72 | 6 | mini-boss **Thợ Nổ Mìn** → **Bản vẽ Búa** + **Chìa Sắt**; **lửa cấp 4** → Người Đưa Thư + nhiệm vụ Túi Thư; mở cầu thang 2-13 → tiếng "ĐÀO TIẾP!" → **Hết bản demo** | mini-boss, cấp lửa |
-| 7 | 72–84 | 7 | Rèn **Búa**; **Mỏ tầng 3**; mini-boss **Bọ Mẹ** → Mảnh Ký Ức Mỏ 2; **3-S** bằng Móc Xích → Di vật Ysolde | khám phá |
+| 6 | 60–72 | 6 | mini-boss **Kẻ Phá Đá Rỗng** → **Bản vẽ Búa** + **Chìa Sắt**; **lửa cấp 4** → Người Đưa Thư + nhiệm vụ Túi Thư; mở cầu thang 2-13 → tiếng "ĐÀO TIẾP!" → **Hết bản demo** | mini-boss, cấp lửa |
+| 7 | 72–84 | 7 | Rèn **Búa**; **Mỏ tầng 3**; mini-boss **Bọ Mẹ Than** → Mảnh Ký Ức Mỏ 2; **3-S** bằng Móc Xích → Di vật Ysolde | khám phá |
 | 8 | 84–100 | 8–9 | câu đố huy hiệu → Bùa Đổi Lời; **Mảnh Ký Ức Mỏ 1**; **Quản Đốc Rỗng** → **Đỡ Lửa**, **Lẩu Than Hồng**, Mảnh Ký Ức Mỏ 3 (bản đầy đủ) | boss |
 | 9 | ~100–112 | 10 | **Rừng Tro tầng 1**, Thợ Săn Tro, Sương Tro + Đèn Lồng | sau demo |
 | 10 | ~112–124 | 11 | câu đố đèn lồng → **Bản vẽ Rìu**; **Bánh Quả Mọng Đêm** (Thợ Săn mốc 1); mini-boss Sói Đầu Đàn | |
 | 11 | ~124–136 | 12 | nhiệm vụ Đường Tro xong → **Đuốc Gốc**; phòng bí mật rừng 1; **lửa cấp 5** → **Cầu Than** | |
 | 12 | ~136–148 | 13 | Rừng tầng 2, **Thịt Phết Nhựa** (rương), Gốc Rễ Cổ Thụ; quay lại Mỏ: chỗ cần Đuốc Gốc / Cầu Than (mục 4) | |
-| 13 | ~148–160 | 14 | Rừng tầng 3, Đom Đóm Mẹ; Thợ Mỏ Già mốc 2 → **Vết Than** | |
+| 13 | ~148–160 | 14 | Rừng tầng 3, Mẹ Đốm Tro; Thợ Mỏ Già mốc 2 → **Vết Than** | |
 | 14 | ~160–175 | 15–16 | **Lão Gạc Tro** → **Vòng Lửa**, **Hầm Thịt Sói Hun Khói**; **lửa cấp 6** → phòng trọ, **Hơi Ấm Lan** | boss, cấp lửa |
 | 15+ | 175+ | | lửa cấp 7, Đêm Lửa Lớn, nâng cấp vũ khí, Lời Thì Thầm còn lại, Tàn Tích (sau này) | |
 
@@ -73,7 +73,7 @@ Giả định 🧪: một ngày = 1 chuyến 7–10 phút + 2–3 phút ở quá
 |---|---|---|---|
 | Cuốc Chim | có sẵn | — | 1 |
 | Dao Phay Bếp | rương khóa 1-7 | 60 vàng + 6 Than Hồng | 2–3 |
-| Búa Thợ Rèn | Thợ Nổ Mìn (2-11) | 120 vàng + 12 Than Hồng | 6–7 |
+| Búa Thợ Rèn | Kẻ Phá Đá Rỗng (2-11) | 120 vàng + 12 Than Hồng | 6–7 |
 | Rìu Tiều Phu | rương sau câu đố đèn lồng, Rừng tầng 1 | 100 vàng + 10 Than + 6 Gỗ Tro | 10 |
 
 ### 3.3 Kỹ năng Tàn Lửa (10)
@@ -86,7 +86,7 @@ Xem [SKILLS.md](SKILLS.md) mục 5. Tóm tắt theo ngày: Nổ Than (2), Bướ
 |---|---|---|
 | Mỏ tầng 1 | khởi đầu | 1 |
 | Mỏ tầng 2 | Chìa Đồng (Đốc Công) | 3–4 |
-| Mỏ tầng 3 | cầu thang 2-13 (không khóa); **cửa boss** cần Chìa Sắt (Thợ Nổ Mìn) | 6–7 |
+| Mỏ tầng 3 | cầu thang 2-13 (không khóa); **cửa boss** cần Chìa Sắt (Kẻ Phá Đá Rỗng) | 6–7 |
 | Rừng Tro tầng 1 | hạ Quản Đốc lần đầu (giữ luật hiện có) | 9 |
 | Rừng tầng 2 / 3 | chìa từ mini-boss tầng trước | 12 / 13 |
 | Tàn Tích | ẩn, sau này | — |

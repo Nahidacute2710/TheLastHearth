@@ -19,6 +19,9 @@ const PLATE_RADIUS: float = 9.0
 @export var flag_id: StringName = &""
 @export var reward_flag: StringName = &""
 @export var reward_warmth: int = 15
+## D1: skills and story flags given with the reward, and the names toasted for them.
+@export var grants: PackedStringArray = []
+@export var notes: PackedStringArray = []
 @export var part_offsets: PackedVector2Array = []
 @export var part_symbols: PackedInt32Array = []
 @export var solution: PackedInt32Array = []
@@ -93,10 +96,13 @@ func use_part(index: int) -> void:
 func _solve() -> void:
 	GameState.world.set_flag(flag_id)
 	GameState.world.set_flag(reward_flag)
+	WorldProp.give_grants(grants)
 	if reward_warmth > 0:
 		GameState.add_warmth(reward_warmth)
 	EventBus.sfx_requested.emit(&"puzzle_solved")
 	EventBus.toast_requested.emit(tr(&"TOAST_PUZZLE_SOLVED"))
+	for note: String in notes:
+		EventBus.toast_requested.emit(tr(&"TOAST_STORY_FOUND") % tr(StringName(note)))
 	solved.emit()
 
 

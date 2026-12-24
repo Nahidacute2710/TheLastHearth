@@ -174,7 +174,7 @@ def brood_anims():
 
 # ----------------------------------------------------------------------------- Hollow Foreman
 FOOT = 93
-COAT, COAT_L, COAT_D = pal.CLOTH_BLUE, pal.HOLLOW_MID, pal.NIGHT
+COAT, COAT_L, COAT_D = pal.STONE_COLD, pal.SLATE, pal.NIGHT      # D1: the blue has gone to ash
 IRON, IRON_L, IRON_D = pal.STONE_COLD, pal.STONE_LIGHT, pal.ASH_BLACK
 BRASS, BRASS_D = pal.WOOD_LIGHT, pal.WOOD_MID
 
@@ -257,7 +257,12 @@ def hat(c, x, y, d, ph):
         crown = [(x - 8, y), (x - 7, y - 9), (x - 4, y - 11), (x + 1, y - 11), (x + 2, y - 5), (x + 5, y - 7), (x + 8, y)]
     c.poly([(left, y), (left + 2, y - 2), (right - 2, y - 2), (right, y), (right - 1, y + 2), (left + 1, y + 2)], pal.WOOD_DARK)
     c.rect(left + 2, y - 2, right - left - 4, 1, pal.WOOD_MID)
+    for k in (3, 9, 17, 22):                                   # D1: ash has eaten notches into the brim
+        if left + k < right - 1:
+            c.set(left + k, y + 2, pal.ASH)
+            c.set(left + k + 1, y + 1, pal.WARM_SHADOW)
     c.poly(crown, pal.WOOD_DARK)
+    c.line(x + 3, y - 10, x + 6, y - 5, pal.WARM_SHADOW)
     c.line(x - 7, y - 9, x - 4, y - 11, pal.WOOD_LIGHT)
     c.rect(x - 7, y - 8, 2, 5, pal.BRICK)
     c.rect(x - 8, y - 4, 16 if ph < 3 else 14, 2, BRASS)
@@ -335,7 +340,7 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
             c.rect(lx, top + 38, 8, FOOT - top - 41 - l, COAT_D)
             c.rect(lx, top + 38, 2, FOOT - top - 41 - l, pal.STONE_COLD)
             c.rect(lx - 1, FOOT - 9 - l, 10 + (2 if d == "side" else 0), 9, pal.WARM_SHADOW)
-            c.rect(lx - 1, FOOT - 9 - l, 9, 2, pal.BRICK)
+            c.rect(lx - 1, FOOT - 9 - l, 9, 2, pal.SLATE)
             c.rect(lx - 1, FOOT - 1 - l, 11, 1, pal.ASH_BLACK)
     # Coat: broad, bell-skirted, brass-buttoned; a leather apron in front.
     sh = 11 if d == "side" else 16
@@ -348,8 +353,8 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     c.poly([(hx - sh, top + 13), (hx - sh + 4, top + 13), (hx - sh + 5, top + 32), (cx - sk + 5 + wv, bottom), (cx - sk + wv, bottom), (hx - sh + 2, top + 32)], coat_l)
     c.poly([(hx + sh - 5, top + 13), (hx + sh, top + 13), (hx + sh - 2, top + 32), (cx + sk + wv, bottom), (cx + sk - 5 + wv, bottom)], coat_d)
     if d != "up":
-        c.poly([(hx - 5, top + 15), (hx + 7, top + 15), (cx + 9, bottom + 2), (cx - 7, bottom + 2)], pal.WOOD_DARK)
-        c.line(hx - 5, top + 16, cx - 7, bottom + 1, pal.WOOD_MID)
+        c.poly([(hx - 5, top + 15), (hx + 7, top + 15), (cx + 9, bottom + 2), (cx - 7, bottom + 2)], pal.WARM_SHADOW)
+        c.line(hx - 5, top + 16, cx - 7, bottom + 1, pal.WOOD_DARK)
         for k in range(3):
             c.rect(hx - 9, top + 18 + k * 6, 2, 2, pal.GOLD if k == 0 else BRASS)
             if d == "down":
@@ -373,6 +378,24 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
         c.poly([(hx - 12, top + 12), (hx - 8, top + 12), (cx - 9, top + 46), (cx - 13, top + 46)], pal.BRICK)
         c.poly([(hx + 8, top + 12), (hx + 12, top + 12), (cx + 13, top + 46), (cx + 9, top + 46)], pal.BRICK)
         furnace(c, hx, top + 9, d, ph, phase, life)
+    # D1: the cracks of the Hollow, cold, wider with every phase; ash eats the edges of the coat.
+    net = [((-10, 18), (-7, 23)), ((-7, 23), (-11, 29)), ((-7, 23), (-3, 26))]
+    if ph > 1:
+        net += [((-11, 29), (-8, 36)), ((-8, 36), (-12, 43)), ((-3, 26), (0, 31)), ((9, 36), (12, 44))]
+    if ph > 2:
+        net += [((0, 31), (-3, 38)), ((-3, 38), (2, 46)), ((-12, 43), (-9, 48))]
+    if d == "up":
+        net = [((-14, 40), (-10, 46)), ((-10, 46), (-13, 51)), ((11, 41), (14, 48))] if not kneel else []
+    for a, b in net:
+        if kneel and b[1] > 34:
+            continue
+        k = 0.75 if d == "side" else 1.0
+        c.line(round(hx + a[0] * k) + 1, top + a[1], round(hx + b[0] * k) + 1, top + b[1], GLOW_D)
+        c.line(round(hx + a[0] * k), top + a[1], round(hx + b[0] * k), top + b[1], GLOW)
+    for k in range(5 + 2 * ph):                                # flakes letting go of hem and shoulder
+        t = (k * 7 + phase * 2 + (life or 0)) % 23
+        side = -1 if k % 2 else 1
+        c.set(cx + side * (sk + 1 + (k * 5 + t) % 5), bottom - 4 - (k * 11 + t) % 34, pal.ASH_LIGHT if k % 3 else pal.ASH)
     # Shoulders.
     body_top = top
     top -= puff
@@ -383,22 +406,36 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     top = body_top + (0 if life is None else (0, 0, 0, -1, -1, 0, 0, 1)[life])      # the head follows late
     # Head: sunken, pale, an ash moustache; the hat hides the brow.
     if d == "down":
-        c.ellipse(hx, top + 6, 8, 8, BODY)
-        c.rect(hx - 7, top + 2, 15, 3, pal.ASH_BLACK)
+        # D1: a dead man's face: hollow sockets, caved cheeks, a jaw that hangs, a crack from brow to chin.
+        c.ellipse(hx, top + 5, 8, 7, BODY)
+        c.poly([(hx - 6, top + 9), (hx + 6, top + 9), (hx + 4, top + 17), (hx - 4, top + 17)], BODY)
+        c.poly([(hx - 7, top + 8), (hx - 4, top + 10), (hx - 4, top + 15), (hx - 6, top + 12)], pal.STONE_COLD)
+        c.poly([(hx + 7, top + 8), (hx + 4, top + 10), (hx + 4, top + 15), (hx + 6, top + 12)], pal.STONE_COLD)
+        c.rect(hx - 7, top + 1, 15, 3, pal.ASH_BLACK)
         for s in (-1, 1):
-            c.rect(hx + s * 4 - 1, top + 4, 3, 2, GLOW)
-        c.rect(hx - 1, top + 5, 3, 3, BODY_D)
-        c.poly([(hx, top + 8), (hx - 9, top + 9), (hx - 11, top + 15), (hx - 5, top + 13), (hx, top + 11), (hx + 5, top + 13), (hx + 11, top + 15), (hx + 9, top + 9)], pal.ASH_LIGHT)
-        c.line(hx - 8, top + 9, hx - 1, top + 8, pal.ASH_WHITE)
-        c.line(hx + 4, top + 12, hx + 10, top + 14, pal.ASH)
-        c.rect(hx - 2, top + 12, 5, 2 + (pose in ("slam", "charge", "sweep")), pal.ASH_BLACK)
+            c.ellipse(hx + s * 4, top + 5, 3, 3, pal.ASH_BLACK)
+            c.rect(hx + s * 4 - 1, top + 5, 2, 2, GLOW)
+        c.rect(hx, top + 8, 1, 2, pal.ASH_BLACK)
+        c.rect(hx - 3, top + 12, 7, 2 + 2 * (pose in ("slam", "charge", "sweep", "cock")), pal.ASH_BLACK)
+        c.line(hx - 5, top + 11, hx - 1, top + 10, pal.ASH_LIGHT)      # what the ash left of the moustache
+        c.line(hx + 1, top + 10, hx + 5, top + 11, pal.ASH_LIGHT)
+        c.line(hx - 6, top + 12, hx - 6, top + 15, pal.ASH_LIGHT)
+        c.line(hx + 6, top + 12, hx + 6, top + 14, pal.ASH)
+        c.line(hx + 2, top + 7, hx + 4, top + 10, GLOW)
+        c.line(hx + 4, top + 10, hx + 2, top + 16, GLOW_D if ph == 1 else GLOW)
     elif d == "side":
-        c.ellipse(hx + 1, top + 6, 8, 8, BODY)
-        c.rect(hx + 1, top + 2, 8, 3, pal.ASH_BLACK)
-        c.rect(hx + 5, top + 4, 3, 2, GLOW)
-        c.rect(hx + 9, top + 5, 2, 3, BODY)
-        c.poly([(hx + 10, top + 8), (hx + 2, top + 9), (hx, top + 15), (hx + 5, top + 14), (hx + 11, top + 12)], pal.ASH_LIGHT)
-        c.line(hx + 3, top + 9, hx + 9, top + 8, pal.ASH_WHITE)
+        c.ellipse(hx + 1, top + 5, 8, 7, BODY)
+        c.poly([(hx - 1, top + 8), (hx + 9, top + 8), (hx + 9, top + 16), (hx + 4, top + 17)], BODY)
+        c.poly([(hx, top + 8), (hx + 4, top + 10), (hx + 5, top + 15), (hx + 1, top + 12)], pal.STONE_COLD)
+        c.rect(hx + 1, top + 1, 8, 3, pal.ASH_BLACK)
+        c.ellipse(hx + 6, top + 5, 3, 3, pal.ASH_BLACK)
+        c.rect(hx + 6, top + 5, 2, 2, GLOW)
+        c.rect(hx + 9, top + 6, 1, 2, BODY)
+        c.rect(hx + 6, top + 12, 5, 2 + (pose in ("slam", "charge", "sweep", "cock")), pal.ASH_BLACK)
+        c.line(hx + 5, top + 11, hx + 9, top + 10, pal.ASH_LIGHT)
+        c.line(hx + 4, top + 12, hx + 4, top + 15, pal.ASH_LIGHT)
+        c.line(hx + 3, top + 7, hx + 1, top + 11, GLOW)
+        c.line(hx + 1, top + 11, hx + 3, top + 15, GLOW_D if ph == 1 else GLOW)
     else:
         c.ellipse(hx, top + 5, 8, 7, BODY_D)
         c.rect(hx - 7, top + 8, 15, 4, coat_d)
@@ -416,8 +453,12 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
 
     def arm(x0, y0, x1, y1, bare=False):
         thick(c, x0, y0, x1, y1, 7, coat if not bare else BODY_D, coat_l if not bare else BODY)
-        c.ellipse(x1, y1, 4, 4, pal.WOOD_MID)
-        c.rect(x1 - 3, y1 - 3, 3, 1, BRASS)
+        mx, my = (x0 + x1) // 2, (y0 + y1) // 2
+        c.line(mx - 2, my - 2, mx + 1, my + 1, GLOW_D)         # the sleeve has split along the arm
+        c.line(mx + 1, my + 1, mx, my + 4, GLOW if ph > 1 else GLOW_D)
+        c.ellipse(x1, y1, 4, 4, BODY)                          # D1: bare ash hands, no gloves
+        c.rect(x1 - 3, y1 + 2, 7, 2, BODY_D)
+        c.line(x1 - 1, y1 - 3, x1 + 1, y1 + 1, GLOW)
 
     s = 1 if d != "up" else -1
     bare = ph == 3

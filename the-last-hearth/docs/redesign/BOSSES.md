@@ -112,17 +112,17 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 
 | Tầng | Mini-boss | Máu | Chiêu riêng | Vòng lặp | Vũ khí hợp | Rơi lần đầu |
 |---|---|---|---|---|---|---|
-| 1 | **Đốc Công Roi Xích** — đốc công cũ, roi xích dài | 40 | **Roi Kéo**: quất xích thẳng 96 px (vạch đỏ, tiếng xích rít 0,6 s), trúng thì kéo Maren lại gần rồi Đạp (1) | chu kỳ 10 s: sau 2 lần Roi Kéo, roi **mắc vào cột gỗ** 2 s → Bổ Giáp/3 nhát vào roi làm đứt: choáng 3 s, mất giáp. Trượt: roi gỡ ra, hắn quay roi vòng (quạt 360° nhỏ) | Cuốc Chim | **Tàn Lửa Bước Tro**, **Chìa Đồng** (cổng xuống tầng 2), Sổ Ca Thợ Mỏ trang 2 |
-| 2 | **Thợ Nổ Mìn Rỗng** — vác thùng thuốc nổ | 55 | **Dây Cháy**: thả 3 thùng nối bằng dây cháy chậm sáng đỏ, cháy dần tới thùng (4 s) rồi nổ bán kính 32 (2 sát thương) | chu kỳ 14 s: cắt dây (Dao ném, Nổ Than làm nổ sớm từ xa, hoặc đứng giẫm dập 1 s) → thùng không nổ, hắn hoảng loạn 3 s không giáp. Không cắt: nổ, để lại hố cháy 5 s | Dao Phay | **Bản vẽ Búa Lò Vael**, **Chìa Sắt** (cửa phòng boss tầng 3) |
-| 3 | **Bọ Mẹ Giáp Than** — bọ than khổng lồ | 70 | **Ủ Trứng**: đẻ 3 trứng than; 6 s sau nở Bọ Giáp Than con (máu 4) | chu kỳ 12 s: sau mỗi lần Húc vào vách, bọ mẹ **lật ngửa** 2,5 s → Búa tụ cấp 2+ hoặc Bổ Giáp vào bụng: mất 25 % máu hiện tại, trứng vỡ hết. Trượt: trứng nở | Búa (Cuốc) | **Mảnh Ký Ức Mỏ 2**, Than Hồng ×8, công thức Xiên Cánh Dơi |
+| 1 | **Đốc Công Xích** — đốc công cũ, roi xích dài | 40 | **Roi Kéo**: quất xích thẳng 96 px (vạch đỏ, tiếng xích rít 0,6 s), trúng thì kéo Maren lại gần rồi Đạp (1) | chu kỳ 10 s: sau 2 lần Roi Kéo, roi **mắc vào cột gỗ** 2 s → Bổ Giáp/3 nhát vào roi làm đứt: choáng 3 s, mất giáp. Trượt: roi gỡ ra, hắn quay roi vòng (quạt 360° nhỏ) | Cuốc Chim | **Tàn Lửa Bước Tro**, **Chìa Đồng** (cổng xuống tầng 2), Sổ Ca Thợ Mỏ trang 2 |
+| 2 | **Kẻ Phá Đá Rỗng Rỗng** — vác thùng thuốc nổ | 55 | **Dây Cháy**: thả 3 thùng nối bằng dây cháy chậm sáng đỏ, cháy dần tới thùng (4 s) rồi nổ bán kính 32 (2 sát thương) | chu kỳ 14 s: cắt dây (Dao ném, Nổ Than làm nổ sớm từ xa, hoặc đứng giẫm dập 1 s) → thùng không nổ, hắn hoảng loạn 3 s không giáp. Không cắt: nổ, để lại hố cháy 5 s | Dao Phay | **Bản vẽ Búa Lò Vael**, **Chìa Sắt** (cửa phòng boss tầng 3) |
+| 3 | **Bọ Mẹ Than** — bọ than khổng lồ | 70 | **Ủ Trứng**: đẻ 3 trứng than; 6 s sau nở Bọ Giáp Than con (máu 4) | chu kỳ 12 s: sau mỗi lần Húc vào vách, bọ mẹ **lật ngửa** 2,5 s → Búa tụ cấp 2+ hoặc Bổ Giáp vào bụng: mất 25 % máu hiện tại, trứng vỡ hết. Trượt: trứng nở | Búa (Cuốc) | **Mảnh Ký Ức Mỏ 2**, Than Hồng ×8, công thức Xiên Cánh Dơi |
 
 **Pha 2 mini-boss mỏ** (sau chơi thử C3, 2026-12-12; số 🧪 đã chỉnh theo bot):
 
 | Mini-boss | Máu (+40 %) | Pha 2 ở 50 % (gầm + bất tử 1 s) | Đòn giả (không lóe) |
 |---|---|---|---|
-| Đốc Công Roi Xích | 40 → 56 | Quất 2 lần liền (nhắm lại), mắc xích sau mỗi cặp; **Xoay Xích** vòng đỏ quanh người khi Maren sát (né bằng lăn/chạy ra); gọi 2 Thợ Mỏ Rỗng mỗi 15 s | giả quất: khựng 0,4 s rồi Xoay Xích (gần) hoặc quất thật |
-| Thợ Nổ Mìn Rỗng | 55 → 77 | **Chuỗi 5 thùng**, 1 **dây chính** khác màu: cắt dây chính → tắt cả chuỗi + choáng; cắt dây nhánh → tắt 1 thùng. Ném quạt 3 hòn; nhảy lùi khi Maren áp sát. (Cả 2 pha: đá văng khi Maren sát người) | giả ném: có vạch ngắm, không đá, rồi ném thật |
-| Bọ Mẹ Giáp Than | 70 → 98 | Húc 2 lần liền (nhắm lại giữa 2 lần); trứng nở 6 → 4 s thành bọ con tự nổ khi chạm Maren (1 sát thương, lóe trước) | giả húc: vạch húc, không lóe, khựng rồi húc thật |
+| Đốc Công Xích | 40 → 56 | Quất 2 lần liền (nhắm lại), mắc xích sau mỗi cặp; **Xoay Xích** vòng đỏ quanh người khi Maren sát (né bằng lăn/chạy ra); gọi 2 Thợ Mỏ Rỗng mỗi 15 s | giả quất: khựng 0,4 s rồi Xoay Xích (gần) hoặc quất thật |
+| Kẻ Phá Đá Rỗng Rỗng | 55 → 77 | **Chuỗi 5 thùng**, 1 **dây chính** khác màu: cắt dây chính → tắt cả chuỗi + choáng; cắt dây nhánh → tắt 1 thùng. Ném quạt 3 hòn; nhảy lùi khi Maren áp sát. (Cả 2 pha: đá văng khi Maren sát người) | giả ném: có vạch ngắm, không đá, rồi ném thật |
+| Bọ Mẹ Than | 70 → 98 | Húc 2 lần liền (nhắm lại giữa 2 lần); trứng nở 6 → 4 s thành bọ con tự nổ khi chạm Maren (1 sát thương, lóe trước) | giả húc: vạch húc, không lóe, khựng rồi húc thật |
 
 ### 4.2 Rừng Tro (chi tiết ở C5)
 
@@ -130,7 +130,7 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 |---|---|---|---|---|
 | 1 | **Sói Đầu Đàn Mắt Tro** | Hú gọi đàn, vồ 3 lần liền | sau tiếng hú, đàn vây thành vòng; phá vòng (hạ 1 con trong 4 s) → đầu đàn mất tinh thần 3 s | Rìu |
 | 2 | **Gốc Rễ Cổ Thụ** | rễ trồi theo đường thẳng đuổi Maren | 3 "tim rễ" sáng lần lượt; đánh tim đang sáng → rễ rút 3 s | Búa |
-| 3 | **Đom Đóm Mẹ** | tách thành 5 Đốm Tro nhỏ rồi nhập lại | lúc tách, 1 đốm có lõi sáng; hạ nó trước khi nhập → không hồi máu | Dao Phay |
+| 3 | **Mẹ Đốm Tro** | tách thành 5 Đốm Tro nhỏ rồi nhập lại | lúc tách, 1 đốm có lõi sáng; hạ nó trước khi nhập → không hồi máu | Dao Phay |
 
 **Đã làm ở C5.2 (2026-12-17, `scenes/enemies/minibosses/`, số 🧪 chỉnh theo bot boss):**
 
@@ -138,7 +138,7 @@ Mỗi tầng một mini-boss: **quái tinh nhuệ** to hơn quái thường, có
 |---|---|---|---|---|---|
 | Sói Đầu Đàn Mắt Tro (R1-10) | 70 | mỗi 13 s hú (vòng vàng lan ra), 3 Sói Tro trồi thành vòng quanh Maren nối bằng vạch cam, "PHÁ VÒNG VÂY!" + đồng hồ: hạ 1 con trong 4 s → choáng 3 s, mất giáp; không phá → cuồng 5 s | luôn vồ 3 lần (nhắm lại giữa mỗi lần), hú thường hơn | cúi + vạch vồ, khựng, rồi vồ thật từ góc khác | Chìa Vỏ Tro (cổng R1-12) |
 | Gốc Rễ Cổ Thụ (R2-10) | 100 | 3 tim rễ quanh phòng, mỗi 9 s một tim sáng 3 s nối với boss bằng tia sáng, "CHÉM TIM RỄ ĐANG SÁNG!": trúng → rễ rút, choáng 3 s; trượt → 2 đường rễ cùng lúc. Chiêu riêng: đường rễ đuổi theo Maren, mỗi điểm đánh dấu 0,35 s trước khi trồi | đường rễ đi thành cặp (xòe), tim sáng ngắn hơn | rít + ngẩng, không lóe, không rễ; rồi rễ thật | Chìa Gạc (cửa boss tầng 3) |
-| Đom Đóm Mẹ (R3-06) | 84 | mỗi 12 s tách 5 đốm, 1 đốm có lõi trắng "DẬP ĐỐM TRẮNG!"; 5 s sau đốm bay về theo vạch chấm rồi nhập: lõi chết trước → về mờ, không hồi máu, choáng 2,5 s; lõi sống → hồi máu | loạt tàn lửa rộng hơn, tách thường hơn | phồng lên, không lóe, xì hơi; rồi loạt thật | Mảnh Ký Ức Rừng 2 |
+| Mẹ Đốm Tro (R3-06) | 84 | mỗi 12 s tách 5 đốm, 1 đốm có lõi trắng "DẬP ĐỐM TRẮNG!"; 5 s sau đốm bay về theo vạch chấm rồi nhập: lõi chết trước → về mờ, không hồi máu, choáng 2,5 s; lõi sống → hồi máu | loạt tàn lửa rộng hơn, tách thường hơn | phồng lên, không lóe, xì hơi; rồi loạt thật | Mảnh Ký Ức Rừng 2 |
 
 
 ## 5. Ghi chú kỹ thuật

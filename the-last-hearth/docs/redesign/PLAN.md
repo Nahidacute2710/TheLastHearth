@@ -39,7 +39,7 @@
 |---|---|---|
 | C3.1 | Khung `BossLoop` / `BossPhase` / `TimedEffect` / đòn giả; tách `hollow_foreman.gd` | M |
 | C3.2 | Quản Đốc 3 pha (lò than + thợ mang than, gọi ca, sập trần) | L |
-| C3.3 | 3 mini-boss (Đốc Công Roi Xích, Thợ Nổ Mìn, Bọ Mẹ) + rơi đồ | M |
+| C3.3 | 3 mini-boss (Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ) + rơi đồ | M |
 | C3.4 | Bot đánh boss theo vòng lặp; đo thời gian trận, tỉ lệ thành công mỗi pha; chỉnh số | S |
 
 ### C4 — Mở khóa, kinh tế, cốt truyện (L)
@@ -77,7 +77,7 @@
 
 ## 4. Câu hỏi đã chốt (chủ dự án 2026-12-11)
 
-> Trả lời: 1 demo dừng sau Thợ Nổ Mìn + mở cầu thang tầng 3 (45–70 phút, MIGRATION mục 6); 2 đồng ý (25, 40 từ lửa 4); 3 chuột phải + Shift/Q/F, đổi được, **được sửa `project.godot`** thêm 4 action, chưa làm tay cầm nhưng đặt tên action sẵn; 4 đồng ý (gồm vàng dư sau lửa 7); 5 đồng ý; 6 đồng ý; 7 đồng ý; 8 dựng phòng bằng script, **không** làm art boss sớm, placeholder đọc đòn rõ; 9 giữ 260/320 làm điểm xuất phát; 10 duyệt danh sách xóa. Bổ sung: đòn thật/giả khác cả hình (lóe trắng 0,15 s), BOSSES.md mục 1.
+> Trả lời: 1 demo dừng sau Kẻ Phá Đá Rỗng + mở cầu thang tầng 3 (45–70 phút, MIGRATION mục 6); 2 đồng ý (25, 40 từ lửa 4); 3 chuột phải + Shift/Q/F, đổi được, **được sửa `project.godot`** thêm 4 action, chưa làm tay cầm nhưng đặt tên action sẵn; 4 đồng ý (gồm vàng dư sau lửa 7); 5 đồng ý; 6 đồng ý; 7 đồng ý; 8 dựng phòng bằng script, **không** làm art boss sớm, placeholder đọc đòn rõ; 9 giữ 260/320 làm điểm xuất phát; 10 duyệt danh sách xóa. Bổ sung: đòn thật/giả khác cả hình (lóe trắng 0,15 s), BOSSES.md mục 1.
 
 Câu hỏi gốc:
 

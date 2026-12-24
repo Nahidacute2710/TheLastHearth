@@ -19,5 +19,5 @@
 | F1 | Phòng một màn hình, camera khóa phòng, cửa sập, bản đồ nhỏ | ✅ |
 | F2 | 44 phòng mới (`redesign/MINE_ROOMS.md`), hố và 6 loại bẫy | ✅ |
 | F3 | Tranh nền 44 phòng, 38 điểm nhấn, đèn, tiền cảnh | ✅ |
-| G | Tên gọi, Quản Đốc ra Kẻ Rỗng, bảng rà cốt truyện | ○ |
+| G | Tên gọi, Quản Đốc ra Kẻ Rỗng, tổ Bọ Mẹ, nguồn đủ 16 kỹ năng, bảng rà `redesign/STORY_AUDIT_D1.md` | ✅ |
 | H | Bot, cân bằng, demo 45–70 phút, phòng thử nghiệm, trọn bộ test | ○ |

@@ -481,3 +481,7 @@
 | 2026-12-25 | D1.F2 | Một Bọ Giáp Than ở phòng cuối tầng 1 (1-12) cạnh túi khí. | Dạy quái giáp trước khi xuống tầng 2. |
 | 2026-12-25 | D1.F2 | Bóng Ký Ức nhánh nổ luôn trúng kẻ vừa đánh nó, kể cả đâm từ xa. | Đòn đâm của Thợ Mỏ xa hơn tầm nổ. |
 | 2026-12-25 | D1.F3 | Nền phòng Mỏ là tranh vẽ từ `tools/mine/rooms.py` (mỗi phòng 1 tranh + 1 lớp tiền cảnh, vẫn 36 màu); ô gạch chỉ còn để va chạm và cho "Đồ họa: Tạm". | Tường cao, điểm nhấn lớn, sàn đổi vật liệu mà ô gạch không làm được. |
+| 2026-12-25 | D1.G | Quản Đốc: áo và tay thành màu tro, mặt hốc hác, vết nứt lạnh rộng dần theo pha; giữ mũ, sổ ca, xẻng, lò. | Phải ra Kẻ Rỗng chứ không phải người sống. |
+| 2026-12-25 | D1.G | Vết Than, Đuốc Gốc, Cầu Than, Hơi Ấm Lan giờ mới có nguồn thật (Thợ Mỏ Già mốc 2, nhiệm vụ Đường Tro, lửa cấp 5, lửa cấp 6) đúng như UNLOCKS.md. | BUG-019: từ C4 không có cách nào nhận chúng. |
+| 2026-12-25 | D1.G | Save cũ mở ra được nhận ngay kỹ năng có nguồn đã đi qua (`SkillSources`). | Người đã hạ mini-boss trước D1 không mất kỹ năng mới. |
+| 2026-12-25 | D1.G | Đèn Bay ở Sói Đầu Đàn Mắt Tro. | Kỹ năng mới duy nhất nằm ngoài Mỏ. |

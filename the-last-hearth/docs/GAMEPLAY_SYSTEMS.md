@@ -280,7 +280,7 @@
 
 ### 5.19 Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5, 🧪 2026-12-17)
 - Rừng không còn ghép ngẫu nhiên: 3 tầng vẽ tay như Mỏ (`FixedDungeon` dùng chung), sơ đồ ở `redesign/MINE_LEVEL_DESIGN.md` mục 7.1. Câu đố: đèn lồng dấu Ysolde (R1-04), dòng nhựa (R2-04), ánh trăng (R3-04). Lửa trại thay thang máy. Mục 5.8 (phòng ngẫu nhiên) không còn đúng; Sương Tro và Đèn Lồng giữ nguyên.
-- Mini-boss: Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, cho Chìa Vỏ Tro), Gốc Rễ Cổ Thụ (R2-10, 100, cho Chìa Gạc mở cửa boss), Đom Đóm Mẹ (R3-06, 84, cho Mảnh Ký Ức Rừng 2). Mỗi con có vòng lặp tự dạy bằng hình, pha 2 ở 50 %, đòn giả không lóe; chi tiết `redesign/BOSSES.md` mục 4.2.
+- Mini-boss: Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, cho Chìa Vỏ Tro), Gốc Rễ Cổ Thụ (R2-10, 100, cho Chìa Gạc mở cửa boss), Mẹ Đốm Tro (R3-06, 84, cho Mảnh Ký Ức Rừng 2). Mỗi con có vòng lặp tự dạy bằng hình, pha 2 ở 50 %, đòn giả không lóe; chi tiết `redesign/BOSSES.md` mục 4.2.
 - Lão Gạc Tro (R3-12, 290 máu) thay mục 5.11: 3 pha Đèn Lồng / Cây Khô / Vòng Lửa (`redesign/BOSSES.md` mục 3). Vòng lửa trúng Maren làm **Hơi Ấm đóng băng 5 s** (`GameState.freeze_warmth`, thanh hiện xanh, không nạp).
 - Đồ cốt truyện rừng: 3 Mảnh Ký Ức, Biên bản đốt rừng, Đèn lồng vỡ khắc chữ Y, Lời thề người giữ rừng (Sổ Ký Ức 17 trang).
 

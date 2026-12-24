@@ -82,7 +82,7 @@ Mỗi tầng có **1 bàn thờ** ở phòng giữa tầng. Mỗi chuyến, mỗ
 | 1-7 | Kho Dụng Cụ | **rương khóa** (chìa từ 1-4): **Bản vẽ Dao Phay Bếp** | ngày 2–3 |
 | 1-8 | Sân Xe Goòng | 2 Kẻ Ném Đá, 2 thợ; **Sổ Ca Thợ Mỏ trang 1** ✦; túi thư (nhiệm vụ Người Đưa Thư); **cửa một chiều T** về 1-2 (mở từ 1-8) | lối tắt đầu tiên |
 | 1-9 | Giếng Gió | **bàn thờ A**; **màn tro** phía nam → 1-11 | màn tro cần Bước Tro |
-| 1-10 | Sàn Đốc Công | **mini-boss Đốc Công Roi Xích** | cửa vào khóa sau lưng khi đánh; rơi Tàn Lửa Bước Tro, Chìa Đồng, Sổ Ca trang 2 ✦ |
+| 1-10 | Sàn Đốc Công | **mini-boss Đốc Công Xích** | cửa vào khóa sau lưng khi đánh; rơi Tàn Lửa Bước Tro, Chìa Đồng, Sổ Ca trang 2 ✦ |
 | 1-11 | Hốc Giấu | **rương thường** (Than Hồng ×5 + Cánh Dơi ×2), đường quay về 1-9 | phần thưởng đầu tiên của Bước Tro (đi lại tầng cũ) |
 | 1-12 | Cổng Đồng | **cổng ⊘ Chìa Đồng** → cầu thang xuống tầng 2 | — |
 | 1-S | Bàn Thờ Quên | ✦ **Tàn Lửa Mắt Lửa** + **Khắc Đá Vael I** | cần Nổ Than (lửa cấp 2), ngày 3–5 |
@@ -114,7 +114,7 @@ Mỗi tầng có **1 bàn thờ** ở phòng giữa tầng. Mỗi chuyến, mỗ
  [2-8]L                      [2-S]✦         [2-9]✦
    │ (chìa từ 2-10)           (Móc Xích)     │ Bọ Giáp ×2
    │                                         │
- [2-10]P K ═══════[2-11]M Thợ Nổ Mìn ═════[2-12]C
+ [2-10]P K ═══════[2-11]M Kẻ Phá Đá Rỗng ═════[2-12]C
    van hơi           → Chìa Sắt, Bản vẽ Búa   │
                                          [2-13]▼ xuống tầng 3   T→ 2-5 (cửa một chiều)
 ```
@@ -131,7 +131,7 @@ Mỗi tầng có **1 bàn thờ** ở phòng giữa tầng. Mỗi chuyến, mỗ
 | 2-8 | Phòng Cân | **rương khóa** (chìa Van từ 2-10): Than Hồng ×10 + **cuộn Bánh Rêu** | — |
 | 2-9 | Mộ Thợ | 2 Bọ Giáp; **Sổ Ca trang 3** ✦; bia tên thợ | kể chuyện môi trường |
 | 2-10 | Phòng Van Hơi | **Câu đố van** (mục 3.2) → **Chìa Van** | — |
-| 2-11 | Kho Thuốc Nổ | **mini-boss Thợ Nổ Mìn Rỗng**; rơi **Chìa Sắt** (cửa boss tầng 3), **Bản vẽ Búa Thợ Rèn** | ngày 5–6 |
+| 2-11 | Kho Thuốc Nổ | **mini-boss Kẻ Phá Đá Rỗng Rỗng**; rơi **Chìa Sắt** (cửa boss tầng 3), **Bản vẽ Búa Thợ Rèn** | ngày 5–6 |
 | 2-12 | Điểm Nghỉ | **rương thường** (Nấm ×4 + Cánh Dơi ×3), **cửa một chiều** về 2-5 | — |
 | 2-13 | Giếng Xuống | cầu thang xuống tầng 3 (không khóa) | — |
 | 2-S | Phòng Hồ Sơ | ✦ **Tàn Lửa Móc Xích** + **Lệnh Vael "Tìm Than Gốc"** | cần Mắt Lửa |
@@ -162,7 +162,7 @@ Mỗi tầng có **1 bàn thờ** ở phòng giữa tầng. Mỗi chuyến, mỗ
  [3-1]⇵══════[3-2]V═══════[3-3]C═════════[3-4]
    trạm        │             │              │ ┄ Móc Xích (vực)
                │             │              [3-S]✦ Di vật Ysolde
- [3-5]V N ═════╝            [3-6]M Bọ Mẹ   (Móc Đèn Khắc Chữ)
+ [3-5]V N ═════╝            [3-6]M Bọ Mẹ Than   (Móc Đèn Khắc Chữ)
    │                          │ → Mảnh Ký Ức Mỏ 2
    │                          │
  [3-7]A ═══════════════════[3-8]P Huy Hiệu Vael
@@ -181,7 +181,7 @@ Mỗi tầng có **1 bàn thờ** ở phòng giữa tầng. Mỗi chuyến, mỗ
 | 3-3 | Phòng Lương | **rương thường**: Than Hồng ×6 + Rêu ×3 | — |
 | 3-4 | Bờ Vực | vực rộng 4 ô, bên kia có móc sắt → 3-S | cần Móc Xích |
 | 3-5 | Hang Rêu | rêu, nấm, 1 vỉa | — |
-| 3-6 | Ổ Bọ | **mini-boss Bọ Mẹ Giáp Than** → **Mảnh Ký Ức Mỏ 2** ✦, Than Hồng ×8 | — |
+| 3-6 | Ổ Bọ | **mini-boss Bọ Mẹ Than** → **Mảnh Ký Ức Mỏ 2** ✦, Than Hồng ×8 | — |
 | 3-7 | Điện Nhỏ | **bàn thờ A**; Khắc Đá Vael II ✦ | — |
 | 3-8 | Phòng Huy Hiệu | **Câu đố công tắc theo huy hiệu** (mục 4.1) → **Chìa Đá** | — |
 | 3-9 | Kho Lương Thực Vương Triều | **rương khóa** (Chìa Đá): Than Hồng ×12 + **Bùa Đổi Lời** (mỗi chuyến được đổi lại 3 lựa chọn ở bàn thờ 1 lần) 🧪 | qua màn tro có thể vòng nhanh tới 3-11 |
@@ -244,7 +244,7 @@ Văn bản nháp EN + VI ở [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 | `DOC_VAEL_CARVING_1` | Khắc đá I | 1-S | Vael thờ lửa, câu khắc bị đục mất tên |
 | `DOC_VAEL_CARVING_2` | Khắc đá II | 3-7 | mô tả huy hiệu, câu "lửa giữ tên người" |
 | `MEM_MINE_1` | Mảnh Ký Ức | 3-11 | Maren nhỏ ngủ quên ở bếp quán, có người đắp khăn |
-| `MEM_MINE_2` | Mảnh Ký Ức | rơi từ Bọ Mẹ (3-6) | người phụ nữ dạy Maren nhóm lửa, "thổi nhẹ thôi" |
+| `MEM_MINE_2` | Mảnh Ký Ức | rơi từ Bọ Mẹ Than (3-6) | người phụ nữ dạy Maren nhóm lửa, "thổi nhẹ thôi" |
 | `MEM_MINE_3` | Mảnh Ký Ức | rơi từ Quản Đốc (3-12) | đêm có tro lần đầu, ai đó đẩy Maren lên xe đi xa |
 | `RELIC_YSOLDE_HOOK` | Di vật Ysolde | 3-S | móc đèn khắc chữ "Y.", giống móc đèn trên cửa quán |
 | `DOC_SHIFT_LOG_4` | Sổ Ca trang 4 | 3-10 (Mắt Lửa) | trang cuối, chữ run: "tôi không nhớ tên vợ tôi" |
@@ -259,7 +259,7 @@ Văn bản nháp EN + VI ở [STORY_BIBLE.md](../STORY_BIBLE.md) mục 5.
 |---|---|---|---|---|---|
 | 1 Bìa Rừng Cháy | thân cây cháy, đường mòn | Sói Đầu Đàn Mắt Tro → chìa tầng 2 | **thắp đèn lồng theo dấu Ysolde** (dấu khắc chỉ thứ tự) → rương có **Bản vẽ Rìu Tiều Phu** | rễ khô chặn lối → **Đuốc Gốc** | Tài liệu: Biên bản đốt rừng |
 | 2 Đầm Nhựa | đầm nhựa cây, rễ trồi | Gốc Rễ Cổ Thụ → Chìa cửa boss | **đổi dòng nhựa** (bịt/mở rễ để nhựa chảy vào khuôn) | qua đầm bằng **Cầu Than** | Di vật Ysolde: Đèn Lồng Vỡ |
-| 3 Lõi Rừng | cây cổ thụ, sương dày | Đom Đóm Mẹ | **ánh trăng qua tán lá** (chặt cành để ánh sáng chiếu vào đá) | vực qua **Móc Xích** | Mảnh Ký Ức Rừng 1–3; boss **Lão Gạc Tro** |
+| 3 Lõi Rừng | cây cổ thụ, sương dày | Mẹ Đốm Tro | **ánh trăng qua tán lá** (chặt cành để ánh sáng chiếu vào đá) | vực qua **Móc Xích** | Mảnh Ký Ức Rừng 1–3; boss **Lão Gạc Tro** |
 
 - Lối tắt: cầu treo (một chiều), thang dây, trạm "lửa trại" thay cho thang máy.
 - Phòng Mỏ cũ cũng có chỗ chỉ Đuốc Gốc / Cầu Than (mở ở rừng) mới vào được, để quay lại Mỏ có việc làm (xem SKILLS.md mục 4).
@@ -305,7 +305,7 @@ forest floor 3: 12 rooms
 | 2 | R2-01 → 02 → 03 → 06 → 08 → 10 → 12 | Gốc Rễ Cổ Thụ (R2-10) → Chìa Gạc (cửa boss tầng 3) | dòng nhựa R2-04 → cuộn Thịt Sói Nướng Nhựa | R2-S qua đầm (Cầu Than): Đèn Lồng Vỡ của Ysolde | thang dây R2-11 → R2-04 |
 | 3 | R3-01 → 02 → 03 → 06 → 08 → 11 → 12 | Chìa Gạc mở cửa R3-12 (Lão Gạc Tro) | ánh trăng R3-04 → Mảnh Ký Ức Rừng 3 | R3-S qua vực (Móc Xích): Lời thề người giữ rừng | thang dây R3-10 → R3-04 |
 
-Mảnh Ký Ức Rừng 1 nằm ở R3-03, Mảnh 2 rơi từ Đom Đóm Mẹ (R3-06). Lửa trại ở phòng đầu mỗi tầng.
+Mảnh Ký Ức Rừng 1 nằm ở R3-03, Mảnh 2 rơi từ Mẹ Đốm Tro (R3-06). Lửa trại ở phòng đầu mỗi tầng.
 
 ## 8. Ghi chú kỹ thuật
 

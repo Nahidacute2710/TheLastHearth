@@ -54,7 +54,7 @@ Chuỗi 4 nhát liên tục, không cần nhịp: giữ chuột trái là chém 
 - Đào vỉa: 1 / nhát (đào chậm, như hiện tại).
 - **Đặc biệt — Ném Dao Rồi Gọi Về:** ném dao về hướng chuột, bay 260 px/s, xa tối đa 120 px, **xuyên** mọi quái trên đường (1 sát thương mỗi quái, đánh lén thì 3). Hết tầm hoặc chạm tường thì dừng 0,2 s rồi **tự bay về tay** Maren, chém lần nữa mọi quái trên đường về. Bấm chuột phải lần 2 khi dao đang bay để gọi về sớm.
   - Khi dao không ở trong tay: **không đánh thường được**, nhưng chạy nhanh hơn 10 %.
-  - Dao bay **cắt được dây cháy chậm** (mini-boss Thợ Nổ Mìn), **hạ Đốm Tro từ xa trước khi nó nổ**, và **bắn rơi** đá ném của Kẻ Ném Đá.
+  - Dao bay **cắt được dây cháy chậm** (mini-boss Kẻ Phá Đá Rỗng), **hạ Đốm Tro từ xa trước khi nó nổ**, và **bắn rơi** đá ném của Kẻ Ném Đá.
   - Cooldown **3 s** tính từ lúc dao về tay.
 
 ### 3.3 Búa Thợ Rèn — "Người thợ rèn"
@@ -129,7 +129,7 @@ Lò Rèn có 2 việc: **chế tạo** vũ khí từ bản vẽ, và **rèn** 3 
 |---|---|---|---|
 | Cuốc Chim | — | có sẵn từ cảnh mở đầu (giá vũ khí) | |
 | Dao Phay Bếp | Bản vẽ "Dao Bếp Quán Cũ" | **Mỏ tầng 1, rương khóa phòng 1-7** (chìa nhỏ từ giải đố đèn phòng 1-4) | ngày 2–3 |
-| Búa Thợ Rèn | Bản vẽ "Búa Lò Vael" | **Mỏ tầng 2, rơi từ mini-boss Thợ Nổ Mìn Rỗng** | ngày 5–6 |
+| Búa Thợ Rèn | Bản vẽ "Búa Lò Vael" | **Mỏ tầng 2, rơi từ mini-boss Kẻ Phá Đá Rỗng Rỗng** | ngày 5–6 |
 | Rìu Tiều Phu | Bản vẽ "Rìu Người Giữ Rừng" | **Rừng Tro tầng 1, rương sau giải đố đèn lồng** | sau demo |
 
 Giá vũ khí ở quán **chỉ để chọn vũ khí mang theo** (không bán gì).
