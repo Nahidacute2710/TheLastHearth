@@ -1,0 +1,28 @@
+# Art S3 tavern decor env_decor_garlic_string. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_garlic_string
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 10x22
+== garlic_string
+....8K8...
+....8K8...
+...88K8...
+..89J98...
+.8999998..
+.8999998..
+..899A88..
+...889J98.
+...8999998
+...8999998
+...8899A8.
+..89J988..
+.8999998..
+.8999998..
+..899A88..
+...889J98.
+...8999998
+...8999998
+...8899A8.
+..89J988..
+.8999998..
+.8999998..

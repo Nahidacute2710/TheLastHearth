@@ -31,24 +31,23 @@ BEAM_LIGHT = P.WOOD_DARK
 BRICK = P.BRICK
 MORTAR = P.WARM_SHADOW
 PLASTER = P.SKIN_DARK
+GRAIN = P.BRICK
 
 
 def floor(seed):
-    """Wide oak planks running east-west, two per tile (8 px), few joints, quiet grain: the floor
-    is the backdrop of the tavern and must not fight the people on it."""
+    """Wide oak planks running east-west, two per tile (8 px). Art S3: calmer still: one soft seam
+    line, a plank end only now and then, at most one grain streak in a close tone (BRICK on oak)."""
     rng = random.Random(seed)
     c = Canvas(16, 16, PLANK)
     for row in range(2):
         y0 = row * 8
-        c.rect(0, y0 + 7, 16, 1, SEAM)                     # gap between planks
-        c.rect(0, y0 + 6, 16, 1, PLANK_DARK)               # plank edge in shade
-        if (seed + row) % 3 == 0:                          # a plank end now and then
+        c.rect(0, y0 + 7, 16, 1, PLANK_DARK)               # gap between planks
+        if (seed + row) % 5 == 0:                          # a plank end now and then
             joint = (seed * 5 + row * 7) % 16
-            c.rect(joint, y0, 1, 7, SEAM)
-            c.set((joint + 1) % 16, y0 + 1, PLANK_LIGHT)
-        for _ in range(rng.randint(1, 2)):               # grain streaks
-            gx, gy = rng.randrange(12), y0 + rng.randint(1, 4)
-            c.rect(gx, gy, rng.randint(3, 5), 1, PLANK_DARK)
+            c.rect(joint, y0, 1, 7, PLANK_DARK)
+        if rng.random() < 0.5:                             # grain streak
+            gx, gy = rng.randrange(12), y0 + rng.randint(2, 4)
+            c.rect(gx, gy, rng.randint(3, 5), 1, GRAIN)
     return c
 
 
@@ -56,7 +55,7 @@ def worn(seed):
     """Plank worn pale where feet pass."""
     c = floor(seed)
     rng = random.Random(seed * 13)
-    for y in (2, 3, 10, 11):
+    for y in (3, 11):
         x0 = rng.randrange(3, 7)
         for x in range(x0, x0 + rng.randint(5, 8)):
             if c.get(x, y) == PLANK:
@@ -66,9 +65,9 @@ def worn(seed):
 
 def knot(seed):
     c = floor(seed)
-    c.set(6, 5, SEAM)
-    c.set(7, 5, PLANK_DARK)
-    c.set(6, 6, PLANK_DARK)
+    c.set(6, 5, GRAIN)
+    c.set(7, 5, GRAIN)
+    c.set(6, 6, GRAIN)
     c.set(2, 1, P.METAL)
     c.set(13, 1, P.METAL)
     c.set(2, 9, P.METAL)
@@ -89,10 +88,10 @@ def scuffs(seed):
 def straw(seed):
     c = floor(seed)
     rng = random.Random(seed * 11)
-    for _ in range(3):
+    for _ in range(2):
         x, y = rng.randrange(14), rng.randrange(15)
-        c.set(x, y, P.GOLD)
-        c.set(x + 1, y + (1 if rng.random() < 0.5 else 0), P.FIRE_YELLOW if rng.random() < 0.3 else P.GOLD)
+        c.set(x, y, P.WOOD_LIGHT)
+        c.set(x + 1, y + (1 if rng.random() < 0.5 else 0), P.GOLD if rng.random() < 0.3 else P.WOOD_LIGHT)
     return c
 
 

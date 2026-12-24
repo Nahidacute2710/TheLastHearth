@@ -1,0 +1,16 @@
+# Art S3 tavern decor env_decor_candle. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_candle
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 6x10
+== candle
+..0...
+..1...
+..2...
+..9A..
+..9A..
+..9A..
+..9A9.
+..9A..
+.OOOO.
+.OOOO.

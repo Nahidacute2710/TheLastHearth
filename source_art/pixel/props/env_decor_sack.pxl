@@ -1,0 +1,21 @@
+# Art S3 tavern decor env_decor_sack. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_sack
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 16x15
+== sack
+......8888......
+.....8KKKK8.....
+....88KKKK88....
+...8K777777K8...
+..8KKKKKKKKKK8..
+.8KKKJJJKKKKKK8.
+.8KKJJJJKKKKKK8.
+8KKJJJJJKK5KKKK8
+8KKJJJJJKK5KKKK8
+8KKJJJJKKKK5KKK8
+8KKJJJJKKKK5KKK8
+.8KJJJJKKKKK5K8.
+.8KKKKKKKKKK5K8.
+.8KKKKKKKKKKKU8.
+.8777777777777U8

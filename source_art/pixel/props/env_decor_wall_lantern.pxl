@@ -1,0 +1,22 @@
+# Art S3 tavern decor env_decor_wall_lantern. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_wall_lantern
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 10x16
+== wall_lantern
+...GFFG...
+...GFFG...
+..GGFFGG..
+.GFFFFFFG.
+.GF1111FG.
+.GF1111FG.
+.GF0000FG.
+.GF0000FG.
+.GF0000FG.
+.GF0200FG.
+.GF0000FG.
+.GF1111FG.
+.GFFFFFFG.
+.GFFFFFFG.
+..GGGGGG..
+..........

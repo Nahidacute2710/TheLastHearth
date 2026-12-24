@@ -1,0 +1,28 @@
+# Art S3 tavern decor env_decor_herb_string. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_herb_string
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 12x22
+== herb_string
+.....878....
+.....878....
+...888788...
+..8QMMMMM8..
+..8MMMMMM8..
+..8MMMMM78..
+...888788...
+..8EEQEEE8..
+..8EEEEEE8..
+..8EEEE7E8..
+...888788...
+..8MMMMQM8..
+..8MMMMMM8..
+..8MMMMM78..
+...888788...
+..8QEEEEE8..
+..8EEEEEE8..
+..8EEEE7E8..
+...888788...
+..8MMQMMM8..
+..8MMMMMM8..
+..8MMMMM78..

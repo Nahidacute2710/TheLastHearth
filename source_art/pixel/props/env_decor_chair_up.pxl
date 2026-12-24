@@ -1,0 +1,22 @@
+# Art S3 tavern decor env_decor_chair_up. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_chair_up
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 12x16
+== chair_up
+.8888888888.
+844444444448
+855555555558
+855755755758
+855755755758
+855755755758
+855755755758
+855555555558
+844444444448
+844444444448
+877777777778
+.8778888778.
+.8778..8778.
+.8778..8778.
+.8778..8778.
+.8778..8778.

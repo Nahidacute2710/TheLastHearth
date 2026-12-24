@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scenes/interactions/hiring_board.gd" id="28_hiring_board"]
 [ext_resource type="Script" path="res://scenes/tavern/staff_member.gd" id="29_staff_member"]
 [ext_resource type="Script" path="res://scenes/tavern/staff_server.gd" id="30_staff_server"]
+[ext_resource type="Script" path="res://scenes/tavern/tavern_decor.gd" id="31_decor"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -36,6 +37,9 @@ tile_set = ExtResource("4_tileset")
 
 [node name="FloorProps" type="Node2D" parent="."]
 
+[node name="DecorFlat" type="Node2D" parent="FloorProps"]
+script = ExtResource("31_decor")
+
 [node name="CellarHatch" parent="FloorProps" instance=ExtResource("5_door")]
 position = Vector2(688, 408)
 texture = ExtResource("6_hatch")
@@ -46,6 +50,11 @@ prompt_key = &"PROMPT_ENTER_MINE"
 [node name="Entities" type="Node2D" parent="."]
 unique_name_in_owner = true
 y_sort_enabled = true
+
+[node name="DecorStanding" type="Node2D" parent="Entities"]
+y_sort_enabled = true
+script = ExtResource("31_decor")
+layer = 1
 
 [node name="WeaponRack" parent="Entities" instance=ExtResource("7_rack")]
 position = Vector2(708, 376)

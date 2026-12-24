@@ -46,21 +46,27 @@ func _run_s2(router: Node) -> void:
 	await _wait(1.5)
 	var hall: Node2D = router.call(&"get_current_level") as Node2D
 	var maren: Node2D = hall.find_child("Player", true, false) as Node2D
-	var hearth: Node2D = hall.find_child("HearthFlame", true, false) as Node2D
-	if hearth != null:
-		maren.global_position = hearth.global_position + Vector2(-40, 70)
-		maren.reset_physics_interpolation()
-	await _wait(0.6)
-	maren.process_mode = Node.PROCESS_MODE_DISABLED
-	await _shoot("tavern_day_placeholder", false, 1)
-	await _shoot("tavern_day_v2", true, 2)
+	# Two framings: A holds the bar, the windows, the stove and the hearth; B the tables, the door,
+	# the forge and the cellar hatch.
 	var night: CanvasModulate = null
 	for node: Node in hall.find_children("*", "CanvasModulate", true, false):
 		night = node as CanvasModulate
+	var day_color: Color = night.color if night != null else Color.WHITE
+	for view: Array in [["a", Vector2(330, 170)], ["b", Vector2(470, 330)]]:
+		maren.process_mode = Node.PROCESS_MODE_INHERIT
+		maren.global_position = view[1]
+		maren.reset_physics_interpolation()
+		await _wait(0.6)
+		maren.process_mode = Node.PROCESS_MODE_DISABLED
+		if night != null:
+			night.color = day_color
+		await _shoot("tavern_%s_day_placeholder" % view[0], false, 1)
+		await _shoot("tavern_%s_day_v2" % view[0], true, 2)
+		if night != null:
+			night.color = Color(0.42, 0.36, 0.46)
+		await _shoot("tavern_%s_dark_v2" % view[0], true, 2, false)
 	if night != null:
-		night.set_meta(&"day_color", night.color)
-		night.color = Color(0.42, 0.36, 0.46)
-	await _shoot("tavern_dark_v2", true, 2, false)
+		night.color = day_color
 	# Mine floor 1: room 1-02 fight and the Chain Overseer's room.
 	MineTravel.next_floor = 1
 	router.call(&"go_to", &"dungeon", &"entrance")

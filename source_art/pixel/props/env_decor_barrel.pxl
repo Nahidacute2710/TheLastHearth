@@ -1,0 +1,26 @@
+# Art S3 tavern decor env_decor_barrel. Grid characters: tools/pixel_art/palette.py.
+@asset S3 env_decor_barrel
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 16x20
+== barrel
+....88888888....
+..884444444488..
+.84445555554448.
+.84445555554448.
+.85544444444558.
+.84457557557778.
+.8OFFFFFFFFF778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+.8OFFFFFFFFF778.
+.84457557557778.
+.84457557557778.
+.84457557557778.
+..877777777778..
+...8888888888...
