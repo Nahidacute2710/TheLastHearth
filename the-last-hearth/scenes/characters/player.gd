@@ -46,6 +46,10 @@ var _pad_aim: Vector2 = Vector2.RIGHT
 var _pad_stick: Vector2 = Vector2.ZERO
 ## C1: one near-miss Warmth bonus per dodge.
 var _near_miss_given: bool = true
+## D1: seconds of fire each weapon blow leaves (Root Torch, "Cầm Đuốc").
+var blow_burn: float = 0.0
+## D1: enemies that hurt her burn this long (Fire Ring, "Áo Lửa").
+var thorns_burn: float = 0.0
 ## D1: half hearts from people freed on this trip.
 var heart_shards: int = 0
 var _framing: FightCamera = null
@@ -362,6 +366,11 @@ func _is_move_skill(slot: int) -> bool:
 
 ## A skill moves Maren itself for at most `seconds` (Móc Xích pull): input is ignored and her
 ## velocity is whatever set_skill_velocity() says until release_skill_hold().
+## D1: lifts her picture off the ground (Coal Leap); her body stays where it is.
+func set_lift(height: float) -> void:
+	_sprite.position.y = -height
+
+
 func hold_for_skill(seconds: float) -> void:
 	if state == State.DEAD:
 		return
@@ -625,6 +634,8 @@ func _on_hurt(_damage: int, knockback: Vector2, source: Node2D) -> void:
 	EventBus.sfx_requested.emit(&"player_hurt")
 	if GameState.blessings.reveals_attackers() and source is Enemy and is_instance_valid(source):
 		RevealOutline.mark(source, RunModifiers.REVEAL_TIME)
+	if thorns_burn > 0.0 and source is Enemy and is_instance_valid(source):
+		(source as Enemy).burn.ignite(thorns_burn)
 	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.
 	_skills.on_owner_hurt()
 	_lunch.interrupt()

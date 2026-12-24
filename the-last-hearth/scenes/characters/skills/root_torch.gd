@@ -19,6 +19,8 @@ const TICK: float = 0.5
 const DAMAGE: int = 1
 const KNOCKBACK: float = 70.0
 
+## D1 "Ba Đuốc": each torch lights the fog under its own name.
+var light_id: StringName = LIGHT_ID
 var time_left: float = 8.0
 var fire_radius: float = 40.0
 var light_radius: float = 96.0
@@ -76,7 +78,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var fog: AshFog = _fog()
 	if fog != null:
-		fog.set_light(LIGHT_ID, global_position, light_radius)
+		fog.set_light(light_id, global_position, light_radius)
 	_reach_out()
 	_keep_fearful_out()
 	_tick_left -= delta
@@ -88,7 +90,7 @@ func _physics_process(delta: float) -> void:
 func put_out() -> void:
 	var fog: AshFog = _fog()
 	if fog != null:
-		fog.set_light(LIGHT_ID, Vector2.ZERO, 0.0)
+		fog.set_light(light_id, Vector2.ZERO, 0.0)
 	set_physics_process(false)
 	burnt_out.emit()
 	queue_free()
@@ -110,6 +112,7 @@ func _land() -> void:
 
 func _burn() -> void:
 	burns += 1
+	Reactions.touch_with_fire(get_tree(), global_position, fire_radius)
 	for hurtbox: HurtboxComponent in CombatArea.creatures_in(_area):
 		CombatArea.hit(hurtbox, DAMAGE, global_position, KNOCKBACK, thrower)
 

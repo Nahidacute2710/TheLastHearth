@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orbit_lantern"
+kind = 1
+name_key = &"SKILL_ORBIT_LANTERN"
+description_key = &"SKILL_ORBIT_LANTERN_DESC"
+memory_key = &"EMBER_ORBIT_LANTERN_MEM"
+warmth_cost = 30
+cooldown = 8.0
+action_script = "res://scenes/characters/skills/orbit_lantern_skill.gd"
+icon_color = Color(1, 0.8, 0.35, 1)

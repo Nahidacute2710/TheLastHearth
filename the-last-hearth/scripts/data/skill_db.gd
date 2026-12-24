@@ -3,13 +3,19 @@ extends RefCounted
 ## Skill id -> resource path (C1). Every file in data/skills/ must be listed, in display order.
 
 const SKILL_PATHS: Dictionary[StringName, String] = {
+	&"calling": "res://data/skills/calling.tres",
 	&"ash_step": "res://data/skills/ash_step.tres",
+	&"coal_leap": "res://data/skills/coal_leap.tres",
 	&"chain_hook": "res://data/skills/chain_hook.tres",
 	&"coal_bridge": "res://data/skills/coal_bridge.tres",
 	&"fire_parry": "res://data/skills/fire_parry.tres",
 	&"ember_mark": "res://data/skills/ember_mark.tres",
 	&"fire_ring": "res://data/skills/fire_ring.tres",
 	&"coal_blast": "res://data/skills/coal_blast.tres",
+	&"ash_pull": "res://data/skills/ash_pull.tres",
+	&"memory_shade": "res://data/skills/memory_shade.tres",
+	&"fire_chain": "res://data/skills/fire_chain.tres",
+	&"orbit_lantern": "res://data/skills/orbit_lantern.tres",
 	&"fire_eye": "res://data/skills/fire_eye.tres",
 	&"root_torch": "res://data/skills/root_torch.tres",
 	&"warm_spread": "res://data/skills/warm_spread.tres",

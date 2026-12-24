@@ -47,9 +47,9 @@ func use_slot(slot: int, direction: Vector2) -> bool:
 	if not action.activate(direction):
 		return false
 	GameState.spend_warmth(cost)
-	_cooldowns[slot] = action.skill.cooldown
+	_cooldowns[slot] = action.get_cooldown_time()
 	skill_used.emit(slot)
-	EventBus.skill_used.emit(slot, action.skill.cooldown)
+	EventBus.skill_used.emit(slot, _cooldowns[slot])
 	return true
 
 
@@ -64,9 +64,9 @@ func get_cooldown(slot: int) -> float:
 ## 0..1 of the slot's cooldown still to wait (HUD).
 func get_cooldown_ratio(slot: int) -> float:
 	var action: SkillAction = get_action(slot)
-	if action == null or action.skill.cooldown <= 0.0:
+	if action == null or action.get_cooldown_time() <= 0.0:
 		return 0.0
-	return clampf(get_cooldown(slot) / action.skill.cooldown, 0.0, 1.0)
+	return clampf(get_cooldown(slot) / action.get_cooldown_time(), 0.0, 1.0)
 
 
 func reset_cooldowns() -> void:

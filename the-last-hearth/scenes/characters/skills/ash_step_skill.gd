@@ -9,6 +9,12 @@ const INVULNERABILITY: float = 0.2
 const VEIL_GRACE: float = 0.12
 const VEIL_GROUP: StringName = &"ash_veil"
 const AFTERIMAGES: int = 4
+## D1 branches 🧪.
+const BURST_RADIUS: float = 32.0
+const BURST_CRACK: float = 25.0
+const CUT_WIDTH: float = 10.0
+const CUT_DAMAGE: int = 2
+const CUT_CRACK: float = 8.0
 
 ## C6.5 awakened: a second press this soon after the first dash dashes again, free. Only then can
 ## she cross a wide chasm (group WIDE_GROUP); stopping over it puts her back where she started.
@@ -19,6 +25,10 @@ var _left: float = 0.0
 var _chain_left: float = 0.0
 var _start: Vector2 = Vector2.ZERO
 var _hover: Vector2 = Vector2.INF
+
+
+func get_cooldown_time() -> float:
+	return skill.cooldown * (0.5 if is_branch(SkillLoadout.BRANCH_B) else 1.0)
 
 
 func activate(direction: Vector2) -> bool:
@@ -53,8 +63,39 @@ func _dash(direction: Vector2) -> bool:
 		groups.append(WIDE_GROUP)
 	pass_through(groups)
 	_left = DURATION + VEIL_GRACE
+	if is_branch(SkillLoadout.BRANCH_A):
+		_burst_behind(from)
+	elif is_branch(SkillLoadout.BRANCH_B):
+		_cut_through(from, from + along * DISTANCE)
 	EventBus.sfx_requested.emit(&"ash_step")
+	EventBus.ash_stepped.emit(along)
 	return true
+
+
+## "Tro Nổ": the ash she leaves bursts.
+func _burst_behind(at: Vector2) -> void:
+	var effects: HitEffects = HitEffects.new()
+	effects.crack = BURST_CRACK
+	effects.trick = &"ash_burst"
+	var level: Node2D = SceneRouter.get_current_level()
+	CombatArea.blast(level, at, BURST_RADIUS, 1, 120.0, player, effects)
+	if Vfx.enabled():
+		SkillFx.ash_puff(level, at, BURST_RADIUS, 26)
+		SkillFx.shockwave(level, at, BURST_RADIUS)
+		Vfx.flash_light(level, at, Vfx.HOLLOW_GLOW, 60.0, 0.9, 0.3)
+
+
+## "Xuyên Tim": whoever she passes through is cut.
+func _cut_through(from: Vector2, to: Vector2) -> void:
+	var effects: HitEffects = HitEffects.new()
+	effects.crack = CUT_CRACK
+	effects.trick = &"ash_cut"
+	for enemy: Enemy in enemies_near(get_tree(), (from + to) * 0.5, DISTANCE):
+		var body: Vector2 = enemy.global_position
+		if Geometry2D.get_closest_point_to_segment(body, from, to).distance_to(body) <= CUT_WIDTH + enemy.get_body_radius():
+			CombatArea.hit(enemy.get_hurtbox(), CUT_DAMAGE, from, 0.0, player, effects)
+			if Vfx.enabled():
+				SkillFx.sparks(player.get_parent(), body + Vector2(0, -12), to - from, 10, 30.0)
 
 
 func cancel() -> void:

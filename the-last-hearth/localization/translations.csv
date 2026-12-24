@@ -869,7 +869,7 @@ SKILL_EMBER_MARK_B_DESC,The mark remembers every hit and pays half of it back at
 SKILL_FIRE_RING_A,Fire Wave,Sóng Lửa
 SKILL_FIRE_RING_A_DESC,The ring sweeps outward and pushes everything with it.,"Vòng lửa nở rộng ra, đẩy mọi thứ theo."
 SKILL_FIRE_RING_B,Coat of Fire,Áo Lửa
-SKILL_FIRE_RING_B_DESC,A smaller ring that walks with you and lasts longer.,"Vòng nhỏ hơn, đi theo bạn và cháy lâu hơn."
+SKILL_FIRE_RING_B_DESC,A smaller ring that hugs you twice as long. Whoever hurts you burns.,"Vòng nhỏ ôm sát người, cháy lâu gấp đôi. Ai đánh trúng bạn thì bốc cháy."
 SKILL_ROOT_TORCH_A,Three Torches,Ba Đuốc
 SKILL_ROOT_TORCH_A_DESC,Three smaller torches land in a triangle.,Ba ngọn đuốc nhỏ cắm thành tam giác.
 SKILL_ROOT_TORCH_B,Torch in Hand,Cầm Đuốc
@@ -965,3 +965,23 @@ NAME_WALL_TAM,home. Learning everyone's name.,đã về. Đang học lại tên 
 NAME_WALL_ILSE,home. Measuring the tavern.,đã về. Đang đo cả quán.
 NAME_WALL_CORR,home. Done carrying.,đã về. Không phải vác gì nữa.
 NAME_WALL_COUNT,People relit whose names nobody wrote down: %d,Những người đã được thắp lại mà không ai ghi tên: %d
+STORY_SECTION_REACTIONS,Combinations,Kết hợp
+TOAST_REACTION_FOUND,New combination: %s (Memory Book),Kết hợp mới: %s (ghi trong Sổ Ký Ức)
+TOAST_CHAIN_NEEDS_TWO,The chain needs two enemies close together.,Xích cần hai con quái ở gần nhau.
+CALLING_SHOUT_1,Stop! Listen to me!,Dừng lại! Nghe tôi đã!
+CALLING_SHOUT_2,What is your name?,Bạn tên là gì?
+CALLING_SHOUT_3,Shift's over! Come home!,Hết ca rồi! Về nhà thôi!
+REACTION_COAL_STORM,Coal Storm,Bão Than
+REACTION_COAL_STORM_DESC,"Ash Pull, then any explosion inside it (Coal Blast, Coal Leap). The blast is far wider and hits harder.","Kéo Tro, rồi cho nổ bên trong (Nổ Than, Bật Than). Vụ nổ rộng hơn hẳn và mạnh hơn."
+REACTION_SPREADING_FIRE,Spreading Fire,Cháy Lan
+REACTION_SPREADING_FIRE_DESC,Fire Chain on an enemy that is burning. Everyone on the chain catches fire.,Xích Lửa nối vào một con đang cháy. Mọi con trên xích đều bốc cháy.
+REACTION_MARK_BLOOM,Blooming Mark,Dấu Bùng
+REACTION_MARK_BLOOM_DESC,"Ember Mark, then an explosion near it. The mark goes off at once, twice as hard.","Vết Than, rồi cho nổ ở gần. Dấu nổ ngay lập tức, mạnh gấp đôi."
+REACTION_FIRE_SHADE,Burning Shade,Bóng Lửa
+REACTION_FIRE_SHADE_DESC,"Memory Shade standing in fire (torch, ring, burning floor, blast). Whoever strikes it burns.","Bóng Ký Ức đứng trong lửa (đuốc, vòng lửa, nền cháy, vụ nổ). Ai đánh nó thì bốc cháy."
+REACTION_REMEMBER,Remembering,Nhớ Ra
+REACTION_REMEMBER_DESC,Calling a Hollow whose ash is already well cracked. It shatters at once and can be relit.,Tiếng Gọi khi lớp tro của Người Rỗng đã nứt nhiều. Nó vỡ ngay và có thể thắp lại.
+REACTION_LANTERN_VOLLEY,Lanterns Through Ash,Đèn Xuyên Tro
+REACTION_LANTERN_VOLLEY_DESC,"Ash Step while Orbit Lanterns circle you. They fly ahead side by side, a wall of light.",Bước Tro khi Đèn Bay đang lượn quanh. Đèn dàn hàng ngang phóng theo hướng lướt.
+REACTION_GATHERED,Gathered Round,Quây Quần
+REACTION_GATHERED_DESC,"Relight someone while you stand in Spreading Warmth. You heal, and the Hollow nearby crack.","Thắp lại một người khi bạn đứng trong Hơi Ấm Lan. Bạn hồi máu, quái Rỗng gần đó nứt ra."

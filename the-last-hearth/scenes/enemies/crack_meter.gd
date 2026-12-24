@@ -8,6 +8,8 @@ extends Node2D
 
 signal shattered
 signal mended
+## Crack added (Fire Chain shares it).
+signal gained(amount: float)
 
 const PER_DAMAGE: float = 6.0
 const SNEAK_FACTOR: float = 2.0
@@ -102,6 +104,9 @@ func add(amount: float, trick: StringName = &"") -> bool:
 		return false
 	value += amount
 	_since_hit = 0.0
+	gained.emit(amount)
+	if _shattered:
+		return true
 	if value < capacity:
 		_send()
 		return false

@@ -6,7 +6,11 @@ extends Node2D
 
 signal faded
 
+const GROUP: StringName = &"warm_rings"
 const RADIUS: float = 48.0
+## D1 branches 🧪.
+const HEARTH_HEAL_EVERY: float = 0.9
+const HOME_CRACK: float = 10.0
 const DURATION: float = 6.0
 const HEAL_EVERY: float = 1.5
 const MAX_HEALS: int = 4
@@ -25,12 +29,18 @@ const EMBERS: int = 14
 var player: Player = null
 var time_left: float = DURATION
 var heals: int = 0
+## "Bếp Nhỏ": heals faster, her Stance comes back twice as fast.
+var is_hearth: bool = false
+## "Gọi Về": the Hollow inside slowly crack.
+var calls_home: bool = false
 
 var _inside_time: float = 0.0
 var _light: PointLight2D = null
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	tree_exiting.connect(func() -> void: _steady(false))
 	z_index = -1
 	Vfx.make_emissive(self)
 	_light = Vfx.steady_light(self, Vector2.ZERO, Vfx.FIRE_YELLOW, RADIUS * 1.6, LIGHT_ENERGY)
@@ -45,7 +55,8 @@ func _physics_process(delta: float) -> void:
 		faded.emit()
 		queue_free()
 		return
-	_warm_enemies()
+	_steady(is_hearth and has_player_inside())
+	_warm_enemies(delta)
 	_warm_player(delta)
 
 
@@ -57,9 +68,9 @@ func _warm_player(delta: float) -> void:
 	if heals >= MAX_HEALS or not has_player_inside():
 		return
 	_inside_time += delta
-	if _inside_time < HEAL_EVERY:
+	if _inside_time < _heal_every():
 		return
-	_inside_time -= HEAL_EVERY
+	_inside_time -= _heal_every()
 	var health: HealthComponent = player.get_health()
 	if health.is_dead() or health.current_health >= health.max_health:
 		return
@@ -74,11 +85,22 @@ func _warm_player(delta: float) -> void:
 	number.global_position = player.global_position + Vector2(0, -18)
 
 
-func _warm_enemies() -> void:
+func _heal_every() -> float:
+	return HEARTH_HEAL_EVERY if is_hearth else HEAL_EVERY
+
+
+func _steady(on: bool) -> void:
+	if is_hearth and is_instance_valid(player):
+		player.stance_regen_factor = 2.0 if on else 1.0
+
+
+func _warm_enemies(delta: float) -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
 		if enemy == null or enemy.is_dead() or enemy.global_position.distance_to(global_position) > RADIUS:
 			continue
+		if calls_home and enemy.data.hollow:
+			enemy.add_crack(HOME_CRACK * delta * (0.4 if enemy.data is BossData or enemy.data is MiniBossData else 1.0))
 		if enemy.data is BossData:
 			enemy.apply_warmth(BOSS_SLOW, 1.0, LINGER)
 		else:

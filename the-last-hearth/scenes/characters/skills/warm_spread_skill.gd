@@ -10,6 +10,8 @@ func activate(_direction: Vector2) -> bool:
 		ring.queue_free()
 	ring = WarmRing.new()
 	ring.player = player
+	ring.is_hearth = is_branch(SkillLoadout.BRANCH_A)
+	ring.calls_home = is_branch(SkillLoadout.BRANCH_B)
 	var level: Node = SceneRouter.get_current_level()
 	(level if level != null else get_tree().current_scene).add_child(ring)
 	ring.global_position = player.global_position

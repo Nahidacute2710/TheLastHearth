@@ -13,25 +13,58 @@ const LIGHT_RADIUS: float = 96.0
 const WALL_MASK: int = 1
 const WALL_MARGIN: float = 6.0
 
+## D1 branches 🧪.
+const SMALL_FIRE: float = 26.0
+const SMALL_LIGHT: float = 64.0
+const TRIANGLE: float = 34.0
+const BLOW_BURN: float = 2.0
+
 var torch: RootTorch = null
+## The two extra ones of "Ba Đuốc".
+var extra: Array[RootTorch] = []
 
 
 func activate(direction: Vector2) -> bool:
-	if torch != null and is_instance_valid(torch):
-		torch.put_out()
+	for old: Variant in [torch] + extra:
+		if is_instance_valid(old):
+			(old as RootTorch).put_out()
+	extra.clear()
 	var aim: Vector2 = direction if direction.length() > 0.5 else Vector2.RIGHT * MAX_RANGE
 	var wanted: Vector2 = player.global_position + aim.limit_length(MAX_RANGE)
-	torch = RootTorch.new()
-	torch.time_left = AWAKENED_BURN_TIME if is_awakened() else BURN_TIME
-	torch.fire_radius = FIRE_RADIUS
-	torch.light_radius = LIGHT_RADIUS
-	torch.thrower = player
-	var level: Node = SceneRouter.get_current_level()
-	(level if level != null else get_tree().current_scene).add_child(torch)
-	torch.global_position = player.global_position
-	torch.reset_physics_interpolation()
-	torch.throw_to(_landing(player.global_position, wanted))
+	if not is_branch(SkillLoadout.BRANCH_A):
+		torch = _throw(wanted, FIRE_RADIUS, LIGHT_RADIUS, RootTorch.LIGHT_ID)
+		return true
+	var forward: Vector2 = aim.normalized()
+	torch = _throw(wanted + forward * TRIANGLE * 0.6, SMALL_FIRE, SMALL_LIGHT, RootTorch.LIGHT_ID)
+	for side: int in [-1, 1]:
+		extra.append(_throw(wanted - forward * TRIANGLE * 0.4 + forward.orthogonal() * TRIANGLE * side, SMALL_FIRE, SMALL_LIGHT, StringName("root_torch_%d" % side)))
 	return true
+
+
+func _throw(wanted: Vector2, fire: float, light: float, id: StringName) -> RootTorch:
+	var one: RootTorch = RootTorch.new()
+	one.light_id = id
+	one.time_left = AWAKENED_BURN_TIME if is_awakened() else BURN_TIME
+	one.fire_radius = fire
+	one.light_radius = light
+	one.thrower = player
+	var level: Node = SceneRouter.get_current_level()
+	(level if level != null else get_tree().current_scene).add_child(one)
+	one.global_position = player.global_position
+	one.reset_physics_interpolation()
+	one.throw_to(_landing(player.global_position, wanted))
+	return one
+
+
+## "Cầm Đuốc": her blows burn while the torch does.
+func _tick(_delta: float) -> void:
+	player.blow_burn = BLOW_BURN if is_branch(SkillLoadout.BRANCH_B) and is_instance_valid(torch) and torch.is_burning() else 0.0
+
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	if is_instance_valid(player):
+		player.blow_burn = 0.0
 
 
 ## Where the torch lands: short of the first wall on the way. It flies over enemies and skill

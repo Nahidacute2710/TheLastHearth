@@ -70,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		var enemy: Enemy = subject
 		_stop()
 		enemy.relit(player)
+		Reactions.after_relight(player)
 		finished.emit(enemy)
 
 

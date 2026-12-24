@@ -12,11 +12,17 @@ const FALL_DAMAGE: int = 1
 const PIT_GROUP: StringName = &"ash_pit"
 const HOT_COLOR: Color = Color(1.0, 0.45, 0.15, 0.85)
 const COOL_COLOR: Color = Color(0.35, 0.25, 0.2, 0.85)
+## D1 branches 🧪: the road burns, or stands up as a wall for WALL_TIME.
+const ROAD_STEP: float = 14.0
+const WALL_TIME: float = 5.0
+
 const EMBERS: int = 14
 
 var time_left: float = 0.0
 ## Pits the current bridge covers (tests).
 var covered: Array[SkillObstacle] = []
+
+var wall: StaticBody2D = null
 
 var _start: Vector2 = Vector2.ZERO
 var _direction: Vector2 = Vector2.RIGHT
@@ -32,9 +38,33 @@ func activate(direction: Vector2) -> bool:
 			covered.append(pit)
 			player.add_collision_exception_with(pit)
 	time_left = DURATION
+	if is_branch(SkillLoadout.BRANCH_A):
+		var along: float = ROAD_STEP
+		while along <= get_length():
+			FirePatch.spawn(player.get_parent(), _start + _direction * along, 10.0, DURATION)
+			along += ROAD_STEP
+	elif is_branch(SkillLoadout.BRANCH_B) and covered.is_empty():
+		_raise_wall()
 	EventBus.sfx_requested.emit(&"coal_bridge")
 	queue_redraw()
 	return true
+
+
+## "Bệ Than": a low wall across her aim. Stops missiles, charges and whoever walks into it.
+func _raise_wall() -> void:
+	wall = StaticBody2D.new()
+	wall.collision_layer = 1
+	wall.collision_mask = 0
+	wall.add_to_group(&"coal_walls")
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(get_length(), 10.0)
+	shape.shape = box
+	wall.add_child(shape)
+	player.get_parent().add_child(wall)
+	wall.global_position = _start + _direction * 26.0
+	wall.rotation = _direction.angle() + PI * 0.5
+	time_left = WALL_TIME
 
 
 func get_length() -> float:
@@ -69,6 +99,10 @@ func _end_bridge(cracks: bool) -> void:
 			on_pit = on_pit or pit.get_rect().has_point(player.global_position)
 			player.remove_collision_exception_with(pit)
 	covered.clear()
+	if is_instance_valid(wall):
+		SkillFx.rocks(wall.get_parent(), wall.global_position, 8)
+		wall.queue_free()
+	wall = null
 	time_left = 0.0
 	queue_redraw()
 	if cracks:
@@ -100,6 +134,15 @@ func _draw() -> void:
 		return
 	var heat: float = clampf(time_left / 2.0, 0.0, 1.0)
 	var color: Color = COOL_COLOR.lerp(HOT_COLOR, heat)
+	if is_instance_valid(wall):
+		var across: Vector2 = _direction.orthogonal() * get_length() * 0.5
+		var middle: Vector2 = to_local(wall.global_position)
+		for i: int in 7:
+			var at: Vector2 = middle + across * (i / 3.0 - 1.0)
+			draw_rect(Rect2(at + Vector2(-8, -16 + (i % 2) * 3), Vector2(16, 20)), Color(0.13, 0.1, 0.11))
+			draw_rect(Rect2(at + Vector2(-7, -15 + (i % 2) * 3), Vector2(14, 5)), Color(0.3, 0.22, 0.2))
+			draw_line(at + Vector2(-4, -7), at + Vector2(3, 1), Color(Vfx.FIRE_ORANGE, 0.6 + 0.4 * heat), 2.0)
+		return
 	draw_line(to_local(_start), to_local(_start + _direction * get_length()), color, WIDTH)
 	if Vfx.enabled() and heat > 0.0:
 		# VFX batch V6: glowing cracks and embers rising off the hot coal.

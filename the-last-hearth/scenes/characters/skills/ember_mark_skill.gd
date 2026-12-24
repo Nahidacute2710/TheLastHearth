@@ -34,6 +34,8 @@ func activate(_direction: Vector2) -> bool:
 	mark.burst_damage = BURST_DAMAGE + GameState.blessings.ember_burst_damage_bonus()
 	mark.burst_radius = BURST_RADIUS + GameState.blessings.ember_burst_radius_bonus()
 	mark.source = player
+	mark.spreads = is_branch(SkillLoadout.BRANCH_A)
+	mark.remembers = is_branch(SkillLoadout.BRANCH_B)
 	mark.attach(best)
 	last_mark = mark
 	EventBus.sfx_requested.emit(&"ember_mark")

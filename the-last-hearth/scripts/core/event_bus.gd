@@ -56,6 +56,10 @@ signal boss_phases_set(ratios: PackedFloat32Array)
 signal boss_loop_changed(label_key: StringName, progress: float, window_open: bool)
 ## The fight stopped: defeated = the boss died; false = the player left its room.
 signal boss_crack_changed(ratio: float, shattered: bool)
+## D1: two skills answered each other (Reactions id).
+signal reaction_happened(id: StringName)
+## D1: Maren used Ash Step toward `direction`.
+signal ash_stepped(direction: Vector2)
 signal enemy_shattered(enemy: Enemy)
 signal enemy_relit(enemy_data: EnemyData, at: Vector2)
 signal heart_shard_changed(shards: int)

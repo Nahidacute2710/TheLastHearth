@@ -119,6 +119,11 @@ var _sprite_base_scale: Vector2 = Vector2.ONE
 ## D1: cracks in its ash and fire on its back (null when its data has no crack_capacity).
 var crack: CrackMeter = null
 var burn: BurnStatus = null
+## Running from a call (flee) or fooled by a Memory Shade (lure).
+var _flee_left: float = 0.0
+var _flee_from: Vector2 = Vector2.ZERO
+var _lure_left: float = 0.0
+var _lured_from: Node2D = null
 ## The blow being handled: what it does to the crack, worked out before the damage lands.
 var _blow_crack: float = 0.0
 var _blow_trick: StringName = &""
@@ -154,6 +159,59 @@ func _ready() -> void:
 
 func set_target(new_target: Node2D) -> void:
 	target = new_target
+	_lure_left = 0.0
+	_lured_from = null
+
+
+## D1: goes for `bait` instead of its target for `seconds` (refreshed while the bait stands).
+## Bosses are not fooled; mini-bosses only while they have not seen the trick too often.
+func lure(bait: Node2D, seconds: float) -> void:
+	if data is BossData or target == null or state == State.DEAD:
+		return
+	if target != bait:
+		if data is MiniBossData and crack != null and crack.habits.record(&"shade") < 0.6:
+			return
+		if _lured_from == null:
+			_lured_from = target
+		target = bait
+		last_seen_position = bait.global_position
+	_lure_left = seconds
+
+
+func _tick_lure(delta: float) -> void:
+	if _lured_from == null:
+		return
+	_lure_left -= delta
+	if _lure_left <= 0.0 or not is_instance_valid(target):
+		target = _lured_from if is_instance_valid(_lured_from) else null
+		_lured_from = null
+		if target != null:
+			last_seen_position = target.global_position
+
+
+## D1: the attack it was winding up or making ends; it stands for `seconds`, armour or not.
+func interrupt_attack(seconds: float) -> void:
+	if is_shattered() or not state in [State.WINDUP, State.ATTACK]:
+		return
+	_cancel_attack()
+	_feint = false
+	velocity = Vector2.ZERO
+	_change_state(State.HURT)
+	_hold_left = seconds
+
+
+## D1: backs away from `from` for `seconds`, not fighting (Calling, "Cả Ca Nghe").
+func flee(from: Vector2, seconds: float) -> void:
+	if state == State.DEAD or is_shattered():
+		return
+	_cancel_attack()
+	_change_state(State.CHASE)
+	_flee_from = from
+	_flee_left = seconds
+
+
+func is_fleeing() -> bool:
+	return _flee_left > 0.0
 
 
 ## Comes up out of the ground for `seconds` (still, growing from the floor), then chases at once.
@@ -426,6 +484,14 @@ func _physics_process(delta: float) -> void:
 		glint.flash(_unblockable)
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
 	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
+	_tick_lure(delta)
+	if _flee_left > 0.0 and _hold_left <= 0.0:
+		_flee_left -= delta
+		velocity = _flee_from.direction_to(global_position) * data.move_speed * 1.25
+		_facing = velocity.normalized()
+		_move_slowed()
+		_update_tint()
+		return
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		velocity = velocity.move_toward(Vector2.ZERO, data.knockback_friction * delta)
@@ -628,6 +694,11 @@ func _on_effects_received(effects: HitEffects, _source: Node2D) -> void:
 	_pending_stun = maxf(_pending_stun, effects.stun)
 	_pending_flinch = maxf(_pending_flinch, effects.armored_flinch)
 	burn.ignite(effects.burn)
+	# D1 "Cầm Đuốc": while her torch burns, Maren's own blows set things alight.
+	if effects.weapon_id != &"":
+		var maren: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+		if maren != null:
+			burn.ignite(maren.blow_burn)
 
 
 func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:

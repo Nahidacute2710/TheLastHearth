@@ -11,8 +11,8 @@
 | B4 | Hai vũ khí, đòn nối; hộp cơm | ✅ |
 | C1 | Nứt, Thắp Lại, hạ gục, cháy, nửa trái tim | ✅ |
 | C2 | Năm thợ có tên, Tường Tên; đổi tên Harl, Wenna và 4 mini-boss | ✅ |
-| D1 | Nhánh kỹ năng, 6 kỹ năng mới | ○ |
-| D2 | Cháy và 7 kết hợp | ○ |
+| D1 | Nhánh kỹ năng, 6 kỹ năng mới | ✅ |
+| D2 | Cháy và 7 kết hợp | ✅ |
 | E1 | Luật quái chung, 4 quái thường | ○ |
 | E2–E4 | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than | ○ |
 | E5 | Quản Đốc Rỗng | ○ |

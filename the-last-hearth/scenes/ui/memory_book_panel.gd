@@ -87,6 +87,9 @@ func show_page(index: int) -> void:
 	elif page.begins_with("ember:"):
 		var skill: SkillData = SkillDB.get_skill(StringName(page.trim_prefix("ember:")))
 		_text.text = "%s\n\n%s" % [tr(skill.name_key), tr(skill.memory_key)]
+	elif page.begins_with("reaction:"):
+		var pair: StringName = Reactions.name_key(StringName(page.trim_prefix("reaction:")))
+		_text.text = "%s\n\n%s" % [tr(pair), tr(StringName(String(pair) + "_DESC"))]
 	else:
 		var entry: StoryEntryData = BOOK.get_entry(StringName(page))
 		_text.text = "%s\n\n%s" % [tr(entry.title_key), tr(entry.body_key)]
@@ -161,6 +164,12 @@ func _build_list() -> void:
 			embers.append("ember:" + String(skill.id))
 			ember_titles.append(tr(skill.name_key))
 	_add_section(&"STORY_SECTION_EMBERS", embers, ember_titles)
+	var pairs: Array[String] = []
+	var pair_titles: Array[String] = []
+	for id: StringName in Reactions.known():
+		pairs.append("reaction:" + String(id))
+		pair_titles.append(tr(Reactions.name_key(id)))
+	_add_section(&"STORY_SECTION_REACTIONS", pairs, pair_titles)
 	var letters: Array[String] = []
 	var letter_titles: Array[String] = []
 	for key: StringName in GameState.hearth_letters:

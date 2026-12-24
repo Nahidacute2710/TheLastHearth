@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"memory_shade"
+kind = 2
+name_key = &"SKILL_MEMORY_SHADE"
+description_key = &"SKILL_MEMORY_SHADE_DESC"
+memory_key = &"EMBER_MEMORY_SHADE_MEM"
+warmth_cost = 20
+cooldown = 7.0
+action_script = "res://scenes/characters/skills/memory_shade_skill.gd"
+icon_color = Color(0.6, 0.7, 0.95, 1)

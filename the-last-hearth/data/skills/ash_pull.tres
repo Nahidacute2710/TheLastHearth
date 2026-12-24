@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_pull"
+kind = 2
+name_key = &"SKILL_ASH_PULL"
+description_key = &"SKILL_ASH_PULL_DESC"
+memory_key = &"EMBER_ASH_PULL_MEM"
+warmth_cost = 25
+cooldown = 6.0
+action_script = "res://scenes/characters/skills/ash_pull_skill.gd"
+icon_color = Color(0.65, 0.65, 0.72, 1)

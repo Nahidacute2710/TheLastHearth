@@ -15,6 +15,9 @@ func _shots() -> Dictionary[String, Array]:
 				shots[shot] = [&"dungeon", int(parts[1].left(1)), StringName(parts[1]), "d1room"]
 			elif parts[0] == "fight":
 				shots[shot] = [&"dungeon", 1, &"1-02", "fight " + parts[1]]
+			elif parts[0] == "skill":
+				# skill.<id>.<branch 0-2>.<tenths of a second> or skill.<reaction id>.r.<tenths>
+				shots[shot] = [&"dungeon", 1, &"1-02", "skill %s %s %s" % [parts[1], parts[2], parts[3]]]
 			elif parts[0] == "tavern":
 				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
 			elif parts[0] == "worker":
@@ -49,6 +52,8 @@ func _stage_shot(level: Node2D, player: Node2D, entry: Array, words: PackedStrin
 			await _wait(0.5)
 		"fight":
 			await _stage_fight(level, player as Player, entry[2], words[1])
+		"skill":
+			await _stage_skill(level, player as Player, entry[2], words)
 		"panel":
 			_unlock_everything()
 			TranslationServer.set_locale(words[2])
@@ -123,3 +128,56 @@ func _add(level: Node2D, path: String, player: Player, offset: Vector2) -> Enemy
 	level.call(&"add_enemy", enemy, player.global_position + offset)
 	enemy.set_target(null)
 	return enemy
+
+
+## One skill (or a pair) used on three enemies, caught `tenths` after the last press.
+func _stage_skill(level: Node2D, player: Player, room: StringName, words: PackedStringArray) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.remove_from_group(&"enemies")
+		node.queue_free()
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	_move(player, rect.get_center() + Vector2(-40, 16))
+	await _wait(0.5)
+	var foes: Array[Enemy] = []
+	for one: Array in [["hollow_miner", Vector2(56, -4)], ["hollow_miner", Vector2(84, 34)], ["hollow_thrower", Vector2(88, -34)]]:
+		var enemy: Enemy = _add(level, "res://scenes/enemies/%s.tscn" % one[0], player, one[1])
+		enemy.get_health().max_health = 60
+		enemy.get_health().current_health = 60
+		foes.append(enemy)
+	await _wait(0.2)
+	var aim: Vector2 = Vector2(74, 0)
+	var steps: Array = [[words[1], aim, 0.0]]
+	if words[2] == "r":
+		match words[1]:
+			"coal_storm":
+				steps = [["ash_pull", aim, 0.5], ["coal_blast", aim, 0.0]]
+			"spreading_fire":
+				foes[0].burn.ignite(4.0)
+				steps = [["fire_chain", Vector2(56, -4), 0.0]]
+			"mark_bloom":
+				steps = [["ember_mark", Vector2(56, -4), 0.5], ["coal_blast", Vector2(56, -4), 0.0]]
+			"fire_shade":
+				steps = [["memory_shade", aim, 0.2], ["fire_ring", aim, 0.0]]
+			"remember":
+				foes[0].add_crack(foes[0].crack.capacity * 0.7)
+				steps = [["calling", aim, 0.0]]
+			"lantern_volley":
+				steps = [["orbit_lantern", aim, 0.4], ["ash_step", Vector2(40, 0), 0.0]]
+			"gathered":
+				foes[0].add_crack(999.0)
+				_move(player, foes[0].global_position + Vector2(-18, 4))
+				steps = [["warm_spread", aim, 0.4]]
+	for step: Array in steps:
+		var id: StringName = StringName(step[0])
+		_state.call(&"unlock_skill", id)
+		if words[2] != "r":
+			_state.call(&"choose_skill_branch", id, int(words[2]), true)
+		var slot: int = steps.find(step)
+		(_state.get(&"skills") as SkillLoadout).equip(slot, id)
+		EventBus.skills_changed.emit()
+		_state.call(&"add_warmth", 200)
+		(player.get_node("%Skills") as PlayerSkills).use_slot(slot, step[1])
+		await _wait(step[2])
+	if words[1] == "gathered":
+		player.get_relight().start()
+	await _wait(float(words[3]) / 10.0)

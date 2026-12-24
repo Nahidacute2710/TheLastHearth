@@ -18,12 +18,19 @@ const HAUL_GROUP: StringName = &"hook_haul"
 const PASS_GROUPS: Array[StringName] = [&"chasm", &"ash_pit"]
 const CHAIN_COLOR: Color = Color(0.7, 0.7, 0.75)
 
+## D1 branches 🧪.
+const TEAR_CRACK: float = 25.0
+const TEAR_STUN: float = 0.8
+const KICK_DAMAGE: int = 3
+const KICK_CRACK: float = 16.0
+
 enum Stage { IDLE, THROW, PULL_SELF, PULL_ENEMY, RETURN }
 
 var stage: Stage = Stage.IDLE
 ## What the last chain caught: &"ring", &"light", &"heavy", &"haul" or &"" (tests).
 var last_catch: StringName = &""
 
+var _kick: Enemy = null
 var _target: Node2D = null
 var _tip: Vector2 = Vector2.ZERO
 var _end: Vector2 = Vector2.ZERO
@@ -68,12 +75,23 @@ func cancel() -> void:
 		player.release_skill_hold()
 	stage = Stage.IDLE
 	_target = null
+	_kick = null
 	clear_pass_through()
 	queue_redraw()
 
 
 func _end_self_pull() -> void:
 	player.release_skill_hold()
+	if _kick != null and is_instance_valid(_kick) and not _kick.is_dead():
+		var effects: HitEffects = HitEffects.new()
+		effects.crack = KICK_CRACK
+		effects.trick = &"kick"
+		CombatArea.hit(_kick.get_hurtbox(), KICK_DAMAGE, player.global_position, 190.0, player, effects)
+		player.get_hurtbox().start_invulnerability(0.25, true)
+		EventBus.sfx_requested.emit(&"hit_hammer")
+		if Vfx.enabled():
+			SkillFx.shockwave(player.get_parent(), _kick.global_position, 22.0)
+	_kick = null
 	clear_pass_through()
 	stage = Stage.IDLE
 
@@ -105,7 +123,7 @@ func _tick(delta: float) -> void:
 			if enemy == null or not is_instance_valid(enemy) or enemy.is_dead():
 				stage = Stage.IDLE
 				return
-			var progress: float = clampf(1.0 - _left / ENEMY_PULL_TIME, 0.0, 1.0)
+			var progress: float = clampf(1.0 - _left / (ENEMY_PULL_TIME * (1.6 if last_catch == &"torn" else 1.0)), 0.0, 1.0)
 			enemy.global_position = _pull_from.lerp(_pull_to, progress)
 			_tip = enemy.global_position
 			if _left <= 0.0:
@@ -131,6 +149,19 @@ func _on_chain_arrived() -> void:
 	if enemy == null:
 		last_catch = &"ring"
 		_start_self_pull(_target.global_position)
+	elif is_branch(SkillLoadout.BRANCH_B):
+		last_catch = &"heavy"
+		_kick = enemy
+		_start_self_pull(enemy.global_position - origin.direction_to(enemy.global_position) * STOP_SHORT)
+	elif is_branch(SkillLoadout.BRANCH_A) and enemy.data.super_armor and not enemy.data is BossData:
+		last_catch = &"torn"
+		stage = Stage.PULL_ENEMY
+		_left = ENEMY_PULL_TIME * 1.6
+		_pull_from = enemy.global_position
+		_pull_to = origin + origin.direction_to(enemy.global_position) * STOP_SHORT * 1.4
+		var worth: float = enemy.crack.habits.factor(&"tear") if enemy.crack != null else 1.0
+		enemy.stun(TEAR_STUN * worth, true)
+		enemy.add_crack(TEAR_CRACK, &"tear")
 	elif enemy.data.super_armor or enemy.data is BossData:
 		last_catch = &"heavy"
 		_start_self_pull(enemy.global_position - origin.direction_to(enemy.global_position) * STOP_SHORT)

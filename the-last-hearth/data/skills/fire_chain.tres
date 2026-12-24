@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fire_chain"
+kind = 1
+name_key = &"SKILL_FIRE_CHAIN"
+description_key = &"SKILL_FIRE_CHAIN_DESC"
+memory_key = &"EMBER_FIRE_CHAIN_MEM"
+warmth_cost = 20
+cooldown = 6.0
+action_script = "res://scenes/characters/skills/fire_chain_skill.gd"
+icon_color = Color(1, 0.5, 0.2, 1)
