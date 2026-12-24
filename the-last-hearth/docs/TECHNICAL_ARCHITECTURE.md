@@ -457,6 +457,12 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - Node hiệu ứng ở `scenes/effects/`: `ScreenShake` (con của camera, theo tùy chọn), `SwingTrail`, `ImpactBurst`, `GroundMark`, `MemoryMote`, `PhaseFx`, `SceneTint`, `SkillFx`, `AmbientFx` (thêm bởi `RoomDungeon`), `LightPool` (đèn, bàn thờ, lò, lửa trại).
 - Hiệu ứng chỉ là hình/âm: không đổi số liệu, hitbox, thời gian đòn. Ngoại lệ đã ghi: Đỡ Lửa đúng lúc dùng `Level.hit_stop(0.1)` nên mọi thứ (cả hồi chiêu) dừng 0,1 s.
 
+### Phong cách v2 (2026-12-24)
+
+- `ArtStyle.version` (1 hoặc 2, không lưu) + `SPRITE_FRAMES_V2`; `frames_for()` ưu tiên v2 khi có. `ArtSwapper.foot_shift()` bù khung cao hơn placeholder để chân nằm trên gốc thân (hitbox không đổi).
+- `SceneLight` (`scenes/effects/scene_light.gd`, CanvasModulate do `Level._ready` thêm): môi trường theo nơi (Mỏ/Rừng/Quán) và Cài đặt `display/brighter`; gắn `HipLantern` (PointLight2D) vào Maren; đẩy `Vfx.set_emissive_boost()`. `SceneTint` của boss tạm thay nó. Cảnh báo, chữ, lửa: `Vfx.make_unshaded()`.
+- `BodyFlakes` (CPUParticles2D con của ArtSprite) theo `ArtStyle.BODY_FLAKES`. `Vfx.dose()` (1,8 ở v2) cho cỡ hiệu ứng.
+
 ## 11. Hiệu năng (mục tiêu)
 
 - 60 FPS ổn định trên máy tầm thấp (GPU tích hợp).

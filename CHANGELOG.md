@@ -2,6 +2,14 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Phong cách v2, S1 khung phong cách (2026-12-24)
+
+Không đổi hitbox, số liệu, gameplay. "Đồ họa: Mới" giờ là v2; Ctrl+F11 (debug) xoay vòng Tạm → v1 → v2.
+- Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than vẽ lại trên khung 48×48: Maren khăn đỏ dài bay sau người, đèn lồng ở hông, cuốc đeo lưng; Thợ Mỏ còng, mặt tối mắt xanh, vết nứt sáng lạnh; Dơi Tro cánh rách cháy viền đỏ; Bọ Giáp Than mai phiến than nứt cháy.
+- Kẻ Rỗng bong tro liên tục, mắt và vết nứt phát sáng lạnh; Bọ Giáp Than rơi than hồng. Bảng màu thêm 4 màu lạnh.
+- Ánh sáng: Mỏ tối tông lạnh, quán ấm, đèn hông của Maren soi quanh cô. Cài đặt mới **Độ tối: Thường / Sáng hơn**. Vùng cảnh báo và tia lóe không bị bóng tối che.
+- Hiệu ứng to hơn: sóng nổ và lửa kỹ năng, ánh sáng hắt rộng, vệt chém dày có smear, nhát cuối combo to rõ, khói tan chậm.
+
 ## [Chưa phát hành] — Lô Hiệu Ứng "WOW" (2026-12-23)
 
 Chỉ hình, âm, cảm giác; không đổi số liệu, hitbox, thời gian đòn. Hiệu ứng mới chạy khi Đồ họa: Mới (Tạm = như cũ).
