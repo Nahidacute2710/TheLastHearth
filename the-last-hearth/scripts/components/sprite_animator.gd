@@ -47,7 +47,13 @@ func _physics_process(_delta: float) -> void:
 
 ## Picks and plays the animation for the body's current state. Public for tests.
 func refresh() -> void:
-	if _body == null or not is_instance_valid(_body) or sprite_frames == null:
+	if sprite_frames == null:
+		return
+	if _body == null or not is_instance_valid(_body):
+		# Phong cách v2 S2: a figure without a body (a seated customer) just idles, facing down.
+		var still: StringName = resolve(&"idle", &"down")
+		if still != &"" and (animation != still or not is_playing()):
+			play(still)
 		return
 	var action: StringName = current_action()
 	_facing = _facing_direction(action)

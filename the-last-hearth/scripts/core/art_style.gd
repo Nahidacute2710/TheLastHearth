@@ -21,12 +21,24 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": "res://assets/enemies/hollow_miner/enm_hollow_miner_v2_frames.tres",
 	"res://assets/enemies/ash_bat/enm_ash_bat_placeholder.png": "res://assets/enemies/ash_bat/enm_ash_bat_v2_frames.tres",
 	"res://assets/enemies/coal_beetle/enm_coal_beetle_placeholder.png": "res://assets/enemies/coal_beetle/enm_coal_beetle_v2_frames.tres",
+	"res://assets/enemies/hollow_thrower/enm_hollow_thrower_placeholder.png": "res://assets/enemies/hollow_thrower/enm_hollow_thrower_v2_frames.tres",
+	"res://assets/enemies/ash_wisp/enm_ash_wisp_placeholder.png": "res://assets/enemies/ash_wisp/enm_ash_wisp_v2_frames.tres",
+	"res://assets/characters/customers/chr_weary_traveler_placeholder.png": "res://assets/characters/customers/chr_weary_traveler_v2_frames.tres",
+	"res://assets/characters/customers/chr_old_miner_placeholder.png": "res://assets/characters/customers/chr_old_miner_v2_frames.tres",
+	"res://assets/characters/customers/chr_ash_courier_placeholder.png": "res://assets/characters/customers/chr_ash_courier_v2_frames.tres",
+}
+## Phong cách v2 S2: scenes that borrow a common enemy's placeholder but have their own, bigger art
+## (mini-bosses 64-80 px). Scene path -> SpriteFrames; wins over SPRITE_FRAMES_V2 in v2.
+const SCENE_FRAMES_V2: Dictionary[String, String] = {
+	"res://scenes/enemies/minibosses/chain_overseer.tscn": "res://assets/enemies/chain_overseer/enm_chain_overseer_v2_frames.tres",
+	"res://scenes/enemies/minibosses/hollow_demolisher.tscn": "res://assets/enemies/hollow_demolisher/enm_hollow_demolisher_v2_frames.tres",
 }
 ## Phong cách v2: what each redrawn creature sheds while its v2 art shows (BodyFlakes.Kind).
 const BODY_FLAKES: Dictionary[String, int] = {
 	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": 0,
 	"res://assets/enemies/ash_bat/enm_ash_bat_placeholder.png": 0,
 	"res://assets/enemies/coal_beetle/enm_coal_beetle_placeholder.png": 1,
+	"res://assets/enemies/hollow_thrower/enm_hollow_thrower_placeholder.png": 0,
 }
 ## Latest art style. "Mới" in Settings always means this one; v1 stays reachable from the debug
 ## key (Ctrl+F11 cycles Tạm → v1 → v2) and the capture tools, for side-by-side comparisons.
@@ -130,9 +142,13 @@ static func apply_item_icons() -> void:
 		item.set(&"icon", drawn if drawn != null else placeholder)
 
 
-static func frames_for(placeholder: Texture2D) -> SpriteFrames:
+static func frames_for(placeholder: Texture2D, scene_path: String = "") -> SpriteFrames:
 	if placeholder == null:
 		return null
+	if version >= 2 and SCENE_FRAMES_V2.has(scene_path):
+		var own: SpriteFrames = _load(SCENE_FRAMES_V2[scene_path]) as SpriteFrames
+		if own != null:
+			return own
 	var path: String = placeholder.resource_path
 	if version >= 2 and SPRITE_FRAMES_V2.has(path):
 		var v2: SpriteFrames = _load(SPRITE_FRAMES_V2[path]) as SpriteFrames

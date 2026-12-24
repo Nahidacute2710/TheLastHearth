@@ -15,6 +15,9 @@ const PALETTE: PackedStringArray = [
 const SHADOW_ALPHA: int = 128
 ## Phong cách v2: people and common enemies drawn on 48x48 frames ("_v2" in the file name).
 const V2_FRAME: Vector2i = Vector2i(48, 48)
+## Phong cách v2 S2: mini-bosses drawn on 64x64 frames.
+const V2_MINIBOSS_FRAME: Vector2i = Vector2i(64, 64)
+const V2_MINIBOSSES: PackedStringArray = ["enm_chain_overseer_v2", "enm_hollow_demolisher_v2"]
 ## File name prefix -> size every frame/cell must divide into (ART_BIBLE 10.3–10.4).
 const FRAME_SIZES: Dictionary[String, Vector2i] = {
 	"tls_": Vector2i(16, 16),
@@ -86,6 +89,9 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		if image == null:
 			continue
 		var frame: Vector2i = V2_FRAME if file.contains("_v2") and (file.begins_with("chr_") or file.begins_with("enm_")) else Vector2i.ZERO
+		for boss: String in V2_MINIBOSSES:
+			if file.begins_with(boss):
+				frame = V2_MINIBOSS_FRAME
 		for prefix: String in FRAME_SIZES:
 			if frame != Vector2i.ZERO:
 				break
@@ -318,6 +324,50 @@ func test_v2_art_replaces_v1_and_feet_stay_on_the_hitbox() -> void:
 	check_eq(anim.offset.y, sprite.offset.y, "v1 frames: no shift")
 	var shape_after: Vector2 = (player.get_node("CollisionShape2D") as CollisionShape2D).position if player.has_node("CollisionShape2D") else Vector2.ZERO
 	check_eq(shape_after, shape_before, "the hitbox does not move with the art")
+	ArtStyle.set_version(2)
+
+
+func test_demo_regulars_and_mini_bosses_have_their_own_v2_art() -> void:
+	await start_main()
+	await tree.process_frame
+	await wait(0.3)
+	var level: Node = router().call("get_current_level")
+	# Tavern regulars set their sprite from data after entering the tree; the swapper looks again.
+	var customers: Array[Node] = tree.get_nodes_in_group(&"tavern_customers")
+	var drawn: int = 0
+	for customer: Node in customers:
+		var sprite: Sprite2D = customer.get_node("Sprite") as Sprite2D
+		var anim: SpriteAnimator = sprite.get_node_or_null("ArtSprite") as SpriteAnimator
+		if anim == null:
+			continue
+		drawn += 1
+		check(anim.sprite_frames.resource_path.contains("_v2"), "%s: v2 art" % customer.name)
+		check(anim.is_playing() and String(anim.animation).begins_with("idle"), "%s breathes (idle loop)" % customer.name)
+		check_eq(anim.offset.y, sprite.offset.y - 8.0, "%s: feet on the floor" % customer.name)
+	check(drawn >= 3, "the demo regulars have art (%d drawn)" % drawn)
+	await router().call("go_to", &"dungeon", &"default")
+	await wait(0.3)
+	level = router().call("get_current_level")
+	var at: Vector2 = level.call("get_player").global_position + Vector2(90, 0)
+	for path: String in ["res://scenes/enemies/minibosses/chain_overseer.tscn", "res://scenes/enemies/minibosses/hollow_demolisher.tscn"]:
+		var boss: Node2D = (load(path) as PackedScene).instantiate() as Node2D
+		level.call("add_enemy", boss, at)
+		await wait(0.15)
+		var sprite: Sprite2D = boss.get_node("Sprite") as Sprite2D
+		var anim: SpriteAnimator = sprite.get_node_or_null("ArtSprite") as SpriteAnimator
+		check(anim != null and anim.sprite_frames.resource_path.contains(path.get_file().get_basename()), "%s: its own art, not the common enemy's" % path.get_file())
+		if anim != null:
+			check_eq(anim.sprite_frames.get_frame_texture(anim.animation, 0).get_height(), 64, "%s: 64 px frame" % path.get_file())
+			check_eq(anim.offset.y, sprite.offset.y - 16.0, "%s: feet on the hitbox" % path.get_file())
+		boss.queue_free()
+	var thrower: Node2D = (load("res://scenes/enemies/hollow_thrower.tscn") as PackedScene).instantiate() as Node2D
+	level.call("add_enemy", thrower, at)
+	await wait(0.15)
+	var t_anim: SpriteAnimator = thrower.get_node("Sprite").get_node_or_null("ArtSprite") as SpriteAnimator
+	check(t_anim != null and t_anim.sprite_frames.resource_path.contains("hollow_thrower_v2"), "the Hollow Thrower has its v2 art")
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(thrower.get_node("Sprite").get_node_or_null("ArtSprite") == null or thrower.get_node("Sprite").get_node("ArtSprite").is_queued_for_deletion(), "v1: no thrower art (placeholder)")
 	ArtStyle.set_version(2)
 
 

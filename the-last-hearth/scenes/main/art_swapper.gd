@@ -13,6 +13,8 @@ const GROUP: StringName = &"art_swappable"
 const ART_CHILD: StringName = &"ArtSprite"
 const META_PLACEHOLDER: StringName = &"art_placeholder"
 const META_SELF_MODULATE: StringName = &"art_self_modulate"
+## Phong cách v2 S2: the scene the sprite belongs to (mini-bosses have their own art).
+const META_SCENE: StringName = &"art_scene"
 
 
 func _ready() -> void:
@@ -53,6 +55,8 @@ func _on_node_added(node: Node) -> void:
 	if node is Sprite2D:
 		var sprite: Sprite2D = node as Sprite2D
 		if sprite.texture == null:
+			# Customers set their texture from data in _ready, after entering the tree: look again.
+			_recheck.call_deferred(sprite.get_instance_id())
 			return
 		if ArtStyle.is_swappable(sprite.texture.resource_path):
 			# The training dummy borrows the miner placeholder but must not walk and swing like one.
@@ -65,10 +69,18 @@ func _on_node_added(node: Node) -> void:
 			_register(layer)
 
 
+func _recheck(id: int) -> void:
+	var sprite: Sprite2D = instance_from_id(id) as Sprite2D
+	if sprite != null and sprite.texture != null and sprite.is_inside_tree():
+		_on_node_added(sprite)
+
+
 func _register(node: Node) -> void:
 	if node.is_in_group(GROUP):
 		return
 	node.add_to_group(GROUP)
+	if node.owner != null:
+		node.set_meta(META_SCENE, node.owner.scene_file_path)
 	# The node is still entering the tree: children can only be added afterwards. Passed by id:
 	# a node freed before the deferred call (a minion killed at once) is skipped, not an error.
 	_apply_by_id.call_deferred(node.get_instance_id())
@@ -86,7 +98,8 @@ static func _apply_sprite(sprite: Sprite2D) -> void:
 		sprite.set_meta(META_SELF_MODULATE, sprite.self_modulate)
 	var placeholder: Texture2D = sprite.get_meta(META_PLACEHOLDER) as Texture2D
 	var original_modulate: Color = sprite.get_meta(META_SELF_MODULATE) as Color
-	var frames: SpriteFrames = ArtStyle.frames_for(placeholder) if ArtStyle.use_new else null
+	var scene_path: String = str(sprite.get_meta(META_SCENE, ""))
+	var frames: SpriteFrames = ArtStyle.frames_for(placeholder, scene_path) if ArtStyle.use_new else null
 	var swapped: Texture2D = ArtStyle.texture_for(placeholder) if ArtStyle.use_new else null
 	var anim: SpriteAnimator = sprite.get_node_or_null(NodePath(ART_CHILD)) as SpriteAnimator
 	if frames != null:
@@ -114,8 +127,9 @@ static func _apply_sprite(sprite: Sprite2D) -> void:
 static func _apply_flakes(anim: SpriteAnimator, placeholder: Texture2D, frames: SpriteFrames) -> void:
 	var flakes: BodyFlakes = anim.get_node_or_null(NodePath(BodyFlakes.NODE_NAME)) as BodyFlakes
 	var wanted: bool = ArtStyle.is_v2() and ArtStyle.BODY_FLAKES.has(placeholder.resource_path) and frames.resource_path.contains("_v2")
+	var height: float = 30.0 * frames.get_frame_texture(frames.get_animation_names()[0], 0).get_height() / 48.0 if wanted else 30.0
 	if wanted and flakes == null:
-		anim.add_child(BodyFlakes.make(ArtStyle.BODY_FLAKES[placeholder.resource_path] as BodyFlakes.Kind, 30.0))
+		anim.add_child(BodyFlakes.make(ArtStyle.BODY_FLAKES[placeholder.resource_path] as BodyFlakes.Kind, height))
 	elif not wanted and flakes != null:
 		anim.remove_child(flakes)
 		flakes.queue_free()
