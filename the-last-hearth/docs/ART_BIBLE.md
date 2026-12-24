@@ -273,7 +273,7 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 - Vết sau đòn (nứt, cháy, đá vụn) mờ dần trong vài giây, nằm dưới thân nhân vật.
 - Chậm hình chỉ cho lúc kết: chuyển pha boss (0,25 s) và boss/mini-boss chết (0,4 s).
 
-### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án, 🧪 chờ duyệt khung phong cách S1)
+### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án; khung S1 ✅ ĐÃ DUYỆT 2026-12-24, S2 chờ duyệt)
 
 Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / Tạm giữ nguyên ("Mới" = v2). Phím debug Ctrl+F11 xoay vòng Tạm → v1 → v2 để so sánh.
 
@@ -285,6 +285,9 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 6. **Hoạt ảnh pose-to-pose:** bộ phận (đầu, thân, từng tư thế tay, từng tư thế chân, đuôi khăn, cuốc) vẽ tay thành lưới trong `tools/pixel_art/draw_*_v2.py`; mỗi khung là một tư thế then chốt đặt các bộ phận đó, không dựng tay chân bằng đoạn thẳng tính theo góc. Đi 8 khung; đòn đánh có lấy đà – smear – nện – thu; khăn và đuôi tóc trễ một nhịp sau thân; lăn là người cuộn tròn có ủng, tay, khăn. File `.pxl` sinh ra là nguồn để sửa tay tiếp.
 7. **Ánh sáng & không khí (A1):** `SceneLight` (CanvasModulate theo màn): Mỏ và Rừng tối tông lạnh, quán ấm. Đèn hông Maren (`HipLantern`, ≥ 96 px), quầng sáng đèn/lò/bàn thờ/lửa trại rộng ≥ 96 px. Cài đặt **Độ tối: Thường / Sáng hơn**. Đọc đòn không kém đi: vùng cảnh báo, tia lóe, chữ trên đầu và số đều **unshaded** (bóng tối không làm tối chúng). Lửa, tia lửa, tro bay cũng unshaded (chúng là nguồn sáng); đá văng và khói vẫn nhận ánh sáng cảnh.
 8. **Tăng liều hiệu ứng (chỉ v2):** sóng nổ và vòng lửa kỹ năng ×1,8 (khoảng 2–4 lần chiều cao nhân vật), đèn chớp tối thiểu 96 px, vệt chém dày hơn 1,6 lần có vệt smear mờ phía sau, nhát cuối combo to rõ hơn, khói to và tan chậm hơn.
+9. **S2 (sau duyệt S1):** hướng thẳng/lưng phải bất đối xứng (đầu nghiêng, vai lệch, tay buông lệch, chân khuỳnh; Kẻ Rỗng thân dưới tối hơn, mép thân rã tro). Đi có nhún 1 px và lắc người; đứng yên có thở. Hướng ngang của quái nằm vẽ riêng, không xoay 90°.
+10. **Nhân vật S2:** khách quen trong quán chỉ cần `idle` 4 khung (thở + chớp mắt, đứng yên một chỗ). Mini-boss có art riêng 64×64 theo scene (`ArtStyle.SCENE_FRAMES_V2`) dù mượn placeholder của quái thường, và **không** nhuộm đỏ "elite" ở v2 (đỏ phá quy tắc Rỗng lạnh; to + thanh máu boss đã đủ nhận ra).
+11. **Môi trường S2:** quán gỗ sồi ấm (sàn ván rộng 8 px tương phản thấp để người nổi lên; tường dầm tối, gạch, vữa, ốp gỗ); đồ vật quán vẽ đúng kích thước placeholder để giữ chỗ va chạm. Mỏ tầng 2 có tileset riêng ở v2 (sàn tối hơn, cục than, vỉa than trên tường), áp theo thư mục phòng (`TILESETS_BY_SCENE_V2`).
 
 ## 11. Lịch sử thay đổi
 
@@ -297,4 +300,5 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |
 | 2026-12-10 | 0.4 | Chủ dự án duyệt tạm palette 32 màu, tile 16×16, boss 64×64 (chốt sau mockup); mục 5 bỏ rung camera: không rung màn hình, nếu thêm thì là tùy chọn mặc định tắt |
 | 2026-12-23 | 0.7 | Mục 10.10: quy tắc hiệu ứng (glow theo bảng màu, thứ tự vẽ, rung tùy chọn, đốm sáng ký ức, vết sau đòn) |
+| 2026-12-24 | 0.9 | Mục 10.11: S1 đã duyệt; thêm quy tắc S2 (bất đối xứng, khách quen idle, mini-boss art riêng không nhuộm đỏ, quán, Mỏ tầng 2) |
 | 2026-12-24 | 0.8 | Mục 10.11 Phong cách v2: khung 48×48, "Lửa ấm – Rỗng lạnh", +4 màu lạnh (#33–#36), viền chọn lọc, bóng dáng, pose-to-pose, ánh sáng A1 + Độ tối, tăng liều hiệu ứng |

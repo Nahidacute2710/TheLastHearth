@@ -2,6 +2,14 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — Phong cách v2, S2 (2026-12-24)
+
+Không đổi hitbox, số liệu, gameplay.
+- Sửa sau duyệt S1: Thợ Mỏ Rỗng hướng thẳng/lưng bất đối xứng (đầu nghiêng, vai lệch, chân khuỳnh, vạt áo rách, thân dưới tối, mép rã tro, đi lắc người); Maren đi nhún 1 px, tay vung ngược chân, khăn/tóc lắc trễ, đứng yên có thở; Mỏ "Thường" sáng nền +15 % (🧪); Bọ Giáp Than có hướng ngang vẽ riêng; sửa TECH-011.
+- Vẽ v2: Lữ Khách, Thợ Mỏ Già, Người Đưa Thư, Kẻ Ném Đá Rỗng, Đốm Tro, Đốc Công Xích (64), Kẻ Phá Đá Rỗng (64).
+- Quán: sàn ván sồi, tường dầm/gạch/ốp gỗ, lò sưởi (lửa cháy 6 khung), bếp, lò rèn, bàn sổ trọ, bảng bản đồ, bàn, giá vũ khí, cửa hầm.
+- Mỏ tầng 2 có tileset than riêng; thùng thuốc nổ, đá ném, thang mỏ, 12 icon món ăn/nguyên liệu còn tạm.
+
 ## [Chưa phát hành] — Phong cách v2, S1 khung phong cách (2026-12-24)
 
 Không đổi hitbox, số liệu, gameplay. "Đồ họa: Mới" giờ là v2; Ctrl+F11 (debug) xoay vòng Tạm → v1 → v2.
