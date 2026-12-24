@@ -275,6 +275,22 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 - Phí thuê (60 / 80 / 100) chỉ là cửa vào; chỗ tiêu chính là lương 60/ngày, ăn khoảng 2/3 số vàng dư sau lửa 7.
 - Bot có giới hạn: không nói chuyện với khách, ít dùng phòng trọ; người thật có thể lời hơn (tiền phòng, boa ăn sáng).
 
+## 7f. Demo sau cải tổ 2 (Lô D1, 2026-12-25) 🧪
+
+- Hệ đánh mới mạnh hơn, bot lao thẳng xuống và xong demo ở phút 13–15 với lửa cấp 2. Vì vậy cầu thang cần lửa quán cấp 3 (xuống tầng 2) và cấp 5 (hết demo), và phần vàng của cấp 3–7 tăng.
+- Đo kiểu thường, 4 seed mỗi lần:
+
+| Bước | Phút tới hết demo |
+|---|---|
+| Không chặn cầu thang | 13–15 |
+| Chặn ở cấp 2 và 4, giá cũ | 27–35 |
+| Chặn ở cấp 3 và 5, giá cũ | 32–46 (3 ván xong) |
+| Giá cuối 120 / 250 / 430 vàng, than 10 / 18 / 24 | **48–54, trung vị 51** |
+
+- Tăng cả than (12 / 22 / 30) thì bot giỏi có hơn 600 vàng mà kẹt ở lửa cấp 4 tới phút 70, vì chết là mất than trong túi. Nên chỉ tăng vàng.
+- Mô phỏng (`economy_report.gd`) giờ ra cấp 4 ngày 10, cấp 5 ngày 14 với cách chơi bình thường; mục tiêu ngày trong `test_economy.gd` dời theo (7–11 và 11–16). Bot thật nhanh hơn mô phỏng: cấp 5 ở ngày 8–11.
+- Bảng 12 ván đầy đủ: `BOT_REPORT_DEMO.md`.
+
 ## 8. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -287,3 +303,4 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 | 2026-12-04 | 0.3 | L1: mô phỏng lấy trung bình 400 bố cục mỏ ngẫu nhiên |
 | 2026-12-04 | 0.2 | L0: 3 vỉa mỗi chuyến, 5 nấm mọc sẵn, cấp 5 cần 25 than, đổi 15 vàng lấy 1 than (3 lần/ngày); mô phỏng có đổi than |
 | 2026-12-18 | 0.9 | Lô Nhân Viên: mục 7e đo bằng bot `trial=staff`, lương Khuân Vác 30 → 25 |
+| 2026-12-25 | 1.0 | Lô D1: giá vàng lửa cấp 3–7, cầu thang cần lửa quán, mục 7f |

@@ -118,7 +118,11 @@ func test_enemy_windup_and_hit_sounds() -> void:
 	miner.call("set_target", player())
 	await wait(0.3)
 	check(_played().has(&"enemy_windup"), "wind-up sound when the miner starts its attack")
-	await wait(0.7)
+	# The miner picks among its moves: some land later than others.
+	for i: int in 25:
+		await wait(0.1)
+		if _played().has(&"player_hurt"):
+			break
 	check(_played().has(&"player_hurt"), "Maren's own hurt sound when she is struck")
 
 

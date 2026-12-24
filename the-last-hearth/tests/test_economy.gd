@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 ## B0: Bat Wing 25% makes the customers, not the mine, the limit (skilled = normal). Day targets widened;
 ## the real pacing target is now in minutes and is checked by the playtest bot (B2/B3).
-const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(3, 6), 4: Vector2i(6, 9), 5: Vector2i(8, 13)}
+const TARGETS: Dictionary[int, Vector2i] = {2: Vector2i(2, 3), 3: Vector2i(3, 6), 4: Vector2i(7, 11), 5: Vector2i(11, 16)}
 
 
 func test_normal_play_hits_the_target_days() -> void:
