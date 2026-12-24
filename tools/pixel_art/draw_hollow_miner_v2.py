@@ -169,11 +169,95 @@ SMEAR = P([
     "y........x",
     "z........y",
 ])
+
+# Front/back (fix after S1 review): no mirror symmetry. One shoulder hangs low, the head tilts,
+# the arms hang unevenly, the legs bow outward, the coat tails are torn to different lengths, the
+# lower body is darker and ash crumbles off its edges.
+TORSO_FB = {
+    "down": P([
+        "....gGGGg...",
+        "..ggGGGGGGg.",
+        ".gGGoGGGGGGg",
+        "gGGGoOGnGGgg",
+        "gGnGGoGGnGg.",
+        ".gGnGGGnGgg.",
+        ".gGGnGnGgg..",
+        "..ggGGggg...",
+        ".sSSsSSsSs..",
+        ".ssSsSssss..",
+        "sSs.sSs.ss.s",
+        "s.s..s..s..s",
+        "..s.....s...",
+        "........s...",
+    ]),
+    "up": P([
+        "...gGGGg....",
+        ".gGGGGGGgg..",
+        "gGGnGGGGoGg.",
+        "ggGGnGGoOGGg",
+        ".gGGnGGGoGGg",
+        ".ggGGnGGGGg.",
+        "..ggGnGGGGg.",
+        "...gggGGgg..",
+        "..sSsSSsSSs.",
+        "..ssssSsSss.",
+        "s.ss.sSs.sSs",
+        "s..s..s..s.s",
+        "...s.....s..",
+        "...s........",
+    ]),
+}
+LEG_FB = {  # bowed outward at the knee (left leg; the right one is mirrored), darker below the knee
+    "stand": P([".ss", ".sS", ".gG", "gG.", "gG.", "gg.", "gn.", "gg.", ".gn", ".gn", ".gn", ".gng", ".nnn"]),
+    "lift": P([".ss", ".sS", "gG.", "gG.", "gg.", ".gn", ".gn", ".gn", ".gng", ".nnn"]),
+    "splay": P([".ss", "sS.", "gG.", "gG.", "gg.", "gn.", "gn.", "gg.", "gn.", ".gn", ".gn", ".gng", ".nnn"]),
+}
+ARM_FB = {
+    "dangle": P(["gG", "gG", "gG", "gG", "gG", "nGg", ".gG", ".gG", ".gG", ".nG", ".Gn", ".Gn", "..n"]),
+    "grip": P(["Gg.", "Gg.", "gG.", "gG.", "nGg", ".gG", ".gG", ".Gn", ".n."]),
+    "up": ARM["up"],
+    "back": ARM["back"],
+}
+
+
+def tilt(c, toward_right=True, dy=1):
+    """Hand-drawn head tilted: the half away from the tilt drops by dy pixels."""
+    out = c.copy()
+    out = out.__class__(c.w, c.h + dy)
+    half = c.w // 2
+    for y in range(c.h):
+        for x in range(c.w):
+            drop = dy if (x < half) == toward_right else 0
+            out.px[y + drop][x] = c.px[y][x]
+    return out
+
+
+def crumble(c, top, seed):
+    """Ash flakes off the outer edge of the lower body: some edge pixels turn to ash, a few
+    specks hang just outside."""
+    hits = []
+    for y in range(top, min(c.h, 44)):
+        for x in range(c.w):
+            v = c.px[y][x]
+            if v is None or v == pal.SHADOW:
+                continue
+            if c.get(x - 1, y) is None or c.get(x + 1, y) is None:
+                h = (x * 13 + y * 7 + seed * 5) % 11
+                if h == 0:
+                    hits.append((x, y, pal.SLATE))
+                elif h == 1:
+                    side = -1 if c.get(x - 1, y) is None else 1
+                    hits.append((x + side * 2, y + 1 + seed % 2, pal.ASH))
+    for x, y, v in hits:
+        if c.inside(x, y):
+            c.px[y][x] = v
+    return c
+
 CRACK_FLICKER = {pal.HOLLOW_GLOW: pal.HOLLOW_GLOW_DEEP}
 
 
-def body(d, *, bob=0, lean=0, legs=("stand", "stand"), arms=("fwd", "fwd"), pick="low", pick_at=None,
-         smear_at=None, dim=False, flash=False):
+def body(d, *, bob=0, lean=0, sway=0, legs=("stand", "stand"), arms=("fwd", "fwd"), pick="low", pick_at=None,
+         smear_at=None, dim=False, flash=False, seed=0):
     layers = []
     ty = 21 + bob
     hy = 13 + bob
@@ -194,22 +278,36 @@ def body(d, *, bob=0, lean=0, legs=("stand", "stand"), arms=("fwd", "fwd"), pick
             layers.append((PICK[pick], px, py))
         layers.append((ARM[arms[0]], tx + 9, ty + (-5 if arms[0] == "up" else 2)))
     else:
-        tx = 18 + lean
-        hx = tx + 1
+        tx = 18 + lean + sway
+        hx = tx + 1 + (1 if d == "down" else 0)
         if d == "up" and pick is not None:
             layers.append((PICK["v"], tx + 9, ty - 3))
-        layers.append((LEG[legs[0]], 21, 45 - LEG[legs[0]].h + 1))
-        layers.append((LEG[legs[1]], 25, 45 - LEG[legs[1]].h + 1, True))
-        layers.append((TORSO[d], tx, ty))
-        layers.append((HEAD[d], hx, hy))
-        layers.append((ARM["hang" if arms[0] == "fwd" else arms[0]], tx - 2, ty + 2))
+        ll, rl = (LEG_FB.get(legs[0], LEG_FB["stand"]) if legs[0] != "up" else LEG_FB["lift"],
+                  LEG_FB.get(legs[1], LEG_FB["stand"]) if legs[1] != "up" else LEG_FB["lift"])
+        layers.append((ll, 20, 45 - ll.h + 1))
+        layers.append((rl, 25, 45 - rl.h + 1, True))
+        layers.append((TORSO_FB[d], tx, ty))
+        head = tilt(HEAD[d], toward_right=(d == "down") != (sway < 0))
+        layers.append((head, hx, hy))
+        # the low shoulder side: its arm dangles longer and further out
+        low = ARM_FB["dangle"] if arms[0] in ("fwd", "hang") else ARM_FB[arms[0]]
+        layers.append((low, tx - 2 + (1 if sway < 0 else 0), ty + 3 + abs(sway)))
         if d == "down" and pick is not None:
             px, py = pick_at or (tx + 12, ty + 8)
             layers.append((PICK["v"] if pick != "strike" else fv.vflip(PICK["v"]), px, py))
-        layers.append((ARM["hang" if arms[1] == "fwd" else arms[1]], tx + 12, ty + 2, True))
+        grip = ARM_FB["grip"] if arms[1] in ("fwd", "hang") else ARM_FB[arms[1]]
+        layers.append((grip, tx + 11, ty + 1, True))
     if smear_at is not None:
         layers.append((SMEAR, smear_at[0], smear_at[1]))
     c = fv.compose(layers)
+    if d != "side":
+        # the lower body sinks into shadow: rags and legs one tone darker than the chest
+        dark = {pal.ASH: pal.SLATE, pal.HOLLOW_LIGHT: pal.HOLLOW_MID, pal.HOLLOW_MID: pal.STONE_COLD}
+        for y in range(21 + bob + 8, c.h):
+            for x in range(c.w):
+                if c.px[y][x] in dark:
+                    c.px[y][x] = dark[c.px[y][x]]
+        crumble(c, 21 + bob + 6, seed)
     if dim:
         c.recolor(CRACK_FLICKER)
     if flash:
@@ -218,7 +316,7 @@ def body(d, *, bob=0, lean=0, legs=("stand", "stand"), arms=("fwd", "fwd"), pick
 
 
 def idle(d):
-    return [body(d), body(d, dim=True), body(d, bob=1), body(d, bob=1, dim=True)]
+    return [body(d, seed=0), body(d, dim=True, seed=1), body(d, bob=1, seed=2), body(d, bob=1, dim=True, seed=3)]
 
 
 def walk(d):
@@ -226,9 +324,10 @@ def walk(d):
         seq = [(("fwd", "back"), 0), (("fwd", "back"), 1), (("stand", "up"), 0), (("back", "up"), -1),
                (("back", "fwd"), 0), (("back", "fwd"), 1), (("up", "stand"), 0), (("up", "back"), -1)]
         return [body(d, legs=l, bob=b, lean=(1 if i % 4 == 1 else 0)) for i, (l, b) in enumerate(seq)]
-    seq = [(("stand", "up"), 0), (("stand", "up"), 1), (("stand", "stand"), 0), (("stand", "stand"), -1),
-           (("up", "stand"), 0), (("up", "stand"), 1), (("stand", "stand"), 0), (("stand", "stand"), -1)]
-    return [body(d, legs=l, bob=b) for l, b in seq]
+    # a lurching shuffle: the body sways over the planted leg, the head lolls with it
+    seq = [(("stand", "up"), 0, 1), (("stand", "up"), 1, 1), (("stand", "splay"), 0, 0), (("splay", "stand"), -1, -1),
+           (("up", "stand"), 0, -1), (("up", "stand"), 1, -1), (("splay", "stand"), 0, 0), (("stand", "splay"), -1, 1)]
+    return [body(d, legs=l, bob=b, sway=w, seed=i) for i, (l, b, w) in enumerate(seq)]
 
 
 def windup(d):

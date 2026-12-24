@@ -12,7 +12,7 @@ enum Place { MINE, FOREST, TAVERN }
 
 ## [normal, brighter] ambient per place 🧪.
 const AMBIENT: Dictionary = {
-	Place.MINE: [Color(0.38, 0.43, 0.56), Color(0.62, 0.66, 0.77)],
+	Place.MINE: [Color(0.44, 0.49, 0.64), Color(0.7, 0.74, 0.86)],  # +15 % after S1 review (🧪)
 	Place.FOREST: [Color(0.44, 0.46, 0.55), Color(0.66, 0.68, 0.76)],
 	Place.TAVERN: [Color(0.86, 0.74, 0.62), Color(0.96, 0.88, 0.8)],
 }

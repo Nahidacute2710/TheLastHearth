@@ -104,14 +104,17 @@ func test_ground_slam_shakes_only_when_the_option_allows() -> void:
 	_attack_special_ready(body)
 	_set_level(GameSettings.SHAKE_LIGHT)
 	check(body.use_special(Vector2.RIGHT), "slam again")
-	var light: float = await _max_offset(1.0)
+	var light_offset: float = await _max_offset(1.0)
+	var light: float = _shaker().peak_size
 	check(light > 0.0 and light <= ScreenShake.amplitude(GameSettings.SHAKE_LIGHT, 1.0), "Light: a small shake (%s px)" % light)
+	check(light_offset <= ScreenShake.amplitude(GameSettings.SHAKE_LIGHT, 1.0), "Light never moves past its size (%s px)" % light_offset)
 	await wait(0.5)
 	check_eq(_camera().offset, Vector2.ZERO, "camera back at rest")
 	_attack_special_ready(body)
 	_set_level(GameSettings.SHAKE_STRONG)
 	check(body.use_special(Vector2.RIGHT), "slam a third time")
-	var strong: float = await _max_offset(1.0)
+	await _max_offset(1.0)
+	var strong: float = _shaker().peak_size
 	check(strong > light, "Strong shakes more (%s > %s px)" % [strong, light])
 
 

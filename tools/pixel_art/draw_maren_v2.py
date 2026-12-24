@@ -131,6 +131,10 @@ HEAD_HURT = {
 HEAD_HURT["up"] = HEAD["up"]
 # Ponytail behind the head (it swings with a little lag like the scarf).
 PONY = {
+    # front/back (fix after S1 review): the ponytail swings behind the head, lagging the body
+    "up": [P([".HH.", ".Hh.", ".HH.", ".hH.", "..h."]), P([".HH..", "..Hh.", "..HH.", "...hH", "....h"]),
+           P(["..HH.", ".hH..", ".HH..", "hH...", "h...."])],
+    "down": [P(["H", "h"]), P(["H.", ".h"]), P([".H", "h."])],
     "side": [P(["HH.", "HhH", ".Hh", ".HH"]), P(["HH..", "HhHH", ".HhH", "..H."]), P([".HH", "HhH", "Hh.", "HH."])],
 }
 
@@ -321,7 +325,7 @@ DUST = P(["..x..x..", ".x.y..x.", "z..yy..z", ".zz..zz."])
 # ------------------------------------------------------------------------------- the poses
 def body(d, *, bob=0, legs=("stand", "stand"), arms=("hang", "hang"), tail=0, pony=0,
          head=None, lean=0, tool=None, tool_at=(0, 0), tool_front=True, smear=None, smear_at=(0, 0),
-         back_pick=True, extra=None, squash=0):
+         back_pick=True, extra=None, squash=0, arm_dy=(0, 0)):
     """One key pose. bob moves head+torso (+ down), lean shifts the upper body sideways."""
     layers = []
     head_c = head or HEAD[d]
@@ -370,14 +374,23 @@ def body(d, *, bob=0, legs=("stand", "stand"), arms=("hang", "hang"), tail=0, po
                 layers.append((PICK_D, tx + 1, ty - 3))
             tails = TAIL_UP[tail]
             layers.append((tails, tx + 5, ty + 2))
+            pony_c = PONY["up"][pony % 3]
+            layers.append((pony_c, hx + 3, hy + 7))
         else:
             layers.append((LANTERN, tx + 10, ty + 10))
         layers.append((head_c, hx, hy))
         left, right = ARM[arms[0]], ARM[arms[1]]
-        ly = ty + 2 - (left.h - 10 if arms[0] == "up" else 0) - (9 if arms[0] == "up" else 0)
-        ry = ty + 2 - (9 if arms[1] == "up" else 0)
-        layers.append((left, tx - 2, ly))
-        layers.append((right, tx + 13, ry, True))
+        ly = ty + 2 - (left.h - 10 if arms[0] == "up" else 0) - (9 if arms[0] == "up" else 0) + arm_dy[0]
+        ry = ty + 2 - (9 if arms[1] == "up" else 0) + arm_dy[1]
+        # front/back walk: the forward arm swings in and up, the back arm out (a 1 px read of the swing)
+        swing = {"fwd": (1, -1), "back": (-1, 0)}
+        lx, lyo = swing.get(arms[0], (0, 0))
+        rx, ryo = swing.get(arms[1], (0, 0))
+        if d == "down":
+            pony_c = PONY["down"][pony % 3]
+            layers.insert(0, (pony_c, hx + 10, hy + 7))
+        layers.append((left, tx - 2 + lx, ly + lyo))
+        layers.append((right, tx + 13 - rx, ry + ryo, True))
     if tool is not None and tool_front:
         layers.append((tool, tool_at[0], tool_at[1]))
     if smear is not None:
@@ -389,7 +402,10 @@ def body(d, *, bob=0, legs=("stand", "stand"), arms=("hang", "hang"), tail=0, po
 
 
 def idle(d):
-    return [body(d, tail=0, pony=0), body(d, tail=0, pony=0), body(d, bob=1, tail=1, pony=1), body(d, bob=1, tail=0, pony=0)]
+    # breathing: chest and shoulders rise 1 px (bob -1), the arms catch up a frame later,
+    # scarf and ponytail settle after the body
+    return [body(d, tail=0, pony=0), body(d, bob=-1, arm_dy=(1, 1), tail=0, pony=0),
+            body(d, bob=-1, tail=1, pony=0), body(d, bob=0, arm_dy=(-1, -1), tail=1, pony=0)]
 
 
 def walk(d):
@@ -414,16 +430,18 @@ def walk(d):
     seq = [
         (("stand", "lift"), 0, ("fwd", "back")),
         (("stand", "lift"), 1, ("fwd", "back")),
-        (("stand", "stand"), 0, ("hang", "hang")),
+        (("stand", "stand"), 0, ("fwd", "back")),
         (("stand", "stand"), -1, ("hang", "hang")),
         (("lift", "stand"), 0, ("back", "fwd")),
         (("lift", "stand"), 1, ("back", "fwd")),
-        (("stand", "stand"), 0, ("hang", "hang")),
+        (("stand", "stand"), 0, ("back", "fwd")),
         (("stand", "stand"), -1, ("hang", "hang")),
     ]
-    tails = [1, 2, 2, 1, 1, 2, 2, 1]
-    for (legs, bob, arms), tl in zip(seq, tails):
-        frames.append(body(d, legs=legs, bob=bob, arms=arms, tail=tl))
+    # scarf end and ponytail swing to the side of the leg that just pushed off, one frame late
+    tails = [0, 1, 1, 1, 0, 2, 2, 2] if d == "up" else [0, 1, 2, 1, 0, 1, 2, 1]
+    ponies = [0, 1, 1, 1, 0, 2, 2, 2]
+    for (legs, bob, arms), tl, pn in zip(seq, tails, ponies):
+        frames.append(body(d, legs=legs, bob=bob, arms=arms, tail=tl, pony=pn))
     return frames
 
 

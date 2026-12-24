@@ -11,6 +11,10 @@ const DURATION: float = 0.26
 ## How often the offset jumps to a new spot (a 60 Hz jitter reads as blur).
 const STEP_TIME: float = 1.0 / 30.0
 
+## Largest jitter size (px) the current or last shake reached; tests read it because the random,
+## pixel-rounded offset can land on 0 on any frame (TECH-011).
+var peak_size: float = 0.0
+
 var _camera: Camera2D = null
 var _left: float = 0.0
 var _strength: float = 0.0
@@ -39,6 +43,7 @@ func shake(strength: float) -> void:
 	_strength = maxf(_strength * _left / DURATION, clampf(strength, 0.0, 1.0))
 	_left = DURATION
 	_step_left = 0.0
+	peak_size = 0.0
 
 
 func is_shaking() -> bool:
@@ -60,6 +65,7 @@ func _process(delta: float) -> void:
 		return
 	_step_left = STEP_TIME
 	var size: float = amplitude(GameSettings.shake_level, _strength) * (_left / DURATION)
+	peak_size = maxf(peak_size, size)
 	_camera.offset = Vector2(roundf(_rng.randf_range(-size, size)), roundf(_rng.randf_range(-size, size)))
 
 

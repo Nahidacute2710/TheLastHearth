@@ -7,7 +7,7 @@ key poses; edit the .pxl files by hand afterwards (--force overwrites hand edits
 - Ash Bat: a Hollow thing (cold body, cold eyes), wings torn with burnt holes edged in ember red.
   Drawn facing the viewer (one direction: it is symmetric).
 - Coal Beetle: shell of coal plates, smouldering cracks between them (warm: it is coal, not a
-  Hollow body). Top-down: down drawn by hand, up and side are exact quarter turns of it.
+  Hollow body). Down and side drawn by hand; up is the half turn of down (seen from above).
 """
 import os
 import sys
@@ -198,6 +198,61 @@ def beetle(gait=0, *, heat=0, dy=0, flash=False, squash=0, shake=0, turns=0):
     return c
 
 
+# Side view, drawn by hand (fix after S1 review: no quarter turn). Facing right, the domed shell
+# seen from the side, lit from the top-left: highlight plates on the upper left, the far side and
+# underside in shadow; cracks glow across the plates; the head with an ember eye in front.
+BEETLE_SIDE = P([
+    "........kkKKKKKKkk........",
+    "......kKhhhcCCCCCKk.......",
+    ".....kKhhcCCCeCCCCKk......",
+    "....kKhcCCCCReCCCCCKk.....",
+    "...kKhcCCCCCeCCCCCCCKk....",
+    "...KhcCCCRRCECCCCRCCCKnn..",
+    "..kKcCCCCCCeCCCCCReCCKNNn.",
+    "..KcCCCCCCCeCCCCCCCCCKNEN.",
+    "..KcCCReCCCECCCCCCCCKKNNNn",
+    "..kKcCCCCCCeCCCCCCCKKnNNn.",
+    "...kKKcCCCCCeCCCCKKKk.nn..",
+    "....kkKKKKKKKKKKKKkk......",
+])
+SIDE_LEG = {0: P(["K..", ".K.", ".KK"]), 1: P(["..K", ".K.", "KK."])}
+
+
+def beetle_side(gait=0, *, heat=0, dy=0, flash=False, squash=0, shake=0):
+    body = BEETLE_SIDE.copy()
+    if heat > 0:
+        body.recolor(SMOULDER_HOT)
+    elif heat < 0:
+        body.recolor(SMOULDER_OUT)
+    x0, y0 = 11 + shake, 30 + dy
+    layers = []
+    for i, lx in enumerate((6, 11, 16)):  # far legs, darker, behind the body
+        far_leg = SIDE_LEG[(gait + i + 1) % 2].copy()
+        far_leg.recolor({pal.ASH_BLACK: pal.NIGHT})
+        layers.append((far_leg, x0 + lx + 2, y0 + 10))
+    layers.append((body, x0, y0 + squash))
+    for i, lx in enumerate((5, 10, 15)):
+        layers.append((SIDE_LEG[(gait + i) % 2], x0 + lx, y0 + 11))
+    c = fv.compose(layers)
+    if flash:
+        c.recolor({pal.SLATE: pal.STONE_LIGHT, pal.STONE_COLD: pal.SLATE})
+    fv.rim_light(c, {pal.SHADOW_PURPLE: pal.STONE_COLD, pal.NIGHT: pal.STONE_COLD}, -1)
+    fv.selective_outline(c, DARK, pal.NIGHT)
+    c.shadow(24, 45, 11, 1)
+    return c
+
+
+def beetle_side_anims():
+    return {
+        "idle": [beetle_side(0), beetle_side(0, heat=1), beetle_side(0), beetle_side(0, heat=-1)],
+        "walk": [beetle_side(0), beetle_side(1, dy=-1), beetle_side(0), beetle_side(1, dy=-1)],
+        "windup": [beetle_side(0, heat=1, squash=1), beetle_side(1, heat=1, squash=1, shake=-1), beetle_side(0, heat=1, squash=1, shake=-2)],
+        "attack": [beetle_side(0, heat=1, shake=2), beetle_side(1, heat=1, shake=3), beetle_side(0, heat=1, shake=2)],
+        "hurt": [beetle_side(0, flash=True, shake=-1), beetle_side(1)],
+        "stunned": [beetle_side(0, heat=-1, shake=1), beetle_side(0, heat=-1, shake=-1)],
+    }
+
+
 def beetle_down(t=0):
     anims = {
         "idle": [beetle(0, turns=t), beetle(0, heat=1, turns=t), beetle(0, turns=t), beetle(0, heat=-1, turns=t)],
@@ -255,14 +310,14 @@ def main():
     pxl = PxlFile("ASSET-013 enm_coal_beetle_v2", "sheet", "the-last-hearth/assets/enemies/coal_beetle/enm_coal_beetle_v2", (48, 48))
     pxl.fps = ["walk=10", "death=12"]
     down = beetle_down()
-    dirs = {"down": down, "up": beetle_down(2), "side": beetle_down(3)}
+    dirs = {"down": down, "up": beetle_down(2), "side": beetle_side_anims()}
     for action in down:
         for d in ("down", "up", "side"):
             for i, c in enumerate(dirs[d][action]):
                 pxl.add(f"{action} {d} {i}", c)
     for i, c in enumerate(beetle_death()):
         pxl.add(f"death - {i}", c)
-    pxl.save(BEETLE_OUT, "ASSET-013 Coal Beetle, Phong cách v2 (48x48). down by hand; up/side = quarter turns.")
+    pxl.save(BEETLE_OUT, "ASSET-013 Coal Beetle, Phong cách v2 (48x48). down and side by hand; up = half turn of down (top-down, symmetric).")
     print(f"wrote {BEETLE_OUT}")
 
 
