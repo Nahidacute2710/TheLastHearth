@@ -472,6 +472,14 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - `SceneLight` (`scenes/effects/scene_light.gd`, CanvasModulate do `Level._ready` thêm): môi trường theo nơi (Mỏ/Rừng/Quán) và Cài đặt `display/brighter`; gắn `HipLantern` (PointLight2D) vào Maren; đẩy `Vfx.set_emissive_boost()`. `SceneTint` của boss tạm thay nó. Cảnh báo, chữ, lửa: `Vfx.make_unshaded()`.
 - `BodyFlakes` (CPUParticles2D con của ArtSprite) theo `ArtStyle.BODY_FLAKES`. `Vfx.dose()` (1,8 ở v2) cho cỡ hiệu ứng.
 
+### Chữ, camera và thân boss (A9, 2026-12-24)
+
+- `ThoughtBand` (trong `UILayer`): mọi lời Maren nói thầm, một câu một lúc, ở dải cố định đáy màn hình. Chữ báo cơ chế dùng `WorldText.over(target, ...)`, bám phía trên hình của mục tiêu.
+- `FightCamera`: khi có boss trong nhóm `framed_boss`, trượt dọc để cả boss và Maren nằm giữa thanh máu và dải lời. Ngoài mép bản đồ là màu `BEYOND`.
+- `BossEnemy.art_phase()`: trả 2 hoặc 3 thì `SpriteAnimator` dùng animation `<action>_p<N>`; khi đó không phủ `PHASE2_COLOR`. `art_action()` cho động tác riêng (`charge`, `sweep`, `roar`, `howl`, `flipped`).
+- `AshFog` vẽ boss nổi trên sương khi chân ở trong vùng sáng còn đầu ở ngoài.
+- Node tự vẽ phải lấy ảnh qua `ArtStyle.sprite_frames()` / `ArtStyle.texture()` (giữ trong bộ nhớ). `load()` ngay trong `_draw` làm ảnh bị giải phóng, hiện thành ô trắng.
+
 ## 11. Hiệu năng (mục tiêu)
 
 - 60 FPS ổn định trên máy tầm thấp (GPU tích hợp).
@@ -514,3 +522,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-18 | — | Mục 9.2: preset xuất Windows `windows_demo` / `windows_full_debug` (Lô Hoàn Thiện P4) |
 | 2026-12-24 | — | Art S3: `TavernDecor`, `MineFloorDressing` (mục 10) |
 | 2026-12-24 | — | Mục 6.20: Tàn Tích (C6) |
+| 2026-12-24 | — | Mục 10: `ThoughtBand`, `FightCamera`, `art_phase()` (A9) |

@@ -28,11 +28,26 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | Đốm Tro | Mặt đau khổ (hốc mắt trũng, miệng há), lửa lạnh rách mép, mẩu lửa bứt bay | `draw_demo_enemies_v2.py` |
 | Mỏ tầng 2 | Đường ray goòng mỗi phòng, vũng nước phản sáng, hơi lạnh phả từ chân tường (tối đa 4 vòi gần camera), than lấp lánh ở vỉa và tường; vệt than trong tile sáng hơn | `scenes/dungeon/mine/mine_floor_dressing.gd`, `draw_mine_tiles_f2.py` |
 
-## Chưa vẽ (ngoài demo hoặc để sau)
+## A9 ✅ LÀM XONG (2026-12-24, chờ duyệt)
 
-- Bản đầy đủ: Thợ Săn Tro, 3 nhân viên (đang vẽ bằng code), quái và đồ vật Rừng Tro, tileset rừng, Quản Đốc Rỗng (boss 96), Lão Gạc Tro, 3 mini-boss rừng, lò than boss.
-- Mỏ tầng 3 dùng tileset tầng 1.
-- Quán chưa có đêm thật (ảnh "quán tối" trong báo cáo S2 là dàn dựng).
+| Phần | Nội dung | Script / file |
+|---|---|---|
+| Sửa C6 | Dải lời Maren, chữ báo trên đầu mục tiêu, camera đánh boss, pha 3 Chủ Lễ bớt cháy, đoàn rước giãn hàng, TECH-013 | `thought_band`, `fight_camera.gd`, `test_screen_text.gd` |
+| Đồ vật còn tạm | Khoảng 53 hình: bàn thờ Lời Thì Thầm, tờ tài liệu, thang máy, cổng, công tắc, lò than boss, đồ vật Rừng Tro (đèn lồng, cây khô, lửa trại, nhựa, bụi quả) | `draw_a9_props.py` |
+| 2a Mỏ tầng 3 | `tls_mine_f3`; Bọ Mẹ Than (80, có khung lật ngửa); Quản Đốc Rỗng (96, 3 pha, quét, húc) | `draw_a9_tiles.py`, `draw_mine3_bosses.py` |
+| 2b Rừng Tro | `tls_forest_f1/f2/f3`; Sói Tro, Gốc Rễ Rỗng (48); Sói Đầu Đàn, Gốc Rễ Cổ Thụ, Đom Đóm Mẹ (80); Lão Gạc Tro (96, 3 pha, lao, gầm) | `draw_a9_tiles.py`, `draw_forest_beasts.py` |
+| 2c Người | Thợ Săn Tro, Brenna, Pip, Lão Odo, thùng hàng của Odo | `draw_villagers_v2.py` |
+
+## Còn vẽ bằng code (cố ý, là hiệu ứng hoặc dấu hiệu, không phải đồ vật)
+
+- Vùng cảnh báo đòn, vòng gọi bầy, đường rễ, vệt của Lão Gạc, vòng lửa, vùng cháy, bóng đá rơi.
+- Số sát thương, dấu "mới", thanh tiến độ bếp, chữ khắc cửa Ấn Hội, vết nứt hầm, sương Rừng Tro, mặt trăng ở câu đố ánh trăng.
+
+## Còn thiếu hoặc yếu
+
+- Quán chưa có đêm thật.
+- Âm thanh mới từ các lô trước vẫn là tạm.
+- Nhân viên và khách chỉ có động tác đứng/làm việc; Pip đi 4 hướng nhưng không có khung cúi đặt món.
 
 ## Để sau (chủ dự án ghi khi duyệt S3, 2026-12-24)
 
@@ -47,3 +62,4 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | 2026-12-24 | Tạo file: S1 duyệt, S2 làm xong |
 | 2026-12-24 | S3: lỗi nhuộm đỏ, quán bày biện, mini-boss, Đốm Tro, Mỏ tầng 2 |
 | 2026-12-24 | S3 duyệt; thêm danh sách để sau |
+| 2026-12-24 | A9: sửa hiển thị C6, đồ vật còn tạm, Mỏ tầng 3, Rừng Tro, Thợ Săn Tro và nhân viên |

@@ -324,6 +324,17 @@ Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*
 | ASSET-143 | Boss Chủ Lễ Rỗng | 96×96 | 3 pha dùng chung một bộ khung |
 | ASSET-144 | 6 SFX tạm (`sfx_rite_note_*`, `sfx_name_whisper`, `sfx_statue_scrape`) | wav | Placeholder tạo bằng code |
 
+### 8.15 Khu cũ v2 (A9, vẽ bằng code, 2026-12-24, 🧪 chờ duyệt)
+
+| ID | Asset | Kích thước | Ghi chú |
+|---|---|---|---|
+| ASSET-145 | `tls_mine_f3`, `tls_forest_f1/f2/f3` | 16×16/ô | Cùng bố cục atlas với `tls_mine` |
+| ASSET-146 | Đồ vật còn hình tạm (`draw_a9_props.py`) | theo vật | Khoảng 53 hình, gồm bàn thờ, tờ tài liệu, đèn lồng, cây khô, lửa trại |
+| ASSET-147 | `enm_ash_wolf_v2`, `enm_hollow_root_v2` | 48×48 | |
+| ASSET-148 | `enm_brood_mother_v2`, `enm_ash_alpha_v2`, `enm_elder_root_v2`, `enm_mother_wisp_v2` | 80×80 | Bọ Mẹ có `flipped`, Sói Đầu Đàn có `howl` |
+| ASSET-149 | `enm_hollow_foreman_v2`, `enm_ash_antler_v2` | 96×96 | 3 pha: hậu tố `_p2`, `_p3` |
+| ASSET-150 | `chr_ash_hunter_v2`, `chr_brenna_v2`, `chr_pip_v2`, `chr_odo_v2`, `env_supply_crate_1..3` | 48×48 / theo vật | |
+
 ## 9. Quy trình import và thay placeholder (VS-B)
 
 **Nguyên tắc:** thay ảnh không sửa code gameplay. Code chỉ biết node `Sprite` (Sprite2D) để tô màu (lấy đà, trúng đòn, choáng) và xoay (chết); art nằm ở **node con** của nó, nên thừa hưởng màu và góc xoay.
@@ -366,3 +377,4 @@ Gắn vào game không sửa scene: `ArtSwapper` (node trong Main) phủ art m�
 | 2026-11-27 | 0.1 | Bản khởi tạo |
 | 2026-11-27 | 0.2 | Chốt file nguồn art ngoài `res://`; ghi nhận quyết định chưa dùng Git LFS và điều kiện xem xét lại |
 | 2026-12-24 | — | Mục 8.14 Tàn Tích C6 (ASSET-139…144) |
+| 2026-12-24 | — | Mục 8.15 khu cũ v2 (ASSET-145…150) |

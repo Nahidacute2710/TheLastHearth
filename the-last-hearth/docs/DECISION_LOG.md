@@ -450,3 +450,9 @@
 | 2026-12-24 | A9.1 | Pha 3 Chủ Lễ: lửa sau lưng chuyển sang màu than đỏ, tối hơn áo; quầng sáng năng lượng 1,0 → 0,5, bán kính 150 → 130 🧪. | Ánh sáng cộng dồn làm cháy trắng áo và mặt. |
 | 2026-12-24 | A9.1 | Đoàn rước: cách nhau 26 px (hàng ngang) hoặc 40 px (hàng dọc) thay cho 16; khi thức, hai người gần hơn 20 px tách nhau 16 px/s 🧪. Máu, sát thương, tốc độ không đổi. | Thân vẽ rộng khoảng 20 px, cao 38 px. |
 | 2026-12-24 | A9.1 | Trứng Bọ Mẹ cần 10 px sàn trống mới đặt; cạnh cột thì xoay chỗ hoặc lại gần Bọ Mẹ. | Sửa TECH-013. |
+| 2026-12-24 | A9.2 | Boss có 3 pha thì thân vẽ khác nhau theo pha (`art_phase()`, animation đuôi `_p2`/`_p3`) thay cho phủ màu đỏ; lớp nung nóng khi vào pha chỉ còn nhuộm nhẹ ở v2 🧪. | Phủ màu làm mất chi tiết; đọc được pha từ chính cơ thể boss. |
+| 2026-12-24 | A9.2 | Quản Đốc: mũ quản đốc, sổ ca trên tay, lò than có ống khói trên lưng; pha 2 mở sổ, đèn mũ sáng lạnh, ngực nứt; pha 3 ống khói phụt lửa, xẻng nung đỏ, áo rách lộ xương sườn. Lão Gạc: gạc xương than ở ngọn; pha 2 gạc cháy, pha 3 gãy một bên gạc, bờm bốc lửa. | Theo yêu cầu lô A9, mỗi boss một dấu hiệu riêng. |
+| 2026-12-24 | A9.2 | Tileset: Mỏ tầng 3 đá đen mạch than cháy; rừng tầng 1 lá tro xám nâu, tầng 2 nhựa hổ phách và rễ, tầng 3 xanh lạnh ánh trăng. | Mỗi tầng nhận ra ngay từ nền. |
+| 2026-12-24 | A9.2 | Trong Rừng Tro, boss có chân trong vùng sáng mà đầu ở ngoài thì vẽ nổi trên sương. Chân trong tối vẫn ẩn như cũ. | Thân 80–96 px bị sương cắt đôi. Không đổi tầm nhìn. |
+| 2026-12-24 | A9.2 | Khi camera đánh boss thấy ra ngoài bản đồ, phần ngoài là màu tối chứ không xám. | Vệt xám trông như lỗi. |
+| 2026-12-24 | A9.2 | Nhân viên vẫn tự vẽ (`StaffMember._draw`) nhưng lấy khung từ art v2; món Pip bưng nằm trên khay giơ cao. | Giữ nguyên hành vi, vị trí và va chạm. |

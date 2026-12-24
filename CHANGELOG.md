@@ -2,6 +2,13 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — A9: sửa C6 và art v2 cho khu cũ (2026-12-24)
+
+Không đổi số liệu, hitbox, gameplay, demo.
+- Sửa toàn game: lời Maren nằm trên dải cố định dưới màn hình; chữ báo cơ chế bám trên đầu mục tiêu; camera đánh boss luôn thấy trọn boss; boss cao không bị sương Rừng Tro cắt đôi.
+- Sửa Tàn Tích: pha 3 Chủ Lễ Rỗng hết cháy trắng, Dân Rỗng đi rước giãn hàng. Mỏ 3-06: trứng Bọ Mẹ không còn nở trong cột (TECH-013).
+- Vẽ v2: Mỏ tầng 3, Bọ Mẹ Than, Quản Đốc Rỗng 3 pha; 3 tầng Rừng Tro, Sói Tro, Gốc Rễ Rỗng, 3 mini-boss rừng, Lão Gạc Tro 3 pha; Thợ Săn Tro, Brenna, Pip, Lão Odo; khoảng 53 đồ vật còn hình tạm.
+
 ## [Chưa phát hành] — C6: Khu 3 Tàn Tích (2026-12-24)
 
 Demo (Mỏ tầng 1–2, giá, nhịp) và số liệu khu cũ không đổi. Khu chỉ có ở bản đầy đủ.
