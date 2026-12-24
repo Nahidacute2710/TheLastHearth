@@ -136,7 +136,7 @@ WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
 WEAPON_RACK_EQUIPPED,In hand,Đang cầm
 WEAPON_RACK_EQUIP,Take in hand,Cầm tay
 WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
-WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Each has its own special on the right mouse button.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Mỗi vũ khí có một đòn đặc biệt riêng ở chuột phải."
+WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry two into the mine, one in hand and one on your back. Each has its own special on the right mouse button.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang 2 cái, một cầm tay, một đeo lưng. Mỗi vũ khí có một đòn đặc biệt riêng ở chuột phải."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
 PROMPT_FORGE,Use the forge,Dùng lò rèn
 FORGE_TITLE,Forge,Lò Rèn
@@ -192,7 +192,7 @@ COOK_STASH_FULL,Stash full,Kho đầy
 COOK_BUSY,Cooking…,Đang nấu…
 COOK_LOCKED_NAME,???,???
 COOK_LOCKED,Defeat the Hollow Foreman to learn this dish,Hạ Quản Đốc Rỗng để học món này
-COOK_HINT,"Dishes go to the stash. Eat one per run (Tab) or serve it for gold.","Món ăn vào kho. Mỗi chuyến ăn 1 món (Tab), hoặc bán cho khách."
+COOK_HINT,"Dishes go to the stash. Eat one now (Tab), pack two for the trip, or serve them for gold.","Món ăn vào kho. Ăn 1 món trước khi đi (Tab), mang 2 món trong hộp cơm, hoặc bán cho khách."
 DIALOGUE_HINT,{next} to continue · {skip} to skip,{next} để tiếp · {skip} để bỏ qua
 KEY_CLICK,Click,Click
 DIALOGUE_SERVE,Serve {dish} (have {have}),Đưa {dish} (có {have})

@@ -162,9 +162,9 @@
 - **MVP:** ❌ (nhưng kiến trúc `GameState` phải chừa chỗ cho nó).
 - **✅ VS-E1 (chủ dự án chốt 2026-11-28, đã làm):** lò sưởi trong quán là Interactable, mở panel nhóm lửa. Tài nguyên **Than Hồng** (`ember_coal`) đào từ 3 vỉa than mỗi chuyến (L0; trước đó 2–3) (3 cú Cuốc Chim, rơi 2–3), theo luật túi/kho/chết như nấm. 5 cấp, giá lấy vàng + Than Hồng trong kho:
   - Cấp 2 (30 + 5): bếp nấu 2 bát một lần, nhanh hơn.
-  - Cấp 3 (80 + 10): thêm Lữ Khách thứ hai mỗi ngày.
-  - Cấp 4 (150 + 18): +1 máu tối đa vĩnh viễn.
-  - Cấp 5 (250 + 25, L0; trước đó 28): né lướt xa hơn.
+  - Cấp 3 (100 + 12, D1): đèn xuyên được cái lạnh ở cầu thang Mỏ tầng 1; thêm Lữ Khách thứ hai mỗi ngày.
+  - Cấp 4 (200 + 22, D1): +1 máu tối đa vĩnh viễn.
+  - Cấp 5 (340 + 30, D1): né lướt xa hơn; đèn xuyên được cái lạnh ở cầu thang Mỏ tầng 2 (hết demo).
   - Mỗi cấp mở 1 đoạn thư của người chủ cũ (`STORY_BIBLE.md` mục 2). Ánh lửa to và sáng dần theo cấp. Dữ liệu: `data/hearth/hearth_levels.tres`. Cấp và đoạn thư được lưu; Chơi mới về cấp 1.
   - **L0 (2026-12-04):** panel có nút **Đổi vàng lấy Than Hồng**: 15 vàng / 1 than 🧪, tối đa 3 lần mỗi ngày 🧪, than vào thẳng kho, số lần đã đổi trong ngày được lưu. Ẩn ở cấp tối đa. Đây cũng là chỗ tiêu vàng cho người chơi đào ít than. **Đã bỏ ở S0**, thay bằng Lò Rèn (mục 4.4).
 
