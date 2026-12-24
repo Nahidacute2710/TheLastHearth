@@ -149,7 +149,7 @@ func test_rock_is_blocked_by_walls_and_dodged() -> void:
 	var data: EnemyData = load("res://data/enemies/hollow_thrower.tres")
 	var rock: Node2D = (load(ROCK_SCENE) as PackedScene).instantiate() as Node2D
 	level().get_node("Entities").add_child(rock)
-	rock.call("launch", Vector2(40, 100), Vector2.LEFT, data, null)
+	rock.call("launch", Vector2(64, 100), Vector2.LEFT, data, null)  # the wall of 1-01 starts at x = 48
 	await wait(0.5)
 	check(not is_instance_valid(rock), "a rock thrown at a wall breaks on it")
 	# Dodge i-frames: the rock passes.
