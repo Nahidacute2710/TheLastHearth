@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 		if _pending_arrival_check < 0:
 			_check_arrival()
 	if SceneRouter.is_expedition(_level_id):
-		_bag_last = _totals(GameState.bag)
+		_bag_last = _carried()
 	_check_left -= delta
 	if _check_left > 0.0:
 		return
@@ -145,7 +145,7 @@ func _on_level_entered(level: Node) -> void:
 		_died_this_run = false
 		_menu_seen = false
 		_stash_at_departure = _totals(GameState.stash)
-		_bag_last = _totals(GameState.bag)
+		_bag_last = _carried()
 		_staff_mornings = GameState.staff.mornings
 		_run = {"start": _time, "damage": 0, "kills": 0, "rooms": {}, "hp_start": _player_hp(level), "area": String(_level_id)}
 	elif _level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _menu_seen:
@@ -162,7 +162,7 @@ func _end_run() -> void:
 ## After a death only quest items survive.
 func _check_arrival() -> void:
 	var stash: Dictionary = _totals(GameState.stash)
-	var bag: Dictionary = _totals(GameState.bag)
+	var bag: Dictionary = _carried()
 	var ids: Dictionary = {}
 	for source: Dictionary in [stash, bag, _stash_at_departure, _bag_last]:
 		for id: Variant in source:
@@ -469,6 +469,14 @@ func _problem(kind: StringName, data: Dictionary, key: String) -> void:
 	var entry: Dictionary = data.duplicate()
 	entry["kind"] = kind
 	logged.emit(&"problem", entry)
+
+
+## D1: the bag and the lunch box (dishes not eaten come home too).
+func _carried() -> Dictionary:
+	var totals: Dictionary = _totals(GameState.bag)
+	for dish: ItemData in GameState.lunchbox:
+		totals[String(dish.id)] = int(totals.get(String(dish.id), 0)) + 1
+	return totals
 
 
 static func _totals(inventory: Inventory) -> Dictionary:

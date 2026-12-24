@@ -25,9 +25,9 @@
 |---|---|---|---|
 | 1 | (bắt đầu) | Ngọn lửa le lói | 0 / 0 |
 | 2 | 30 vàng + 5 Than Hồng | Bếp nấu 2 bát một lần (4 nấm ra 2 bát), thời gian nấu × 0,6 | 30 / 5 |
-| 3 | **100 + 10** (D1; trước 80 + 10) | Thêm một Lữ Khách mỗi ngày (bàn thứ hai) | 130 / 15 |
-| 4 | **230 + 18** (D1; trước 150 + 18) | +1 máu tối đa vĩnh viễn (cộng dồn với Súp Nấm) | 360 / 33 |
-| 5 | **390 + 24** (D1; trước 250 + 25) | Né lướt xa hơn: tốc độ lướt × 1,45, cùng thời gian, cùng i-frame (khoảng 40 px thành 57 px) | 750 / 57 |
+| 3 | **120 + 10** (D1; trước 80 + 10) | Thêm một Lữ Khách mỗi ngày (bàn thứ hai) | 150 / 15 |
+| 4 | **250 + 18** (D1; trước 150 + 18) | +1 máu tối đa vĩnh viễn (cộng dồn với Súp Nấm) | 400 / 33 |
+| 5 | **430 + 24** (D1; trước 250 + 25) | Né lướt xa hơn: tốc độ lướt × 1,45, cùng thời gian, cùng i-frame (khoảng 40 px thành 57 px) | 830 / 57 |
 
 Giá cấp giữ nguyên như chủ dự án đặt. Chỉ chỉnh **giá Súp từ 15 lên 30 vàng** để khớp nhịp (xem mục 4).
 
@@ -215,8 +215,8 @@ Phần mỏ và demo **không đổi** (giá lửa 1–5, khách cũ, rèn 3 vũ
 
 | Chỗ tiêu | Vàng | Gỗ | Than | Lặp lại? |
 |---|---|---|---|---|
-| Lửa cấp 6 | 300 | 20 | 30 | một lần |
-| Lửa cấp 7 | 450 | 35 | 40 | một lần |
+| Lửa cấp 6 | 460 (trước D1: 300) | 20 | 30 | một lần |
+| Lửa cấp 7 | 490 (trước D1: 450) | 35 | 40 | một lần |
 | Rìu Tiều Phu + rèn 3 cấp | 120 + 360 | – | 66 | một lần |
 | Phòng sưởi (cấp 7) | – | ≤ 3/ngày | – | **mỗi ngày** (đổi lấy +8 vàng/phòng) |
 | Hầm Thịt Sói Hun Khói | – | 2/món | – | mỗi lần nấu |
