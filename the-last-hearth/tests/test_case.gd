@@ -71,6 +71,7 @@ func wait_physics(frames: int) -> void:
 ## Boots Main, starts a new game (tavern) and waits for the fade-in to finish.
 func start_main() -> Node:
 	InputGlyphs.using_gamepad = false
+	await _drop_main()
 	main = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	main.call("start_new_game")
@@ -78,9 +79,19 @@ func start_main() -> Node:
 	return main
 
 
+## A test that boots Main again (a loop over weapons) must not leave the first one running behind it.
+func _drop_main() -> void:
+	if main == null or not is_instance_valid(main):
+		return
+	main.queue_free()
+	main = null
+	await tree.process_frame
+
+
 ## Boots Main and stays on the main menu.
 func boot_to_menu() -> Node:
 	InputGlyphs.using_gamepad = false
+	await _drop_main()
 	main = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	await tree.process_frame

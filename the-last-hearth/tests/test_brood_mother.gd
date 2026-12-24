@@ -17,8 +17,9 @@ func test_brood_mother_moves() -> void:
 	await _run(boss, &"spit_fan")
 	await wait(0.8)
 	check(_lost() >= 1, "burning fan")
-	await wait(3.0)
+	# Safe before the pause: she keeps attacking, and a dead Maren would end the trip.
 	(player() as Player).call("set_god_mode", true)
+	await wait(3.0)
 	player().global_position = boss.global_position + Vector2(-70, 0)
 	await _run(boss, &"charge")
 	check(not boss.is_stunned() and not boss.flipped_over, "walls no longer stop her for you")
