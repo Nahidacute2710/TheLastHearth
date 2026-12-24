@@ -138,6 +138,7 @@ func _draw() -> void:
 		if tex != null:
 			draw_set_transform(at, 0.0, Vector2(-1.0 if facing == 2 else 1.0, 1.0))
 			draw_texture(tex, Vector2(-16, -42))
+			ArtStyle.record(self, tex, Rect2(Vector2(-16, -42), tex.get_size()))
 			draw_set_transform(Vector2.ZERO)
 		else:
 			draw_rect(Rect2(at + Vector2(-6, -24), Vector2(12, 26)), Color(0.7, 0.7, 0.74))

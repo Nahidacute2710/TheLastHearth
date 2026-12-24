@@ -23,6 +23,10 @@ func _ready() -> void:
 	var light: SceneLight = SceneLight.new()
 	light.place = SceneLight.place_of(self)
 	add_child(light)
+	# A10: Maren shows through whatever stands in front of her.
+	var glow: PlayerGlow = PlayerGlow.new()
+	add_child(glow)
+	glow.setup(_player, _entities)
 	_player.set_camera_limits(_get_room_rect_px())
 	_player.attack_landed.connect(_on_player_attack_landed)
 	_player.died.connect(_on_player_died)

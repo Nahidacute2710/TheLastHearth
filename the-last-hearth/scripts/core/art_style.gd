@@ -124,6 +124,9 @@ const ITEM_DIR: String = "res://data/items"
 const META_PLACEHOLDER_ICON: StringName = &"art_placeholder_icon"
 
 ## Live value of the "Đồ họa: Mới / Tạm" setting.
+## What a code-drawn figure last drew: {"frame": int, "pieces": [[Texture2D, Rect2], ...]}.
+const META_DRAWN: StringName = &"art_drawn"
+
 static var use_new: bool = true
 ## Which "Mới" style is shown (1 = Lô Art Thử Nghiệm, 2 = Phong cách v2). Not saved: Settings only
 ## knows Mới / Tạm, and Mới is LATEST_VERSION.
@@ -176,7 +179,19 @@ static func draw(item: CanvasItem, path: String, at: Vector2) -> bool:
 	if tex == null:
 		return false
 	item.draw_texture(tex, at)
+	record(item, tex, Rect2(at, tex.get_size()))
 	return true
+
+
+## Notes what `item` drew in this frame, so FigurePixels can tell what a code-drawn figure hides
+## (PlayerGlow). `tex` null = the whole rect.
+static func record(item: CanvasItem, tex: Texture2D, rect: Rect2) -> void:
+	var now: int = Engine.get_process_frames()
+	var drawn: Dictionary = item.get_meta(META_DRAWN, {})
+	if drawn.get("frame", -1) != now:
+		drawn = {"frame": now, "pieces": []}
+		item.set_meta(META_DRAWN, drawn)
+	(drawn["pieces"] as Array).append([tex, rect])
 
 
 ## Nine-slice: fills `rect` with the 48x48 art at `path` (16 px corners and edges, the middle
@@ -197,6 +212,7 @@ static func draw_patch(item: CanvasItem, path: String, rect: Rect2, tint: Color 
 					Rect2(Vector2(_patch_from(x, column, rect.size.x), from_y), piece), tint)
 			x += column
 		y += row
+	record(item, null, rect)
 	return true
 
 

@@ -102,6 +102,7 @@ func _draw_figure(at: Vector2) -> void:
 	if art != null:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if _art_flipped() else 1.0, 1.0))
 		draw_texture(art, ART_CORNER)
+		ArtStyle.record(self, art, Rect2(ART_CORNER, art.get_size()))
 		draw_set_transform(Vector2.ZERO)
 		return
 	draw_rect(Rect2(at + Vector2(-5, -14), Vector2(10, 14)), data.color)
