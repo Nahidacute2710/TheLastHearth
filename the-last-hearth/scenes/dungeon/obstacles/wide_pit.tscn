@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/dungeon/obstacles/ash_pit.gd" id="1_script"]
+
+[node name="WidePit" type="StaticBody2D"]
+script = ExtResource("1_script")
+min_bridge = 80.0

@@ -5,6 +5,9 @@ extends SkillObstacle
 const PIT_COLOR: Color = Color(0.08, 0.06, 0.06)
 const BUBBLE_COLOR: Color = Color(1.0, 0.45, 0.15, 0.8)
 
+## Only a bridge at least this long gets across (wide_pit.tscn needs the awakened one).
+@export var min_bridge: float = 0.0
+
 var _time: float = 0.0
 
 

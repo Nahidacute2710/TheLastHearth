@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scenes/tavern/staff_member.gd" id="29_staff_member"]
 [ext_resource type="Script" path="res://scenes/tavern/staff_server.gd" id="30_staff_server"]
 [ext_resource type="Script" path="res://scenes/tavern/tavern_decor.gd" id="31_decor"]
+[ext_resource type="Script" path="res://scenes/interactions/cellar_crack.gd" id="32_cellar_crack"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -46,6 +47,10 @@ texture = ExtResource("6_hatch")
 target_level = &"dungeon"
 target_spawn = &"entrance"
 prompt_key = &"PROMPT_ENTER_MINE"
+
+[node name="CellarCrack" type="Node2D" parent="FloorProps"]
+position = Vector2(688, 440)
+script = ExtResource("32_cellar_crack")
 
 [node name="Entities" type="Node2D" parent="."]
 unique_name_in_owner = true

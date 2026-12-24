@@ -16,6 +16,8 @@ const OBSTACLE_DIR: String = "res://scenes/dungeon/obstacles/%s.tscn"
 const HOOK_RING_SCENE: PackedScene = preload("res://scenes/dungeon/obstacles/hook_ring.tscn")
 ## Doorway size along / across the shared wall (px): 4 tiles wide, the two border walls deep.
 const DOORWAY: Vector2 = Vector2(32, 64)
+## C6.5: depth (px) of the obstacles that need an awakened skill (one Ash Step is 56, one Coal Bridge 64).
+const WIDE_DEPTH: Dictionary[StringName, float] = {&"wide_chasm": 88.0, &"wide_pit": 80.0}
 ## Hook rings sit this far into each room from the doorway (Móc Xích range is 112).
 const HOOK_RING_DEPTH: float = 40.0
 ## Chance of one variant per floor and day (MINE_LEVEL_DESIGN.md §1.5) 🧪.
@@ -222,6 +224,11 @@ func _fill_doorway(link: FloorLink, rubble: bool = false) -> void:
 		obstacle.name = "Obstacle_%s_%s" % [link.a, link.b]
 		obstacle.size = DOORWAY if direction.x != 0 else Vector2(DOORWAY.y, DOORWAY.x)
 		obstacle.position = centre
+		if WIDE_DEPTH.has(link.obstacle):
+			# Reaches into the far room, too deep for the plain skill.
+			var depth: float = WIDE_DEPTH[link.obstacle]
+			obstacle.size = Vector2(depth, DOORWAY.y) if direction.x != 0 else Vector2(DOORWAY.y, depth)
+			obstacle.position += Vector2(direction) * (depth - DOORWAY.x) * 0.5
 		var flag: StringName = link.open_flag()
 		obstacle.cleared.connect(func() -> void:
 			GameState.world.set_flag(flag)
@@ -275,7 +282,7 @@ func _station_spot(fallback: Vector2) -> Vector2:
 	if index < 0:
 		return fallback
 	for child: Node in _entities.get_children():
-		if child is ProcessionLamp and int(child.get_meta(&"room_index", -1)) == index:
+		if (child is ProcessionLamp or child is CampfireStation) and int(child.get_meta(&"room_index", -1)) == index:
 			return (child as Node2D).position + STATION_STEP
 	return fallback
 

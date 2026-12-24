@@ -750,3 +750,45 @@ CELEBRANT_OBLIVION_PROMPT,ROLL THROUGH THE ASH!,LĂN QUA SÓNG TRO!
 MAREN_HINT_RITE,"He needs all four fires. Don't let him finish reading.","Ông ta cần cả bốn ngọn lửa. Đừng để ông đọc xong."
 MAREN_HINT_ASH,"The ash makes me forget. Near the fire, I remember.","Tro làm mình quên. Đứng gần lửa thì nhớ lại."
 MAREN_HINT_NAMES,"That counting rhyme... coal, leaf, sap, flame. I have to call them back in the order he reads.","Bài đồng dao… than, lá, nhựa, lửa. Mình phải gọi lại theo đúng thứ tự ông ta đọc."
+TOAST_GATE_NEED_SEAL,A flame inside a circle is carved into the door. It wants a seal of the same shape.,Trên cửa khắc ngọn lửa trong vòng tròn. Nó cần một chiếc ấn cùng hình.
+TOAST_CART_TOO_HEAVY,"The chain holds, but the cart is too heavy to drag.","Xích móc được rồi, nhưng xe nặng quá, kéo không nổi."
+ITEM_AWAKENING,An ember stirs. It can be awakened at the Fire Altar.,Một Tàn Lửa cựa mình. Có thể thức tỉnh nó ở Bàn Thờ Lửa.
+SKILL_AWAKEN_TITLE,Awaken a skill for good (%d left),Thức tỉnh một kỹ năng vĩnh viễn (còn %d lần)
+SKILL_AWAKENED_LINE,Awakened: %s,Đã thức tỉnh: %s
+TOAST_SKILL_AWAKENED,%s is awake,%s đã thức tỉnh
+SKILL_CHAIN_HOOK_AWAKE,The chain can drag stuck carts out of the way.,Xích kéo được xe goòng mắc kẹt ra khỏi lối đi.
+SKILL_ASH_STEP_AWAKE,Press again right after the dash to dash once more. Two in a row cross a wide chasm.,Bấm lần nữa ngay sau khi lướt để lướt thêm một lần. Hai lần liền thì qua được khe vực rộng.
+SKILL_FIRE_EYE_AWAKE,The old letters of the Hearthkeepers can be read.,Đọc được chữ cổ của Hội Người Giữ Lửa.
+SKILL_COAL_BRIDGE_AWAKE,The bridge is half as long again. It spans wide pits.,"Cầu dài thêm một nửa, bắc qua được đầm rộng."
+SKILL_ROOT_TORCH_AWAKE,The torch burns for 12 s and turns the Fire Mirrors by itself.,Đuốc cháy 12 giây và tự xoay được Gương Lửa.
+FORGE_TEMPER_DESC,"Old plan of the Hearthkeepers: temper it in fire. Its look changes, not its strength.","Bản vẽ cũ của Hội: tôi vũ khí trong lửa. Chỉ đổi vẻ ngoài, không đổi sức mạnh."
+FORGE_TEMPER_BUTTON,Temper,Tôi lửa
+FORGE_TEMPERED,"Fully forged, tempered in fire.","Đã rèn tối đa, đã tôi lửa."
+FORGE_TEMPER_DONE,%s burns along its edge,%s rực lửa dọc lưỡi
+HEARTH_UNLOCK_8,The shard of Root Coal joins the fire: +1 max health,Mảnh Than Gốc nhập vào lửa: +1 máu tối đa
+DOC_ROOT_COAL_SHIPMENT,Root Coal Shipment Ledger,Sổ Giao Than Gốc
+DOC_ROOT_COAL_SHIPMENT_BODY,"Forty carts to the capital this month. Sixty the next. The Order pays without counting.
+Last line: ""They ask for more. We told them the vein is warm as a sleeping thing. They said: good.""","Tháng này bốn mươi xe về kinh đô. Tháng sau sáu mươi. Hội trả tiền mà không đếm.
+Dòng cuối: ""Họ đòi thêm nữa. Chúng tôi báo vỉa than ấm như một thứ đang ngủ. Họ bảo: tốt."""
+DOC_FOREST_ORDER,Order to Burn the Forest,Lệnh Đốt Rừng
+DOC_FOREST_ORDER_BODY,"Sealed with a flame inside a circle.
+""The rite needs the breath of the great trees. Burn from the edge inward. The rangers are not to be told why.""","Đóng dấu ngọn lửa trong vòng tròn.
+""Lễ cần hơi thở của những cây lớn. Đốt từ bìa rừng vào. Không cần cho người gác rừng biết lý do."""
+DOC_HEARTHKEEPER_CARVING_1,Hearthkeeper Carving: The First Rule,Khắc Đá Của Hội: Điều Thứ Nhất
+DOC_HEARTHKEEPER_CARVING_1_BODY,"""A fire remembers whoever feeds it. So feed it little, and every day.""
+Under it, scratched later: ""Little was not enough for us.""","""Lửa nhớ người nuôi nó. Vậy hãy nuôi từng chút, và nuôi mỗi ngày.""
+Bên dưới, ai đó cào thêm sau này: ""Từng chút thì không đủ cho chúng ta."""
+DOC_HEARTHKEEPER_CARVING_2,Hearthkeeper Carving: The Last Rule,Khắc Đá Của Hội: Điều Cuối
+DOC_HEARTHKEEPER_CARVING_2_BODY,"""Never one fire for everyone. A village has many windows.""
+The stone is split across the word ""never"".","""Đừng bao giờ gom về một ngọn lửa cho tất cả. Một ngôi làng có nhiều ô cửa sổ.""
+Đá nứt ngang qua chữ ""đừng""."
+GUILD_CARVING_HIDDEN,"A smooth stone. The light catches something on it, then loses it.","Một phiến đá nhẵn. Ánh sáng bắt được gì đó trên mặt đá, rồi mất."
+GUILD_CARVING_DIM,"Letters glow in the stone, but Maren cannot read them.
+""The same hand as on the walls of the capital. Not yet.""","Chữ sáng lên trong đá, nhưng Maren không đọc được.
+""Cùng nét chữ trên những bức tường kinh đô. Chưa đọc được."""
+PROMPT_CELLAR_CRACK,Look at the crack,Xem vết nứt
+CELLAR_TITLE,Under the cellar stairs,Dưới chân cầu thang hầm
+CELLAR_BODY,"The stone at the foot of the stairs has split, and the crack glows orange. Warm air comes up. Far below, a fire is burning.
+""It was here all along. Under the inn.""","Phiến đá dưới chân cầu thang đã nứt, vết nứt sáng màu cam. Hơi ấm bốc lên. Dưới rất sâu có tiếng lửa cháy.
+""Nó vẫn ở đây suốt. Ngay dưới quán."""
+CELLAR_CLOSED,The way down is not open yet. To be continued in the next part of the story.,Đường xuống chưa mở. Câu chuyện sẽ tiếp tục ở phần sau.

@@ -176,9 +176,10 @@ PROP_SCRIPTS = {
     "valves": "res://scenes/dungeon/world/valve_puzzle.gd",
     "cart": "res://scenes/dungeon/world/cart_puzzle.gd",
     "miniboss": "res://scenes/dungeon/world/mini_boss_spawn.gd",
+    "carving": "res://scenes/dungeon/world/guild_carving.gd",
 }
 PROP_NODE_TYPES = {"chest": "StaticBody2D", "note": "StaticBody2D", "altar": "StaticBody2D", "lift": "StaticBody2D",
-                   "stairs": "StaticBody2D"}
+                   "stairs": "StaticBody2D", "carving": "StaticBody2D"}
 
 # --- the floors -----------------------------------------------------------------------------------
 # room id: (cell, base, [(char, x, y)...], [props...], flags)
@@ -277,7 +278,8 @@ FLOORS = {
                 "name_key": "MINIBOSS_BROOD_MOTHER", "grants": ["mem_mine_2"], "notes": ["MEM_MINE_2"],
                 **items(("ember", 8))})], {}),
             "3-07": ((1, 1), "cross", [("E", 6, 9)], [("altar", (12, 4), {}),
-                     ("note", (17, 12), {"flag_id": "doc_vael_carving_2", "title_key": "DOC_VAEL_CARVING_2"})], {}),
+                     ("note", (17, 12), {"flag_id": "doc_vael_carving_2", "title_key": "DOC_VAEL_CARVING_2"}),
+                     ("carving", (6, 1), {"flag_id": "doc_hearthkeeper_carving_1", "text_key": "DOC_HEARTHKEEPER_CARVING_1"})], {}),
             "3-08": ((2, 2), "open", [("E", 4, 3)], [("plates", (12, 8), {
                 "mode": 1, "flag_id": "puzzle_3_08", "reward_flag": "key_stone",
                 "part_offsets": [(-96, -40), (-48, 40), (0, -40), (48, 40), (96, -40)], "part_symbols": [0, 1, 2, 3, 4],
@@ -291,6 +293,10 @@ FLOORS = {
             # C5.3: places to come back to once the forest skills are known (MINE_LEVEL_DESIGN §5b).
             "3-P": ((0, 3), "nooks", [], [("chest", (12, 8), dict(items(("ember", 15), ("moss", 4))))], {"secret": True}),
             "3-R": ((3, 2), "open", [], [("note", (12, 7), {"flag_id": "relic_ysolde_note", "title_key": "RELIC_YSOLDE_NOTE"})], {"secret": True}),
+            # C6.5: behind the Guild Seal door (key_guild_seal, Ruins T1-12) and an awakened Chain Hook.
+            "3-V": ((-1, 1), "open", [], [("note", (12, 6), {"flag_id": "doc_root_coal_shipment", "title_key": "DOC_ROOT_COAL_SHIPMENT"}),
+                    ("chest", (6, 8), dict(items(("ember", 10))))], {}),
+            "3-C": ((3, 3), "nooks", [], [("chest", (12, 8), dict(items(("ember", 12))))], {"secret": True}),
         },
         "links": [
             ("3-01", "3-02", "OPEN", "", True), ("3-02", "3-03", "OPEN", "", True), ("3-03", "3-04", "OPEN", "", False),
@@ -300,6 +306,7 @@ FLOORS = {
             ("3-05", "3-09", "OPEN", "", False), ("3-09", "3-11", "SKILL", "ash_veil", False),
             ("3-11", "3-12", "KEY_GATE", "key_iron", True),
             ("3-09", "3-P", "SKILL", "ash_pit", False), ("3-08", "3-R", "SKILL", "dry_roots", False),
+            ("3-05", "3-V", "KEY_GATE", "key_guild_seal", False), ("3-10", "3-C", "SKILL", "stuck_cart", False),
         ],
         "key_sources": {"key_stone": "3-08"},
         "variants": ["collapse 3-08>3-10", "bats 3-05", "vein 3-03", "collapse 3-05>3-07"],

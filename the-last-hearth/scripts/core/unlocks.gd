@@ -23,9 +23,9 @@ const BLUEPRINT_PREFIX: String = "blueprint_"
 static func new_flag_for(grant: String) -> StringName:
 	if grant.begins_with(RECIPE_PREFIX):
 		return NEW_RECIPE
-	if grant.begins_with(BLUEPRINT_PREFIX):
+	if grant.begins_with(BLUEPRINT_PREFIX) or grant.begins_with("blueprint3_"):
 		return NEW_BLUEPRINT
-	if grant.begins_with("skill:"):
+	if grant.begins_with("skill:") or grant.begins_with("awakening_"):
 		return NEW_SKILL
 	if is_story_flag(grant):
 		return NEW_STORY

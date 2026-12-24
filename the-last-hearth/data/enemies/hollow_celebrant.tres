@@ -83,5 +83,5 @@ kill_toast_key = &"CELEBRANT_KILL"
 phases = Array[ExtResource("5_phase")]([SubResource("Resource_phase1"), SubResource("Resource_phase2"), SubResource("Resource_phase3")])
 combo_windups = PackedFloat32Array(0.7, 0.58, 0.9, 0.7)
 smash_width = 20.0
-first_kill_grants = PackedStringArray("mem_ruins_3", "root_coal_shard")
+first_kill_grants = PackedStringArray("mem_ruins_3", "root_coal_shard", "awakening_4")
 death_line_key = &"CELEBRANT_LINE_DEATH"

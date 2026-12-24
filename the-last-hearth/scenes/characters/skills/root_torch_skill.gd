@@ -5,6 +5,8 @@ extends SkillAction
 
 const MAX_RANGE: float = 96.0
 const BURN_TIME: float = 8.0
+## C6.5 awakened.
+const AWAKENED_BURN_TIME: float = 12.0
 const FIRE_RADIUS: float = 40.0
 const LIGHT_RADIUS: float = 96.0
 ## World layer (TECHNICAL_ARCHITECTURE §7) and how far from a wall the torch sticks.
@@ -20,7 +22,7 @@ func activate(direction: Vector2) -> bool:
 	var aim: Vector2 = direction if direction.length() > 0.5 else Vector2.RIGHT * MAX_RANGE
 	var wanted: Vector2 = player.global_position + aim.limit_length(MAX_RANGE)
 	torch = RootTorch.new()
-	torch.time_left = BURN_TIME
+	torch.time_left = AWAKENED_BURN_TIME if is_awakened() else BURN_TIME
 	torch.fire_radius = FIRE_RADIUS
 	torch.light_radius = LIGHT_RADIUS
 	torch.thrower = player

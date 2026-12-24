@@ -27,6 +27,11 @@ const RUINS_HEARTH_LEVEL: int = 7
 const RUINS_LETTER: StringName = &"LETTER_RUINS_OPEN"
 ## World flag set by the first Hollow Celebrant kill (opens the Root Coal Road, T3-12).
 const CELEBRANT_FLAG: StringName = &"celebrant_down"
+## C6.5 (RUINS_DESIGN.md §7.2): skills the Ruins can awaken: one more way to use them on the road.
+const AWAKENABLE: Array[StringName] = [&"chain_hook", &"ash_step", &"fire_eye", &"coal_bridge", &"root_torch"]
+## C6.5: price of tempering a weapon at the Forge 🧪.
+const TEMPER_GOLD: int = 200
+const TEMPER_COAL: int = 15
 const EMBER_COAL_ID: StringName = &"ember_coal"
 const DEMO_END_FLAG: StringName = &"demo_end_seen"
 ## C4 (MIGRATION.md §6): the demo goal = the Hollow Demolisher beaten (Iron Key) and the stairs of
@@ -290,7 +295,7 @@ func is_hearth_max_level() -> bool:
 
 ## Highest Hearth level offered now: 5 until the Ash Forest is unlocked, then 7 (R5).
 func get_hearth_level_cap() -> int:
-	return HEARTH_TABLE.offered_max_level(is_area_id_unlocked)
+	return HEARTH_TABLE.offered_max_level(is_area_id_unlocked, world.has)
 
 
 ## KINDLE_OK when the next level can be paid now, else the first reason it cannot
@@ -623,6 +628,64 @@ func record_celebrant_kill() -> bool:
 ## road, never more damage). Kept as world flag `awake_<skill>`.
 func is_skill_awakened(id: StringName) -> bool:
 	return world.has(StringName("awake_" + String(id)))
+
+
+## C6.5: awakenings won from the Ruins' mini-bosses and boss (world flags `awakening_1`..4), not spent.
+func get_awakenings_left() -> int:
+	var left: int = 0
+	for i: int in range(1, 5):
+		left += 1 if world.has(StringName("awakening_%d" % i)) else 0
+	for id: StringName in AWAKENABLE:
+		left -= 1 if is_skill_awakened(id) else 0
+	return maxi(left, 0)
+
+
+## Unlocked skills that can still be awakened.
+func get_awakenable_skills() -> Array[SkillData]:
+	var list: Array[SkillData] = []
+	for id: StringName in AWAKENABLE:
+		if skills.is_unlocked(id) and not is_skill_awakened(id):
+			list.append(SkillDB.get_skill(id))
+	return list
+
+
+func awaken_skill(id: StringName) -> bool:
+	if get_awakenings_left() <= 0 or not id in AWAKENABLE or not skills.is_unlocked(id) or is_skill_awakened(id):
+		return false
+	world.set_flag(StringName("awake_" + String(id)))
+	EventBus.skills_changed.emit()
+	EventBus.autosave_requested.emit()
+	return true
+
+
+## C6.5: a fully forged weapon whose old plan was found in the Ruins can be tempered in fire: only
+## its look changes (SwingTrail embers), never its numbers.
+func is_weapon_tempered(id: StringName) -> bool:
+	return world.has(StringName("tempered_" + String(id)))
+
+
+func can_temper(weapon: WeaponData) -> bool:
+	return owns_weapon(weapon.id) and get_next_upgrade(weapon) == null and not is_weapon_tempered(weapon.id) \
+			and world.has(StringName("blueprint3_" + String(weapon.id)))
+
+
+func get_temper_block(weapon: WeaponData) -> StringName:
+	if not can_temper(weapon):
+		return UPGRADE_MAX_LEVEL
+	if gold < TEMPER_GOLD:
+		return UPGRADE_NEED_GOLD
+	return UPGRADE_OK if stash.count_of(HEARTH_TABLE.cost_item) >= TEMPER_COAL else UPGRADE_NEED_EMBER
+
+
+func temper_weapon(weapon: WeaponData) -> bool:
+	if get_temper_block(weapon) != UPGRADE_OK:
+		return false
+	stash.remove(HEARTH_TABLE.cost_item, TEMPER_COAL)
+	add_gold(-TEMPER_GOLD)
+	world.set_flag(StringName("tempered_" + String(weapon.id)))
+	EventBus.weapon_upgraded.emit(weapon, get_weapon_level(weapon.id))
+	EventBus.autosave_requested.emit()
+	return true
 
 
 ## True when content tied to the area id (ItemData/RecipeData.requires_area) is offered: &"" or unlocked.

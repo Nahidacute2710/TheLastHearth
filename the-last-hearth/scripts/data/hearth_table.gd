@@ -90,9 +90,12 @@ func has_warm_rooms(level: int) -> bool:
 
 ## Highest level offered while `is_open` (a Callable taking an area id) says which areas are open:
 ## levels tied to a locked area, and every level after them, are not offered yet.
-func offered_max_level(is_open: Callable) -> int:
+## C6.5: the same for levels tied to a world flag (`has_flag`; none given = not set).
+func offered_max_level(is_open: Callable, has_flag: Callable = Callable()) -> int:
 	for data: HearthLevelData in levels:
 		if data.requires_area != &"" and not is_open.call(data.requires_area):
+			return data.level - 1
+		if data.requires_flag != &"" and not (has_flag.is_valid() and has_flag.call(data.requires_flag)):
 			return data.level - 1
 	return levels.size()
 

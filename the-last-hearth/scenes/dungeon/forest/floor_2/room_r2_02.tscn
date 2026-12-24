@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="3_hollow_root"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="4_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="5_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/guild_carving.gd" id="6_guild_carving"]
 
 [node name="ForestRoom_R2_02" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -28,3 +29,9 @@ position = Vector2(328, 140)
 
 [node name="Trunk1" parent="Entities" instance=ExtResource("5_ash_trunk")]
 position = Vector2(88, 152)
+
+[node name="Carving1" type="StaticBody2D" parent="Entities"]
+position = Vector2(200, 76)
+script = ExtResource("6_guild_carving")
+flag_id = &"doc_hearthkeeper_carving_2"
+text_key = &"DOC_HEARTHKEEPER_CARVING_2"

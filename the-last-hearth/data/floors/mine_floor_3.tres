@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_s.tscn" id="16_room_3_s"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_p.tscn" id="17_room_3_p"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_r.tscn" id="18_room_3_r"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_v.tscn" id="19_room_3_v"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/mine/floor_3/room_3_c.tscn" id="20_room_3_c"]
 
 [sub_resource type="Resource" id="Room_3_01"]
 script = ExtResource("2_room_data")
@@ -136,6 +138,22 @@ script = ExtResource("2_room_data")
 id = &"3-R"
 cell = Vector2i(3, 2)
 scene = ExtResource("18_room_3_r")
+is_boss = false
+is_secret = true
+
+[sub_resource type="Resource" id="Room_3_V"]
+script = ExtResource("2_room_data")
+id = &"3-V"
+cell = Vector2i(-1, 1)
+scene = ExtResource("19_room_3_v")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_C"]
+script = ExtResource("2_room_data")
+id = &"3-C"
+cell = Vector2i(3, 3)
+scene = ExtResource("20_room_3_c")
 is_boss = false
 is_secret = true
 
@@ -263,6 +281,22 @@ kind = 4
 obstacle = &"dry_roots"
 main = false
 
+[sub_resource type="Resource" id="Link_17"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-V"
+kind = 2
+key = &"key_guild_seal"
+main = false
+
+[sub_resource type="Resource" id="Link_18"]
+script = ExtResource("3_floor_link")
+a = &"3-10"
+b = &"3-C"
+kind = 4
+obstacle = &"stuck_cart"
+main = false
+
 [sub_resource type="Resource" id="Room_3_01"]
 script = ExtResource("2_room_data")
 id = &"3-01"
@@ -380,6 +414,22 @@ script = ExtResource("2_room_data")
 id = &"3-R"
 cell = Vector2i(3, 2)
 scene = ExtResource("18_room_3_r")
+is_boss = false
+is_secret = true
+
+[sub_resource type="Resource" id="Room_3_V"]
+script = ExtResource("2_room_data")
+id = &"3-V"
+cell = Vector2i(-1, 1)
+scene = ExtResource("19_room_3_v")
+is_boss = false
+is_secret = false
+
+[sub_resource type="Resource" id="Room_3_C"]
+script = ExtResource("2_room_data")
+id = &"3-C"
+cell = Vector2i(3, 3)
+scene = ExtResource("20_room_3_c")
 is_boss = false
 is_secret = true
 
@@ -505,13 +555,29 @@ a = &"3-08"
 b = &"3-R"
 kind = 4
 obstacle = &"dry_roots"
+main = false
+
+[sub_resource type="Resource" id="Link_17"]
+script = ExtResource("3_floor_link")
+a = &"3-05"
+b = &"3-V"
+kind = 2
+key = &"key_guild_seal"
+main = false
+
+[sub_resource type="Resource" id="Link_18"]
+script = ExtResource("3_floor_link")
+a = &"3-10"
+b = &"3-C"
+kind = 4
+obstacle = &"stuck_cart"
 main = false
 
 [resource]
 script = ExtResource("1_floor_data")
 number = 3
-rooms = Array[ExtResource("2_room_data")]([SubResource("Room_3_01"), SubResource("Room_3_02"), SubResource("Room_3_03"), SubResource("Room_3_04"), SubResource("Room_3_05"), SubResource("Room_3_06"), SubResource("Room_3_07"), SubResource("Room_3_08"), SubResource("Room_3_09"), SubResource("Room_3_10"), SubResource("Room_3_11"), SubResource("Room_3_12"), SubResource("Room_3_S"), SubResource("Room_3_P"), SubResource("Room_3_R")])
-links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13"), SubResource("Link_14"), SubResource("Link_15"), SubResource("Link_16")])
+rooms = Array[ExtResource("2_room_data")]([SubResource("Room_3_01"), SubResource("Room_3_02"), SubResource("Room_3_03"), SubResource("Room_3_04"), SubResource("Room_3_05"), SubResource("Room_3_06"), SubResource("Room_3_07"), SubResource("Room_3_08"), SubResource("Room_3_09"), SubResource("Room_3_10"), SubResource("Room_3_11"), SubResource("Room_3_12"), SubResource("Room_3_S"), SubResource("Room_3_P"), SubResource("Room_3_R"), SubResource("Room_3_V"), SubResource("Room_3_C")])
+links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13"), SubResource("Link_14"), SubResource("Link_15"), SubResource("Link_16"), SubResource("Link_17"), SubResource("Link_18")])
 entrance = &"3-01"
 stairs_down = &""
 variants = PackedStringArray("collapse 3-08>3-10", "bats 3-05", "vein 3-03", "collapse 3-05>3-07")

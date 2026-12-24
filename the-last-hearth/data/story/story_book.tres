@@ -179,6 +179,30 @@ section = 2
 title_key = &"RELIC_RUINS_BADGE"
 body_key = &"RELIC_RUINS_BADGE_BODY"
 
+[sub_resource type="Resource" id="Entry_27"]
+script = ExtResource("2_entry")
+id = &"doc_root_coal_shipment"
+title_key = &"DOC_ROOT_COAL_SHIPMENT"
+body_key = &"DOC_ROOT_COAL_SHIPMENT_BODY"
+
+[sub_resource type="Resource" id="Entry_28"]
+script = ExtResource("2_entry")
+id = &"doc_forest_order"
+title_key = &"DOC_FOREST_ORDER"
+body_key = &"DOC_FOREST_ORDER_BODY"
+
+[sub_resource type="Resource" id="Entry_29"]
+script = ExtResource("2_entry")
+id = &"doc_hearthkeeper_carving_1"
+title_key = &"DOC_HEARTHKEEPER_CARVING_1"
+body_key = &"DOC_HEARTHKEEPER_CARVING_1_BODY"
+
+[sub_resource type="Resource" id="Entry_30"]
+script = ExtResource("2_entry")
+id = &"doc_hearthkeeper_carving_2"
+title_key = &"DOC_HEARTHKEEPER_CARVING_2"
+body_key = &"DOC_HEARTHKEEPER_CARVING_2_BODY"
+
 [resource]
 script = ExtResource("1_script")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_17"), SubResource("Entry_18"), SubResource("Entry_19"), SubResource("Entry_20"), SubResource("Entry_21"), SubResource("Entry_22"), SubResource("Entry_23"), SubResource("Entry_24"), SubResource("Entry_25"), SubResource("Entry_26")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_17"), SubResource("Entry_18"), SubResource("Entry_19"), SubResource("Entry_20"), SubResource("Entry_21"), SubResource("Entry_22"), SubResource("Entry_23"), SubResource("Entry_24"), SubResource("Entry_25"), SubResource("Entry_26"), SubResource("Entry_27"), SubResource("Entry_28"), SubResource("Entry_29"), SubResource("Entry_30")])

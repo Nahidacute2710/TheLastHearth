@@ -4,6 +4,8 @@ extends SkillAction
 ## back to the bridge start and loses 1 health. Values 🧪 (SKILLS.md §3 #3).
 
 const LENGTH: float = 64.0
+## C6.5 awakened: long enough for a wide pit (AshPit.min_bridge).
+const AWAKENED_LENGTH: float = 96.0
 const WIDTH: float = 12.0
 const DURATION: float = 6.0
 const FALL_DAMAGE: int = 1
@@ -26,13 +28,17 @@ func activate(direction: Vector2) -> bool:
 	_start = player.global_position
 	for node: Node in get_tree().get_nodes_in_group(PIT_GROUP):
 		var pit: SkillObstacle = node as SkillObstacle
-		if pit != null and _covers(pit.get_rect()):
+		if pit != null and get_length() >= float(pit.get(&"min_bridge")) and _covers(pit.get_rect()):
 			covered.append(pit)
 			player.add_collision_exception_with(pit)
 	time_left = DURATION
 	EventBus.sfx_requested.emit(&"coal_bridge")
 	queue_redraw()
 	return true
+
+
+func get_length() -> float:
+	return AWAKENED_LENGTH if is_awakened() else LENGTH
 
 
 func is_active() -> bool:
@@ -77,7 +83,7 @@ func _end_bridge(cracks: bool) -> void:
 func _covers(rect: Rect2) -> bool:
 	var grown: Rect2 = rect.grow(WIDTH * 0.5)
 	var distance: float = 0.0
-	while distance <= LENGTH:
+	while distance <= get_length():
 		if grown.has_point(_start + _direction * distance):
 			return true
 		distance += 4.0
@@ -94,7 +100,7 @@ func _draw() -> void:
 		return
 	var heat: float = clampf(time_left / 2.0, 0.0, 1.0)
 	var color: Color = COOL_COLOR.lerp(HOT_COLOR, heat)
-	draw_line(to_local(_start), to_local(_start + _direction * LENGTH), color, WIDTH)
+	draw_line(to_local(_start), to_local(_start + _direction * get_length()), color, WIDTH)
 	if Vfx.enabled() and heat > 0.0:
 		# VFX batch V6: glowing cracks and embers rising off the hot coal.
 		var from: Vector2 = to_local(_start)
@@ -103,5 +109,5 @@ func _draw() -> void:
 		for i: int in EMBERS:
 			var along: float = fmod(i * 0.618, 1.0)
 			var rise: float = fmod(t * 0.9 + i * 0.37, 1.0)
-			var at: Vector2 = from + _direction * LENGTH * along + side * (fmod(i * 0.41, 1.0) - 0.5) * WIDTH + Vector2(0, -10.0 * rise)
+			var at: Vector2 = from + _direction * get_length() * along + side * (fmod(i * 0.41, 1.0) - 0.5) * WIDTH + Vector2(0, -10.0 * rise)
 			draw_rect(Rect2(at.round(), Vector2.ONE), Color(Vfx.glow(Vfx.FIRE_YELLOW, 1.7), heat * (1.0 - rise)))

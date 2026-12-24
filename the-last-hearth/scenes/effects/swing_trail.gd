@@ -25,6 +25,9 @@ var style: Style = Style.PLAIN
 ## 0 = normal step; 1..3 hammer charge level; finisher steps use 1.
 var strength: int = 0
 
+## C6.5: the weapon was tempered in the Ruins' fire (looks only).
+var tempered: bool = false
+
 var _reach: float = 12.0
 var _width: float = 4.0
 var _sweep: float = 0.1
@@ -51,6 +54,7 @@ static func style_for(weapon: WeaponData) -> Style:
 func play(weapon: WeaponData, reach: float, radius: float, active: float, step_index: int, power: int) -> void:
 	style = style_for(weapon)
 	strength = power
+	tempered = weapon != null and GameState.is_weapon_tempered(weapon.id)
 	_reach = reach
 	_sweep = maxf(active, 0.05)
 	_age = 0.0
@@ -82,6 +86,8 @@ func play(weapon: WeaponData, reach: float, radius: float, active: float, step_i
 	visible = true
 	queue_redraw()
 	_impact(radius, power)
+	if tempered:
+		_temper_embers(radius)
 
 
 func is_playing() -> bool:
@@ -152,6 +158,27 @@ func _impact(radius: float, power: int) -> void:
 				Vfx.fire(ash)
 
 
+## C6.5: embers fall along the swing, and heavy weapons leave a burning crack for a second.
+func _temper_embers(radius: float) -> void:
+	var level: Node = SceneRouter.get_current_level()
+	if level == null:
+		return
+	var tip: Vector2 = to_global(Vector2(_reach, 0.0))
+	var embers: CPUParticles2D = Vfx.burst(level, tip, 7, 0.7)
+	if embers != null:
+		embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		embers.emission_sphere_radius = radius
+		embers.direction = Vector2.UP
+		embers.spread = 70.0
+		embers.initial_velocity_min = 10.0
+		embers.initial_velocity_max = 30.0
+		embers.gravity = Vector2(0, -25)
+		embers.color_ramp = Vfx.fade_ramp(Vfx.glow(Vfx.FIRE_YELLOW, 1.8), Vfx.glow(Vfx.EMBER_RED, 1.3))
+		Vfx.fire(embers)
+	if style == Style.PICKAXE or style == Style.HAMMER:
+		GroundMark.spawn(level, tip, GroundMark.Kind.BURNING_CRACK, 9.0, 1.0)
+
+
 func _draw() -> void:
 	var sweep: float = clampf(_age / _sweep, 0.0, 1.0)
 	var fade: float = 1.0 if _age <= _sweep else clampf(1.0 - (_age - _sweep) / (_life - _sweep), 0.0, 1.0)
@@ -168,6 +195,8 @@ func _draw() -> void:
 		# Smear: a wide faint ghost of the sweep just behind the blade.
 		_arc(_reach - _width * 0.4, tail, head - 0.25 * _sign, _width * 1.6, Color(_color, _color.a * 0.3 * fade))
 	_arc(_reach, tail, head, _width, Color(_color, _color.a * fade))
+	if tempered:
+		_arc(_reach + _width * 0.45, lerpf(tail, head, 0.25), head, maxf(_width * 0.35, 1.5), Color(Vfx.glow(Vfx.FIRE_ORANGE, 1.7), fade))
 	if style == Style.PICKAXE or style == Style.HAMMER:
 		# A hot inner core along the leading half.
 		var core: Color = Vfx.glow(Vfx.FIRE_CORE, 1.4) if style == Style.PICKAXE else Color(Vfx.glow(Vfx.ASH_WHITE, 1.2), 0.8)

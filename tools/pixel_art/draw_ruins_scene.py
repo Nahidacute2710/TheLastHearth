@@ -475,7 +475,30 @@ def exit_arch():
     return done(c)
 
 
+def gate_seal():
+    """A door of the Hearthkeepers in a doorway (32x64, plan view): pale stone, a flame in a circle."""
+    c = Canvas(32, 64)
+    for y in (0, 58):
+        c.rect(4, y, 24, 6, D)
+        c.rect(4, y, 24, 1, L)
+    c.rect(10, 6, 12, 52, M)
+    c.rect(10, 6, 1, 52, W)
+    c.rect(21, 6, 1, 52, D)
+    for y in (16, 47):
+        c.rect(10, y, 12, 1, D)
+    c.rect(10, 31, 12, 1, K)                 # where the two leaves meet
+    c.ellipse(15.5, 31.5, 10, 10, GOLD_D)
+    c.ellipse(15.5, 31.5, 9, 9, GOLD)
+    c.ellipse(15.5, 31.5, 7, 7, K)
+    c.poly([(16, 25), (20, 32), (18, 37), (13, 37), (11, 32)], P.EMBER_RED)
+    c.poly([(16, 28), (18, 33), (17, 36), (14, 36), (13, 33)], P.FIRE_ORANGE)
+    c.rect(15, 33, 2, 3, P.FIRE_YELLOW)
+    c.outline(K)
+    return c
+
+
 PROPS = {
+    "gate_seal": gate_seal,
     "lamp_lit": lambda: lamp(True), "lamp_dark": lambda: lamp(False), "book": book, "board": board,
     "carving": carving, "root_coal": root_coal, "warm_wall": warm_wall,
     "statue_side": lambda: bearer("side"), "statue_front": lambda: bearer("front"), "statue_back": lambda: bearer("back"),

@@ -36,6 +36,8 @@ func use_slot(slot: SkillData.Slot, direction: Vector2) -> bool:
 	var action: SkillAction = _actions.get(slot) as SkillAction
 	if action == null or not SceneRouter.in_expedition() or is_busy():
 		return false
+	if action.can_chain() and not is_forgotten(slot):
+		return action.chain(direction)
 	var cost: int = GameState.blessings.skill_cost(action.skill)
 	if is_forgotten(slot) or get_cooldown(slot) > 0.0 or not GameState.can_afford_warmth(cost):
 		EventBus.sfx_requested.emit(&"skill_fail")

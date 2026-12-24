@@ -433,3 +433,10 @@
 | 2026-12-24 | C6.4 | Người Giữ Lửa Rỗng được gọi mỗi 16 s, tối đa 2 con, 6 máu, không khiên 🧪. Thổi tro mỗi 7 s trong pha 2. | Thiết kế để trống số. |
 | 2026-12-24 | C6.4 | Chữ báo và thanh đọc lễ không bao giờ nằm dưới thanh máu boss (đứng ở lò phía trên thì hạ xuống). | Chụp ảnh thật thấy bị che. |
 | 2026-12-24 | C6.4 | Thức tỉnh Tàn Lửa theo mục 7.2 (chọn ở Bàn Thờ Lửa), không tự gắn cho ô Phép như mục 5.5. | Hai mục của bản thiết kế khác nhau; 7.2 cho người chơi chọn. |
+| 2026-12-24 | C6.5 | Phòng sau xe goòng kẹt nối từ 3-10 (thiết kế ghi 3-08), cửa Ấn Hội rừng tầng 2 nối từ R2-07 (thiết kế ghi R2-05). | Ô bản đồ cạnh phòng trong thiết kế đã có phòng khác. |
+| 2026-12-24 | C6.5 | Vũ khí đã có sẵn 3 cấp rèn, nên "bản vẽ cấp 3" thành Tôi lửa: 200 vàng + 15 Than Hồng, chỉ đổi hiệu ứng 🧪, không thêm sát thương. Chỉ hiện khi có bản vẽ. | Không đổi số liệu khu cũ, demo không thấy dòng nào mới. |
+| 2026-12-24 | C6.5 | Bốn lần Thức Tỉnh cho năm kỹ năng: 3 mini-boss và boss mỗi con một lần, chọn ở Bàn Thờ Lửa, không đổi lại được 🧪. | Người chơi phải chọn đường nào mở trước. |
+| 2026-12-24 | C6.5 | Bước Tro thức tỉnh: giữa hai lần lướt Maren lơ lửng tại chỗ trên khe (0,4 s); hết giờ thì về chỗ cũ, không mất máu. | Nếu để đi bộ thì một lần lướt cũng qua được khe. |
+| 2026-12-24 | C6.5 | Rương ở R1-G và R2-W cho Than Hồng, Gỗ Tro và nguyên liệu rừng, không cho công thức mới. | Món Tàn Tích để lô sau. |
+| 2026-12-24 | C6.5 | Lửa cấp 8: 600 vàng, 50 Than Hồng, 45 Gỗ Tro, +1 máu tối đa 🧪; chỉ hiện khi có mảnh Than Gốc Vỡ. | Nối tiếp giá cấp 7, thưởng nhỏ. |
+| 2026-12-24 | C6.5 | Vết nứt hầm nằm ngay dưới nắp hầm, không va chạm, hiện sau khi xem bức tường ấm ở T3-12. | Không cản lối xuống Mỏ, game thường không thấy. |

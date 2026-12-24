@@ -115,6 +115,8 @@ signal blessings_cleared
 signal memory_book_requested(page: String)
 ## Lô Nhân Viên: open the Hiring Board panel.
 signal staff_panel_requested()
+## C6.5: Maren looks at the crack under the cellar stairs (area 4, not open yet).
+signal cellar_panel_requested()
 ## Lô Nhân Viên: someone was hired or dismissed, wages were paid, or a game was loaded.
 signal staff_changed()
 ## Lô Nhân Viên: the server carried `dish` to a customer (or a lodger) for `gold` (tip included).

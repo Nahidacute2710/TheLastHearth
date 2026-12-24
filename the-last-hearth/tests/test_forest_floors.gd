@@ -53,7 +53,7 @@ func _gate(forest: AshForest, a: StringName, b: StringName) -> Node2D:
 # --- data and graph ------------------------------------------------------------------------------
 
 func test_forest_floor_data_is_consistent() -> void:
-	var expected_rooms: Array[int] = [13, 13, 12]
+	var expected_rooms: Array[int] = [14, 15, 13]
 	for i: int in 3:
 		var data: FloorData = _floors()[i]
 		check_eq(data.number, i + 1, "floor number")
@@ -63,7 +63,7 @@ func test_forest_floor_data_is_consistent() -> void:
 			check(String(room.id).begins_with("R%d-" % (i + 1)), "%s: forest room id" % room.id)
 			check(room.scene != null, "%s: has a scene" % room.id)
 			secrets += 1 if room.is_secret else 0
-		check_eq(secrets, 1, "floor %d: one secret room" % (i + 1))
+		check_eq(secrets, [2, 2, 1][i], "floor %d: its secret room (+ one behind an awakened skill, C6.5)" % (i + 1))
 		var one_way: int = 0
 		for link: FloorLink in data.links:
 			one_way += 1 if link.kind == FloorLink.Kind.ONE_WAY else 0
@@ -81,10 +81,10 @@ func test_forest_main_path_needs_no_skill_and_secrets_need_one() -> void:
 		var seen: Array[StringName] = FloorGraph.reachable(data, above, none)
 		for id: StringName in FloorGraph.essential_rooms(data):
 			check(seen.has(id), "forest floor %d: %s reachable with no skill" % [data.number, id])
-		check_eq(FloorGraph.reachable(data, above, SKILL_IDS).size(), data.rooms.size(), "forest floor %d: every room with every skill" % data.number)
+		check_eq(FloorGraph.reachable(data, FloorGraph.held_after_ruins(), SKILL_IDS).size(), data.rooms.size(), "forest floor %d: every room with every skill" % data.number)
 		for link: FloorLink in data.links:
 			if link.kind == FloorLink.Kind.SKILL:
-				check_eq(FloorGraph.skill_for(link.obstacle), expected_skill[data.number - 1], "floor %d secret: the planned skill" % data.number)
+				check_eq(FloorGraph.skill_for(link.obstacle), [&"ash_step", &"coal_bridge"][data.number - 1] if FloorGraph.needs_awakened(link.obstacle) else expected_skill[data.number - 1], "floor %d secret: the planned skill" % data.number)
 		for text: String in data.variants:
 			var parts: PackedStringArray = text.split(" ")
 			check(parts[0] in ["collapse", "wolves", "trunk", "wisp"], "known variant '%s'" % text)
@@ -107,7 +107,7 @@ func test_forest_main_path_needs_no_skill_and_secrets_need_one() -> void:
 func test_forest_floor_one_builds_with_fog_lanterns_and_props() -> void:
 	var forest: AshForest = await _enter(1)
 	check_eq(forest.floor_number, 1, "floor 1")
-	check_eq(forest.rooms.size(), 13, "13 rooms")
+	check_eq(forest.rooms.size(), 14, "14 rooms")
 	check(forest.find_child("ExitPath", true, false) != null and not forest.find_child("ExitPath", true, false) is CampfireStation, "floor 1 keeps the road home")
 	check(forest.is_room_lit(forest.room_index_of(&"R1-01")), "the entrance room is lit")
 	check(not forest.is_room_lit(forest.room_index_of(&"R1-02")), "the next room is dark")

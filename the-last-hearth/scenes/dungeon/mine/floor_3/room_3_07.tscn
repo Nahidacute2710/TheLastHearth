@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/silent_altar.gd" id="4_silent_altar"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/story_note.gd" id="5_story_note"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/guild_carving.gd" id="6_guild_carving"]
 
 [node name="MineRoom_3-07" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -32,3 +33,9 @@ position = Vector2(280, 204)
 script = ExtResource("5_story_note")
 flag_id = &"doc_vael_carving_2"
 title_key = &"DOC_VAEL_CARVING_2"
+
+[node name="Carving1" type="StaticBody2D" parent="Entities"]
+position = Vector2(104, 28)
+script = ExtResource("6_guild_carving")
+flag_id = &"doc_hearthkeeper_carving_1"
+text_key = &"DOC_HEARTHKEEPER_CARVING_1"

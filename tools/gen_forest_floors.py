@@ -178,9 +178,10 @@ PROP_SCRIPTS = {
     "sap": "res://scenes/dungeon/world/sap_flow_puzzle.gd",
     "moon": "res://scenes/dungeon/world/moonlight_puzzle.gd",
     "miniboss": "res://scenes/dungeon/world/mini_boss_spawn.gd",
+    "carving": "res://scenes/dungeon/world/guild_carving.gd",
 }
 PROP_NODE_TYPES = {"chest": "StaticBody2D", "note": "StaticBody2D", "altar": "StaticBody2D", "camp": "StaticBody2D",
-                   "stairs": "StaticBody2D"}
+                   "stairs": "StaticBody2D", "carving": "StaticBody2D"}
 # Mini-boss scene and health factor (stand-ins with a factor until each has its own scene, C5.2).
 MINIBOSS_SCENES = {
     "alpha": ("res://scenes/enemies/minibosses/ash_alpha.tscn", 1.0),
@@ -233,6 +234,8 @@ FLOORS = {
             "R1-12": ((1, 3), "trail", [("K", 6, 9), ("L", 6, 5)], [stairs(2, True)], {}),
             "R1-S": ((0, 3), "clearing", [], [("note", (12, 7), {"flag_id": "doc_forest_burning", "title_key": "DOC_FOREST_BURNING"}),
                     ("chest", (17, 10), dict(items(("ember", 6))))], {"secret": True}),
+            # C6.5: across the wide chasm (awakened Ash Step).
+            "R1-G": ((4, 1), "clearing", [], [("chest", (17, 8), dict(items(("ember", 8), ("wood", 8), ("berry", 3))))], {"secret": True}),
         },
         # (a, b, kind, key/obstacle, main); ONE_WAY: a rope bridge only crossed from a to b.
         "links": [
@@ -241,6 +244,7 @@ FLOORS = {
             ("R1-02", "R1-06", "OPEN", "", True), ("R1-06", "R1-07", "OPEN", "", True), ("R1-07", "R1-09", "OPEN", "", True),
             ("R1-09", "R1-10", "OPEN", "", True), ("R1-10", "R1-11", "OPEN", "", False), ("R1-11", "R1-05", "ONE_WAY", "", False),
             ("R1-10", "R1-12", "KEY_GATE", "key_ash_bark", True), ("R1-11", "R1-S", "SKILL", "dry_roots", False),
+            ("R1-08", "R1-G", "SKILL", "wide_chasm", False),
         ],
         "key_sources": {"key_lantern_mark": "R1-04", "key_ash_bark": "R1-10"},
         "variants": ["collapse R1-04>R1-08", "wolves R1-05", "trunk R1-11", "wisp R1-08"],
@@ -249,7 +253,8 @@ FLOORS = {
         "entrance": "R2-01", "stairs_down": "R2-12",
         "rooms": {
             "R2-01": ((0, 0), "trail", [], [("camp", (12, 6), {"floor_number": 2, "flag_id": "camp_2"}), stairs(1, False)], {}),
-            "R2-02": ((1, 0), "marsh", [("O", 12, 8), ("K", 5, 9), ("L", 20, 8)], [], {}),
+            "R2-02": ((1, 0), "marsh", [("O", 12, 8), ("K", 5, 9), ("L", 20, 8)],
+                     [("carving", (12, 4), {"flag_id": "doc_hearthkeeper_carving_2", "text_key": "DOC_HEARTHKEEPER_CARVING_2"})], {}),
             "R2-03": ((2, 0), "grove", [("W", 12, 8), ("Y", 4, 9), ("L", 20, 9)], [], {}),
             "R2-04": ((0, 1), "clearing", [], [("sap", (12, 8), {"flag_id": "puzzle_r2_04", "reward_flag": "key_sap_mold"}),
                      ("chest", (12, 2), {"key": "key_sap_mold", "grants": ["recipe_sap_glazed"],
@@ -266,6 +271,10 @@ FLOORS = {
             "R2-12": ((3, 3), "trail", [("L", 6, 5)], [stairs(3, True)], {}),
             "R2-S": ((3, 1), "clearing", [], [("note", (12, 7), {"flag_id": "relic_ysolde_lantern", "title_key": "RELIC_YSOLDE_LANTERN"}),
                     ("chest", (17, 10), dict(items(("ember", 8))))], {"secret": True}),
+            # C6.5: behind the Guild Seal door, and across the wide sap pit (awakened Coal Bridge).
+            "R2-V": ((1, 3), "clearing", [], [("note", (12, 7), {"flag_id": "doc_forest_order", "title_key": "DOC_FOREST_ORDER"}),
+                    ("chest", (17, 10), dict(items(("wood", 6))))], {}),
+            "R2-W": ((4, 2), "clearing", [], [("chest", (17, 8), dict(items(("ember", 10), ("sap", 4), ("berry", 4))))], {"secret": True}),
         },
         "links": [
             ("R2-01", "R2-02", "OPEN", "", True), ("R2-02", "R2-03", "OPEN", "", True), ("R2-03", "R2-06", "OPEN", "", True),
@@ -273,6 +282,7 @@ FLOORS = {
             ("R2-02", "R2-05", "OPEN", "", False), ("R2-05", "R2-06", "OPEN", "", False), ("R2-05", "R2-07", "OPEN", "", False),
             ("R2-07", "R2-11", "OPEN", "", False), ("R2-11", "R2-04", "ONE_WAY", "", False), ("R2-04", "R2-01", "OPEN", "", False),
             ("R2-08", "R2-09", "OPEN", "", False), ("R2-06", "R2-S", "SKILL", "ash_pit", False),
+            ("R2-07", "R2-V", "KEY_GATE", "key_guild_seal", False), ("R2-09", "R2-W", "SKILL", "wide_pit", False),
         ],
         "key_sources": {"key_sap_mold": "R2-04", "key_antler": "R2-10"},
         "variants": ["collapse R2-05>R2-06", "wolves R2-07", "trunk R2-09", "collapse R2-05>R2-07"],
@@ -298,13 +308,15 @@ FLOORS = {
             "R3-12": ((2, 4), "arena", [("A", 12, 7)], [], {"boss": True}),
             "R3-S": ((3, 0), "clearing", [], [("note", (12, 7), {"flag_id": "doc_ranger_oath", "title_key": "DOC_RANGER_OATH"}),
                     ("chest", (17, 10), dict(items(("ember", 10))))], {"secret": True}),
+            # C6.5: a second campfire near the boss, behind the Guild Seal door.
+            "R3-V": ((1, 3), "clearing", [], [("camp", (12, 7), {"floor_number": 3, "flag_id": "camp_seal", "room_id": "R3-V"})], {}),
         },
         "links": [
             ("R3-01", "R3-02", "OPEN", "", True), ("R3-02", "R3-03", "OPEN", "", True), ("R3-03", "R3-06", "OPEN", "", True),
             ("R3-06", "R3-08", "OPEN", "", True), ("R3-08", "R3-11", "OPEN", "", True), ("R3-11", "R3-12", "KEY_GATE", "key_antler", True),
             ("R3-01", "R3-04", "OPEN", "", False), ("R3-02", "R3-05", "OPEN", "", False), ("R3-05", "R3-09", "OPEN", "", False),
             ("R3-09", "R3-10", "OPEN", "", False), ("R3-10", "R3-04", "ONE_WAY", "", False), ("R3-09", "R3-08", "OPEN", "", False),
-            ("R3-03", "R3-S", "SKILL", "hook_chasm", False),
+            ("R3-03", "R3-S", "SKILL", "hook_chasm", False), ("R3-09", "R3-V", "KEY_GATE", "key_guild_seal", False),
         ],
         "key_sources": {"key_moonstone": "R3-04"},
         "variants": ["collapse R3-05>R3-09", "wolves R3-10", "trunk R3-02", "wisp R3-08"],

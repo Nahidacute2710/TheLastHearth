@@ -23,6 +23,19 @@ func move_factor() -> float:
 	return 1.0
 
 
+## C6.5: an awakened skill may take a second press right away, free and without cooldown.
+func can_chain() -> bool:
+	return false
+
+
+func chain(_direction: Vector2) -> bool:
+	return false
+
+
+func is_awakened() -> bool:
+	return GameState.is_skill_awakened(skill.id) if skill != null else false
+
+
 ## Stops at once (weapon change, death, leaving the level).
 func cancel() -> void:
 	pass

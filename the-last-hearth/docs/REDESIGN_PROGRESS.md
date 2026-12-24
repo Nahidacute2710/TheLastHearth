@@ -63,6 +63,7 @@
 | C6.2 Quái và art khu | ✅ | xem git log | 5 loại quái (Dân Rỗng rước lễ, Lính Gác Khiên, Đèn Trôi, Thư Ký Tro, Tượng Canh) vẽ thẳng v2; 3 tileset mỗi tầng một bộ, 23 đồ vật, `RuinsDressing`; `ShieldGuard`/`AshGlyph`/`DangerLane` dùng lại cho mini-boss |
 | C6.3 Mini-boss | ✅ | xem git log | `RuinsMiniBoss` chung; Đội Trưởng Cấm Vệ (90 máu, khiên kẹt), Kẻ Chép Tên (110, cuốn sổ, bản sao không bóng), Người Rước Đuốc (130, xô đổ cột đuốc); 2 pha ở 50 %, art 80×80; bot thường (6 seed, tối đa 3 lượt): 5/6, 6/6, 6/6 |
 | C6.4 Boss Chủ Lễ Rỗng | ✅ | xem git log | 340 máu, 3 pha vòng lặp (Bốn Lò / Tro Nuốt Tên / Gọi Lại Tên), Dấu Tro + ô kỹ năng bị quên 3 s có báo trước trên HUD, Người Giữ Lửa Rỗng, art 96×96; 13 test; bot thường (8 seed, tối đa 5 lượt): 3/8 (Lão Gạc: 6/22) |
+| C6.5 Phần thưởng nối về khu cũ | ✅ | xem git log | Ấn Hội mở 3 cửa (Mỏ 3-V, Rừng R2-V, R3-V có lửa trại thứ hai); 4 lần Thức Tỉnh chọn ở Bàn Thờ Lửa, mở 3-C / R1-G / R2-W và 2 bia chữ cổ; tôi lửa vũ khí (chỉ đổi hình); lửa cấp 8; vết nứt hầm + màn "chưa mở"; 4 trang Sổ Ký Ức; 11 test |
 
 ## Lịch sử thay đổi
 
@@ -84,3 +85,4 @@
 | 2026-12-24 | C6.1 xong (khung Tàn Tích) |
 | 2026-12-24 | C6.2, C6.3 xong (quái, mini-boss Tàn Tích) |
 | 2026-12-24 | C6.4 xong (boss Chủ Lễ Rỗng) |
+| 2026-12-24 | C6.5 xong (phần thưởng nối về Mỏ, Rừng, quán) |

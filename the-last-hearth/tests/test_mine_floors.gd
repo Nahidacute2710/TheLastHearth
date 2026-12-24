@@ -56,7 +56,7 @@ func _no_flags() -> Callable:
 # --- data and graph ------------------------------------------------------------------------------
 
 func test_floor_data_is_consistent() -> void:
-	var expected_rooms: Array[int] = [13, 14, 15]
+	var expected_rooms: Array[int] = [13, 14, 17]
 	for i: int in 3:
 		var data: FloorData = _floors()[i]
 		check_eq(data.number, i + 1, "floor number")
@@ -83,7 +83,7 @@ func test_main_path_needs_no_skill_and_secrets_need_one() -> void:
 		var seen: Array[StringName] = FloorGraph.reachable(data, above, none)
 		for id: StringName in MineScript.call("essential_rooms", data):
 			check(seen.has(id), "floor %d: %s reachable with no skill (keys found on the way)" % [data.number, id])
-		var all_rooms: Array[StringName] = FloorGraph.reachable(data, above, SKILL_IDS)
+		var all_rooms: Array[StringName] = FloorGraph.reachable(data, FloorGraph.held_after_ruins(), SKILL_IDS)
 		check_eq(all_rooms.size(), data.rooms.size(), "floor %d: every room with every skill" % data.number)
 		for room: RoomData in data.rooms:
 			if room.is_secret:

@@ -29,6 +29,9 @@ static func reachable(floor_data: FloorData, has_flag: Callable, skills: Array[S
 					grew = true
 	return seen
 
+## C6.5: this key comes from the Ruins, so its doors in the Mine and the Forest are extras.
+const GUILD_SEAL: StringName = &"key_guild_seal"
+
 
 ## True when Maren standing in `from` can go through `link` now.
 static func passable(link: FloorLink, from: StringName, held: Callable, skills: Array[StringName]) -> bool:
@@ -42,7 +45,8 @@ static func passable(link: FloorLink, from: StringName, held: Callable, skills: 
 		FloorLink.Kind.KEY_GATE, FloorLink.Kind.FLAG_GATE:
 			return bool(held.call(link.key))
 		FloorLink.Kind.SKILL:
-			return skills.has(skill_for(link.obstacle))
+			var skill: StringName = skill_for(link.obstacle)
+			return skills.has(skill) and (not needs_awakened(link.obstacle) or bool(held.call(StringName("awake_" + String(skill)))))
 	return false
 
 
@@ -61,7 +65,18 @@ static func skill_for(obstacle: StringName) -> StringName:
 			return &"coal_bridge"
 		&"dry_roots":
 			return &"root_torch"
+		&"wide_chasm":
+			return &"ash_step"
+		&"wide_pit":
+			return &"coal_bridge"
+		&"stuck_cart":
+			return &"chain_hook"
 	return &""
+
+
+## C6.5: obstacles only an awakened skill gets past (RUINS_DESIGN.md §7.2).
+static func needs_awakened(obstacle: StringName) -> bool:
+	return obstacle in [&"wide_chasm", &"wide_pit", &"stuck_cart"]
 
 
 ## Safety rule (§1.5): with `link` shut, the stairs, the boss room and every mini-boss room stay
@@ -80,7 +95,12 @@ static func is_safe_to_block(data: FloorData, link: FloorLink) -> bool:
 
 ## Keys earned on an upper floor count as held on this one (Maren needs them to get here anyway).
 static func held_from_above(data: FloorData) -> Callable:
-	return func(flag: StringName) -> bool: return flag.begins_with("key_") and not data.key_sources.has(flag)
+	return func(flag: StringName) -> bool: return flag.begins_with("key_") and flag != GUILD_SEAL and not data.key_sources.has(flag)
+
+
+## C6.5: everything held once the Ruins are done: every key and every awakened skill.
+static func held_after_ruins() -> Callable:
+	return func(flag: StringName) -> bool: return flag.begins_with("key_") or flag.begins_with("awake_")
 
 
 ## Rooms a variant must never cut off: stairs down, boss, and rooms whose key opens the way on.

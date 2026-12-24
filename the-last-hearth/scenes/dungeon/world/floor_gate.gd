@@ -5,6 +5,9 @@ extends WorldProp
 ## `body_size` covers the 2-tile-deep, 4-tile-wide doorway. Opening is kept (flag_id = the link's
 ## open flag), rubble never opens (it is gone the next day).
 
+## C6.5: doors of the Hearthkeepers, opened by the Guild Seal.
+const SEAL_KEY: StringName = &"key_guild_seal"
+
 enum Kind { ONE_WAY, KEY_GATE, FLAG_GATE, RUBBLE }
 
 signal opened
@@ -42,7 +45,7 @@ func try_open(actor: Node2D) -> bool:
 					return false
 			Kind.KEY_GATE:
 				if not GameState.world.has(key):
-					EventBus.toast_requested.emit(tr(&"TOAST_GATE_NEED_KEY"))
+					EventBus.toast_requested.emit(tr(&"TOAST_GATE_NEED_SEAL" if key == SEAL_KEY else &"TOAST_GATE_NEED_KEY"))
 					EventBus.sfx_requested.emit(&"skill_fail")
 					return false
 			Kind.FLAG_GATE:
@@ -69,7 +72,7 @@ func _on_world_changed(id: StringName, _value: int) -> void:
 
 
 func _draw() -> void:
-	if ArtStyle.draw(self, "res://assets/environments/mine/env_mine_gate_%s.png" % _art_name(), Vector2(-16, -32)):
+	if ArtStyle.draw(self, ("res://assets/environments/ruins/env_ruins_gate_%s.png" if key == SEAL_KEY and not is_open() else "res://assets/environments/mine/env_mine_gate_%s.png") % _art_name(), Vector2(-16, -32)):
 		return
 	if is_open():
 		draw_rect(Rect2(-16, -32, 32, 4), Color(0.3, 0.25, 0.2))
@@ -98,6 +101,8 @@ func _art_name() -> String:
 		Kind.ONE_WAY:
 			return "door"
 		Kind.KEY_GATE:
+			if key == SEAL_KEY:
+				return "seal"
 			return "copper" if key == &"key_copper" else "iron"
 		Kind.FLAG_GATE:
 			return "fence"

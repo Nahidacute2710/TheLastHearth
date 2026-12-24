@@ -5,7 +5,8 @@ extends Node
 ## Alt+3: floor 3 before the boss door, opened (from anywhere)
 ## Alt+4 … Alt+8: townsfolk procession, Shield Guard, Drifting Lantern, Lesser Scribe, Watching
 ## Statue (beside Maren, any level) · Alt+9: light every Procession Lamp, give the Seal and keys
-## Alt+0: count the Hollow Celebrant as defeated
+## Alt+0: count the Hollow Celebrant as defeated and give every reward of the Ruins (4 awakenings,
+## Root Coal shard, Guild Seal, weapon plans, the crack under the cellar stairs)
 
 const RuinsScript: GDScript = preload("res://scenes/dungeon/ruins.gd")
 const SPAWN_OFFSET: Vector2 = Vector2(80.0, 0.0)
@@ -16,6 +17,8 @@ const SPAWNS: Dictionary[int, String] = {
 	KEY_7: "res://scenes/enemies/ruins/lesser_scribe.tscn",
 	KEY_8: "res://scenes/enemies/ruins/watching_statue.tscn",
 }
+const REWARDS: PackedStringArray = ["awakening_1", "awakening_2", "awakening_3", "awakening_4", "root_coal_shard", "key_guild_seal",
+	"blueprint3_rusty_pickaxe", "blueprint3_kitchen_cleaver", "blueprint3_smith_hammer", "blueprint3_woodcutter_axe", "seen_warm_wall"]
 const KEYS: Array[StringName] = [&"key_guild_seal", &"key_hearthkeepers", &"key_storeroom", &"key_temple", &"key_temple_store"]
 
 
@@ -47,7 +50,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			print("Debug: Procession Lamps lit, Ruins keys given")
 		KEY_0:
 			GameState.record_celebrant_kill()
-			print("Debug: Hollow Celebrant counted as defeated")
+			WorldProp.give_grants(REWARDS)
+			print("Debug: Hollow Celebrant counted as defeated, Ruins rewards given")
 		_:
 			if SPAWNS.has(key.physical_keycode):
 				_spawn(SPAWNS[key.physical_keycode])

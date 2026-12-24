@@ -13,13 +13,15 @@ const STOP_SHORT: float = 14.0
 const ENEMY_PULL_TIME: float = 0.18
 const ENEMY_PULL_STUN: float = 0.5
 const RING_GROUP: StringName = &"hook_ring"
+## C6.5: heavy things with a hook ring; only the awakened chain drags them away (haul()).
+const HAUL_GROUP: StringName = &"hook_haul"
 const PASS_GROUPS: Array[StringName] = [&"chasm", &"ash_pit"]
 const CHAIN_COLOR: Color = Color(0.7, 0.7, 0.75)
 
 enum Stage { IDLE, THROW, PULL_SELF, PULL_ENEMY, RETURN }
 
 var stage: Stage = Stage.IDLE
-## What the last chain caught: &"ring", &"light", &"heavy" or &"" (tests).
+## What the last chain caught: &"ring", &"light", &"heavy", &"haul" or &"" (tests).
 var last_catch: StringName = &""
 
 var _target: Node2D = null
@@ -36,7 +38,7 @@ func activate(direction: Vector2) -> bool:
 	_target = null
 	last_catch = &""
 	var best: float = RANGE + 1.0
-	for node: Node in get_tree().get_nodes_in_group(RING_GROUP) + get_tree().get_nodes_in_group(&"enemies"):
+	for node: Node in get_tree().get_nodes_in_group(RING_GROUP) + get_tree().get_nodes_in_group(HAUL_GROUP) + get_tree().get_nodes_in_group(&"enemies"):
 		var candidate: Node2D = node as Node2D
 		if candidate == null or (candidate is Enemy and (candidate as Enemy).is_dead()):
 			continue
@@ -116,6 +118,15 @@ func _on_chain_arrived() -> void:
 		stage = Stage.RETURN
 		return
 	var origin: Vector2 = player.global_position
+	if _target.is_in_group(HAUL_GROUP):
+		last_catch = &"haul"
+		stage = Stage.RETURN
+		if is_awakened():
+			_target.call(&"haul", player.global_position)
+		else:
+			EventBus.sfx_requested.emit(&"skill_fail")
+			EventBus.toast_requested.emit(tr(&"TOAST_CART_TOO_HEAVY"))
+		return
 	var enemy: Enemy = _target as Enemy
 	if enemy == null:
 		last_catch = &"ring"

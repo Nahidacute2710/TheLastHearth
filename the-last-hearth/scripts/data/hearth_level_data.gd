@@ -11,6 +11,8 @@ extends Resource
 @export var wood_cost: int = 0
 ## R5: the level is only offered once this map board area is unlocked (&"" = always).
 @export var requires_area: StringName = &""
+## C6.5: only offered once this world flag is set (level 8: the Root Coal shard).
+@export var requires_flag: StringName = &""
 ## Short text of what this level unlocks (panel, toast).
 @export var unlock_key: StringName = &""
 ## Part of the previous owner's letter revealed when this level is reached (empty = none).

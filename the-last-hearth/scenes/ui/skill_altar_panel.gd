@@ -5,6 +5,8 @@ extends Control
 ## chosen skill with its Warmth cost and cooldown. Pauses the world; Esc or Close closes it.
 
 var _buttons: Dictionary[StringName, Button] = {}
+## C6.5: one button per skill that can be awakened now.
+var _awaken_buttons: Dictionary[StringName, Button] = {}
 
 @onready var _list: VBoxContainer = %List
 @onready var _description: Label = %Description
@@ -72,6 +74,7 @@ func _build_rows() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	_awaken_buttons.clear()
 	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
 		var skills: Array[SkillData] = GameState.skills.unlocked_in(slot)
 		if skills.is_empty():
@@ -93,7 +96,50 @@ func _build_rows() -> void:
 			row.add_child(button)
 			_buttons[skill.id] = button
 		_list.add_child(row)
+	if GameState.get_awakenings_left() > 0 and not GameState.get_awakenable_skills().is_empty():
+		_build_awaken_row()
 	_refresh()
+
+
+## "Awaken (2 left)": each button wakes that skill for good (RUINS_DESIGN.md §7.2).
+func _build_awaken_row() -> void:
+	var title: Label = Label.new()
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	title.text = tr(&"SKILL_AWAKEN_TITLE") % GameState.get_awakenings_left()
+	title.modulate = Color(1.0, 0.8, 0.4)
+	_list.add_child(title)
+	var row: HFlowContainer = HFlowContainer.new()
+	row.add_theme_constant_override(&"h_separation", 6)
+	for skill: SkillData in GameState.get_awakenable_skills():
+		var button: Button = Button.new()
+		button.text = tr(skill.name_key)
+		button.theme_type_variation = &"CompactButton"
+		button.pressed.connect(awaken.bind(skill.id))
+		button.focus_entered.connect(_describe_awakening.bind(skill))
+		button.mouse_entered.connect(_describe_awakening.bind(skill))
+		row.add_child(button)
+		_awaken_buttons[skill.id] = button
+	_list.add_child(row)
+
+
+func get_awaken_ids() -> Array[StringName]:
+	return _awaken_buttons.keys()
+
+
+func awaken(id: StringName) -> void:
+	if GameState.awaken_skill(id):
+		EventBus.sfx_requested.emit(&"hearth_kindle")
+		EventBus.toast_requested.emit(tr(&"TOAST_SKILL_AWAKENED") % tr(SkillDB.get_skill(id).name_key))
+		_close_button.grab_focus()
+		_describe_awakening(SkillDB.get_skill(id))
+
+
+static func awaken_key(id: StringName) -> StringName:
+	return StringName("SKILL_%s_AWAKE" % String(id).to_upper())
+
+
+func _describe_awakening(skill: SkillData) -> void:
+	_description.text = "%s: %s" % [tr(skill.name_key), tr(awaken_key(skill.id))]
 
 
 func _refresh() -> void:
@@ -113,6 +159,8 @@ func _describe(skill: SkillData) -> void:
 		return
 	_description.text = "%s: %s %s" % [tr(skill.name_key), tr(skill.description_key),
 			tr(&"SKILL_COST_LINE") % [skill.warmth_cost, skill.cooldown]]
+	if GameState.is_skill_awakened(skill.id):
+		_description.text += "\n" + tr(&"SKILL_AWAKENED_LINE") % tr(awaken_key(skill.id))
 	if skill.memory_key != &"":
 		_description.text += "\n" + tr(&"SKILL_MEMORY_LINE") % tr(skill.memory_key)
 

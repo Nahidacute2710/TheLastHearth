@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/forest/floor_1/room_r1_11.tscn" id="14_room_r1_11"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/forest/floor_1/room_r1_12.tscn" id="15_room_r1_12"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/forest/floor_1/room_r1_s.tscn" id="16_room_r1_s"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/forest/floor_1/room_r1_g.tscn" id="17_room_r1_g"]
 
 [sub_resource type="Resource" id="Room_R1_01"]
 script = ExtResource("2_room_data")
@@ -121,6 +122,14 @@ scene = ExtResource("16_room_r1_s")
 is_boss = false
 is_secret = true
 
+[sub_resource type="Resource" id="Room_R1_G"]
+script = ExtResource("2_room_data")
+id = &"R1-G"
+cell = Vector2i(4, 1)
+scene = ExtResource("17_room_r1_g")
+is_boss = false
+is_secret = true
+
 [sub_resource type="Resource" id="Link_0"]
 script = ExtResource("3_floor_link")
 a = &"R1-01"
@@ -221,11 +230,19 @@ kind = 4
 obstacle = &"dry_roots"
 main = false
 
+[sub_resource type="Resource" id="Link_14"]
+script = ExtResource("3_floor_link")
+a = &"R1-08"
+b = &"R1-G"
+kind = 4
+obstacle = &"wide_chasm"
+main = false
+
 [resource]
 script = ExtResource("1_floor_data")
 number = 1
-rooms = Array[ExtResource("2_room_data")]([SubResource("Room_R1_01"), SubResource("Room_R1_02"), SubResource("Room_R1_03"), SubResource("Room_R1_04"), SubResource("Room_R1_05"), SubResource("Room_R1_06"), SubResource("Room_R1_07"), SubResource("Room_R1_08"), SubResource("Room_R1_09"), SubResource("Room_R1_10"), SubResource("Room_R1_11"), SubResource("Room_R1_12"), SubResource("Room_R1_S")])
-links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13")])
+rooms = Array[ExtResource("2_room_data")]([SubResource("Room_R1_01"), SubResource("Room_R1_02"), SubResource("Room_R1_03"), SubResource("Room_R1_04"), SubResource("Room_R1_05"), SubResource("Room_R1_06"), SubResource("Room_R1_07"), SubResource("Room_R1_08"), SubResource("Room_R1_09"), SubResource("Room_R1_10"), SubResource("Room_R1_11"), SubResource("Room_R1_12"), SubResource("Room_R1_S"), SubResource("Room_R1_G")])
+links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13"), SubResource("Link_14")])
 entrance = &"R1-01"
 stairs_down = &"R1-12"
 variants = PackedStringArray("collapse R1-04>R1-08", "wolves R1-05", "trunk R1-11", "wisp R1-08")

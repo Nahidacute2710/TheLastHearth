@@ -3,7 +3,7 @@ extends Node2D
 ## VFX batch V2/V5: a mark left on the floor after a heavy blow (cracks, a scorch, rubble) that
 ## fades away. Drawn under bodies and under warning zones (Vfx.Z_GROUND); visual only.
 
-enum Kind { CRACK, SCORCH, RUBBLE }
+enum Kind { CRACK, SCORCH, RUBBLE, BURNING_CRACK }
 
 const FADE_PART: float = 0.4
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(position)
 	match kind:
-		Kind.CRACK:
+		Kind.CRACK, Kind.BURNING_CRACK:
 			var count: int = clampi(int(radius / 3.0), 3, 8)
 			for i: int in count:
 				var angle: float = TAU * i / count + rng.randf_range(-0.3, 0.3)
@@ -77,6 +77,10 @@ func _draw() -> void:
 			for line: PackedVector2Array in _lines:
 				draw_polyline(line, Color(Vfx.ASH_BLACK, 0.85 * alpha), 1.0)
 			draw_circle(Vector2.ZERO, radius * 0.35, Color(Vfx.ASH_BLACK, 0.35 * alpha))
+		Kind.BURNING_CRACK:
+			for line: PackedVector2Array in _lines:
+				draw_polyline(line, Color(Vfx.EMBER_RED, 0.8 * alpha), 3.0)
+				draw_polyline(line, Color(Vfx.glow(Vfx.FIRE_YELLOW, 1.6), alpha), 1.0)
 		Kind.SCORCH:
 			draw_circle(Vector2.ZERO, radius, Color(Vfx.ASH_BLACK, 0.4 * alpha))
 			for dot: Vector3 in _dots:

@@ -159,10 +159,13 @@ func _refresh() -> void:
 			_refresh_craft_row(i, weapon, coal, coal_have)
 			continue
 		var level: int = GameState.get_weapon_level(weapon.id)
+		if GameState.can_temper(weapon):
+			_refresh_temper_row(i, weapon, coal, coal_have)
+			continue
 		var next: WeaponUpgrade = GameState.get_next_upgrade(weapon)
 		var block: StringName = GameState.get_upgrade_block(weapon)
 		_level_labels[i].text = tr(&"FORGE_LEVEL") % [tr(weapon.name_key), level, weapon.max_forge_level()]
-		_next_labels[i].text = tr(&"FORGE_MAX_LEVEL") if next == null else tr(&"FORGE_NEXT") % tr(next.description_key)
+		_next_labels[i].text = tr(&"FORGE_TEMPERED" if GameState.is_weapon_tempered(weapon.id) else &"FORGE_MAX_LEVEL") if next == null else tr(&"FORGE_NEXT") % tr(next.description_key)
 		_cost_labels[i].visible = next != null
 		if next != null:
 			_cost_labels[i].text = tr(&"FORGE_COST") % [GameState.get_upgrade_gold_cost(next), next.coal_cost, tr(coal.name_key), coal_have]
@@ -172,6 +175,20 @@ func _refresh() -> void:
 		button.disabled = block != GameState.UPGRADE_OK
 		button.text = _button_text(block, next)
 		button.modulate = SHORT_COLOR if button.disabled and block != GameState.UPGRADE_MAX_LEVEL else Color.WHITE
+
+
+## C6.5: fully forged and its old plan found: temper it (looks only).
+func _refresh_temper_row(i: int, weapon: WeaponData, coal: ItemData, coal_have: int) -> void:
+	var block: StringName = GameState.get_temper_block(weapon)
+	_level_labels[i].text = tr(&"FORGE_LEVEL") % [tr(weapon.name_key), GameState.get_weapon_level(weapon.id), weapon.max_forge_level()]
+	_next_labels[i].text = tr(&"FORGE_TEMPER_DESC")
+	_cost_labels[i].visible = true
+	_cost_labels[i].text = tr(&"FORGE_COST") % [GameState.TEMPER_GOLD, GameState.TEMPER_COAL, tr(coal.name_key), coal_have]
+	_cost_labels[i].modulate = SHORT_COLOR if block != GameState.UPGRADE_OK else Color.WHITE
+	var button: Button = _buttons[i]
+	button.disabled = block != GameState.UPGRADE_OK
+	button.text = tr(&"FORGE_TEMPER_BUTTON") if block == GameState.UPGRADE_OK else _button_text(block, null)
+	button.modulate = SHORT_COLOR if button.disabled else Color.WHITE
 
 
 ## A blueprint row: "Blueprint: <name>", the cost and a Forge button (or why it cannot be forged).
@@ -228,6 +245,9 @@ func _on_upgrade_pressed(weapon: WeaponData) -> void:
 		if GameState.craft_weapon(weapon):
 			EventBus.sfx_requested.emit(&"coin")
 			EventBus.toast_requested.emit(tr(&"FORGE_CRAFTED") % tr(weapon.name_key))
+	elif GameState.temper_weapon(weapon):
+		EventBus.sfx_requested.emit(&"hearth_kindle")
+		EventBus.toast_requested.emit(tr(&"FORGE_TEMPER_DONE") % tr(weapon.name_key))
 	elif GameState.upgrade_weapon(weapon):
 		EventBus.sfx_requested.emit(&"coin")
 		EventBus.toast_requested.emit(tr(&"FORGE_UPGRADED") % [tr(weapon.name_key), GameState.get_weapon_level(weapon.id)])
