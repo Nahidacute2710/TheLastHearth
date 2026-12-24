@@ -24,6 +24,8 @@ const FLASH_TIME: float = 0.35
 const SPECIAL_COLOR: Color = Color(0.85, 0.85, 0.8)
 ## C5: the bar while Warmth is frozen (Ash Antler fire ring).
 const FROZEN_COLOR: Color = Color(0.55, 0.75, 1.0)
+## C6.4: ash over a slot that is about to be forgotten / is forgotten.
+const ASH_COLOR: Color = Color(0.62, 0.64, 0.68)
 const ACTIONS: Dictionary[SkillData.Slot, StringName] = {
 	SkillData.Slot.MOVE: &"skill_move",
 	SkillData.Slot.COMBAT: &"skill_combat",
@@ -40,6 +42,9 @@ var _flash_left: Dictionary[int, float] = {}
 var _special_ratio: float = 0.0
 var _has_special: bool = false
 var _frozen_left: float = 0.0
+## C6.4: slot -> seconds of notice left before it is forgotten / seconds it stays forgotten.
+var _fading: Dictionary[int, float] = {}
+var _forgotten: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
@@ -52,6 +57,13 @@ func _ready() -> void:
 	ArtStyle.watch(self)
 	EventBus.skill_failed.connect(_on_skill_failed)
 	EventBus.warmth_frozen.connect(_on_warmth_frozen)
+	EventBus.skill_slot_fading.connect(func(slot: int, seconds: float) -> void:
+		_fading[slot] = seconds
+		queue_redraw())
+	EventBus.skill_slot_forgotten.connect(func(slot: int, seconds: float) -> void:
+		_fading[slot] = 0.0
+		_forgotten[slot] = seconds
+		queue_redraw())
 	warmth = GameState.get_warmth()
 	_on_level_changed(SceneRouter.current_level_id)
 
@@ -64,6 +76,11 @@ func _process(delta: float) -> void:
 	for slot: int in _flash_left.keys():
 		_flash_left[slot] = maxf(_flash_left[slot] - delta, 0.0)
 		busy = busy or _flash_left[slot] > 0.0
+	for left: Dictionary in [_fading, _forgotten]:
+		for slot: int in left:
+			if float(left[slot]) > 0.0:
+				left[slot] = maxf(float(left[slot]) - delta, 0.0)
+				busy = true
 	if _frozen_left > 0.0:
 		_frozen_left = maxf(_frozen_left - delta, 0.0)
 		busy = true
@@ -85,6 +102,8 @@ func get_slot_state(slot: SkillData.Slot) -> Dictionary:
 		"affordable": skill != null and warmth >= skill.warmth_cost,
 		"cooling": _cooldown_left.get(slot, 0.0) > 0.0,
 		"flashing": _flash_left.get(slot, 0.0) > 0.0,
+		"fading": _fading.get(slot, 0.0) > 0.0,
+		"forgotten": _forgotten.get(slot, 0.0) > 0.0,
 	}
 
 
@@ -121,6 +140,8 @@ func _on_level_changed(level_id: StringName) -> void:
 	visible = SceneRouter.is_expedition(level_id)
 	_cooldown_left.clear()
 	_flash_left.clear()
+	_fading.clear()
+	_forgotten.clear()
 	queue_redraw()
 
 
@@ -178,10 +199,18 @@ func _draw_bar() -> void:
 
 
 func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
+	var fading: bool = _fading.get(slot, 0.0) > 0.0
+	if fading:
+		at.x += 1.0 if fmod(_fading[slot], 0.12) < 0.06 else -1.0
 	var rect: Rect2 = Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE))
+	if _forgotten.get(slot, 0.0) > 0.0:
+		_draw_forgotten(rect, _forgotten[slot])
+		return
 	var flashing: bool = _flash_left.get(slot, 0.0) > 0.0
 	draw_rect(rect.grow(1.0), FAIL_COLOR if flashing else OUTLINE_COLOR)
 	draw_rect(rect, SLOT_BG)
+	if fading:
+		draw_rect(rect.grow(2.0), ASH_COLOR, false, 2.0)
 	var affordable: bool = warmth >= skill.warmth_cost
 	var art: Texture2D = ArtStyle.texture(SKILL_ART % skill.id)
 	if art != null:
@@ -195,6 +224,15 @@ func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
 	var font: Font = get_theme_default_font()
 	draw_string(font, at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(ACTIONS[slot]), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
 	draw_string(font, at + Vector2(SLOT_SIZE - 9.0, 8.0), str(skill.warmth_cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, BAR_COLOR if affordable else SLOT_DIM)
+
+
+## C6.4: a forgotten slot: grey ash over an empty name, with the seconds left.
+func _draw_forgotten(rect: Rect2, seconds: float) -> void:
+	draw_rect(rect.grow(2.0), ASH_COLOR)
+	draw_rect(rect, Color(0.3, 0.31, 0.34))
+	for i: int in 9:
+		draw_rect(Rect2(rect.position + Vector2((i * 7) % 18, (i * 5) % 17), Vector2(2, 2)), ASH_COLOR)
+	draw_string(get_theme_default_font(), rect.position + Vector2(0.0, 14.0), str(ceili(seconds)), HORIZONTAL_ALIGNMENT_CENTER, SLOT_SIZE, 10)
 
 
 func _draw_special(at: Vector2) -> void:

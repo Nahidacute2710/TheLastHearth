@@ -19,6 +19,8 @@ var symbol: int = Symbol.COAL
 var number: int = 0
 ## Lights on by itself until cleared (a right answer).
 var held: bool = false
+## Waits for her answer (boss phase 3): pale outline, symbol readable.
+var waiting: bool = false
 
 var _glow_left: float = 0.0
 var _dim: bool = false
@@ -86,6 +88,7 @@ func hold(on: bool) -> void:
 
 func clear() -> void:
 	held = false
+	waiting = false
 	number = 0
 	_glow_left = 0.0
 	queue_redraw()
@@ -106,6 +109,9 @@ func _draw() -> void:
 	if not ArtStyle.draw(self, "res://assets/environments/ruins/env_ruins_pillar.png", Vector2(-16, -44)):
 		draw_rect(Rect2(-9, -34, 18, 38), Color(0.45, 0.46, 0.52))
 	var tint: Color = COLORS[symbol] if on and not _dim else (COLORS[symbol].lerp(Color(0.3, 0.32, 0.38), 0.6) if on else Color(0.24, 0.26, 0.32))
+	if waiting and not on:
+		tint = COLORS[symbol].lerp(Color(0.3, 0.32, 0.38), 0.35)
+		draw_rect(Rect2(-10, -37, 20, 40), Color(1.0, 0.95, 0.8, 0.8), false, 1.0)
 	draw_symbol(self, Vector2(0, -24), symbol, tint)
 	if on and not _dim:
 		if GameSettings.flashes_reduced:

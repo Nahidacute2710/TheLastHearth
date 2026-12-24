@@ -20,6 +20,11 @@ const ROOMS: Dictionary[String, Array] = {
 	"scribe_copies": [2, &"T2-12", "boss copies"],
 	"torch_sweep": [3, &"T3-06", "boss sweep"],
 	"torch_planted": [3, &"T3-06", "boss planted"],
+	# The Celebrant: one shot per phase, in the middle of its loop.
+	"celebrant_1": [3, &"T3-11", "celebrant 1"],
+	"celebrant_2": [3, &"T3-11", "celebrant 2"],
+	"celebrant_3": [3, &"T3-11", "celebrant 3"],
+	"celebrant_kneel": [3, &"T3-11", "celebrant 4"],
 }
 
 
@@ -38,6 +43,10 @@ func _run() -> void:
 		if not only.is_empty() and not shot in only:
 			continue
 		var entry: Array = ROOMS[shot]
+		if str(entry[2]).begins_with("celebrant "):
+			await _shoot_celebrant(router, int(str(entry[2]).trim_prefix("celebrant ")), shot)
+			floor_now = 0
+			continue
 		if floor_now != int(entry[0]):
 			floor_now = int(entry[0])
 			MineTravel.next_ruins_floor = floor_now
@@ -100,3 +109,44 @@ func _is_moment(boss: RuinsMiniBoss, moment: String) -> bool:
 		"sweep":
 			return boss.get_move() == &"sweep" and boss.state == Enemy.State.ATTACK
 	return boss.is_window_open()
+
+
+## The final boss in each phase: 1 reading at a furnace, 2 warming himself with ash about, 3 the
+## pillars waiting for their answer, 4 on his knees.
+func _shoot_celebrant(router: Node, moment: int, shot: String) -> void:
+	(load("res://scenes/dungeon/ruins.gd") as GDScript).set(&"start_at_boss_gate", true)
+	router.call(&"go_to", &"ruins", &"entrance")
+	await _wait(1.5)
+	var level: Node2D = router.call(&"get_current_level") as Node2D
+	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	var boss: HollowCelebrant = level.get(&"boss") as HollowCelebrant
+	player.call(&"set_god_mode", true)
+	player.global_position = boss.arena.get_center() + Vector2(-30, 52)
+	player.reset_physics_interpolation()
+	await _wait(1.0)
+	for phase: int in range(2, mini(moment, 3) + 1):
+		boss.get_health().take_damage(boss.get_health().current_health - int(340 * (0.7 if phase == 2 else 0.35)))
+		await _wait(2.6)
+	player.global_position = boss.arena.get_center() + Vector2(-30, 52)
+	player.reset_physics_interpolation()
+	boss.loop.time = boss.loop.window_at
+	for i: int in 900:
+		if boss.is_reading() or boss.is_warming() or boss.is_answer_time():
+			break
+		await get_tree().physics_frame
+	if moment == 4:
+		boss.call(&"_on_answered", true)
+	elif moment == 3:
+		boss.chant.next_pillar().get_hurtbox().receive_hit(1, Vector2.ZERO, player)
+	elif moment == 2:
+		boss.call(&"_send_wave", 0, 45.0)
+	await _wait(0.9)
+	for i: int in 60:  # on a visible blink of the prompt
+		var shown: bool = false
+		for node: Node in level.find_children("*", "WorldText", true, false):
+			var words: WorldText = node as WorldText
+			shown = shown or (words.blink and int((words.life - float(words.get(&"_left"))) / WorldText.BLINK) % 2 == 0)
+		if shown:
+			break
+		await get_tree().process_frame
+	await _shoot(shot, true, 2)

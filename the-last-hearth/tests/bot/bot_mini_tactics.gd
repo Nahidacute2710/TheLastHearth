@@ -55,7 +55,7 @@ func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Diction
 ## One frame of fighting `boss` (a mini-boss Enemy).
 func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	time += delta
-	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player) or leave_marked_ground(player):
+	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
 		return
 	if follows_plan() and loop_move(level, player, boss, delta):
 		return
@@ -123,6 +123,8 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 		if bearer.is_planted() and bearer.pole != null and is_instance_valid(bearer.pole):
 			hit(level, player, bearer.pole, delta, boss)
 			return true
+	elif boss is HollowCelebrant:
+		return _celebrant_loop(level, player, boss as HollowCelebrant, delta)
 	elif boss is AshAntler:
 		return _antler_loop(level, player, boss as AshAntler, delta)
 	elif boss is BroodMother:
@@ -147,6 +149,50 @@ func _captain_loop(level: Node, player: Player, boss: GuardCaptain, delta: float
 	if not _flank(level, player, boss, delta):
 		hit(level, player, boss, delta, boss)
 	return true
+
+
+## C6.4 Hollow Celebrant: hit him while he reads or warms himself; stand by a lit furnace with two
+## marks; strike the pillars in the order they shone; roll through the rings.
+func _celebrant_loop(level: Node, player: Player, boss: HollowCelebrant, delta: float) -> bool:
+	if boss.is_reading() or boss.is_warming():
+		hit(level, player, boss, delta, boss)
+		return true
+	if boss.is_answer_time():
+		var pillar: NamePillar = boss.chant.next_pillar()
+		if pillar != null:
+			hit(level, player, pillar, delta, boss)
+			return true
+	if boss.target_furnace != null and boss.state == Enemy.State.CHASE:
+		walk(level, player, boss.target_furnace.global_position + Vector2(0, 26), delta)
+		return true
+	if boss.marks != null and is_instance_valid(boss.marks) and boss.marks.marks >= 2 and not boss.rite.lit().is_empty():
+		var fire: RiteFurnace = boss.rite.lit()[0]
+		if player.global_position.distance_to(fire.global_position) > RiteFurnace.LIGHT_RADIUS - 8.0:
+			walk(level, player, fire.global_position + fire.global_position.direction_to(boss.arena.get_center()) * 24.0, delta)
+		else:
+			_input.call(&"stop")
+		return true
+	return false
+
+
+## A ring of ash or fire about to pass over Maren: roll through it (style's dodge chance per ring).
+func dodge_wave(player: Player) -> bool:
+	for node: Node in player.get_tree().get_nodes_in_group(&"ash_waves"):
+		var wave: AshWave = node as AshWave
+		var gap: float = wave.global_position.distance_to(player.global_position) - wave.radius
+		if wave.has_met() or gap < 0.0 or gap > 16.0:
+			continue
+		var id: int = wave.get_instance_id()
+		if not _marks_seen.has(id):
+			_marks_seen[id] = 1.0 if _rng.randf() < float(_style["dodge"]) else 0.0
+		if float(_marks_seen[id]) <= 0.0:
+			continue
+		_marks_seen[id] = 0.0
+		_input.call(&"move", wave.global_position - player.global_position)
+		_input.call(&"tap", &"dodge")
+		dodges += 1
+		return true
+	return false
 
 
 ## Walks round a shield (not through it). False = already past its edge: hit away.
@@ -272,6 +318,11 @@ func hit(level: Node, player: Player, target: Node2D, delta: float, boss: Enemy,
 	var spot: Vector2 = target.global_position if at == Vector2.INF else at
 	var reach: float = GameState.get_active_weapon().get_reach() * 0.85
 	var d: float = player.global_position.distance_to(spot)
+	if boss is HollowCelebrant and boss.state == Enemy.State.WINDUP and d < 90.0 and (boss as HollowCelebrant).move in [HollowCelebrant.SMASH, HollowCelebrant.STEP]:
+		var off: Vector2 = player.global_position - boss.global_position
+		var across: Vector2 = boss.get_facing().orthogonal()
+		_input.call(&"move", across if off.dot(across) >= 0.0 else -across)
+		return
 	if target == boss and boss.state == Enemy.State.WINDUP and d < 70.0:
 		_input.call(&"move", player.global_position - boss.global_position)
 		return
@@ -303,6 +354,8 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	# The Antler's lure charge is met behind a tree, not dodged.
 	if boss is AshAntler and (boss as AshAntler).is_luring():
 		winding = false
+	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.ASH, HollowCelebrant.BLOW]:
+		winding = false  # shown on the floor: walked off / rolled through later
 	if winding and not _was_winding:
 		_windup_serial += 1
 		var feint: bool = bool(boss.call(&"is_feinting"))
@@ -338,6 +391,8 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	var to_player: Vector2 = player.global_position - boss.global_position
 	var side: Vector2 = to_player.orthogonal().normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
 	var dir: Vector2 = side if boss is BroodMother or boss is GuardCaptain else (side + to_player.normalized()).normalized()
+	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.SMASH, HollowCelebrant.STEP]:
+		dir = side  # off the lane, not along it
 	_input.call(&"move", dir)
 	_input.call(&"tap", &"dodge")
 	return true

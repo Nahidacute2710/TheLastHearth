@@ -732,3 +732,21 @@ MAREN_HINT_CAPTAIN,"He can't turn while that shield is stuck. Behind him, quick.
 MAREN_HINT_SCRIBE,"He reads from that book. Without it...","Hắn đọc từ cuốn sổ đó. Không còn sổ thì…"
 MAREN_HINT_SHADOW,"Three of him... but only one casts a shadow.","Ba tên giống nhau… nhưng chỉ một tên có bóng."
 MAREN_HINT_TORCH,"He's leaning on it to breathe. One good heavy blow on that pole...","Hắn dựa vào cột đuốc mà thở. Một cú thật nặng vào cột…"
+ENEMY_HOLLOW_CELEBRANT_NAME,The Hollow Celebrant,Chủ Lễ Rỗng
+ENEMY_HOLLOW_KEEPER_NAME,Hollow Hearthkeeper,Người Giữ Lửa Rỗng
+BOSS_LOOP_FURNACES,Break the reading,Ngắt lời lễ
+BOSS_LOOP_ASH,Stand by the fire,Đứng gần lửa
+BOSS_LOOP_NAMES,Call the names back,Gọi lại tên
+CELEBRANT_LINE_PHASE2,"""All fires... go out. All names... with them.""","“Lửa nào… cũng tắt. Tên nào… cũng theo.”"
+CELEBRANT_LINE_PHASE3,"""I lit it. I am still lit.""","“Ta đã thắp nó. Ta vẫn còn đang cháy.”"
+CELEBRANT_LINE_DEATH,"""Did it... keep them warm?""","“Nó có… sưởi ấm được họ không?”"
+CELEBRANT_FIRST_KILL,"The flame goes out. Behind him, a road leads down, and it is warm.","Ngọn lửa tắt. Sau lưng ông có một con đường dẫn xuống, và nó ấm."
+CELEBRANT_KILL,"The Celebrant rests, until the ash remembers him again.","Chủ Lễ nằm yên, cho tới khi tro lại nhớ ra ông."
+CELEBRANT_RITE_PROMPT,INTERRUPT HIS READING!,NGẮT LỜI LỄ!
+CELEBRANT_WARM_PROMPT,HIT HIM BY THE FIRE!,ĐÁNH LÚC ÔNG SƯỞI!
+CELEBRANT_NAMES_PROMPT,STRIKE THE PILLARS IN ORDER!,ĐÁNH CỘT ĐÚNG THỨ TỰ!
+CELEBRANT_DEVOUR_PROMPT,ROLL THROUGH THE FIRE!,LĂN QUA VÒNG LỬA!
+CELEBRANT_OBLIVION_PROMPT,ROLL THROUGH THE ASH!,LĂN QUA SÓNG TRO!
+MAREN_HINT_RITE,"He needs all four fires. Don't let him finish reading.","Ông ta cần cả bốn ngọn lửa. Đừng để ông đọc xong."
+MAREN_HINT_ASH,"The ash makes me forget. Near the fire, I remember.","Tro làm mình quên. Đứng gần lửa thì nhớ lại."
+MAREN_HINT_NAMES,"That counting rhyme... coal, leaf, sap, flame. I have to call them back in the order he reads.","Bài đồng dao… than, lá, nhựa, lửa. Mình phải gọi lại theo đúng thứ tự ông ta đọc."

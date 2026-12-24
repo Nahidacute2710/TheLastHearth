@@ -10,16 +10,25 @@ signal skill_failed(slot: SkillData.Slot)
 
 var _actions: Dictionary[SkillData.Slot, SkillAction] = {}
 var _cooldowns: Dictionary[SkillData.Slot, float] = {}
+## C6.4: seconds each slot stays forgotten (Hollow Celebrant's Ash Marks).
+var _forgotten: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
 	EventBus.skills_changed.connect(_rebuild)
+	EventBus.skill_slot_forgotten.connect(func(slot: int, seconds: float) -> void: _forgotten[slot] = seconds)
 	_rebuild()
 
 
 func _physics_process(delta: float) -> void:
 	for slot: SkillData.Slot in _cooldowns:
 		_cooldowns[slot] = maxf(_cooldowns[slot] - delta, 0.0)
+	for slot: int in _forgotten:
+		_forgotten[slot] = maxf(_forgotten[slot] - delta, 0.0)
+
+
+func is_forgotten(slot: SkillData.Slot) -> bool:
+	return _forgotten.get(slot, 0.0) > 0.0
 
 
 ## Uses the skill in `slot` toward `direction`. Returns true when it started.
@@ -28,7 +37,7 @@ func use_slot(slot: SkillData.Slot, direction: Vector2) -> bool:
 	if action == null or not SceneRouter.in_expedition() or is_busy():
 		return false
 	var cost: int = GameState.blessings.skill_cost(action.skill)
-	if get_cooldown(slot) > 0.0 or not GameState.can_afford_warmth(cost):
+	if is_forgotten(slot) or get_cooldown(slot) > 0.0 or not GameState.can_afford_warmth(cost):
 		EventBus.sfx_requested.emit(&"skill_fail")
 		skill_failed.emit(slot)
 		EventBus.skill_failed.emit(slot)

@@ -243,6 +243,7 @@ base.ENTITY_SCENES = {
     "D": ("Lantern", _ENEMY % "drift_lantern"),
     "C": ("Scribe", _ENEMY % "lesser_scribe"),
     "U": ("Statue", _ENEMY % "watching_statue"),
+    "B": ("Celebrant", "res://scenes/enemies/celebrant/hollow_celebrant.tscn"),
     "V": ("Brazier", "res://scenes/dungeon/ore_vein.tscn"),
 }
 base.FEET = {"P", "Q", "G", "D", "C", "U", "B"}
@@ -383,7 +384,7 @@ base.FLOORS = {
                      [("chest", (12, 5), {"key": "key_temple_store", "grants": ["blueprint3_woodcutter_axe"],
                                           "notes": ["ITEM_BLUEPRINT3_AXE"], **items(("ember", 8))})], {}),
             "T3-10": ((1, 3), "hall", [], [lamp(3, "T3-10", 5)], {}),
-            "T3-11": ((1, 4), "open", [], [], {"boss": True}),
+            "T3-11": ((1, 4), "open", [("B", 12, 8)], [], {"boss": True}),
             "T3-12": ((1, 5), "tunnel", [], [("hint", (12, 12), {"text_key": "RUINS_READ_WARM_WALL", "look": 4,
                      "grants": ["seen_warm_wall"]})], {}),
             "T3-S": ((3, 0), "temple", [], [("note", (12, 7), {"flag_id": "doc_ruins_letter_y", "title_key": "DOC_RUINS_LETTER_Y"}),

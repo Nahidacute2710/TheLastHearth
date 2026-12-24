@@ -614,7 +614,9 @@ func open_ruins_if_ready(notify: bool = true) -> bool:
 
 ## C6: counts a Hollow Celebrant kill (world flag, saved with the others). True for the first one.
 func record_celebrant_kill() -> bool:
-	return world.set_flag(CELEBRANT_FLAG)
+	var first: bool = world.set_flag(CELEBRANT_FLAG)
+	EventBus.celebrant_defeated.emit(first)
+	return first
 
 
 ## C6 (RUINS_DESIGN §7.2): the skill was awakened at the Fire Altar (one more way to use it on the

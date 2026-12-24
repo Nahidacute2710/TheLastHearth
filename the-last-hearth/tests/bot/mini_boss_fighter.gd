@@ -2,7 +2,7 @@ extends Node
 ## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
 ## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer|celebrant`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -24,6 +24,7 @@ const TARGETS: Dictionary = {
 	"captain": {"ruins": true, "floor": 1, "room": &"T1-12", "hearth": 7, "forge": 2},
 	"scribe": {"ruins": true, "floor": 2, "room": &"T2-12", "hearth": 7, "forge": 2},
 	"torchbearer": {"ruins": true, "floor": 3, "room": &"T3-06", "hearth": 7, "forge": 2},
+	"celebrant": {"ruins": true, "floor": 3, "room": &"T3-11", "hearth": 7, "forge": 2, "boss": true},
 }
 
 var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer"}
@@ -140,6 +141,7 @@ func _begin_try() -> void:
 	if bool(_target.get("ruins", false)):
 		GameState.unlock_area(GameState.RUINS_AREA, false)
 		MineTravel.next_ruins_floor = int(_target["floor"])
+		(load("res://scenes/dungeon/ruins.gd") as GDScript).set(&"start_at_boss_gate", bool(_target.get("boss", false)))
 		SceneRouter.call(&"go_to", &"ruins", &"entrance")
 	elif bool(_target.get("forest", false)):
 		GameState.unlock_area(GameState.FOREST_AREA, false)
@@ -190,7 +192,7 @@ func _enter_fight(level: Node) -> void:
 	if _spawn != null:
 		(_spawn as MiniBossSpawn).defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	else:
-		EventBus.antler_defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
+		(EventBus.celebrant_defeated if boss is HollowCelebrant else EventBus.antler_defeated).connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	boss.get_health().health_changed.connect(_on_boss_health)
 	_connect_windows(boss)
 	_in_fight = true
@@ -223,12 +225,12 @@ func _connect_windows(boss: Enemy) -> void:
 		(boss as MotherWisp).merged.connect(record)
 	elif boss is RuinsMiniBoss:
 		(boss as RuinsMiniBoss).window_ended.connect(record)
-	elif boss is AshAntler:
+	elif boss is AshAntler or boss is HollowCelebrant:
 		_antler_loop_watch = true
 
 
-## The Antler's loops change with its phase: follow the current BossLoop's results.
-func _watch_antler_loop(boss: AshAntler) -> void:
+## A boss's loops change with its phase: follow the current BossLoop's results.
+func _watch_boss_loop(boss: BossEnemy) -> void:
 	if boss.loop == null or boss.loop == _antler_loop:
 		return
 	_antler_loop = boss.loop
@@ -262,8 +264,8 @@ func _play(level: Node, delta: float) -> void:
 	if boss == null or boss.is_dead():
 		_input.call(&"stop")
 		return
-	if _antler_loop_watch and boss is AshAntler:
-		_watch_antler_loop(boss as AshAntler)
+	if _antler_loop_watch and boss is BossEnemy:
+		_watch_boss_loop(boss as BossEnemy)
 	if not player.get_hurtbox().hurt.is_connected(_on_player_hurt):
 		player.get_hurtbox().hurt.connect(_on_player_hurt)
 	var hp: int = player.get_health().current_health
@@ -297,7 +299,9 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 			who = "boss:%s" % str(boss.get(&"move")) if boss is ChainOverseer else "boss"
 			if boss is RuinsMiniBoss:
 				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
-			if boss is BossEnemy:
+			if boss is HollowCelebrant:
+				who = "boss:%s" % (boss as HollowCelebrant).move
+			elif boss is BossEnemy:
 				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage
 

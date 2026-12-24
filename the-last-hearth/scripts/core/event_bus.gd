@@ -59,6 +59,8 @@ signal boss_fight_ended(defeated: bool)
 signal foreman_defeated(first: bool)
 ## R4: the Ash Antler was defeated (first = first time in this game).
 signal antler_defeated(first: bool)
+## C6.4: the Hollow Celebrant was defeated (first = first time in this game).
+signal celebrant_defeated(first: bool)
 ## The player used the weapon rack in the tavern (WeaponPanel opens with these weapons).
 signal weapon_rack_requested(weapons: Array[WeaponData])
 ## S0: the player used the forge in the tavern (ForgePanel opens with these weapons).
@@ -98,6 +100,10 @@ signal fire_eye_changed(active: bool)
 ## C1: a skill slot was used (HUD starts the cooldown sweep) or a press failed (HUD flashes it).
 signal skill_used(slot: int, cooldown: float)
 signal skill_failed(slot: int)
+## C6.4: the third Ash Mark: `slot` will be forgotten in `seconds` (0 = called off, marks wiped).
+signal skill_slot_fading(slot: int, seconds: float)
+## C6.4: Maren cannot use the skill in `slot` for `seconds`.
+signal skill_slot_forgotten(slot: int, seconds: float)
 ## C1: the Fire Altar in the tavern was used: open the skill panel.
 signal skill_altar_requested
 ## C4.2: a floor altar offers whispers (BlessingPanel opens with `choices`; `altar_key` marks it used).

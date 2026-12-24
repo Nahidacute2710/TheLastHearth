@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.5
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"hollow_keeper"
+name_key = &"ENEMY_HOLLOW_KEEPER_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 6
+move_speed = 26.0
+detection_radius = 130.0
+attack_range = 34.0
+windup_time = 0.65
+attack_active_time = 0.12
+attack_recover_time = 0.9
+attack_damage = 1
+attack_knockback = 170.0
+windup_sfx = &"boss_charge_windup"

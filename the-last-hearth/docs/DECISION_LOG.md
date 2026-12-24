@@ -428,3 +428,8 @@
 | 2026-12-24 | C6.2 | Mỗi tầng Tàn Tích một tileset riêng (đá trắng, gạch xanh thảm đỏ, đá đen vết lạnh). | Nhìn là biết đang ở tầng nào. |
 | 2026-12-24 | C6.3 | Cú húc của Đội Trưởng luôn kết thúc bằng khiên kẹt: vào tường, vào cột, hoặc cày vào nền ở cuối vạch đỏ khi phía trước là cửa. | Phòng có cửa thẳng hàng: húc ra hành lang thì không có cửa sổ, người chơi không học được cơ chế. |
 | 2026-12-24 | C6.3 | Vệ binh Đội Trưởng gọi ra chỉ còn nửa máu, 24 s một lần 🧪. Lửa sàn (`RiteFire`) cần 0,4 s mới bén. Kẻ Chép Tên tan tro sang chỗ khác khi Maren áp sát hơn 2,2 s. | Bot kiểu thường: hai con đầu quá khó (0/6), Kẻ Chép Tên quá dễ. Sau chỉnh: 5/6, 6/6, 6/6. |
+| 2026-12-24 | C6.4 | 4 cột tên đặt trên vòng lễ giữa phòng thay vì 4 góc; thời gian gọi lại tên 8 s 🧪 (thiết kế ghi 6 s). | 6 s không đủ chạy hết 4 góc phòng: bot biết sẵn đáp án vẫn trượt 100 %. |
+| 2026-12-24 | C6.4 | Trong lúc đọc và gọi lại tên, Chủ Lễ chỉ Rắc Tro và Bước Lễ, không vung Gậy Lễ mới. Lúc chờ đánh, 4 cột có viền sáng, ký hiệu hiện màu, có thanh thời gian trên đầu ông. | Người chơi vừa nhớ thứ tự vừa né, cần đọc được hình. |
+| 2026-12-24 | C6.4 | Người Giữ Lửa Rỗng được gọi mỗi 16 s, tối đa 2 con, 6 máu, không khiên 🧪. Thổi tro mỗi 7 s trong pha 2. | Thiết kế để trống số. |
+| 2026-12-24 | C6.4 | Chữ báo và thanh đọc lễ không bao giờ nằm dưới thanh máu boss (đứng ở lò phía trên thì hạ xuống). | Chụp ảnh thật thấy bị che. |
+| 2026-12-24 | C6.4 | Thức tỉnh Tàn Lửa theo mục 7.2 (chọn ở Bàn Thờ Lửa), không tự gắn cho ô Phép như mục 5.5. | Hai mục của bản thiết kế khác nhau; 7.2 cho người chơi chọn. |
