@@ -289,7 +289,7 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 10. **Nhân vật S2:** khách quen trong quán chỉ cần `idle` 4 khung (thở + chớp mắt, đứng yên một chỗ). Mini-boss có art riêng 64×64 theo scene (`ArtStyle.SCENE_FRAMES_V2`) dù mượn placeholder của quái thường, và **không** nhuộm đỏ "elite" ở v2 (đỏ phá quy tắc Rỗng lạnh; to + thanh máu boss đã đủ nhận ra).
 11. **Môi trường S2:** quán gỗ sồi ấm (sàn ván rộng 8 px tương phản thấp để người nổi lên; tường dầm tối, gạch, vữa, ốp gỗ); đồ vật quán vẽ đúng kích thước placeholder để giữ chỗ va chạm. Mỏ tầng 2 có tileset riêng ở v2 (sàn tối hơn, cục than, vỉa than trên tường), áp theo thư mục phòng (`TILESETS_BY_SCENE_V2`).
 
-**Art S3 (2026-12-24):** mini-boss phải khác quái thường ngay ở tô đen: dùng hết khung 64, dáng riêng (Đốc Công thẳng lưng, Kẻ Phá Đá vai u đầu thấp) và một chi tiết phát sáng riêng (mắt xích lạnh / ngòi cháy ấm). Nhấp nháy báo đòn ở v2 là sáng ấm, không phủ đỏ. Quái "đáng sợ" không có mặt dễ thương (Đốm Tro: hốc mắt trũng, miệng há). Mỗi tầng có nhận diện riêng ngoài tile: Mỏ tầng 2 = ray goòng, vũng nước, hơi lạnh, than lấp lánh. Quán: đồ trang trí không va chạm, cửa sổ ánh lạnh đối lập lửa ấm.
+**Art S3 (2026-12-24):** mini-boss phải khác quái thường ngay ở tô đen: dùng hết khung 64, dáng riêng (Đốc Công thẳng lưng, Kẻ Phá Đá vai u đầu thấp) và một chi tiết phát sáng riêng (mắt xích lạnh / ngòi cháy ấm). Nhấp nháy báo đòn ở v2 là sáng trung tính, không phủ màu. Quái "đáng sợ" không có mặt dễ thương (Đốm Tro: hốc mắt trũng, miệng há). Mỗi tầng có nhận diện riêng ngoài tile: Mỏ tầng 2 = ray goòng, vũng nước, hơi lạnh, than lấp lánh. Quán: đồ trang trí không va chạm, cửa sổ ánh lạnh đối lập lửa ấm.
 
 ## 11. Lịch sử thay đổi
 

@@ -448,6 +448,8 @@ func test_mini_boss_is_not_painted_red_in_v2() -> void:
 	check_eq(boss.modulate, Color.WHITE, "v2: no elite tint")
 	check(sprite.modulate != Enemy.WINDUP_COLOR, "v2: the wind-up blink does not paint the body red")
 	check(sprite.modulate.g > 0.6 and sprite.modulate.b > 0.5, "v2: wind-up tint keeps the cold colours (%s)" % sprite.modulate)
+	# No hue at all: under the warm lantern light any warm tint read red again.
+	check(sprite.modulate.r <= sprite.modulate.g + 0.01 and sprite.modulate.r <= sprite.modulate.b + 0.01, "v2: wind-up blink adds no red (%s)" % sprite.modulate)
 	ArtStyle.set_version(1)
 	boss.call("_update_tint")
 	check_eq(sprite.modulate, Enemy.WINDUP_COLOR, "v1: red wind-up blink as before")

@@ -5,7 +5,7 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 ## [Chưa phát hành] — Phong cách v2, S3 (2026-12-24)
 
 Không đổi hitbox, số liệu, gameplay.
-- Sửa: mini-boss v2 không còn bị phủ đỏ khi báo đòn (nhấp nháy thành sáng ấm).
+- Sửa: mini-boss v2 không còn bị phủ đỏ khi báo đòn (nhấp nháy thành sáng trung tính).
 - Quán bày biện: quầy bar có kệ chai, thảm, thùng, bao tải, kệ chén bát, ghế, cửa sổ ánh lạnh, đèn tường, nến bàn, tranh, gạc hươu, dây thảo mộc; sàn ván dịu hơn.
 - Vẽ lại Đốc Công Xích và Kẻ Phá Đá Rỗng (khác hẳn quái thường), Đốm Tro mặt đau khổ.
 - Mỏ tầng 2: đường ray goòng, vũng nước phản sáng, hơi lạnh từ khe tường, than lấp lánh.

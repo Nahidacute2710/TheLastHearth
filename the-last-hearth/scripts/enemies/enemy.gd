@@ -30,9 +30,10 @@ const ARRIVE_DISTANCE: float = 6.0
 const REPATH_DISTANCE: float = 8.0
 const WINDUP_COLOR: Color = Color(1.0, 0.35, 0.2)
 ## Art S3: over drawn v2 art a full red multiply turned the whole body into a red blob (the cold
-## Hollow look and the wind-up pose were lost). The blink stays, as a warm brightening instead;
-## the glint and the red warning zones still carry the telegraph.
-const WINDUP_COLOR_ART: Color = Color(1.45, 0.85, 0.7)
+## Hollow look and the wind-up pose were lost). The blink stays, as a neutral brightening instead
+## (a warm one still read red under Maren's lantern); the glint and the red warning zones still
+## carry the telegraph.
+const WINDUP_COLOR_ART: Color = Color(1.35, 1.35, 1.4)
 const WINDUP_BLINK_INTERVAL: float = 0.1
 const HURT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
 const HURT_FLASH_SOFT_COLOR: Color = Color(1.5, 1.5, 1.5)

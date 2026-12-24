@@ -22,7 +22,7 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 
 | Phần | Nội dung | Script / file |
 |---|---|---|
-| Lỗi Đốc Công đỏ ở v2 | Nguyên nhân: nhấp nháy báo đòn (`WINDUP_COLOR` đỏ) nhân cả thân; v2 dùng sáng ấm `WINDUP_COLOR_ART`. Test hồi quy | `scripts/enemies/enemy.gd`, `test_art_style.gd` |
+| Lỗi Đốc Công đỏ ở v2 | Nguyên nhân: nhấp nháy báo đòn (`WINDUP_COLOR` đỏ) nhân cả thân; v2 dùng sáng trung tính `WINDUP_COLOR_ART`. Test hồi quy | `scripts/enemies/enemy.gd`, `test_art_style.gd` |
 | Quán bày biện | Quầy bar + kệ chai, 3 thảm, thùng, bao tải, hòm, kệ chén bát, 4 ghế, 2 cửa sổ ánh lạnh, đèn tường, nến trên bàn, tranh, gạc hươu, dây thảo mộc/tỏi; sàn ván ít vệt, tương phản thấp | `draw_tavern_decor.py`, `scenes/tavern/tavern_decor.gd`, `draw_tavern_tiles.py` |
 | Mini-boss | Đốc Công Xích cao hết khung 64, đứng thẳng, mũ vành, xích gỉ chéo người có mắt xích sáng lạnh; Kẻ Phá Đá Rỗng vai u, đầu quấn khăn, thuốc nổ chéo ngực, 2 thùng hông ngòi cháy lập lòe | `draw_minibosses_v2.py` |
 | Đốm Tro | Mặt đau khổ (hốc mắt trũng, miệng há), lửa lạnh rách mép, mẩu lửa bứt bay | `draw_demo_enemies_v2.py` |
