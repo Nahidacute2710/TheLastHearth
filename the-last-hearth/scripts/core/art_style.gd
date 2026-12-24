@@ -69,6 +69,10 @@ const LATEST_VERSION: int = 2
 ## Scenes whose sprites share a placeholder with drawn art but have no art of their own yet.
 const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
 const TEXTURES: Dictionary[String, String] = {
+	# A9: boss door braziers and the Ash Forest props with one look.
+	"res://assets/environments/mine/env_boss_brazier_placeholder.png": "res://assets/environments/mine/env_boss_brazier.png",
+	"res://assets/environments/forest/env_ash_trunk_placeholder.png": "res://assets/environments/forest/env_ash_trunk.png",
+	"res://assets/environments/forest/env_forest_exit_placeholder.png": "res://assets/environments/forest/env_forest_exit.png",
 	"res://assets/environments/ruins/env_ruins_exit_placeholder.png": "res://assets/environments/ruins/env_ruins_exit.png",
 	"res://assets/environments/mine/env_coal_vein_placeholder.png": "res://assets/environments/mine/env_coal_vein.png",
 	# Phong cách v2 S2 (A8): the Hollow Thrower's rock and the ladder between Mine floors.
@@ -159,6 +163,39 @@ static func draw(item: CanvasItem, path: String, at: Vector2) -> bool:
 		return false
 	item.draw_texture(tex, at)
 	return true
+
+
+## Nine-slice: fills `rect` with the 48x48 art at `path` (16 px corners and edges, the middle
+## repeats), for props of any size (pits, breakable walls). Returns false when there is none.
+static func draw_patch(item: CanvasItem, path: String, rect: Rect2, tint: Color = Color.WHITE) -> bool:
+	var tex: Texture2D = texture(path)
+	if tex == null:
+		return false
+	var y: float = 0.0
+	while y < rect.size.y:
+		var row: float = _patch_step(y, rect.size.y)
+		var from_y: float = _patch_from(y, row, rect.size.y)
+		var x: float = 0.0
+		while x < rect.size.x:
+			var column: float = _patch_step(x, rect.size.x)
+			var piece: Vector2 = Vector2(column, row)
+			item.draw_texture_rect_region(tex, Rect2(rect.position + Vector2(x, y), piece),
+					Rect2(Vector2(_patch_from(x, column, rect.size.x), from_y), piece), tint)
+			x += column
+		y += row
+	return true
+
+
+## Length of the next piece at `at` along a side `length` px long: 16 px pieces, the last one shorter.
+static func _patch_step(at: float, length: float) -> float:
+	return minf(16.0, length - at)
+
+
+## Where that piece starts in the 48 px art: first, middle or last third (the last ends at the edge).
+static func _patch_from(at: float, step: float, length: float) -> float:
+	if at + step >= length - 0.01:
+		return 48.0 - step
+	return 0.0 if at < 0.01 else 16.0
 
 
 ## Redraws `item` whenever the style switches (code-drawn props). Freed items drop the link.

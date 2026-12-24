@@ -21,6 +21,7 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(ScreenInsets.TOP)
 	EventBus.input_device_changed.connect(func(_pad: bool) -> void:
 		if _current != &"":
 			_refresh_text())

@@ -13,5 +13,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(-size * 0.5, size)
+	if ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_chasm.png", rect):
+		return
 	draw_rect(rect, PIT_COLOR)
 	draw_rect(rect, EDGE_COLOR, false, 1.0)

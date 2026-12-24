@@ -124,7 +124,7 @@ func test_berry_bush_is_picked_once() -> void:
 	await tap(&"interact")
 	await wait_physics(2)
 	check(bush.is_picked, "picked with E")
-	check(bush.get_node("%Sprite").get("texture") == bush.picked_texture, "the bush looks bare")
+	check((bush.get_node("%Sprite").get("texture") as Texture2D).resource_path == BerryBush.PICKED_ART, "the bush looks bare")
 	await wait_physics(40)
 	var berries: int = (_state().get("bag") as Inventory).count_of(_item("night_berry"))
 	check(berries >= 2 and berries <= 3, "2–3 berries picked up (%d)" % berries)

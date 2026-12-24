@@ -10,6 +10,7 @@ var life: float = 10.0
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	collision_layer = 1
 	collision_mask = 0
 	var shape: CollisionShape2D = CollisionShape2D.new()
@@ -27,4 +28,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/world/env_rubble.png", Vector2(-12, -14)):
+		return
 	draw_rect(Rect2(Vector2(-SIZE.x * 0.5, -SIZE.y), SIZE), COLOR)

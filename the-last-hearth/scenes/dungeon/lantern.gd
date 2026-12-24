@@ -9,6 +9,9 @@ signal lit
 signal snuffed
 
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
+## A9: drawn art (the exported textures are the placeholders of "Tạm").
+const LIT_ART: String = "res://assets/environments/forest/env_forest_lantern_lit.png"
+const UNLIT_ART: String = "res://assets/environments/forest/env_forest_lantern_unlit.png"
 
 @export var coal_cost: int = 1
 @export var unlit_texture: Texture2D
@@ -27,6 +30,7 @@ func _ready() -> void:
 	Vfx.make_emissive(self)
 	LightPool.attach(self, Vector2(0, -10), 46.0, Vfx.FIRE_YELLOW, 0.55, func() -> bool: return is_lit)
 	_interactable.interacted.connect(_on_interacted)
+	EventBus.art_style_changed.connect(_refresh.unbind(1))
 	_refresh()
 
 
@@ -70,7 +74,8 @@ func _on_interacted(_actor: Node2D) -> void:
 
 
 func _refresh() -> void:
-	_sprite.texture = lit_texture if is_lit else unlit_texture
+	var art: Texture2D = ArtStyle.texture(LIT_ART if is_lit else UNLIT_ART)
+	_sprite.texture = art if art != null else lit_texture if is_lit else unlit_texture
 	_glow.visible = is_lit
 	_interactable.enabled = not is_lit
 	if is_lit:

@@ -21,8 +21,6 @@ const ROCK_DATA: EnemyData = preload("res://data/enemies/hollow_thrower.tres")
 const SWEEP_POINTS: int = 12
 const RED_HOT_TINT: Color = Color(1.5, 0.7, 0.45)
 const SMASH_PROMPT_COLOR: Color = Color(1.0, 0.6, 0.15)
-const HINT_COLOR: Color = Color(1.0, 0.95, 0.8)
-const HINT_TIME: float = 4.0
 ## Story flag: Maren already thought aloud about the furnace (once per save).
 const HINT_FLAG: StringName = &"hint_foreman_furnace"
 const ARRIVE: float = 8.0
@@ -456,7 +454,7 @@ func _on_loop_window_opened() -> void:
 			_change_state(State.ATTACK)
 			if furnace != null:
 				furnace.start_loading(loop.window_length)
-				_smash_prompt = WorldText.show_at(get_parent(), furnace.global_position + Vector2(0.0, -ForemanFurnace.SIZE.y - 34.0),
+				_smash_prompt = WorldText.over(furnace,
 						tr(&"FOREMAN_SMASH_PROMPT"), SMASH_PROMPT_COLOR, loop.window_length, true)
 			EventBus.sfx_requested.emit(&"furnace_load")
 			EventBus.sfx_requested.emit(&"furnace_alarm")
@@ -596,10 +594,7 @@ func _hint_furnace_once() -> void:
 	if _hint_checked:
 		return
 	_hint_checked = true
-	if GameState.has_flag(HINT_FLAG) or target == null or not is_instance_valid(target):
-		return
-	GameState.set_flag(HINT_FLAG)
-	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(&"MAREN_HINT_FURNACE"), HINT_COLOR, HINT_TIME)
+	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_FURNACE")
 
 
 func _on_carrier_delivered() -> void:

@@ -136,7 +136,7 @@ func test_roar_puts_out_two_and_relighting_both_dims_the_antlers() -> void:
 	check(_played().has(&"lantern_snuff"), "hiss sound")
 	check_eq(_texts().count("RELIGHT THE LANTERNS!"), 2, "a prompt over each dark lantern")
 	check_eq(boss.arena_props.guide, AntlerArena.Guide.LANTERNS, "a dotted trail to the nearest one")
-	check(_texts().has(tr(&"MAREN_HINT_LANTERNS")), "Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_LANTERNS"), "Maren's hint the first time, on the bottom band")
 	var fog: AshFog = level().call("get_fog") as AshFog
 	await wait_physics(2)
 	check(not (fog.get("_lights") as Dictionary).has(StringName("antler_lantern_%d" % boss.arena_props.get_lanterns().find(dark[0]))), "a dark lantern gives no light")
@@ -197,7 +197,7 @@ func test_lure_into_a_dead_tree_fells_it_and_stuns() -> void:
 	check(boss.loop.is_window_open(), "the window is the wind-up")
 	check(_texts().has("LURE IT INTO A DEAD TREE!"), "prompt over the Antler")
 	check_eq(boss.arena_props.guide, AntlerArena.Guide.TREES, "dotted lines through each tree")
-	check(_texts().has(tr(&"MAREN_HINT_TREES")), "Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_TREES"), "Maren's hint the first time, on the bottom band")
 	var flashes: int = boss.glint.flashes
 	check(await _wait_until(func() -> bool: return boss.is_stunned(), 180), "it charges into the tree: stunned")
 	check(boss.glint.flashes > flashes, "the real charge glinted first")
@@ -232,7 +232,7 @@ func test_fire_ring_rolled_through_drops_armor() -> void:
 	check(await _wait_until(func() -> bool: return boss.get_ring() != null, 400), "it stomps and the ring spreads")
 	check(_played().has(&"antler_ring"), "roaring fire sound")
 	check(_texts().has("ROLL THROUGH THE FIRE RING!"), "prompt at Maren")
-	check(_texts().has(tr(&"MAREN_HINT_FIRE_RING")), "Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_FIRE_RING"), "Maren's hint the first time, on the bottom band")
 	check(boss.loop.is_window_open(), "the window is open while it spreads")
 	# Rolling: the hurtbox is invulnerable while the band passes.
 	var hurtbox: HurtboxComponent = player().call("get_hurtbox")

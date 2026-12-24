@@ -45,6 +45,8 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/tavern/env_lectern.png", Vector2(-16, -29)):
+		return
 	draw_rect(Rect2(-6, -10, 12, 10), Color(0.35, 0.25, 0.18))
 	draw_rect(Rect2(-8, -16, 16, 6), Color(0.6, 0.5, 0.35))
 	draw_line(Vector2(0, -16), Vector2(0, -10), Color(0.3, 0.22, 0.15))

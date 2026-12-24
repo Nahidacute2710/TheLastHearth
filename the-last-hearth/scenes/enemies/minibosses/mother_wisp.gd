@@ -192,7 +192,7 @@ func _split_apart() -> void:
 			spark.global_position = at
 		_sparks.append(spark)
 		if spark.core:
-			WorldText.show_at(spark, spark.global_position + Vector2(0.0, -20.0), tr(&"MOTHER_CORE_PROMPT"), PROMPT_COLOR, _md.window_time - RECALL_TIME, true)
+			WorldText.over(spark, tr(&"MOTHER_CORE_PROMPT"), PROMPT_COLOR, _md.window_time - RECALL_TIME, true)
 	_hint_once()
 
 
@@ -232,10 +232,7 @@ func _merge() -> void:
 
 
 func _hint_once() -> void:
-	if GameState.has_flag(HINT_FLAG) or target == null or not is_instance_valid(target):
-		return
-	GameState.set_flag(HINT_FLAG)
-	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(&"MAREN_HINT_CORE"), Color(1.0, 0.95, 0.8), 4.0)
+	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_CORE")
 
 
 func _draw() -> void:

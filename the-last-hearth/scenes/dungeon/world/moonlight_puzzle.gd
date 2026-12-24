@@ -107,8 +107,9 @@ func _draw() -> void:
 			var land: Vector2 = beam_spot(i)
 			draw_colored_polygon(PackedVector2Array([top + Vector2(-5, 0), top + Vector2(5, 0), land + Vector2(7, 0), land + Vector2(-7, 0)]), Color(0.8, 0.87, 1.0, 0.25))
 			draw_circle(land, 8.0, Color(0.8, 0.87, 1.0, 0.35))
-			draw_line(top + Vector2(0, 6), top + Vector2(0, 24), Color(0.3, 0.22, 0.15), 2.0)
-		else:
+			if not ArtStyle.draw(self, "res://assets/environments/forest/env_moon_branch_cut.png", top + Vector2(-24, -20)):
+				draw_line(top + Vector2(0, 6), top + Vector2(0, 24), Color(0.3, 0.22, 0.15), 2.0)
+		elif not ArtStyle.draw(self, "res://assets/environments/forest/env_moon_branch.png", top + Vector2(-24, -20)):
 			draw_line(top + Vector2(0, 6), top + Vector2(0, 24), Color(0.3, 0.22, 0.15), 2.0)
 			draw_circle(top, 13.0, Color(0.12, 0.16, 0.1))
 			draw_circle(top + Vector2(-5, 3), 8.0, Color(0.16, 0.2, 0.12))
@@ -116,5 +117,7 @@ func _draw() -> void:
 		var on: bool = done
 		for i: int in cut.size():
 			on = on or (cut[i] and stone_of(i) == s)
+		if ArtStyle.draw(self, "res://assets/environments/forest/env_moon_stone_%s.png" % ("lit" if on else "dark"), STONES[s] + Vector2(-12, -12)):
+			continue
 		draw_circle(STONES[s], STONE_RADIUS - 3.0, Color(0.55, 0.6, 0.7) if on else Color(0.3, 0.3, 0.32))
 		draw_arc(STONES[s], STONE_RADIUS - 6.0, 0.0, TAU, 8, Color(0.85, 0.95, 1.0) if on else Color(0.45, 0.45, 0.5), 1.0)

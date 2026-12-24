@@ -3,7 +3,7 @@ extends WorldProp
 ## A story item lying on a fixed floor (C2): a shift-log page, a Vael carving, a memory fragment.
 ## Picking it up sets its world flag (never lost on death) and toasts its title; C4 adds the reading
 ## (Memory Book, C4.3: the tavern lectern sparkles; a Memory Fragment opens the book at once).
-## Placeholder: a pale page.
+## Drawn as a torn page with a red seal (a plain pale page with "Tạm").
 
 @export var title_key: StringName = &""
 ## Also given on pickup (e.g. "skill:fire_eye" for a Tàn Lửa lying with the note).
@@ -50,6 +50,8 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/world/env_story_note.png", Vector2(-8, -11)):
+		return
 	draw_rect(Rect2(-5, -7, 10, 12), Color(0.85, 0.8, 0.65))
 	draw_line(Vector2(-3, -3), Vector2(3, -3), Color(0.4, 0.35, 0.3))
 	draw_line(Vector2(-3, 0), Vector2(3, 0), Color(0.4, 0.35, 0.3))

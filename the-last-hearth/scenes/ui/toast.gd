@@ -4,11 +4,21 @@ extends VBoxContainer
 const SHOW_TIME: float = 2.0
 const FADE_TIME: float = 0.4
 const MAX_LINES: int = 4
+## Bottom edge of the messages (px from the bottom of the screen) and the gap over Maren's band.
+const BOTTOM_EDGE: float = 24.0
+const BAND_GAP: float = 4.0
 
 
 func _ready() -> void:
 	EventBus.items_stored.connect(_on_items_stored)
 	EventBus.toast_requested.connect(show_message)
+
+
+func _process(_delta: float) -> void:
+	if get_child_count() > 0:
+		var edge: float = maxf(BOTTOM_EDGE, ScreenInsets.bottom(get_tree()) + BAND_GAP)
+		offset_top += -edge - offset_bottom
+		offset_bottom = -edge
 
 
 func show_message(message: String) -> void:

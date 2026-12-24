@@ -51,6 +51,8 @@ func _draw() -> void:
 	if is_cleared:
 		return
 	var rect: Rect2 = Rect2(-size * 0.5, size)
+	if ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_roots_burning.png" if _burn_left > 0.0 else "res://assets/environments/world/env_patch_roots.png", rect):
+		return
 	var color: Color = BURN_COLOR if _burn_left > 0.0 else ROOT_COLOR
 	for i: int in 6:
 		var x: float = rect.position.x + (i + 0.5) * size.x / 6.0

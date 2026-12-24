@@ -21,10 +21,12 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(-size * 0.5, size)
-	draw_rect(rect, DEEP)
+	var drawn: bool = ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_chasm.png", rect)
+	if not drawn:
+		draw_rect(rect, DEEP)
 	var along: bool = size.x >= size.y
 	var count: int = int((size.y if along else size.x) / 8.0)
-	for i: int in count:
+	for i: int in count if not drawn else 0:
 		var deep: float = 4.0 + float((i * 5) % 7)
 		for side: int in 2:
 			if along:

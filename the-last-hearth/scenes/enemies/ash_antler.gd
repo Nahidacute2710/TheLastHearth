@@ -24,8 +24,6 @@ const EMBER_SCENE: PackedScene = preload("res://scenes/enemies/thrown_rock.tscn"
 const EMBER_DATA: EnemyData = preload("res://data/enemies/hollow_thrower.tres")
 const EMBER_TINT: Color = Color(1.5, 0.75, 0.3)
 const PROMPT_COLOR: Color = Color(1.0, 0.7, 0.25)
-const HINT_COLOR: Color = Color(1.0, 0.95, 0.8)
-const HINT_TIME: float = 4.0
 const DIM_TINT: Color = Color(0.6, 0.6, 0.75)
 const BLAZE_TINT: Color = Color(1.6, 0.8, 0.4)
 const PIP_LIT: Color = Color(1.0, 0.85, 0.4)
@@ -262,7 +260,7 @@ func _start_lure() -> void:
 	super._start_charge()
 	if arena_props != null:
 		arena_props.guide = AntlerArena.Guide.TREES
-	_show_prompt(global_position + Vector2(0.0, -64.0), tr(&"ANTLER_TREE_PROMPT"), _ad.lure_windup + _boss.dash_time)
+	_show_prompt(self, tr(&"ANTLER_TREE_PROMPT"), _ad.lure_windup + _boss.dash_time)
 	_hint_once(1)
 	if loop != null:
 		loop.open_window()
@@ -533,7 +531,7 @@ func _snuff_lanterns() -> void:
 	var window: float = _boss.phases[0].loop_window
 	for lantern: Lantern in arena_props.snuff(_ad.lanterns_per_roar, _rng):
 		_snuffed.append(lantern)
-		_show_prompt(lantern.global_position + Vector2(0.0, -30.0), tr(&"ANTLER_LANTERN_PROMPT"), window)
+		_show_prompt(lantern, tr(&"ANTLER_LANTERN_PROMPT"), window)
 	arena_props.guide = AntlerArena.Guide.LANTERNS
 	_hint_once(0)
 	if loop != null:
@@ -564,7 +562,7 @@ func _spawn_fire_ring() -> void:
 	get_parent().add_child(ring)
 	ring.global_position = global_position
 	ring.ended.connect(_on_ring_ended)
-	_show_prompt(target.global_position + Vector2(0.0, -30.0), tr(&"ANTLER_RING_PROMPT"), 2.5)
+	_show_prompt(target, tr(&"ANTLER_RING_PROMPT"), 2.5)
 	_hint_once(2)
 	if loop != null:
 		loop.window_length = ring.max_radius / maxf(_ad.ring_speed, 1.0) + 0.5
@@ -595,8 +593,8 @@ func _shoot_bolts() -> void:
 		bolt.launch(from, aim.rotated(deg_to_rad(_ad.blaze_bolt_spread_degrees) * float(i - 1)), EMBER_DATA, self)
 
 
-func _show_prompt(at: Vector2, line: String, seconds: float) -> void:
-	_prompts.append(WorldText.show_at(get_parent(), at, line, PROMPT_COLOR, seconds, true))
+func _show_prompt(over: Node2D, line: String, seconds: float) -> void:
+	_prompts.append(WorldText.over(over, line, PROMPT_COLOR, seconds, true))
 
 
 func _clear_prompts() -> void:
@@ -611,10 +609,7 @@ func _hint_once(index: int) -> void:
 	if index < 0 or index >= HINT_FLAGS.size() or _hinted[index]:
 		return
 	_hinted[index] = true
-	if GameState.has_flag(HINT_FLAGS[index]) or target == null or not is_instance_valid(target):
-		return
-	GameState.set_flag(HINT_FLAGS[index])
-	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(HINT_KEYS[index]), HINT_COLOR, HINT_TIME)
+	MarenHint.once(target, HINT_FLAGS[index], HINT_KEYS[index])
 
 
 # --- room -----------------------------------------------------------------------------------------

@@ -55,6 +55,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var heat: float = clampf(1.0 - _left / maxf(hatch_time, 0.01), 0.0, 1.0)
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_coal_egg_%d.png" % mini(int(heat * 4.0), 3), Vector2(-8, -13)):
+		if bursts:
+			draw_arc(Vector2(0, -4), radius + 1.0, 0.0, TAU, 16, Color(1.0, 0.3, 0.15), 1.0)
+		return
 	draw_circle(Vector2(0, -4), radius, COLOR)
 	if bursts:
 		draw_arc(Vector2(0, -4), radius, 0.0, TAU, 12, Color(1.0, 0.3, 0.15), 1.0)

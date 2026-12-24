@@ -204,7 +204,7 @@ func _call_ring() -> void:
 			at = SummonSpot.find(self, target.global_position, rng, Rect2(), at)
 		SummonSpot.place(self, wolf, at, target)
 		ring.add_wolf(wolf)
-	WorldText.show_at(get_parent(), global_position + Vector2(0.0, -34.0), tr(&"ALPHA_RING_PROMPT"), PROMPT_COLOR, _md.window_time, true)
+	WorldText.over(self, tr(&"ALPHA_RING_PROMPT"), PROMPT_COLOR, _md.window_time, true)
 	_hint_once()
 
 
@@ -223,10 +223,7 @@ func _on_ring_ended(broken: bool) -> void:
 
 
 func _hint_once() -> void:
-	if GameState.has_flag(HINT_FLAG) or target == null or not is_instance_valid(target):
-		return
-	GameState.set_flag(HINT_FLAG)
-	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(&"MAREN_HINT_RING"), Color(1.0, 0.95, 0.8), 4.0)
+	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_RING")
 
 
 func _draw() -> void:

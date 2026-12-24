@@ -45,6 +45,8 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/tavern/env_hiring_board.png", Vector2(-16, -29)):
+		return
 	draw_rect(Rect2(-1, -10, 2, 10), Color(0.3, 0.22, 0.15))
 	draw_rect(Rect2(-10, -24, 20, 14), Color(0.45, 0.33, 0.2))
 	for i: int in 3:

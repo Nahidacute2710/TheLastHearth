@@ -132,7 +132,8 @@ func _draw() -> void:
 			draw_circle(at + Vector2(0, -16), 5.0, LAMP_COLORS[symbol % LAMP_COLORS.size()] if on else Color(0.2, 0.18, 0.16))
 			_draw_symbol(at + Vector2(0, 4), symbol)
 		else:
-			draw_circle(at, PLATE_RADIUS, Color(0.5, 0.45, 0.35) if on else Color(0.3, 0.28, 0.25))
+			if not ArtStyle.draw(self, "res://assets/environments/world/env_floor_plate_%s.png" % ("on" if on else "off"), at + Vector2(-12, -12)):
+				draw_circle(at, PLATE_RADIUS, Color(0.5, 0.45, 0.35) if on else Color(0.3, 0.28, 0.25))
 			_draw_symbol(at, symbol)
 
 
@@ -178,11 +179,8 @@ func _draw_lanterns() -> void:
 		var at: Vector2 = part_offsets[i]
 		var symbol: int = part_symbols[i] if i < part_symbols.size() else 0
 		var on: bool = is_solved() or _lit[i]
-		draw_rect(Rect2(at + Vector2(-2, -18), Vector2(4, 18)), Color(0.28, 0.22, 0.16))
-		draw_rect(Rect2(at + Vector2(-5, -26), Vector2(10, 9)), Color(0.2, 0.18, 0.16))
-		draw_circle(at + Vector2(0, -21.5), 3.5, Color(1.0, 0.75, 0.35) if on else Color(0.25, 0.2, 0.17))
-		if on:
-			draw_circle(at + Vector2(0, -21.5), 10.0, Color(1.0, 0.7, 0.3, 0.18))
+		if not ArtStyle.draw(self, "res://assets/environments/forest/env_forest_post_%s.png" % ("lit" if on else "unlit"), at + Vector2(-12, -36)):
+			_draw_plain_lantern(at, on)
 		var mark: Vector2 = at + Vector2(0, 6)
 		if symbol == trap_symbol:
 			draw_line(mark + Vector2(-3, -3), mark + Vector2(3, 3), Color(0.6, 0.6, 0.6), 1.0)
@@ -191,6 +189,14 @@ func _draw_lanterns() -> void:
 		_draw_star(mark + Vector2(-5, 0), 2.5, ink)
 		for n: int in symbol:
 			draw_line(mark + Vector2(n * 3, -3), mark + Vector2(n * 3, 3), ink, 1.0)
+
+
+func _draw_plain_lantern(at: Vector2, on: bool) -> void:
+	draw_rect(Rect2(at + Vector2(-2, -18), Vector2(4, 18)), Color(0.28, 0.22, 0.16))
+	draw_rect(Rect2(at + Vector2(-5, -26), Vector2(10, 9)), Color(0.2, 0.18, 0.16))
+	draw_circle(at + Vector2(0, -21.5), 3.5, Color(1.0, 0.75, 0.35) if on else Color(0.25, 0.2, 0.17))
+	if on:
+		draw_circle(at + Vector2(0, -21.5), 10.0, Color(1.0, 0.7, 0.3, 0.18))
 
 
 func _draw_star(at: Vector2, radius: float, color: Color) -> void:

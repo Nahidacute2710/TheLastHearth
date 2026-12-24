@@ -23,8 +23,8 @@ const RITE: StringName = &"rite"
 const WARM: StringName = &"warm"
 const PROMPT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const HEAD: Vector2 = Vector2(0.0, -86.0)
-## Height at the top of the hall that the boss bar covers.
-const BAR_CLEARANCE: float = 44.0
+## Kept free over the mitre for the furnace lights and the bar.
+const OVER_CLEARANCE: float = 12.0
 const STRIKE_TIME: float = 0.18
 const DASH_SPEED: float = 300.0
 const HINTS: Array[Array] = [
@@ -597,14 +597,8 @@ func _setup_room() -> void:
 	chant.finished.connect(_on_answered)
 
 
-## Where words and bars go: over the mitre, but never up under the boss bar.
-func _head_y() -> float:
-	return maxf(HEAD.y, arena.position.y + BAR_CLEARANCE - global_position.y)
-
-
 func _say(key: StringName, seconds: float) -> void:
-	var words: WorldText = WorldText.show_at(get_parent(), global_position + Vector2(0.0, _head_y()), tr(key), PROMPT_COLOR, seconds, true)
-	words.rise_speed = 0.0
+	WorldText.over(self, tr(key), PROMPT_COLOR, seconds, true, OVER_CLEARANCE)
 
 
 func _hint(index: int) -> void:
@@ -644,7 +638,7 @@ func _update_tint() -> void:
 func _draw_over() -> void:
 	if state == State.DEAD:
 		return
-	var head: float = _head_y()
+	var head: float = HEAD.y
 	if phase == 1 and rite != null and is_engaged():
 		for i: int in 4:
 			var at: Vector2 = Vector2(-12.0 + i * 8.0, head + 6.0)

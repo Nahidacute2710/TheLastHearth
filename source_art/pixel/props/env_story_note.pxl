@@ -1,0 +1,22 @@
+# A9 story_note (draw_a9_props.py).
+@asset ASSET-070 env_story_note
+@kind image
+@out the-last-hearth/assets/environments/world/env_story_note.png
+@size 16x16
+== story_note
+..........77....
+....777777997...
+...7JJ99999A7...
+..7JJJC9999A7...
+..79J9999777A7..
+..7999977999A7..
+...799999777A7..
+...799777999A7..
+...799997779AA7.
+...7997799999A7.
+...7999999P33A7.
+....7999993337..
+....7999993337..
+.....77777777...
+................
+....,,,,,,,,,,,.

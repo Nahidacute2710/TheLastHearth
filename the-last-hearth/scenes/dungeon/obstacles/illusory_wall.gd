@@ -21,6 +21,7 @@ func set_revealed(value: bool) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(-size * 0.5, size)
-	draw_rect(rect, Color(WALL_COLOR, 0.45 if revealed else 1.0))
+	if not ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_illusion.png", rect, Color(1, 1, 1, 0.45 if revealed else 1.0)):
+		draw_rect(rect, Color(WALL_COLOR, 0.45 if revealed else 1.0))
 	if revealed:
 		draw_rect(rect, OUTLINE_COLOR, false, 1.0)

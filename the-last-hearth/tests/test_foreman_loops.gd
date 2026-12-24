@@ -301,21 +301,12 @@ func test_maren_hints_at_the_furnace_once_per_save() -> void:
 	var boss: HollowForeman = await _fight()
 	await wait_physics(3)
 	check(_has_flag(HollowForeman.HINT_FLAG), "the hint is marked as said (saved story flag)")
-	var lines: Array[String] = []
-	for node: Node in player().get_children():
-		if node is WorldText:
-			lines.append((node as WorldText).text)
-	check_eq(lines, ["He draws his strength from that furnace..."] as Array[String], "Maren thinks aloud over her head")
+	var band: ThoughtBand = main.get_node("UILayer/ThoughtBand") as ThoughtBand
+	check_eq(band.get_text(), "He draws his strength from that furnace...", "Maren thinks aloud on the bottom band")
 	boss.set("_hint_checked", false)
-	for node: Node in player().get_children():
-		if node is WorldText:
-			node.free()
+	band.clear()
 	await wait_physics(3)
-	var again: int = 0
-	for node: Node in player().get_children():
-		if node is WorldText:
-			again += 1
-	check_eq(again, 0, "not again in the same save")
+	check(not band.is_showing(), "not again in the same save")
 
 
 func _has_flag(flag: StringName) -> bool:

@@ -5,6 +5,9 @@ extends HollowMiner
 ## whole line turns on her. Weak, but never alone. Attack: bows its head, then swings its arms.
 
 const LINE_GROUP_PREFIX: String = "procession_line_"
+## How close two of a waking line may stand, and how fast they part (px, px/s; below their speed) 🧪.
+const ELBOW_DISTANCE: float = 20.0
+const ELBOW_SPEED: float = 16.0
 
 ## Walks this far one way before the line turns around (px); 0 = stands.
 @export var march_distance: float = 0.0
@@ -42,6 +45,27 @@ func _process_idle(delta: float) -> void:
 	if _marched >= march_distance or is_on_wall():
 		_marched = 0.0
 		march_direction = -march_direction
+
+
+func _process_chase(delta: float) -> void:
+	super._process_chase(delta)
+	velocity += _elbow_room()
+
+
+## A9: once awake they press on her side by side instead of standing inside each other.
+func _elbow_room() -> Vector2:
+	var push: Vector2 = Vector2.ZERO
+	if _line == &"" or velocity == Vector2.ZERO:
+		return push
+	for node: Node in get_tree().get_nodes_in_group(_line):
+		var other: HollowTownsfolk = node as HollowTownsfolk
+		if other == null or other == self or other.is_dead():
+			continue
+		var apart: Vector2 = global_position - other.global_position
+		if apart.length() < ELBOW_DISTANCE:
+			var away: Vector2 = apart.normalized() if apart != Vector2.ZERO else Vector2.from_angle(float(get_index()))
+			push += away * (1.0 - apart.length() / ELBOW_DISTANCE)
+	return push.limit_length(1.0) * ELBOW_SPEED
 
 
 func _change_state(new_state: State) -> void:

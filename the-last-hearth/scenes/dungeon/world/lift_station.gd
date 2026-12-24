@@ -46,6 +46,8 @@ func _use(_actor: Node2D) -> void:
 
 func _draw() -> void:
 	var on: bool = floor_number == 1 or is_done()
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_lift_%s.png" % ("on" if on else "off"), Vector2(-16, -44)):
+		return
 	draw_rect(Rect2(-12, -26, 24, 26), Color(0.25, 0.24, 0.26))
 	draw_rect(Rect2(-12, -26, 24, 26), Color(0.6, 0.55, 0.45), false, 1.0)
 	for i: int in 3:

@@ -19,6 +19,7 @@ var _clock: BossLoopClock = null
 
 
 func _ready() -> void:
+	add_to_group(ScreenInsets.TOP)
 	hide()
 	EventBus.boss_fight_started.connect(_on_fight_started)
 	EventBus.boss_health_changed.connect(_on_health_changed)

@@ -64,6 +64,8 @@ func _use(_actor: Node2D) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/forest/env_campfire_%s.png" % ("lit" if is_lit() else "out"), Vector2(-20, -29)):
+		return
 	for i: int in 3:
 		var angle: float = i * TAU / 3.0 + 0.4
 		draw_line(Vector2.from_angle(angle) * 8.0, -Vector2.from_angle(angle) * 8.0, Color(0.35, 0.25, 0.18), 3.0)

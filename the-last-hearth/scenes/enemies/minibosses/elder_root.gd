@@ -199,7 +199,7 @@ func _light_next_heart() -> void:
 	list[_heart_index].light()
 	_window_left = _md.window_time * (PHASE2_WINDOW if rage.is_raging() else 1.0)
 	EventBus.sfx_requested.emit(&"heart_glow")
-	_prompt = WorldText.show_at(get_parent(), list[_heart_index].global_position + Vector2(0.0, -24.0), tr(&"ELDER_HEART_PROMPT"), PROMPT_COLOR, _window_left, true)
+	_prompt = WorldText.over(list[_heart_index], tr(&"ELDER_HEART_PROMPT"), PROMPT_COLOR, _window_left, true)
 	_hint_once()
 
 
@@ -234,10 +234,7 @@ func _clear_prompt() -> void:
 
 
 func _hint_once() -> void:
-	if GameState.has_flag(HINT_FLAG) or target == null or not is_instance_valid(target):
-		return
-	GameState.set_flag(HINT_FLAG)
-	WorldText.show_at(target, target.global_position + Vector2(0.0, -26.0), tr(&"MAREN_HINT_HEART"), Color(1.0, 0.95, 0.8), 4.0)
+	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_HEART")
 
 
 func _on_died() -> void:

@@ -73,11 +73,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	_engaged = fighting
 	if fighting:
+		enemy.add_to_group(FightCamera.BOSS_GROUP)
 		var health: HealthComponent = enemy.get_health()
 		EventBus.boss_fight_started.emit(name_key if name_key != &"" else enemy.data.name_key, health.current_health, health.max_health)
 		var md: MiniBossData = enemy.data as MiniBossData
 		EventBus.boss_phases_set.emit(PackedFloat32Array([md.phase2_ratio]) if md != null and md.phase2_ratio > 0.0 else PackedFloat32Array())
 	else:
+		enemy.remove_from_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_ended.emit(false)
 
 
@@ -97,6 +99,8 @@ func is_first_fight() -> bool:
 func _on_died() -> void:
 	if _engaged:
 		_engaged = false
+		if is_instance_valid(enemy) and enemy.is_in_group(FightCamera.BOSS_GROUP):
+			enemy.remove_from_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_ended.emit(true)
 	var at: Vector2 = enemy.global_position if is_instance_valid(enemy) else global_position
 	var level: Level = SceneRouter.get_current_level()

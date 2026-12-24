@@ -1,0 +1,22 @@
+# A9 coal_egg_1 (draw_a9_props.py).
+@asset ASSET-070 env_coal_egg_1
+@kind image
+@out the-last-hearth/assets/environments/mine/env_coal_egg_1.png
+@size 16x16
+== coal_egg_1
+................
+.......GG.......
+.....GGHHGG.....
+....GHFHHHHG....
+...GFFDF3HHHG...
+..GHFFFF3HHHHG..
+..GHFFF3FHHHHG..
+.GHHFFF3FHHHHHG.
+.GHHFF33FHHHHHG.
+.GHH33FF3HHHHHG.
+..GHHHFH3HHHHG..
+..GHHHHHH3HHHG..
+...GHHHHH3HHG...
+...G888888888G..
+...G888888888G..
+...,GGGGGGGGG,..

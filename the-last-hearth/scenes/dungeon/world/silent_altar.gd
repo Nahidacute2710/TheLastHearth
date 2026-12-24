@@ -26,6 +26,8 @@ func _ready() -> void:
 	EventBus.blessing_taken.connect(_on_blessing_changed.unbind(1))
 	EventBus.blessings_cleared.connect(_on_blessing_changed)
 	_on_blessing_changed()
+	Vfx.make_emissive(self)
+	LightPool.attach(self, Vector2(0, -20), 56.0, Vfx.FIRE_ORANGE, 0.6, is_lit)
 
 
 func _process(delta: float) -> void:
@@ -78,6 +80,11 @@ func _on_blessing_changed() -> void:
 
 
 func _draw() -> void:
+	var art: String = "lit" if is_lit() else "cold"
+	if ArtStyle.draw(self, "res://assets/environments/world/env_whisper_altar_%s.png" % art, Vector2(-16, -42)):
+		if is_lit():
+			_draw_embers()
+		return
 	draw_rect(Rect2(-10, -16, 20, 16), STONE)
 	draw_rect(Rect2(-6, -22, 12, 6), STONE_TOP)
 	if not is_lit():
@@ -86,3 +93,11 @@ func _draw() -> void:
 	var flicker: float = 1.0 + 0.2 * sin(_time * 8.0)
 	draw_circle(Vector2(0, -26), 4.5 * flicker, FLAME)
 	draw_circle(Vector2(0, -25), 2.2 * flicker, FLAME_CORE)
+
+
+## Sparks climbing from the cupped hands, so the altar reads as awake from across the room.
+func _draw_embers() -> void:
+	for i: int in 5:
+		var rise: float = fmod(_time * 0.6 + i * 0.21, 1.0)
+		var at: Vector2 = Vector2(sin(_time * 2.0 + i * 2.1) * 5.0, -30.0 - rise * 22.0).round()
+		draw_rect(Rect2(at, Vector2.ONE), Color(Vfx.glow(Vfx.FIRE_YELLOW, 1.3), 1.0 - rise))

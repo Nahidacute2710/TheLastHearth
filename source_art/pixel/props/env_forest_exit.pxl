@@ -1,0 +1,38 @@
+# A9 forest_exit (draw_a9_props.py).
+@asset ASSET-070 env_forest_exit
+@kind image
+@out the-last-hearth/assets/environments/forest/env_forest_exit.png
+@size 16x32
+== forest_exit
+................
+................
+................
+......GG........
+.....GODGGG.....
+....GOBDDDDG....
+....GOBDDDDDG...
+...GOBDDDDDDG...
+..GBOBDDDDDDG...
+..GOBBDDDDDDDG..
+.GBOBBD22DDDDG..
+.GOBBDD22DDDDDG.
+.GBBBD2222DDDDG.
+.GBBBD2222DFFDG.
+.GBBB222222FFDG.
+.GBBB220022FFDG.
+.GBBB22002DFFDG.
+.GBBBD2222DFFDG.
+.GBBBD222DDFFDG.
+.GBBBDDDDDDFFDG.
+..GBBBDDDDDFFDG.
+..GBBBDDDDDFFG..
+..GPPPPPPPPPPPG.
+..GPPPPPPPPPPPG.
+..GBBBDDDDD33G..
+..GBBBDDDDD33G..
+..GBBBDDDDD33G..
+..GBBBDDDDD33G..
+..GMMMMMMDMMMG..
+...GGGGGGGGGG...
+..,,,,,,,,,,,,,.
+....,,,,,,,,,...

@@ -16,7 +16,6 @@ const VARIANT_SCENES: Dictionary[String, String] = {
 	"statue": "res://scenes/enemies/ruins/watching_statue.tscn",
 }
 const ARRIVAL_FLAG: StringName = &"hint_ruins_arrival"
-const TEXT_COLOR: Color = Color(1.0, 0.95, 0.8)
 const TEXT_TIME: float = 4.0
 
 ## Variant seed of the next Ruins (0 = from the day). Read and cleared when a floor is built.
@@ -40,7 +39,7 @@ func _ready() -> void:
 
 func _say_arrival() -> void:
 	if is_inside_tree() and is_instance_valid(_player):
-		WorldText.show_at(_player, _player.global_position + Vector2(0.0, -30.0), tr(&"MAREN_RUINS_ARRIVAL"), TEXT_COLOR, TEXT_TIME)
+		MarenHint.say(&"MAREN_RUINS_ARRIVAL", TEXT_TIME)
 
 
 func _ambient_place() -> AmbientFx.Place:

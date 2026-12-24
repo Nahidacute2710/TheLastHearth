@@ -11,6 +11,7 @@ signal delivered
 const TINT: Color = Color(1.0, 0.62, 0.3)
 const ARRIVE: float = 10.0
 const SACK_COLOR: Color = Color(0.35, 0.27, 0.2)
+const SACK_ART: String = "res://assets/environments/mine/env_coal_sack.png"
 const COAL_COLOR: Color = Color(0.1, 0.09, 0.1)
 const PATH_COLOR: Color = Color(1.0, 0.6, 0.25, 0.35)
 
@@ -87,6 +88,8 @@ class CarriedSack:
 			var to: Vector2 = to_local(carrier.furnace.front())
 			if Vector2.ZERO.distance_to(to) > 14.0:
 				draw_dashed_line(Vector2(0.0, 18.0), to, PATH_COLOR, 1.0, 3.0)
+		if ArtStyle.draw(self, SACK_ART, Vector2(-8, -10)):
+			return
 		draw_circle(Vector2.ZERO, 7.0, SACK_COLOR)
 		draw_arc(Vector2.ZERO, 7.0, 0.0, TAU, 16, Color(0.08, 0.06, 0.05), 1.0)
 		for spot: Vector2 in [Vector2(-3, -5), Vector2(1, -6), Vector2(4, -4)]:
@@ -110,6 +113,8 @@ class DroppedSack:
 			queue_free()
 
 	func _draw() -> void:
+		if ArtStyle.draw(self, SACK_ART, Vector2(-8, -9)):
+			return
 		draw_circle(Vector2.ZERO, 6.0, SACK_COLOR)
 		for spot: Vector2 in [Vector2(-7, 3), Vector2(6, 4), Vector2(2, 6), Vector2(-3, 5)]:
 			draw_circle(spot, 1.5, COAL_COLOR)

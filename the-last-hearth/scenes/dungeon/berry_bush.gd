@@ -5,6 +5,9 @@ extends StaticBody2D
 
 const PICKUP_SCENE: PackedScene = preload("res://scenes/items/pickup.tscn")
 const DROP_SCATTER: float = 10.0
+## A9: drawn art (the exported textures are the placeholders of "Tạm").
+const PICKED_ART: String = "res://assets/environments/forest/env_berry_bush_picked.png"
+const FULL_ART: String = "res://assets/environments/forest/env_berry_bush_full.png"
 
 @export var loot: LootEntry
 @export var full_texture: Texture2D
@@ -21,6 +24,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.randomize()
 	_interactable.interacted.connect(_on_interacted)
+	EventBus.art_style_changed.connect(_refresh.unbind(1))
 	_refresh()
 
 
@@ -52,7 +56,8 @@ func _on_interacted(_actor: Node2D) -> void:
 
 
 func _refresh() -> void:
-	_sprite.texture = picked_texture if is_picked else full_texture
+	var art: Texture2D = ArtStyle.texture(PICKED_ART if is_picked else FULL_ART)
+	_sprite.texture = art if art != null else picked_texture if is_picked else full_texture
 	_interactable.enabled = not is_picked
 	if is_picked:
 		EventBus.interactable_unavailable.emit(_interactable)

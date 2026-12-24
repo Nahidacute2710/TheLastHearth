@@ -77,7 +77,12 @@ func test_procession_marches_calmly_until_maren_cuts_it() -> void:
 	for walker: Node in walkers:
 		check((walker as HollowTownsfolk).is_calm(), "and pays her no heed")
 	var gap: float = (walkers[0] as Node2D).global_position.distance_to((walkers[1] as Node2D).global_position)
-	check(absf(gap - HollowProcession.SPACING) < 2.0, "still in line")
+	check(gap >= HollowProcession.SPACING - 2.0, "still in line, a body apart (%.1f)" % gap)
+	for i: int in walkers.size() - 1:
+		var a: Rect2 = FigureBounds.of(walkers[i] as Node2D)
+		var b: Rect2 = FigureBounds.of(walkers[i + 1] as Node2D)
+		var shared: Rect2 = a.intersection(b)
+		check(shared.get_area() < a.get_area() * 0.15, "walkers %d and %d are not drawn over each other" % [i, i + 1])
 	player().global_position = (walkers[1] as Node2D).global_position + Vector2(0, 20)
 	player().reset_physics_interpolation()
 	await wait_physics(6)

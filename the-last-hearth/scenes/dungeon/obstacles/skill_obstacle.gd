@@ -20,6 +20,7 @@ var _shape: CollisionShape2D = null
 
 
 func _ready() -> void:
+	ArtStyle.watch(self)
 	collision_layer = 1
 	collision_mask = 0
 	_shape = CollisionShape2D.new()

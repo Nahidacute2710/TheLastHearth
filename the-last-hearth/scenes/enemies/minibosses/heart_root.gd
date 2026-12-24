@@ -50,6 +50,8 @@ func _draw() -> void:
 		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)
 		draw_line(Vector2.ZERO, to, Color(GLOW, 0.25 + 0.3 * pulse), 3.0)
 		draw_circle(Vector2.ZERO, radius + 4.0 + 2.0 * pulse, Color(GLOW, 0.3))
+	if ArtStyle.draw(self, "res://assets/environments/forest/env_heart_root_%s.png" % ("lit" if lit else "dark"), Vector2(-20, -17)):
+		return
 	draw_circle(Vector2.ZERO, radius, GLOW if lit else DARK)
 	for k: int in 4:
 		var angle: float = k * PI * 0.5 + 0.4

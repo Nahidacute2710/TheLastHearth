@@ -450,3 +450,29 @@ func test_brood_mother_phase_2_hatchlings_burst_on_touch() -> void:
 	check(young.glint.flashes >= 1, "glinting first")
 	check(young.burst, "then bursts")
 	check_eq(int(player().call("get_health").get("current_health")), hp - 1, "1 damage")
+
+
+## TECH-013: laid beside a pillar, the eggs (and what hatches from them) stay out of the stone.
+func test_brood_mother_lays_eggs_on_open_floor() -> void:
+	var boss: Enemy = await _spawn(BROOD, Vector2(60, 0))
+	boss.set_physics_process(false)
+	var pillar: StaticBody2D = StaticBody2D.new()
+	pillar.collision_layer = 1
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(32, 32)
+	shape.shape = box
+	pillar.add_child(shape)
+	level().add_child(pillar)
+	var laid: Array[Node2D] = []
+	for side: Vector2 in [Vector2(28, 0), Vector2(-28, 0), Vector2(0, 28), Vector2(0, -28)]:
+		pillar.global_position = boss.global_position + side
+		await wait_physics(3)
+		boss.call(&"_lay_eggs")
+		for egg: Node2D in boss.call(&"get_eggs"):
+			if egg in laid:
+				continue
+			laid.append(egg)
+			var stone: Rect2 = Rect2(pillar.global_position - box.size * 0.5, box.size)
+			check(not stone.grow(6.0).has_point(egg.global_position), "pillar at %s: egg at %s clear of it" % [side, egg.global_position - boss.global_position])
+	check(laid.size() >= 8, "eggs were laid (%d)" % laid.size())

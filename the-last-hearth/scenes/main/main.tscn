@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scenes/ui/memory_book_panel.gd" id="27_memory_book"]
 [ext_resource type="Script" path="res://scenes/ui/staff_panel.gd" id="28_staff_panel"]
 [ext_resource type="Script" path="res://scenes/ui/cellar_panel.gd" id="29_cellar_panel"]
+[ext_resource type="Script" path="res://scenes/ui/thought_band.gd" id="30_thought_band"]
 [ext_resource type="Script" path="res://scenes/ui/hurt_vignette.gd" id="29_hurt_vignette"]
 
 [node name="Main" type="Node"]
@@ -63,6 +64,11 @@ script = ExtResource("29_hurt_vignette")
 [node name="Toast" parent="UILayer" instance=ExtResource("5_toast")]
 
 [node name="HintBanner" parent="UILayer" instance=ExtResource("19_hints")]
+
+[node name="ThoughtBand" type="PanelContainer" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("30_thought_band")
 
 [node name="InventoryPanel" parent="UILayer" instance=ExtResource("6_inventory")]
 

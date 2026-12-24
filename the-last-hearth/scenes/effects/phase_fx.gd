@@ -10,7 +10,6 @@ const WAVE_RINGS: int = 3
 const SLOW_TIME: float = 0.25
 const SLOW_SCALE: float = 0.4
 const TITLE_COLOR: Color = Color(1.0, 0.82, 0.45)
-const TITLE_OFFSET: Vector2 = Vector2(0, -52)
 const TITLE_TIME: float = 1.6
 ## Room tint per phase (2, 3…): a palette wine/ember cast multiplied over the world 🧪.
 const TINTS: Array[Color] = [Color(1.0, 0.9, 0.86), Color(1.0, 0.82, 0.76)]
@@ -32,7 +31,7 @@ static func play(enemy: Node2D, number: int) -> PhaseFx:
 	Vfx.slow_motion(SLOW_TIME, SLOW_SCALE)
 	SceneTint.set_phase(enemy, number)
 	var title: String = tr_phase(number)
-	WorldText.show_at(parent, enemy.global_position + TITLE_OFFSET, title, TITLE_COLOR, TITLE_TIME)
+	WorldText.over(enemy, title, TITLE_COLOR, TITLE_TIME)
 	Vfx.flash_light(parent, enemy.global_position, Vfx.FIRE_ORANGE, 70.0, 1.2, 0.6)
 	return wave
 

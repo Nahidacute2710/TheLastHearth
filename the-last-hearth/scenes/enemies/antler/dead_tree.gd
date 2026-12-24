@@ -18,6 +18,7 @@ var _shape: CollisionShape2D = null
 
 func _ready() -> void:
 	add_to_group(&"dead_trees")
+	ArtStyle.watch(self)
 	z_index = AshFog.ABOVE_FOG_Z
 	collision_layer = 1
 	collision_mask = 0
@@ -51,9 +52,15 @@ func rise() -> void:
 
 func _draw() -> void:
 	if not standing:
+		draw_set_transform(Vector2.ZERO, fall_direction.angle())
+		if ArtStyle.draw(self, "res://assets/environments/forest/env_dead_tree_fallen.png", Vector2(-7, -16)):
+			return
+		draw_set_transform(Vector2.ZERO)
 		var end: Vector2 = fall_direction * 30.0
 		draw_line(Vector2.ZERO, end, TRUNK.darkened(0.3), 6.0)
 		draw_circle(end, 3.0, TRUNK.darkened(0.4))
+		return
+	if ArtStyle.draw(self, "res://assets/environments/forest/env_dead_tree.png", Vector2(-32, -74)):
 		return
 	draw_line(Vector2(0, 2), Vector2(2, -30), TRUNK, 6.0)
 	draw_line(Vector2(1, -18), Vector2(-9, -28), TRUNK, 2.0)

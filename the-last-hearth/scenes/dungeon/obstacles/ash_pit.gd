@@ -23,7 +23,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(-size * 0.5, size)
-	draw_rect(rect, PIT_COLOR)
+	if not ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_ash_pit.png", rect):
+		draw_rect(rect, PIT_COLOR)
 	for i: int in 3:
 		var phase: float = fmod(_time * 0.8 + i * 0.37, 1.0)
 		var at: Vector2 = rect.position + Vector2(fmod(i * 13.0 + 5.0, size.x), fmod(i * 9.0 + 6.0, size.y))

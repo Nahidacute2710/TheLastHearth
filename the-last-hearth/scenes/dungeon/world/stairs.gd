@@ -55,7 +55,7 @@ func _draw() -> void:
 func _roar() -> void:
 	set_usable(false)
 	EventBus.sfx_requested.emit(&"boss_roar")
-	WorldText.show_at(get_parent(), global_position + Vector2(0.0, -30.0), tr(&"FOREMAN_ROAR_DIG"), ROAR_COLOR, ROAR_TIME, true)
+	WorldText.over(self, tr(&"FOREMAN_ROAR_DIG"), ROAR_COLOR, ROAR_TIME, true)
 	get_tree().create_timer(ROAR_TIME, false).timeout.connect(_after_roar)
 
 

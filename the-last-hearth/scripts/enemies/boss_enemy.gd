@@ -439,11 +439,13 @@ func _update_engaged() -> void:
 		return
 	_engaged = engaged
 	if engaged:
+		add_to_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_started.emit(data.name_key, _health.current_health, _health.max_health)
 		EventBus.boss_phases_set.emit(_phase_marks())
 		if loop == null and not _boss.phases.is_empty():
 			_make_loop(_boss.phases[mini(phase, _boss.phases.size()) - 1])
 	else:
+		remove_from_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_ended.emit(false)
 
 
@@ -582,6 +584,7 @@ func _on_died() -> void:
 		loop.running = false
 	if _engaged:
 		_engaged = false
+		remove_from_group(FightCamera.BOSS_GROUP)
 	EventBus.boss_fight_ended.emit(true)
 	for minion: Variant in _minions.duplicate():
 		if is_instance_valid(minion) and not (minion as Node2D).call(&"is_dead"):

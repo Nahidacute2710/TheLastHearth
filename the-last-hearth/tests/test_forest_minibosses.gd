@@ -149,7 +149,7 @@ func test_alpha_howls_a_ring_of_wolves_around_maren() -> void:
 		check(d >= 50.0 and d <= 130.0, "around Maren (%d px)" % d)
 		check((wolf as Enemy).hunts, "and hunting her at once")
 	check(_texts().has("BREAK THE RING!"), "a blinking prompt says what to do")
-	check(_texts().has(tr(&"MAREN_HINT_RING")), "and Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_RING"), "and Maren's hint the first time, on the bottom band")
 	check(GameState.has_flag(&"hint_alpha_ring"), "only once per save")
 
 
@@ -249,7 +249,7 @@ func test_elder_heart_lights_and_a_hit_stuns_it() -> void:
 	check(await _wait_until(func() -> bool: return boss.get_lit_heart() != null, 30), "a heart lights up")
 	check(_played().has(&"heart_glow"), "with a chime")
 	check(_texts().has("STRIKE THE GLOWING HEART!"), "and a prompt over it")
-	check(_texts().has(tr(&"MAREN_HINT_HEART")), "Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_HEART"), "Maren's hint the first time, on the bottom band")
 	boss.set("_line_left", 0.0)
 	await _wait_until(func() -> bool: return not boss.get_lines().is_empty(), 120)
 	boss.get_lit_heart().get_hurtbox().receive_hit(1, Vector2.ZERO, player())
@@ -324,7 +324,7 @@ func test_mother_splits_into_sparks_with_one_core() -> void:
 	check_eq(sparks.size(), 5, "five sparks")
 	check_eq(sparks.filter(func(s: WispSpark) -> bool: return s.core).size(), 1, "one carries the core")
 	check(_texts().has("PUT OUT THE WHITE SPARK!"), "a prompt over the core")
-	check(_texts().has(tr(&"MAREN_HINT_CORE")), "Maren's hint the first time")
+	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_CORE"), "Maren's hint the first time, on the bottom band")
 	for spark: WispSpark in sparks:
 		check(spark.hunts, "sparks hunt Maren at once")
 

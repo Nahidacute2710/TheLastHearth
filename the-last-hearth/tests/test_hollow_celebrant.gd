@@ -85,7 +85,7 @@ func test_interrupting_two_readings_makes_him_kneel() -> void:
 	check(_texts().has("INTERRUPT HIS READING!"), "said on screen")
 	for node: Node in tree.root.find_children("*", "WorldText", true, false):
 		if (node as WorldText).text == "INTERRUPT HIS READING!":
-			check((node as WorldText).global_position.y >= boss.arena.position.y + 40.0, "below the boss bar, even at the top furnace")
+			check(not (node as WorldText).get_text_rect().intersects(FigureBounds.of(boss)), "over his head, not on him")
 	check(GameState.has_flag(&"hint_celebrant_rite"), "Maren's hint, once")
 	for i: int in 3:
 		_hit(boss)

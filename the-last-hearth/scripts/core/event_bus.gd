@@ -88,6 +88,8 @@ signal area_unlocked(area_id: StringName)
 ## R5: the guest-room desk was used (InnPanel opens).
 signal inn_panel_requested()
 signal sfx_requested(id: StringName)
+## A9: Maren thinks aloud (translated line): shown on the band at the bottom of the screen.
+signal maren_spoke(line: String, seconds: float)
 
 ## C1: Warmth bar changed (run-only resource spent on skills).
 signal warmth_changed(value: int, maximum: int)

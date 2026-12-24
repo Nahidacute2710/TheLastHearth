@@ -17,6 +17,8 @@ signal flip_ended(hit: bool)
 const BEETLE_SCENE: PackedScene = preload("res://scenes/enemies/coal_beetle.tscn")
 const FLIP_TINT: Color = Color(1.0, 0.8, 0.5)
 const EGG_SPREAD: float = 22.0
+## Free floor an egg needs, so what hatches does not stand in a pillar (TECH-013).
+const EGG_ROOM: float = 10.0
 ## Pause between the two charges of a pair.
 const FOLLOW_GAP: float = 0.15
 
@@ -185,8 +187,21 @@ func _lay_eggs() -> void:
 		egg.beetle_health = _md.child_health
 		egg.beetle_scene = BEETLE_SCENE
 		get_parent().add_child(egg)
-		egg.global_position = global_position + Vector2.from_angle(TAU * float(i) / float(_md.child_count)) * EGG_SPREAD
+		egg.global_position = _egg_spot(TAU * float(i) / float(_md.child_count))
 		_eggs.append(egg)
+
+
+## Beside her in direction `angle`; next to a wall it turns or comes closer until the beetle fits.
+func _egg_spot(angle: float) -> Vector2:
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = EGG_ROOM
+	for reach: float in [EGG_SPREAD, EGG_SPREAD * 0.6]:
+		for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]:
+			var spot: Vector2 = global_position + Vector2.from_angle(angle + turn) * reach
+			if SummonSpot.is_free(space, spot, circle):
+				return spot
+	return global_position
 
 
 func _update_tint() -> void:

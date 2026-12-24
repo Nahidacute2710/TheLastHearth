@@ -89,6 +89,18 @@ func test_every_pixel_is_in_the_palette() -> void:
 		check_eq(bad, 0, "%s: pixels outside the palette (first: %s)" % [path, first])
 
 
+## "@size WxH" of the one-image grid file a prop was built from; ZERO for tiles and sheets.
+func _grid_size(png: String) -> Vector2i:
+	var source: String = ProjectSettings.globalize_path("res://").path_join("../source_art/pixel/props/%s.pxl" % png.get_basename())
+	if not FileAccess.file_exists(source):
+		return Vector2i.ZERO
+	var text: String = FileAccess.get_file_as_string(source)
+	if not text.contains("@kind image"):
+		return Vector2i.ZERO
+	var size: PackedStringArray = text.get_slice("@size ", 1).get_slice("\n", 0).strip_edges().split("x")
+	return Vector2i(int(size[0]), int(size[1]))
+
+
 func test_every_sprite_has_its_canvas_size() -> void:
 	for path: String in _art_files():
 		var file: String = path.get_file()
@@ -112,6 +124,9 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		# S3 tavern decor and C6 Ruins props are single free-size images, one per file.
 		if file.begins_with("env_decor_") or file.begins_with("env_ruins_"):
 			frame = Vector2i(image.get_width(), image.get_height())
+		# A9 props are free-size too: the PNG must match the size its grid file declares.
+		if frame == Vector2i.ZERO and file.begins_with("env_"):
+			frame = _grid_size(file)
 		for prefix: String in FRAME_SIZES:
 			if frame != Vector2i.ZERO:
 				break

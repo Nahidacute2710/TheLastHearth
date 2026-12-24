@@ -92,6 +92,12 @@ func _vent() -> void:
 			hurtbox.receive_hit(1, (player.global_position - global_position).normalized() * 80.0, self)
 
 
+func _needle_color(good: bool, on_dial: bool) -> Color:
+	if on_dial:
+		return Color(0.18, 0.45, 0.16) if good else Vfx.EMBER_RED
+	return Color(0.4, 0.9, 0.4) if good else Color(0.95, 0.5, 0.3)
+
+
 func _draw() -> void:
 	if _steam_left >= 0.0:
 		var t: float = 1.0 - _steam_left / STEAM_WARNING
@@ -99,13 +105,16 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, STEAM_RADIUS, 0.0, TAU, 32, Color(1.0, 0.3, 0.2, 0.8), 1.0)
 	for i: int in valve_offsets.size():
 		var at: Vector2 = valve_offsets[i]
-		draw_circle(at, 6.0, Color(0.55, 0.3, 0.25))
-		draw_line(at + Vector2(-6, 0), at + Vector2(6, 0), Color(0.8, 0.75, 0.7), 2.0)
-		for n: int in i + 1:
-			draw_rect(Rect2(at + Vector2(-4 + n * 3, 9), Vector2(2, 4)), Color(0.85, 0.8, 0.7))
+		if not ArtStyle.draw(self, "res://assets/environments/mine/env_valve_%d.png" % (i + 1), at + Vector2(-12, -14)):
+			draw_circle(at, 6.0, Color(0.55, 0.3, 0.25))
+			draw_line(at + Vector2(-6, 0), at + Vector2(6, 0), Color(0.8, 0.75, 0.7), 2.0)
+			for n: int in i + 1:
+				draw_rect(Rect2(at + Vector2(-4 + n * 3, 9), Vector2(2, 4)), Color(0.85, 0.8, 0.7))
 		var g: Vector2 = gauge_offset + Vector2((i - 1) * 18, 0)
-		draw_circle(g, 8.0, Color(0.15, 0.14, 0.13))
+		var dial: bool = ArtStyle.draw(self, "res://assets/environments/mine/env_gauge.png", g + Vector2(-12, -12))
+		if not dial:
+			draw_circle(g, 8.0, Color(0.15, 0.14, 0.13))
 		var value: int = clampi(gauges[i] if not is_solved() else GREEN, 0, TOP)
 		var angle: float = PI + PI * float(value) / float(TOP)
-		draw_line(g, g + Vector2.RIGHT.rotated(angle) * 7.0, Color(0.4, 0.9, 0.4) if value == GREEN else Color(0.95, 0.5, 0.3), 2.0)
+		draw_line(g, g + Vector2.RIGHT.rotated(angle) * 7.0, _needle_color(value == GREEN, dial), 2.0)
 		draw_circle(g + Vector2.RIGHT.rotated(PI * 1.5) * 9.0, 1.5, Color(0.3, 0.8, 0.35))

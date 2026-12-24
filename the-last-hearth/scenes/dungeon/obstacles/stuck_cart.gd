@@ -39,6 +39,8 @@ func _draw() -> void:
 	if is_cleared:
 		return
 	draw_set_transform(_pull * clampf(_hauled / HAUL_TIME, 0.0, 1.0))
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_stuck_cart.png", Vector2(-24, -36)):
+		return
 	draw_rect(Rect2(-14, -26, 28, 44), Color(0.24, 0.19, 0.18))
 	draw_rect(Rect2(-14, -26, 28, 44), Color(0.42, 0.35, 0.3), false, 2.0)
 	for i: int in 9:

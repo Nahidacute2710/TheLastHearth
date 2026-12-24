@@ -25,4 +25,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if ArtStyle.draw(self, "res://assets/environments/mine/env_warmth_chunk.png", Vector2(-8, -12)):
+		return
 	draw_rect(Rect2(-3, -5, 6, 5), COLOR)

@@ -22,8 +22,12 @@ func blast() -> void:
 func _draw() -> void:
 	var rect: Rect2 = Rect2(-size * 0.5, size)
 	if is_cleared:
+		if ArtStyle.draw(self, "res://assets/environments/world/env_rubble_low.png", Vector2(-12, size.y * 0.5 - 14.0)):
+			return
 		for i: int in 4:
 			draw_rect(Rect2(rect.position + Vector2(i * size.x / 4.0, size.y - 4.0), Vector2(3, 3)), RUBBLE_COLOR)
+		return
+	if ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_cracked.png", rect):
 		return
 	draw_rect(rect, ROCK_COLOR)
 	var a: Vector2 = Vector2(0, -size.y * 0.4)

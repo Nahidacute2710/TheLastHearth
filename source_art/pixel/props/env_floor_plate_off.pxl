@@ -1,0 +1,30 @@
+# A9 floor_plate_off (draw_a9_props.py).
+@asset ASSET-070 env_floor_plate_off
+@kind image
+@out the-last-hearth/assets/environments/world/env_floor_plate_off.png
+@size 24x24
+== floor_plate_off
+........................
+........................
+........................
+........................
+..GO99999999999999999G..
+..GOFBBBBBBBBBBBBBBFBG..
+..GOBIIIIIIIIIIIIIIBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOBDDDDDDDDDDDDDDBBG..
+..GOFBBBBBBBBBBBBBBFBG..
+..GOBBBBBBBBBBBBBBBBBG..
+..GFFFFFFFFFFFFFFFFFFG..
+..GGGGGGGGGGGGGGGGGGGG..
+........................
+........................

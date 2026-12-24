@@ -14,7 +14,8 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-3, -14, 6, 14), Color(0.45, 0.32, 0.2))
-	draw_arc(Vector2(0, -8), 6.0, 0.0, TAU, 12, COLOR, 2.0)
+	if not ArtStyle.draw(self, "res://assets/environments/mine/env_snag_post.png", Vector2(-12, -28)):
+		draw_rect(Rect2(-3, -14, 6, 14), Color(0.45, 0.32, 0.2))
+		draw_arc(Vector2(0, -8), 6.0, 0.0, TAU, 12, COLOR, 2.0)
 	for i: int in hits:
-		draw_rect(Rect2(-6 + i * 4, -20, 3, 3), Color(1.0, 0.6, 0.2))
+		draw_rect(Rect2(-6 + i * 4, -30, 3, 3), Color(1.0, 0.6, 0.2))

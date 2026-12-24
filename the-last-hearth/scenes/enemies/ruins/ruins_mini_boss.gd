@@ -9,7 +9,6 @@ extends Enemy
 signal window_ended(broken: bool)
 
 const PROMPT_COLOR: Color = Color(1.0, 0.85, 0.35)
-const PROMPT_OFFSET: Vector2 = Vector2(0.0, -58.0)
 ## Share of the interval before the first loop, so the first fight starts with plain attacks.
 const FIRST_LOOP: float = 0.45
 
@@ -109,7 +108,7 @@ func _strike_if(inside: bool, damage: int) -> bool:
 ## Opens the loop's window: a blinking prompt over the boss and Maren's one-time line.
 func _open_window(seconds: float, prompt: StringName, hint_flag: StringName, hint: StringName) -> void:
 	_window_left = seconds
-	WorldText.show_at(get_parent(), global_position + PROMPT_OFFSET, tr(prompt), PROMPT_COLOR, seconds, true)
+	WorldText.over(self, tr(prompt), PROMPT_COLOR, seconds, true)
 	MarenHint.once(target, hint_flag, hint)
 
 

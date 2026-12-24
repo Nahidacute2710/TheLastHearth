@@ -36,6 +36,7 @@ var _pad_aim: Vector2 = Vector2.RIGHT
 var _pad_stick: Vector2 = Vector2.ZERO
 ## C1: one near-miss Warmth bonus per dodge.
 var _near_miss_given: bool = true
+var _framing: FightCamera = null
 
 @onready var _camera: Camera2D = %Camera
 @onready var _attack: PlayerAttack = %WeaponPivot
@@ -48,6 +49,8 @@ var _near_miss_given: bool = true
 
 func _ready() -> void:
 	_camera.add_child(ScreenShake.new())
+	_framing = FightCamera.new()
+	_camera.add_child(_framing)
 	_attack.aim_provider = get_aim_position
 	_attack.special_gate = _can_use_special
 	_attack.attack_landed.connect(_on_attack_landed)
@@ -332,10 +335,7 @@ func is_god_mode() -> bool:
 
 ## Called by the room that owns the player. Rect is in pixels, in the room's coordinates.
 func set_camera_limits(rect: Rect2i) -> void:
-	_camera.limit_left = rect.position.x
-	_camera.limit_top = rect.position.y
-	_camera.limit_right = rect.end.x
-	_camera.limit_bottom = rect.end.y
+	_framing.set_limits(rect)
 
 
 func _move(delta: float) -> void:

@@ -136,22 +136,30 @@ func _draw() -> void:
 		var channel: Array = CHANNELS[i]
 		_channel(channel[0], channel[1], flowing[i])
 	# Bleeding tree, fire, pit, mould.
-	draw_circle(SOURCE, 10.0, Color(0.25, 0.2, 0.15))
-	draw_circle(SOURCE + Vector2(3, 2), 3.0, SAP)
-	draw_circle(FIRE, 8.0, Color(0.3, 0.2, 0.15))
-	draw_colored_polygon(PackedVector2Array([FIRE + Vector2(-5, 3), FIRE + Vector2(0, -9), FIRE + Vector2(5, 3)]), Color(1.0, 0.45, 0.15))
-	draw_circle(PIT, 9.0, Color(0.08, 0.07, 0.06))
+	if not ArtStyle.draw(self, "res://assets/environments/forest/env_sap_tree.png", SOURCE + Vector2(-20, -40)):
+		draw_circle(SOURCE, 10.0, Color(0.25, 0.2, 0.15))
+		draw_circle(SOURCE + Vector2(3, 2), 3.0, SAP)
+	if not ArtStyle.draw(self, "res://assets/environments/forest/env_campfire_lit.png", FIRE + Vector2(-20, -29)):
+		draw_circle(FIRE, 8.0, Color(0.3, 0.2, 0.15))
+		draw_colored_polygon(PackedVector2Array([FIRE + Vector2(-5, 3), FIRE + Vector2(0, -9), FIRE + Vector2(5, 3)]), Color(1.0, 0.45, 0.15))
+	if not ArtStyle.draw_patch(self, "res://assets/environments/world/env_patch_chasm.png", Rect2(PIT - Vector2(12, 10), Vector2(24, 20))):
+		draw_circle(PIT, 9.0, Color(0.08, 0.07, 0.06))
 	var mould: Rect2 = Rect2(MOULD + Vector2(-12, -8), Vector2(24, 16))
-	draw_rect(mould, Color(0.35, 0.33, 0.3))
+	var tray: bool = ArtStyle.draw(self, "res://assets/environments/forest/env_sap_mould.png", MOULD + Vector2(-16, -12))
+	if not tray:
+		draw_rect(mould, Color(0.35, 0.33, 0.3))
 	var level: float = 1.0 if is_solved() else _fill / FILL_TIME
 	if level > 0.0:
 		draw_rect(Rect2(mould.position + Vector2(2, 14.0 * (1.0 - level) + 1), Vector2(20, 14.0 * level)), SAP)
-	draw_rect(mould, Color(0.7, 0.65, 0.5), false, 1.0)
+	if not tray:
+		draw_rect(mould, Color(0.7, 0.65, 0.5), false, 1.0)
 	# Roots, with a vine joining the roots that move together.
 	for pair: Array in [[0, 1], [2, 3]]:
 		draw_line(root_spot(pair[0]), root_spot(pair[1]), Color(0.35, 0.5, 0.25), 1.0)
 	for i: int in CHANNELS.size():
 		var at: Vector2 = root_spot(i)
+		if ArtStyle.draw(self, "res://assets/environments/forest/env_root_gate_%s.png" % ("open" if state[i] else "shut"), at + Vector2(-12, -14)):
+			continue
 		draw_circle(at, 6.0, Color(0.4, 0.3, 0.2) if state[i] else Color(0.25, 0.18, 0.12))
 		if not state[i]:
 			draw_line(at + Vector2(-6, 0), at + Vector2(6, 0), Color(0.15, 0.1, 0.08), 3.0)
