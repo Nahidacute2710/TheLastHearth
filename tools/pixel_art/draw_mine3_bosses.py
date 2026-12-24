@@ -179,7 +179,7 @@ IRON, IRON_L, IRON_D = pal.STONE_COLD, pal.STONE_LIGHT, pal.ASH_BLACK
 BRASS, BRASS_D = pal.WOOD_LIGHT, pal.WOOD_MID
 
 
-def furnace(c, x, y, d, ph, phase):
+def furnace(c, x, y, d, ph, phase, life=None):
     """The boiler on his back. (x, y) = top centre of the drum."""
     w, h = (13, 34) if d == "side" else (31, 38)
     x0 = x - w // 2
@@ -196,11 +196,19 @@ def furnace(c, x, y, d, ph, phase):
         c.line(cx + 2, top + 5, cx, top + 20, pal.FIRE_ORANGE)
         flame(c, cx, top + 2, 6, phase)
     else:
-        for k in range(3 if ph == 1 else 4):                   # smoke
+        for k in range(4) if life is not None else ():         # A10: puffs that climb, widen and thin out
+            up = (k * 4 + life * 0.5 * (1 if ph == 1 else 2)) % 16
+            r = 1.4 + up * 0.17
+            c.ellipse(cx + 2.4 * math.sin(up * 0.45) - up * 0.2, top - 1 - up, r, r * 0.8, (pal.ASH_LIGHT, pal.ASH, pal.ASH, pal.SLATE)[int(up // 4)])
+        for k in range(3 if ph == 1 else 4) if life is None else ():     # smoke
             r = 2 + k * 0.8
             c.ellipse(cx + 2 * math.sin(phase * 0.9 + k) - k, top - 3 - k * 4, r, r * 0.8, pal.ASH if k % 2 else pal.SLATE)
         if ph == 2:
             c.rect(cx - 2, top - 1, 4, 2, pal.FIRE_ORANGE)
+    if life is not None and ph > 1:                            # sparks thrown out of the pipe
+        for k in range(ph):
+            up = (life * 2 + k * 5) % 16
+            c.set(cx + round(3 * math.sin(up * 0.5 + k * 2)) + k - 1, top - 2 - up, pal.FIRE_YELLOW if up < 6 else pal.FIRE_ORANGE if up < 11 else pal.EMBER_RED)
     # Drum.
     c.rect(x0, y + 3, w, h - 5, IRON)
     c.poly([(x0 + 2, y), (x0 + w - 2, y), (x0 + w, y + 4), (x0, y + 4)], pal.SLATE)
@@ -297,7 +305,8 @@ def ledger(c, x, y, ph, side=False):
                 c.rect(x + w - 3 - k, y + 4 + k, 3, 2, (pal.EMBER_RED, pal.FIRE_ORANGE, pal.WARM_SHADOW)[k])
 
 
-def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False):
+def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False, life=None):
+    """`life` = frame 0..7 of the standing loop (A10): chest, head, smoke, book and coat all move."""
     c = Canvas(96, 96)
     kneel = pose == "kneel"
     cx, top = 48, 33 + bob + (14 if kneel else 0)
@@ -310,9 +319,9 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     if step >= 0:
         lifts = ((0, 3), (0, 1), (0, 0), (3, 0), (1, 0), (0, 0))[step % 6]
     if d == "down":
-        furnace(c, hx + 1, top + 6, d, ph, phase)
+        furnace(c, hx + 1, top + 6, d, ph, phase, life)
     elif d == "side":
-        furnace(c, hx - 17, top + 9 - (3 if pose == "charge" else 0), d, ph, phase)
+        furnace(c, hx - 17, top + 9 - (3 if pose == "charge" else 0), d, ph, phase, life)
     # Boots and legs.
     if kneel:
         c.rect(cx - 13, FOOT - 9, 26, 9, COAT_D)
@@ -332,7 +341,9 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     sh = 11 if d == "side" else 16
     sk = 12 if d == "side" else 17
     bottom = FOOT - 12 if not kneel else FOOT - 5
-    wv = round(math.sin(phase * 1.05))
+    wv = round(math.sin(phase * 1.05)) if life is None else round(1.4 * math.sin(life * math.pi / 4))
+    puff = 0 if life is None else (0, 0, 1, 1, 1, 1, 0, 0)[life]   # ribs open on the breath in
+    sh, sk = sh + puff, sk
     c.poly([(hx - sh, top + 13), (hx + sh, top + 13), (hx + sh - 2, top + 32), (cx + sk + wv, bottom), (cx - sk + wv, bottom), (hx - sh + 2, top + 32)], coat)
     c.poly([(hx - sh, top + 13), (hx - sh + 4, top + 13), (hx - sh + 5, top + 32), (cx - sk + 5 + wv, bottom), (cx - sk + wv, bottom), (hx - sh + 2, top + 32)], coat_l)
     c.poly([(hx + sh - 5, top + 13), (hx + sh, top + 13), (hx + sh - 2, top + 32), (cx + sk + wv, bottom), (cx + sk - 5 + wv, bottom)], coat_d)
@@ -361,12 +372,15 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     if d == "up":
         c.poly([(hx - 12, top + 12), (hx - 8, top + 12), (cx - 9, top + 46), (cx - 13, top + 46)], pal.BRICK)
         c.poly([(hx + 8, top + 12), (hx + 12, top + 12), (cx + 13, top + 46), (cx + 9, top + 46)], pal.BRICK)
-        furnace(c, hx, top + 9, d, ph, phase)
+        furnace(c, hx, top + 9, d, ph, phase, life)
     # Shoulders.
+    body_top = top
+    top -= puff
     for s in ((-1, 1) if d != "side" else (0,)):
         px = hx + s * 14
         c.ellipse(px, top + 16, 7, 5, coat_l if s <= 0 else coat)
         c.rect(px - 5, top + 12, 9, 2, BRASS if not (ph == 3 and s == 1) else BODY)
+    top = body_top + (0 if life is None else (0, 0, 0, -1, -1, 0, 0, 1)[life])      # the head follows late
     # Head: sunken, pale, an ash moustache; the hat hides the brow.
     if d == "down":
         c.ellipse(hx, top + 6, 8, 8, BODY)
@@ -398,6 +412,8 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     else:
         hat(c, hx, top + 1, d, ph)
 
+    top = body_top
+
     def arm(x0, y0, x1, y1, bare=False):
         thick(c, x0, y0, x1, y1, 7, coat if not bare else BODY_D, coat_l if not bare else BODY)
         c.ellipse(x1, y1, 4, 4, pal.WOOD_MID)
@@ -407,7 +423,7 @@ def foreman(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=Fal
     bare = ph == 3
     off = 14 if d != "side" else 3
     hot = ph == 3
-    sw = (0, 1, 1, 0, -1, -1)[phase % 6]
+    sw = (0, 1, 1, 0, -1, -1)[phase % 6] if life is None else (0, 0, 1, 2, 2, 1, 1, 0)[life]
     bx, by = hx - s * (17 if d != "side" else -15), top + 31 + abs(sw)
     if pose == "stand":
         px = hx + s * (23 if d != "side" else 17)
@@ -490,7 +506,7 @@ def foreman_anims():
         f = lambda d, _p=ph, **k: foreman(d, _p, **k)  # noqa: E731
         sfx = "" if ph == 1 else f"_p{ph}"
         for d in DIRS:
-            out[("idle" + sfx, d)] = [f(d, bob=b, phase=i) for i, b in enumerate((0, 1, 1, 0))]
+            out[("idle" + sfx, d)] = [f(d, bob=b, phase=i, life=i) for i, b in enumerate((1, 0, -1, -2, -2, -1, 0, 1))]
             out[("walk" + sfx, d)] = [f(d, bob=b, sway=s, step=i, phase=i) for i, (b, s) in enumerate(((0, 0), (1, 1), (1, 1), (0, 0), (1, -1), (1, -1)))]
             out[("windup" + sfx, d)] = [f(d, bob=1, pose="cock"), f(d, bob=0, sway=-1, pose="cock", phase=1), f(d, bob=0, sway=-2, pose="cock", phase=2, flash=True)]
             out[("attack" + sfx, d)] = [f(d, bob=4, sway=2, pose="slam", flash=True), f(d, bob=5, sway=1, pose="slam", phase=1)]
@@ -507,4 +523,4 @@ base.ORDER = tuple(base.ORDER) + tuple(a for a in ("flipped", "sweep", "charge")
 
 if __name__ == "__main__":
     write_all({"brood_mother": ("ENM-17", brood_anims, ["flipped=6"])}, 80, "Phong cách v2 / A9")
-    write_all({"hollow_foreman": ("BOSS-01", foreman_anims, [f"idle{s}=4" for s in ("", "_p2", "_p3")] + [f"walk{s}=8" for s in ("_p2", "_p3")])}, 96, "Phong cách v2 / A9")
+    write_all({"hollow_foreman": ("BOSS-01", foreman_anims, [f"idle{s}=7" for s in ("", "_p2", "_p3")] + [f"walk{s}=8" for s in ("_p2", "_p3")])}, 96, "Phong cách v2 / A9")

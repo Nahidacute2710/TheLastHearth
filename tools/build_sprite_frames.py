@@ -14,6 +14,7 @@ rate. Output: "<prefix>_frames.tres" next to the sheets. Only the Python standar
 """
 import argparse
 import os
+import re
 import struct
 import sys
 
@@ -83,8 +84,10 @@ def build(folder, prefix, frame_w, frame_h, fps_overrides):
         columns, rows = width // frame_w, height // frame_h
         if rows not in DIRECTIONS:
             raise ValueError(f"{path}: {rows} rows; use 1 (one direction) or 3 (down, up, side)")
-        fps, loop = DEFAULTS.get(action, (10, False))
-        fps = fps_overrides.get(action, fps)
+        # "walk_p2" (a boss in phase 2) runs and loops like "walk" unless told otherwise.
+        base = re.sub(r"_p\d+$", "", action)
+        fps, loop = DEFAULTS.get(base, (10, False))
+        fps = fps_overrides.get(action, fps_overrides.get(base, fps))
         ext.append(res_path(path))
         ext_id = len(ext)
         for row, suffix in enumerate(DIRECTIONS[rows]):

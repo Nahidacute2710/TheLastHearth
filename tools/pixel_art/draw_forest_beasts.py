@@ -486,7 +486,7 @@ def mother_anims():
 
 
 # --------------------------------------------------------------------------------- Ash Antler
-def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False):
+def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False, life=None):
     """One antler from its root; `s` = which way it opens, `tilt` leans the whole rack."""
     k = 0.56 if small else 0.86
     beam = [(0, 0), (5, -9), (10, -17), (12, -26), (9, -35)]
@@ -509,10 +509,19 @@ def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False):
     size = ((1.7, 4.0, 4.8)[ph - 1]) * (0.8 if small else 1.0)
     for i, t in enumerate(tips):
         e = q(t)
-        flame(c, e[0], e[1] + 1, size + (i + phase) % 2 * 0.5, phase + i)
+        if life is None:
+            flame(c, e[0], e[1] + 1, size + (i + phase) % 2 * 0.5, phase + i)
+            continue
+        # A10: every tine burns at its own beat, and embers let go of it.
+        beat = math.sin(life * math.pi / 4 + i * 1.9 + s)
+        flame(c, e[0], e[1] + 1, size * (1.0 + 0.28 * beat) + 0.3, life + i)
+        if (i + (s > 0)) % 2 == 0 or ph > 1:
+            h = (life * 2 + i * 5 + (3 if s > 0 else 0)) % 16
+            c.set(e[0] + round(2 * math.sin(h * 0.5 + i)), e[1] - 3 - h, pal.FIRE_YELLOW if h < 5 else pal.FIRE_ORANGE if h < 10 else pal.EMBER_RED)
 
 
-def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False):
+def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False, life=None):
+    """`life` = frame 0..7 of the standing loop (A10): ribs, neck, ears, breath and flames move."""
     c, f = Canvas(96, 96), 93
     fur, fur_l, fur_d = ((pal.ASH, pal.ASH_LIGHT, pal.SLATE), (pal.ASH, pal.ASH_LIGHT, pal.STONE_COLD), (pal.SLATE, pal.STONE_LIGHT, pal.STONE_COLD))[ph - 1]
     moss, moss_d = (pal.CLOTH_MOSS, pal.MOSS_STONE) if ph == 1 else (pal.WARM_SHADOW, pal.ASH_BLACK)
@@ -594,8 +603,8 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
         c.poly([hp(-4, -3), hp(-11, -6), hp(-5, 0)], fur_d)
         tilt = 0.8 if down else -0.25 if pose == "rear" else 0.0
         ax, ay = hp(-3, -4)
-        antler(c, ax + 2, ay, 1, ph, phase + 1, tilt - 0.15, True)
-        antler(c, ax - 1, ay, -1 if not down else 1, ph, phase, tilt + (0.1 if not down else -0.45), False, broken=ph == 3)
+        antler(c, ax + 2, ay, 1, ph, phase + 1, tilt - 0.15, True, life=life)
+        antler(c, ax - 1, ay, -1 if not down else 1, ph, phase, tilt + (0.1 if not down else -0.45), False, broken=ph == 3, life=life)
         if pose == "swing":
             for k in range(26):
                 a = -1.25 + k * 0.1
@@ -620,8 +629,9 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
             thick(c, cx + s_ * 8, y + 12, cx + s_ * 8, f - 4 - la, 6, fur, fur_l)
             c.rect(cx + s_ * 8 - 3, f - 4 - la, 7, 4, pal.ASH_BLACK)
             c.rect(cx + s_ * 8 - 3, f - 7 - la, 6, 2, moss_d if ph < 3 else pal.EMBER_RED)
-        c.ellipse(cx, y + 11, 18, 14, fur)
-        c.ellipse(cx + 5, y + 13, 13, 11, fur_d)
+        puff = 0 if life is None else (0, 0.5, 1, 1.5, 1.5, 1, 0.5, 0)[life]
+        c.ellipse(cx, y + 11, 18 + puff, 14 + puff * 0.5, fur)
+        c.ellipse(cx + 5, y + 13, 13 + puff, 11, fur_d)
         c.ellipse(cx - 2, y + 10, 14, 11, fur)
         if up:
             for k in range(5):
@@ -647,15 +657,16 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
                 if ph == 2:
                     c.set(bx, by + ln, pal.FIRE_ORANGE if (k + phase) % 2 else pal.EMBER_RED)
         low = {"low": 21, "charge": 24, "swing": 26, "rear": -8, "lie": 12}.get(pose, 0)
-        hy = y - 13 + (low if not up else low // 3)
+        hy = y - 13 + (low if not up else low // 3) + (0 if life is None else (0, 0, 1, 1, 2, 2, 1, 0)[life])   # the head nods late
         c.poly([(cx - 9, y + 5), (cx + 9, y + 5), (cx + 5, min(hy + 4, y)), (cx - 5, min(hy + 4, y))], fur)
         tilt = {"low": 0.2, "charge": 0.25, "swing": 0.2}.get(pose, 0.0)
         lean = 5 if pose == "swing" else 0
         ay = hy - 3
-        antler(c, cx - 5 + lean, ay, -1, ph, phase, -tilt * 0.6 - lean * 0.05)
-        antler(c, cx + 5 + lean, ay, 1, ph, phase + 1, tilt * 0.6 - lean * 0.05, broken=ph == 3)
+        antler(c, cx - 5 + lean, ay, -1, ph, phase, -tilt * 0.6 - lean * 0.05, life=life)
+        antler(c, cx + 5 + lean, ay, 1, ph, phase + 1, tilt * 0.6 - lean * 0.05, broken=ph == 3, life=life)
         for s_ in (-1, 1):
-            c.poly([(cx + lean + s_ * 5, hy), (cx + lean + s_ * 14, hy - 2), (cx + lean + s_ * 6, hy + 4)], fur_d)
+            ear = 3 if life is not None and ((life in (5, 6) and s_ < 0) or (life == 2 and s_ > 0)) else 0     # an ear flicks
+            c.poly([(cx + lean + s_ * 5, hy), (cx + lean + s_ * (14 - ear // 3), hy - 2 + ear), (cx + lean + s_ * 6, hy + 4)], fur_d)
         hx = cx + lean
         if up:
             c.ellipse(hx, hy + 1, 6, 6, fur)
@@ -670,6 +681,10 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
                 c.ellipse(hx + s_ * 4.5, hy + 2, 2.4 if bone else 1.8, 2.4, pal.ASH_BLACK)
                 c.rect(hx + s_ * 4 + (0 if s_ > 0 else -1), hy + 1, 2, 2, GLOW)
             c.rect(hx - 3, hy + 13, 7, 3, pal.ASH_BLACK)
+            if life is not None and life >= 4:                  # breath out: cold plumes from the nose
+                h = life - 4
+                for s_ in (-1, 1):
+                    c.ellipse(hx + s_ * (4 + h * 2), hy + 15 + h, 1.5 + h * 0.6, 1.2 + h * 0.4, pal.HUSH_BRIGHT if h < 2 else pal.HOLLOW_LIGHT)
             if pose == "rear":
                 c.rect(hx - 2, hy + 16, 5, 4, pal.WINE)
         if pose == "swing":
@@ -686,7 +701,7 @@ def stag_anims():
         g = lambda d, _p=ph, **k: stag(d, _p, **k)  # noqa: E731
         sfx = "" if ph == 1 else f"_p{ph}"
         for d in DIRS:
-            out[("idle" + sfx, d)] = [g(d, bob=b, phase=i) for i, b in enumerate((0, 1, 1, 0))]
+            out[("idle" + sfx, d)] = [g(d, bob=b, phase=i, life=i) for i, b in enumerate((1, 0, 0, -1, -1, 0, 0, 1))]
             out[("walk" + sfx, d)] = [g(d, bob=b, step=i, phase=i) for i, (b, _s) in enumerate(WALK)]
             out[("windup" + sfx, d)] = [g(d, bob=1, pose="low"), g(d, bob=2, sway=-1, pose="low", phase=1), g(d, bob=2, sway=-3, pose="low", phase=2, flash=True)]
             out[("attack" + sfx, d)] = [g(d, bob=1, sway=2, pose="swing", flash=True), g(d, bob=2, sway=1, pose="swing", phase=1)]
@@ -705,4 +720,4 @@ if __name__ == "__main__":
     NOTE = "Phong cách v2 / A9"
     write_all({"ash_wolf": ("ENM-05", lambda: wolf_anims(False), []), "hollow_root": ("ENM-06", stump_anims, [])}, 48, NOTE)
     write_all({"ash_alpha": ("ENM-18", lambda: wolf_anims(True), []), "elder_root": ("ENM-19", elder_anims, []), "mother_wisp": ("ENM-20", mother_anims, [])}, 80, NOTE)
-    write_all({"ash_antler": ("BOSS-02", stag_anims, [f"idle{s}=5" for s in ("", "_p2", "_p3")] + [f"walk{s}=8" for s in ("_p2", "_p3")])}, 96, NOTE)
+    write_all({"ash_antler": ("BOSS-02", stag_anims, [f"idle{s}=7" for s in ("", "_p2", "_p3")] + [f"walk{s}=8" for s in ("_p2", "_p3")])}, 96, NOTE)
