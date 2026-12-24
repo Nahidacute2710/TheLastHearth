@@ -116,7 +116,6 @@ func _stage_mini_boss(level: Node2D, player: Node2D, room: StringName, barrels: 
 		await _wait(1.6)
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
 	player.process_mode = Node.PROCESS_MODE_DISABLED
-	print("DBG boss ", room, " state=", boss.get(&"state"), " mod=", boss.modulate, " sprite_mod=", boss.get_node("Sprite").modulate)
 	await _wait(0.2)
 
 

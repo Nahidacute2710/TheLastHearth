@@ -319,9 +319,61 @@ WISP_FLAME = [  # a cold flame, four hand-drawn flicker frames (tip wanders, bas
 WISP_FACE = {pal.ASH_BLACK: pal.SLATE, pal.ASH_LIGHT: pal.ASH_WHITE}
 
 
+def wisp_flame(flick):
+    """Art S3: a torn cold flame around a face in pain (no cute smile). Ragged notches bite the
+    edges, tongues tear off and drift above, and the face is two sunken sockets over a mouth
+    stretched open in a silent scream, warped a little differently each frame."""
+    c = Canvas(24, 30)
+    cx, cy = 12, 18
+    c.ellipse(cx, cy, 7.5, 8.5, pal.HOLLOW_GLOW_DEEP)
+    c.ellipse(cx, cy + 1, 5.5, 6.5, pal.HOLLOW_GLOW)
+    # Tongues rising from the crown, lengths cycling so the flame writhes.
+    tongues = [(-5, 6), (-2, 10), (1, 8), (4, 11), (6, 5)]
+    for i, (dx, h) in enumerate(tongues):
+        h = h - ((i + flick) % 3) * 2
+        x = cx + dx
+        for k in range(h):
+            y = cy - 7 - k
+            w = 2 if k < h // 2 else 1
+            col = pal.HOLLOW_GLOW if k < h // 3 and w == 2 else pal.HOLLOW_GLOW_DEEP
+            sway = ((k + i + flick) // 3) % 2 * (1 if i % 2 else -1)
+            c.rect(x + sway, y, w, 1, col)
+        # A torn-off scrap drifting above the tongue.
+        if (i + flick) % 2 == 0:
+            c.set(x + (flick % 2), cy - 9 - h, pal.HOLLOW_GLOW_DEEP)
+    # Ragged edges: notches bitten out of both flanks and the base.
+    for y in range(cy - 6, cy + 9):
+        if (y * 3 + flick) % 4 == 0:
+            for x in range(c.w):
+                if c.px[y][x] is not None:
+                    c.px[y][x] = None
+                    break
+        if (y * 5 + flick * 2) % 5 == 0:
+            for x in range(c.w - 1, -1, -1):
+                if c.px[y][x] is not None:
+                    c.px[y][x] = None
+                    break
+    for x in range(cx - 6, cx + 7, 3):
+        c.set(x + flick % 2, cy + 8, None)
+        c.set(x + flick % 2, cy + 9, pal.HOLLOW_GLOW_DEEP if (x + flick) % 2 else None)
+    # Face. Brows pulled up in the middle (anguish), deep sockets, a pinprick far inside.
+    ex = (cx - 4, cx + 2)
+    for k, x in enumerate(ex):
+        c.rect(x, cy - 2, 3, 3, pal.STONE_COLD)
+        c.rect(x + (1 if k == 0 else 0), cy - 1, 2, 2, pal.NIGHT)
+        c.set(x + (2 if k == 0 else 0), cy - 3, pal.STONE_COLD)       # brow rises toward the middle
+        c.set(x + (1 if k == 0 else 1), cy, pal.HOLLOW_GLOW if flick % 2 else pal.ASH_WHITE)
+    # The mouth: a long open hole, its jaw dragged a pixel left or right by the writhing.
+    mx = cx - 1 + (flick % 3) - 1
+    c.rect(mx, cy + 2, 3, 5, pal.STONE_COLD)
+    c.rect(mx + 1, cy + 2, 1, 5, pal.NIGHT)
+    c.rect(mx, cy + 3, 3, 3, pal.NIGHT)
+    c.set(mx - 1, cy + 4, pal.STONE_COLD)
+    return c
+
+
 def wisp(flick=0, *, dy=0, swell=0, flash=False, fade=0):
-    flame = WISP_FLAME[flick % 4].copy()
-    flame.recolor(WISP_FACE)
+    flame = wisp_flame(flick % 4)
     if swell:
         big = Canvas(flame.w + 2 * swell, flame.h + 2 * swell)
         for y in range(big.h):
@@ -332,9 +384,9 @@ def wisp(flick=0, *, dy=0, swell=0, flash=False, fade=0):
         flame = big
     if flash:
         flame.recolor({pal.HOLLOW_GLOW_DEEP: pal.HOLLOW_GLOW})
-    c = fv.compose([(flame, 24 - flame.w // 2, 22 - flame.h // 2 + dy)])
-    # embers trailing under the flame
-    for i, (ex, ey) in enumerate(((22, 31), (26, 33), (24, 35))):
+    c = fv.compose([(flame, 24 - flame.w // 2, 26 - flame.h // 2 + dy)])
+    # Cold embers shed under the flame.
+    for i, (ex, ey) in enumerate(((21, 38), (26, 40), (24, 42))):
         if (i + flick) % 2 == 0 and fade < 4:
             c.set(ex, ey + dy, pal.HOLLOW_GLOW_DEEP)
     if fade:
@@ -342,8 +394,9 @@ def wisp(flick=0, *, dy=0, swell=0, flash=False, fade=0):
             for x in range(c.w):
                 if c.px[y][x] is not None and (x * 5 + y * 3) % 6 < fade:
                     c.px[y][x] = None
-    fv.selective_outline(c, {pal.HOLLOW_GLOW: pal.HOLLOW_GLOW_DEEP, pal.HOLLOW_GLOW_DEEP: pal.STONE_COLD}, pal.STONE_COLD)
-    c.shadow(24, 44, 4, 1)
+    fv.selective_outline(c, {pal.HOLLOW_GLOW: pal.HOLLOW_GLOW_DEEP, pal.HOLLOW_GLOW_DEEP: pal.STONE_COLD,
+                             pal.ASH_WHITE: pal.HOLLOW_GLOW}, pal.STONE_COLD)
+    c.shadow(24, 45, 5, 1)
     return c
 
 
