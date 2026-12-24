@@ -15,11 +15,14 @@ func _initialize() -> void:
 func _start() -> void:
 	var out: String = "user://vfx_shots"
 	var scene: String = "all"
+	var styles: PackedStringArray = ["tam", "moi"]
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("out="):
 			out = arg.trim_prefix("out=")
 		elif arg.begins_with("scene="):
 			scene = arg.trim_prefix("scene=")
+		elif arg.begins_with("styles="):
+			styles = arg.trim_prefix("styles=").split(",")
 	var save_manager: Node = root.get_node("SaveManager")
 	var dir: String = "user://vfx_capture_saves/"
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -33,4 +36,5 @@ func _start() -> void:
 	var capturer: Node = (load("res://tests/art/vfx_capturer.gd") as GDScript).new()
 	capturer.set(&"out_dir", out)
 	capturer.set(&"only", scene)
+	capturer.set(&"styles", styles)
 	root.add_child(capturer)

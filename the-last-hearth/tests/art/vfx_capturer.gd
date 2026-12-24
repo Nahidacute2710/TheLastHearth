@@ -1,7 +1,7 @@
 extends Node
 ## Drives tests/art/capture_vfx.gd: plays each review scene with "Tạm" then "Mới" and saves frames.
 
-const SCENES: Array[String] = ["combo", "coal_blast", "fire_parry", "foreman_phase", "miniboss_death"]
+const SCENES: Array[String] = ["combo", "coal_blast", "fire_parry", "foreman_phase", "miniboss_death", "maren", "miner"]
 const WEAPONS: Array[String] = ["res://data/items/rusty_pickaxe.tres", "res://data/items/kitchen_cleaver.tres",
 		"res://data/items/smith_hammer.tres", "res://data/items/woodcutter_axe.tres"]
 const MINER: String = "res://scenes/enemies/hollow_miner.tscn"
@@ -11,6 +11,8 @@ const OVERSEER: String = "res://scenes/enemies/minibosses/chain_overseer.tscn"
 
 var out_dir: String = "user://vfx_shots"
 var only: String = "all"
+## Styles to record, in order: tam (placeholders), v1, v2 (Phong cách v2). "moi" = the latest.
+var styles: PackedStringArray = ["tam", "moi"]
 
 var _recording: String = ""
 var _frame: int = 0
@@ -34,9 +36,13 @@ func _run() -> void:
 	for scene: String in SCENES:
 		if only != "all" and only != scene:
 			continue
-		for use_new: bool in [false, true]:
-			settings.call(&"set_new_art", use_new)
-			await call("_scene_" + scene, scene + ("_moi" if use_new else "_tam"))
+		if only == "all" and scene in ["maren", "miner"]:
+			continue
+		for style: String in styles:
+			ArtStyle.set_version(1 if style == "v1" else ArtStyle.LATEST_VERSION)
+			settings.call(&"set_new_art", style != "tam")
+			await call("_scene_" + scene, scene + "_" + style)
+	ArtStyle.set_version(ArtStyle.LATEST_VERSION)
 	settings.call(&"set_new_art", true)
 	print("VFX_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
 	get_tree().quit(0)
@@ -181,6 +187,60 @@ func _scene_foreman_phase(take: String) -> void:
 	health.take_damage(health.current_health - int(health.max_health * ratio))
 	await _wait(2.4)
 	_stop()
+
+
+## Phong cách v2: Maren walks, swings the full pickaxe combo, then rolls.
+func _scene_maren(take: String) -> void:
+	var level: Node = await _room()
+	var player: Player = _player(level)
+	_state.call(&"equip_weapon", load(WEAPONS[0]))
+	player.global_position = Vector2(200, 180)
+	player.reset_physics_interpolation()
+	await _frames(2)
+	_record(take)
+	await _hold(&"movement_right", 1.0)
+	await _hold(&"movement_down", 0.5)
+	await _hold(&"movement_left", 0.6)
+	var attack: PlayerAttack = player.get_node("WeaponPivot") as PlayerAttack
+	for i: int in 3:
+		attack.attack_towards(player.global_position + Vector2(40, 0))
+		await _wait(0.42)
+	await _wait(0.3)
+	Input.action_press(&"movement_right")
+	await _frames(2)
+	Input.action_press(&"dodge")
+	await _frames(2)
+	Input.action_release(&"dodge")
+	await _wait(0.5)
+	Input.action_release(&"movement_right")
+	await _wait(0.4)
+	_stop()
+
+
+## Phong cách v2: a Hollow Miner winds up, swings at Maren, then dies.
+func _scene_miner(take: String) -> void:
+	var level: Node = await _room()
+	var player: Player = _player(level)
+	player.global_position = Vector2(260, 180)
+	player.reset_physics_interpolation()
+	player.set(&"invulnerable", true)
+	var miner: Enemy = _enemy(level, MINER, Vector2(30, 0), false)
+	await _frames(2)
+	_record(take)
+	for i: int in 300:
+		if miner.state == Enemy.State.ATTACK:
+			break
+		await get_tree().physics_frame
+	await _wait(0.6)
+	miner.get_health().take_damage(9999)
+	await _wait(1.4)
+	_stop()
+
+
+func _hold(action: StringName, seconds: float) -> void:
+	Input.action_press(action)
+	await _wait(seconds)
+	Input.action_release(action)
 
 
 func _scene_miniboss_death(take: String) -> void:

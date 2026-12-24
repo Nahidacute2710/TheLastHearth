@@ -8,9 +8,13 @@ const PALETTE: PackedStringArray = [
 	"e3e1da", "c9c6c0", "9aa3ad", "8e8c8a", "5f6670", "4a5a5e", "3e4452", "24303a", "2e2838",
 	"16141c", "e8b796", "b07a5a", "7a2e35", "4e5b3a", "3b4e6b", "b9c2c9", "c23b3b", "6fa35a",
 	"9fd67a", "8fb8d9", "cfe6f2", "ffd35c", "fff4d6",
+	# Phong cách v2: cold Hollow body and glow (#33–#36).
+	"7c8794", "4f5866", "8fe8ff", "3f9fd6",
 ]
 ## Foot shadow: #19 at 50 % (ART_BIBLE 10.5); every other pixel is opaque or empty.
 const SHADOW_ALPHA: int = 128
+## Phong cách v2: people and common enemies drawn on 48x48 frames ("_v2" in the file name).
+const V2_FRAME: Vector2i = Vector2i(48, 48)
 ## File name prefix -> size every frame/cell must divide into (ART_BIBLE 10.3–10.4).
 const FRAME_SIZES: Dictionary[String, Vector2i] = {
 	"tls_": Vector2i(16, 16),
@@ -81,8 +85,10 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		var image: Image = _image(path)
 		if image == null:
 			continue
-		var frame: Vector2i = Vector2i.ZERO
+		var frame: Vector2i = V2_FRAME if file.contains("_v2") and (file.begins_with("chr_") or file.begins_with("enm_")) else Vector2i.ZERO
 		for prefix: String in FRAME_SIZES:
+			if frame != Vector2i.ZERO:
+				break
 			if file.begins_with(prefix):
 				frame = FRAME_SIZES[prefix]
 				break
@@ -284,3 +290,98 @@ func test_effects_have_art_and_fall_back() -> void:
 	check(plain != null and plain.texture == null, "Tạm: square ash dots as before")
 	ArtStyle.use_new = true
 	holder.free()
+
+
+## Phong cách v2 -------------------------------------------------------------------------------
+
+func test_v2_art_replaces_v1_and_feet_stay_on_the_hitbox() -> void:
+	await start_main()
+	await router().call("go_to", &"dungeon", &"default")
+	await wait(0.5)
+	var player: Player = router().call("get_current_level").call("get_player")
+	var sprite: Sprite2D = player.get_node("Sprite") as Sprite2D
+	ArtStyle.set_version(2)
+	await tree.process_frame
+	var anim: SpriteAnimator = sprite.get_node_or_null("ArtSprite") as SpriteAnimator
+	check(anim != null, "Maren has art")
+	if anim == null:
+		return
+	check(anim.sprite_frames.resource_path.contains("_v2"), "v2: Maren drawn on 48x48 frames")
+	var tex: Texture2D = anim.sprite_frames.get_frame_texture(anim.animation, 0)
+	check_eq(tex.get_height(), 48, "48 px frame")
+	# Centred 48 px frame lifted 8 px more than the 32 px placeholder: the bottom row sits on the origin.
+	check_eq(anim.offset.y, sprite.offset.y - 8.0, "feet lifted onto the body origin")
+	var shape_before: Vector2 = (player.get_node("CollisionShape2D") as CollisionShape2D).position if player.has_node("CollisionShape2D") else Vector2.ZERO
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(not anim.sprite_frames.resource_path.contains("_v2"), "v1 back")
+	check_eq(anim.offset.y, sprite.offset.y, "v1 frames: no shift")
+	var shape_after: Vector2 = (player.get_node("CollisionShape2D") as CollisionShape2D).position if player.has_node("CollisionShape2D") else Vector2.ZERO
+	check_eq(shape_after, shape_before, "the hitbox does not move with the art")
+	ArtStyle.set_version(2)
+
+
+func test_hollow_shed_ash_only_in_v2() -> void:
+	await start_main()
+	await router().call("go_to", &"dungeon", &"default")
+	await wait(0.3)
+	var level: Node = router().call("get_current_level")
+	var miner: Node2D = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Node2D
+	level.call("add_enemy", miner, level.call("get_player").global_position + Vector2(60, 0))
+	await wait(0.2)
+	check(miner.find_child("BodyFlakes", true, false) != null, "v2: the Hollow Miner flakes ash")
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(miner.find_child("BodyFlakes", true, false) == null or miner.find_child("BodyFlakes", true, false).is_queued_for_deletion(), "v1: no flakes")
+	ArtStyle.set_version(2)
+
+
+func test_dungeon_is_dark_tavern_warm_and_warnings_stay_bright() -> void:
+	await start_main()
+	await router().call("go_to", &"dungeon", &"default")
+	await wait(0.3)
+	var light: SceneLight = SceneLight.current
+	check(light != null and light.visible, "v2: the Mine has an ambient light")
+	if light == null:
+		return
+	check(light.color.get_luminance() < 0.6, "the Mine is dark")
+	check(light.color.b > light.color.r, "and cold")
+	var player: Player = router().call("get_current_level").call("get_player")
+	var lantern: PointLight2D = player.get_node_or_null("HipLantern") as PointLight2D
+	check(lantern != null and lantern.visible, "Maren carries her lantern light")
+	if lantern != null:
+		check(lantern.texture_scale * 32.0 >= 96.0, "its light reaches at least 96 px")
+	var dark: Color = light.color
+	SaveManager.set_brighter(true)
+	check(light.color.get_luminance() > dark.get_luminance(), "Sáng hơn lifts the ambient")
+	SaveManager.set_brighter(false)
+	var marker: GroundMarker = GroundMarker.new()
+	router().call("get_current_level").add_child(marker)
+	check(marker.material is CanvasItemMaterial and (marker.material as CanvasItemMaterial).light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED, "warning zones ignore the darkness")
+	marker.queue_free()
+	check(Vfx.emissive_boost() > 1.0, "glowing pixels are pushed up in the dark")
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(not light.visible, "v1: fully lit as before")
+	ArtStyle.set_version(2)
+	await router().call("go_to", &"tavern", &"default")
+	await wait(0.3)
+	check(SceneLight.current != null and SceneLight.current.color.r > SceneLight.current.color.b, "the tavern is warm")
+
+
+func test_settings_darkness_row_switches_and_saves() -> void:
+	await start_main()
+	var menu: SettingsMenu = main.find_child("SettingsMenu", true, false) as SettingsMenu
+	TranslationServer.set_locale("vi")
+	menu.open()
+	check_eq(menu.get_brightness_text(), "Thường", "Độ tối: Thường by default")
+	menu.press_brightness()
+	await tree.process_frame
+	check_eq(menu.get_brightness_text(), "Sáng hơn", "then Sáng hơn")
+	check(GameSettings.brighter_scenes, "applied at once")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(tree.root.get_node("SaveManager").call("get_settings_path"))
+	check_eq(config.get_value("display", "brighter", false), true, "saved in settings.cfg")
+	menu.press_brightness()
+	await tree.process_frame
+	check_eq(menu.get_brightness_text(), "Thường", "back to Thường")

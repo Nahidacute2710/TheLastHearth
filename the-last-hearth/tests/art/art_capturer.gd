@@ -23,8 +23,10 @@ func _run() -> void:
 	var player: Node2D = level.find_child("Player", true, false) as Node2D
 	for scene: String in ["1_01_entrance", "1_02_fight", "1_03_chest", "1_04_lamps"]:
 		await _stage(scene, level, player)
-		await _shoot(scene + "_new", true)
-		await _shoot(scene + "_placeholder", false)
+		# Phong cách v2: three columns, Tạm | v1 | v2.
+		await _shoot(scene + "_placeholder", false, 1)
+		await _shoot(scene + "_v1", true, 1)
+		await _shoot(scene + "_v2", true, 2)
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 		_maren_pose = []
 	settings.call(&"set_new_art", true)
@@ -109,7 +111,8 @@ func _nearest_enemy(level: Node2D, rect: Rect2) -> Node2D:
 var _maren_pose: Array = []
 
 
-func _shoot(file: String, new_art: bool) -> void:
+func _shoot(file: String, new_art: bool, version: int = ArtStyle.LATEST_VERSION) -> void:
+	ArtStyle.set_version(version)
 	get_tree().root.get_node("SaveManager").call(&"set_new_art", new_art)
 	var paused: bool = get_tree().paused
 	get_tree().paused = true
@@ -119,7 +122,7 @@ func _shoot(file: String, new_art: bool) -> void:
 	var maren_art: AnimatedSprite2D = maren.get_node("Sprite").get_node_or_null(^"ArtSprite") as AnimatedSprite2D if maren != null else null
 	if maren_art != null and not _maren_pose.is_empty():
 		maren_art.play(_maren_pose[0])
-		maren_art.frame = _maren_pose[1]
+		maren_art.frame = mini(_maren_pose[1] + (1 if version >= 2 else 0), maren_art.sprite_frames.get_frame_count(_maren_pose[0]) - 1)
 		maren_art.flip_h = false
 		maren_art.pause()
 	await _frames(3)

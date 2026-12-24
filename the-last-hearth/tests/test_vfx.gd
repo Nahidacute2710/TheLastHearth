@@ -56,12 +56,12 @@ func test_glow_follows_the_art_switch_and_hdr_is_on() -> void:
 	await start_main()
 	check(_glow() != null, "glow environment in Main")
 	check(_glow().is_glowing(), "Mới: glow on")
-	check_eq(Vfx.emissive_material().get_shader_parameter(&"energy"), Vfx.EMISSIVE_ENERGY, "Mới: fire pixels pushed over 1")
+	check(is_equal_approx(Vfx.emissive_material().get_shader_parameter(&"energy"), Vfx.EMISSIVE_ENERGY * Vfx.emissive_boost()), "Mới: fire pixels pushed over 1 (× the darkness boost)")
 	check_eq(_glow().environment.background_canvas_max_layer, 0, "the UI layer does not glow")
 	ArtStyle.set_use_new(false)
 	await tree.process_frame
 	check(not _glow().is_glowing(), "Tạm: glow off")
-	check_eq(Vfx.emissive_material().get_shader_parameter(&"energy"), 1.0, "Tạm: colours unchanged")
+	check(is_equal_approx(Vfx.emissive_material().get_shader_parameter(&"energy"), 1.0), "Tạm: colours unchanged")
 	ArtStyle.set_use_new(true)
 	await tree.process_frame
 	check(_glow().is_glowing(), "Mới again: glow on")
@@ -536,3 +536,17 @@ func test_boss_phase_plays_its_own_sound() -> void:
 	EventBus.sfx_requested.disconnect(listen)
 	await wait(0.6)
 	dummy.queue_free()
+
+
+func test_v2_doses_effects_up_and_v1_keeps_the_old_size() -> void:
+	await _skill_room()
+	var at: Vector2 = player().global_position
+	ArtStyle.set_version(1)
+	var small: SkillFx = SkillFx.shockwave(level(), at, 30.0)
+	var dim: PointLight2D = Vfx.flash_light(level(), at, Vfx.FIRE_ORANGE, 40.0, 1.0, 0.2)
+	ArtStyle.set_version(2)
+	var big: SkillFx = SkillFx.shockwave(level(), at, 30.0)
+	var wide: PointLight2D = Vfx.flash_light(level(), at, Vfx.FIRE_ORANGE, 40.0, 1.0, 0.2)
+	check_eq(small.radius, 30.0, "v1: same size as before")
+	check(big.radius >= 2.0 * 30.0 * 0.85, "v2: blast wave much bigger (%.0f)" % big.radius)
+	check(dim.texture_scale * 32.0 < 96.0 and wide.texture_scale * 32.0 >= 96.0, "v2: hit lights reach at least 96 px")
