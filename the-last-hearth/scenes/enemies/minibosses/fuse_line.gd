@@ -12,6 +12,8 @@ const STAMP_REACH: float = 8.0
 const FUSE_COLOR: Color = Color(0.85, 0.75, 0.55)
 const SPARK_COLOR: Color = Color(1.0, 0.3, 0.1)
 const BARREL_COLOR: Color = Color(0.5, 0.25, 0.15)
+## Phong cách v2 S2: drawn barrel ("Mới"); the box above stays the placeholder ("Tạm").
+const BARREL_ART: String = "res://assets/environments/mine/env_powder_barrel.png"
 
 var length: float = 96.0
 var direction: Vector2 = Vector2.DOWN
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_hurtbox.rotation = direction.angle()
 	(_hurtbox.get_child(0) as Node2D).position = Vector2(length * 0.5, 0.0)
 	_left = burn_time
+	ArtStyle.watch(self)
 	broken.connect(func() -> void: cut.emit())
 
 
@@ -86,4 +89,5 @@ func _draw() -> void:
 		draw_circle(end * burnt_ratio(), 2.5, SPARK_COLOR)
 	for i: int in barrels:
 		var at: Vector2 = direction * length * float(i + 1) / float(barrels)
-		draw_rect(Rect2(at - BARREL_SIZE * 0.5 + Vector2(0, -4), BARREL_SIZE), BARREL_COLOR)
+		if not ArtStyle.draw(self, BARREL_ART, at + Vector2(-6, -13)):
+			draw_rect(Rect2(at - BARREL_SIZE * 0.5 + Vector2(0, -4), BARREL_SIZE), BARREL_COLOR)

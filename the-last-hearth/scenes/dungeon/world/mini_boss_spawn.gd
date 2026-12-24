@@ -39,7 +39,8 @@ func _spawn() -> void:
 		return
 	enemy = enemy_scene.instantiate() as Enemy
 	enemy.scale = Vector2.ONE * size_factor
-	enemy.modulate = ELITE_TINT
+	_apply_tint()
+	EventBus.art_style_changed.connect(_apply_tint.unbind(1))
 	enemy.set_meta(&"mini_boss", true)
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
@@ -52,6 +53,15 @@ func _spawn() -> void:
 	health.reset(full)
 	health.died.connect(_on_died, CONNECT_ONE_SHOT)
 	health.health_changed.connect(_on_health_changed)
+
+
+## The red elite tint marks a mini-boss drawn with a normal enemy's look. A mini-boss with its own
+## Phong cách v2 art (64 px, cold Hollow colours) stays untinted: red would undo "cold Hollow".
+func _apply_tint() -> void:
+	if enemy == null or not is_instance_valid(enemy):
+		return
+	var own_art: bool = ArtStyle.use_new and ArtStyle.version >= 2 and ArtStyle.SCENE_FRAMES_V2.has(enemy.scene_file_path)
+	enemy.modulate = Color.WHITE if own_art else ELITE_TINT
 
 
 ## C3.3: the boss bar shows while the mini-boss fights Maren (out of IDLE / SEARCH / RETURN).

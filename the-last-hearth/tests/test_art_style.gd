@@ -92,6 +92,13 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		for boss: String in V2_MINIBOSSES:
 			if file.begins_with(boss):
 				frame = V2_MINIBOSS_FRAME
+		# S2 (A3): a prop drawn over a placeholder keeps the placeholder's size (collision spots).
+		var twin: String = path.get_basename() + "_placeholder.png"
+		if frame == Vector2i.ZERO and ResourceLoader.exists(twin):
+			var ph: Image = _image(twin)
+			frame = Vector2i(ph.get_width(), ph.get_height())
+		if file == "env_powder_barrel.png":
+			frame = Vector2i(12, 14)
 		for prefix: String in FRAME_SIZES:
 			if frame != Vector2i.ZERO:
 				break
@@ -369,6 +376,45 @@ func test_demo_regulars_and_mini_bosses_have_their_own_v2_art() -> void:
 	await tree.process_frame
 	check(thrower.get_node("Sprite").get_node_or_null("ArtSprite") == null or thrower.get_node("Sprite").get_node("ArtSprite").is_queued_for_deletion(), "v1: no thrower art (placeholder)")
 	ArtStyle.set_version(2)
+
+
+func test_tavern_and_mine_floor_2_have_their_own_tiles_and_props() -> void:
+	await start_main()
+	await wait(0.3)
+	var hall: Node = router().call("get_current_level")
+	var walls: TileMapLayer = hall.get_node("Walls") as TileMapLayer
+	var art: ArtTiles = walls.get_node_or_null(NodePath(ArtTiles.NODE_NAME)) as ArtTiles
+	check(art != null and art.tile_set.resource_path.ends_with("tls_tavern.tres"), "tavern walls: tavern tiles")
+	var stove: Sprite2D = null
+	for node: Node in hall.find_child("CookingStation", true, false).find_children("*", "Sprite2D", true, false):
+		if (node as Sprite2D).has_meta(ArtSwapper.META_PLACEHOLDER):
+			stove = node as Sprite2D
+	check(stove != null and stove.texture.resource_path.ends_with("env_stove.png"), "stove drawn")
+	SaveManager.set_new_art(false)
+	await tree.process_frame
+	check(stove.texture.resource_path.ends_with("env_stove_placeholder.png"), "Tạm: stove placeholder")
+	SaveManager.set_new_art(true)
+	MineTravel.next_floor = 2
+	await router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.5)
+	var mine: Node = router().call("get_current_level")
+	check_eq(int(mine.get("floor_number")), 2, "on Mine floor 2")
+	var mine_art: ArtTiles = (mine.get_node("Walls") as TileMapLayer).get_node(NodePath(ArtTiles.NODE_NAME)) as ArtTiles
+	check(mine_art.tile_set.resource_path.ends_with("tls_mine_f2.tres"), "v2: floor 2 has its own tiles")
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(mine_art.tile_set.resource_path.ends_with("tls_mine.tres"), "v1: floor 2 uses the floor 1 tiles")
+	ArtStyle.set_version(2)
+	await tree.process_frame
+	# Mini-boss with its own art: no red elite tint in v2 (cold Hollow), tinted in v1.
+	for spawn: Node in mine.find_children("*", "MiniBossSpawn", true, false):
+		var boss: Node2D = spawn.get("enemy") as Node2D
+		if boss == null:
+			continue
+		check_eq(boss.modulate, Color.WHITE, "v2: mini-boss keeps its cold colours")
+		ArtStyle.set_version(1)
+		check_eq(boss.modulate, MiniBossSpawn.ELITE_TINT, "v1: red elite tint")
+		ArtStyle.set_version(2)
 
 
 func test_hollow_shed_ash_only_in_v2() -> void:

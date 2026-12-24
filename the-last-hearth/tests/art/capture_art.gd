@@ -11,11 +11,16 @@ func _initialize() -> void:
 	_start.call_deferred()
 
 
+var shot_set: String = "s1"
+
+
 func _start() -> void:
 	var out: String = "user://art_shots"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("out="):
 			out = arg.trim_prefix("out=")
+		if arg.begins_with("set="):
+			shot_set = arg.trim_prefix("set=")
 	var save_manager: Node = root.get_node("SaveManager")
 	var dir: String = "user://art_capture_saves/"
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -28,4 +33,5 @@ func _start() -> void:
 	main.call(&"start_new_game", false)
 	var capturer: Node = (load("res://tests/art/art_capturer.gd") as GDScript).new()
 	capturer.set(&"out_dir", out)
+	capturer.set(&"shot_set", shot_set)
 	root.add_child(capturer)

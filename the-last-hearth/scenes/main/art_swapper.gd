@@ -79,7 +79,7 @@ func _register(node: Node) -> void:
 	if node.is_in_group(GROUP):
 		return
 	node.add_to_group(GROUP)
-	if node.owner != null:
+	if node.owner != null and not node.has_meta(META_SCENE):
 		node.set_meta(META_SCENE, node.owner.scene_file_path)
 	# The node is still entering the tree: children can only be added afterwards. Passed by id:
 	# a node freed before the deferred call (a minion killed at once) is skipped, not an error.
@@ -149,12 +149,15 @@ static func foot_shift(placeholder: Texture2D, frames: SpriteFrames) -> Vector2:
 
 static func _apply_tiles(layer: TileMapLayer) -> void:
 	var art: ArtTiles = layer.get_node_or_null(NodePath(ArtTiles.NODE_NAME)) as ArtTiles
-	var tile_set: TileSet = ArtStyle.tileset_for(layer.tile_set) if ArtStyle.use_new else null
+	var scene_path: String = str(layer.get_meta(META_SCENE, ""))
+	var tile_set: TileSet = ArtStyle.tileset_for(layer.tile_set, scene_path) if ArtStyle.use_new else null
 	if tile_set != null and art == null:
 		art = ArtTiles.new()
 		layer.add_child(art)
 		art.setup(layer, tile_set)
 	if art != null:
+		if tile_set != null:
+			art.tile_set = tile_set
 		art.visible = tile_set != null
 		if art.visible:
 			art.rebuild()

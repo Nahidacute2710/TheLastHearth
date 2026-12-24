@@ -2,6 +2,9 @@ extends Node
 ## Drives tests/art/capture_art.gd: walks Maren to each review scene and saves two screenshots.
 
 var out_dir: String = "user://art_shots"
+## "s1": the Mine floor 1 review shots (Tạm | v1 | v2). "s2": the S2 scenes (tavern day and dark,
+## room 1-02, the Overseer and Demolisher rooms), v2 only next to the placeholder.
+var shot_set: String = "s1"
 
 
 func _ready() -> void:
@@ -17,6 +20,9 @@ func _run() -> void:
 	var settings: Node = get_tree().root.get_node("SaveManager")
 	settings.call(&"set_show_hints", false)
 	state.call(&"equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
+	if shot_set == "s2":
+		await _run_s2(router)
+		return
 	router.call(&"go_to", &"dungeon")
 	await _wait(1.5)
 	var level: Node2D = router.call(&"get_current_level") as Node2D
@@ -32,6 +38,79 @@ func _run() -> void:
 	settings.call(&"set_new_art", true)
 	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
 	get_tree().quit(0)
+
+
+func _run_s2(router: Node) -> void:
+	# Tavern, as it is by day, then darkened by hand: the game has no night yet, so "tối" is staged.
+	router.call(&"go_to", &"tavern")
+	await _wait(1.5)
+	var hall: Node2D = router.call(&"get_current_level") as Node2D
+	var maren: Node2D = hall.find_child("Player", true, false) as Node2D
+	var hearth: Node2D = hall.find_child("HearthFlame", true, false) as Node2D
+	if hearth != null:
+		maren.global_position = hearth.global_position + Vector2(-40, 70)
+		maren.reset_physics_interpolation()
+	await _wait(0.6)
+	maren.process_mode = Node.PROCESS_MODE_DISABLED
+	await _shoot("tavern_day_placeholder", false, 1)
+	await _shoot("tavern_day_v2", true, 2)
+	var night: CanvasModulate = null
+	for node: Node in hall.find_children("*", "CanvasModulate", true, false):
+		night = node as CanvasModulate
+	if night != null:
+		night.set_meta(&"day_color", night.color)
+		night.color = Color(0.42, 0.36, 0.46)
+	await _shoot("tavern_dark_v2", true, 2, false)
+	# Mine floor 1: room 1-02 fight and the Chain Overseer's room.
+	MineTravel.next_floor = 1
+	router.call(&"go_to", &"dungeon", &"entrance")
+	await _wait(1.5)
+	var level: Node2D = router.call(&"get_current_level") as Node2D
+	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	await _stage("1_02_fight", level, player)
+	await _shoot("1_02_fight_placeholder", false, 1)
+	await _shoot("1_02_fight_v2", true, 2)
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	_maren_pose = []
+	await _stage_mini_boss(level, player, &"1-10", false)
+	await _shoot("overseer_fight_placeholder", false, 1)
+	await _shoot("overseer_fight_v2", true, 2)
+	# Mine floor 2 (its own tileset in v2): the Demolisher's room with the barrels laid.
+	MineTravel.next_floor = 2
+	router.call(&"go_to", &"dungeon", &"entrance")
+	await _wait(1.5)
+	level = router.call(&"get_current_level") as Node2D
+	player = level.find_child("Player", true, false) as Node2D
+	await _stage_mini_boss(level, player, &"2-11", true)
+	await _shoot("demolisher_barrels_placeholder", false, 1)
+	await _shoot("demolisher_barrels_v2", true, 2)
+	get_tree().root.get_node("SaveManager").call(&"set_new_art", true)
+	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
+	get_tree().quit(0)
+
+
+## Lets the room's mini-boss notice Maren and fight for a moment, then freezes both for the shot.
+func _stage_mini_boss(level: Node2D, player: Node2D, room: StringName, barrels: bool) -> void:
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	var boss: Node2D = null
+	for node: Node in level.find_children("*", "Enemy", true, false):
+		if rect.has_point((node as Node2D).global_position) and (node as Node).has_meta(&"mini_boss"):
+			boss = node as Node2D
+	if boss == null:
+		push_warning("No mini-boss in room %s." % room)
+		return
+	player.global_position = boss.global_position + Vector2(-70, 10)
+	player.reset_physics_interpolation()
+	player.call(&"set_god_mode", true)
+	if barrels and boss.has_method(&"_lay_fuse"):
+		await _wait(0.6)
+		boss.call(&"_lay_fuse")
+		await _wait(0.5)
+	else:
+		await _wait(1.6)
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _wait(0.2)
 
 
 func _stage(scene: String, level: Node2D, player: Node2D) -> void:
@@ -111,9 +190,10 @@ func _nearest_enemy(level: Node2D, rect: Rect2) -> Node2D:
 var _maren_pose: Array = []
 
 
-func _shoot(file: String, new_art: bool, version: int = ArtStyle.LATEST_VERSION) -> void:
-	ArtStyle.set_version(version)
-	get_tree().root.get_node("SaveManager").call(&"set_new_art", new_art)
+func _shoot(file: String, new_art: bool, version: int = ArtStyle.LATEST_VERSION, restyle: bool = true) -> void:
+	if restyle:
+		ArtStyle.set_version(version)
+		get_tree().root.get_node("SaveManager").call(&"set_new_art", new_art)
 	var paused: bool = get_tree().paused
 	get_tree().paused = true
 	await _frames(1)

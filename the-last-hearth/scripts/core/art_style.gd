@@ -48,10 +48,26 @@ const LATEST_VERSION: int = 2
 const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
 const TEXTURES: Dictionary[String, String] = {
 	"res://assets/environments/mine/env_coal_vein_placeholder.png": "res://assets/environments/mine/env_coal_vein.png",
+	# Phong cách v2 S2 (A3): the tavern props, same size as their placeholders.
+	"res://assets/environments/tavern/env_fireplace_placeholder.png": "res://assets/environments/tavern/env_fireplace.png",
+	"res://assets/environments/tavern/env_stove_placeholder.png": "res://assets/environments/tavern/env_stove.png",
+	"res://assets/environments/tavern/env_forge_placeholder.png": "res://assets/environments/tavern/env_forge.png",
+	"res://assets/environments/tavern/env_inn_ledger_placeholder.png": "res://assets/environments/tavern/env_inn_ledger.png",
+	"res://assets/environments/tavern/env_map_board_placeholder.png": "res://assets/environments/tavern/env_map_board.png",
+	"res://assets/environments/tavern/env_obstacle_placeholder.png": "res://assets/environments/tavern/env_obstacle.png",
+	"res://assets/environments/tavern/env_weapon_rack_wide_placeholder.png": "res://assets/environments/tavern/env_weapon_rack_wide.png",
+	"res://assets/environments/tavern/env_weapon_rack_placeholder.png": "res://assets/environments/tavern/env_weapon_rack.png",
+	"res://assets/environments/tavern/env_cellar_hatch_placeholder.png": "res://assets/environments/tavern/env_cellar_hatch.png",
 }
 ## Placeholder tileset -> new tileset painted over it by ArtTiles (no collision of its own).
 const TILESETS: Dictionary[String, String] = {
 	"res://resources/tilesets/mine_placeholder_tileset.tres": "res://resources/tilesets/tls_mine.tres",
+	"res://resources/tilesets/tavern_placeholder_tileset.tres": "res://resources/tilesets/tls_tavern.tres",
+}
+## Phong cách v2 S2 (A4): rooms whose scene path starts with a key paint a deeper tileset in v2
+## (Mine floor 2: darker floor, coal seams in the walls). Same atlas layout as tls_mine.
+const TILESETS_BY_SCENE_V2: Dictionary[String, String] = {
+	"res://scenes/dungeon/mine/floor_2/": "res://resources/tilesets/tls_mine_f2.tres",
 }
 
 ## Small fire (coal furnace, Fire Altar): 4 frames played at FIRE_FPS by the code-drawn props.
@@ -170,9 +186,13 @@ static func texture_for(placeholder: Texture2D) -> Texture2D:
 	return _load(TEXTURES[placeholder.resource_path]) as Texture2D
 
 
-static func tileset_for(tile_set: TileSet) -> TileSet:
+static func tileset_for(tile_set: TileSet, scene_path: String = "") -> TileSet:
 	if tile_set == null or not TILESETS.has(tile_set.resource_path):
 		return null
+	if version >= 2:
+		for prefix: String in TILESETS_BY_SCENE_V2:
+			if scene_path.begins_with(prefix):
+				return _load(TILESETS_BY_SCENE_V2[prefix]) as TileSet
 	return _load(TILESETS[tile_set.resource_path]) as TileSet
 
 

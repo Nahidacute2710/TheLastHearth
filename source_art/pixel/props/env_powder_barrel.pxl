@@ -1,0 +1,20 @@
+# Phong cách v2 S2 (A3) env_powder_barrel. Grid characters: tools/pixel_art/palette.py.
+@asset S2-A3 env_powder_barrel
+@kind image
+@out the-last-hearth/assets/environments/mine/env_{name}.png
+@size 12x14
+== powder_barrel
+..888CC888..
+.8555555558.
+844755755758
+8DFFFFFFFFF8
+844755755758
+844755755758
+84499PP99758
+84499PP99758
+84499P999758
+844755755758
+8DFFFFFFFFF8
+844755755758
+844755755758
+.8777777778.

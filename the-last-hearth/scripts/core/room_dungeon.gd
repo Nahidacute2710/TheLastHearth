@@ -164,6 +164,12 @@ func build(seed_value: int) -> void:
 		_open_door(link.x, layout.cells[link.y] - layout.cells[link.x])
 		_open_door(link.y, layout.cells[link.x] - layout.cells[link.y])
 	_fill_empty_cells()
+	# Phong cách v2 S2 (A4): the layers hold copied room tiles, so the art swapper is told which
+	# rooms they came from (ArtStyle.TILESETS_BY_SCENE_V2 gives Mine floor 2 its own tiles).
+	if layout.room_count() > 0:
+		var rooms_dir: String = _room_scene(0).resource_path.get_base_dir() + "/"
+		_floor.set_meta(&"art_scene", rooms_dir)
+		_walls.set_meta(&"art_scene", rooms_dir)
 	_setup_boss()
 	_choose_resources(spots, seed_value)
 	_place_quest_items(seed_value)
