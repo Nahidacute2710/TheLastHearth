@@ -65,6 +65,9 @@ SETTINGS_SHAKE,Screen shake,Rung màn hình
 SETTINGS_SHAKE_OFF,Off,Tắt
 SETTINGS_SHAKE_LIGHT,Light,Nhẹ
 SETTINGS_SHAKE_STRONG,Strong,Mạnh
+SETTINGS_DARKNESS,Darkness,Độ tối
+SETTINGS_DARKNESS_NORMAL,Normal,Thường
+SETTINGS_DARKNESS_BRIGHTER,Brighter,Sáng hơn
 SETTINGS_PAUSE_ON_FOCUS_LOSS,Pause when the window loses focus,Tạm dừng khi rời cửa sổ
 SETTINGS_FULLSCREEN,Fullscreen,Toàn màn hình
 SETTINGS_CONTROLS,Controls,Phím điều khiển

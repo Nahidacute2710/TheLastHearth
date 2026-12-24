@@ -123,6 +123,12 @@ func set_screen_shake(level: int) -> void:
 	save_settings()
 
 
+func set_brighter(enabled: bool) -> void:
+	settings.brighter = enabled
+	settings.apply_brightness()
+	save_settings()
+
+
 func set_pause_on_focus_loss(enabled: bool) -> void:
 	settings.pause_on_focus_loss = enabled
 	save_settings()

@@ -21,6 +21,7 @@ var progress: float = -1.0
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	# VFX batch: warning zones stay on top of every effect (only the real-attack glint is higher).
 	z_as_relative = false
 	z_index = Vfx.Z_WARNING

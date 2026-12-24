@@ -22,6 +22,7 @@ var _left: float = LIFE
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	z_as_relative = false
 	z_index = Vfx.Z_FX
 

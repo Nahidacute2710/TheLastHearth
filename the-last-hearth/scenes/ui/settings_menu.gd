@@ -40,6 +40,7 @@ var _text_size_button: Button = null
 var _flashes_button: Button = null
 var _art_button: Button = null
 var _shake_button: Button = null
+var _brightness_button: Button = null
 var _focus_pause_check: CheckButton = null
 var _return_to: Control = null
 
@@ -157,6 +158,14 @@ func get_shake_text() -> String:
 	return _shake_button.text
 
 
+func press_brightness() -> void:
+	_brightness_button.pressed.emit()
+
+
+func get_brightness_text() -> String:
+	return _brightness_button.text
+
+
 func press_flashes() -> void:
 	_flashes_button.pressed.emit()
 
@@ -226,12 +235,16 @@ func _build_comfort_rows() -> void:
 	_shake_button.pressed.connect(func() -> void:
 		SaveManager.set_screen_shake((SaveManager.settings.screen_shake + 1) % (GameSettings.SHAKE_STRONG + 1))
 		_refresh())
+	_brightness_button = _add_option_row(column, at + 4, &"SETTINGS_DARKNESS", "BrightnessButton")
+	_brightness_button.pressed.connect(func() -> void:
+		SaveManager.set_brighter(not SaveManager.settings.brighter)
+		_refresh())
 	_focus_pause_check = CheckButton.new()
 	_focus_pause_check.name = "FocusPauseCheck"
 	_focus_pause_check.text = "SETTINGS_PAUSE_ON_FOCUS_LOSS"
 	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
 	column.add_child(_focus_pause_check)
-	column.move_child(_focus_pause_check, at + 4)
+	column.move_child(_focus_pause_check, at + 5)
 
 
 func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:
@@ -277,6 +290,7 @@ func _refresh() -> void:
 	_flashes_button.text = tr(&"SETTINGS_FLASHES_REDUCED" if settings.reduced_flashes else &"SETTINGS_FLASHES_FULL")
 	_art_button.text = tr(&"SETTINGS_ART_NEW" if settings.new_art else &"SETTINGS_ART_PLACEHOLDER")
 	_shake_button.text = tr(SHAKE_KEYS[clampi(settings.screen_shake, 0, SHAKE_KEYS.size() - 1)])
+	_brightness_button.text = tr(&"SETTINGS_DARKNESS_BRIGHTER" if settings.brighter else &"SETTINGS_DARKNESS_NORMAL")
 	_focus_pause_check.set_pressed_no_signal(settings.pause_on_focus_loss)
 	_hints_check.set_pressed_no_signal(settings.show_hints)
 	for action: StringName in _key_buttons:

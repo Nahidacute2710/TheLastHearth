@@ -31,6 +31,7 @@ static func show_at(parent: Node, at: Vector2, line: String, tint: Color, second
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	z_index = 30
 	_left = life
 

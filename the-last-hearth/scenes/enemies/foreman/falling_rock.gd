@@ -23,6 +23,7 @@ var _left: float = 0.0
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	# VFX batch: the red landing ring must stay readable over dust and sparks.
 	z_as_relative = false
 	z_index = Vfx.Z_WARNING

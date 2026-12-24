@@ -25,6 +25,7 @@ var _left: float = 0.0
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	z_index = 6
 	visible = false
 

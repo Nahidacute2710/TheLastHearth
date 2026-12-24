@@ -25,6 +25,8 @@ const SHAKE_LIGHT: int = 1
 const SHAKE_STRONG: int = 2
 ## VFX batch: optional screen shake for very heavy hits only (SHAKE_*). Read by ScreenShake.
 static var shake_level: int = SHAKE_LIGHT
+## Phong cách v2: Settings "Độ tối: Thường / Sáng hơn" (true = brighter). Read by SceneLight.
+static var brighter_scenes: bool = false
 ## Actions the player can rebind. `pause` (Esc) stays fixed so menus can always be closed.
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
@@ -46,6 +48,8 @@ var pause_on_focus_loss: bool = true
 var new_art: bool = true
 ## VFX batch: Settings "Rung màn hình: Tắt / Nhẹ / Mạnh", default Light (owner 2026-12-23).
 var screen_shake: int = SHAKE_LIGHT
+## Phong cách v2: "Độ tối: Thường / Sáng hơn" (dark dungeons lit by fire, or a lighter ambient).
+var brighter: bool = false
 ## Only actions that differ from the defaults are stored here (custom events of either device).
 var bindings: Dictionary[StringName, Array] = {}
 
@@ -70,6 +74,7 @@ func reset_to_defaults() -> void:
 	pause_on_focus_loss = true
 	new_art = true
 	screen_shake = SHAKE_LIGHT
+	brighter = false
 	bindings.clear()
 
 
@@ -83,6 +88,7 @@ func apply() -> void:
 	apply_flashes()
 	apply_art()
 	apply_shake()
+	apply_brightness()
 	apply_bindings()
 
 
@@ -101,6 +107,11 @@ func apply_flashes() -> void:
 
 func apply_shake() -> void:
 	shake_level = clampi(screen_shake, SHAKE_OFF, SHAKE_STRONG)
+
+
+func apply_brightness() -> void:
+	brighter_scenes = brighter
+	SceneLight.refresh_current()
 
 
 func apply_art() -> void:
@@ -199,6 +210,7 @@ func to_config() -> ConfigFile:
 	config.set_value("display", "reduced_flashes", reduced_flashes)
 	config.set_value("display", "new_art", new_art)
 	config.set_value("display", "screen_shake", screen_shake)
+	config.set_value("display", "brighter", brighter)
 	for action: StringName in bindings:
 		var list: Array = []
 		for event: Variant in bindings[action]:
@@ -239,6 +251,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_shake: Variant = config.get_value("display", "screen_shake", SHAKE_LIGHT)
 	if saved_shake is int and saved_shake >= SHAKE_OFF and saved_shake <= SHAKE_STRONG:
 		screen_shake = saved_shake
+	var saved_brighter: Variant = config.get_value("display", "brighter", false)
+	if saved_brighter is bool:
+		brighter = saved_brighter
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
 			var action: StringName = StringName(key)

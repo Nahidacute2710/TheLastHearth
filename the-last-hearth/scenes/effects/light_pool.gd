@@ -80,5 +80,7 @@ func _update() -> void:
 	if burning:
 		# Two sines out of step: an uneven, living flicker (shadows "breathe" on the floor).
 		var flicker: float = 0.82 + 0.1 * sin(_time * FLICKER_SPEED) + 0.08 * sin(_time * FLICKER_SPEED * 2.3 + 1.3)
-		_light.energy = energy * flicker * (0.6 if GameSettings.flashes_reduced else 1.0)
-		_light.texture_scale = radius / 32.0 * (0.96 + 0.04 * flicker)
+		_light.energy = energy * flicker * (0.6 if GameSettings.flashes_reduced else 1.0) * (1.4 if ArtStyle.is_v2() else 1.0)
+		# Phong cách v2: fire lights a wide pool in the dark (≥ 96 px).
+		var reach: float = maxf(radius * 2.0, 96.0) if ArtStyle.is_v2() else radius
+		_light.texture_scale = reach / 32.0 * (0.96 + 0.04 * flicker)

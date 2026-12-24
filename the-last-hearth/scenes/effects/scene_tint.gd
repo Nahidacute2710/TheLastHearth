@@ -17,8 +17,10 @@ static func set_phase(enemy: Node, number: int) -> void:
 	if current == null or not is_instance_valid(current) or current.get_parent() != level:
 		current = SceneTint.new()
 		level.add_child(current)
-	var target: Color = PhaseFx.TINTS[clampi(number - 2, 0, PhaseFx.TINTS.size() - 1)]
-	current.color = PhaseFx.TINT_FLASH
+	# Phong cách v2: the tint replaces the level's ambient modulate, so it carries the ambient too.
+	var ambient: Color = SceneLight.ambient()
+	var target: Color = PhaseFx.TINTS[clampi(number - 2, 0, PhaseFx.TINTS.size() - 1)] * ambient
+	current.color = PhaseFx.TINT_FLASH * ambient
 	var tween: Tween = current.create_tween()
 	tween.tween_property(current, "color", target, FADE)
 	if enemy is Enemy and not (enemy as Enemy).get_health().died.is_connected(current._on_died):
@@ -27,6 +29,7 @@ static func set_phase(enemy: Node, number: int) -> void:
 
 func _ready() -> void:
 	name = "SceneTint"
+	SceneLight.refresh_current.call_deferred()
 	EventBus.boss_fight_ended.connect(func(_defeated: bool) -> void: _on_died())
 	EventBus.art_style_changed.connect(func(use_new: bool) -> void:
 		if not use_new:
@@ -39,5 +42,11 @@ func _on_died() -> void:
 	_fading = true
 	# Keeps fading while a first-kill letter pauses the game.
 	var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(self, "color", Color.WHITE, 1.2)
+	tween.tween_property(self, "color", SceneLight.ambient(), 1.2)
 	tween.tween_callback(queue_free)
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+	SceneLight.refresh_current.call_deferred()

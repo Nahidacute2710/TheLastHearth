@@ -19,6 +19,10 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	# Phong cách v2: the level's ambient light (dark cold dungeons, warm tavern); off in v1 / Tạm.
+	var light: SceneLight = SceneLight.new()
+	light.place = SceneLight.place_of(self)
+	add_child(light)
 	_player.set_camera_limits(_get_room_rect_px())
 	_player.attack_landed.connect(_on_player_attack_landed)
 	_player.died.connect(_on_player_died)
