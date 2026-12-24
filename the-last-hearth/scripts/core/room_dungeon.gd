@@ -114,6 +114,12 @@ func move_player_to_boss_gate() -> void:
 	if boss_gate == null:
 		return
 	_player.global_position = get_boss_gate_approach()
+	# Debug shortcut to practise the boss: the room before it is quiet (its door would shut on her).
+	var here: int = room_index_at(_player.global_position)
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if is_ancestor_of(node) and room_index_at((node as Node2D).global_position) == here:
+			node.remove_from_group(&"enemies")
+			node.queue_free()
 	_player.velocity = Vector2.ZERO
 	_player.reset_physics_interpolation()
 

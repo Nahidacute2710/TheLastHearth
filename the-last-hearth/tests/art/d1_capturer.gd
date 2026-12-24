@@ -121,6 +121,11 @@ func _open_panel(level: Node2D, player: Node2D, panel_name: String) -> void:
 	match panel_name:
 		"CookPanel":
 			panel.call(&"open", level.find_child("CookingStation", true, false))
+		"NameWallPanel":
+			for id: StringName in WorkerDb.IDS.slice(0, 3):
+				_state.get(&"world").call(&"set_flag", StringName("worker_%s" % id))
+			_state.get(&"world").call(&"set_flag", GameState.RELIT_COUNT, 17)
+			panel.call(&"open")
 		"BlessingPanel":
 			panel.call(&"open", "test", RunModifiers.pool().slice(0, 3))
 		"SettingsMenu":
