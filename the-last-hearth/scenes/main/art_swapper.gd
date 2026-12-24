@@ -54,7 +54,7 @@ func _on_node_added(node: Node) -> void:
 		var sprite: Sprite2D = node as Sprite2D
 		if sprite.texture == null:
 			return
-		if ArtStyle.SPRITE_FRAMES.has(sprite.texture.resource_path) or ArtStyle.TEXTURES.has(sprite.texture.resource_path):
+		if ArtStyle.is_swappable(sprite.texture.resource_path):
 			# The training dummy borrows the miner placeholder but must not walk and swing like one.
 			if sprite.owner != null and sprite.owner.scene_file_path in ArtStyle.KEEP_PLACEHOLDER_SCENES:
 				return
@@ -98,15 +98,39 @@ static func _apply_sprite(sprite: Sprite2D) -> void:
 			anim.use_parent_material = true
 			sprite.add_child(anim)
 		anim.sprite_frames = frames
-		anim.offset = sprite.offset
+		anim.offset = sprite.offset + foot_shift(placeholder, frames)
 		anim.refresh()
 		sprite.self_modulate = Color(original_modulate, 0.0)
+		_apply_flakes(anim, placeholder, frames)
 	else:
 		if anim != null:
 			sprite.remove_child(anim)
 			anim.queue_free()
 		sprite.self_modulate = original_modulate
 	sprite.texture = swapped if swapped != null else placeholder
+
+
+## Phong cách v2: the Hollow shed ash (and the Coal Beetle embers) while their v2 art shows.
+static func _apply_flakes(anim: SpriteAnimator, placeholder: Texture2D, frames: SpriteFrames) -> void:
+	var flakes: BodyFlakes = anim.get_node_or_null(NodePath(BodyFlakes.NODE_NAME)) as BodyFlakes
+	var wanted: bool = ArtStyle.is_v2() and ArtStyle.BODY_FLAKES.has(placeholder.resource_path) and frames.resource_path.contains("_v2")
+	if wanted and flakes == null:
+		anim.add_child(BodyFlakes.make(ArtStyle.BODY_FLAKES[placeholder.resource_path] as BodyFlakes.Kind, 30.0))
+	elif not wanted and flakes != null:
+		anim.remove_child(flakes)
+		flakes.queue_free()
+
+
+## Phong cách v2: bigger frames than the placeholder, centred the same way, would sink the feet
+## below the body origin. Shift them up by half the extra height so feet stay on the hitbox.
+static func foot_shift(placeholder: Texture2D, frames: SpriteFrames) -> Vector2:
+	if placeholder == null or frames == null:
+		return Vector2.ZERO
+	var anims: PackedStringArray = frames.get_animation_names()
+	if anims.is_empty() or frames.get_frame_count(anims[0]) == 0:
+		return Vector2.ZERO
+	var art: Texture2D = frames.get_frame_texture(anims[0], 0)
+	return Vector2(0, -roundf((art.get_height() - placeholder.get_height()) / 2.0))
 
 
 static func _apply_tiles(layer: TileMapLayer) -> void:

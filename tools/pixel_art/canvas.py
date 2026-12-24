@@ -223,6 +223,8 @@ class PxlFile:
                   f"@size {self.size[0]}x{self.size[1]}"]
         if self.kind == "atlas":
             lines.append(f"@cols {self.cols}")
+        if self.fps:
+            lines.append("@fps " + " ".join(self.fps))
         for name, canvas in self.cells:
             lines.append(f"== {name}")
             lines += canvas.rows()

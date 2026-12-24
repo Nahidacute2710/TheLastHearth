@@ -13,6 +13,24 @@ const SPRITE_FRAMES: Dictionary[String, String] = {
 	"res://assets/characters/innkeeper/chr_innkeeper_placeholder.png": "res://assets/characters/innkeeper/chr_innkeeper_frames.tres",
 	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": "res://assets/enemies/hollow_miner/enm_hollow_miner_frames.tres",
 }
+## Phong cách v2 (2026-12-24): placeholder texture -> SpriteFrames of the v2 art (48x48 frames for
+## people and common enemies). Used instead of SPRITE_FRAMES while `version` is 2; anything not
+## redrawn yet keeps its v1 art.
+const SPRITE_FRAMES_V2: Dictionary[String, String] = {
+	"res://assets/characters/innkeeper/chr_innkeeper_placeholder.png": "res://assets/characters/innkeeper/chr_innkeeper_v2_frames.tres",
+	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": "res://assets/enemies/hollow_miner/enm_hollow_miner_v2_frames.tres",
+	"res://assets/enemies/ash_bat/enm_ash_bat_placeholder.png": "res://assets/enemies/ash_bat/enm_ash_bat_v2_frames.tres",
+	"res://assets/enemies/coal_beetle/enm_coal_beetle_placeholder.png": "res://assets/enemies/coal_beetle/enm_coal_beetle_v2_frames.tres",
+}
+## Phong cách v2: what each redrawn creature sheds while its v2 art shows (BodyFlakes.Kind).
+const BODY_FLAKES: Dictionary[String, int] = {
+	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": 0,
+	"res://assets/enemies/ash_bat/enm_ash_bat_placeholder.png": 0,
+	"res://assets/enemies/coal_beetle/enm_coal_beetle_placeholder.png": 1,
+}
+## Latest art style. "Mới" in Settings always means this one; v1 stays reachable from the debug
+## key (Ctrl+F11 cycles Tạm → v1 → v2) and the capture tools, for side-by-side comparisons.
+const LATEST_VERSION: int = 2
 ## Placeholder texture -> new texture of the same canvas (static sprites).
 ## Scenes whose sprites share a placeholder with drawn art but have no art of their own yet.
 const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
@@ -32,6 +50,9 @@ const META_PLACEHOLDER_ICON: StringName = &"art_placeholder_icon"
 
 ## Live value of the "Đồ họa: Mới / Tạm" setting.
 static var use_new: bool = true
+## Which "Mới" style is shown (1 = Lô Art Thử Nghiệm, 2 = Phong cách v2). Not saved: Settings only
+## knows Mới / Tạm, and Mới is LATEST_VERSION.
+static var version: int = LATEST_VERSION
 
 static var _cache: Dictionary[String, Resource] = {}
 ## Item resources whose icon was swapped: held so the resource cache keeps these very instances
@@ -47,6 +68,20 @@ static func set_use_new(enabled: bool, force: bool = false) -> void:
 	use_new = enabled
 	apply_item_icons()
 	EventBus.art_style_changed.emit(enabled)
+
+
+## Switches between v1 and v2 of the new art (debug key, capture tools) and re-applies it.
+static func set_version(value: int) -> void:
+	value = clampi(value, 1, LATEST_VERSION)
+	if version == value:
+		return
+	version = value
+	EventBus.art_style_changed.emit(use_new)
+
+
+## True while the v2 style is on screen.
+static func is_v2() -> bool:
+	return use_new and version >= 2
 
 
 ## The new art at `path` when "Mới" is on and the file exists, else null (keep the placeholder).
@@ -96,9 +131,21 @@ static func apply_item_icons() -> void:
 
 
 static func frames_for(placeholder: Texture2D) -> SpriteFrames:
-	if placeholder == null or not SPRITE_FRAMES.has(placeholder.resource_path):
+	if placeholder == null:
 		return null
-	return _load(SPRITE_FRAMES[placeholder.resource_path]) as SpriteFrames
+	var path: String = placeholder.resource_path
+	if version >= 2 and SPRITE_FRAMES_V2.has(path):
+		var v2: SpriteFrames = _load(SPRITE_FRAMES_V2[path]) as SpriteFrames
+		if v2 != null:
+			return v2
+	if not SPRITE_FRAMES.has(path):
+		return null
+	return _load(SPRITE_FRAMES[path]) as SpriteFrames
+
+
+## True when `placeholder` has art of any version (ArtSwapper registers such sprites).
+static func is_swappable(placeholder_path: String) -> bool:
+	return SPRITE_FRAMES.has(placeholder_path) or SPRITE_FRAMES_V2.has(placeholder_path) or TEXTURES.has(placeholder_path)
 
 
 static func texture_for(placeholder: Texture2D) -> Texture2D:
