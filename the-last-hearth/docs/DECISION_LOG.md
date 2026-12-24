@@ -464,3 +464,9 @@
 | 2026-12-24 | A10.3 | Ô chuột phải là icon tạm còn sót; thay bằng 4 icon theo đòn đặc biệt. Ô vuông chỉ còn ở "Đồ họa: Tạm". | Theo yêu cầu. |
 | 2026-12-24 | A10.4 | Quản Đốc và Lão Gạc đứng yên có 8 khung, 7 khung/giây 🧪, cho cả 3 pha. | Thở, khói, gạc cháy lệch nhịp nhau. |
 | 2026-12-24 | A10.4 | `build_sprite_frames.py`: animation pha 2–3 (`walk_p2`…) lặp giống bản gốc. | Từ A9 chúng không lặp nên boss đứng hình khi đi ở pha 2–3; test mới bắt được. |
+| 2026-12-24 | A10 | **Duyệt A10 (e7d86d8).** | Chủ dự án |
+| 2026-12-24 | D1 | **Lô D1 cải tổ 2:** được đổi gameplay, số liệu, demo và phím trong project.godot; Rừng và Tàn Tích chỉ cần chạy được, làm lại ở D2. | Chủ dự án, sau khi chơi thử thật |
+| 2026-12-24 | D1.A | Mọi bảng dùng chung `PanelFit`: phần danh sách cao bằng chỗ còn trống rồi cuộn (con lăn, D-pad, cần phải). Nút Quay lại của Cài đặt luôn hiện. | Sửa tận gốc, bảng mới sau này chỉ cần một dòng. |
+| 2026-12-24 | D1.A | Ô kỹ năng: giá Hơi Ấm nằm trên ô, tên phím rút tối đa 4 ký tự nằm dưới ô. | Không chữ nào đè icon hay chạm ô bên. |
+| 2026-12-24 | D1 | Phím 1 tay cầm, thanh Thế 100, Nứt, thưởng thắp lại, nhánh kỹ năng và chiêu của boss theo `redesign/COMBAT_V2.md` 🧪. | Viết trước khi code theo yêu cầu. |
+| 2026-12-24 | D1 | Tiếng Gọi đặt ngay ở câu đố 1-04, Kéo Tro ở Kẻ Phá Đá Rỗng, Bật Than ở 2-08; ba kỹ năng mới còn lại ở tầng 3 và Rừng Tro. | Demo có 7 kỹ năng, 4 chắc chắn gặp. |

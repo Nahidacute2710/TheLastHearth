@@ -1,0 +1,21 @@
+# Tiến độ Lô D1 — Cải tổ 2: chiến đấu + khu Mỏ
+
+> Bắt đầu 2026-12-24 23:10 (giờ VN). Thiết kế: `redesign/COMBAT_V2.md`.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| A | Mọi bảng vừa màn hình và cuộn được; nhãn ô kỹ năng | ✅ 01f1759 |
+| B1 | Phím mới, 3 ô tự do, chuyển save và cài đặt cũ | ○ |
+| B2 | Đánh có bước tới, né hủy mọi đoạn, đòn sau né | ○ |
+| B3 | Đỡ, thanh Thế, phản đòn, đòn không đỡ được | ○ |
+| B4 | Hai vũ khí, đòn nối; hộp cơm | ○ |
+| C1 | Nứt, Thắp Lại, hạ gục | ○ |
+| C2 | Năm thợ có tên, Tường Tên | ○ |
+| D1 | Nhánh kỹ năng, 6 kỹ năng mới | ○ |
+| D2 | Cháy và 7 kết hợp | ○ |
+| E1 | Luật quái chung, 4 quái thường | ○ |
+| E2–E4 | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than | ○ |
+| E5 | Quản Đốc Rỗng | ○ |
+| F1–F3 | Phòng một màn hình, camera, cửa sập, bản đồ nhỏ; dựng lại 3 tầng; art | ○ |
+| G | Tên gọi, Quản Đốc ra Kẻ Rỗng, bảng rà cốt truyện | ○ |
+| H | Bot, cân bằng, demo 45–70 phút, phòng thử nghiệm, trọn bộ test | ○ |
