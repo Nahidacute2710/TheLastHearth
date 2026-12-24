@@ -30,6 +30,9 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/characters/customers/chr_ash_courier_placeholder.png": "res://assets/characters/customers/chr_ash_courier_v2_frames.tres",
 	# A9: Mine floor 3 and the Ash Forest (drawn in v2 only).
 	"res://assets/enemies/hollow_foreman/enm_hollow_foreman_placeholder.png": "res://assets/enemies/hollow_foreman/enm_hollow_foreman_v2_frames.tres",
+	"res://assets/enemies/ash_wolf/enm_ash_wolf_placeholder.png": "res://assets/enemies/ash_wolf/enm_ash_wolf_v2_frames.tres",
+	"res://assets/enemies/hollow_root/enm_hollow_root_placeholder.png": "res://assets/enemies/hollow_root/enm_hollow_root_v2_frames.tres",
+	"res://assets/enemies/ash_antler/enm_ash_antler_placeholder.png": "res://assets/enemies/ash_antler/enm_ash_antler_v2_frames.tres",
 	# C6: the Vael Ruins (drawn in v2 only).
 	"res://assets/enemies/hollow_townsfolk/enm_hollow_townsfolk_placeholder.png": "res://assets/enemies/hollow_townsfolk/enm_hollow_townsfolk_v2_frames.tres",
 	"res://assets/enemies/shield_guard/enm_shield_guard_placeholder.png": "res://assets/enemies/shield_guard/enm_shield_guard_v2_frames.tres",
@@ -48,6 +51,9 @@ const SCENE_FRAMES_V2: Dictionary[String, String] = {
 	"res://scenes/enemies/minibosses/chain_overseer.tscn": "res://assets/enemies/chain_overseer/enm_chain_overseer_v2_frames.tres",
 	"res://scenes/enemies/minibosses/hollow_demolisher.tscn": "res://assets/enemies/hollow_demolisher/enm_hollow_demolisher_v2_frames.tres",
 	"res://scenes/enemies/minibosses/brood_mother.tscn": "res://assets/enemies/brood_mother/enm_brood_mother_v2_frames.tres",
+	"res://scenes/enemies/minibosses/ash_alpha.tscn": "res://assets/enemies/ash_alpha/enm_ash_alpha_v2_frames.tres",
+	"res://scenes/enemies/minibosses/elder_root.tscn": "res://assets/enemies/elder_root/enm_elder_root_v2_frames.tres",
+	"res://scenes/enemies/minibosses/mother_wisp.tscn": "res://assets/enemies/mother_wisp/enm_mother_wisp_v2_frames.tres",
 }
 ## Phong cách v2: what each redrawn creature sheds while its v2 art shows (BodyFlakes.Kind).
 const BODY_FLAKES: Dictionary[String, int] = {
@@ -96,6 +102,7 @@ const TEXTURES: Dictionary[String, String] = {
 const TILESETS: Dictionary[String, String] = {
 	"res://resources/tilesets/mine_placeholder_tileset.tres": "res://resources/tilesets/tls_mine.tres",
 	"res://resources/tilesets/tavern_placeholder_tileset.tres": "res://resources/tilesets/tls_tavern.tres",
+	"res://resources/tilesets/forest_placeholder_tileset.tres": "res://resources/tilesets/tls_forest_f1.tres",
 	"res://resources/tilesets/ruins_placeholder_tileset.tres": "res://resources/tilesets/tls_ruins.tres",
 }
 ## Phong cách v2 S2 (A4): rooms whose scene path starts with a key paint a deeper tileset in v2
@@ -103,6 +110,8 @@ const TILESETS: Dictionary[String, String] = {
 const TILESETS_BY_SCENE_V2: Dictionary[String, String] = {
 	"res://scenes/dungeon/mine/floor_2/": "res://resources/tilesets/tls_mine_f2.tres",
 	"res://scenes/dungeon/mine/floor_3/": "res://resources/tilesets/tls_mine_f3.tres",
+	"res://scenes/dungeon/forest/floor_2/": "res://resources/tilesets/tls_forest_f2.tres",
+	"res://scenes/dungeon/forest/floor_3/": "res://resources/tilesets/tls_forest_f3.tres",
 	"res://scenes/dungeon/ruins/floor_2/": "res://resources/tilesets/tls_ruins_f2.tres",
 	"res://scenes/dungeon/ruins/floor_3/": "res://resources/tilesets/tls_ruins_f3.tres",
 }

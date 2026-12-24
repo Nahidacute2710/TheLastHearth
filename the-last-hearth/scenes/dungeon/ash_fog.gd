@@ -11,6 +11,8 @@ extends Node2D
 ## Fog draws above entities (z 0) and below telegraphs (z FOG_Z + 1 and up).
 const FOG_Z: int = 3
 const ABOVE_FOG_Z: int = FOG_Z + 1
+## Height of a boss's head over its feet (px).
+const TALL_HEAD: float = 56.0
 const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 10
 ## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
@@ -104,7 +106,9 @@ func _update_enemy(enemy: Enemy) -> void:
 	var telegraphing: bool = enemy.is_telegraphing()
 	var outlined: bool = fire_eye and not lit and not telegraphing
 	enemy.visible = lit or telegraphing or outlined or enemy.is_dead()
-	enemy.z_index = ABOVE_FOG_Z if (telegraphing or outlined) and not lit else 0
+	# A9: a boss is taller than the edge of the light: when its feet show, so does its head.
+	var tall: bool = lit and enemy.is_in_group(FightCamera.BOSS_GROUP) and not is_point_lit(enemy.global_position - Vector2(0.0, TALL_HEAD))
+	enemy.z_index = ABOVE_FOG_Z if tall or ((telegraphing or outlined) and not lit) else 0
 	enemy.modulate = FIRE_EYE_OUTLINE if outlined else Color.WHITE
 
 

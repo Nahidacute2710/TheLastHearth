@@ -27,6 +27,10 @@ const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
 	# A9: Mine floor 3 and the Ash Forest.
 	"enm_brood_mother_v2": Vector2i(80, 80),
 	"enm_hollow_foreman_v2": Vector2i(96, 96),
+	"enm_ash_alpha_v2": Vector2i(80, 80),
+	"enm_elder_root_v2": Vector2i(80, 80),
+	"enm_mother_wisp_v2": Vector2i(80, 80),
+	"enm_ash_antler_v2": Vector2i(96, 96),
 }
 ## File name prefix -> size every frame/cell must divide into (ART_BIBLE 10.3–10.4).
 const FRAME_SIZES: Dictionary[String, Vector2i] = {

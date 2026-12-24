@@ -26,6 +26,8 @@ const EMBER_TINT: Color = Color(1.5, 0.75, 0.3)
 const PROMPT_COLOR: Color = Color(1.0, 0.7, 0.25)
 const DIM_TINT: Color = Color(0.6, 0.6, 0.75)
 const BLAZE_TINT: Color = Color(1.6, 0.8, 0.4)
+## Over the v2 art, whose antlers already burn: enough to notice, not enough to turn white.
+const BLAZE_TINT_ART: Color = Color(1.25, 1.0, 0.82)
 const PIP_LIT: Color = Color(1.0, 0.85, 0.4)
 const PIP_DARK: Color = Color(0.25, 0.22, 0.25)
 const HINT_FLAGS: Array[StringName] = [&"hint_antler_lanterns", &"hint_antler_trees", &"hint_antler_ring"]
@@ -78,6 +80,19 @@ func _ready() -> void:
 	_stomp_hitbox.attacker = self
 	_stomp_hitbox.damage = _ad.stomp_damage
 	_stomp_hitbox.knockback_force = _boss.slam_knockback
+
+
+func art_phase() -> int:
+	return phase
+
+
+## Animation for what the states cannot tell apart (SpriteAnimator).
+func art_action() -> StringName:
+	if current_attack == Attack.CHARGE and state == State.ATTACK:
+		return &"charge"
+	if current_attack in [Attack.CALL, Attack.BASH] and state in [State.WINDUP, State.ATTACK]:
+		return &"roar"
+	return &""
 
 
 func is_feinting() -> bool:
@@ -459,7 +474,7 @@ func _update_tint() -> void:
 		if is_dim():
 			_sprite.modulate = DIM_TINT
 		elif is_blazing():
-			_sprite.modulate = BLAZE_TINT
+			_sprite.modulate = BLAZE_TINT_ART if ArtStyle.use_new and ArtStyle.version >= 2 else BLAZE_TINT
 
 
 func _prepare_minion(minion: Enemy) -> void:
@@ -663,5 +678,6 @@ func _on_died() -> void:
 
 
 func _get_fog() -> AshFog:
-	var forest: AshForest = SceneRouter.get_current_level() as AshForest
-	return forest.get_fog() if forest != null and forest.is_ancestor_of(self) else null
+	# Not typed AshForest: that class loads this very scene, and opening the boss alone (F6) broke.
+	var forest: Node = SceneRouter.get_current_level()
+	return forest.call(&"get_fog") as AshFog if forest != null and forest.is_ancestor_of(self) and forest.has_method(&"get_fog") else null

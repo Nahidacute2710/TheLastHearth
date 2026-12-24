@@ -53,6 +53,11 @@ func _ready() -> void:
 		_feint_follow = false)
 
 
+## Animation for what the states cannot tell apart (SpriteAnimator).
+func art_action() -> StringName:
+	return &"howl" if is_howling() else &""
+
+
 func is_feinting() -> bool:
 	return _feint
 
