@@ -34,11 +34,7 @@ const SPECIAL_COLOR: Color = Color(0.85, 0.85, 0.8)
 const FROZEN_COLOR: Color = Color(0.55, 0.75, 1.0)
 ## C6.4: ash over a slot that is about to be forgotten / is forgotten.
 const ASH_COLOR: Color = Color(0.62, 0.64, 0.68)
-const ACTIONS: Dictionary[SkillData.Slot, StringName] = {
-	SkillData.Slot.MOVE: &"skill_move",
-	SkillData.Slot.COMBAT: &"skill_combat",
-	SkillData.Slot.SPELL: &"skill_spell",
-}
+const ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 
 var warmth: int = 0
 var warmth_max: int = SkillLoadout.WARMTH_MAX
@@ -103,7 +99,7 @@ func get_shown_warmth() -> int:
 
 
 ## State of a slot as drawn (tests): visible, affordable, cooling, flashing, skill id.
-func get_slot_state(slot: SkillData.Slot) -> Dictionary:
+func get_slot_state(slot: int) -> Dictionary:
 	var skill: SkillData = GameState.skills.get_equipped(slot)
 	return {
 		"visible": visible and skill != null,
@@ -185,7 +181,7 @@ func _draw() -> void:
 	if _has_special:
 		_draw_special(SLOTS_ORIGIN)
 		index += 1
-	for slot: SkillData.Slot in ACTIONS:
+	for slot: int in ACTIONS.size():
 		var skill: SkillData = GameState.skills.get_equipped(slot)
 		if skill != null:
 			_draw_slot(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), slot, skill)
@@ -211,7 +207,7 @@ func _draw_bar() -> void:
 		draw_line(Vector2(x, 0.0), Vector2(x, BAR_SIZE.y), BAR_MARK, 1.0)
 
 
-func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
+func _draw_slot(at: Vector2, slot: int, skill: SkillData) -> void:
 	var fading: bool = _fading.get(slot, 0.0) > 0.0
 	if fading:
 		at.x += 1.0 if fmod(_fading[slot], 0.12) < 0.06 else -1.0

@@ -58,7 +58,7 @@ func wipe() -> void:
 ## A random equipped slot, -1 when Maren carries no skill (then the marks only blow away).
 func _pick_slot() -> int:
 	var worn: Array[int] = []
-	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
+	for slot: int in SkillLoadout.SLOT_COUNT:
 		if GameState.skills.get_equipped(slot) != null:
 			worn.append(slot)
 	return worn[rng.randi_range(0, worn.size() - 1)] if not worn.is_empty() else -1

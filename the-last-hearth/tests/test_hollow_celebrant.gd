@@ -138,7 +138,7 @@ func test_three_ash_marks_forget_one_skill_with_a_warning() -> void:
 	_put(boss.arena.get_center() + Vector2(50, 40))
 	var hud: Node = main.find_child("SkillHud", true, false)
 	var slot: int = -1
-	for each: SkillData.Slot in SkillLoadout.SLOT_KEYS:
+	for each: int in SkillLoadout.SLOT_COUNT:
 		if GameState.skills.get_equipped(each) != null:
 			slot = each
 	for i: int in 3:

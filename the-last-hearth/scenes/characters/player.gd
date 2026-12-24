@@ -111,12 +111,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_special(get_aim_position() - _attack.global_position)
 	elif event.is_action_released(&"special"):
 		_attack.release_special()
-	elif event.is_action_pressed(&"skill_move"):
-		use_skill(SkillData.Slot.MOVE)
-	elif event.is_action_pressed(&"skill_combat"):
-		use_skill(SkillData.Slot.COMBAT)
-	elif event.is_action_pressed(&"skill_spell"):
-		use_skill(SkillData.Slot.SPELL)
+	elif event.is_action_pressed(&"skill_1"):
+		use_skill(0)
+	elif event.is_action_pressed(&"skill_2"):
+		use_skill(1)
+	elif event.is_action_pressed(&"skill_3"):
+		use_skill(2)
 	elif event.is_action_pressed(&"dodge"):
 		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if direction == Vector2.ZERO:
@@ -211,13 +211,13 @@ func get_hurtbox() -> HurtboxComponent:
 	return _hurtbox
 
 
-## Uses the skill in `slot` (C1): the move slot goes the way Maren walks (else where she aims), the
+## Uses the skill in `slot` (C1): a movement skill goes the way Maren walks (else where she aims), the
 ## others toward the aim. Like a dodge, it may cut a step's recovery. True when it started.
-func use_skill(slot: SkillData.Slot) -> bool:
+func use_skill(slot: int) -> bool:
 	if state != State.NORMAL or _skills.is_busy() or not _attack.can_dodge():
 		return false
 	var direction: Vector2 = get_aim_position() - _attack.global_position
-	if slot == SkillData.Slot.MOVE:
+	if _is_move_skill(slot):
 		var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if walking != Vector2.ZERO:
 			direction = walking
@@ -225,6 +225,11 @@ func use_skill(slot: SkillData.Slot) -> bool:
 		return false
 	_attack.cancel_for_dodge()
 	return true
+
+
+func _is_move_skill(slot: int) -> bool:
+	var skill: SkillData = GameState.skills.get_equipped(slot)
+	return skill != null and skill.kind == SkillData.Kind.MOVE
 
 
 ## A skill moves Maren itself for at most `seconds` (Móc Xích pull): input is ignored and her
@@ -458,7 +463,7 @@ func _on_blessing_taken(id: StringName) -> void:
 
 ## Ash Underfoot: a movement skill leaves slowing ash where it starts and where it ends.
 func _on_skill_used(slot: int, _cooldown: float) -> void:
-	if slot != SkillData.Slot.MOVE or not GameState.blessings.leaves_ash_trail():
+	if not _is_move_skill(slot) or not GameState.blessings.leaves_ash_trail():
 		return
 	_drop_ash()
 	get_tree().create_timer(0.3, false).timeout.connect(_drop_ash)

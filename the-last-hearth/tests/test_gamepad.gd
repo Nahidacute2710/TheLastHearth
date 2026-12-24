@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const GAMEPLAY_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
 	&"interact", &"attack", &"dodge", &"inventory",
-	&"special", &"skill_move", &"skill_combat", &"skill_spell", &"pause",
+	&"special", &"skill_1", &"skill_2", &"skill_3", &"guard", &"swap_weapon", &"lunch", &"pause",
 ]
 
 
@@ -60,11 +60,9 @@ func test_every_action_has_keyboard_and_gamepad_defaults_without_overlap() -> vo
 		check(pad >= 1, "%s has a gamepad binding" % action)
 	for direction: StringName in [&"movement_up", &"movement_down", &"movement_left", &"movement_right"]:
 		var stick: bool = false
-		var dpad: bool = false
 		for event: InputEvent in InputMap.action_get_events(direction):
 			stick = stick or event is InputEventJoypadMotion
-			dpad = dpad or event is InputEventJoypadButton
-		check(stick and dpad, "%s: left stick and d-pad" % direction)
+		check(stick, "%s: left stick (the d-pad is for quick actions, D1)" % direction)
 	check_eq(InputGlyphs.describe(_joy_button(JOY_BUTTON_A)), "A", "Xbox names")
 	for ui: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
 		var pad_ok: bool = false
@@ -79,11 +77,11 @@ func test_labels_follow_the_device_and_the_pad_type() -> void:
 	check(InputGlyphs.note_event(_joy_button(JOY_BUTTON_A)), "a pad button switches to the gamepad")
 	check(InputGlyphs.using_gamepad, "using the gamepad")
 	check_eq(InputGlyphs.label(&"interact"), "A", "interact on A")
-	check_eq(InputGlyphs.label(&"skill_spell"), "RT", "spell on the right trigger")
+	check_eq(InputGlyphs.label(&"skill_2"), "RT", "spell on the right trigger")
 	check(not InputGlyphs.note_event(_joy_axis(JOY_AXIS_LEFT_X, 0.1)), "stick drift does not switch")
 	InputGlyphs.pad = InputGlyphs.pad_for("PS5 Controller")
 	check_eq(InputGlyphs.label(&"interact"), "Cross", "PlayStation names")
-	check_eq(InputGlyphs.label(&"skill_spell"), "R2", "PlayStation trigger")
+	check_eq(InputGlyphs.label(&"skill_2"), "R2", "PlayStation trigger")
 	check_eq(InputGlyphs.pad_for("Xbox Wireless Controller"), InputGlyphs.Pad.XBOX, "Xbox pad")
 	check(InputGlyphs.note_event(_key(KEY_W)), "a key switches back")
 	check_eq(InputGlyphs.label(&"interact"), "E", "keyboard label again")
@@ -150,7 +148,7 @@ func _mouse_motion(at: Vector2) -> InputEventMouseMotion:
 
 func test_gamepad_rebind_keeps_the_keyboard_and_survives_save() -> void:
 	var settings: GameSettings = GameSettings.new()
-	check_eq(settings.rebind(&"attack", _joy_button(JOY_BUTTON_RIGHT_SHOULDER)), &"skill_move", "RB is taken by the movement skill")
+	check_eq(settings.rebind(&"attack", _joy_button(JOY_BUTTON_RIGHT_SHOULDER)), &"skill_1", "RB is taken by the first skill")
 	check_eq(settings.rebind(&"attack", _joy_button(JOY_BUTTON_RIGHT_STICK)), &"", "attack moved to the right stick click")
 	var events: Array[InputEvent] = settings.get_events(&"attack")
 	var mouse: bool = false
@@ -166,11 +164,13 @@ func test_gamepad_rebind_keeps_the_keyboard_and_survives_save() -> void:
 	for event: InputEvent in settings.get_events(&"dodge"):
 		has_b = has_b or (event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B)
 	check(has_b, "the pad's B stays on dodge after a keyboard rebind")
-	check_eq(settings.rebind(&"skill_combat", _joy_axis(JOY_AXIS_TRIGGER_LEFT, 0.9)), &"", "a trigger can be bound")
+	check_eq(settings.rebind(&"skill_1", _joy_axis(JOY_AXIS_TRIGGER_LEFT, 0.9)), &"skill_3", "LT is the third skill's")
+	settings.rebind(&"skill_3", _joy_button(JOY_BUTTON_LEFT_STICK))
+	check_eq(settings.rebind(&"skill_1", _joy_axis(JOY_AXIS_TRIGGER_LEFT, 0.9)), &"", "a trigger can be bound")
 	var copy: GameSettings = GameSettings.new()
 	copy.from_config(settings.to_config())
 	check_eq(SettingsMenu.describe_binding(copy.get_events(&"attack")), SettingsMenu.describe_binding(settings.get_events(&"attack")), "saved and loaded")
-	check(SettingsMenu.describe_binding(copy.get_events(&"skill_combat")).ends_with("LT"), "trigger saved (%s)" % SettingsMenu.describe_binding(copy.get_events(&"skill_combat")))
+	check(SettingsMenu.describe_binding(copy.get_events(&"skill_1")).ends_with("LT"), "trigger saved (%s)" % SettingsMenu.describe_binding(copy.get_events(&"skill_1")))
 	# A settings file from before P2 only has keyboard keys: the pad defaults stay.
 	var old: ConfigFile = ConfigFile.new()
 	old.set_value("keys", "attack", [{"type": "key", "physical_keycode": KEY_J}])

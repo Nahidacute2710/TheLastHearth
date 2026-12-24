@@ -4,12 +4,12 @@ extends Node2D
 ## cooldowns per slot, Warmth spent through GameState. Only works on an expedition.
 
 ## A skill was used (HUD).
-signal skill_used(slot: SkillData.Slot)
+signal skill_used(slot: int)
 ## A press failed for lack of Warmth or cooldown (HUD flashes the slot).
-signal skill_failed(slot: SkillData.Slot)
+signal skill_failed(slot: int)
 
-var _actions: Dictionary[SkillData.Slot, SkillAction] = {}
-var _cooldowns: Dictionary[SkillData.Slot, float] = {}
+var _actions: Dictionary[int, SkillAction] = {}
+var _cooldowns: Dictionary[int, float] = {}
 ## C6.4: seconds each slot stays forgotten (Hollow Celebrant's Ash Marks).
 var _forgotten: Dictionary[int, float] = {}
 
@@ -21,18 +21,18 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for slot: SkillData.Slot in _cooldowns:
+	for slot: int in _cooldowns:
 		_cooldowns[slot] = maxf(_cooldowns[slot] - delta, 0.0)
 	for slot: int in _forgotten:
 		_forgotten[slot] = maxf(_forgotten[slot] - delta, 0.0)
 
 
-func is_forgotten(slot: SkillData.Slot) -> bool:
+func is_forgotten(slot: int) -> bool:
 	return _forgotten.get(slot, 0.0) > 0.0
 
 
 ## Uses the skill in `slot` toward `direction`. Returns true when it started.
-func use_slot(slot: SkillData.Slot, direction: Vector2) -> bool:
+func use_slot(slot: int, direction: Vector2) -> bool:
 	var action: SkillAction = _actions.get(slot) as SkillAction
 	if action == null or not SceneRouter.in_expedition() or is_busy():
 		return false
@@ -53,16 +53,16 @@ func use_slot(slot: SkillData.Slot, direction: Vector2) -> bool:
 	return true
 
 
-func get_action(slot: SkillData.Slot) -> SkillAction:
+func get_action(slot: int) -> SkillAction:
 	return _actions.get(slot) as SkillAction
 
 
-func get_cooldown(slot: SkillData.Slot) -> float:
+func get_cooldown(slot: int) -> float:
 	return _cooldowns.get(slot, 0.0)
 
 
 ## 0..1 of the slot's cooldown still to wait (HUD).
-func get_cooldown_ratio(slot: SkillData.Slot) -> float:
+func get_cooldown_ratio(slot: int) -> float:
 	var action: SkillAction = get_action(slot)
 	if action == null or action.skill.cooldown <= 0.0:
 		return 0.0
@@ -70,13 +70,13 @@ func get_cooldown_ratio(slot: SkillData.Slot) -> float:
 
 
 func reset_cooldowns() -> void:
-	for slot: SkillData.Slot in _cooldowns:
+	for slot: int in _cooldowns:
 		_cooldowns[slot] = 0.0
 		EventBus.skill_used.emit(slot, 0.0)
 
 
 func is_busy() -> bool:
-	for slot: SkillData.Slot in _actions:
+	for slot: int in _actions:
 		if _actions[slot].is_busy():
 			return true
 	return false
@@ -84,7 +84,7 @@ func is_busy() -> bool:
 
 func move_factor() -> float:
 	var factor: float = 1.0
-	for slot: SkillData.Slot in _actions:
+	for slot: int in _actions:
 		if _actions[slot].is_busy():
 			factor = minf(factor, _actions[slot].move_factor())
 	return factor
@@ -92,18 +92,18 @@ func move_factor() -> float:
 
 ## Maren was hit: running skills that can be interrupted stop.
 func on_owner_hurt() -> void:
-	for slot: SkillData.Slot in _actions:
+	for slot: int in _actions:
 		_actions[slot].interrupt()
 
 
 func cancel_all() -> void:
-	for slot: SkillData.Slot in _actions:
+	for slot: int in _actions:
 		_actions[slot].cancel()
 
 
 ## Equipped skills changed (altar, unlock, load): one action node per equipped slot.
 func _rebuild() -> void:
-	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
+	for slot: int in SkillLoadout.SLOT_COUNT:
 		var skill: SkillData = GameState.skills.get_equipped(slot)
 		var current: SkillAction = _actions.get(slot) as SkillAction
 		if current != null and skill != null and current.skill.id == skill.id:

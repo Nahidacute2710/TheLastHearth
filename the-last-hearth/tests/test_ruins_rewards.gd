@@ -112,7 +112,7 @@ func test_mine_three_seal_door_and_stuck_cart() -> void:
 		_state().call("set_warmth", 100)
 		(_body().get_skills() as PlayerSkills).reset_cooldowns()
 		_body().set("_pointer", _body().get_canvas_transform() * cart.global_position)
-		check(_body().use_skill(SkillData.Slot.MOVE), "chain thrown (awakened: %s)" % awake)
+		check(_body().use_skill(2), "chain thrown (awakened: %s)" % awake)
 		await wait(1.2)
 		check_eq(cart.is_cleared, awake, "the cart moves only for the awakened chain")
 	check(not cart.is_blocking(), "the way is free")
@@ -148,7 +148,7 @@ func _chasm_try(kind: String, skill: StringName, size: Vector2, presses: int, aw
 	_body().set("_pointer", _body().get_canvas_transform() * (_body().global_position + Vector2(150, 0)))
 	Input.action_press(&"movement_right")
 	for i: int in presses:
-		_body().use_skill(SkillData.Slot.MOVE)
+		_body().use_skill(2)
 		await wait(0.22)
 	await wait(1.6)
 	Input.action_release(&"movement_right")
@@ -172,13 +172,13 @@ func test_second_ash_step_is_free() -> void:
 	_world().set_flag(&"awake_ash_step")
 	_state().call("set_warmth", 100)
 	await wait_physics(2)
-	check(_body().use_skill(SkillData.Slot.MOVE), "first dash")
+	check(_body().use_skill(2), "first dash")
 	var warmth: int = (_state().get("skills") as SkillLoadout).warmth
 	await wait(0.2)
-	check(_body().use_skill(SkillData.Slot.MOVE), "second dash right away")
+	check(_body().use_skill(2), "second dash right away")
 	check_eq(int((_state().get("skills") as SkillLoadout).warmth), warmth, "costs nothing")
 	await wait(0.2)
-	check(not _body().use_skill(SkillData.Slot.MOVE), "no third dash")
+	check(not _body().use_skill(2), "no third dash")
 
 
 func test_awakened_coal_bridge_spans_a_wide_pit() -> void:

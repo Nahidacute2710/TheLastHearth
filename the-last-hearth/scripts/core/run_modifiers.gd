@@ -99,9 +99,9 @@ static func is_unlocked(blessing: BlessingData) -> bool:
 		"flag":
 			return GameState.world.has(StringName(arg))
 		"slot":
-			return not GameState.skills.unlocked_in(SkillData.Slot.MOVE).is_empty()
+			return not GameState.skills.unlocked_of(SkillData.Kind.MOVE).is_empty()
 		"spells":
-			return GameState.skills.unlocked_in(SkillData.Slot.SPELL).size() >= int(arg)
+			return GameState.skills.unlocked_of(SkillData.Kind.SPELL).size() >= int(arg)
 		"boss":
 			return GameState.foreman_defeated
 	push_warning("Unknown blessing unlock rule: %s" % rule)
@@ -149,7 +149,7 @@ static func fits_loadout(blessing: BlessingData) -> bool:
 	var weapon: WeaponData = GameState.equipped_weapon
 	if weapon != null and blessing.tags.has(weapon.id):
 		return true
-	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
+	for slot: int in SkillLoadout.SLOT_COUNT:
 		var skill: SkillData = GameState.skills.get_equipped(slot)
 		if skill != null and blessing.tags.has(skill.id):
 			return true
@@ -239,7 +239,7 @@ func warmth_max() -> int:
 
 
 func skill_cost(skill: SkillData) -> int:
-	if has(KILN) and skill.slot == SkillData.Slot.SPELL:
+	if has(KILN) and skill.kind == SkillData.Kind.SPELL:
 		return roundi(skill.warmth_cost * KILN_SPELL_COST_FACTOR)
 	return skill.warmth_cost
 

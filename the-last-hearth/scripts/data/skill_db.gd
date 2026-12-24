@@ -29,9 +29,9 @@ static func all() -> Array[SkillData]:
 	return skills
 
 
-static func for_slot(slot: SkillData.Slot) -> Array[SkillData]:
+static func of_kind(kind: SkillData.Kind) -> Array[SkillData]:
 	var skills: Array[SkillData] = []
 	for skill: SkillData in all():
-		if skill.slot == slot:
+		if skill.kind == kind:
 			skills.append(skill)
 	return skills

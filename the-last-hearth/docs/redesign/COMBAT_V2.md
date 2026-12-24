@@ -25,6 +25,7 @@ Ba câu phải trả lời được "có" ở mọi trận: *Tôi có thấy đ�
 | **Ăn hộp cơm** (`lunch`) | **1** | D-pad lên |
 | Tương tác, Thắp Lại | E | A |
 
+- D-pad không còn dùng để đi (chỉ cần trái), nhường cho phím nhanh.
 - Mọi phím đổi được trong Cài đặt. Gán phím cũ được chuyển: `skill_combat → skill_1`, `skill_spell → skill_2`, `skill_move → skill_3` (trừ khi trùng phím Đỡ mới).
 - **Nhớ phím bấm sớm:** đánh, đặc biệt, né, đỡ, kỹ năng bấm sớm tối đa 0,25 s thì chạy ngay khi được phép.
 - Gợi ý lần đầu mới: đỡ, phản đòn, thắp lại, đổi vũ khí, hộp cơm.

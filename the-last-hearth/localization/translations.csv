@@ -84,13 +84,17 @@ ACTION_ATTACK,Attack,Đánh
 ACTION_DODGE,Dodge,Né
 ACTION_INVENTORY,Inventory,Túi đồ
 ACTION_SPECIAL,Weapon special,Đòn đặc biệt
-ACTION_SKILL_MOVE,Movement skill,Kỹ năng di chuyển
-ACTION_SKILL_COMBAT,Combat skill,Kỹ năng chiến đấu
-ACTION_SKILL_SPELL,Spell skill,Kỹ năng phép
+ACTION_GUARD,Guard,Đỡ
+ACTION_SKILL_1,Skill 1,Kỹ năng 1
+ACTION_SKILL_2,Skill 2,Kỹ năng 2
+ACTION_SKILL_3,Skill 3,Kỹ năng 3
+ACTION_SWAP_WEAPON,Swap weapon,Đổi vũ khí
+ACTION_LUNCH,Eat lunch,Ăn hộp cơm
 ACTION_PAUSE,Pause,Tạm dừng
 KEY_MOUSE_LEFT,Left mouse,Chuột trái
 KEY_MOUSE_RIGHT,Right mouse,Chuột phải
 KEY_MOUSE_MIDDLE,Middle mouse,Chuột giữa
+KEY_MOUSE_WHEEL,Mouse wheel,Lăn chuột
 KEY_MOUSE_OTHER,Mouse %d,Chuột %d
 KEY_MOUSE_RIGHT_SHORT,RMB,C.P
 KEY_MOUSE_LEFT_SHORT,LMB,C.T
@@ -381,15 +385,19 @@ HEARTH_BONFIRE_WARM,Burning: +%d max health on the next expedition.,Đang cháy:
 TOAST_BONFIRE_LIT,Bonfire Night: +%d max health on the next expedition.,Đêm Lửa Lớn: +%d máu tối đa cho chuyến đi tới.
 PROMPT_FIRE_ALTAR,Choose embers at the Fire Altar,Chọn Tàn Lửa ở Bàn Thờ Lửa
 SKILL_ALTAR_TITLE,Fire Altar,Bàn Thờ Lửa
-SKILL_ALTAR_HINT,"One ember per slot. Skills spend Warmth, which you gather by fighting and lighting fires on an expedition.","Mỗi ô một Tàn Lửa. Kỹ năng tiêu Hơi Ấm, thứ bạn gom được khi đánh nhau và thắp lửa trong chuyến đi."
-SKILL_SLOT_MOVE,Movement,Di chuyển
-SKILL_SLOT_COMBAT,Combat,Chiến đấu
-SKILL_SLOT_SPELL,Spell,Phép
+SKILL_ALTAR_HINT,"Any ember fits any key. Each has two branches; you can hold only one of them at a time.","Tàn Lửa nào gán vào phím nào cũng được. Mỗi Tàn Lửa có hai nhánh, chỉ giữ được một."
+SKILL_SLOT_EMPTY,(empty),(trống)
+SKILL_PUT_IN_SLOT,Put on %s,Gán vào %s
+SKILL_IN_SLOT,On %s,Đang ở %s
+SKILL_PASSIVE,"Upgrade of your guard, always on","Nâng cấp cho Đỡ, luôn có tác dụng"
+SKILL_BRANCH_COST,"%s (%d Ember Coal, have %d)","%s (%d Than Hồng, có %d)"
+SKILL_BRANCH_CHOSEN,%s (chosen),%s (đang chọn)
+SKILL_BRANCH_LINE,%s: %s,%s: %s
 SKILL_COST_LINE,"(%d Warmth, cooldown %.1f s)","(%d Hơi Ấm, hồi %.1f giây)"
 SKILL_ASH_STEP,Ash Step,Bước Tro
 SKILL_ASH_STEP_DESC,"Turn to ash and dash a short way, through thin ash veils and enemies, untouchable for a moment.","Hóa tro lướt một đoạn ngắn, xuyên qua màn tro mỏng và quái, không bị đánh trúng trong chốc lát."
 SKILL_FIRE_PARRY,Fire Parry,Đỡ Lửa
-SKILL_FIRE_PARRY_DESC,Raise a burning hand for an instant. A blow caught in it stuns the attacker and burns it back; a miss leaves you open.,Giơ bàn tay lửa trong chớp mắt. Đòn đánh trúng lúc đó bị đỡ: kẻ đánh choáng và bị đốt ngược lại; đỡ trượt thì hở người.
+SKILL_FIRE_PARRY_DESC,"Your guard burns. The moment to turn a blow is a little longer, and the turned blow scorches whoever struck.","Thế đỡ của bạn cháy lên. Khoảnh khắc phản đòn dài hơn một chút, và kẻ ra đòn bị đốt ngược lại."
 SKILL_COAL_BLAST,Coal Blast,Nổ Than
 SKILL_COAL_BLAST_DESC,Throw a lump of coal that bursts on what it hits. Cracked walls give way.,Ném một cục than nổ tung khi chạm vật cản. Tường nứt sẽ sụp.
 SKILL_FIRE_EYE,Fire Eye,Mắt Lửa
@@ -407,7 +415,7 @@ SKILL_ROOT_TORCH_DESC,"Throw a torch of the Root Flame where you aim. It burns w
 SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
 SKILL_WARM_SPREAD_DESC,"Leave a warm circle where you stand. Inside it you slowly heal; the Hollow in it slow down and hesitate.","Để lại một vòng hơi ấm tại chỗ đứng. Đứng trong vòng thì hồi máu dần; quái Rỗng trong vòng chậm lại và chần chừ."
 HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí có một đòn đặc biệt riêng: {special}.
-HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_move} / {skill_combat} / {skill_spell}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_move} / {skill_combat} / {skill_spell}.
+HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_1} / {skill_2} / {skill_3}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_1} / {skill_2} / {skill_3}.
 HINT_ALTAR,Choose your embers at the Fire Altar beside the hearth.,Chọn Tàn Lửa ở Bàn Thờ Lửa cạnh lò sưởi.
 ENEMY_TRAINING_DUMMY_NAME,Training Dummy,Hình Nộm Tập
 TESTROOM_HELP,"TEST ROOM
@@ -794,3 +802,90 @@ CELLAR_BODY,"The stone at the foot of the stairs has split, and the crack glows 
 ""It was here all along. Under the inn.""","Phiến đá dưới chân cầu thang đã nứt, vết nứt sáng màu cam. Hơi ấm bốc lên. Dưới rất sâu có tiếng lửa cháy.
 ""Nó vẫn ở đây suốt. Ngay dưới quán."""
 CELLAR_CLOSED,The way down is not open yet. To be continued in the next part of the story.,Đường xuống chưa mở. Câu chuyện sẽ tiếp tục ở phần sau.
+SKILL_CALLING,Calling,Tiếng Gọi
+SKILL_CALLING_DESC,"Call out as the overseers did at roll call. Attacks nearby break off and the Hollow hesitate, listening.","Hô lên như lúc điểm danh. Đòn đánh quanh đó bị ngắt, quái Rỗng chần chừ như đang lắng nghe."
+SKILL_CALLING_A,By Name,Gọi Đích Danh
+SKILL_CALLING_A_DESC,Call one Hollow only: it cracks deeply and stands still longer.,Chỉ gọi một con: nó nứt sâu và đứng yên lâu hơn.
+SKILL_CALLING_B,The Whole Shift,Cả Ca Nghe
+SKILL_CALLING_B_DESC,The call carries across the room and the Hollow back away from you.,"Tiếng gọi vang khắp phòng, quái Rỗng lùi ra xa bạn."
+SKILL_ASH_STEP_A,Ash Burst,Tro Nổ
+SKILL_ASH_STEP_A_DESC,The ash you leave behind bursts and cracks whoever stood there.,"Đám tro bỏ lại nổ tung, làm nứt kẻ đứng đó."
+SKILL_ASH_STEP_B,Through the Heart,Xuyên Tim
+SKILL_ASH_STEP_B_DESC,"Passing through an enemy cuts it, and the step comes back twice as fast.","Lướt xuyên qua quái là chém nó, và bước này hồi nhanh gấp đôi."
+SKILL_FIRE_EYE_A,See the Cracks,Nhìn Thấu
+SKILL_FIRE_EYE_A_DESC,Enemies you see this way crack half as much again.,Quái bị nhìn thấu nứt nhanh gấp rưỡi.
+SKILL_FIRE_EYE_B,Glare,Chớp Lòa
+SKILL_FIRE_EYE_B_DESC,Opening the eye flashes: everything close is dazzled for a moment.,Mở mắt là lóe sáng: mọi thứ ở gần bị lóa một lúc.
+SKILL_COAL_LEAP,Coal Leap,Bật Than
+SKILL_COAL_LEAP_DESC,"Leap where you aim, out of reach in the air, and land in a burst of coal.","Nhảy tới chỗ ngắm, trên không thì không ai với tới, rồi đáp xuống nổ than."
+SKILL_COAL_LEAP_A,Second Bound,Nhún Đôi
+SKILL_COAL_LEAP_A_DESC,"Press again as you land to leap once more, free.","Vừa đáp bấm lần nữa để nhảy tiếp, không tốn gì."
+SKILL_COAL_LEAP_B,Furnace Mouth,Miệng Lò
+SKILL_COAL_LEAP_B_DESC,Where you land the floor keeps burning for a while.,Chỗ đáp xuống cháy âm ỉ một lúc.
+SKILL_COAL_BLAST_A,Sticky Coal,Than Dính
+SKILL_COAL_BLAST_A_DESC,"The lump sticks where it lands. Press again to set it off, harder.","Cục than bám vào chỗ trúng. Bấm lần nữa để kích nổ, mạnh hơn."
+SKILL_COAL_BLAST_B,Coal Cluster,Than Chùm
+SKILL_COAL_BLAST_B_DESC,"It splits into three smaller lumps, fanned out.",Tách thành ba cục nhỏ tỏa hình quạt.
+SKILL_CHAIN_HOOK_A,Tear Down,Kéo Sập
+SKILL_CHAIN_HOOK_A_DESC,"Even heavy enemies are dragged to you, cracked and off balance.","Cả quái nặng cũng bị kéo tới, nứt ra và mất thăng bằng."
+SKILL_CHAIN_HOOK_B,Swing Kick,Bám Đà
+SKILL_CHAIN_HOOK_B_DESC,"You always fly to what you hook, and arrive with both boots.","Móc vào đâu bạn bay tới đó, tới nơi là đạp bằng cả hai chân."
+SKILL_ASH_PULL,Ash Pull,Kéo Tro
+SKILL_ASH_PULL_DESC,A knot of ash where you aim drags everything around it together.,Một búi tro ở chỗ ngắm hút mọi thứ quanh nó về một chỗ.
+SKILL_ASH_PULL_A,Eye of the Storm,Mắt Bão
+SKILL_ASH_PULL_A_DESC,"It holds twice as long, and whatever is inside moves slowly.","Giữ lâu gấp đôi, thứ gì bên trong đều đi chậm."
+SKILL_ASH_PULL_B,Pressed Ash,Nén Tro
+SKILL_ASH_PULL_B_DESC,It ends with a crushing clap that cracks all it caught.,"Kết thúc bằng một cú ép, làm nứt mọi con bị hút."
+SKILL_MEMORY_SHADE,Memory Shade,Bóng Ký Ức
+SKILL_MEMORY_SHADE_DESC,Leave a shape of yourself in the ash. Enemies go for it first.,Để lại một bóng của mình bằng tro. Quái sẽ đánh nó trước.
+SKILL_MEMORY_SHADE_A,Broken Shade,Bóng Vỡ
+SKILL_MEMORY_SHADE_A_DESC,"When it is struck it bursts, over whoever struck it.","Bị đánh là nó vỡ tung, ngay trên kẻ đánh nó."
+SKILL_MEMORY_SHADE_B,Trade Places,Đổi Chỗ
+SKILL_MEMORY_SHADE_B_DESC,Press again to trade places with it.,Bấm lần nữa để tráo chỗ với nó.
+SKILL_FIRE_CHAIN,Fire Chain,Xích Lửa
+SKILL_FIRE_CHAIN_DESC,"Chain two enemies near your aim. Half of what one suffers, the other feels.","Nối hai con quái gần chỗ ngắm. Một con chịu đòn, con kia đau một nửa."
+SKILL_FIRE_CHAIN_A,Three in Irons,Xích Ba
+SKILL_FIRE_CHAIN_A_DESC,The chain takes a third.,Xích nối thêm con thứ ba.
+SKILL_FIRE_CHAIN_B,Tighten,Siết
+SKILL_FIRE_CHAIN_B_DESC,The chain snaps short and slams them together.,"Xích co giật lại, đập chúng vào nhau."
+SKILL_FIRE_PARRY_A,Wall of Coals,Tường Than
+SKILL_FIRE_PARRY_A_DESC,"Even a plain block burns the one who strikes, and missiles go up in flames.","Đỡ thường cũng đốt kẻ đánh, đạn chạm vào là cháy rụi."
+SKILL_FIRE_PARRY_B,Backdraft,Phản Lửa
+SKILL_FIRE_PARRY_B_DESC,A turned blow throws a fan of fire in front of you.,Phản đòn phóng ra một quạt lửa trước mặt.
+SKILL_ORBIT_LANTERN,Orbiting Lanterns,Đèn Bay
+SKILL_ORBIT_LANTERN_DESC,Three small lanterns circle you and burn what they touch. Press again to send them where you aim.,"Ba ngọn đèn nhỏ lượn quanh, chạm ai đốt người đó. Bấm lần nữa để phóng về chỗ ngắm."
+SKILL_ORBIT_LANTERN_A,Five Lanterns,Năm Đèn
+SKILL_ORBIT_LANTERN_A_DESC,"Five lanterns, circling wider.","Năm ngọn đèn, vòng lượn rộng hơn."
+SKILL_ORBIT_LANTERN_B,They Come Home,Đèn Về
+SKILL_ORBIT_LANTERN_B_DESC,Lanterns you send out come back and circle again.,Đèn phóng đi sẽ quay về lượn tiếp.
+SKILL_COAL_BRIDGE_A,Coal Road,Đường Than
+SKILL_COAL_BRIDGE_A_DESC,"The strip burns enemies that step on it, on any floor.","Dải than đốt quái giẫm lên, đặt ở đâu cũng được."
+SKILL_COAL_BRIDGE_B,Coal Wall,Bệ Than
+SKILL_COAL_BRIDGE_B_DESC,The strip rises into a low wall that stops missiles and charges.,"Dải than dựng thành bức tường thấp, chặn đạn và chặn cú lao."
+SKILL_EMBER_MARK_A,Spreading Mark,Dấu Lan
+SKILL_EMBER_MARK_A_DESC,When the mark bursts it jumps to two enemies nearby.,Dấu nổ thì lan sang hai con gần đó.
+SKILL_EMBER_MARK_B,Debt,Dấu Nợ
+SKILL_EMBER_MARK_B_DESC,The mark remembers every hit and pays half of it back at the end.,"Dấu nhớ mọi đòn đánh, cuối cùng trả thêm một nửa."
+SKILL_FIRE_RING_A,Fire Wave,Sóng Lửa
+SKILL_FIRE_RING_A_DESC,The ring sweeps outward and pushes everything with it.,"Vòng lửa nở rộng ra, đẩy mọi thứ theo."
+SKILL_FIRE_RING_B,Coat of Fire,Áo Lửa
+SKILL_FIRE_RING_B_DESC,A smaller ring that walks with you and lasts longer.,"Vòng nhỏ hơn, đi theo bạn và cháy lâu hơn."
+SKILL_ROOT_TORCH_A,Three Torches,Ba Đuốc
+SKILL_ROOT_TORCH_A_DESC,Three smaller torches land in a triangle.,Ba ngọn đuốc nhỏ cắm thành tam giác.
+SKILL_ROOT_TORCH_B,Torch in Hand,Cầm Đuốc
+SKILL_ROOT_TORCH_B_DESC,"While it burns, your blows set enemies alight.","Khi đuốc còn cháy, đòn đánh của bạn làm quái bốc cháy."
+SKILL_WARM_SPREAD_A,Small Hearth,Bếp Nhỏ
+SKILL_WARM_SPREAD_A_DESC,It heals faster and your guard steadies twice as fast inside.,"Hồi máu nhanh hơn, Thế trong vòng hồi nhanh gấp đôi."
+SKILL_WARM_SPREAD_B,Calling Them Home,Gọi Về
+SKILL_WARM_SPREAD_B_DESC,The Hollow inside slowly crack.,Quái Rỗng đứng trong vòng nứt dần.
+EMBER_CALLING_MEM,"""I called the names every morning. One day nobody answered to theirs.""","""Sáng nào tôi cũng gọi tên từng người. Rồi một sáng, không ai đáp tên mình nữa."""
+EMBER_COAL_LEAP_MEM,"""We jumped the furnace mouth for a bet. We were so young.""","""Chúng tôi từng cá nhau nhảy qua miệng lò. Hồi đó trẻ quá."""
+EMBER_ASH_PULL_MEM,"""Sweep it all into one heap. It always comes back by morning.""","""Quét tro dồn về một đống. Sáng ra nó lại phủ kín."""
+EMBER_MEMORY_SHADE_MEM,"""There was someone standing where I had stood. It had my coat.""","""Có ai đứng đúng chỗ tôi vừa đứng. Nó mặc áo của tôi."""
+EMBER_FIRE_CHAIN_MEM,"""Tie the rope to him, not to the beam. The beam won't hold on to you.""","""Buộc dây vào người anh ta, đừng buộc vào cột. Cột nó có giữ lấy mình đâu."""
+EMBER_ORBIT_LANTERN_MEM,"""One lamp for each of us on the road. I still count them.""","""Mỗi người một ngọn đèn trên đường. Tôi vẫn còn đếm chúng."""
+HINT_GUARD,Hold {guard} to guard. Raise it just as the blow lands to turn it.,Giữ {guard} để đỡ. Đưa lên đúng lúc đòn chạm tới thì phản đòn.
+HINT_UNBLOCKABLE,A violet blow with a struck-out skull cannot be guarded. Dodge it: {dodge}.,Đòn màu tím có đầu lâu gạch chéo thì không đỡ được. Hãy né: {dodge}.
+HINT_RELIGHT,It has cracked. Come close and raise your lantern: {interact}.,Nó đã nứt vỡ. Lại gần và giơ đèn lên: {interact}.
+HINT_SWAP,"You carry two weapons. Swap with {swap_weapon}, even in the middle of a combo.","Bạn mang hai vũ khí. Đổi bằng {swap_weapon}, giữa combo cũng được."
+HINT_LUNCH,Eat from your lunch box with {lunch}. Being hit interrupts it.,Ăn hộp cơm bằng {lunch}. Bị đánh trúng thì phải dừng.

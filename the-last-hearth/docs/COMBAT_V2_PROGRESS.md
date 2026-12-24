@@ -5,7 +5,7 @@
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | A | Mọi bảng vừa màn hình và cuộn được; nhãn ô kỹ năng | ✅ 01f1759 |
-| B1 | Phím mới, 3 ô tự do, chuyển save và cài đặt cũ | ○ |
+| B1 | Phím mới, 3 ô tự do, chuyển save và cài đặt cũ | ✅ (Đỡ Lửa tạm chưa có tác dụng tới B3) |
 | B2 | Đánh có bước tới, né hủy mọi đoạn, đòn sau né | ○ |
 | B3 | Đỡ, thanh Thế, phản đòn, đòn không đỡ được | ○ |
 | B4 | Hai vũ khí, đòn nối; hộp cơm | ○ |

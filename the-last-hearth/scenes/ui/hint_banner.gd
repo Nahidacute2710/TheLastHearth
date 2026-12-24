@@ -128,9 +128,12 @@ func _refresh_text() -> void:
 		"attack": key_label(&"attack"),
 		"dodge": key_label(&"dodge"),
 		"special": key_label(&"special"),
-		"skill_move": key_label(&"skill_move"),
-		"skill_combat": key_label(&"skill_combat"),
-		"skill_spell": key_label(&"skill_spell"),
+		"skill_1": key_label(&"skill_1"),
+		"skill_2": key_label(&"skill_2"),
+		"skill_3": key_label(&"skill_3"),
+		"guard": key_label(&"guard"),
+		"swap_weapon": key_label(&"swap_weapon"),
+		"lunch": key_label(&"lunch"),
 	}
 	_label.text = tr(StringName("HINT_" + String(_current).to_upper())).format(keys)
 

@@ -165,7 +165,7 @@ func _fight(delta: float) -> void:
 		_input.call(&"tap", &"attack")
 		_attack_wait = ATTACK_EVERY
 	if _skill_wait <= 0.0 and not armour_round:
-		_input.call(&"tap", [&"skill_move", &"skill_combat", &"skill_spell"][_rng.randi_range(0, 2)])
+		_input.call(&"tap", [&"skill_3", &"skill_1", &"skill_2"][_rng.randi_range(0, 2)])
 		_skill_wait = SKILL_EVERY
 	if armour_round and target.has_method(&"is_armor_broken") and target.call(&"is_armor_broken"):
 		_dummy_breaks += 1

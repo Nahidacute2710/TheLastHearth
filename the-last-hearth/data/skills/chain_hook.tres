@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"chain_hook"
-slot = 0
+kind = 0
 name_key = &"SKILL_CHAIN_HOOK"
 description_key = &"SKILL_CHAIN_HOOK_DESC"
 memory_key = &"EMBER_CHAIN_HOOK_MEM"

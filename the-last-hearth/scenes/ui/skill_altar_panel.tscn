@@ -30,7 +30,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Frame" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
 
 [node name="Rows" type="VBoxContainer" parent="Center/Frame"]
@@ -41,20 +41,27 @@ theme_override_constants/separation = 6
 layout_mode = 2
 text = "SKILL_ALTAR_TITLE"
 
-[node name="List" type="VBoxContainer" parent="Center/Frame/Rows"]
-unique_name_in_owner = true
+[node name="Columns" type="HBoxContainer" parent="Center/Frame/Rows"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
-[node name="Description" type="Label" parent="Center/Frame/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 36)
+[node name="Left" type="VBoxContainer" parent="Center/Frame/Rows/Columns"]
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
-auto_translate_mode = 2
-autowrap_mode = 3
+
+[node name="List" type="VBoxContainer" parent="Center/Frame/Rows/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Details" type="VBoxContainer" parent="Center/Frame/Rows/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
 
 [node name="Hint" type="Label" parent="Center/Frame/Rows"]
-custom_minimum_size = Vector2(400, 0)
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 text = "SKILL_ALTAR_HINT"
 autowrap_mode = 3

@@ -1,15 +1,24 @@
 class_name SkillAltarPanel
 extends Control
-## Fire Altar panel (C1): one row per slot that has an unlocked skill (Movement / Combat / Spell);
-## each skill is a toggle button, the chosen one pressed. The line below describes the focused or
-## chosen skill with its Warmth cost and cooldown. Pauses the world; Esc or Close closes it.
+## Fire Altar panel (C1, rebuilt in D1). Left: every ember Maren holds; the ones on a key show it.
+## Right: the chosen ember's text and memory, three buttons that put it on a key (any ember fits any
+## key), its two branches (only one can be held; a small price in Ember Coal to change) and, after
+## the Ruins, Awaken. Pauses the world; Esc or Close closes it.
+
+const DIM_TEXT: Color = Color(1.0, 1.0, 1.0, 0.75)
+const GOLD_TEXT: Color = Color(1.0, 0.8, 0.4)
+const ICON_ART: String = "res://assets/ui/skills/ui_skill_%s.png"
+const SLOT_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 
 var _buttons: Dictionary[StringName, Button] = {}
-## C6.5: one button per skill that can be awakened now.
-var _awaken_buttons: Dictionary[StringName, Button] = {}
+var _slot_buttons: Array[Button] = []
+## Index 0 = branch A, 1 = branch B.
+var _branch_buttons: Array[Button] = []
+var _awaken_button: Button = null
+var _shown: StringName = &""
 
 @onready var _list: VBoxContainer = %List
-@onready var _description: Label = %Description
+@onready var _details: VBoxContainer = %Details
 @onready var _close_button: Button = %CloseButton
 
 
@@ -19,7 +28,7 @@ func _ready() -> void:
 	EventBus.skill_altar_requested.connect(open)
 	EventBus.skills_changed.connect(_on_skills_changed)
 	_close_button.pressed.connect(close)
-	PanelFit.wrap(self, $Center/Frame as Control, _list)
+	PanelFit.wrap(self, $Center/Frame as Control, $Center/Frame/Rows/Columns as Control)
 
 
 func _input(event: InputEvent) -> void:
@@ -36,10 +45,14 @@ func _notification(what: int) -> void:
 func open() -> void:
 	if visible or get_tree().paused:
 		return
+	_shown = &""
 	_build_rows()
 	show()
 	get_tree().paused = true
-	_close_button.grab_focus()
+	if _buttons.has(_shown):
+		_buttons[_shown].grab_focus()
+	else:
+		_close_button.grab_focus()
 
 
 func close() -> void:
@@ -57,119 +70,210 @@ func get_skill_ids() -> Array[StringName]:
 	return _buttons.keys()
 
 
+func get_shown() -> StringName:
+	return _shown
+
+
+## True while the skill sits on one of the three keys.
 func is_chosen(id: StringName) -> bool:
-	return _buttons.has(id) and _buttons[id].button_pressed
+	return GameState.skills.slot_of(id) >= 0
 
 
-func choose(id: StringName) -> void:
-	if _buttons.has(id):
-		_buttons[id].pressed.emit()
+## Shows a skill on the right side (what focusing or clicking it does).
+func show_skill(id: StringName) -> void:
+	if not _buttons.has(id):
+		return
+	_shown = id
+	for other: StringName in _buttons:
+		_buttons[other].set_pressed_no_signal(other == id)
+	_build_details()
+
+
+func press_slot(slot: int) -> void:
+	if slot < _slot_buttons.size() and not _slot_buttons[slot].disabled:
+		_slot_buttons[slot].pressed.emit()
+
+
+func press_branch(branch: int) -> void:
+	if branch - 1 < _branch_buttons.size() and not _branch_buttons[branch - 1].disabled:
+		_branch_buttons[branch - 1].pressed.emit()
+
+
+func get_branch_text(branch: int) -> String:
+	return _branch_buttons[branch - 1].text
 
 
 func get_description_text() -> String:
-	return _description.text
+	var parts: PackedStringArray = []
+	for child: Node in _details.get_children():
+		if child is Label and not child.is_queued_for_deletion():
+			parts.append((child as Label).text)
+	return "\n".join(parts)
 
 
-func _build_rows() -> void:
-	for child: Node in _list.get_children():
-		_list.remove_child(child)
-		child.queue_free()
-	_buttons.clear()
-	_awaken_buttons.clear()
-	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
-		var skills: Array[SkillData] = GameState.skills.unlocked_in(slot)
-		if skills.is_empty():
-			continue
-		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 6)
-		var label: Label = Label.new()
-		label.text = tr(StringName("SKILL_SLOT_" + SkillLoadout.SLOT_KEYS[slot].to_upper()))
-		label.custom_minimum_size = Vector2(88, 0)
-		row.add_child(label)
-		for skill: SkillData in skills:
-			var button: Button = Button.new()
-			button.toggle_mode = true
-			button.text = tr(skill.name_key)
-			button.theme_type_variation = &"CompactButton"
-			button.pressed.connect(_on_skill_pressed.bind(slot, skill.id))
-			button.focus_entered.connect(_describe.bind(skill))
-			button.mouse_entered.connect(_describe.bind(skill))
-			row.add_child(button)
-			_buttons[skill.id] = button
-		_list.add_child(row)
-	if GameState.get_awakenings_left() > 0 and not GameState.get_awakenable_skills().is_empty():
-		_build_awaken_row()
-	_refresh()
+static func branch_name_key(id: StringName, branch: int) -> StringName:
+	return StringName("SKILL_%s_%s" % [String(id).to_upper(), "A" if branch == SkillLoadout.BRANCH_A else "B"])
 
 
-## "Awaken (2 left)": each button wakes that skill for good (RUINS_DESIGN.md §7.2).
-func _build_awaken_row() -> void:
-	var title: Label = Label.new()
-	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	title.text = tr(&"SKILL_AWAKEN_TITLE") % GameState.get_awakenings_left()
-	title.modulate = Color(1.0, 0.8, 0.4)
-	_list.add_child(title)
-	var row: HFlowContainer = HFlowContainer.new()
-	row.add_theme_constant_override(&"h_separation", 6)
-	for skill: SkillData in GameState.get_awakenable_skills():
-		var button: Button = Button.new()
-		button.text = tr(skill.name_key)
-		button.theme_type_variation = &"CompactButton"
-		button.pressed.connect(awaken.bind(skill.id))
-		button.focus_entered.connect(_describe_awakening.bind(skill))
-		button.mouse_entered.connect(_describe_awakening.bind(skill))
-		row.add_child(button)
-		_awaken_buttons[skill.id] = button
-	_list.add_child(row)
-
-
-func get_awaken_ids() -> Array[StringName]:
-	return _awaken_buttons.keys()
-
-
-func awaken(id: StringName) -> void:
-	if GameState.awaken_skill(id):
-		EventBus.sfx_requested.emit(&"hearth_kindle")
-		EventBus.toast_requested.emit(tr(&"TOAST_SKILL_AWAKENED") % tr(SkillDB.get_skill(id).name_key))
-		_close_button.grab_focus()
-		_describe_awakening(SkillDB.get_skill(id))
+static func branch_text_key(id: StringName, branch: int) -> StringName:
+	return StringName(String(branch_name_key(id, branch)) + "_DESC")
 
 
 static func awaken_key(id: StringName) -> StringName:
 	return StringName("SKILL_%s_AWAKE" % String(id).to_upper())
 
 
-func _describe_awakening(skill: SkillData) -> void:
-	_description.text = "%s: %s" % [tr(skill.name_key), tr(awaken_key(skill.id))]
+func get_awaken_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if GameState.get_awakenings_left() > 0:
+		for skill: SkillData in GameState.get_awakenable_skills():
+			ids.append(skill.id)
+	return ids
 
 
-func _refresh() -> void:
-	var described: SkillData = null
-	for id: StringName in _buttons:
-		var skill: SkillData = SkillDB.get_skill(id)
-		var chosen: bool = GameState.skills.get_equipped(skill.slot) == skill
-		_buttons[id].set_pressed_no_signal(chosen)
-		if chosen and described == null:
-			described = skill
-	_describe(described)
+func awaken(id: StringName) -> void:
+	if GameState.awaken_skill(id):
+		EventBus.sfx_requested.emit(&"hearth_kindle")
+		EventBus.toast_requested.emit(tr(&"TOAST_SKILL_AWAKENED") % tr(SkillDB.get_skill(id).name_key))
+		show_skill(id)
 
 
-func _describe(skill: SkillData) -> void:
+func _build_rows() -> void:
+	var had_focus: bool = visible and _list.is_ancestor_of(get_viewport().gui_get_focus_owner()) if get_viewport().gui_get_focus_owner() != null else false
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	_buttons.clear()
+	for skill: SkillData in GameState.skills.unlocked_skills():
+		var button: Button = Button.new()
+		button.toggle_mode = true
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.theme_type_variation = &"CompactButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.text = tr(skill.name_key)
+		var slot: int = GameState.skills.slot_of(skill.id)
+		if slot >= 0:
+			button.text += "  [%s]" % InputGlyphs.short_label(SLOT_ACTIONS[slot])
+		button.icon = ArtStyle.texture(ICON_ART % skill.id)
+		button.pressed.connect(show_skill.bind(skill.id))
+		button.focus_entered.connect(show_skill.bind(skill.id))
+		_list.add_child(button)
+		_buttons[skill.id] = button
+	if not _buttons.has(_shown) and not _buttons.is_empty():
+		_shown = _buttons.keys()[0]
+	if had_focus and _buttons.has(_shown):
+		_buttons[_shown].grab_focus()
+	show_skill(_shown)
+
+
+func _build_details() -> void:
+	var focus: int = _focused_detail()
+	for child: Node in _details.get_children():
+		_details.remove_child(child)
+		child.queue_free()
+	_slot_buttons.clear()
+	_branch_buttons.clear()
+	_awaken_button = null
+	var skill: SkillData = SkillDB.get_skill(_shown)
 	if skill == null:
-		_description.text = ""
 		return
-	_description.text = "%s: %s %s" % [tr(skill.name_key), tr(skill.description_key),
-			tr(&"SKILL_COST_LINE") % [skill.warmth_cost, skill.cooldown]]
-	if GameState.is_skill_awakened(skill.id):
-		_description.text += "\n" + tr(&"SKILL_AWAKENED_LINE") % tr(awaken_key(skill.id))
+	_add_label(tr(skill.name_key), GOLD_TEXT)
+	var text: String = tr(skill.description_key)
+	if not skill.passive:
+		text += " " + tr(&"SKILL_COST_LINE") % [skill.warmth_cost, skill.cooldown]
+	_add_label(text)
 	if skill.memory_key != &"":
-		_description.text += "\n" + tr(&"SKILL_MEMORY_LINE") % tr(skill.memory_key)
+		_add_label(tr(skill.memory_key), DIM_TEXT)
+	if skill.passive:
+		_add_label(tr(&"SKILL_PASSIVE"), GOLD_TEXT)
+	else:
+		_add_slot_row(skill)
+	for branch: int in [SkillLoadout.BRANCH_A, SkillLoadout.BRANCH_B]:
+		_add_branch(skill, branch)
+	if GameState.is_skill_awakened(skill.id):
+		_add_label(tr(&"SKILL_AWAKENED_LINE") % tr(awaken_key(skill.id)), GOLD_TEXT)
+	elif get_awaken_ids().has(skill.id):
+		_awaken_button = _add_button(_details, tr(&"SKILL_AWAKEN_TITLE") % GameState.get_awakenings_left())
+		_awaken_button.pressed.connect(awaken.bind(skill.id))
+		_add_label(tr(awaken_key(skill.id)), DIM_TEXT)
+	var buttons: Array[Button] = _detail_buttons()
+	if focus >= 0 and not buttons.is_empty():
+		var target: Button = buttons[mini(focus, buttons.size() - 1)]
+		(target if not target.disabled else _close_button).grab_focus()
 
 
-func _on_skill_pressed(slot: SkillData.Slot, id: StringName) -> void:
+func _add_slot_row(skill: SkillData) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	_details.add_child(row)
+	for slot: int in SkillLoadout.SLOT_COUNT:
+		var key: String = InputGlyphs.short_label(SLOT_ACTIONS[slot])
+		var here: bool = GameState.skills.slot_of(skill.id) == slot
+		var button: Button = _add_button(row, tr(&"SKILL_IN_SLOT" if here else &"SKILL_PUT_IN_SLOT") % key)
+		button.disabled = here
+		button.pressed.connect(_on_slot_pressed.bind(slot, skill.id))
+		_slot_buttons.append(button)
+
+
+func _add_branch(skill: SkillData, branch: int) -> void:
+	var branch_name: String = tr(branch_name_key(skill.id, branch))
+	var chosen: bool = GameState.skills.get_branch(skill.id) == branch
+	var coal: int = GameState.stash.count_of(GameState.get_hearth_table().cost_item)
+	var text: String = tr(&"SKILL_BRANCH_CHOSEN") % branch_name if chosen \
+			else tr(&"SKILL_BRANCH_COST") % [branch_name, GameState.get_branch_cost(skill.id), coal]
+	var button: Button = _add_button(_details, text)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.disabled = chosen or not GameState.can_choose_branch(skill.id, branch)
+	button.pressed.connect(_on_branch_pressed.bind(skill.id, branch))
+	if chosen:
+		button.modulate = GOLD_TEXT
+	_branch_buttons.append(button)
+	_add_label(tr(branch_text_key(skill.id, branch)), DIM_TEXT)
+
+
+func _add_button(parent: Node, text: String) -> Button:
+	var button: Button = Button.new()
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.theme_type_variation = &"CompactButton"
+	button.text = text
+	parent.add_child(button)
+	return button
+
+
+func _add_label(text: String, color: Color = Color.WHITE) -> void:
+	var label: Label = Label.new()
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 340.0
+	label.modulate = color
+	label.text = text
+	_details.add_child(label)
+
+
+func _detail_buttons() -> Array[Button]:
+	var buttons: Array[Button] = _slot_buttons + _branch_buttons
+	if _awaken_button != null:
+		buttons.append(_awaken_button)
+	return buttons
+
+
+## Index of the focused button on the right side, -1 when the focus is elsewhere.
+func _focused_detail() -> int:
+	var buttons: Array[Button] = _detail_buttons()
+	for i: int in buttons.size():
+		if is_instance_valid(buttons[i]) and buttons[i].has_focus():
+			return i
+	return -1
+
+
+func _on_slot_pressed(slot: int, id: StringName) -> void:
 	GameState.equip_skill(slot, id)
 	EventBus.sfx_requested.emit(&"ui_click")
-	_refresh()
+
+
+func _on_branch_pressed(id: StringName, branch: int) -> void:
+	if GameState.choose_skill_branch(id, branch):
+		EventBus.sfx_requested.emit(&"hearth_kindle")
 
 
 func _on_skills_changed() -> void:

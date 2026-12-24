@@ -75,17 +75,17 @@ func test_cracked_wall_falls_to_coal_blast_and_illusory_wall_opens_with_fire_eye
 	await wait_physics(2)
 	check(wall.is_blocking() and fake.is_blocking(), "both block at first")
 	_aim_at(wall.global_position)
-	check(_body().use_skill(SkillData.Slot.SPELL), "coal blast")
+	check(_body().use_skill(1), "coal blast")
 	await wait(0.6)
 	check(wall.is_cleared and not wall.is_blocking(), "the cracked wall broke")
 	_state().call("unlock_skill", &"fire_eye")
-	_state().call("equip_skill", SkillData.Slot.SPELL, &"fire_eye")
+	_state().call("equip_skill", 1, &"fire_eye")
 	await wait_physics(2)
 	_body().get_skills().reset_cooldowns()  # the slot's cooldown stays with the slot
-	check(_body().use_skill(SkillData.Slot.SPELL), "fire eye")
+	check(_body().use_skill(1), "fire eye")
 	await wait_physics(2)
 	check(not fake.is_blocking(), "the illusory wall can be walked through")
-	(_body().get_skills().get_action(SkillData.Slot.SPELL) as SkillAction).set("time_left", 0.05)
+	(_body().get_skills().get_action(1) as SkillAction).set("time_left", 0.05)
 	await wait(0.15)
 	check(fake.is_blocking(), "solid again when Fire Eye ends")
 
@@ -99,7 +99,7 @@ func test_ash_veil_blocks_walking_but_not_ash_step() -> void:
 	check(_body().global_position.x < veil.global_position.x, "walking stops at the veil")
 	await hold(&"movement_right", 0.02)
 	Input.action_press(&"movement_right")
-	check(_body().use_skill(SkillData.Slot.MOVE), "ash step")
+	check(_body().use_skill(2), "ash step")
 	await wait(0.3)
 	Input.action_release(&"movement_right")
 	check(_body().global_position.x > veil.global_position.x + 4.0, "through the veil (from %.0f to %.0f)" % [start, _body().global_position.x])
@@ -113,10 +113,10 @@ func test_chain_hook_crosses_a_chasm_to_a_ring() -> void:
 	ring.global_position = _body().global_position + Vector2(70, -8)
 	await wait_physics(3)
 	_aim_at(ring.global_position)
-	check(_body().use_skill(SkillData.Slot.MOVE), "chain thrown")
+	check(_body().use_skill(2), "chain thrown")
 	check(_played().has(&"chain_hook"), "chain sound")
 	await wait(0.8)
-	var action: SkillAction = _body().get_skills().get_action(SkillData.Slot.MOVE)
+	var action: SkillAction = _body().get_skills().get_action(2)
 	check_eq(action.get("last_catch"), &"ring", "caught the ring")
 	check(_body().global_position.x > chasm.global_position.x + 12.0, "pulled across the chasm")
 	check(not action.is_busy(), "pull over")
@@ -131,9 +131,9 @@ func test_chain_hook_drags_light_enemies_and_is_dragged_by_heavy_ones() -> void:
 	await wait_physics(2)
 	_aim_at(miner.global_position + Vector2(0, -6))
 	var before: float = miner.global_position.distance_to(_body().global_position)
-	_body().use_skill(SkillData.Slot.MOVE)
+	_body().use_skill(2)
 	await wait(0.6)
-	check_eq(_body().get_skills().get_action(SkillData.Slot.MOVE).get("last_catch"), &"light", "a light enemy")
+	check_eq(_body().get_skills().get_action(2).get("last_catch"), &"light", "a light enemy")
 	check(miner.global_position.distance_to(_body().global_position) < before * 0.5, "dragged to Maren")
 	miner.queue_free()
 	await wait(3.1)
@@ -143,9 +143,9 @@ func test_chain_hook_drags_light_enemies_and_is_dragged_by_heavy_ones() -> void:
 	await wait_physics(2)
 	var start: Vector2 = _body().global_position
 	_aim_at(beetle.global_position + Vector2(0, -6))
-	_body().use_skill(SkillData.Slot.MOVE)
+	_body().use_skill(2)
 	await wait(0.8)
-	check_eq(_body().get_skills().get_action(SkillData.Slot.MOVE).get("last_catch"), &"heavy", "an armoured enemy")
+	check_eq(_body().get_skills().get_action(2).get("last_catch"), &"heavy", "an armoured enemy")
 	check(_body().global_position.distance_to(start) > 40.0, "Maren is dragged to it")
 
 
@@ -156,11 +156,11 @@ func test_coal_bridge_crosses_an_ash_pit_and_cracks_under_a_late_walker() -> voi
 	await hold(&"movement_right", 0.6)
 	check(_body().global_position.x < pit.get_rect().position.x + 1.0, "the pit blocks the way")
 	_aim_at(_body().global_position + Vector2(100, -8))
-	check(_body().use_skill(SkillData.Slot.MOVE), "bridge laid")
+	check(_body().use_skill(2), "bridge laid")
 	await hold(&"movement_right", 0.3)
 	check(pit.get_rect().has_point(_body().global_position), "walking on the bridge over the pit")
 	var health: int = _body().get_health().current_health
-	(_body().get_skills().get_action(SkillData.Slot.MOVE) as SkillAction).set("time_left", 0.05)
+	(_body().get_skills().get_action(2) as SkillAction).set("time_left", 0.05)
 	await wait(0.15)
 	check(not pit.get_rect().has_point(_body().global_position), "dropped back to the start")
 	check_eq(_body().get_health().current_health, health - 1, "and lost 1 health")
@@ -174,7 +174,7 @@ func test_ember_mark_adds_damage_then_bursts() -> void:
 		enemy.set_physics_process(false)
 	await wait_physics(2)
 	_aim_at(miner.global_position)
-	check(_body().use_skill(SkillData.Slot.COMBAT), "marked")
+	check(_body().use_skill(0), "marked")
 	check_eq(miner.find_children("*", "EmberMark", false, false).size(), 1, "the mark sits on the miner")
 	_body().attack_towards(Vector2.RIGHT)
 	await wait(0.2)
@@ -188,13 +188,13 @@ func test_ember_mark_adds_damage_then_bursts() -> void:
 
 func test_ember_mark_needs_a_target_and_survives_its_death() -> void:
 	await _room(&"ember_mark")
-	check(not _body().use_skill(SkillData.Slot.COMBAT), "nothing in range: not used")
+	check(not _body().use_skill(0), "nothing in range: not used")
 	check_eq(_state().call("get_warmth"), 100, "nothing spent")
 	var miner: Enemy = _spawn(MINER_SCENE, Vector2(22, -8))
 	miner.set_physics_process(false)
 	await wait_physics(2)
 	_aim_at(miner.global_position)
-	_body().use_skill(SkillData.Slot.COMBAT)
+	_body().use_skill(0)
 	miner.get_health().take_damage(99)
 	await wait(0.2)
 	check(true, "the mark burst on death without errors")
@@ -207,7 +207,7 @@ func test_ring_of_fire_burns_enemies_projectiles_and_roots() -> void:
 	var roots: SkillObstacle = _obstacle("dry_roots", Vector2(-30, -4), Vector2(12, 32)) as SkillObstacle
 	roots.set("heat_taken", 2.0)
 	await wait_physics(2)
-	check(_body().use_skill(SkillData.Slot.COMBAT), "ring of fire")
+	check(_body().use_skill(0), "ring of fire")
 	var rock: ThrownRock = (load(ROCK_SCENE) as PackedScene).instantiate() as ThrownRock
 	level().add_child(rock)
 	rock.launch(_body().global_position + Vector2(0, -8) + Vector2(0, -70), Vector2.DOWN, load(THROWER_DATA), null)
@@ -218,7 +218,7 @@ func test_ring_of_fire_burns_enemies_projectiles_and_roots() -> void:
 	await wait(0.8)
 	check(roots.is_cleared, "dry roots caught fire after 3 s of heat")
 	await wait(1.5)
-	check(not (_body().get_skills().get_action(SkillData.Slot.COMBAT).call("is_active") as bool), "over after 3 s")
+	check(not (_body().get_skills().get_action(0).call("is_active") as bool), "over after 3 s")
 
 
 func test_root_torch_is_thrown_burns_enemies_lights_lanterns_and_clears_fog() -> void:
@@ -234,8 +234,8 @@ func test_root_torch_is_thrown_burns_enemies_lights_lanterns_and_clears_fog() ->
 	_state().call("set_warmth", 50)
 	var spot: Vector2 = _body().global_position + Vector2(70, 0)
 	_aim_at(spot)
-	check(_body().use_skill(SkillData.Slot.SPELL), "torch thrown")
-	var torch: RootTorch = _body().get_skills().get_action(SkillData.Slot.SPELL).get("torch") as RootTorch
+	check(_body().use_skill(1), "torch thrown")
+	var torch: RootTorch = _body().get_skills().get_action(1).get("torch") as RootTorch
 	check(not torch.is_burning(), "it flies first")
 	check(torch.target.distance_to(_body().global_position) <= 97.0, "toward the aim, within 96 px")
 	# Things around the landing spot (trees may cut the throw short in the forest).
@@ -266,8 +266,8 @@ func test_root_torch_flies_at_most_96_px_and_bats_turn_away() -> void:
 	await _room(&"root_torch")
 	_aim_at(_body().global_position + Vector2(0, 400))
 	var start: Vector2 = _body().global_position
-	check(_body().use_skill(SkillData.Slot.SPELL), "thrown far")
-	var torch: RootTorch = _body().get_skills().get_action(SkillData.Slot.SPELL).get("torch") as RootTorch
+	check(_body().use_skill(1), "thrown far")
+	var torch: RootTorch = _body().get_skills().get_action(1).get("torch") as RootTorch
 	await wait(0.8)
 	check(torch.global_position.distance_to(start) <= RootTorch.new().fire_radius + 96.0 and torch.global_position.distance_to(start) <= 97.0, "no farther than 96 px (%.0f)" % torch.global_position.distance_to(start))
 	torch.set("_tick_left", 99.0)  # no burn: a 1-health bat would just die in the fire
@@ -280,10 +280,10 @@ func test_root_torch_flies_at_most_96_px_and_bats_turn_away() -> void:
 func test_spreading_warmth_ring_heals_slows_and_is_not_broken_by_hits() -> void:
 	await _room(&"warm_spread")
 	var health: HealthComponent = _body().get_health()
-	check(_body().use_skill(SkillData.Slot.SPELL), "usable at full health (it also slows enemies)")
+	check(_body().use_skill(1), "usable at full health (it also slows enemies)")
 	check_eq(_state().call("get_warmth"), 50, "50 spent")
 	check(not _body().get_skills().is_busy(), "Maren keeps moving")
-	var ring: WarmRing = _body().get_skills().get_action(SkillData.Slot.SPELL).get("ring") as WarmRing
+	var ring: WarmRing = _body().get_skills().get_action(1).get("ring") as WarmRing
 	check(ring != null and ring.has_player_inside(), "a ring where she stood")
 	var miner: Enemy = _spawn(MINER_SCENE, Vector2(30, 0))
 	await wait_physics(3)

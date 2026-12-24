@@ -31,8 +31,12 @@ static var brighter_scenes: bool = false
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"movement_up", &"movement_down", &"movement_left", &"movement_right",
 	&"interact", &"attack", &"dodge", &"inventory",
-	&"special", &"skill_move", &"skill_combat", &"skill_spell",
+	&"special", &"guard", &"skill_1", &"skill_2", &"skill_3", &"swap_weapon", &"lunch",
 ]
+## D1: settings written before the slots became free keep their keys under the new names.
+const RENAMED_ACTIONS: Dictionary[String, StringName] = {
+	"skill_combat": &"skill_1", "skill_spell": &"skill_2", "skill_move": &"skill_3",
+}
 const FIXED_ACTIONS: Array[StringName] = [&"pause"]
 
 var locale: String = "en"
@@ -256,20 +260,20 @@ func from_config(config: ConfigFile) -> void:
 		brighter = saved_brighter
 	if config.has_section("keys"):
 		for key: String in config.get_section_keys("keys"):
-			var action: StringName = StringName(key)
+			var action: StringName = RENAMED_ACTIONS.get(key, StringName(key))
 			var list: Variant = config.get_value("keys", key)
 			if not REBINDABLE_ACTIONS.has(action) or not list is Array:
 				continue
 			var events: Array = []
 			for entry: Variant in list:
 				var event: InputEvent = dict_to_event(entry)
-				if event != null:
+				if event != null and not (RENAMED_ACTIONS.has(key) and _is_default_of_other(action, event)):
 					events.append(event)
 			if not events.is_empty():
 				bindings[action] = events
 
 
-## Keys, mouse buttons, gamepad buttons and a pushed stick/trigger can be bound; the wheel cannot.
+## Keys, mouse buttons, gamepad buttons and a pushed stick/trigger can be bound; the wheel only as one input.
 static func is_bindable(event: InputEvent) -> bool:
 	if event is InputEventJoypadButton:
 		return true
@@ -300,6 +304,8 @@ static func describe_event(event: InputEvent) -> String:
 				return TranslationServer.translate(&"KEY_MOUSE_RIGHT")
 			MOUSE_BUTTON_MIDDLE:
 				return TranslationServer.translate(&"KEY_MOUSE_MIDDLE")
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				return TranslationServer.translate(&"KEY_MOUSE_WHEEL")
 			var other:
 				return TranslationServer.translate(&"KEY_MOUSE_OTHER") % int(other)
 	return "?"
@@ -374,6 +380,17 @@ static func dict_to_event(value: Variant) -> InputEvent:
 static func _default_locale() -> String:
 	var from_os: String = normalize_locale(OS.get_locale_language())
 	return from_os if from_os != "" else "en"
+
+
+## An old skill binding that now is another action's default key (Shift is the guard) is dropped.
+func _is_default_of_other(action: StringName, event: InputEvent) -> bool:
+	for other: StringName in _default_events:
+		if other == action:
+			continue
+		for bound: Variant in _default_events[other]:
+			if bound is InputEvent and same_input(bound as InputEvent, event):
+				return true
+	return false
 
 
 static func _has_device(events: Array, gamepad: bool) -> bool:

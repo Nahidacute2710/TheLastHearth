@@ -3,10 +3,13 @@ extends Resource
 ## One "Tàn Lửa" skill (C1, docs/redesign/SKILLS.md). Instances in data/skills/, listed in SkillDB.
 ## Saves store the id only.
 
-enum Slot { MOVE, COMBAT, SPELL }
+## What a skill is for. D1: only used to group and sort them; any skill goes in any slot.
+enum Kind { MOVE, COMBAT, SPELL }
 
 @export var id: StringName = &""
-@export var slot: Slot = Slot.MOVE
+@export var kind: Kind = Kind.MOVE
+## D1: not a slot skill but an upgrade of something Maren always has (Fire Parry -> her guard).
+@export var passive: bool = false
 @export var name_key: StringName = &""
 @export var description_key: StringName = &""
 ## C4.3: one line of the old fire-keeper's memory this Ember carries (STORY_BIBLE §5.3).

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"coal_bridge"
-slot = 0
+kind = 0
 name_key = &"SKILL_COAL_BRIDGE"
 description_key = &"SKILL_COAL_BRIDGE_DESC"
 memory_key = &"EMBER_COAL_BRIDGE_MEM"

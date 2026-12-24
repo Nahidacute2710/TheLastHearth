@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"fire_eye"
-slot = 2
+kind = 2
 name_key = &"SKILL_FIRE_EYE"
 description_key = &"SKILL_FIRE_EYE_DESC"
 memory_key = &"EMBER_FIRE_EYE_MEM"

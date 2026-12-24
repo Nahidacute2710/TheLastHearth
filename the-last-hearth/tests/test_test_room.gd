@@ -63,7 +63,7 @@ func test_keys_spawn_every_enemy_swap_weapons_and_unlock_skills() -> void:
 	check_eq((_state().get("skills") as SkillLoadout).unlocked.size(), SkillDB.all().size(), "T unlocks every skill")
 	check_eq(_state().call("get_warmth"), 100, "and fills Warmth")
 	check_eq(_skill_hud().call("get_shown_warmth"), 100, "HUD shows 100")
-	check((_skill_hud().call("get_slot_state", SkillData.Slot.MOVE) as Dictionary)["visible"], "slots appear on the HUD")
+	check((_skill_hud().call("get_slot_state", 2) as Dictionary)["visible"], "slots appear on the HUD")
 
 
 func test_hits_show_floating_numbers_and_the_dummy_heals() -> void:

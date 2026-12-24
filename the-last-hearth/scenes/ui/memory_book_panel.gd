@@ -156,11 +156,10 @@ func _build_list() -> void:
 		_add_section(SECTION_KEYS[section], pages, titles)
 	var embers: Array[String] = []
 	var ember_titles: Array[String] = []
-	for slot: SkillData.Slot in SkillLoadout.SLOT_KEYS:
-		for skill: SkillData in GameState.skills.unlocked_in(slot):
-			if skill.memory_key != &"":
-				embers.append("ember:" + String(skill.id))
-				ember_titles.append(tr(skill.name_key))
+	for skill: SkillData in GameState.skills.unlocked_skills():
+		if skill.memory_key != &"":
+			embers.append("ember:" + String(skill.id))
+			ember_titles.append(tr(skill.name_key))
 	_add_section(&"STORY_SECTION_EMBERS", embers, ember_titles)
 	var letters: Array[String] = []
 	var letter_titles: Array[String] = []

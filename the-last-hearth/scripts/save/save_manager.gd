@@ -160,6 +160,11 @@ func get_outdated_backup_path(version: int) -> String:
 	return save_dir.path_join("%s.v%d.json" % [SAVE_FILE_NAME.get_basename(), version])
 
 
+## Copy of a save from before the D1 combat rules, made the first time it is opened.
+func get_before_d1_path() -> String:
+	return save_dir.path_join("%s.before_d1.json" % SAVE_FILE_NAME.get_basename())
+
+
 func has_save_file() -> bool:
 	return FileAccess.file_exists(get_save_path())
 
@@ -235,6 +240,8 @@ func load_game() -> LoadResult:
 	if result != LoadResult.OK:
 		return result
 	var data: Dictionary = read["data"]
+	if not (data["game_state"] as Dictionary).has("combat_rules"):
+		_copy_save_before_d1()
 	GameState.from_dict(data["game_state"] as Dictionary)
 	return LoadResult.OK
 
@@ -254,6 +261,14 @@ func delete_save() -> void:
 	for path: String in [get_save_path(), get_save_path() + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+
+
+func _copy_save_before_d1() -> void:
+	if FileAccess.file_exists(get_before_d1_path()):
+		return
+	var error: Error = DirAccess.copy_absolute(get_save_path(), get_before_d1_path())
+	if error != OK:
+		push_error("SaveManager: cannot copy the old save (%s)." % error_string(error))
 
 
 func _backup_bad_save() -> void:

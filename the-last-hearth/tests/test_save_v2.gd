@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## C1.1: save_version 2 (old saves are not migrated) and the four new rebindable actions.
 
-const NEW_ACTIONS: Array[StringName] = [&"special", &"skill_move", &"skill_combat", &"skill_spell"]
+const NEW_ACTIONS: Array[StringName] = [&"special", &"guard", &"skill_1", &"skill_2", &"skill_3", &"lunch"]
 
 
 func _saves() -> Node:
@@ -57,14 +57,14 @@ func test_new_actions_have_default_bindings_and_are_rebindable() -> void:
 		check_eq(InputMap.action_get_events(action).size(), 2, "%s has a key and a pad default" % action)
 	var special: InputEvent = InputMap.action_get_events(&"special")[0]
 	check(special is InputEventMouseButton and (special as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT, "special on the right mouse button")
-	var keys: Dictionary[StringName, Key] = {&"skill_move": KEY_SHIFT, &"skill_combat": KEY_Q, &"skill_spell": KEY_F}
+	var keys: Dictionary[StringName, Key] = {&"guard": KEY_SHIFT, &"skill_1": KEY_Q, &"skill_2": KEY_F, &"skill_3": KEY_R, &"lunch": KEY_1}
 	for action: StringName in keys:
 		var event: InputEvent = InputMap.action_get_events(action)[0]
 		check(event is InputEventKey and (event as InputEventKey).physical_keycode == keys[action], "%s default key" % action)
 	var key: InputEventKey = InputEventKey.new()
-	key.physical_keycode = KEY_R
-	check_eq(_saves().call("rebind_action", &"skill_spell", key), &"", "spell skill rebinds to R")
-	check_eq((InputMap.action_get_events(&"skill_spell")[0] as InputEventKey).physical_keycode, KEY_R, "InputMap follows")
+	key.physical_keycode = KEY_G
+	check_eq(_saves().call("rebind_action", &"skill_2", key), &"", "spell skill rebinds to G")
+	check_eq((InputMap.action_get_events(&"skill_2")[0] as InputEventKey).physical_keycode, KEY_G, "InputMap follows")
 	_saves().call("reset_key_bindings")
 
 
@@ -77,4 +77,31 @@ func test_settings_menu_lists_the_new_actions() -> void:
 		check(button != null, "row for %s" % action)
 		if button != null:
 			check(button.text != "", "%s shows its key" % action)
-	check_eq(settings_menu.call("get_key_text", &"skill_combat"), "Q / LB", "Q and the pad button shown for the combat skill")
+	check_eq(settings_menu.call("get_key_text", &"skill_1"), "Q / RB", "Q and the pad button shown for the combat skill")
+
+
+func test_settings_from_before_d1_keep_skill_keys_under_the_new_names() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	config.set_value("keys", "skill_combat", [{"type": "key", "physical_keycode": KEY_G}])
+	config.set_value("keys", "skill_move", [{"type": "key", "physical_keycode": KEY_SHIFT}])
+	var settings: GameSettings = GameSettings.new()
+	settings.from_config(config)
+	check_eq((settings.get_events(&"skill_1")[0] as InputEventKey).physical_keycode, KEY_G, "own key kept")
+	check_eq((settings.get_events(&"skill_3")[0] as InputEventKey).physical_keycode, KEY_R, "Shift now guards: the skill goes to R")
+
+
+func test_save_from_before_d1_keeps_skills_and_leaves_a_copy() -> void:
+	var old: Dictionary = {"save_version": 2, "game_state": {"day": 7, "gold": 120, "equipped_weapon": "rusty_pickaxe",
+			"owned_weapons": ["rusty_pickaxe", "kitchen_cleaver"], "stash": [],
+			"skills": {"unlocked": ["ash_step", "fire_parry", "coal_blast"], "equipped": {"move": "ash_step", "combat": "fire_parry", "spell": "coal_blast"}}}}
+	var text: String = JSON.stringify(old)
+	write_save_text(text)
+	check_eq(_saves().call("load_game"), 0, "the old save opens")
+	var loadout: SkillLoadout = tree.root.get_node("GameState").get("skills") as SkillLoadout
+	check_eq(loadout.slot_of(&"coal_blast"), 1, "coal blast still on F")
+	check_eq(loadout.slot_of(&"ash_step"), 2, "ash step moves to R")
+	check(loadout.is_unlocked(&"fire_parry") and loadout.slot_of(&"fire_parry") < 0, "Fire Parry kept as a guard upgrade")
+	var copy: String = _saves().call("get_before_d1_path")
+	check(FileAccess.file_exists(copy), "a copy of the old save is kept")
+	check_eq(FileAccess.get_file_as_string(copy), text, "untouched")
+	DirAccess.remove_absolute(copy)

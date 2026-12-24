@@ -28,6 +28,9 @@ const RUINS_LETTER: StringName = &"LETTER_RUINS_OPEN"
 ## World flag set by the first Hollow Celebrant kill (opens the Root Coal Road, T3-12).
 const CELEBRANT_FLAG: StringName = &"celebrant_down"
 ## C6.5 (RUINS_DESIGN.md §7.2): skills the Ruins can awaken: one more way to use them on the road.
+## D1: Ember Coal for the first branch of a skill, and for changing it later 🧪.
+const BRANCH_FIRST_COST: int = 2
+const BRANCH_CHANGE_COST: int = 1
 const AWAKENABLE: Array[StringName] = [&"chain_hook", &"ash_step", &"fire_eye", &"coal_bridge", &"root_torch"]
 ## C6.5: price of tempering a weapon at the Forge 🧪.
 const TEMPER_GOLD: int = 200
@@ -51,7 +54,7 @@ const WARMTH_PER_SPECIAL_HIT: int = 6
 const WARMTH_PER_NEAR_MISS: int = 10
 const HINT_IDS: Array[StringName] = [
 	&"take_weapon", &"go_down", &"pick_up", &"return", &"cook", &"kindle", &"charge", &"dodge",
-	&"special", &"skills", &"altar",
+	&"special", &"skills", &"altar", &"guard", &"unblockable", &"relight", &"swap", &"lunch",
 ]
 
 ## Why the Hearth Flame cannot be kindled (see get_kindle_block()).
@@ -1022,10 +1025,39 @@ func unlock_skill(id: StringName) -> bool:
 	return true
 
 
-func equip_skill(slot: SkillData.Slot, id: StringName) -> bool:
+func equip_skill(slot: int, id: StringName) -> bool:
 	if not skills.equip(slot, id):
 		return false
 	EventBus.skills_changed.emit()
+	return true
+
+
+## D1: branch of a skill (SkillLoadout.BRANCH_A / BRANCH_B, 0 = none).
+func get_skill_branch(id: StringName) -> int:
+	return skills.get_branch(id)
+
+
+## Ember Coal a branch costs: more for the first choice, little to change your mind.
+func get_branch_cost(id: StringName) -> int:
+	return BRANCH_FIRST_COST if skills.get_branch(id) == SkillLoadout.NO_BRANCH else BRANCH_CHANGE_COST
+
+
+func can_choose_branch(id: StringName, branch: int) -> bool:
+	return skills.is_unlocked(id) and skills.get_branch(id) != branch \
+			and stash.count_of(HEARTH_TABLE.cost_item) >= get_branch_cost(id)
+
+
+## Takes a branch at the Fire Altar, paid from the stash (`free`: debug, tests).
+func choose_skill_branch(id: StringName, branch: int, free: bool = false) -> bool:
+	if not free and not can_choose_branch(id, branch):
+		return false
+	var cost: int = 0 if free else get_branch_cost(id)
+	if not skills.set_branch(id, branch):
+		return false
+	if cost > 0:
+		stash.remove(HEARTH_TABLE.cost_item, cost)
+	EventBus.skills_changed.emit()
+	EventBus.autosave_requested.emit()
 	return true
 
 

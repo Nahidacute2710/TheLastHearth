@@ -309,7 +309,7 @@ static func describe_binding(events: Array[InputEvent]) -> String:
 		if GameSettings.is_gamepad(event):
 			if pad_name == "":
 				pad_name = GameSettings.describe_event(event)
-		else:
+		elif not names.has(GameSettings.describe_event(event)):
 			names.append(GameSettings.describe_event(event))
 	if pad_name != "":
 		names.append(pad_name)

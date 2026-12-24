@@ -166,8 +166,8 @@ func is_room_reachable(index: int) -> bool:
 ## Room ids Maren can walk into now (world flags, skills in her slots, today's rubble).
 func reachable_rooms() -> Array[StringName]:
 	var skills: Array[StringName] = []
-	for slot: SkillData.Slot in GameState.skills.equipped:
-		skills.append(GameState.skills.equipped[slot])
+	for skill: SkillData in GameState.skills.equipped_skills():
+		skills.append(skill.id)
 	var blocked: Array[FloorLink] = []
 	if variant_link != null:
 		blocked.append(variant_link)

@@ -10,6 +10,7 @@ static func encode(gs: Node) -> Dictionary:
 	for customer_id: StringName in gs.customer_served_day:
 		served[String(customer_id)] = gs.customer_served_day[customer_id]
 	return {
+		"combat_rules": 2,
 		"day": gs.day,
 		"gold": gs.gold,
 		"equipped_weapon": String(gs.equipped_weapon.id) if gs.equipped_weapon != null else "",
