@@ -267,7 +267,11 @@ func test_icons_and_hud_follow_the_switch() -> void:
 	var pickaxe: ItemData = load("res://data/items/rusty_pickaxe.tres") as ItemData
 	var stew: ItemData = load("res://data/items/mushroom_stew.tres") as ItemData
 	check_eq(pickaxe.icon.resource_path, "res://assets/items/itm_rusty_pickaxe.png", "Mới: drawn weapon icon")
-	check(stew.icon.resource_path.ends_with("_placeholder.png"), "an item not drawn yet keeps its placeholder")
+	# S2 (A7): every item has its icon now, dishes included.
+	check_eq(stew.icon.resource_path, "res://assets/items/itm_mushroom_stew.png", "Mới: drawn dish icon")
+	for file: String in DirAccess.get_files_at("res://assets/items"):
+		if file.ends_with("_placeholder.png"):
+			check(ResourceLoader.exists("res://assets/items/" + file.replace("_placeholder", "")), "%s has its drawn icon" % file)
 	for id: String in ["ash_step", "chain_hook", "coal_bridge", "fire_parry", "coal_blast", "ember_mark", "fire_ring", "fire_eye", "root_torch", "warm_spread"]:
 		check(ArtStyle.has_art("res://assets/ui/skills/ui_skill_%s.png" % id), "skill icon %s" % id)
 	for state: String in ["full", "empty", "buff", "buff_empty"]:
@@ -281,6 +285,7 @@ func test_icons_and_hud_follow_the_switch() -> void:
 	menu.press_art()
 	await tree.process_frame
 	check(pickaxe.icon.resource_path.ends_with("itm_rusty_pickaxe_placeholder.png"), "Tạm: placeholder weapon icon back")
+	check(stew.icon.resource_path.ends_with("itm_mushroom_stew_placeholder.png"), "Tạm: placeholder dish icon back")
 	if coal_icon != null:
 		check(coal_icon.texture.resource_path.ends_with("_placeholder.png"), "Tạm: HUD coal icon back to the placeholder")
 	menu.press_art()

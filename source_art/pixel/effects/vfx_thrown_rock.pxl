@@ -1,0 +1,14 @@
+# Phong cách v2 S2 (A8) vfx_thrown_rock. Grid characters: tools/pixel_art/palette.py.
+@asset S2-A8 vfx_thrown_rock
+@kind image
+@out the-last-hearth/assets/effects/vfx_{name}.png
+@size 8x8
+== thrown_rock
+..GGGG..
+.GFFFFG.
+.GDBDFG.
+GFFDFFFG
+.GFFFFFG
+.GFFFGG.
+..GGFG..
+....G...

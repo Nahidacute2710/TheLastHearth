@@ -12,6 +12,8 @@ extends RefCounted
 const SPRITE_FRAMES: Dictionary[String, String] = {
 	"res://assets/characters/innkeeper/chr_innkeeper_placeholder.png": "res://assets/characters/innkeeper/chr_innkeeper_frames.tres",
 	"res://assets/enemies/hollow_miner/enm_hollow_miner_placeholder.png": "res://assets/enemies/hollow_miner/enm_hollow_miner_frames.tres",
+	# Phong cách v2 S2 (A8): the Hearth Flame burns (6 frames); its level scale and flicker stay.
+	"res://assets/effects/vfx_hearth_flame_placeholder.png": "res://assets/effects/vfx_hearth_flame_frames.tres",
 }
 ## Phong cách v2 (2026-12-24): placeholder texture -> SpriteFrames of the v2 art (48x48 frames for
 ## people and common enemies). Used instead of SPRITE_FRAMES while `version` is 2; anything not
@@ -48,6 +50,9 @@ const LATEST_VERSION: int = 2
 const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
 const TEXTURES: Dictionary[String, String] = {
 	"res://assets/environments/mine/env_coal_vein_placeholder.png": "res://assets/environments/mine/env_coal_vein.png",
+	# Phong cách v2 S2 (A8): the Hollow Thrower's rock and the ladder between Mine floors.
+	"res://assets/effects/vfx_thrown_rock_placeholder.png": "res://assets/effects/vfx_thrown_rock.png",
+	"res://assets/environments/mine/env_mine_ladder_placeholder.png": "res://assets/environments/mine/env_mine_ladder.png",
 	# Phong cách v2 S2 (A3): the tavern props, same size as their placeholders.
 	"res://assets/environments/tavern/env_fireplace_placeholder.png": "res://assets/environments/tavern/env_fireplace.png",
 	"res://assets/environments/tavern/env_stove_placeholder.png": "res://assets/environments/tavern/env_stove.png",
