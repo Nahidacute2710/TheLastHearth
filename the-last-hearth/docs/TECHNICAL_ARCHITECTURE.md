@@ -480,6 +480,12 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - `AshFog` vẽ boss nổi trên sương khi chân ở trong vùng sáng còn đầu ở ngoài.
 - Node tự vẽ phải lấy ảnh qua `ArtStyle.sprite_frames()` / `ArtStyle.texture()` (giữ trong bộ nhớ). `load()` ngay trong `_draw` làm ảnh bị giải phóng, hiện thành ô trắng.
 
+### Rừng và Maren luôn thấy được (A10, 2026-12-24)
+
+- `ForestTrees` (do `AshForest` thêm sau khi dựng xong): trồng cây theo ô tường, cố định theo ô (không ngẫu nhiên), vẽ thành từng mảng 24×16 ô để phần ngoài màn hình không tốn. Không va chạm, dưới `%Entities`. `add_shapes_to(fog)` vẽ lại cùng cây thành bóng trên sương; `ash_fog.gdshader` và `ash_fog_trees.gdshader` dùng chung `ash_fog_clear.gdshaderinc`.
+- `PlayerGlow` (do `Level._ready` thêm, z 4): mỗi 0,08 s dùng `FigurePixels` đo phần thân Maren bị che theo pixel thật. Vật che là con của `%Entities` có chân thấp hơn hoặc z cao hơn cô.
+- Đồ vật tự vẽ muốn được tính là vật che phải vẽ bằng `ArtStyle.draw()`, hoặc gọi `ArtStyle.record()` sau khi vẽ.
+
 ## 11. Hiệu năng (mục tiêu)
 
 - 60 FPS ổn định trên máy tầm thấp (GPU tích hợp).
@@ -523,3 +529,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-24 | — | Art S3: `TavernDecor`, `MineFloorDressing` (mục 10) |
 | 2026-12-24 | — | Mục 6.20: Tàn Tích (C6) |
 | 2026-12-24 | — | Mục 10: `ThoughtBand`, `FightCamera`, `art_phase()` (A9) |
+| 2026-12-24 | — | Mục 10: `ForestTrees`, `PlayerGlow`, `FigurePixels` (A10) |

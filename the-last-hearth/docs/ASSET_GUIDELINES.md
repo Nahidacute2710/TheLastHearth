@@ -324,7 +324,7 @@ Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*
 | ASSET-143 | Boss Chủ Lễ Rỗng | 96×96 | 3 pha dùng chung một bộ khung |
 | ASSET-144 | 6 SFX tạm (`sfx_rite_note_*`, `sfx_name_whisper`, `sfx_statue_scrape`) | wav | Placeholder tạo bằng code |
 
-### 8.15 Khu cũ v2 (A9, vẽ bằng code, 2026-12-24, 🧪 chờ duyệt)
+### 8.15 Khu cũ v2 (A9, vẽ bằng code, 2026-12-24, ✅ duyệt có điều kiện)
 
 | ID | Asset | Kích thước | Ghi chú |
 |---|---|---|---|
@@ -334,6 +334,13 @@ Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*
 | ASSET-148 | `enm_brood_mother_v2`, `enm_ash_alpha_v2`, `enm_elder_root_v2`, `enm_mother_wisp_v2` | 80×80 | Bọ Mẹ có `flipped`, Sói Đầu Đàn có `howl` |
 | ASSET-149 | `enm_hollow_foreman_v2`, `enm_ash_antler_v2` | 96×96 | 3 pha: hậu tố `_p2`, `_p3` |
 | ASSET-150 | `chr_ash_hunter_v2`, `chr_brenna_v2`, `chr_pip_v2`, `chr_odo_v2`, `env_supply_crate_1..3` | 48×48 / theo vật | |
+
+### 8.16 A10 (vẽ bằng code, 2026-12-24, 🧪 chờ duyệt)
+
+| ID | Asset | Kích thước | Ghi chú |
+|---|---|---|---|
+| ASSET-151 | `env_forest_trees_f1/f2/f3` | atlas 6×2, ô 48×64 | 6 cây, gốc cụt, 2 bụi, 2 thân đổ, gốc cụt lật; chân ở y = 61 |
+| ASSET-152 | `ui_special_armor_break/knife_throw/ground_slam/axe_spin` | 16×16 | Ô chuột phải trên HUD |
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 
@@ -378,3 +385,4 @@ Gắn vào game không sửa scene: `ArtSwapper` (node trong Main) phủ art m�
 | 2026-11-27 | 0.2 | Chốt file nguồn art ngoài `res://`; ghi nhận quyết định chưa dùng Git LFS và điều kiện xem xét lại |
 | 2026-12-24 | — | Mục 8.14 Tàn Tích C6 (ASSET-139…144) |
 | 2026-12-24 | — | Mục 8.15 khu cũ v2 (ASSET-145…150) |
+| 2026-12-24 | — | Mục 8.16 A10 (ASSET-151, 152) |

@@ -293,7 +293,9 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 
 **Tàn Tích (C6, 2026-12-24, 🧪 chờ duyệt):** nhận diện là đá trắng đổ nát, cột vỡ, cờ đỏ sẫm rách, lò nghi lễ đã tắt; tầng 1 đá trắng ngoài trời, tầng 2 gạch xanh và thảm đỏ, tầng 3 đá đen có vết nứt lạnh. Mini-boss 80×80, boss 96×96, mỗi con một điểm nhấn (khiên tháp, cuốn sổ, đuốc trắng, vành lửa lễ). Lửa của Kẻ Rỗng là lửa **trắng lạnh**, lửa Maren thắp lại là lửa ấm, nên nhìn màu là biết chỗ an toàn. Vẫn 36 màu.
 
-**A9 (2026-12-24, 🧪 chờ duyệt):** boss 3 pha đổi chính cơ thể theo pha (khung `_p2`, `_p3`), không phủ màu lên thân. Mỏ tầng 3 đá đen có mạch than cháy; rừng tầng 1 xám nâu, tầng 2 nhựa hổ phách, tầng 3 xanh lạnh ánh trăng. Hai boss hoặc mini-boss bất kỳ khi tô đen trùng nhau dưới 80 % (có test). Ánh sáng sau lưng boss phải tối hơn thân, để không cháy trắng.
+**A9 (2026-12-24, ✅ duyệt có điều kiện):** boss 3 pha đổi chính cơ thể theo pha (khung `_p2`, `_p3`), không phủ màu lên thân. Mỏ tầng 3 đá đen có mạch than cháy; rừng tầng 1 xám nâu, tầng 2 nhựa hổ phách, tầng 3 xanh lạnh ánh trăng. Hai boss hoặc mini-boss bất kỳ khi tô đen trùng nhau dưới 80 % (có test). Ánh sáng sau lưng boss phải tối hơn thân, để không cháy trắng.
+
+**A10 (2026-12-24, 🧪 chờ duyệt):** khu ngoài trời không dùng khối tường: nền bụi rậm mép lởm chởm và cây rời đứng trên ô tường, tán nhô lên trên. Mỗi tầng một **dáng** cây khác (tô đen trùng nhau dưới 50 %, có test), rồi mới tới màu. Bóng tối vẫn phải đọc được lối đi: sương đổi màu chứ không mỏng đi. Maren bị che thì hiện viền ấm xuyên qua, dưới vùng cảnh báo và tia lóe. Boss đứng yên phải có ít nhất hai thứ cử động lệch nhịp (thở, khói, lửa).
 
 ## 11. Lịch sử thay đổi
 
@@ -310,3 +312,4 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-24 | 0.9 | Mục 10.11: S1 đã duyệt; thêm quy tắc S2 (bất đối xứng, khách quen idle, mini-boss art riêng không nhuộm đỏ, quán, Mỏ tầng 2) |
 | 2026-12-24 | 0.8 | Mục 10.11 Phong cách v2: khung 48×48, "Lửa ấm – Rỗng lạnh", +4 màu lạnh (#33–#36), viền chọn lọc, bóng dáng, pose-to-pose, ánh sáng A1 + Độ tối, tăng liều hiệu ứng |
 | 2026-12-24 | 1.1 | Mục 10.11 A9: thân boss theo pha, nhận diện Mỏ tầng 3 và 3 tầng rừng, quy tắc tô đen |
+| 2026-12-24 | 1.2 | Mục 10.11 A10: cây thay khối tường ở khu ngoài trời, Maren luôn thấy được, boss đứng yên |

@@ -456,3 +456,11 @@
 | 2026-12-24 | A9.2 | Trong Rừng Tro, boss có chân trong vùng sáng mà đầu ở ngoài thì vẽ nổi trên sương. Chân trong tối vẫn ẩn như cũ. | Thân 80–96 px bị sương cắt đôi. Không đổi tầm nhìn. |
 | 2026-12-24 | A9.2 | Khi camera đánh boss thấy ra ngoài bản đồ, phần ngoài là màu tối chứ không xám. | Vệt xám trông như lỗi. |
 | 2026-12-24 | A9.2 | Nhân viên vẫn tự vẽ (`StaffMember._draw`) nhưng lấy khung từ art v2; món Pip bưng nằm trên khay giơ cao. | Giữ nguyên hành vi, vị trí và va chạm. |
+| 2026-12-24 | A9 | **Duyệt A9 (6e23bf3) có điều kiện:** boss, mini-boss, người, dải lời Maren, pha 3 Chủ Lễ đạt. Phải sửa: Rừng Tro đọc ra rừng, Maren luôn thấy được, ô chuột phải, nhịp thở của Quản Đốc và Lão Gạc (lô A10). | Chủ dự án |
+| 2026-12-24 | A10.1 | Tường rừng giữ nguyên ô va chạm, chỉ thay hình: nền bụi rậm mép lởm chởm + cây vẽ rời (`ForestTrees`, 12 dáng mỗi tầng) đứng trên ô tường. Cây luôn vẽ dưới quái và đồ. | Tán cây không bao giờ che quái, vật phẩm hay cảnh báo. |
+| 2026-12-24 | A10.1 | Sương không mỏng đi (0,90 → 0,93) mà chỉ sáng màu hơn: xám / nâu / xanh theo tầng 🧪; bóng cây vẽ thêm một lớp mờ trên sương. | Thấy lối đi và cây trong tối, còn quái và vật phẩm vẫn ẩn như luật cũ. |
+| 2026-12-24 | A10.1 | Mép phòng đã thắp đèn mờ dần 12 px ra ngoài (chỉ phủ tường). | Bớt đường cắt thẳng ngang thân cây. |
+| 2026-12-24 | A10.2 | Maren bị che từ 25 % thân trở lên thì hiện viền ấm và hình mờ 50 % của chính cô xuyên qua (`PlayerGlow`), mất khi dưới 15 % 🧪; tính theo pixel thật của vật che, mọi khu và quán. | Chọn viền thay vì làm mờ vật che: boss không bị nhạt lúc báo đòn. Vẽ dưới vùng cảnh báo (z 5) và tia lóe (z 6). |
+| 2026-12-24 | A10.3 | Ô chuột phải là icon tạm còn sót; thay bằng 4 icon theo đòn đặc biệt. Ô vuông chỉ còn ở "Đồ họa: Tạm". | Theo yêu cầu. |
+| 2026-12-24 | A10.4 | Quản Đốc và Lão Gạc đứng yên có 8 khung, 7 khung/giây 🧪, cho cả 3 pha. | Thở, khói, gạc cháy lệch nhịp nhau. |
+| 2026-12-24 | A10.4 | `build_sprite_frames.py`: animation pha 2–3 (`walk_p2`…) lặp giống bản gốc. | Từ A9 chúng không lặp nên boss đứng hình khi đi ở pha 2–3; test mới bắt được. |

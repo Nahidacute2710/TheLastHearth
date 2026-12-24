@@ -2,6 +2,14 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — A10: Rừng Tro ra rừng, Maren luôn thấy được (2026-12-24)
+
+Không đổi số liệu, hitbox, va chạm, gameplay.
+- Rừng Tro: khối tường thành cụm cây, mỗi tầng một dáng cây và màu sương; trong tối thấy mờ bóng cây và lối đi, quái và vật phẩm vẫn ẩn.
+- Maren bị quái, boss hoặc đồ vật cao che thì hiện viền sáng xuyên qua, ở mọi khu và quán.
+- Ô chuột phải trên HUD có icon riêng cho đòn đặc biệt của từng vũ khí (trước là ô vuông tạm).
+- Quản Đốc Rỗng và Lão Gạc Tro thở, nhả khói, gạc cháy khi đứng yên. Sửa: hai boss không còn đứng hình khi đi ở pha 2–3.
+
 ## [Chưa phát hành] — A9: sửa C6 và art v2 cho khu cũ (2026-12-24)
 
 Không đổi số liệu, hitbox, gameplay, demo.
