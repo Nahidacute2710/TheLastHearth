@@ -289,7 +289,7 @@ Bot bắt đầu từ trạng thái "vừa hết demo" (lửa 5, Búa rèn 1, 15
 
 - Tăng cả than (12 / 22 / 30) thì bot giỏi có hơn 600 vàng mà kẹt ở lửa cấp 4 tới phút 70, vì chết là mất than trong túi. Nên chỉ tăng vàng.
 - Mô phỏng (`economy_report.gd`) giờ ra cấp 4 ngày 10, cấp 5 ngày 14 với cách chơi bình thường; mục tiêu ngày trong `test_economy.gd` dời theo (7–11 và 11–16). Bot thật nhanh hơn mô phỏng: cấp 5 ở ngày 8–11.
-- Bảng 12 ván đầy đủ: `BOT_REPORT_DEMO.md`.
+- Lượt 12 ván sau cùng (`BOT_REPORT_DEMO.md`), trung vị phút hết demo: giỏi 46 (39–59), thường 51 (45–56), kém 49 (45–56), 0 vấn đề. Ba kiểu gần bằng nhau vì vàng để nâng lửa quyết định nhịp, không phải tay đánh.
 
 ## 8. Lịch sử thay đổi
 

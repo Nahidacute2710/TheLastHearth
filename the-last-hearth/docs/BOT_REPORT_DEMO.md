@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Báo cáo bot chơi thử
 
-> Tạo tự động bởi `tests/bot/run_bots.gd` lúc 2026-12-12T19:00:36. Lệnh: `run_bots.gd -- preset=demo`.
+> Tạo tự động bởi `tests/bot/run_bots.gd` lúc 2026-12-24T21:31:42. Lệnh: `run_bots.gd -- preset=demo jobs=4`.
 > Bot chơi bằng input giả lập từ menu chính (kể cả cảnh mở đầu). Thời gian là **phút chơi thật** (`--fixed-fps 60`, bot thao tác và đọc chữ với tốc độ người). Người chơi thật lần đầu thường chậm hơn bot (đọc kỹ, dò đường, thử đồ), nên coi số phút là **mức sàn**.
 
 ## 1. Nhịp và độ khó theo kiểu chơi
@@ -9,14 +9,14 @@
 |---|---|---|---|
 | Số ván | 4 | 4 | 4 |
 | Tới màn hết demo | 4/4 | 4/4 | 4/4 |
-| Phút tới hết demo (trung vị, min–max) | 29,6 (17,6–66,7) | 65,2 (46,1–82,9) | 38,0 (34,5–56,6) |
-| Phút mỗi ngày (trung vị) | 4,3 | 2,8 | 3,2 |
-| Lửa cấp 2: ngày / phút | 4,0 / 8,7 | 3,0 / 5,4 | 3,0 / 5,2 |
-| Lửa cấp 3: ngày / phút | 6,0 / 16,0 (3/4 ván) | 5,5 / 11,1 | 5,0 / 10,7 |
-| Lửa cấp 4: ngày / phút | 7,0 / 21,6 (3/4 ván) | 7,5 / 16,1 | 6,5 / 15,0 |
-| Lửa cấp 5: ngày / phút | 9,0 / 29,6 (2/4 ván) | 11,0 / 23,9 | 9,5 / 23,0 |
-| Chuyến xuống mỏ (tổng) | 63 | 138 | 69 |
-| Chết mỗi chuyến | 0% (0/63) | 14% (19/138) | 20% (14/69) |
+| Phút tới hết demo (trung vị, min–max) | 46,4 (39,2–58,8) | 50,8 (45,3–55,6) | 49,3 (44,7–55,5) |
+| Phút mỗi ngày (trung vị) | 5,3 | 5,1 | 5,2 |
+| Lửa cấp 2: ngày / phút | 2,0 / 5,6 | 2,5 / 7,6 | 3,0 / 7,8 |
+| Lửa cấp 3: ngày / phút | 3,5 / 13,4 | 3,5 / 13,7 | 3,5 / 14,4 |
+| Lửa cấp 4: ngày / phút | 6,0 / 24,4 | 6,5 / 27,3 | 6,0 / 24,9 |
+| Lửa cấp 5: ngày / phút | 10,0 / 42,3 | 9,0 / 41,5 | 10,0 / 42,2 |
+| Chuyến xuống mỏ (tổng) | 61 | 66 | 60 |
+| Chết mỗi chuyến | 18% (11/61) | 24% (16/66) | 33% (20/60) |
 | Lần đánh boss tới khi thắng (trung vị, max) | chưa thắng (4 ván có đánh) | chưa thắng (4 ván có đánh) | chưa thắng (4 ván có đánh) |
 | Trận boss thắng dài (giây, trung vị, min–max) | – | – | – |
 
@@ -24,52 +24,59 @@
 
 | Quái | Giỏi | Thường | Kém |
 |---|---|---|---|
-| ash_bat | 1,9 (76) | 1,7 (193) | 1,8 (171) |
-| chain_overseer | 55,7 (13) | 52,0 (9) | 30,8 (7) |
-| coal_beetle | 4,9 (42) | 3,1 (55) | 3,8 (27) |
-| hollow_demolisher | 78,6 (9) | 28,6 (14) | 31,3 (7) |
-| hollow_miner | 2,0 (292) | 2,0 (586) | 2,0 (415) |
-| hollow_thrower | 2,3 (62) | 1,9 (141) | 1,4 (98) |
+| ash_bat | 4,2 (246) | 4,6 (244) | 4,4 (222) |
+| chain_overseer | 33,6 (19) | 34,9 (19) | 30,0 (15) |
+| coal_beetle | 11,0 (106) | 10,4 (105) | 8,9 (95) |
+| hollow_demolisher | 34,0 (9) | 31,2 (8) | 25,9 (5) |
+| hollow_miner | 6,9 (502) | 6,6 (525) | 5,3 (519) |
+| hollow_thrower | 11,4 (112) | 11,9 (112) | 11,0 (117) |
 
 ## 3. Máu mất theo phòng (tổng mọi ván, kiểu Thường)
 
 | Phòng | Máu mất | Mỗi ván |
 |---|---|---|
-| 1-03 | 3 | 0,8 |
-| 1-06 | 20 | 5,0 |
-| 1-08 | 60 | 15,0 |
-| 1-09 | 13 | 3,2 |
-| 1-10 | 169 | 42,2 |
-| 1-12 | 1 | 0,2 |
-| 2-02 | 66 | 16,5 |
-| 2-03 | 2 | 0,5 |
-| 2-04 | 6 | 1,5 |
-| 2-05 | 7 | 1,8 |
-| 2-07 | 12 | 3,0 |
-| 2-09 | 29 | 7,2 |
-| 2-10 | 8 | 2,0 |
-| 2-11 | 78 | 19,5 |
-| hành lang / cửa | 74 | 18,5 |
+| 1-02 | 20 | 5,0 |
+| 1-03 | 12 | 3,0 |
+| 1-05 | 9 | 2,2 |
+| 1-06 | 14 | 3,5 |
+| 1-07 | 1 | 0,2 |
+| 1-08 | 28 | 7,0 |
+| 1-10 | 61 | 15,2 |
+| 1-12 | 25 | 6,2 |
+| 2-02 | 47 | 11,8 |
+| 2-03 | 50 | 12,5 |
+| 2-04 | 3 | 0,8 |
+| 2-05 | 13 | 3,2 |
+| 2-07 | 34 | 8,5 |
+| 2-09 | 54 | 13,5 |
+| 2-10 | 2 | 0,5 |
+| 2-11 | 85 | 21,2 |
+| 2-12 | 8 | 2,0 |
+| hành lang / cửa | 36 | 9,0 |
 
 ## 4. Lỗi và vấn đề
 
-### Khung hình > 50 ms — 1 lần, 1 ván (số đo, không tính là lỗi)
+### Khung hình > 50 ms — 25 lần, 12 ván (số đo, không tính là lỗi)
 
-- good seed 3, ngày 1, phút 1,9: enemies 10.0, level dungeon, ms 50.1. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=3 style=good chaos=0 verbose=1`
+- good seed 2, ngày 5, phút 20,9: enemies 0.0, level tavern, ms 84.2. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 verbose=1`
+- good seed 4, ngày 3, phút 10,6: enemies 0.0, level tavern, ms 56.7. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=4 style=good chaos=0 verbose=1`
+- good seed 4, ngày 6, phút 23,9: enemies 0.0, level tavern, ms 54.9. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=4 style=good chaos=0 verbose=1`
+- good seed 4, ngày 6, phút 24,9: enemies 0.0, level tavern, ms 66.0. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=4 style=good chaos=0 verbose=1`
+- good seed 3, ngày 4, phút 19,5: enemies 27.0, level dungeon, ms 51.7. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=3 style=good chaos=0 verbose=1`
 
 ## 5. Từng ván
 
 | Kiểu | Seed | Hết demo (phút) | Phút chơi | Ngày | Chuyến | Chết | Đánh boss | Khung chậm nhất (ms) | Vấn đề |
 |---|---|---|---|---|---|---|---|---|---|
-| good | 1 | 17,6 | 17,6 | 4 | 4 | 0 | 5 | 39 | 0 |
-| good | 2 | 30,2 | 30,2 | 9 | 14 | 0 | 10 | 30 | 0 |
-| good | 3 | 29,1 | 29,1 | 7 | 8 | 0 | 8 | 50 | 0 |
-| normal | 1 | 64,7 | 64,7 | 24 | 35 | 3 | 21 | 35 | 0 |
-| normal | 3 | 46,1 | 46,1 | 16 | 16 | 3 | 13 | 32 | 0 |
-| good | 4 | 66,7 | 66,7 | 22 | 37 | 0 | 21 | 34 | 0 |
-| poor | 1 | 39,4 | 39,4 | 13 | 14 | 3 | 8 | 31 | 0 |
-| normal | 2 | 82,9 | 82,9 | 33 | 54 | 7 | 25 | 39 | 0 |
-| poor | 3 | 34,5 | 34,5 | 11 | 13 | 2 | 4 | 27 | 0 |
-| poor | 2 | 36,7 | 36,7 | 13 | 14 | 4 | 7 | 22 | 0 |
-| normal | 4 | 65,7 | 65,7 | 24 | 33 | 6 | 19 | 38 | 0 |
-| poor | 4 | 56,6 | 56,6 | 20 | 28 | 5 | 13 | 23 | 0 |
+| good | 2 | 39,2 | 39,2 | 8 | 13 | 0 | 7 | 84 | 0 |
+| good | 4 | 45,0 | 45,0 | 10 | 16 | 3 | 10 | 66 | 0 |
+| good | 3 | 47,8 | 47,8 | 10 | 14 | 3 | 9 | 143 | 0 |
+| good | 1 | 58,8 | 58,8 | 12 | 18 | 5 | 12 | 67 | 0 |
+| normal | 2 | 45,3 | 45,3 | 8 | 12 | 2 | 8 | 99 | 0 |
+| normal | 1 | 54,5 | 54,5 | 11 | 15 | 5 | 11 | 118 | 0 |
+| normal | 3 | 55,6 | 55,6 | 14 | 21 | 6 | 8 | 167 | 0 |
+| normal | 4 | 47,2 | 47,2 | 11 | 18 | 3 | 10 | 137 | 0 |
+| poor | 1 | 44,7 | 44,7 | 10 | 13 | 5 | 8 | 138 | 0 |
+| poor | 2 | 55,5 | 55,5 | 13 | 19 | 7 | 11 | 83 | 0 |
+| poor | 3 | 50,7 | 50,7 | 9 | 14 | 4 | 9 | 104 | 0 |
+| poor | 4 | 48,0 | 48,0 | 10 | 14 | 4 | 7 | 151 | 0 |
