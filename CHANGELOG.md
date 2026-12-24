@@ -11,6 +11,7 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 - Quái và boss Mỏ chọn chiêu theo tình huống, nhớ mẹo lặp lại, tối đa 2 con đánh cùng lúc. Bỏ choáng khi húc tường (trừ Bọ Giáp Than).
 - Mỏ dựng lại: 44 phòng, mỗi phòng một màn hình, cửa sập khi đánh, bản đồ nhỏ, hố và 6 loại bẫy, tranh nền riêng từng phòng.
 - Quản Đốc Rỗng vẽ lại: da tro, hốc mắt sâu, vết nứt lạnh. Đổi tên thợ Harl, Wenna; thống nhất tên 4 mini-boss.
+- Nhịp demo: cầu thang tầng 1 cần lửa quán cấp 3, tầng 2 cần cấp 5; giá vàng lửa cấp 3–7 tăng (120 / 250 / 430 / 460 / 490); bàn thờ phòng nghỉ sưởi 2 máu mỗi chuyến từ ngày 2.
 - Sửa: 4 kỹ năng cũ không có cách nào nhận (BUG-019); dấu trên đất bị sàn che (BUG-018); mọi bảng vừa màn hình ở cả hai ngôn ngữ và hai cỡ chữ.
 
 ## [Chưa phát hành] — A10: Rừng Tro ra rừng, Maren luôn thấy được (2026-12-24)
