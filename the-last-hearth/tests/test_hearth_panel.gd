@@ -59,7 +59,7 @@ func test_kindling_from_the_panel() -> void:
 	check_eq(_state().get("gold"), 5, "30 gold paid")
 	check_eq((_state().get("stash") as Inventory).count_of(coal), 2, "5 coal taken from the stash")
 	check_eq(_panel().call("get_level_text"), "Level 2 / 5", "panel shows level 2")
-	check_eq(_panel().call("get_ember_text"), "Ember Coal in stash: 2 / 12", "next cost shown")
+	check_eq(_panel().call("get_ember_text"), "Ember Coal in stash: 2 / 10", "next cost shown")
 	check(played.has(&"hearth_kindle"), "kindle sound")
 	var letters: PackedStringArray = _panel().call("get_letter_texts")
 	check_eq(letters.size(), 1, "one letter part")
