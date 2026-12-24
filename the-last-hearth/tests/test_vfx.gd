@@ -385,11 +385,11 @@ func _skill_room() -> void:
 
 func _use(id: StringName) -> bool:
 	var skill: SkillData = SkillDB.get_skill(id)
-	tree.root.get_node("GameState").call("equip_skill", skill.slot, id)
+	tree.root.get_node("GameState").call("equip_skill", 0, id)
 	tree.root.get_node("GameState").call("set_warmth", 100)
 	(player() as Player).get_skills().reset_cooldowns()
 	await wait_physics(2)
-	return (player() as Player).use_skill(skill.slot)
+	return (player() as Player).use_skill(0)
 
 
 func _skill_fx() -> int:

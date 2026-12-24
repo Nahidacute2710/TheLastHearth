@@ -89,6 +89,10 @@ func _arrange_exit() -> void:
 			child.name = "ExitPath"
 
 
+func _workers() -> Array[WorkerData]:
+	return WorkerDb.all()
+
+
 func _spawn_variant(kind: String, index: int) -> bool:
 	match kind:
 		"bats":

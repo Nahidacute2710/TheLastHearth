@@ -14,6 +14,7 @@
 
 [ext_resource type="Script" path="res://scenes/characters/player_guard.gd" id="12_guard"]
 [ext_resource type="Script" path="res://scenes/characters/player_lunch.gd" id="13_lunch"]
+[ext_resource type="Script" path="res://scenes/characters/player_relight.gd" id="14_relight"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 5.0
@@ -100,3 +101,7 @@ script = ExtResource("12_guard")
 [node name="Lunch" type="Node2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("13_lunch")
+
+[node name="Relight" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("14_relight")

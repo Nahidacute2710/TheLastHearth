@@ -33,3 +33,7 @@ circle_time_min = 1.2
 circle_time_max = 2.2
 dash_speed = 210.0
 dash_time = 0.32
+crack_capacity = 18.0
+shatter_time = 3.0
+body_height = 24.0
+weak_to = Array[StringName]([&"kitchen_cleaver"])

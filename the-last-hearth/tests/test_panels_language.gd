@@ -45,6 +45,10 @@ func _open(panel_name: String) -> Control:
 			var longest: Array[BlessingData] = RunModifiers.pool()
 			longest.sort_custom(func(a: BlessingData, b: BlessingData) -> bool: return TranslationServer.translate(a.description_key).length() > TranslationServer.translate(b.description_key).length())
 			EventBus.blessing_altar_requested.emit("test", longest.slice(0, 3) as Array[BlessingData])
+		"NameWallPanel":
+			for id: StringName in WorkerDb.IDS:
+				(tree.root.get_node("GameState").get("world") as WorldFlags).set_flag(StringName("worker_%s" % id))
+			panel.call("open")
 		"SettingsMenu":
 			panel.call("open", main.find_child("PauseMenu", true, false))
 		_:
@@ -143,6 +147,10 @@ func test_blessing_panel() -> void:
 
 func test_cellar_panel() -> void:
 	await _check_all_modes("CellarPanel")
+
+
+func test_name_wall_panel() -> void:
+	await _check_all_modes("NameWallPanel")
 
 
 func test_inventory_panel() -> void:

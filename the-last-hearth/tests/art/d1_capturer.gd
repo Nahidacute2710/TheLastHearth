@@ -13,6 +13,13 @@ func _shots() -> Dictionary[String, Array]:
 			var parts: PackedStringArray = shot.split(".")
 			if parts[0] == "room":
 				shots[shot] = [&"dungeon", int(parts[1].left(1)), StringName(parts[1]), "d1room"]
+			elif parts[0] == "fight":
+				shots[shot] = [&"dungeon", 1, &"1-02", "fight " + parts[1]]
+			elif parts[0] == "tavern":
+				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
+			elif parts[0] == "worker":
+				var who: WorkerData = WorkerDb.get_worker(StringName(parts[1]))
+				shots[shot] = [&"dungeon", who.floor_number, who.room_id, "worker " + parts[1]]
 			elif parts[0] == "panel":
 				shots[shot] = [&"tavern", 0, &"", "panel %s %s" % [parts[1], parts[2]]]
 	return shots
@@ -24,6 +31,24 @@ func _stage_shot(level: Node2D, player: Node2D, entry: Array, words: PackedStrin
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", entry[2]))
 			_move(player, rect.get_center() + Vector2(0, 40))
 			await _wait(1.2)
+		"tavern_now":
+			var world: Object = _state.get(&"world")
+			for id: StringName in WorkerDb.IDS:
+				world.call(&"set_flag", StringName("worker_%s" % id))
+				if String(id) == words[1]:
+					break
+				world.call(&"set_flag", StringName("worker_%s_thanked" % id))
+			world.call(&"set_flag", GameState.RELIT_COUNT, 17)
+			_state.call(&"advance_day")
+			_move(player, Vector2(330, 90))
+			await _wait(0.8)
+		"worker":
+			for tag: Node in get_tree().get_nodes_in_group(&"named_workers"):
+				if (tag as NamedWorker).worker.id == StringName(words[1]):
+					_move(player, (tag as NamedWorker).enemy.global_position + Vector2(-46, 20))
+			await _wait(0.5)
+		"fight":
+			await _stage_fight(level, player as Player, entry[2], words[1])
 		"panel":
 			_unlock_everything()
 			TranslationServer.set_locale(words[2])
@@ -63,3 +88,38 @@ func _open_panel(level: Node2D, player: Node2D, panel_name: String) -> void:
 				(level.find_child(PANEL_ENTITIES[panel_name], true, false).find_child("Interactable", true, false) as Interactable).interacted.emit(player)
 			else:
 				panel.call(&"open")
+
+
+## Staged moments of the new fighting: crack, shatter, relight, freed, boss_crack.
+func _stage_fight(level: Node2D, player: Player, room: StringName, moment: String) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.remove_from_group(&"enemies")
+		node.queue_free()
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	_move(player, rect.get_center() + Vector2(-16, 16))
+	await _wait(0.5)
+	var one: Enemy = _add(level, "res://scenes/enemies/hollow_miner.tscn", player, Vector2(26, -2))
+	var two: Enemy = _add(level, "res://scenes/enemies/hollow_thrower.tscn", player, Vector2(70, -30))
+	await _wait(0.2)
+	one.add_crack(24.0)
+	two.add_crack(30.0)
+	if moment == "crack":
+		return
+	if moment == "boss_crack":
+		var boss: Enemy = _add(level, "res://scenes/enemies/minibosses/chain_overseer.tscn", player, Vector2(60, 40))
+		boss.add_crack(boss.crack.capacity * 0.7)
+		await _wait(0.3)
+		return
+	one.add_crack(100.0)
+	await _wait(0.5)
+	if moment == "shatter":
+		return
+	player.get_relight().start()
+	await _wait(0.45 if moment == "relight" else 1.2)
+
+
+func _add(level: Node2D, path: String, player: Player, offset: Vector2) -> Enemy:
+	var enemy: Enemy = (load(path) as PackedScene).instantiate() as Enemy
+	level.call(&"add_enemy", enemy, player.global_position + offset)
+	enemy.set_target(null)
+	return enemy

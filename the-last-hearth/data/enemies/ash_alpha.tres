@@ -35,3 +35,7 @@ phase2_ratio = 0.5
 feint_chance = 0.3
 feint_pause = 0.4
 follow_windup = 0.6
+crack_capacity = 260.0
+shatter_time = 3.5
+body_height = 40.0
+weak_to = Array[StringName]([&"woodcutter_axe"])

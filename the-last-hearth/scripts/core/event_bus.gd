@@ -55,6 +55,10 @@ signal boss_phases_set(ratios: PackedFloat32Array)
 ## C3.1: the boss loop clock under the bar: its label, 0..1 through the cycle, window open now.
 signal boss_loop_changed(label_key: StringName, progress: float, window_open: bool)
 ## The fight stopped: defeated = the boss died; false = the player left its room.
+signal boss_crack_changed(ratio: float, shattered: bool)
+signal enemy_shattered(enemy: Enemy)
+signal enemy_relit(enemy_data: EnemyData, at: Vector2)
+signal heart_shard_changed(shards: int)
 signal boss_fight_ended(defeated: bool)
 ## The Hollow Foreman died; first = the first time in this game.
 signal foreman_defeated(first: bool)
@@ -122,6 +126,7 @@ signal memory_book_requested(page: String)
 signal staff_panel_requested()
 ## C6.5: Maren looks at the crack under the cellar stairs (area 4, not open yet).
 signal cellar_panel_requested()
+signal name_wall_requested()
 ## Lô Nhân Viên: someone was hired or dismissed, wages were paid, or a game was loaded.
 signal staff_changed()
 ## Lô Nhân Viên: the server carried `dish` to a customer (or a lodger) for `gold` (tip included).

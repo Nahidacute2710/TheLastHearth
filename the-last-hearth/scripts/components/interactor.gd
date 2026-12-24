@@ -23,6 +23,11 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var player: Player = owner as Player
+	# D1: a shattered creature in reach comes before anything else to press.
+	if event.is_action_pressed(&"interact") and player != null and player.get_relight().start():
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"interact") and _focused != null:
 		get_viewport().set_input_as_handled()
 		_focused.interact(owner as Node2D)

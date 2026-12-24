@@ -31,3 +31,7 @@ success_damage_ratio = 0.1
 child_count = 4
 child_delay = 6.0
 child_health = 4
+crack_capacity = 300.0
+shatter_time = 3.5
+body_height = 40.0
+weak_to = Array[StringName]([&"rusty_pickaxe", &"smith_hammer"])

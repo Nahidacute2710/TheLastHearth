@@ -153,6 +153,11 @@ static func _spawn(parent: Node, at: Vector2, fx_kind: Kind, fx_radius: float, s
 
 
 ## The texture Maren shows now (new art frame or placeholder), for afterimages.
+## The frame a body shows now ({texture, flip, offset}): Maren, or an enemy.
+static func picture_of(body: Node2D) -> Dictionary:
+	return _player_frame(body)
+
+
 static func _player_frame(player: Node2D) -> Dictionary:
 	var sprite: Sprite2D = player.get_node_or_null(^"Sprite") as Sprite2D
 	if sprite == null:

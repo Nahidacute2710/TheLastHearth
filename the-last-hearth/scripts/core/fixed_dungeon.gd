@@ -135,6 +135,7 @@ func _after_build(seed_value: int) -> void:
 		_gone.clear()
 	_forget_gone()
 	_place_spawns()
+	_place_workers()
 	_choose_variant(seed_value)
 	# Before the doorways are filled: a gate reads its flag once, when it enters the tree.
 	if _to_boss_gate:
@@ -294,6 +295,36 @@ func _set_spawn(id: StringName, at: Vector2) -> void:
 		marker.name = id
 		_spawns.add_child(marker)
 	marker.position = at
+
+
+## Named workers whose room is on this floor (the Mine only).
+func _workers() -> Array[WorkerData]:
+	return []
+
+
+## D1: a named worker not relit yet stands in the place of the first Hollow of their room. Killed
+## today = gone until tomorrow (run memory), relit = home for good.
+func _place_workers() -> void:
+	for worker: WorkerData in _workers():
+		var index: int = room_index_of(worker.room_id)
+		if index < 0 or WorkerDb.is_saved(worker.id):
+			continue
+		var key: String = "%d:%s:worker" % [floor_number, worker.room_id]
+		var rect: Rect2 = rooms[index]["rect"]
+		var at: Vector2 = rect.get_center()
+		for child: Node in _entities.get_children():
+			if child is Enemy and (child as Enemy).data.hollow and rect.has_point((child as Node2D).position) and not child is MiniBossSpawn:
+				at = (child as Node2D).position
+				_entities.remove_child(child)
+				child.free()
+				break
+		if _gone.has(key):
+			continue
+		var body: Enemy = NamedWorker.make(worker)
+		body.set_meta(&"spawn_key", key)
+		body.set_meta(&"room_index", index)
+		body.position = at
+		_entities.add_child(body)
 
 
 # --- daily variants -------------------------------------------------------------------------------

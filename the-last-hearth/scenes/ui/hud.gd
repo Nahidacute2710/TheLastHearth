@@ -22,6 +22,7 @@ var current_health: int = 0
 var max_health: int = 0
 ## How many of the last pips come from the food buff.
 var buff_pips: int = 0
+var heart_shards: int = 0
 
 @onready var _item_icon: TextureRect = %ItemIcon
 @onready var _item_count: Label = %ItemCount
@@ -33,6 +34,8 @@ var buff_pips: int = 0
 func _ready() -> void:
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.max_health_buff_changed.connect(_on_buff_changed)
+	EventBus.heart_shard_changed.connect(_on_shards_changed)
+	EventBus.level_changed.connect(func(_id: StringName) -> void: _on_shards_changed(0))
 	ArtStyle.watch(self)
 	EventBus.art_style_changed.connect(func(_on: bool) -> void: _refresh_icons())
 	buff_pips = GameState.max_health_buff
@@ -81,6 +84,16 @@ func _draw() -> void:
 			draw_rect(rect, BUFF_COLOR if is_buff else FULL_COLOR)
 		else:
 			draw_rect(rect, BUFF_EMPTY_COLOR if is_buff else EMPTY_COLOR)
+	if heart_shards > 0:
+		var at: Vector2 = Vector2(max_health * (PIP_SIZE.x + PIP_GAP) + PIP_SIZE.x * 0.5, PIP_SIZE.y * 0.5)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -4), at + Vector2(3, 0), at + Vector2(0, 4), at + Vector2(-3, 0)]), OUTLINE_COLOR)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -3), at + Vector2(2, 0), at + Vector2(0, 3), at + Vector2(-2, 0)]), Enemy.MEMORY_COLOR)
+
+
+## D1: half a heart gathered from freed people, after the last heart.
+func _on_shards_changed(shards: int) -> void:
+	heart_shards = shards
+	queue_redraw()
 
 
 func _refresh_item_count() -> void:

@@ -15,6 +15,8 @@ const META_PLACEHOLDER: StringName = &"art_placeholder"
 const META_SELF_MODULATE: StringName = &"art_self_modulate"
 ## Phong cách v2 S2: the scene the sprite belongs to (mini-bosses have their own art).
 const META_SCENE: StringName = &"art_scene"
+## D1: SpriteFrames of one person wearing their own look (the named workers); wins over the tables.
+const META_FRAMES: StringName = &"art_own_frames"
 
 
 func _ready() -> void:
@@ -100,6 +102,8 @@ static func _apply_sprite(sprite: Sprite2D) -> void:
 	var original_modulate: Color = sprite.get_meta(META_SELF_MODULATE) as Color
 	var scene_path: String = str(sprite.get_meta(META_SCENE, ""))
 	var frames: SpriteFrames = ArtStyle.frames_for(placeholder, scene_path) if ArtStyle.use_new else null
+	if ArtStyle.is_v2() and sprite.has_meta(META_FRAMES):
+		frames = sprite.get_meta(META_FRAMES) as SpriteFrames
 	var swapped: Texture2D = ArtStyle.texture_for(placeholder) if ArtStyle.use_new else null
 	var anim: SpriteAnimator = sprite.get_node_or_null(NodePath(ART_CHILD)) as SpriteAnimator
 	if frames != null:

@@ -130,6 +130,7 @@ func test_level_two_breaks_armor_and_level_three_stuns() -> void:
 	beetle.set_target(null)
 	await wait_physics(2)
 	beetle.get_health().reset(99)
+	beetle.crack.capacity = 9999.0  # only armour and stun here, no shattering
 	check(beetle.has_active_armor(), "the beetle starts armoured")
 	_attack().press_attack(Vector2.RIGHT)
 	await wait(1.1)

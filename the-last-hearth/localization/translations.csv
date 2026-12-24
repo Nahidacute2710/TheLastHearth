@@ -469,9 +469,9 @@ DOC_VAEL_DECREE,Vael Decree,Lệnh Vael
 MEM_MINE_1,Memory Fragment: the blanket,Mảnh Ký Ức: tấm khăn
 MEM_MINE_2,Memory Fragment: blow gently,Mảnh Ký Ức: thổi nhẹ thôi
 RELIC_YSOLDE_HOOK,Lamp hook carved with a Y,Móc đèn khắc chữ Y
-MINIBOSS_CHAIN_OVERSEER,Chain Overseer,Đốc Công Roi Xích
-MINIBOSS_DEMOLITION,Hollow Demolisher,Thợ Nổ Mìn Rỗng
-MINIBOSS_BROOD_MOTHER,Coal Brood Mother,Bọ Mẹ Giáp Than
+MINIBOSS_CHAIN_OVERSEER,Chain Overseer,Đốc Công Xích
+MINIBOSS_DEMOLITION,Hollow Demolisher,Kẻ Phá Đá Rỗng
+MINIBOSS_BROOD_MOTHER,Coal Brood Mother,Bọ Mẹ Than
 BOSS_LOOP_FURNACE,Furnace,Lò
 BOSS_LOOP_SHIFT,Shift,Ca
 BOSS_LOOP_CAVE_IN,Rocks,Đá
@@ -549,8 +549,8 @@ EMBER_COAL_BRIDGE_MEM,"""The ash road has no bottom. Lay down coal, step on it, 
 EMBER_EMBER_MARK_MEM,"""Mark them with coal, so tomorrow we still know who they were.""","""Đánh dấu chúng bằng than, để mai còn biết ai đã từng là ai."""
 EMBER_FIRE_RING_MEM,"""I drew a ring of fire around the wood. I stood inside and watched it burn.""","""Ta vẽ vòng lửa quanh khu rừng. Ta đứng trong đó và nhìn nó cháy."""
 EMBER_SPREAD_WARMTH_MEM,"""Sit closer. It is a small fire, but there is enough for everyone.""","""Ngồi gần lại. Lửa nhỏ thôi, nhưng đủ cho tất cả."""
-DOC_SHIFT_LOG_1_BODY,"Shift Log, page 1. Morning: Bren, Oda, Tam. Noon: Ilse, Corr. Evening: … Night ends the day. Never light the night lamp before the morning one, the foreman hates it.","Sổ Ca, trang 1. Ca Sáng: Bren, Oda, Tam. Ca Trưa: Ilse, Corr. Ca Tối: … Ca Khuya xong là hết ngày, đừng thắp đèn khuya trước đèn sáng, đốc công ghét thế."
-DOC_SHIFT_LOG_2_BODY,"Page 2. Tam called me Bren. I am Oda. Ash fell in the sealed shaft today. The overseer says dig deeper, there is Root Coal below, and Root Coal will end the ash.","Trang 2. Tam gọi tôi là Bren. Tôi là Oda. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro."
+DOC_SHIFT_LOG_1_BODY,"Shift Log, page 1. Morning: Harl, Wenna, Tam. Noon: Ilse, Corr. Evening: … Night ends the day. Never light the night lamp before the morning one, the foreman hates it.","Sổ Ca, trang 1. Ca Sáng: Harl, Wenna, Tam. Ca Trưa: Ilse, Corr. Ca Tối: … Ca Khuya xong là hết ngày, đừng thắp đèn khuya trước đèn sáng, đốc công ghét thế."
+DOC_SHIFT_LOG_2_BODY,"Page 2. Tam called me Harl. I am Wenna. Ash fell in the sealed shaft today. The overseer says dig deeper, there is Root Coal below, and Root Coal will end the ash.","Trang 2. Tam gọi tôi là Harl. Tôi là Wenna. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro."
 DOC_SHIFT_LOG_3_BODY,Page 3. No one goes up. The overseer locked the shaft gate. Corr asked what we were digging for. The overseer did not answer. I think he no longer remembers.,Trang 3. Không ai được lên. Quản đốc khóa cửa giếng. Corr hỏi chúng tôi đào để làm gì. Quản đốc không trả lời. Tôi nghĩ ông ấy cũng không nhớ.
 DOC_SHIFT_LOG_4_BODY,"Page 4, shaky hand. I cannot remember my wife's name. I wrote the first letter on the wall so I can read it tomorrow. The letter is …","Trang 4, chữ run. Tôi không nhớ tên vợ tôi. Tôi viết chữ cái đầu lên tường để mai đọc lại. Chữ cái đó là …"
 DOC_VAEL_DECREE_BODY,"By order of House Vael. Dig until the Root Coal is found. The Root Coal will feed the Undying Flame, and Vael shall never forget. Whoever surfaces before the work is done shall be struck from the rolls.","Lệnh của nhà Vael. Đào cho tới khi gặp Than Gốc. Than Gốc sẽ nuôi Ngọn Lửa Không Tắt, và Vael sẽ không bao giờ quên. Kẻ nào lên trước khi xong việc, xóa tên khỏi sổ."
@@ -577,7 +577,7 @@ ITEM_KEY_ASH_BARK,Ash-Bark Key,Chìa Vỏ Tro
 ITEM_KEY_ANTLER,Antler Key,Chìa Gạc
 MINIBOSS_ASH_ALPHA,Ash-Eyed Alpha,Sói Đầu Đàn Mắt Tro
 MINIBOSS_ELDER_ROOT,Elder Root,Gốc Rễ Cổ Thụ
-MINIBOSS_MOTHER_WISP,Mother Wisp,Đom Đóm Mẹ
+MINIBOSS_MOTHER_WISP,Mother Wisp,Mẹ Đốm Tro
 DOC_FOREST_BURNING,Record of the Burning,Biên bản đốt rừng
 RELIC_YSOLDE_LANTERN,Broken lantern marked Y,Đèn lồng vỡ khắc chữ Y
 DOC_RANGER_OATH,Forest Warden's Oath,Lời thề người giữ rừng
@@ -896,3 +896,72 @@ UI_LUNCHBOX,Lunch box %d/%d,Hộp cơm %d/%d
 UI_LUNCH_PACK,Put in lunch box,Bỏ vào hộp cơm
 UI_LUNCH_TAKE_OUT,Take out,Lấy ra
 TOAST_LUNCH_EMPTY,The lunch box is empty.,Hộp cơm trống rỗng.
+HOLLOW_LINE_1,"""...is my shift over?""","""...hết ca chưa vậy?"""
+HOLLOW_LINE_2,"""The light. I had forgotten the light.""","""Ánh đèn... tôi quên mất ánh đèn."""
+HOLLOW_LINE_3,"""Tell them I'm on my way home.""","""Nhắn giùm là tôi đang về."""
+HOLLOW_LINE_4,"""My hands... they stopped digging.""","""Tay tôi... nó chịu ngừng đào rồi."""
+HOLLOW_LINE_5,"""I had a daughter. I have a daughter.""","""Tôi từng có con gái. Tôi có con gái."""
+HOLLOW_LINE_6,"""It smells like bread up there, doesn't it?""","""Trên đó thơm mùi bánh mì, phải không?"""
+HOLLOW_LINE_7,"""So it was dark all this time.""","""Hóa ra bấy lâu nay tối thế này."""
+HOLLOW_LINE_8,"""Thank you for asking who I was.""","""Cảm ơn vì đã hỏi tôi là ai."""
+HOLLOW_LINE_R1,"""We sang so it would not go out.""","""Chúng tôi hát để nó đừng tắt."""
+HOLLOW_LINE_R2,"""Whose name was I holding?""","""Tôi đang giữ tên của ai nhỉ?"""
+HOLLOW_LINE_R3,"""The bell. Someone should have rung the bell.""","""Cái chuông. Lẽ ra phải có ai rung chuông."""
+HOLLOW_LINE_R4,"""Leave the door open for the others.""","""Để cửa mở cho mấy người sau nhé."""
+MEMORY_OVERSEER_1,"""The chain was so nobody would get lost.""","""Sợi xích là để không ai bị lạc."""
+MEMORY_OVERSEER_2,"""I counted them. Every night I counted them.""","""Tôi đếm từng người. Đêm nào tôi cũng đếm."""
+MEMORY_DEMOLISHER_1,"""Fire in the hole! ...Did everyone hear me?""","""Sắp nổ đấy! ...Mọi người có nghe tôi không?"""
+MEMORY_DEMOLISHER_2,"""I lit it. They said it was clear.""","""Tôi châm ngòi. Họ bảo bên trong không còn ai."""
+MEMORY_FOREMAN_1,"""There was a reason to dig. Someone was cold.""","""Đào là vì có lý do. Có người bị lạnh."""
+MEMORY_FOREMAN_2,"""Forty-one names. I wrote them all down.""","""Bốn mươi mốt cái tên. Tôi ghi lại hết."""
+MEMORY_FOREMAN_3,"""She asked for coal. I said, one more shift.""","""Cô ấy xin than. Tôi bảo, thêm một ca nữa thôi."""
+WORKER_HARL_NAME,Harl,Harl
+WORKER_WENNA_NAME,Wenna,Wenna
+WORKER_TAM_NAME,Tam,Tam
+WORKER_ILSE_NAME,Ilse,Ilse
+WORKER_CORR_NAME,Corr,Corr
+WORKER_HARL_MEMORY,"""Harl. My name is Harl. I wrote it down so I'd keep it.""","""Harl. Tôi tên Harl. Tôi có ghi lại để khỏi quên."""
+WORKER_WENNA_MEMORY,"""I'm not Harl... I'm Wenna. The one who sings.""","""Tôi không phải Harl... Tôi là Wenna. Người hay hát."""
+WORKER_TAM_MEMORY,"""I called everyone by the wrong name, didn't I?""","""Tôi gọi nhầm tên mọi người hết rồi, phải không?"""
+WORKER_ILSE_MEMORY,"""I measured every tunnel. None of them went home.""","""Tôi đo hết mọi đường hầm. Không đường nào về nhà cả."""
+WORKER_CORR_MEMORY,"""I asked him what we were digging for. He never answered.""","""Tôi hỏi ông ấy đào để làm gì. Ông ấy không trả lời."""
+WORKER_HARL_THANKS_1,So this is the light I kept seeing at the top of the shaft. I thought I had made it up.,Thì ra đây là ánh sáng tôi cứ thấy trên miệng giếng. Tôi tưởng mình bịa ra.
+WORKER_HARL_THANKS_2,"I still had these in my pockets. Morning shift coal. Burn it here, where someone can sit by it.","Trong túi tôi vẫn còn chỗ này. Than ca Sáng. Cứ đốt ở đây, nơi có người ngồi sưởi."
+WORKER_HARL_GREET,"Morning, {name} here. Same as every shift: {dish}, and a seat near the fire.","Chào buổi sáng, {name} đây. Như mọi ca: một {dish}, và một chỗ gần lửa."
+WORKER_HARL_FED,Warm all the way down. You forget that food does that.,Ấm từ cổ xuống bụng. Người ta quên mất là đồ ăn làm được vậy.
+WORKER_HARL_TALK,"You had a candle on your hat, you went first. If it went out, everyone behind you stopped. Mine went out.",Ai có nến trên mũ thì đi đầu. Nến tắt là cả hàng phía sau dừng lại. Nến của tôi tắt mất rồi.
+WORKER_WENNA_THANKS_1,I sang to keep the others together. Then one night I couldn't find the second verse.,Tôi hát để cả ca khỏi lạc nhau. Rồi một đêm tôi không nhớ nổi khúc hai.
+WORKER_WENNA_THANKS_2,"I cooked before I mined. Take these, they're better than what we had down there.","Trước khi làm mỏ tôi từng nấu ăn. Cầm lấy, ngon hơn thứ chúng tôi có dưới đó nhiều."
+WORKER_WENNA_GREET,"Do you have {dish}? I'm trying to remember a song, and it's easier with a full stomach.","Cô có {dish} không? Tôi đang cố nhớ một bài hát, no bụng thì dễ nhớ hơn."
+WORKER_WENNA_FED,"That's it... la, la... no. It was nearly there.","Đúng rồi... la, la... không phải. Suýt nữa thì nhớ."
+WORKER_WENNA_TALK,The deeper shifts stopped singing first. After that they stopped answering to their names.,Mấy ca dưới sâu ngừng hát trước. Sau đó gọi tên họ cũng không thưa nữa.
+WORKER_TAM_THANKS_1,You're... don't tell me. Maren! See? I'm getting better at it.,Cô là... đừng nhắc. Maren! Thấy chưa? Tôi khá lên rồi đấy.
+WORKER_TAM_THANKS_2,"My wages. All of them. There was nowhere to spend it, so it's yours.","Tiền công của tôi. Tất cả. Dưới đó chẳng có chỗ nào để tiêu, nên giờ là của cô."
+WORKER_TAM_GREET,"Hello, uh... Maren! One {dish}, please. Two spoons. Habit.","Chào, ờ... Maren! Cho tôi một {dish}. Hai cái thìa. Quen tay ấy mà."
+WORKER_TAM_FED,Fast? I was the fastest in the morning shift. Eating too.,Nhanh hả? Tôi nhanh nhất ca Sáng đấy. Ăn cũng thế.
+WORKER_TAM_TALK,Wenna answered to Harl for a week because of me. It was funny. Then nobody laughed.,Vì tôi mà Wenna phải thưa bằng tên Harl cả tuần. Hồi đó buồn cười lắm. Rồi chẳng ai cười nữa.
+WORKER_ILSE_THANKS_1,I drew every tunnel on this. Even the ones the foreman told me to leave out.,Tôi vẽ mọi đường hầm vào đây. Kể cả mấy đường quản đốc bảo tôi bỏ đi.
+WORKER_ILSE_THANKS_2,It was never any use to someone who only goes down. Take it. You come back up.,Với người chỉ đi xuống thì nó vô ích. Cầm lấy. Cô còn đi lên.
+WORKER_ILSE_GREET,"Forty-two steps from the door to this bar. I counted. {dish}, please.",Bốn mươi hai bước từ cửa tới quầy. Tôi đếm rồi. Cho tôi {dish}.
+WORKER_ILSE_FED,"Good measure. That's a compliment, from me.",Đong vừa đủ. Tôi mà nói vậy là khen đấy.
+WORKER_ILSE_TALK,"There are rooms behind the walls. Somebody dug them for hiding, not for coal.","Có những phòng nằm sau vách. Có người đào chúng để trốn, không phải để lấy than."
+WORKER_CORR_THANKS_1,"You want to know what he said, in the end? The foreman? Nothing. He looked at me as if I had spoken another language.",Cô muốn biết cuối cùng quản đốc nói gì không? Không gì cả. Ông ấy nhìn tôi như thể tôi nói thứ tiếng khác.
+WORKER_CORR_THANKS_2,"He was the kindest man in the Mine once. Be quick with him. And take this coal, I'm done carrying it.","Ngày xưa ông ấy là người tử tế nhất mỏ. Đừng để ông ấy đau lâu. Và cầm chỗ than này, tôi vác đủ rồi."
+WORKER_CORR_GREET,"An old man and his back. {dish}, if it's hot.","Ông già với cái lưng đau đây. Cho tôi {dish}, nếu còn nóng."
+WORKER_CORR_FED,"Hm. That's what it was for, then. All that coal. This.",Hừm. Vậy ra là để làm cái này. Bao nhiêu than đó. Để được thế này.
+WORKER_CORR_TALK,There was a woman who bought coal from us. Grey shawl. She always asked our names before the price.,Có một bà hay mua than của chúng tôi. Khoác khăn xám. Bà ấy luôn hỏi tên trước rồi mới hỏi giá.
+DIALOGUE_ASK_MINE_WORK,"What was it like, down there?",Dưới đó như thế nào?
+TOAST_WORKER_SAVED,%s remembers. They are going home.,%s nhớ ra rồi. Người ấy đang về nhà.
+TOAST_WORKER_GIFT,%s gives you: %s,%s tặng cô: %s
+GIFT_GOLD,%d gold,%d vàng
+GIFT_ILSE_MAP,Ilse's map (hidden rooms now show on your map),Bản đồ của Ilse (bản đồ nhỏ hiện cả phòng bí mật)
+PROMPT_NAME_WALL,Read the names,Đọc những cái tên
+NAME_WALL_TITLE,The Name Wall,Tường Tên
+NAME_WALL_BODY,"Names from the Shift Log, cut into the wood. Each one lights when its owner comes home.","Những cái tên trong Sổ Ca, khắc vào gỗ. Mỗi cái tên sáng lên khi chủ của nó về nhà."
+NAME_WALL_MISSING,still down there,vẫn còn dưới đó
+NAME_WALL_HARL,home. Sits nearest the fire.,đã về. Ngồi gần lửa nhất.
+NAME_WALL_WENNA,home. Humming the first verse.,đã về. Đang ngân nga khúc một.
+NAME_WALL_TAM,home. Learning everyone's name.,đã về. Đang học lại tên mọi người.
+NAME_WALL_ILSE,home. Measuring the tavern.,đã về. Đang đo cả quán.
+NAME_WALL_CORR,home. Done carrying.,đã về. Không phải vác gì nữa.
+NAME_WALL_COUNT,People relit whose names nobody wrote down: %d,Những người đã được thắp lại mà không ai ghi tên: %d

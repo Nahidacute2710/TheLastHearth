@@ -21,6 +21,9 @@ extends CharacterBody2D
 ## seconds before the wind-up ends; a feint (`_feint`) never does. `_damage_factor()` lets a
 ## temporary effect raise the damage taken (fractions carry over to the next hit).
 
+## D1: a person was relit and is gone from here (not killed).
+signal freed
+
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, STUNNED }
 
 const WORLD_MASK: int = 1
@@ -64,6 +67,13 @@ const ARMOR_SHARDS: int = 10
 const HIT_LIGHT_RADIUS: float = 22.0
 const HIT_LIGHT_ENERGY: float = 0.55
 const HIT_LIGHT_TIME: float = 0.14
+## D1 (COMBAT_V2.md §3.2) 🧪.
+const SHATTER_GRACE: float = 0.3
+const BIG_RELIGHT_SHARE: float = 0.12
+const RELIT_WARMTH: int = 25
+const RELIGHT_DAZE: float = 0.9
+const MEMORY_COLOR: Color = Color(1.0, 0.88, 0.62)
+const SHATTER_TINT: Color = Color(0.72, 0.9, 1.15)
 
 @export var data: EnemyData
 
@@ -106,6 +116,15 @@ var _rise_left: float = 0.0
 var _rise_time: float = 0.0
 var _sprite_base_scale: Vector2 = Vector2.ONE
 
+## D1: cracks in its ash and fire on its back (null when its data has no crack_capacity).
+var crack: CrackMeter = null
+var burn: BurnStatus = null
+## The blow being handled: what it does to the crack, worked out before the damage lands.
+var _blow_crack: float = 0.0
+var _blow_trick: StringName = &""
+var _blow_shatters: bool = false
+var _relit: bool = false
+
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
 @onready var _health: HealthComponent = %Health
@@ -121,6 +140,16 @@ func _ready() -> void:
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
 	_hurtbox.effects_received.connect(_on_effects_received)
+	burn = BurnStatus.new()
+	burn.setup(self)
+	add_child(burn)
+	if data.crack_capacity > 0.0:
+		crack = CrackMeter.new()
+		crack.setup(self)
+		add_child(crack)
+		crack.shattered.connect(_on_shattered)
+		_hurtbox.block = _weigh_blow
+		_health.last_stand = func() -> bool: return _blow_shatters
 
 
 func set_target(new_target: Node2D) -> void:
@@ -240,14 +269,117 @@ func stun(seconds: float, force: bool = false) -> void:
 
 ## D1: Maren turned its blow. The attack ends and it is off balance for `seconds`, armour or not
 ## (stun-immune bosses recover twice as fast). Sub-classes answer in their own way.
-func on_parried(_by: Player, _crack: float, seconds: float) -> void:
+func on_parried(_by: Player, crack_amount: float, seconds: float) -> void:
+	if state == State.DEAD or is_shattered():
+		return
+	if crack != null:
+		seconds *= maxf(crack.habits.factor(&"parry"), 0.35)
+		if crack.add(crack_amount, &"parry"):
+			return
+	_cancel_attack()
+	_feint = false
+	velocity = Vector2.ZERO
+	_change_state(State.STUNNED)
+	_hold_left = seconds * (0.5 if data.stun_immune else 1.0)
+
+
+## D1: the ash around it is broken: it stands still and can be relit or finished.
+func is_shattered() -> bool:
+	return crack != null and crack.is_shattered() and state != State.DEAD
+
+
+## Top of its picture over its feet (px): bars, cracks and flames are placed by it.
+func get_head_height() -> float:
+	return data.body_height
+
+
+func get_body_radius() -> float:
+	return _body_radius()
+
+
+## Works out what a blow does to the crack before the damage lands: a blow that would both kill and
+## shatter leaves the creature standing, shattered (HurtboxComponent.block).
+func _weigh_blow(damage: int, _knockback: Vector2, source: Node2D, effects: HitEffects) -> int:
+	_blow_crack = 0.0
+	_blow_trick = effects.trick if effects != null else &""
+	_blow_shatters = false
+	if not crack.can_crack():
+		return damage
+	var from_behind: bool = source is Player and state in [State.RECOVER, State.CHASE, State.IDLE, State.WINDUP] \
+			and global_position.direction_to(source.global_position).dot(_facing) < -0.35
+	if from_behind:
+		_blow_trick = &"backstab"
+	_blow_crack = crack.worth(damage, from_behind or state == State.WINDUP, effects)
+	var kept: float = crack.habits.factor(_blow_trick) if _blow_trick != &"" else 1.0
+	_blow_shatters = crack.would_fill(_blow_crack * kept)
+	return damage
+
+
+func add_crack(amount: float, trick: StringName = &"") -> void:
+	if crack != null and state != State.DEAD:
+		crack.add(amount, trick)
+
+
+func _on_shattered() -> void:
 	if state == State.DEAD:
 		return
 	_cancel_attack()
 	_feint = false
 	velocity = Vector2.ZERO
 	_change_state(State.STUNNED)
-	_hold_left = seconds * (0.5 if data.stun_immune else 1.0)
+	_hold_left = data.shatter_time
+	# A flurry already on its way must not kill by accident what Maren just opened.
+	_hurtbox.start_invulnerability(SHATTER_GRACE)
+	EventBus.sfx_requested.emit(&"armor_break")
+	EventBus.enemy_shattered.emit(self)
+	if Vfx.enabled():
+		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.HOLLOW_GLOW, 46.0, 1.2, 0.4)
+		_spawn_armor_shards()
+
+
+## Maren raises her lantern to it: it waits, whatever its time.
+func begin_relight(seconds: float) -> void:
+	_hold_left = maxf(_hold_left, seconds)
+	crack.being_lit = true
+
+
+## The lantern has done its work. A person is freed, an animal goes down; bosses and mini-bosses
+## lose part of their health, remember something, and stand up again.
+func relit(by: Player) -> void:
+	if not is_shattered():
+		return
+	var big: bool = data is BossData or data is MiniBossData
+	if data.hollow:
+		EventBus.enemy_relit.emit(data, global_position)
+		_say_memory()
+	if big:
+		var left: int = maxi(_health.current_health - 1, 0)
+		_hurtbox.start_invulnerability(0.0)
+		_health.take_damage(mini(ceili(_health.max_health * BIG_RELIGHT_SHARE), left))
+		_flash_time_left = HURT_FLASH_TIME * 3.0
+		crack.mend(true)
+		_after_relight(by)
+		if state != State.DEAD:
+			_hold_left = RELIGHT_DAZE
+		return
+	_relit = data.hollow
+	if data.hollow:
+		by.on_soul_freed()
+		freed.emit()
+		FreedSoul.spawn(get_parent(), self)
+	_blow_shatters = false
+	_health.take_damage(maxi(_health.current_health, 1))
+
+
+## Bosses: what being reminded does to them (sub-classes).
+func _after_relight(_by: Player) -> void:
+	pass
+
+
+func _say_memory() -> void:
+	if data.memory_lines.is_empty():
+		return
+	WorldText.show_at(get_parent(), global_position + Vector2(0, -get_head_height() - 6.0), tr(data.memory_lines.pick_random()), MEMORY_COLOR, 2.6)
 
 
 ## D1: effects of its current blow on Maren (null = an ordinary one a guard can hold).
@@ -300,6 +432,8 @@ func _physics_process(delta: float) -> void:
 		if _hold_left <= 0.0:
 			_hold_left = 0.0
 			_unseen_time = 0.0
+			if is_shattered():
+				crack.mend(false)
 			_change_state(State.CHASE)
 		_move_slowed()
 		_update_tint()
@@ -474,6 +608,8 @@ func _update_tint() -> void:
 		_sprite.modulate = HURT_FLASH_SOFT_COLOR if calm else HURT_FLASH_COLOR
 	elif _is_telegraphing() and (calm or int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0):
 		_sprite.modulate = WINDUP_COLOR_ART if ArtStyle.use_new and ArtStyle.version >= 2 else WINDUP_COLOR
+	elif is_shattered():
+		_sprite.modulate = SHATTER_TINT if calm else SHATTER_TINT.lerp(Color(0.5, 0.62, 0.8), 0.5 + 0.5 * sin(_hold_left * 9.0))
 	elif state == State.STUNNED and _hold_left > 0.0:
 		_sprite.modulate = STUN_TINT if calm or int(_state_time / STUN_BLINK_INTERVAL) % 2 == 0 else Color.WHITE
 	elif is_armor_broken() and data.super_armor:
@@ -491,6 +627,7 @@ func _on_effects_received(effects: HitEffects, _source: Node2D) -> void:
 		break_armor(effects.armor_break)
 	_pending_stun = maxf(_pending_stun, effects.stun)
 	_pending_flinch = maxf(_pending_flinch, effects.armored_flinch)
+	burn.ignite(effects.burn)
 
 
 func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
@@ -502,7 +639,8 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 	if state == State.DEAD:
 		return
 	_flash_time_left = HURT_FLASH_TIME
-	var factor: float = _damage_factor()
+	var shattered: bool = is_shattered()
+	var factor: float = maxf(_damage_factor(), CrackMeter.SHATTERED_DAMAGE if shattered else 1.0)
 	if factor > 1.0:
 		_damage_carry += float(damage) * (factor - 1.0)
 		var extra: int = int(floor(_damage_carry + 0.0001))
@@ -510,6 +648,8 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 		_health.take_damage(extra)
 		if state == State.DEAD:
 			return
+	if shattered:
+		return
 	if state == State.STUNNED and data.stunned_damage_factor > 1:
 		_health.take_damage(damage * (data.stunned_damage_factor - 1))
 		if state == State.DEAD:
@@ -518,6 +658,12 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 		last_seen_position = source.global_position
 	elif target != null and is_instance_valid(target):
 		last_seen_position = target.global_position
+	if crack != null and _blow_crack > 0.0:
+		var opened: bool = crack.add(_blow_crack, _blow_trick)
+		_blow_crack = 0.0
+		_blow_shatters = false
+		if opened:
+			return
 	if stun_seconds > 0.0 and not data.stun_immune:
 		stun(stun_seconds)
 		return
@@ -544,7 +690,7 @@ func _on_died() -> void:
 	_body_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_deferred(&"monitorable", false)
 	_sprite.modulate = HURT_FLASH_SOFT_COLOR if GameSettings.flashes_reduced else HURT_FLASH_COLOR
-	EventBus.enemy_died.emit(data, global_position)
+	EventBus.enemy_died.emit(_certain_loot() if _relit else data, global_position)
 	# P1: the Hollow crumbles to ash (Ash = Forgetting): grey out, then fade, with drifting ash.
 	CombatFx.ash_burst(get_parent(), global_position, _body_radius())
 	_death_fx()
@@ -553,6 +699,19 @@ func _on_died() -> void:
 	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, DEATH_FADE_TIME * 0.4)
 	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), DEATH_FADE_TIME * 0.6)
 	tween.tween_callback(queue_free)
+
+
+## A freed person leaves everything behind: each drop is certain.
+func _certain_loot() -> EnemyData:
+	var copy: EnemyData = data.duplicate() as EnemyData
+	copy.warmth_on_kill = RELIT_WARMTH
+	var sure: Array[LootEntry] = []
+	for entry: LootEntry in data.loot:
+		var drop: LootEntry = entry.duplicate() as LootEntry
+		drop.chance = 1.0
+		sure.append(drop)
+	copy.loot = sure
+	return copy
 
 
 func _spawn_hit_sparks(knockback: Vector2, source: Node2D) -> void:

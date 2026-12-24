@@ -16,6 +16,10 @@ var _ratio: float = 1.0
 var _marks: PackedFloat32Array = PackedFloat32Array()
 var _mark_rects: Array[ColorRect] = []
 var _clock: BossLoopClock = null
+## D1: the crack under the health.
+var _crack: float = 0.0
+var _crack_back: ColorRect = null
+var _crack_fill: ColorRect = null
 
 
 func _ready() -> void:
@@ -28,6 +32,15 @@ func _ready() -> void:
 	EventBus.boss_phases_set.connect(_on_phases_set)
 	EventBus.boss_loop_changed.connect(_on_loop_changed)
 	_back.resized.connect(_apply_ratio)
+	EventBus.boss_crack_changed.connect(_on_crack_changed)
+	_crack_back = ColorRect.new()
+	_crack_back.color = CrackMeter.COLD_DARK
+	_crack_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_back.add_child(_crack_back)
+	_crack_fill = ColorRect.new()
+	_crack_fill.color = CrackMeter.COLD
+	_crack_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crack_back.add_child(_crack_fill)
 	_clock = BossLoopClock.new()
 	_clock.name = "LoopClock"
 	_clock.visible = false
@@ -54,9 +67,20 @@ func get_clock() -> BossLoopClock:
 func _on_fight_started(name_key: StringName, current: int, maximum: int) -> void:
 	_name_label.text = tr(name_key)
 	_on_phases_set(PackedFloat32Array())
+	_crack = 0.0
 	_clock.visible = false
 	_on_health_changed(current, maximum)
 	show()
+
+
+func get_crack_ratio() -> float:
+	return _crack
+
+
+func _on_crack_changed(ratio: float, shattered: bool) -> void:
+	_crack = ratio
+	_crack_fill.color = CrackMeter.COLD.lightened(0.6) if shattered else CrackMeter.COLD
+	_apply_ratio()
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
@@ -96,5 +120,10 @@ func _apply_ratio() -> void:
 	for i: int in _mark_rects.size():
 		_mark_rects[i].position = Vector2(roundf(_back.size.x * _marks[i]), -1.0)
 		_mark_rects[i].size = Vector2(1.0, _back.size.y + 2.0)
+	if _crack_back != null:
+		_crack_back.position = Vector2(0.0, _back.size.y + 2.0)
+		_crack_back.size = Vector2(_back.size.x, 3.0)
+		_crack_fill.position = Vector2(0.0, 0.5)
+		_crack_fill.size = Vector2(_back.size.x * _crack, 2.0)
 	if _clock != null:
 		_clock.position = Vector2(_back.size.x + CLOCK_GAP, (_back.size.y - _clock.custom_minimum_size.y) * 0.5)

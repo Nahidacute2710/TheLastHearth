@@ -61,3 +61,17 @@ extends Resource
 @export var max_armor_break: float = -1.0
 ## C1: Warmth gained by killing it 🧪 (8; elites, mini-bosses and bosses 25).
 @export var warmth_on_kill: int = 8
+
+@export_group("Crack (D1)")
+## A person turned Hollow: can be relit. Animals and things are only finished off.
+@export var hollow: bool = false
+## Height of its picture over its feet (px).
+@export var body_height: float = 36.0
+## Crack it takes to shatter; 0 = never cracks (COMBAT_V2.md §3.1).
+@export var crack_capacity: float = 0.0
+## Seconds it stands shattered.
+@export var shatter_time: float = 4.0
+## Weapons that crack it twice as fast.
+@export var weak_to: Array[StringName] = []
+## What it says when relit (translation keys, one picked at random).
+@export var memory_lines: Array[StringName] = []

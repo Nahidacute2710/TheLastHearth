@@ -8,6 +8,11 @@ const CUSTOMER_PATHS: Dictionary[StringName, String] = {
 	&"old_miner": "res://data/customers/old_miner.tres",
 	&"ash_courier": "res://data/customers/ash_courier.tres",
 	&"hunter": "res://data/customers/hunter.tres",
+	&"worker_harl": "res://data/customers/worker_harl.tres",
+	&"worker_wenna": "res://data/customers/worker_wenna.tres",
+	&"worker_tam": "res://data/customers/worker_tam.tres",
+	&"worker_ilse": "res://data/customers/worker_ilse.tres",
+	&"worker_corr": "res://data/customers/worker_corr.tres",
 }
 
 

@@ -68,7 +68,7 @@ Ba câu phải trả lời được "có" ở mọi trận: *Tôi có thấy đ�
 ### 3.1 Thanh Nứt
 | Nguồn | Nứt |
 |---|---|
-| Đòn thường | 3 × sát thương |
+| Đòn thường | 6 × sát thương |
 | Đánh lén (sau lưng) hoặc đánh lúc quái đang lấy đà | ×2 |
 | Đúng khắc chế (`EnemyData.weak_to`) | ×2 |
 | Đòn sau né 14 · sau phản đòn 30 · đặc biệt 18 · đòn nối 14 | cộng thêm |
@@ -76,7 +76,8 @@ Ba câu phải trả lời được "có" ở mọi trận: *Tôi có thấy đ�
 | Kỹ năng | 10–35, xem mục 4 |
 
 - Không bị ép 2,5 s thì tụt 10/giây (boss 6/giây).
-- Sức chứa: Thợ Mỏ 60, Kẻ Ném Đá 50, Dơi 25, Bọ 90, mini-boss 200–240, boss 300 (mỗi lần vỡ +20 %).
+- Sức chứa: Thợ Mỏ 50, Kẻ Ném Đá 36, Dơi 18, Bọ 90, mini-boss 240–300, boss 360 (mỗi lần vỡ +20 %). Mốc chọn: chỉ đánh thường thì quái chết trước khi nứt vỡ; chen được một đòn lén, đòn ngắt lấy đà hay phản đòn thì nó nứt vỡ trước.
+- Đòn vừa giết vừa làm vỡ thì tính là vỡ (quái còn 1 máu), để người chơi giỏi luôn có cơ hội thắp lại.
 - Thanh mảnh xanh lạnh trên đầu quái, vết nứt lan dần trên thân; boss có thanh riêng dưới thanh máu.
 
 ### 3.2 Nứt vỡ

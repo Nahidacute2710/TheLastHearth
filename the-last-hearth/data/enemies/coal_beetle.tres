@@ -32,3 +32,7 @@ dash_time = 1.0
 wall_stun_time = 1.8
 stunned_damage_factor = 2
 super_armor = true
+crack_capacity = 90.0
+shatter_time = 4.0
+body_height = 22.0
+weak_to = Array[StringName]([&"rusty_pickaxe", &"smith_hammer"])

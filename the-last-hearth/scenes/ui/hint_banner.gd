@@ -37,6 +37,7 @@ func _ready() -> void:
 	GameState.stash.changed.connect(_check_kindle)
 	EventBus.skills_changed.connect(_on_skills_changed)
 	EventBus.lunchbox_changed.connect(_check_carried)
+	EventBus.enemy_shattered.connect(func(_enemy: Enemy) -> void: request(&"relight"))
 	EventBus.unblockable_struck.connect(func() -> void: request(&"unblockable"))
 
 

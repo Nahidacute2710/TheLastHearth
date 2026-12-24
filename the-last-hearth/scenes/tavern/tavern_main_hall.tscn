@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://scenes/tavern/staff_server.gd" id="30_staff_server"]
 [ext_resource type="Script" path="res://scenes/tavern/tavern_decor.gd" id="31_decor"]
 [ext_resource type="Script" path="res://scenes/interactions/cellar_crack.gd" id="32_cellar_crack"]
+[ext_resource type="Script" path="res://scenes/tavern/worker_guest.gd" id="33_worker_guest"]
+[ext_resource type="Script" path="res://scenes/interactions/name_wall.gd" id="34_name_wall"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -40,6 +42,10 @@ tile_set = ExtResource("4_tileset")
 
 [node name="DecorFlat" type="Node2D" parent="FloorProps"]
 script = ExtResource("31_decor")
+
+[node name="NameWall" type="StaticBody2D" parent="FloorProps"]
+position = Vector2(406, 15)
+script = ExtResource("34_name_wall")
 
 [node name="CellarHatch" parent="FloorProps" instance=ExtResource("5_door")]
 position = Vector2(688, 408)
@@ -91,6 +97,10 @@ data = ExtResource("21_ash_courier")
 [node name="Hunter" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(320, 136)
 data = ExtResource("25_hunter")
+
+[node name="WorkerGuest" parent="Entities" instance=ExtResource("9_customer")]
+position = Vector2(256, 136)
+script = ExtResource("33_worker_guest")
 
 [node name="InnLedger" parent="Entities" instance=ExtResource("24_inn_ledger")]
 position = Vector2(64, 248)

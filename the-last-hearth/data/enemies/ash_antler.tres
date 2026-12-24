@@ -103,3 +103,6 @@ dim_damage_factor = 2.0
 phase2_combo_windups = PackedFloat32Array(0.7, 0.6, 0.8)
 phase3_combo_windups = PackedFloat32Array(0.6, 0.65, 0.55, 0.8)
 death_line_key = &"ANTLER_LINE_DEATH"
+crack_capacity = 360.0
+shatter_time = 3.0
+body_height = 76.0

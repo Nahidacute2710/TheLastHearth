@@ -28,3 +28,7 @@ attack_knockback = 160.0
 hurt_stun_time = 0.2
 windup_sfx = &"root_creak"
 super_armor = true
+crack_capacity = 80.0
+shatter_time = 4.0
+body_height = 36.0
+weak_to = Array[StringName]([&"woodcutter_axe"])

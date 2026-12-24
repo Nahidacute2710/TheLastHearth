@@ -22,6 +22,8 @@ const BUFFER_TIME: float = 0.25
 ## After a dodge the next blow is the weapon's own dodge blow for this long.
 const DODGE_FOLLOW_UP: float = 0.4
 ## A step forward stops this far from an enemy's feet.
+const GROUP: StringName = &"player_body"
+const SHARDS_PER_HEART: int = 2
 const LUNGE_GAP: float = 13.0
 const SLIDE_FRICTION: float = 900.0
 
@@ -44,6 +46,8 @@ var _pad_aim: Vector2 = Vector2.RIGHT
 var _pad_stick: Vector2 = Vector2.ZERO
 ## C1: one near-miss Warmth bonus per dodge.
 var _near_miss_given: bool = true
+## D1: half hearts from people freed on this trip.
+var heart_shards: int = 0
 var _framing: FightCamera = null
 ## D1: a press that came too early runs as soon as it can (BUFFER_TIME).
 var _queued: Callable = Callable()
@@ -65,6 +69,7 @@ var stance_regen_factor: float = 1.0
 @onready var _skills: PlayerSkills = %Skills
 @onready var _guard: PlayerGuard = %Guard
 @onready var _lunch: PlayerLunch = %Lunch
+@onready var _relight: PlayerRelight = %Relight
 
 
 func _ready() -> void:
@@ -77,6 +82,8 @@ func _ready() -> void:
 	_guard.player = self
 	_guard.raised.connect(_lunch.interrupt)
 	_lunch.player = self
+	_relight.player = self
+	add_to_group(GROUP)
 	_hurtbox.block = _guard.receive
 	_attack.attack_landed.connect(_on_attack_landed)
 	_attack.creature_hit.connect(_on_creature_hit)
@@ -174,6 +181,19 @@ func swap_weapon() -> bool:
 
 func eat_lunch() -> bool:
 	return state == State.NORMAL and not _skills.is_busy() and not _attack.is_swinging() and _lunch.start()
+
+
+## D1: a person was freed. Half a heart each: two mend one health.
+func on_soul_freed() -> void:
+	heart_shards += 1
+	if heart_shards >= SHARDS_PER_HEART:
+		heart_shards = 0
+		_health.heal(1)
+	EventBus.heart_shard_changed.emit(heart_shards)
+
+
+func get_relight() -> PlayerRelight:
+	return _relight
 
 
 func get_lunch() -> PlayerLunch:

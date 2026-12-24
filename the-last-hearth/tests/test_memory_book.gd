@@ -55,7 +55,7 @@ func test_lectern_appears_with_the_first_page_and_reads_it() -> void:
 	check(not (_stand().find_child("NewMarker", false, false) as NewMarker).is_shown(), "sparkle cleared")
 	check_eq(_panel().get_page_ids(), ["doc_shift_log_1"] as Array[String], "only the found page")
 	check(_panel().get_text().begins_with("Shift Log, page 1"), "page title (%s)" % _panel().get_text())
-	check(_panel().get_text().contains("Bren"), "page text")
+	check(_panel().get_text().contains("Harl"), "page text")
 	await tap(&"pause")
 	check(not _panel().is_open() and not tree.paused, "Esc closes")
 	check(_state().call("kindle_hearth", true), "hearth 2 (Coal Blast)")

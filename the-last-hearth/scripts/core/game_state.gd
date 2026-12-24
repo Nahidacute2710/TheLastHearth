@@ -43,6 +43,8 @@ const DEMO_GOAL_FLAG: StringName = &"demo_goal_reached"
 const DEMO_KEY_FLAG: StringName = &"key_iron"
 ## Last floor of the demo; deeper floors only in the full game (and debug builds).
 const DEMO_LAST_FLOOR: int = 2
+## D1: people relit so far (world flag; the Name Wall shows it).
+const RELIT_COUNT: StringName = &"relit_count"
 const LUNCH_SLOTS: int = 2
 const DEMO_FEATURE: String = "demo"
 ## C1 Warmth 🧪 (docs/redesign/SKILLS.md §1).
@@ -159,6 +161,7 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.enemy_died.connect(_on_enemy_died_warmth)
 	EventBus.fire_lit.connect(_on_fire_lit)
+	EventBus.enemy_relit.connect(func(_data: EnemyData, _at: Vector2) -> void: world.set_flag(RELIT_COUNT, world.get_value(RELIT_COUNT) + 1))
 	world.changed.connect(_on_world_flag_changed)
 
 
