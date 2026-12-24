@@ -8,7 +8,10 @@ uniform float energy = 1.0;
 
 void fragment() {
 	vec4 c = COLOR;
-	if (c.a > 0.0 && c.r > 0.83 && c.b < 0.75 && (c.g > 0.85 || c.b < 0.4)) {
+	bool warm = c.r > 0.83 && c.b < 0.75 && (c.g > 0.85 || c.b < 0.4);
+	// Phong cách v2: the cold glow of the Hollow (#35, eyes and body cracks) glows too.
+	bool cold = c.r < 0.6 && c.g > 0.85 && c.b > 0.95;
+	if (c.a > 0.0 && (warm || cold)) {
 		COLOR.rgb = c.rgb * energy;
 	}
 }
