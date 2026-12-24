@@ -1,0 +1,38 @@
+# C6.2 banner: Vael Ruins prop (draw_ruins_scene.py).
+@asset ASSET-066 env_ruins_banner
+@kind image
+@out the-last-hearth/assets/environments/ruins/env_ruins_banner.png
+@size 16x32
+== banner
+.GGGGGGGGGGGGGG.
+G44444444444444G
+G55555555555555G
+.GG3LLLLLL888GG.
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLL44L888G..
+..G3LLL44L888G..
+..G3LLL44L888G..
+..G3LL4444888G..
+..G3LL4444888G..
+..G3LL4444888G..
+..G3LLLLLL888G..
+..G3L55555588G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLLL888G..
+..G3LLLLGL888G..
+..G3GLLLGL888G..
+..G3GLLLGL88G...
+..G3GLLLGL88G...
+..G3GLLLGL88G...
+...G.GGG.GGG....
+................
+................
+................
+................

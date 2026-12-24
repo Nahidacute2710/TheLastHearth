@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/watching_statue.tscn" id="3_watching_statue"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="4_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
 
@@ -20,10 +20,10 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Statue1" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Statue1" parent="Entities" instance=ExtResource("3_watching_statue")]
 position = Vector2(104, 124)
 
-[node name="Statue2" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Statue2" parent="Entities" instance=ExtResource("3_watching_statue")]
 position = Vector2(280, 140)
 
 [node name="Chest1" type="StaticBody2D" parent="Entities"]

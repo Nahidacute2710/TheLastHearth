@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/coal_beetle.tscn" id="4_coal_beetle"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/watching_statue.tscn" id="3_watching_statue"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/shield_guard.tscn" id="4_shield_guard"]
 
 [node name="RuinsRoom_T1_10" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -19,14 +19,14 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Statue1" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Statue1" parent="Entities" instance=ExtResource("3_watching_statue")]
 position = Vector2(200, 92)
 
-[node name="Guard1" parent="Entities" instance=ExtResource("4_coal_beetle")]
+[node name="Guard1" parent="Entities" instance=ExtResource("4_shield_guard")]
 position = Vector2(120, 124)
 
-[node name="Guard2" parent="Entities" instance=ExtResource("4_coal_beetle")]
+[node name="Guard2" parent="Entities" instance=ExtResource("4_shield_guard")]
 position = Vector2(264, 124)
 
-[node name="Guard3" parent="Entities" instance=ExtResource("4_coal_beetle")]
+[node name="Guard3" parent="Entities" instance=ExtResource("4_shield_guard")]
 position = Vector2(200, 172)

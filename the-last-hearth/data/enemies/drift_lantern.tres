@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.3
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"drift_lantern"
+name_key = &"ENEMY_DRIFT_LANTERN_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 5
+move_speed = 30.0
+detection_radius = 130.0
+attack_range = 84.0
+retreat_distance = 44.0
+windup_time = 0.9
+attack_recover_time = 2.0
+attack_damage = 1
+windup_sfx = &"wisp_spit"

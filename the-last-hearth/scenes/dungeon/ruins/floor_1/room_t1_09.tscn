@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="3_ash_wisp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/drift_lantern.tscn" id="3_drift_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="4_ore_vein"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="5_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="6_ember_coal"]
@@ -21,7 +21,7 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Lantern1" parent="Entities" instance=ExtResource("3_ash_wisp")]
+[node name="Lantern1" parent="Entities" instance=ExtResource("3_drift_lantern")]
 position = Vector2(248, 108)
 
 [node name="Brazier1" parent="Entities" instance=ExtResource("4_ore_vein")]

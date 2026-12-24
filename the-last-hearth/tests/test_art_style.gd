@@ -99,8 +99,8 @@ func test_every_sprite_has_its_canvas_size() -> void:
 			frame = Vector2i(ph.get_width(), ph.get_height())
 		if file == "env_powder_barrel.png":
 			frame = Vector2i(12, 14)
-		# S3: tavern decor pieces are single free-size props with no collision, one image each.
-		if file.begins_with("env_decor_"):
+		# S3 tavern decor and C6 Ruins props are single free-size images, one per file.
+		if file.begins_with("env_decor_") or file.begins_with("env_ruins_"):
 			frame = Vector2i(image.get_width(), image.get_height())
 		for prefix: String in FRAME_SIZES:
 			if frame != Vector2i.ZERO:

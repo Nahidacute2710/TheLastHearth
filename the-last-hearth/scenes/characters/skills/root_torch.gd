@@ -114,11 +114,11 @@ func _burn() -> void:
 		CombatArea.hit(hurtbox, DAMAGE, global_position, KNOCKBACK, thrower)
 
 
-## Ash Bats and Ash Wisps do not fly into the fire: at its edge they turn back.
+## Ash Bats, Ash Wisps and Drifting Lanterns do not fly into the fire: at its edge they turn back.
 func _keep_fearful_out() -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
-		if enemy == null or enemy.is_dead() or not (enemy is AshBat or enemy is AshWisp):
+		if enemy == null or enemy.is_dead() or not (enemy is AshBat or enemy is AshWisp or enemy is DriftLantern):
 			continue
 		if enemy.global_position.distance_to(global_position) <= fire_radius:
 			enemy.avoid_fire(global_position, fire_radius)

@@ -235,14 +235,14 @@ base.BASES = {
     ],
 }
 
-_ENEMY = "res://scenes/enemies/%s.tscn"
+_ENEMY = "res://scenes/enemies/ruins/%s.tscn"
 base.ENTITY_SCENES = {
-    "P": ("Procession", _ENEMY % "hollow_miner"),
-    "Q": ("Townsman", _ENEMY % "hollow_miner"),
-    "G": ("Guard", _ENEMY % "coal_beetle"),
-    "D": ("Lantern", _ENEMY % "ash_wisp"),
-    "C": ("Scribe", _ENEMY % "hollow_thrower"),
-    "U": ("Statue", _ENEMY % "hollow_miner"),
+    "P": ("Procession", _ENEMY % "hollow_procession"),
+    "Q": ("Townsman", _ENEMY % "hollow_townsfolk"),
+    "G": ("Guard", _ENEMY % "shield_guard"),
+    "D": ("Lantern", _ENEMY % "drift_lantern"),
+    "C": ("Scribe", _ENEMY % "lesser_scribe"),
+    "U": ("Statue", _ENEMY % "watching_statue"),
     "V": ("Brazier", "res://scenes/dungeon/ore_vein.tscn"),
 }
 base.FEET = {"P", "Q", "G", "D", "C", "U", "B"}
@@ -262,9 +262,9 @@ base.PROP_SCRIPTS = {
 }
 base.PROP_NODE_TYPES = {k: "StaticBody2D" for k in ("chest", "note", "altar", "lamp", "stairs", "hint")}
 base.MINIBOSS_SCENES = {
-    "captain": (_ENEMY % "minibosses/chain_overseer", 1.0),
-    "scribe": (_ENEMY % "minibosses/chain_overseer", 1.0),
-    "torchbearer": (_ENEMY % "minibosses/chain_overseer", 1.0),
+    "captain": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
+    "scribe": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
+    "torchbearer": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
 }
 items = base.items
 

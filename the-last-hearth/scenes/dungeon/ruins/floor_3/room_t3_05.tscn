@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="3_ash_wisp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/drift_lantern.tscn" id="3_drift_lantern"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/silent_altar.gd" id="4_silent_altar"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/wall_reading.gd" id="5_wall_reading"]
 
@@ -20,10 +20,10 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Lantern1" parent="Entities" instance=ExtResource("3_ash_wisp")]
+[node name="Lantern1" parent="Entities" instance=ExtResource("3_drift_lantern")]
 position = Vector2(120, 140)
 
-[node name="Lantern2" parent="Entities" instance=ExtResource("3_ash_wisp")]
+[node name="Lantern2" parent="Entities" instance=ExtResource("3_drift_lantern")]
 position = Vector2(264, 140)
 
 [node name="Altar1" type="StaticBody2D" parent="Entities"]

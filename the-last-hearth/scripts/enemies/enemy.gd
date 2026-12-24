@@ -279,9 +279,7 @@ func _physics_process(delta: float) -> void:
 		return
 	match state:
 		State.IDLE:
-			velocity = Vector2.ZERO
-			if can_see_target(data.detection_radius):
-				_notice_target()
+			_process_idle(delta)
 		State.CHASE:
 			if _keep_tracking(delta):
 				_process_chase(delta)
@@ -313,6 +311,13 @@ func _physics_process(delta: float) -> void:
 	_after_move(delta)
 	_update_facing()
 	_update_tint()
+
+
+## Default idle: stands until it sees the target. Sub-classes may override (C6: the procession).
+func _process_idle(_delta: float) -> void:
+	velocity = Vector2.ZERO
+	if can_see_target(data.detection_radius):
+		_notice_target()
 
 
 ## Default chase: walk to the target and start the attack in range. Sub-classes may override.

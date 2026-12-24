@@ -31,7 +31,12 @@ func _start() -> void:
 	root.add_child(main)
 	current_scene = main
 	main.call(&"start_new_game", false)
-	var capturer: Node = (load("res://tests/art/art_capturer.gd") as GDScript).new()
+	var capturer: Node = (load(_capturer_script()) as GDScript).new()
 	capturer.set(&"out_dir", out)
 	capturer.set(&"shot_set", shot_set)
 	root.add_child(capturer)
+
+
+## Which driver takes the shots (capture_ruins.gd overrides).
+func _capturer_script() -> String:
+	return "res://tests/art/art_capturer.gd"

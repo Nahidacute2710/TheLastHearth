@@ -11,9 +11,9 @@ const FLOORS: Array[FloorData] = [
 	preload("res://data/floors/ruins_floor_3.tres"),
 ]
 const VARIANT_SCENES: Dictionary[String, String] = {
-	"procession": "res://scenes/enemies/hollow_miner.tscn",
-	"lantern": "res://scenes/enemies/ash_wisp.tscn",
-	"statue": "res://scenes/enemies/hollow_miner.tscn",
+	"procession": "res://scenes/enemies/ruins/hollow_procession.tscn",
+	"lantern": "res://scenes/enemies/ruins/drift_lantern.tscn",
+	"statue": "res://scenes/enemies/ruins/watching_statue.tscn",
 }
 const ARRIVAL_FLAG: StringName = &"hint_ruins_arrival"
 const TEXT_COLOR: Color = Color(1.0, 0.95, 0.8)
@@ -45,6 +45,19 @@ func _say_arrival() -> void:
 
 func _ambient_place() -> AmbientFx.Place:
 	return AmbientFx.Place.RUINS
+
+
+func _add_ambient() -> void:
+	super._add_ambient()
+	var busy: Array[Vector2] = []
+	for child: Node in _entities.get_children():
+		if child is Node2D:
+			busy.append((child as Node2D).position)
+	var dressing: RuinsDressing = RuinsDressing.new()
+	dressing.setup(_floor, get_walls(), rooms, busy, floor_number)
+	add_child(dressing)
+	# Over the floor tiles, under every entity.
+	move_child(dressing, get_walls().get_index() + 1)
 
 
 func _floors() -> Array[FloorData]:

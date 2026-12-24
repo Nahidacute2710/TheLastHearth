@@ -10,7 +10,11 @@ extends Node
 const RuinsScript: GDScript = preload("res://scenes/dungeon/ruins.gd")
 const SPAWN_OFFSET: Vector2 = Vector2(80.0, 0.0)
 const SPAWNS: Dictionary[int, String] = {
-	KEY_4: "res://scenes/enemies/hollow_miner.tscn",
+	KEY_4: "res://scenes/enemies/ruins/hollow_procession.tscn",
+	KEY_5: "res://scenes/enemies/ruins/shield_guard.tscn",
+	KEY_6: "res://scenes/enemies/ruins/drift_lantern.tscn",
+	KEY_7: "res://scenes/enemies/ruins/lesser_scribe.tscn",
+	KEY_8: "res://scenes/enemies/ruins/watching_statue.tscn",
 }
 const KEYS: Array[StringName] = [&"key_guild_seal", &"key_hearthkeepers", &"key_storeroom", &"key_temple", &"key_temple_store"]
 

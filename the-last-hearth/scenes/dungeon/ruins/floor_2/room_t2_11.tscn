@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="3_hollow_thrower"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/lesser_scribe.tscn" id="3_lesser_scribe"]
 
 [node name="RuinsRoom_T2_11" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -18,14 +18,14 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Scribe1" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe1" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(136, 92)
 
-[node name="Scribe2" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe2" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(248, 92)
 
-[node name="Scribe3" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe3" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(136, 172)
 
-[node name="Scribe4" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe4" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(248, 172)

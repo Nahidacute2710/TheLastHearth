@@ -28,6 +28,12 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/characters/customers/chr_weary_traveler_placeholder.png": "res://assets/characters/customers/chr_weary_traveler_v2_frames.tres",
 	"res://assets/characters/customers/chr_old_miner_placeholder.png": "res://assets/characters/customers/chr_old_miner_v2_frames.tres",
 	"res://assets/characters/customers/chr_ash_courier_placeholder.png": "res://assets/characters/customers/chr_ash_courier_v2_frames.tres",
+	# C6: the Vael Ruins (drawn in v2 only).
+	"res://assets/enemies/hollow_townsfolk/enm_hollow_townsfolk_placeholder.png": "res://assets/enemies/hollow_townsfolk/enm_hollow_townsfolk_v2_frames.tres",
+	"res://assets/enemies/shield_guard/enm_shield_guard_placeholder.png": "res://assets/enemies/shield_guard/enm_shield_guard_v2_frames.tres",
+	"res://assets/enemies/drift_lantern/enm_drift_lantern_placeholder.png": "res://assets/enemies/drift_lantern/enm_drift_lantern_v2_frames.tres",
+	"res://assets/enemies/lesser_scribe/enm_lesser_scribe_placeholder.png": "res://assets/enemies/lesser_scribe/enm_lesser_scribe_v2_frames.tres",
+	"res://assets/enemies/watching_statue/enm_watching_statue_placeholder.png": "res://assets/enemies/watching_statue/enm_watching_statue_v2_frames.tres",
 }
 ## Phong cách v2 S2: scenes that borrow a common enemy's placeholder but have their own, bigger art
 ## (mini-bosses 64-80 px). Scene path -> SpriteFrames; wins over SPRITE_FRAMES_V2 in v2.
@@ -41,6 +47,10 @@ const BODY_FLAKES: Dictionary[String, int] = {
 	"res://assets/enemies/ash_bat/enm_ash_bat_placeholder.png": 0,
 	"res://assets/enemies/coal_beetle/enm_coal_beetle_placeholder.png": 1,
 	"res://assets/enemies/hollow_thrower/enm_hollow_thrower_placeholder.png": 0,
+	"res://assets/enemies/hollow_townsfolk/enm_hollow_townsfolk_placeholder.png": 0,
+	"res://assets/enemies/shield_guard/enm_shield_guard_placeholder.png": 0,
+	"res://assets/enemies/drift_lantern/enm_drift_lantern_placeholder.png": 1,
+	"res://assets/enemies/lesser_scribe/enm_lesser_scribe_placeholder.png": 0,
 }
 ## Latest art style. "Mới" in Settings always means this one; v1 stays reachable from the debug
 ## key (Ctrl+F11 cycles Tạm → v1 → v2) and the capture tools, for side-by-side comparisons.
@@ -49,6 +59,7 @@ const LATEST_VERSION: int = 2
 ## Scenes whose sprites share a placeholder with drawn art but have no art of their own yet.
 const KEEP_PLACEHOLDER_SCENES: PackedStringArray = ["res://scenes/enemies/training_dummy.tscn"]
 const TEXTURES: Dictionary[String, String] = {
+	"res://assets/environments/ruins/env_ruins_exit_placeholder.png": "res://assets/environments/ruins/env_ruins_exit.png",
 	"res://assets/environments/mine/env_coal_vein_placeholder.png": "res://assets/environments/mine/env_coal_vein.png",
 	# Phong cách v2 S2 (A8): the Hollow Thrower's rock and the ladder between Mine floors.
 	"res://assets/effects/vfx_thrown_rock_placeholder.png": "res://assets/effects/vfx_thrown_rock.png",
@@ -68,11 +79,14 @@ const TEXTURES: Dictionary[String, String] = {
 const TILESETS: Dictionary[String, String] = {
 	"res://resources/tilesets/mine_placeholder_tileset.tres": "res://resources/tilesets/tls_mine.tres",
 	"res://resources/tilesets/tavern_placeholder_tileset.tres": "res://resources/tilesets/tls_tavern.tres",
+	"res://resources/tilesets/ruins_placeholder_tileset.tres": "res://resources/tilesets/tls_ruins.tres",
 }
 ## Phong cách v2 S2 (A4): rooms whose scene path starts with a key paint a deeper tileset in v2
 ## (Mine floor 2: darker floor, coal seams in the walls). Same atlas layout as tls_mine.
 const TILESETS_BY_SCENE_V2: Dictionary[String, String] = {
 	"res://scenes/dungeon/mine/floor_2/": "res://resources/tilesets/tls_mine_f2.tres",
+	"res://scenes/dungeon/ruins/floor_2/": "res://resources/tilesets/tls_ruins_f2.tres",
+	"res://scenes/dungeon/ruins/floor_3/": "res://resources/tilesets/tls_ruins_f3.tres",
 }
 
 ## Small fire (coal furnace, Fire Altar): 4 frames played at FIRE_FPS by the code-drawn props.

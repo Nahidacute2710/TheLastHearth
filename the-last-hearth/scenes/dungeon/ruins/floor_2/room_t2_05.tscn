@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/watching_statue.tscn" id="3_watching_statue"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/silent_altar.gd" id="4_silent_altar"]
 
 [node name="RuinsRoom_T2_05" type="Node2D"]
@@ -19,7 +19,7 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Statue1" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Statue1" parent="Entities" instance=ExtResource("3_watching_statue")]
 position = Vector2(88, 156)
 
 [node name="Altar1" type="StaticBody2D" parent="Entities"]

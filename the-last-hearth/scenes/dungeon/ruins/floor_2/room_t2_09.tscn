@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="3_hollow_thrower"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/lesser_scribe.tscn" id="3_lesser_scribe"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="4_ore_vein"]
 
 [node name="RuinsRoom_T2_09" type="Node2D"]
@@ -19,7 +19,7 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Scribe1" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe1" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(136, 140)
 
 [node name="Brazier1" parent="Entities" instance=ExtResource("4_ore_vein")]

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="3_hollow_thrower"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="4_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/lesser_scribe.tscn" id="3_lesser_scribe"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/hollow_townsfolk.tscn" id="4_hollow_townsfolk"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="5_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="6_ember_coal"]
 [ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="7_tree_sap"]
@@ -22,10 +22,10 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Scribe1" parent="Entities" instance=ExtResource("3_hollow_thrower")]
+[node name="Scribe1" parent="Entities" instance=ExtResource("3_lesser_scribe")]
 position = Vector2(136, 140)
 
-[node name="Townsman1" parent="Entities" instance=ExtResource("4_hollow_miner")]
+[node name="Townsman1" parent="Entities" instance=ExtResource("4_hollow_townsfolk")]
 position = Vector2(232, 140)
 
 [node name="Chest1" type="StaticBody2D" parent="Entities"]

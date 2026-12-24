@@ -718,3 +718,10 @@ MEM_RUINS_3_BODY,"The first night the ash fell. Little Maren sees someone go dow
 The cellar door closes.","Đêm tro rơi lần đầu. Maren nhỏ thấy một người cầm đèn bước xuống cầu thang tầng hầm. Người ấy quay lại một lần.
 ""Đừng để lửa tắt, nhé.""
 Cửa hầm đóng."
+ENEMY_HOLLOW_TOWNSFOLK_NAME,Hollow Townsfolk,Dân Phố Rỗng
+ENEMY_SHIELD_GUARD_NAME,Shield Guard,Lính Gác Khiên
+ENEMY_DRIFT_LANTERN_NAME,Drifting Lantern,Đèn Rước Bay
+ENEMY_LESSER_SCRIBE_NAME,Lesser Scribe,Kẻ Chép Nhỏ
+ENEMY_WATCHING_STATUE_NAME,Watching Statue,Tượng Canh
+MAREN_HINT_STATUE,"It only moves when I'm not looking...","Nó chỉ đi khi mình không nhìn…"
+MAREN_HINT_SHIELD,"Nothing gets through from the front. He turns slowly, though...","Đánh trước mặt không ăn thua. Nhưng hắn quay chậm lắm…"

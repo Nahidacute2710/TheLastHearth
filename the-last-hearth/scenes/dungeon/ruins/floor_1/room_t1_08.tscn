@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="3_ore_vein"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="4_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/hollow_townsfolk.tscn" id="4_hollow_townsfolk"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/story_note.gd" id="5_story_note"]
 
 [node name="RuinsRoom_T1_08" type="Node2D"]
@@ -23,7 +23,7 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 [node name="Brazier1" parent="Entities" instance=ExtResource("3_ore_vein")]
 position = Vector2(72, 56)
 
-[node name="Townsman1" parent="Entities" instance=ExtResource("4_hollow_miner")]
+[node name="Townsman1" parent="Entities" instance=ExtResource("4_hollow_townsfolk")]
 position = Vector2(136, 124)
 
 [node name="Note1" type="StaticBody2D" parent="Entities"]

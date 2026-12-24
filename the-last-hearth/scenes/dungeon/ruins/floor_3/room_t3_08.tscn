@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/hollow_procession.tscn" id="3_hollow_procession"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/wall_reading.gd" id="4_wall_reading"]
 
 [node name="RuinsRoom_T3_08" type="Node2D"]
@@ -19,10 +19,10 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Procession1" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Procession1" parent="Entities" instance=ExtResource("3_hollow_procession")]
 position = Vector2(136, 92)
 
-[node name="Procession2" parent="Entities" instance=ExtResource("3_hollow_miner")]
+[node name="Procession2" parent="Entities" instance=ExtResource("3_hollow_procession")]
 position = Vector2(136, 172)
 
 [node name="Hint1" type="StaticBody2D" parent="Entities"]
