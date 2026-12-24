@@ -74,6 +74,7 @@ func test_the_stairs_of_2_13_end_the_demo_after_the_iron_key() -> void:
 	check(not tree.paused, "keep playing")
 	stairs.call("_use", player())
 	check_eq(int(MineTravel.next_floor), 3, "debug / full build: the stairs go down to floor 3 now")
+	await wait(0.8)  # let the fade finish before the scene is taken down
 
 
 func test_without_the_iron_key_the_stairs_just_go_down() -> void:

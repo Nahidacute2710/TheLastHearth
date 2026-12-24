@@ -155,11 +155,12 @@ func test_fog_hides_far_enemies_but_not_telegraphs_or_lit_rooms() -> void:
 	await tree.process_frame
 	await tree.process_frame
 	check(not miner.visible, "an enemy in the dark is hidden")
-	miner.call("_begin_windup")
+	miner.moves.start(miner.moves.moves[0])
 	await tree.process_frame
 	await tree.process_frame
 	check(miner.visible, "an enemy winding up shows through the fog")
 	check(miner.z_index > AshFog.FOG_Z, "drawn above the fog")
+	miner.moves.cancel()
 	miner.call("_change_state", Enemy.State.CHASE)
 	miner.velocity = Vector2.ZERO
 	fog.light_room(forest.call("get_room_rect_global", far_room))
