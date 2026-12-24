@@ -1,0 +1,114 @@
+class_name VaelRuins
+extends FixedDungeon
+## Vael Ruins (C6, docs/redesign/RUINS_DESIGN.md): the old capital in three fixed, hand-made floors
+## read from FloorData (rooms written by tools/gen_ruins_floors.py): the Procession Road, the Hall
+## of the Hearthkeepers and the Unfading Temple. Procession Lamps take the place of lifts. The
+## Hollow Celebrant waits in T3-11; behind him the Root Coal Road ends at a warm wall. Full build only.
+
+const FLOORS: Array[FloorData] = [
+	preload("res://data/floors/ruins_floor_1.tres"),
+	preload("res://data/floors/ruins_floor_2.tres"),
+	preload("res://data/floors/ruins_floor_3.tres"),
+]
+const VARIANT_SCENES: Dictionary[String, String] = {
+	"procession": "res://scenes/enemies/hollow_miner.tscn",
+	"lantern": "res://scenes/enemies/ash_wisp.tscn",
+	"statue": "res://scenes/enemies/hollow_miner.tscn",
+}
+const ARRIVAL_FLAG: StringName = &"hint_ruins_arrival"
+const TEXT_COLOR: Color = Color(1.0, 0.95, 0.8)
+const TEXT_TIME: float = 4.0
+
+## Variant seed of the next Ruins (0 = from the day). Read and cleared when a floor is built.
+static var next_seed: int = 0
+static var last_seed: int = 0
+## Debug (Alt+3): the next Ruins are floor 3 with Maren before the boss door.
+static var start_at_boss_gate: bool = false
+
+
+func _init() -> void:
+	super()
+	area_level_id = SceneRouter.RUINS
+
+
+func _ready() -> void:
+	super._ready()
+	if floor_number == 1 and not GameState.has_flag(ARRIVAL_FLAG):
+		GameState.set_flag(ARRIVAL_FLAG)
+		get_tree().create_timer(1.0, false).timeout.connect(_say_arrival)
+
+
+func _say_arrival() -> void:
+	if is_inside_tree() and is_instance_valid(_player):
+		WorldText.show_at(_player, _player.global_position + Vector2(0.0, -30.0), tr(&"MAREN_RUINS_ARRIVAL"), TEXT_COLOR, TEXT_TIME)
+
+
+func _ambient_place() -> AmbientFx.Place:
+	return AmbientFx.Place.RUINS
+
+
+func _floors() -> Array[FloorData]:
+	return FLOORS
+
+
+func _pop_travel_floor() -> int:
+	var wanted: int = MineTravel.next_ruins_floor
+	MineTravel.next_ruins_floor = 0
+	return wanted
+
+
+func _pop_seed() -> int:
+	var seed_value: int = next_seed
+	next_seed = 0
+	return seed_value
+
+
+func _boss_gate_requested() -> bool:
+	return start_at_boss_gate
+
+
+func _clear_boss_gate_request() -> void:
+	start_at_boss_gate = false
+
+
+func day_seed_for(day: int, floor_index: int) -> int:
+	return day_seed(day, floor_index)
+
+
+static func day_seed(day: int, floor_index: int) -> int:
+	return absi(hash("ruins:%d:%d" % [day, floor_index])) % 2147483646 + 1
+
+
+func _remember_seed(seed_value: int) -> void:
+	last_seed = seed_value
+
+
+## Below floor 1 the road home is gone: the entrance lamp takes its name (goals, bots).
+func _arrange_exit() -> void:
+	if floor_number == 1:
+		return
+	var path: Node = find_child("ExitPath", true, false)
+	if path != null:
+		path.free()
+	for child: Node in _entities.get_children():
+		if child is ProcessionLamp and (child as ProcessionLamp).room_id == floor_data.entrance:
+			child.name = "ExitPath"
+
+
+func _spawn_variant(kind: String, index: int) -> bool:
+	if not VARIANT_SCENES.has(kind) or index < 0:
+		return false
+	var node: Node2D = (load(VARIANT_SCENES[kind]) as PackedScene).instantiate() as Node2D
+	node.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(24, 0)
+	node.set_meta(&"room_index", index)
+	_entities.add_child(node)
+	return true
+
+
+## Every room scene of every floor (tests).
+static func all_room_scenes() -> Array[PackedScene]:
+	var scenes: Array[PackedScene] = []
+	for data: FloorData in FLOORS:
+		for room: RoomData in data.rooms:
+			scenes.append(room.scene)
+	return scenes

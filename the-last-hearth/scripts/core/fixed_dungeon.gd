@@ -22,6 +22,8 @@ const HOOK_RING_DEPTH: float = 40.0
 const VARIANT_CHANCE: float = 0.4
 ## Where Maren appears in the entrance room, in room pixels (the ladder of floor 1 is at (64, 32)).
 const ENTRANCE_SPOT: Vector2 = Vector2(64, 72)
+## Maren stands this far from a station she starts beside.
+const STATION_STEP: Vector2 = Vector2(0, 26)
 const LIFT_SPOT: Vector2 = Vector2(200, 76)
 
 ## Run memory: game + day it belongs to ("serial:day"), and the spawn keys gone today (all areas:
@@ -258,12 +260,24 @@ func _place_spawns() -> void:
 	var entrance: Rect2 = rooms[room_index_of(floor_data.entrance)]["rect"]
 	_set_spawn(SPAWN_ENTRANCE, entrance.position + ENTRANCE_SPOT)
 	_set_spawn(DEFAULT_SPAWN, entrance.position + ENTRANCE_SPOT)
-	_set_spawn(SPAWN_LIFT, entrance.position + LIFT_SPOT)
+	_set_spawn(SPAWN_LIFT, _station_spot(entrance.position + LIFT_SPOT))
 	var below: Vector2 = entrance.position + ENTRANCE_SPOT
 	for child: Node in _entities.get_children():
 		if child is MineStairs and (child as MineStairs).going_down:
 			below = (child as Node2D).position + Vector2(-28, 0)
 	_set_spawn(SPAWN_FROM_BELOW, below)
+
+
+## C6: beside the station of the room asked for (MineTravel.next_room), else `fallback`.
+func _station_spot(fallback: Vector2) -> Vector2:
+	var index: int = room_index_of(MineTravel.next_room) if MineTravel.next_room != &"" else -1
+	MineTravel.next_room = &""
+	if index < 0:
+		return fallback
+	for child: Node in _entities.get_children():
+		if child is ProcessionLamp and int(child.get_meta(&"room_index", -1)) == index:
+			return (child as Node2D).position + STATION_STEP
+	return fallback
 
 
 func _set_spawn(id: StringName, at: Vector2) -> void:

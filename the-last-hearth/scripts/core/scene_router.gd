@@ -6,6 +6,8 @@ const TAVERN: StringName = &"tavern"
 const DUNGEON: StringName = &"dungeon"
 ## R1: the Ash Forest (an expedition like the mine).
 const FOREST: StringName = &"forest"
+## C6: the Vael Ruins (full build only; opens after the Ash Antler and Hearth level 7).
+const RUINS: StringName = &"ruins"
 ## C1.6: debug-only arena to try weapons and skills (` key). Counts as an expedition (Warmth, skills).
 const TEST_ROOM: StringName = &"test_room"
 const FADE_DURATION: float = 0.25
@@ -14,6 +16,7 @@ const _LEVEL_PATHS: Dictionary[StringName, String] = {
 	TAVERN: "res://scenes/tavern/tavern_main_hall.tscn",
 	DUNGEON: "res://scenes/dungeon/abandoned_mine.tscn",
 	FOREST: "res://scenes/dungeon/ash_forest.tscn",
+	RUINS: "res://scenes/dungeon/ruins.tscn",
 	TEST_ROOM: "res://scenes/dungeon/test_room.tscn",
 }
 const _FADE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804, 1.0)

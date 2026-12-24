@@ -297,8 +297,8 @@ AREA_ABANDONED_MINE_DESC,"Coal, mushrooms and the Hollow under the tavern.","Tha
 AREA_ASH_FOREST,Ash Forest,Rừng Tro
 AREA_ASH_FOREST_DESC,"Wood, berries and fog. Take Ember Coal for the lanterns.","Gỗ, quả mọng và sương. Mang Than Hồng để thắp đèn."
 AREA_ASH_FOREST_LOCKED,The road is blocked. Defeat the Hollow Foreman first.,Đường còn bị chặn. Hạ Quản Đốc Rỗng trước đã.
-AREA_ASHEN_RUINS,Ashen Ruins,Tàn Tích
-AREA_ASHEN_RUINS_DESC,Nobody comes back from there. Not yet.,Chưa ai trở về từ đó. Chưa phải lúc.
+AREA_ASHEN_RUINS,Vael Ruins,Tàn Tích Vael
+AREA_ASHEN_RUINS_DESC,"The old capital under the ash. White stone, cold hearths.","Kinh đô cũ dưới lớp tro. Đá trắng, bếp lạnh."
 TOAST_AREA_UNLOCKED,New place on the map board: %s,Bảng bản đồ có nơi mới: %s
 BUFF_FOG_VISION,+%d tiles of sight in the Ash Fog,Nhìn xa thêm %d ô trong Sương Tro
 PROMPT_LIGHT_LANTERN,Light the lantern (1 Ember Coal),Thắp đèn (1 Than Hồng)
@@ -631,3 +631,90 @@ TOAST_STAFF_DELIVERED,%s brought %s.,%s mang về %s.
 TOAST_STAFF_COOKED,%s cooked %s.,%s nấu sẵn %s.
 TOAST_STAFF_SERVED,%s brings %s to %s (+%d gold),%s bưng %s cho %s (+%d vàng)
 TOAST_STAFF_BOARD,Someone pinned notices on a board by the tavern door.,Có ai đó dán giấy lên tấm bảng cạnh cửa quán.
+PROMPT_LEAVE_RUINS,Go back to the tavern,Về quán
+PROMPT_PROCESSION_LAMP,Procession lamp,Đèn Rước
+PROMPT_READ,Look closer,Xem kỹ
+PROMPT_TURN_STATUE,Turn the statue,Xoay tượng
+PROMPT_TURN_MIRROR,Turn the mirror,Xoay gương
+PROMPT_TAKE_LETTER,Take the letter stone,Nhặt viên đá chữ
+PROMPT_PLACE_LETTER,Put the letter back,Đặt chữ vào tên
+TOAST_LAMP_NONE,No other lamp burns along the road yet. Light one further in.,Dọc đường rước chưa có đèn nào khác cháy. Hãy thắp một cây đèn ở sâu hơn.
+TOAST_LAMP_LIT,The lamp catches. You can start from here from now on.,Đèn bén lửa rồi. Từ giờ có thể bắt đầu từ đây.
+TOAST_NEED_LETTER,The first letter is gone. A letter stone would fit here.,Chữ đầu mất rồi. Cần một viên đá chữ đặt vào đây.
+TOAST_LAST_NAME,No stone on this floor fits the last name.,Không viên đá nào ở đây khớp với cái tên cuối.
+TOAST_LAST_NAME_LIT,The badge grows warm. The last line lights up: Y—.,Tấm huy hiệu ấm lên. Dòng cuối sáng: Y—.
+ITEM_KEY_HEARTHKEEPERS,Bronze Hearthkeeper Key,Chìa Đồng của Hội
+ITEM_KEY_GUILD_SEAL,Hearthkeepers' Seal,Ấn Hội
+ITEM_KEY_STOREROOM,Storeroom Key,Chìa Kho
+ITEM_KEY_TEMPLE,Temple Key,Chìa Đền
+ITEM_KEY_TEMPLE_STORE,Temple Store Key,Chìa Kho Đền
+ITEM_BLUEPRINT3_PICKAXE,Old forge plan: Rusty Pickaxe,Bản vẽ cũ: Cuốc Chim
+ITEM_BLUEPRINT3_CLEAVER,Old forge plan: Kitchen Cleaver,Bản vẽ cũ: Dao Phay Bếp
+ITEM_BLUEPRINT3_HAMMER,Old forge plan: Smith's Hammer,Bản vẽ cũ: Búa Thợ Rèn
+ITEM_BLUEPRINT3_AXE,Old forge plan: Woodcutter's Axe,Bản vẽ cũ: Rìu Tiều Phu
+MINIBOSS_GUARD_CAPTAIN,Hollow Guard-Captain,Đội Trưởng Cấm Vệ Rỗng
+MINIBOSS_NAME_SCRIBE,The Name-Scribe,Kẻ Chép Tên
+MINIBOSS_TORCHBEARER,The Torchbearer,Người Rước Đuốc
+MAREN_RUINS_ARRIVAL,The ash lies here like snow. Nobody has walked on it.,Tro ở đây dày như tuyết. Chưa ai bước lên cả.
+RUINS_READ_GATE,"A notice board. Rain and ash ate the paper. Only one line still stands: ""Tonight every hearth in the city goes out.""","Một tấm bảng tin. Mưa và tro đã ăn hết giấy. Chỉ còn một dòng: ""Đêm nay mọi bếp lửa trong thành đều tắt."""
+RUINS_READ_FURNACE,"Carved around the cold furnace: ""A keeper of the fire never turns their back on the fire.""","Khắc quanh lò lạnh: ""Người giữ lửa không bao giờ quay lưng với lửa."""
+RUINS_READ_ODD_STATUE,Except the one who forgot their name.,Trừ người đã quên tên mình.
+RUINS_READ_PORTRAITS_HIDDEN,"A row of portraits. Ash covers every face, and something was signed below them. The ink is gone.","Một dãy chân dung. Tro phủ kín mọi gương mặt, bên dưới từng có chữ ký. Mực đã mất."
+RUINS_READ_PORTRAITS,"Under the ash the signatures glow: ""Torin."" ""Bess."" Nobody painted the faces back.","Dưới lớp tro, chữ ký hiện lên: ""Torin."" ""Bess."" Không ai vẽ lại gương mặt họ."
+RUINS_READ_ROLLCALL,"The roll call of the long table. Most lines are eaten. ""Caspar, late again."" ""Maela, brings the bread.""","Sổ điểm danh bên bàn ăn dài. Phần lớn đã bị ăn mất. ""Caspar, lại đến muộn."" ""Maela, mang bánh mì."""
+RUINS_READ_SCHOOL,"A pupil's slate. Someone practised one word all the way down: ""Hale. Hale. Hale."" In the corner, small, another hand drew a Y.","Bảng tập viết của học trò. Ai đó tập một chữ từ trên xuống dưới: ""Hale. Hale. Hale."" Ở góc, nhỏ xíu, một nét chữ khác viết chữ Y."
+RUINS_READ_ROOT_COAL,"A lump of Root Coal, cracked through. Too big to carry. It is still warm in the middle.",Một khối Than Gốc nứt đôi. Quá lớn để mang đi. Ở giữa nó vẫn còn ấm.
+RUINS_READ_SCRATCHED,"Names were carved here from floor to ceiling. Someone scratched out every one. The marks are deep, and they all start from the outside, as if the wall had many hands.","Tên khắc kín từ sàn tới trần. Ai đó đã cào nát từng cái. Vết cào rất sâu, và cái nào cũng bắt đầu từ mép ngoài, như thể có rất nhiều bàn tay."
+RUINS_READ_CRADLE,"A small stone cradle, here, of all places. A rhyme runs around its edge:
+""Black coal for the long night,
+Dry leaf for the short day,
+Thick sap for those who go,
+Small flame for those who stay.""","Một cái nôi đá nhỏ, lại nằm ở nơi này. Quanh vành nôi khắc bài đồng dao:
+""Than đen cho đêm dài,
+Lá khô cho ngày ngắn,
+Nhựa đặc cho người đi,
+Lửa nhỏ cho người ở."""
+RUINS_READ_WARM_WALL,"The tunnel ends at a warm stone wall. A lamp hook is carved into it, the same as the one on the tavern door. In the middle there is a lock shaped like a flame. It does not open from this side.
+""This stone is warm... like the spot at the foot of the cellar stairs.""","Đường hầm dừng ở một bức tường đá ấm. Trên đá khắc dấu móc đèn, giống cái trên cửa quán. Ở giữa là một ổ khóa hình ngọn lửa. Nó không mở được từ phía này.
+""Đá này ấm... giống chỗ dưới chân cầu thang hầm quán."""
+LETTER_RUINS_OPEN,"The capital is still there, under the ash. Do not read aloud the names you see on the walls.","Kinh đô vẫn còn đó, dưới tro. Đừng đọc to những cái tên cô thấy trên tường."
+DOC_RUINS_PROCLAMATION,Hearthkeepers' Proclamation,Bản Tin Hội
+DOC_RUINS_PROCLAMATION_BODY,"""On the night of the new moon, the whole capital puts out its hearths. Only one flame will burn. Whoever brings their name to the circle will be remembered forever.""","""Đêm trăng non, toàn kinh đô tắt mọi bếp lửa. Chỉ một ngọn sẽ cháy. Ai mang tên mình tới vòng lễ sẽ được nhớ mãi."""
+DOC_HEARTHKEEPER_ROSTER,Roster of the Hearthkeepers,Danh Sách Người Giữ Lửa
+DOC_HEARTHKEEPER_ROSTER_BODY,"""Torin, first fire. Maela, bread fire. Bess, night fire. Caspar, gate fire. Hale, school fire.
+Y—, pupil, minds the west hearth. Will not attend the rite.""
+Not attending... So someone did not step in.","""Torin, lò chính. Maela, lò bánh. Bess, lò đêm. Caspar, lò cổng. Hale, lò trường.
+Y—, học trò, canh lò phía tây. Không dự lễ.""
+Không dự lễ... Vậy là có người đã không bước vào."
+DOC_SCRIBE_LAST_PAGE,The Scribe's Last Page,Trang Cuối Của Kẻ Chép
+DOC_SCRIBE_LAST_PAGE_BODY,"The list of those who came. The letters grow larger, then they are only circles.
+""I wrote their names down so the fire would remember for us. The fire does not remember. The fire eats.""","Danh sách người dự lễ. Nét chữ to dần, rồi chỉ còn những vòng tròn.
+""Tôi chép tên họ để lửa nhớ hộ. Lửa không nhớ. Lửa ăn."""
+DOC_RITE_ORDER,Order of the Rite,Thứ Tự Nghi Lễ
+DOC_RITE_ORDER_BODY,"""Coal, Leaf, Sap, Flame. In that order, call the names of those who attend into the fire.""
+In the margin, another hand: ""They will not come out.""","""Than, Lá, Nhựa, Lửa. Gọi tên người dự lễ vào lửa theo thứ tự ấy.""
+Ở lề, một nét chữ khác: ""Họ sẽ không ra."""
+DOC_RUINS_LETTER_Y,A Letter Never Sent,Lá Thư Không Gửi
+DOC_RUINS_LETTER_Y_BODY,"""I am the only one who did not step into the circle. I picked up the scrap of fire that was left and carried it far away, to a road with an inn. If anyone reads this letter here, my fire is still burning.
+— Y.""","""Tôi là người duy nhất không bước vào vòng. Tôi đã nhặt mẩu lửa còn lại và mang đi thật xa, tới một con đường có quán trọ. Nếu ai đọc được thư này ở đây, nghĩa là lửa của tôi vẫn còn.
+— Y."""
+RELIC_RUINS_LAMPHOOK,Iron Lamp Hook,Móc Đèn Sắt
+RELIC_RUINS_LAMPHOOK_BODY,"The same hook as on the tavern door, newer than the one in the mine.
+""Someone here hung their lamps exactly the way we do at the inn.""","Cùng kiểu móc trên cửa quán, mới hơn cái ở mỏ.
+""Ai đó ở đây treo đèn giống hệt cách treo ở quán."""
+RELIC_RUINS_BADGE,Pupil's Badge,Huy Hiệu Học Trò
+RELIC_RUINS_BADGE_BODY,"A flame inside a circle. On the back, one letter: ""Y.""
+""I have held this before. A long time ago. At the inn.""","Ngọn lửa trong vòng tròn. Mặt sau khắc một chữ: ""Y.""
+""Mình đã cầm thứ này rồi. Lâu lắm rồi. Trong quán."""
+MEM_RUINS_1,Memory: The Wooden Box,Ký Ức: Chiếc Hộp Gỗ
+MEM_RUINS_1_BODY,"Little Maren rummages through a wooden box at the inn and finds a badge shaped like a flame. A hand takes it back, gently.
+""That belongs to someone I used to be.""","Maren nhỏ lục chiếc hộp gỗ trong quán, thấy một tấm huy hiệu hình ngọn lửa. Một bàn tay lấy lại, nhẹ nhàng.
+""Cái đó là của người tôi từng là."""
+MEM_RUINS_2,Memory: The Counting Rhyme,Ký Ức: Bài Đếm
+MEM_RUINS_2_BODY,"Little Maren sits by the hearth. Someone teaches her a rhyme, ""black coal for the long night..."", and says it must be sung in the right order, ""or the fire gets cross"". Maren laughs and sings it wrong. The other one laughs too.","Maren nhỏ ngồi cạnh lò. Ai đó dạy bài đồng dao ""than đen cho đêm dài..."" và bảo phải hát đúng thứ tự, ""không thì lửa giận"". Maren cười, hát sai. Người kia cũng cười."
+MEM_RUINS_3,Memory: The Cellar Stairs,Ký Ức: Cầu Thang Hầm
+MEM_RUINS_3_BODY,"The first night the ash fell. Little Maren sees someone go down the cellar stairs with a lamp. They turn around once.
+""Don't let the fire go out, all right?""
+The cellar door closes.","Đêm tro rơi lần đầu. Maren nhỏ thấy một người cầm đèn bước xuống cầu thang tầng hầm. Người ấy quay lại một lần.
+""Đừng để lửa tắt, nhé.""
+Cửa hầm đóng."

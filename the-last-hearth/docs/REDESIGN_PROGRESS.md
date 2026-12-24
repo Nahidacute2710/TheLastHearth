@@ -55,6 +55,12 @@
 | C5.2 Mini-boss rừng + Lão Gạc Tro 3 pha | ✅ | xem git log | Sói Đầu Đàn Mắt Tro (R1-10, 70 máu, vòng vây sói), Gốc Rễ Cổ Thụ (R2-10, 100, tim rễ + đường rễ đuổi), Đom Đóm Mẹ (R3-06, 84, tách 5 đốm có lõi trắng): pha 2 ở 50 %, đòn giả không lóe. Lão Gạc Tro 290 máu, 3 pha vòng lặp: đèn lồng (gầm tắt 2 đèn → thắp lại → gạc tối, ≥ 4 tắt → Gạc Rực), cây khô (dụ Húc vào cây → choáng), vòng lửa (lăn qua / đứng đảo đèn → mất giáp; trúng → Hơi Ấm đóng băng). 18 âm báo tạm mới. Bot boss thường: mini-boss 2/3, 2/3, 3/3 (≤ 3 lượt), Lão Gạc 3/6 (≤ 5 lượt, trận thắng 82–86 s) |
 | C5.3 Đồ cốt truyện rừng | ✅ | xem git log | 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng vào Sổ Ký Ức (17 trang); mẩu thư ký "Y." và hố tro dời sang hốc 3-R / 3-P của Mỏ tầng 3 (không sửa demo tầng 1–2). Bot chơi thử đi rừng cố định (cổng, rương, câu đố đèn lồng/nhựa/ánh trăng, lửa trại, mini-boss) |
 
+## C6 — Khu 3 Tàn Tích (đang làm từ 2026-12-24)
+
+| Mốc | Trạng thái | Commit | Ghi chú |
+|---|---|---|---|
+| C6.1 Khung khu | ✅ | xem git log | 3 tầng 13+1 / 13+1 / 12+1 phòng (`tools/gen_ruins_floors.py` → `data/floors/ruins_floor_N.tres`); mở sau Lão Gạc + lửa 7 kèm thư; Đèn Rước; câu đố Tượng Hướng Lửa, Sổ Tên, Gương Lửa, Bài Đếm; 10 trang Sổ Ký Ức; phím Alt+1…0 |
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
@@ -72,3 +78,4 @@
 | 2026-12-12 | C3.4 xong, C3 chờ chơi thử |
 | 2026-12-17 | C5.1 xong (Rừng Tro cố định 3 tầng) |
 | 2026-12-17 | C5.2 + C5.3 xong, hết C5; dừng chờ chơi thử |
+| 2026-12-24 | C6.1 xong (khung Tàn Tích) |

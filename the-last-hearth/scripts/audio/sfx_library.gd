@@ -20,6 +20,7 @@ const IDS: Array[StringName] = [
 	&"furnace_alarm",
 	&"alpha_howl", &"alpha_whimper", &"alpha_snarl", &"heart_glow", &"root_retreat", &"wisp_split", &"wisp_puff", &"wisp_spit", &"wisp_recall", &"wisp_dim", &"wisp_merge", &"lantern_snuff", &"lantern_relight", &"tree_fall", &"antler_ring", &"antler_dim", &"antler_blaze", &"antler_stomp",
 	&"hit_pickaxe", &"hit_cleaver", &"hit_hammer", &"hit_axe", &"hit_pickaxe_armored", &"hit_cleaver_armored", &"hit_hammer_armored", &"hit_axe_armored", &"enemy_ash", &"player_hurt", &"heartbeat", &"pickup_ore", &"pickup_wood", &"pickup_soft", &"pickup_quest",
+	&"statue_scrape", &"name_whisper", &"rite_note_coal", &"rite_note_leaf", &"rite_note_sap", &"rite_note_flame",
 ]
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}

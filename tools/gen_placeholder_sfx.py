@@ -1109,6 +1109,31 @@ def memory_mote(rng):
     return out
 
 
+def statue_scrape(rng):
+    # Stone on stone: slow, grainy, low.
+    length = 0.5
+    raw = lowpass(render(length, lambda t: noise(rng)), 0.12)
+    return [s * (0.55 + 0.45 * math.sin(2 * math.pi * 23 * i / RATE)) * envelope(i / RATE, length, 0.04, 0.15) * 1.6
+            for i, s in enumerate(raw)]
+
+
+def name_whisper(rng):
+    # A breath with a soft falling voice inside: someone calls a name very quietly.
+    length = 0.7
+    breath = lowpass(render(length, lambda t: noise(rng)), 0.3)
+    return [(s * 0.35 + 0.16 * math.sin(2 * math.pi * (330 - 60 * i / RATE) * i / RATE)) * envelope(i / RATE, length, 0.12, 0.4) * 0.8
+            for i, s in enumerate(breath)]
+
+
+def rite_note(freq):
+    """One note of the counting rhyme: a struck stone bell (four clearly different pitches)."""
+    def make(rng):
+        length = 0.75
+        return [(0.5 * math.sin(2 * math.pi * freq * t) * math.exp(-4 * t) + 0.2 * math.sin(2 * math.pi * freq * 2.76 * t) * math.exp(-9 * t))
+                * envelope(t, length, 0.003, 0.2) for t in (i / RATE for i in range(int(length * RATE)))]
+    return make
+
+
 SOUNDS = {
     "swing": swing,
     "hit": hit,
@@ -1238,6 +1263,12 @@ SOUNDS = {
     "impact_heavy_high": impact_heavy_high,
     "boss_phase": boss_phase,
     "memory_mote": memory_mote,
+    "statue_scrape": statue_scrape,
+    "name_whisper": name_whisper,
+    "rite_note_coal": rite_note(262),
+    "rite_note_leaf": rite_note(330),
+    "rite_note_sap": rite_note(440),
+    "rite_note_flame": rite_note(587),
 }
 
 

@@ -129,6 +129,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_impact_heavy_high_placeholder.wav" id="127_impact_heavy_high"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_boss_phase_placeholder.wav" id="128_boss_phase"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_memory_mote_placeholder.wav" id="129_memory_mote"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_statue_scrape_placeholder.wav" id="130_statue_scrape"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_name_whisper_placeholder.wav" id="131_name_whisper"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_coal_placeholder.wav" id="132_rite_note_coal"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_leaf_placeholder.wav" id="133_rite_note_leaf"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_sap_placeholder.wav" id="134_rite_note_sap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_flame_placeholder.wav" id="135_rite_note_flame"]
 
 [resource]
 script = ExtResource("1_script")
@@ -260,7 +266,13 @@ sounds = Dictionary[StringName, AudioStream]({
 &"impact_heavy_low": ExtResource("126_impact_heavy_low"),
 &"impact_heavy_high": ExtResource("127_impact_heavy_high"),
 &"boss_phase": ExtResource("128_boss_phase"),
-&"memory_mote": ExtResource("129_memory_mote")
+&"memory_mote": ExtResource("129_memory_mote"),
+&"statue_scrape": ExtResource("130_statue_scrape"),
+&"name_whisper": ExtResource("131_name_whisper"),
+&"rite_note_coal": ExtResource("132_rite_note_coal"),
+&"rite_note_leaf": ExtResource("133_rite_note_leaf"),
+&"rite_note_sap": ExtResource("134_rite_note_sap"),
+&"rite_note_flame": ExtResource("135_rite_note_flame")
 })
 volume_db = Dictionary[StringName, float]({
 &"memory_mote": -8.0

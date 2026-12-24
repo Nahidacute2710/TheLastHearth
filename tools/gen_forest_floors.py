@@ -22,6 +22,8 @@ import gen_mine_floors as mine  # noqa: E402  (gd, tile_bytes, Ext, prop_value)
 ROOT = mine.ROOT
 W, H, T = mine.W, mine.H, mine.T
 TILESET = "res://resources/tilesets/forest_placeholder_tileset.tres"
+# Folder / file / node prefix of the area (tools/gen_ruins_floors.py reuses the writers below).
+AREA = "forest"
 
 BASES = {
     "trail": [
@@ -352,7 +354,7 @@ def write_room(floor, room_id, base, marks, props):
             (walls if ch == "#" else floor_cells).append((x, y, 1 if ch == "#" else 0))
             if ch in ENTITY_SCENES:
                 entities.append((ch, x, y))
-    body = ['[node name="ForestRoom_%s" type="Node2D"]' % room_id.replace("-", "_"),
+    body = ['[node name="%sRoom_%s" type="Node2D"]' % (AREA.capitalize(), room_id.replace("-", "_")),
             'script = %s' % ext.ref("res://scenes/dungeon/mine_room.gd"), 'room_id = &"%s"' % room_id, '',
             '[node name="Floor" type="TileMapLayer" parent="."]', 'tile_map_data = PackedByteArray(%s)' % mine.tile_bytes(floor_cells),
             'tile_set = %s' % ext.ref(TILESET), '',
@@ -381,12 +383,12 @@ def write_room(floor, room_id, base, marks, props):
             body.append('%s = %s' % (key, text))
         body.append('')
     lines = ['[gd_scene format=3]', ''] + ext.header() + [''] + body
-    out_dir = os.path.join(ROOT, "scenes", "dungeon", "forest", "floor_%d" % floor)
+    out_dir = os.path.join(ROOT, "scenes", "dungeon", AREA, "floor_%d" % floor)
     os.makedirs(out_dir, exist_ok=True)
     path = "room_%s.tscn" % room_id.replace("-", "_").lower()
     with open(os.path.join(out_dir, path), "w", newline="\n") as f:
         f.write("\n".join(lines))
-    return "res://scenes/dungeon/forest/floor_%d/%s" % (floor, path)
+    return "res://scenes/dungeon/%s/floor_%d/%s" % (AREA, floor, path)
 
 
 def write_floor(number, data):
@@ -427,7 +429,7 @@ def write_floor(number, data):
             'key_sources = Dictionary[StringName, StringName]({%s})' % sources, '']
     lines = ['[gd_resource type="Resource" script_class="FloorData" format=3]', ''] + ext.header() + [''] + subs + tail
     out_dir = os.path.join(ROOT, "data", "floors")
-    with open(os.path.join(out_dir, "forest_floor_%d.tres" % number), "w", newline="\n") as f:
+    with open(os.path.join(out_dir, "%s_floor_%d.tres" % (AREA, number)), "w", newline="\n") as f:
         f.write("\n".join(lines))
 
 

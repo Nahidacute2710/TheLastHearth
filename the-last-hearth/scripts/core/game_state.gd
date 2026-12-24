@@ -20,6 +20,13 @@ const INTRO_LETTER: StringName = &"LETTER_INTRO"
 const DEMO_END_HEARTH_LEVEL: int = 4
 ## R0: area unlocked by the first Hollow Foreman kill.
 const FOREST_AREA: StringName = &"ash_forest"
+## C6: the Vael Ruins open once the Ash Antler fell AND the Hearth Flame reached this level.
+const RUINS_AREA: StringName = &"ashen_ruins"
+const RUINS_HEARTH_LEVEL: int = 7
+## The unsigned letter that falls out of the hearth when they open.
+const RUINS_LETTER: StringName = &"LETTER_RUINS_OPEN"
+## World flag set by the first Hollow Celebrant kill (opens the Root Coal Road, T3-12).
+const CELEBRANT_FLAG: StringName = &"celebrant_down"
 const EMBER_COAL_ID: StringName = &"ember_coal"
 const DEMO_END_FLAG: StringName = &"demo_end_seen"
 ## C4 (MIGRATION.md §6): the demo goal = the Hollow Demolisher beaten (Iron Key) and the stairs of
@@ -318,6 +325,7 @@ func kindle_hearth(free: bool = false) -> bool:
 		world.set_flag(Unlocks.NEW_SKILL)
 	if next.letter_key != &"" and not hearth_letters.has(next.letter_key):
 		hearth_letters.append(next.letter_key)
+	open_ruins_if_ready()
 	EventBus.hearth_level_changed.emit(hearth_level)
 	EventBus.hearth_kindled.emit(hearth_level)
 	EventBus.autosave_requested.emit()
@@ -589,8 +597,30 @@ func record_antler_kill(letter_key: StringName) -> bool:
 	antler_defeated = true
 	if first and letter_key != &"" and not hearth_letters.has(letter_key):
 		hearth_letters.append(letter_key)
+	open_ruins_if_ready()
 	EventBus.antler_defeated.emit(first)
 	return first
+
+
+## C6 (RUINS_DESIGN §1.1): the Ruins appear on the map board after the Ash Antler and Hearth level 7,
+## with an unsigned letter from the hearth. Never in the exported demo. Returns true when they open now.
+func open_ruins_if_ready(notify: bool = true) -> bool:
+	if not antler_defeated or hearth_level < RUINS_HEARTH_LEVEL or is_demo_build():
+		return false
+	if not hearth_letters.has(RUINS_LETTER):
+		hearth_letters.append(RUINS_LETTER)
+	return unlock_area(RUINS_AREA, notify)
+
+
+## C6: counts a Hollow Celebrant kill (world flag, saved with the others). True for the first one.
+func record_celebrant_kill() -> bool:
+	return world.set_flag(CELEBRANT_FLAG)
+
+
+## C6 (RUINS_DESIGN §7.2): the skill was awakened at the Fire Altar (one more way to use it on the
+## road, never more damage). Kept as world flag `awake_<skill>`.
+func is_skill_awakened(id: StringName) -> bool:
+	return world.has(StringName("awake_" + String(id)))
 
 
 ## True when content tied to the area id (ItemData/RecipeData.requires_area) is offered: &"" or unlocked.

@@ -116,6 +116,8 @@ static func decode(gs: Node, data: Dictionary) -> void:
 	for letter: StringName in gs.HEARTH_TABLE.letters_up_to(gs.hearth_level):
 		if not gs.hearth_letters.has(letter):
 			gs.hearth_letters.append(letter)
+	# Saves from before C6 may already meet the Ruins' conditions.
+	gs.open_ruins_if_ready(false)
 
 
 static func _ids_to_dict(values: Dictionary) -> Dictionary:

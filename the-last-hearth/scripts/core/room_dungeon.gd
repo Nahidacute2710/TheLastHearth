@@ -53,8 +53,12 @@ func _ready() -> void:
 ## VFX batch V7: drifting ash layers (and Mine drips / Forest mist) over the whole level.
 func _add_ambient() -> void:
 	var ambient: AmbientFx = AmbientFx.new()
-	ambient.place = AmbientFx.Place.FOREST if self is AshForest else AmbientFx.Place.MINE
+	ambient.place = _ambient_place()
 	add_child(ambient)
+
+
+func _ambient_place() -> AmbientFx.Place:
+	return AmbientFx.Place.MINE
 
 
 func get_walls() -> TileMapLayer:
@@ -222,6 +226,8 @@ func _setup_boss() -> void:
 		boss_gate.position = centre + Vector2(direction) * (half - Vector2(TILE_SIZE, TILE_SIZE) * 0.5)
 		boss_gate.rotation = Vector2(direction).angle()
 		_entities.add_child(boss_gate)
+		# C6: only the way in (the first link) warns; the Ruins go on behind their boss.
+		break
 
 
 ## Opens the border wall of room `index` on side `direction` (a door 4 tiles wide, centred).

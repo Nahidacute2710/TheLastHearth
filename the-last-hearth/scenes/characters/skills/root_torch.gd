@@ -41,6 +41,7 @@ var _light: PointLight2D = null
 var _spark_left: float = 0.0
 
 func _ready() -> void:
+	add_to_group(&"root_torches")
 	z_index = AshFog.ABOVE_FOG_Z
 	Vfx.make_emissive(self)
 	_area = CombatArea.make_area(fire_radius)

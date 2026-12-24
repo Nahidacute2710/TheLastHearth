@@ -8,12 +8,14 @@ extends CanvasModulate
 ## (Vfx.make_unshaded), so this modulate does not darken them. A boss SceneTint takes over the
 ## modulate while it lasts (its colour already includes this ambient).
 
-enum Place { MINE, FOREST, TAVERN }
+enum Place { MINE, FOREST, TAVERN, RUINS }
 
 ## [normal, brighter] ambient per place 🧪.
 const AMBIENT: Dictionary = {
 	Place.MINE: [Color(0.44, 0.49, 0.64), Color(0.7, 0.74, 0.86)],  # +15 % after S1 review (🧪)
 	Place.FOREST: [Color(0.44, 0.46, 0.55), Color(0.66, 0.68, 0.76)],
+	# White stone under a dead sky: a little lighter than the Mine, colder than the Forest 🧪.
+	Place.RUINS: [Color(0.47, 0.51, 0.63), Color(0.7, 0.74, 0.84)],
 	Place.TAVERN: [Color(0.86, 0.74, 0.62), Color(0.96, 0.88, 0.8)],
 }
 ## Maren's hip lantern: warm light of at least 96 px around her (owner's spec: ≥ 96 px).
@@ -47,6 +49,8 @@ static func place_of(level: Node) -> Place:
 	var path: String = level.scene_file_path if level != null else ""
 	if path.contains("forest"):
 		return Place.FOREST
+	if path.contains("ruins"):
+		return Place.RUINS
 	if path.contains("/tavern/"):
 		return Place.TAVERN
 	return Place.MINE

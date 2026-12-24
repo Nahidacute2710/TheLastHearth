@@ -32,6 +32,10 @@ func _init() -> void:
 	area_level_id = SceneRouter.FOREST
 
 
+func _ambient_place() -> AmbientFx.Place:
+	return AmbientFx.Place.FOREST
+
+
 func get_fog() -> AshFog:
 	return _fog
 

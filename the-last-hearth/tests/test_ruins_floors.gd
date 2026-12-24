@@ -1,0 +1,316 @@
+extends "res://tests/test_case.gd"
+## C6.1: the fixed Vael Ruins (docs/redesign/RUINS_DESIGN.md §1-4): how they open, three hand-made
+## floors, gates and keys, the statue / name / mirror / rhyme puzzles, Procession Lamps, run memory.
+
+const RuinsScript: GDScript = preload("res://scenes/dungeon/ruins.gd")
+const RUINS: String = "res://data/areas/ashen_ruins.tres"
+const SKILL_IDS: Array[StringName] = [&"coal_blast", &"ash_step", &"fire_eye", &"chain_hook", &"coal_bridge", &"root_torch"]
+
+
+func _state() -> Node:
+	return tree.root.get_node("GameState")
+
+
+func _world() -> WorldFlags:
+	return _state().get("world") as WorldFlags
+
+
+func _toasts() -> PackedStringArray:
+	return main.find_child("Toast", true, false).call("get_messages")
+
+
+func _enter(number: int, clear: bool = true, spawn: StringName = &"entrance") -> VaelRuins:
+	if main == null:
+		await start_main()
+	TranslationServer.set_locale("en")
+	_state().call("unlock_area", &"ashen_ruins", false)
+	MineTravel.next_ruins_floor = number
+	router().call("go_to", &"ruins", spawn)
+	await wait(0.8)
+	if clear:
+		for enemy: Node in tree.get_nodes_in_group(&"enemies"):
+			if enemy.has_meta(&"mini_boss") or enemy.is_in_group(&"bosses"):
+				continue
+			enemy.remove_from_group(&"enemies")
+			enemy.queue_free()
+	await wait_physics(2)
+	return level() as VaelRuins
+
+
+func _entity(ruins: VaelRuins, script_class: String, room_id: StringName) -> Node2D:
+	var index: int = ruins.room_index_of(room_id)
+	for node: Node in ruins.find_children("*", script_class, true, false):
+		if int(ruins.room_index_at((node as Node2D).global_position)) == index:
+			return node as Node2D
+	return null
+
+
+func _gate(ruins: VaelRuins, a: StringName, b: StringName) -> Node2D:
+	return ruins.doorway_nodes.get(ruins.floor_data.link_between(a, b)) as Node2D
+
+
+func _alt(key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.alt_pressed = true
+	event.pressed = true
+	main.find_child("RuinsDebugTools", true, false).call("_unhandled_key_input", event)
+
+
+# --- opening ---------------------------------------------------------------------------------------
+
+func test_ruins_open_after_the_antler_and_hearth_seven_only() -> void:
+	await start_main()
+	var area: AreaData = load(RUINS)
+	_state().call("unlock_area", &"ash_forest", false)
+	while int(_state().get("hearth_level")) < 7:
+		_state().call("kindle_hearth", true)
+	check(not _state().call("is_area_unlocked", area), "hearth 7 alone does not open them")
+	check(not (_state().get("hearth_letters") as Array).has(&"LETTER_RUINS_OPEN"), "no letter yet")
+	_state().call("record_antler_kill", &"")
+	check(_state().call("is_area_unlocked", area), "the Ash Antler falls too: open")
+	check((_state().get("hearth_letters") as Array).has(&"LETTER_RUINS_OPEN"), "the unsigned letter fell out of the hearth")
+	check(_toasts()[_toasts().size() - 1].contains(tr(&"AREA_ASHEN_RUINS")), "a toast names the new place")
+	player().global_position = Vector2(480, 440)
+	player().reset_physics_interpolation()
+	await wait_physics(5)
+	await tap(&"interact")
+	await wait_physics(2)
+	var panel: Node = main.find_child("MapPanel", true, false)
+	check_eq(panel.call("get_row_count"), 3, "mine, forest and ruins on the board")
+	check(panel.call("is_button_enabled", 2), "the Ruins can be chosen")
+	panel.call("press_button", 2)
+	await wait(0.8)
+	check_eq(router().get("current_level_id"), &"ruins", "the board leads there")
+	check(main.find_child("HUD", true, false).visible, "HUD shown in the Ruins")
+	check(router().call("in_expedition"), "the usual expedition rules hold")
+
+
+func test_the_other_order_and_old_saves_open_them_too() -> void:
+	await start_main()
+	_state().call("unlock_area", &"ash_forest", false)
+	_state().call("record_antler_kill", &"")
+	check(not _state().call("is_area_id_unlocked", &"ashen_ruins"), "the Antler alone does not open them")
+	while int(_state().get("hearth_level")) < 7:
+		_state().call("kindle_hearth", true)
+	check(_state().call("is_area_id_unlocked", &"ashen_ruins"), "then hearth 7: open")
+	var saved: Dictionary = GameStateCodec.encode(_state())
+	(saved["unlocked_areas"] as Array).erase("ashen_ruins")
+	(saved["hearth_letters"] as Array).erase("LETTER_RUINS_OPEN")
+	_state().call("start_new_game")
+	GameStateCodec.decode(_state(), saved)
+	check(_state().call("is_area_id_unlocked", &"ashen_ruins"), "a save from before C6 with both done opens them on load")
+
+
+# --- data and graph ------------------------------------------------------------------------------
+
+func test_ruins_floor_data_is_consistent() -> void:
+	var expected: Array[int] = [14, 14, 13]
+	var lamps: Array = []
+	for i: int in 3:
+		var data: FloorData = VaelRuins.FLOORS[i]
+		check_eq(data.number, i + 1, "floor number")
+		check_eq(data.rooms.size(), expected[i], "ruins floor %d rooms" % (i + 1))
+		var secrets: int = 0
+		for room: RoomData in data.rooms:
+			check(String(room.id).begins_with("T%d-" % (i + 1)), "%s: ruins room id" % room.id)
+			secrets += 1 if room.is_secret else 0
+			var scene: Node = room.scene.instantiate()
+			for child: Node in scene.get_node("Entities").get_children():
+				if child is ProcessionLamp:
+					lamps.append([(child as ProcessionLamp).flag_id, (child as ProcessionLamp).floor_number, room.id])
+			scene.free()
+		check_eq(secrets, 1, "floor %d: one secret room" % (i + 1))
+		check_eq(data.links.filter(func(l: FloorLink) -> bool: return l.kind == FloorLink.Kind.ONE_WAY).size(), 1, "floor %d: one shortcut" % (i + 1))
+	check_eq(lamps, ProcessionLamp.ROAD as Array, "the gate lamp knows where every lamp stands")
+	check_eq(VaelRuins.FLOORS[2].boss_room(), &"T3-11", "the Celebrant's circle")
+
+
+func test_ruins_main_path_needs_no_skill_and_secrets_need_one() -> void:
+	var none: Array[StringName] = []
+	var secret_skill: Array[StringName] = [&"chain_hook", &"fire_eye", &"coal_bridge"]
+	for data: FloorData in VaelRuins.FLOORS:
+		var above: Callable = FloorGraph.held_from_above(data)
+		var seen: Array[StringName] = FloorGraph.reachable(data, above, none)
+		for id: StringName in FloorGraph.essential_rooms(data):
+			check(seen.has(id), "ruins floor %d: %s reachable with no skill" % [data.number, id])
+		check_eq(FloorGraph.reachable(data, above, SKILL_IDS).size(), data.rooms.size(), "ruins floor %d: every room with every skill" % data.number)
+		for link: FloorLink in data.links:
+			if link.kind == FloorLink.Kind.SKILL:
+				check_eq(FloorGraph.skill_for(link.obstacle), secret_skill[data.number - 1], "floor %d secret: the planned skill" % data.number)
+		for text: String in data.variants:
+			var parts: PackedStringArray = text.split(" ")
+			check(parts[0] == "collapse" or VaelRuins.VARIANT_SCENES.has(parts[0]), "known variant '%s'" % text)
+			if parts[0] == "collapse":
+				var ends: PackedStringArray = parts[1].split(">")
+				var link: FloorLink = data.link_between(StringName(ends[0]), StringName(ends[1]))
+				check(link != null and FloorGraph.is_safe_to_block(data, link), "'%s' is allowed" % text)
+			else:
+				check(data.room(StringName(parts[1])) != null, "variant room %s exists" % parts[1])
+	var nothing: Callable = func(_flag: StringName) -> bool: return false
+	check(not FloorGraph.reachable(VaelRuins.FLOORS[0], nothing, none, [], false).has(&"T1-13"), "the inner gate needs the Seal")
+	check(not FloorGraph.reachable(VaelRuins.FLOORS[1], nothing, none, [], false).has(&"T2-11"), "the mirror door is shut")
+	check(not FloorGraph.reachable(VaelRuins.FLOORS[2], nothing, none, [], false).has(&"T3-11"), "the circle needs the Temple Key")
+	var key_only: Callable = func(flag: StringName) -> bool: return flag == &"key_temple"
+	check(not FloorGraph.reachable(VaelRuins.FLOORS[2], key_only, none, [], false).has(&"T3-12"), "the Root Coal Road waits for the Celebrant's fall")
+
+
+# --- building and puzzles ---------------------------------------------------------------------------
+
+func test_floor_one_builds_and_the_statue_puzzle_has_two_layers() -> void:
+	var ruins: VaelRuins = await _enter(1)
+	check_eq(ruins.rooms.size(), 14, "14 rooms")
+	check(_entity(ruins, "MiniBossSpawn", &"T1-12") != null, "mini-boss in T1-12")
+	check(_gate(ruins, &"T1-04", &"T1-S") is SkillObstacle, "chasm before the secret")
+	var puzzle: StatuePuzzle = _entity(ruins, "StatuePuzzle", &"T1-04") as StatuePuzzle
+	check(puzzle != null and not puzzle.is_solved(), "statues in T1-04")
+	var chest: Chest = _entity(ruins, "Chest", &"T1-04") as Chest
+	check(chest.is_locked(), "the stone box is shut")
+	for i: int in 4:
+		while puzzle.facings[i] != StatuePuzzle.INWARD[i]:
+			puzzle.turn(i)
+	check(puzzle.is_solved() and chest.open(), "all four face the fire: the box opens")
+	check(_world().has(&"blueprint3_rusty_pickaxe"), "old forge plan inside")
+	check(not _world().has(&"key_hearthkeepers"), "the second layer is still hidden")
+	puzzle.turn(StatuePuzzle.ODD)
+	puzzle.turn(StatuePuzzle.ODD)
+	check(_world().has(&"key_hearthkeepers"), "the nameless one looks away: bronze key")
+	check(_toasts()[_toasts().size() - 1].contains(tr(&"ITEM_KEY_HEARTHKEEPERS")), "and a toast says so")
+	ruins = await _enter(1)
+	puzzle = _entity(ruins, "StatuePuzzle", &"T1-04") as StatuePuzzle
+	check_eq(puzzle.facings[StatuePuzzle.ODD], 0, "the statues stay as they were left")
+
+
+func test_name_stele_rejects_wrong_letters_and_the_last_name_wants_the_badge() -> void:
+	var ruins: VaelRuins = await _enter(2)
+	var puzzle: NameStelePuzzle = _entity(ruins, "NameStelePuzzle", &"T2-04") as NameStelePuzzle
+	puzzle.use_row(0)
+	check_eq(_toasts()[_toasts().size() - 1], tr(&"TOAST_NEED_LETTER"), "empty hands: she needs a letter")
+	puzzle.take(NameStelePuzzle.STONES.find("D"))
+	puzzle.use_row(4)
+	check_eq(puzzle.lit_count(), 0, "'Dale' sounds right, but the slate said Hale")
+	check_eq(puzzle.carried, -1, "the stone drops back")
+	for row: int in 5:
+		puzzle.take(NameStelePuzzle.STONES.find(NameStelePuzzle.NAMES[row][0]))
+		puzzle.use_row(row)
+	check(puzzle.is_solved() and _world().has(&"doc_hearthkeeper_roster"), "five names: the roster")
+	puzzle.use_row(NameStelePuzzle.LAST_ROW)
+	check(not puzzle.is_row_lit(NameStelePuzzle.LAST_ROW), "no stone fits the last one")
+	_world().set_flag(NameStelePuzzle.BADGE_FLAG)
+	puzzle.use_row(NameStelePuzzle.LAST_ROW)
+	check(puzzle.is_row_lit(NameStelePuzzle.LAST_ROW), "the badge lights it")
+	for key: StringName in [&"RUINS_READ_PORTRAITS", &"RUINS_READ_ROLLCALL", &"RUINS_READ_SCHOOL"]:
+		check(tr(key).length() > 20, "hint text %s" % key)
+	var hints: String = tr(&"RUINS_READ_PORTRAITS") + tr(&"RUINS_READ_ROLLCALL") + tr(&"RUINS_READ_SCHOOL")
+	for row: int in 5:
+		check(hints.contains(NameStelePuzzle.NAMES[row]), "%s is named somewhere on the floor" % NameStelePuzzle.NAMES[row])
+
+
+func test_mirror_rule_and_door() -> void:
+	check(not MirrorPuzzle.reaches_eye(MirrorPuzzle.trace(MirrorPuzzle.START)), "starts unsolved")
+	check(MirrorPuzzle.reaches_eye(MirrorPuzzle.trace(MirrorPuzzle.SOLUTION)), "the solution reaches the eye")
+	var solutions: int = 0
+	for value: int in 256:
+		var state: Array[int] = [value & 3, (value >> 2) & 3, (value >> 4) & 3, (value >> 6) & 3]
+		solutions += 1 if MirrorPuzzle.reaches_eye(MirrorPuzzle.trace(state)) else 0
+	check_eq(solutions, 1, "exactly one way")
+	var ruins: VaelRuins = await _enter(2)
+	var puzzle: MirrorPuzzle = _entity(ruins, "MirrorPuzzle", &"T2-07") as MirrorPuzzle
+	var door: FloorGate = _gate(ruins, &"T2-07", &"T2-11") as FloorGate
+	check(not door.is_open(), "the stone door is shut")
+	for i: int in 4:
+		while puzzle.angles[i] != MirrorPuzzle.SOLUTION[i]:
+			puzzle.turn(i)
+	check(puzzle.is_solved() and door.is_open(), "firelight on the eye: the door opens")
+	check((_entity(ruins, "Chest", &"T2-08") as Chest).open(), "the storeroom key fits T2-08")
+
+
+func test_root_torch_is_a_second_source_for_the_mirrors() -> void:
+	var ruins: VaelRuins = await _enter(2)
+	var puzzle: MirrorPuzzle = _entity(ruins, "MirrorPuzzle", &"T2-07") as MirrorPuzzle
+	for i: int in [2, 3]:
+		while puzzle.angles[i] != MirrorPuzzle.SOLUTION[i]:
+			puzzle.turn(i)
+	check(not puzzle.is_solved(), "the first two mirrors are still wrong")
+	var torch: RootTorch = RootTorch.new()
+	puzzle.get_parent().add_child(torch)
+	torch.global_position = puzzle.global_position + MirrorPuzzle.MIRRORS[2]
+	torch.throw_to(torch.global_position)
+	await wait(0.4)
+	check(puzzle.is_solved(), "a torch at the third mirror starts the beam there")
+
+
+func test_rhyme_puzzle_order_and_reward() -> void:
+	var ruins: VaelRuins = await _enter(3)
+	var puzzle: ChantPuzzle = _entity(ruins, "ChantPuzzle", &"T3-04") as ChantPuzzle
+	var note: StoryNote = _entity(ruins, "StoryNote", &"T3-04") as StoryNote
+	check(not note.visible, "the memory is not there yet")
+	puzzle.pillars[NamePillar.Symbol.COAL].get_hurtbox().receive_hit(1, Vector2.ZERO, player())
+	check_eq(puzzle.progress, 1, "coal first (a real hit)")
+	puzzle.pillars[NamePillar.Symbol.FLAME].get_hurtbox().receive_hit(1, Vector2.ZERO, player())
+	check_eq(puzzle.progress, 0, "flame second: wrong, all go out")
+	for symbol: int in ChantPuzzle.ORDER:
+		puzzle.strike(symbol)
+	check(puzzle.is_solved() and _world().has(&"key_temple_store"), "coal, leaf, sap, flame")
+	check(note.visible, "the memory lies by the cradle")
+
+
+# --- travelling ------------------------------------------------------------------------------------
+
+func test_lamps_stairs_gate_and_boss_door() -> void:
+	var ruins: VaelRuins = await _enter(1)
+	(_entity(ruins, "ProcessionLamp", &"T1-01") as ProcessionLamp).call("_use", player())
+	await wait(0.3)
+	check_eq(_toasts()[_toasts().size() - 1], tr(&"TOAST_LAMP_NONE"), "no lamp further in yet")
+	var gate: FloorGate = _gate(ruins, &"T1-10", &"T1-13") as FloorGate
+	check(not gate.try_open(player()), "no Seal, no way")
+	_world().set_flag(&"key_guild_seal")
+	check(gate.try_open(player()), "the Seal opens the inner gate")
+	(_entity(ruins, "MineStairs", &"T1-13") as MineStairs).call("_use", player())
+	await wait(0.8)
+	ruins = level() as VaelRuins
+	check(ruins != null and ruins.floor_number == 2, "down to the Hall")
+	check(ruins.find_child("ExitPath", true, false) is ProcessionLamp, "below floor 1 the lamp is the way home")
+	(_entity(ruins, "ProcessionLamp", &"T2-01") as ProcessionLamp).call("_use", player())
+	check(_world().has(&"lamp_t2_01"), "first use lights it")
+	_world().set_flag(&"lamp_t3_10")
+	ruins = await _enter(1)
+	(_entity(ruins, "ProcessionLamp", &"T1-01") as ProcessionLamp).call("_use", player())
+	await wait(0.8)
+	ruins = level() as VaelRuins
+	check_eq(ruins.floor_number, 3, "the gate lamp leads to the deepest lamp")
+	check_eq(ruins.get_room_id(ruins.room_index_at(player().global_position)), &"T3-10", "right before the circle")
+	check(ruins.boss_gate != null, "a warning gate stands at the circle's door")
+	(_entity(ruins, "ProcessionLamp", &"T3-10") as ProcessionLamp).call("_use", player())
+	await wait(0.8)
+	check_eq(router().get("current_level_id"), &"tavern", "a lit lamp takes her home")
+	check_eq(MineTravel.next_floor + MineTravel.next_forest_floor, 0, "the other areas' travel is untouched")
+
+
+func test_root_coal_road_opens_when_the_celebrant_falls() -> void:
+	var ruins: VaelRuins = await _enter(3)
+	var gate: FloorGate = _gate(ruins, &"T3-11", &"T3-12") as FloorGate
+	check(not gate.is_open(), "shut before the fight")
+	_state().call("record_celebrant_kill")
+	check(gate.is_open(), "open after it")
+	var wall: WallReading = _entity(ruins, "WallReading", &"T3-12") as WallReading
+	wall.call("_use", player())
+	check(_world().has(&"seen_warm_wall"), "Maren saw the warm wall")
+
+
+func test_alt_digit_debug_keys_reach_the_ruins() -> void:
+	await start_main()
+	_alt(KEY_1)
+	await wait(0.8)
+	check_eq((level() as VaelRuins).floor_number, 1, "Alt+1: floor 1")
+	_alt(KEY_2)
+	await wait(0.8)
+	check_eq((level() as VaelRuins).floor_number, 2, "Alt+2: next floor")
+	_alt(KEY_3)
+	await wait(0.8)
+	var ruins: VaelRuins = level() as VaelRuins
+	check_eq(ruins.get_room_id(ruins.room_index_at(player().global_position)), &"T3-10", "Alt+3: before the boss door")
+	check((_gate(ruins, &"T3-10", &"T3-11") as FloorGate).is_open(), "and it is open")
+	check(not (_gate(ruins, &"T3-11", &"T3-12") as FloorGate).is_open(), "but not the road behind it")
+	_alt(KEY_9)
+	check(_world().has(&"lamp_t2_01") and _world().has(&"key_guild_seal"), "Alt+9: lamps and keys")

@@ -8,6 +8,8 @@ extends WorldProp
 @export var title_key: StringName = &""
 ## Also given on pickup (e.g. "skill:fire_eye" for a Tàn Lửa lying with the note).
 @export var grants: PackedStringArray = []
+## C6: lies there only once this world flag is set (a memory freed by a puzzle). &"" = always.
+@export var needs_flag: StringName = &""
 
 
 func _init() -> void:
@@ -15,13 +17,28 @@ func _init() -> void:
 	prompt_key = &"PROMPT_PICK_UP"
 
 
+func _ready() -> void:
+	super._ready()
+	if needs_flag != &"" and not GameState.world.has(needs_flag):
+		GameState.world.changed.connect(_on_world_changed)
+
+
+func is_there() -> bool:
+	return not is_done() and (needs_flag == &"" or GameState.world.has(needs_flag))
+
+
+func _on_world_changed(id: StringName, _value: int) -> void:
+	if id == needs_flag:
+		_restore()
+
+
 func _restore() -> void:
-	visible = not is_done()
-	set_usable(not is_done())
+	visible = is_there()
+	set_usable(is_there())
 
 
 func _use(_actor: Node2D) -> void:
-	if is_done():
+	if not is_there():
 		return
 	EventBus.toast_requested.emit(tr(&"TOAST_STORY_FOUND") % tr(title_key))
 	EventBus.sfx_requested.emit(&"pickup")

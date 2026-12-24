@@ -20,7 +20,7 @@ func _stand() -> MemoryBookStand:
 func test_every_page_and_ember_has_texts_in_both_languages() -> void:
 	await start_main()
 	var book: StoryBook = MemoryBookPanel.BOOK
-	check_eq(book.entries.size(), 17, "10 Mine pages + 7 forest pages (C5.3)")
+	check_eq(book.entries.size(), 27, "10 Mine + 7 forest (C5.3) + 10 Ruins pages (C6)")
 	for entry: StoryEntryData in book.entries:
 		for locale: String in ["en", "vi"]:
 			TranslationServer.set_locale(locale)

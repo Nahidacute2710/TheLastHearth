@@ -114,6 +114,71 @@ section = 2
 title_key = &"RELIC_YSOLDE_NOTE"
 body_key = &"RELIC_YSOLDE_NOTE_BODY"
 
+[sub_resource type="Resource" id="Entry_17"]
+script = ExtResource("2_entry")
+id = &"mem_ruins_1"
+section = 0
+title_key = &"MEM_RUINS_1"
+body_key = &"MEM_RUINS_1_BODY"
+
+[sub_resource type="Resource" id="Entry_18"]
+script = ExtResource("2_entry")
+id = &"mem_ruins_2"
+section = 0
+title_key = &"MEM_RUINS_2"
+body_key = &"MEM_RUINS_2_BODY"
+
+[sub_resource type="Resource" id="Entry_19"]
+script = ExtResource("2_entry")
+id = &"mem_ruins_3"
+section = 0
+title_key = &"MEM_RUINS_3"
+body_key = &"MEM_RUINS_3_BODY"
+
+[sub_resource type="Resource" id="Entry_20"]
+script = ExtResource("2_entry")
+id = &"doc_ruins_proclamation"
+title_key = &"DOC_RUINS_PROCLAMATION"
+body_key = &"DOC_RUINS_PROCLAMATION_BODY"
+
+[sub_resource type="Resource" id="Entry_21"]
+script = ExtResource("2_entry")
+id = &"doc_hearthkeeper_roster"
+title_key = &"DOC_HEARTHKEEPER_ROSTER"
+body_key = &"DOC_HEARTHKEEPER_ROSTER_BODY"
+
+[sub_resource type="Resource" id="Entry_22"]
+script = ExtResource("2_entry")
+id = &"doc_scribe_last_page"
+title_key = &"DOC_SCRIBE_LAST_PAGE"
+body_key = &"DOC_SCRIBE_LAST_PAGE_BODY"
+
+[sub_resource type="Resource" id="Entry_23"]
+script = ExtResource("2_entry")
+id = &"doc_rite_order"
+title_key = &"DOC_RITE_ORDER"
+body_key = &"DOC_RITE_ORDER_BODY"
+
+[sub_resource type="Resource" id="Entry_24"]
+script = ExtResource("2_entry")
+id = &"doc_ruins_letter_y"
+title_key = &"DOC_RUINS_LETTER_Y"
+body_key = &"DOC_RUINS_LETTER_Y_BODY"
+
+[sub_resource type="Resource" id="Entry_25"]
+script = ExtResource("2_entry")
+id = &"relic_ruins_lamphook"
+section = 2
+title_key = &"RELIC_RUINS_LAMPHOOK"
+body_key = &"RELIC_RUINS_LAMPHOOK_BODY"
+
+[sub_resource type="Resource" id="Entry_26"]
+script = ExtResource("2_entry")
+id = &"relic_ruins_badge"
+section = 2
+title_key = &"RELIC_RUINS_BADGE"
+body_key = &"RELIC_RUINS_BADGE_BODY"
+
 [resource]
 script = ExtResource("1_script")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_17"), SubResource("Entry_18"), SubResource("Entry_19"), SubResource("Entry_20"), SubResource("Entry_21"), SubResource("Entry_22"), SubResource("Entry_23"), SubResource("Entry_24"), SubResource("Entry_25"), SubResource("Entry_26")])
