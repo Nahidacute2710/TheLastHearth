@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"hollow_demolisher"
 name_key = &"MINIBOSS_DEMOLITION"
-max_health = 77
+max_health = 120
 move_speed = 32.0
 detection_radius = 170.0
 lose_interest_radius = 260.0

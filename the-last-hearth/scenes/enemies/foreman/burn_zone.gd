@@ -12,10 +12,12 @@ var damage: int = 1
 var player: Node2D = null
 
 var _tick_left: float = 0.0
+var _flame_time: float = randf() * 5.0
 
 
 func _ready() -> void:
 	z_index = -1
+	add_to_group(&"danger_spots")
 
 
 func _physics_process(delta: float) -> void:
@@ -34,4 +36,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color(COLOR, COLOR.a * clampf(life, 0.2, 1.0)))
+	var fade: float = clampf(life, 0.2, 1.0)
+	_flame_time += get_process_delta_time()
+	draw_circle(Vector2.ZERO, radius, Color(0.12, 0.05, 0.04, 0.7 * fade))
+	draw_circle(Vector2.ZERO, radius * (0.8 + 0.06 * sin(_flame_time * 7.0)), Color(COLOR, COLOR.a * fade))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(1.0, 0.55, 0.2, 0.9 * fade), 1.0)
+	SkillFx.draw_flames(self, Vector2.ZERO, radius * 0.75, 7, _flame_time, 9.0, fade)
+	SkillFx.draw_flames(self, Vector2.ZERO, radius * 0.35, 4, _flame_time + 1.7, 11.0, fade)

@@ -985,3 +985,10 @@ REACTION_LANTERN_VOLLEY,Lanterns Through Ash,Đèn Xuyên Tro
 REACTION_LANTERN_VOLLEY_DESC,"Ash Step while Orbit Lanterns circle you. They fly ahead side by side, a wall of light.",Bước Tro khi Đèn Bay đang lượn quanh. Đèn dàn hàng ngang phóng theo hướng lướt.
 REACTION_GATHERED,Gathered Round,Quây Quần
 REACTION_GATHERED_DESC,"Relight someone while you stand in Spreading Warmth. You heal, and the Hollow nearby crack.","Thắp lại một người khi bạn đứng trong Hơi Ấm Lan. Bạn hồi máu, quái Rỗng gần đó nứt ra."
+SHIFT_MORNING,Morning shift,Ca Sáng
+SHIFT_NOON,Noon shift,Ca Trưa
+SHIFT_EVENING,Evening shift,Ca Tối
+SHIFT_MIDNIGHT,Midnight shift,Ca Khuya
+FOREMAN_ORDER_DIG,DIG!,ĐÀO!
+FOREMAN_ORDER_SHIELD,SHIELD!,CHẮN!
+FOREMAN_BELL,SHIFT CHANGE!,ĐỔI CA!

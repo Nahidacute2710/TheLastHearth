@@ -8,6 +8,8 @@ const DEFAULT_SPAWN: StringName = &"default"
 const PICKUP_SCENE: PackedScene = preload("res://scenes/items/pickup.tscn")
 ## Random offset of dropped loot around the enemy (px).
 const LOOT_SCATTER: float = 6.0
+## D1: floor, walls and what lies on them, under every mark on the ground (Vfx.Z_GROUND = -1).
+const Z_FLOOR: int = -10
 
 @onready var _floor: TileMapLayer = %Floor
 @onready var _player: Player = %Player
@@ -19,6 +21,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_sink_floor.call_deferred()
 	# Phong cách v2: the level's ambient light (dark cold dungeons, warm tavern); off in v1 / Tạm.
 	var light: SceneLight = SceneLight.new()
 	light.place = SceneLight.place_of(self)
@@ -34,6 +37,15 @@ func _ready() -> void:
 	for child: Node in _entities.get_children():
 		if child.has_method(&"set_target"):
 			child.call(&"set_target", _player)
+
+
+## Burning ground, cracks and mines are drawn at Z_GROUND: with the tiles at 0 they were under the
+## floor and nobody ever saw them (BUG-018). Everything placed before the entities goes down.
+func _sink_floor() -> void:
+	for i: int in _entities.get_index():
+		var item: CanvasItem = get_child(i) as CanvasItem
+		if item != null and item.z_index == 0:
+			item.z_index = Z_FLOOR
 
 
 ## Called by SceneRouter right after the level enters the tree.

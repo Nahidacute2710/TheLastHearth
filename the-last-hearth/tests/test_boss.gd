@@ -113,14 +113,13 @@ func test_slam_is_telegraphed_and_hurts_nearby() -> void:
 	var boss: HollowForeman = await _at_boss_gate(false)
 	_played().clear()
 	_teleport(boss.global_position + Vector2(30, 0))
-	# C3: a close move is a slam or a sweep at random; ask for the slam.
-	boss.set("_queue", [{"attack": BossEnemy.Attack.SLAM, "windup": -1.0, "feint": false}] as Array[Dictionary])
-	var marker: GroundMarker = boss.get_node("%GroundMarker")
+	boss.set("_bell_due", false)
+	boss.moves.queue(&"staff")
 	var saw_circle: bool = false
 	for i: int in 120:
 		await tree.physics_frame
-		if boss.state == Enemy.State.WINDUP and boss.current_attack == HollowForeman.Attack.SLAM:
-			saw_circle = saw_circle or (marker.visible and marker.get_circles().size() == 1)
+		if boss.state == Enemy.State.WINDUP and boss.get_move() == &"staff":
+			saw_circle = saw_circle or boss.moves.telegraph.visible
 		if _played().has(&"boss_slam"):
 			break
 	check(saw_circle, "a red circle shows the slam area")
@@ -130,29 +129,6 @@ func test_slam_is_telegraphed_and_hurts_nearby() -> void:
 	check(int(player().call("get_health").get("current_health")) < 5, "the slam hurts the player in the circle")
 
 
-func test_charge_into_a_wall_stuns_and_doubles_damage() -> void:
-	var boss: HollowForeman = await _at_boss_gate()
-	# Far from the boss, against the room's left wall: the charge goes past and hits the wall.
-	_teleport(Vector2(boss.arena.position.x + 4.0, boss.global_position.y))
-	var line: Line2D = boss.get_node("%ChargeLine")
-	var saw_line: bool = false
-	var stunned: bool = false
-	_played().clear()
-	for i: int in 300:
-		await tree.physics_frame
-		saw_line = saw_line or line.visible
-		if boss.is_stunned():
-			stunned = true
-			break
-	check(saw_line, "the charge path is shown")
-	check(_played().has(&"boss_charge_windup"), "charge wind-up sound")
-	check(stunned, "charging into the wall stuns it")
-	var before: int = boss.get_health().current_health
-	boss.get_node("%Hurtbox").call("receive_hit", 2, Vector2(100, 0), player())
-	check_eq(boss.get_health().current_health, before - 4, "double damage while stunned")
-	check(boss.is_stunned(), "a hit does not end the stun (super armor)")
-
-
 ## C3: in phase 1 Coal Carriers come out of the side hatches and walk to the furnace; they drop
 ## nothing and never attack.
 func test_coal_carriers_walk_to_the_furnace_without_loot() -> void:
@@ -160,7 +136,8 @@ func test_coal_carriers_walk_to_the_furnace_without_loot() -> void:
 	_teleport(_arena_point(boss, Vector2(-70, -40)))
 	_played().clear()
 	var fd: ForemanData = boss.data as ForemanData
-	for i: int in int((fd.carrier_interval + 1.0) * 60.0):
+	# D1: they come with the noon shift, the first one he rings.
+	for i: int in int((fd.carrier_interval + 3.0) * 60.0):
 		await tree.physics_frame
 		if not boss.get_carriers().is_empty():
 			break
@@ -184,7 +161,7 @@ func test_phases_start_at_70_and_35_percent() -> void:
 	await wait(0.2)
 	_played().clear()
 	var full: int = boss.get_health().max_health
-	check_eq(full, 300, "300 health 🧪 (owner 2026-12-12: more health for the bosses)")
+	check_eq(full, 380, "380 health 🧪 (D1: the new moves open him up more often)")
 	check_eq(_bar().call("get_marks"), PackedFloat32Array([0.7, 0.35]), "the bar marks where phases start")
 	boss.get_health().take_damage(full - int(full * 0.7) - 1)
 	check_eq(boss.phase, 1, "phase 1 above 70 %")

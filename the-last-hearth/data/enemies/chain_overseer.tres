@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"chain_overseer"
 name_key = &"MINIBOSS_CHAIN_OVERSEER"
-max_health = 56
+max_health = 96
 move_speed = 36.0
 detection_radius = 160.0
 lose_interest_radius = 260.0

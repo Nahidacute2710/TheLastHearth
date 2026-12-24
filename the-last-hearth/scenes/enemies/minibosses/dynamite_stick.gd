@@ -28,7 +28,12 @@ static func throw(thrower: Enemy, from: Vector2, to: Vector2, speed_px: float) -
 
 func _ready() -> void:
 	super._ready()
+	add_to_group(&"danger_spots")
 	(get_node(^"Sprite") as CanvasItem).visible = false
+
+
+func is_lying() -> bool:
+	return _lying
 
 
 func reflect(by: Node2D, facing: Vector2, damage: int) -> void:

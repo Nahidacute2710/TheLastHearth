@@ -218,6 +218,7 @@ func _vent(at: Vector2) -> CPUParticles2D:
 	ramp.add_point(0.25, STEAM)
 	vent.color_ramp = ramp
 	vent.z_as_relative = false
+	vent.z_as_relative = false
 	vent.z_index = Vfx.Z_FX
 	add_child(vent)
 	return vent

@@ -186,7 +186,8 @@ func tick(delta: float, time: float) -> void:
 			enemy.velocity = Vector2.ZERO
 			if current.on_run.is_valid():
 				current.on_run.call(delta)
-			if time >= current.active and enemy.state == Enemy.State.ATTACK:
+			# What it ran into may have ended the move (parried, bound, blown up).
+			if current != null and time >= current.active and enemy.state == Enemy.State.ATTACK:
 				finish()
 		_:
 			enemy.velocity = enemy.velocity.move_toward(Vector2.ZERO, 600.0 * delta)

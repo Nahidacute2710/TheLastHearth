@@ -395,7 +395,7 @@ func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
 		return
 	_last_hit = String(source.name)
 	if source is HollowForeman:
-		_last_hit = "boss_" + String(HollowForeman.Attack.keys()[(source as HollowForeman).current_attack]).to_lower()
+		_last_hit = "boss_" + String((source as HollowForeman).get_move())
 	elif source.get(&"data") is EnemyData:
 		_last_hit = String((source.get(&"data") as EnemyData).id)
 

@@ -122,6 +122,10 @@ var burn: BurnStatus = null
 ## Running from a call (flee) or fooled by a Memory Shade (lure).
 var _flee_left: float = 0.0
 var _flee_from: Vector2 = Vector2.ZERO
+## Ordered to stand in front of someone (stand_guard).
+var _post_left: float = 0.0
+var _post_owner: Node2D = null
+var _post_offset: Vector2 = Vector2.ZERO
 var _lure_left: float = 0.0
 var _lured_from: Node2D = null
 ## The blow being handled: what it does to the crack, worked out before the damage lands.
@@ -176,7 +180,10 @@ func begin_move(move: EnemyMove) -> void:
 	_unblockable = move.violet
 	_feint = move.feint
 	face(moves.aim)
-	_begin_windup()
+	_change_state(State.WINDUP)
+	# A feint keeps quiet; a move with its own sound (MoveRunner plays it) does not need this one.
+	if not move.feint and move.sfx == &"":
+		EventBus.sfx_requested.emit(data.windup_sfx)
 
 
 func go_to_strike() -> void:
@@ -253,6 +260,22 @@ func flee(from: Vector2, seconds: float) -> void:
 	_change_state(State.CHASE)
 	_flee_from = from
 	_flee_left = seconds
+
+
+## D1: stands `offset` from `owner_node` for `seconds`, facing its target, instead of fighting
+## (the Foreman's order "Chắn!"). A blow still interrupts it as usual.
+func stand_guard(owner_node: Node2D, offset: Vector2, seconds: float) -> void:
+	if state == State.DEAD or is_shattered():
+		return
+	_cancel_attack()
+	_change_state(State.CHASE)
+	_post_owner = owner_node
+	_post_offset = offset
+	_post_left = seconds
+
+
+func is_guarding_post() -> bool:
+	return _post_left > 0.0 and state == State.CHASE and is_instance_valid(_post_owner)
 
 
 func is_fleeing() -> bool:
@@ -537,6 +560,17 @@ func _physics_process(delta: float) -> void:
 		velocity = _flee_from.direction_to(global_position) * data.move_speed * 1.25
 		_facing = velocity.normalized()
 		_move_slowed()
+		_update_tint()
+		return
+	_post_left = maxf(_post_left - delta, 0.0)
+	if is_guarding_post():
+		var post: Vector2 = _post_owner.global_position + _post_offset
+		if global_position.distance_to(post) > 3.0:
+			velocity = global_position.direction_to(post) * data.move_speed * 2.6
+		else:
+			velocity = Vector2.ZERO
+		_move_slowed()
+		_update_facing()
 		_update_tint()
 		return
 	if _hold_left > 0.0:

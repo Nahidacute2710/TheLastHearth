@@ -239,3 +239,15 @@ func test_beetle_moves_and_what_it_learns() -> void:
 	beetle.crack.value = 0.0
 	await _run(beetle, &"charge", 4.0)
 	check(not beetle.is_stunned(), "it brakes before the wall now")
+
+
+## The quick bot found it: a move that is ended by what it ran into (a parry, a bind) while it runs.
+func test_a_move_ended_while_it_runs_does_not_break() -> void:
+	await _room()
+	var beetle: CoalBeetle = _spawn(Vector2(60, 0), BEETLE) as CoalBeetle
+	_heal()
+	var move: EnemyMove = EnemyMove.make(&"cut_short", 0.05, 0.4, 0.1).runs(func(_delta: float) -> void: beetle.moves.cancel())
+	beetle.moves.start(move)
+	await wait(0.6)
+	check(beetle.moves.current != move, "it is over")
+	check(not beetle.is_dead(), "and the beetle goes on")

@@ -91,8 +91,11 @@ func test_charge_away_from_a_touching_wall_does_not_stun() -> void:
 	_teleport(Vector2(boss.global_position.x, wall_top - 130.0))
 	await wait_physics(2)
 	var start: Vector2 = boss.global_position
-	boss.call("_start_charge")
-	await wait(boss.get("_boss").get("windup_time") + 0.25)
+	boss.set("_bell_due", false)
+	boss.moves.cancel()
+	boss.last_seen_position = player().global_position
+	boss.moves.start(boss.moves.get_move(&"charge"))
+	await wait(boss.moves.windup_time() + 0.25)
 	check(boss.state != Enemy.State.STUNNED, "not stunned by the wall behind it (state %s)" % Enemy.State.keys()[boss.state])
 	check(start.y - boss.global_position.y > 20.0, "it charged away from the wall (moved %.1f px)" % (start.y - boss.global_position.y))
 
@@ -162,35 +165,28 @@ func test_boss_strikes_back_at_a_player_in_the_doorway() -> void:
 	boss.reset_physics_interpolation()
 	_teleport(doorway)
 	var slammed: bool = false
-	for i: int in 240:
+	var made: Array[StringName] = []
+	boss.moves.started.connect(func(move: EnemyMove) -> void: made.append(move.id))
+	for i: int in 420:  # the bell of the first shift may ring before
 		await tree.physics_frame
-		# C3: a close move is a slam or a chain sweep.
-		if boss.state == Enemy.State.WINDUP and boss.current_attack in [BossEnemy.Attack.SLAM, BossEnemy.Attack.SWEEP]:
+		if boss.state == Enemy.State.WINDUP and boss.get_move() in [&"staff", &"late_staff", &"shovel", &"breath"]:
 			slammed = true
 			break
-	check(slammed, "the boss strikes a player who hits it from the doorway")
+	check(slammed, "the boss strikes a player who hits it from the doorway (%s, %s)" % [made, Enemy.State.keys()[boss.state]])
 
 
 
-## B3 tuning: after a close move the boss waits slam_cooldown before the next one, so a player who
-## stays close gets an opening. C3: close moves are the slam and the chain sweep.
-func test_slam_has_a_cooldown() -> void:
+## D1: he never makes the same move more than twice running, and rests between two moves.
+func test_he_varies_his_moves_and_leaves_an_opening() -> void:
 	var boss: HollowForeman = await _in_arena()
-	var data: BossData = boss.data as BossData
-	check(data.slam_cooldown > 0.0, "the Hollow Foreman has a slam cooldown")
-	_teleport(boss.global_position + Vector2(-30, 0))
-	var close_moves: int = 0
-	var was_close: bool = false
-	var first_at: int = -1
-	for i: int in 600:
+	var made: Array[StringName] = []
+	boss.moves.started.connect(func(move: EnemyMove) -> void: made.append(move.id))
+	var open_frames: int = 0
+	for i: int in 900:
 		await tree.physics_frame
 		_teleport(boss.global_position + Vector2(-30, 0))
-		var is_close: bool = boss.state == Enemy.State.WINDUP and boss.current_attack in [BossEnemy.Attack.SLAM, BossEnemy.Attack.SWEEP] and boss.queued_moves() == 0
-		if is_close and not was_close:
-			close_moves += 1
-			if first_at < 0:
-				first_at = i
-		was_close = is_close
-		if first_at >= 0 and i - first_at >= int(data.slam_cooldown * 60.0 * 0.9):
-			break
-	check_eq(close_moves, 1, "one close move, then the cooldown")
+		open_frames += int(boss.state in [Enemy.State.RECOVER, Enemy.State.CHASE])
+	check(made.size() >= 5, "he fights (%s)" % [made])
+	check(open_frames > 200, "with openings (%d frames of 900)" % open_frames)
+	for i: int in made.size() - 2:
+		check(made[i] != made[i + 1] or made[i] != made[i + 2], "never three times the same: %s" % [made.slice(i, i + 3)])

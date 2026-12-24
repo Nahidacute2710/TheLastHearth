@@ -30,6 +30,15 @@ func _ready() -> void:
 	_change_state(State.CHASE)
 
 
+## The bell rang for another shift: puts the sack down and sinks back into the floor.
+func leave() -> void:
+	if state == State.DEAD:
+		return
+	SkillFx.ash_puff(get_parent(), global_position, 12.0, 10)
+	_change_state(State.DEAD)
+	queue_free()
+
+
 func has_sack() -> bool:
 	return _sack != null and is_instance_valid(_sack) and _sack.visible
 

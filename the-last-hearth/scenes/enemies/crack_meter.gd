@@ -19,7 +19,7 @@ const DECAY: float = 10.0
 const BOSS_DECAY: float = 6.0
 const SHATTERED_DAMAGE: float = 1.5
 ## After being relit (or mending) a boss cannot crack for a while, and each time takes more.
-const IMMUNE_TIME: float = 6.0
+const IMMUNE_TIME: float = 9.0
 const GROWTH: float = 1.2
 const PROMPT_RANGE: float = 64.0
 

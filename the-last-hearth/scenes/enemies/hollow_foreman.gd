@@ -1,50 +1,67 @@
 class_name HollowForeman
 extends BossEnemy
-## Boss of the Abandoned Mine, room 3-12 (C3.2, redesign/BOSSES.md §2). Three phases, each with its
-## own loop; a loop result only lasts until the next cycle:
-## 1. Furnace (100–70 %): Coal Carriers walk to the furnace; the boss walks back and loads it (the
-##    window). Put it out (3 hits, an armor-breaking hit, or a parry on the boss) → stunned, no
-##    armor, +50 % damage taken. Loaded → Red-Hot: faster, slams leave burning floor.
-## 2. Night Shift (70–35 %): three anvil taps call miners from the side hatches, then the boss
-##    stands on its podium facing the room. Kill them all or hit its back 3 times in the window →
-##    dazed, next call brings 2. Miners left → they join it: more combos, double charges.
-## 3. Cave-in (35–0 %): a wall bash shows 3 rock shadows; the boss then charges at Maren. A rock on
-##    the boss → long stun, no armor, a coal lump (+Warmth). A miss → rubble and thrown rocks.
-## Moveset: shovel slam, charge, chain sweep (all phases); phase 2 adds the "Night Shift" combo and
-## the "Call" feint (slam pose, no glint, no scrape, then a charge); phase 3 adds the 5-hit "Dig
-## Deeper" combo and a charge feint. Real attacks glint (BossEnemy/AttackGlint), feints never do.
-## The furnace, hatches, podium and beams are placed from `arena` the first time it is known.
+## Boss of the Abandoned Mine, room 3-12 (D1, COMBAT_V2.md §5.3): the one who gives the orders.
+## The shift bell changes the rules of the room (the ShiftBoard on the wall shows which one runs):
+##   Morning  shadows of the day shift dig across the room in one line (DigRow);
+##   Noon     Coal Carriers feed his furnace: full, he loads it and burns hotter, unless Maren puts
+##            it out while he stands there;
+##   Evening  the lamps go down and miners surround her;
+##   Midnight the roof falls, on him too.
+## Phases keep their names: Furnace (noon, morning), Night Shift (evening, morning), Cave-in
+## (midnight, evening). Orders: "Dig!" drives the workers on, "Shield!" stands them before him.
+## His own moves: bell staff, shovel (single or a chain of three), coal fan, furnace breath (violet),
+## shoulder charge, three lumps of coal (a parry returns them), a cart down the rails (violet), and
+## he rings without meaning it. Walls do not stun him. Relighting one of his workers does: he stops,
+## cracks, and forgets the order he gave last until the next bell.
+
+signal shift_changed(shift: int)
+signal wavered(worth: float)
+
+enum Shift { MORNING, NOON, EVENING, MIDNIGHT }
 
 const CARRIER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
 const ROCK_SCENE: PackedScene = preload("res://scenes/enemies/thrown_rock.tscn")
 const ROCK_DATA: EnemyData = preload("res://data/enemies/hollow_thrower.tres")
-const SWEEP_POINTS: int = 12
 const RED_HOT_TINT: Color = Color(1.5, 0.7, 0.45)
 ## Over the v2 art: hot, but the coat and the moustache keep their colours.
 const RED_HOT_TINT_ART: Color = Color(1.35, 0.95, 0.78)
 const SMASH_PROMPT_COLOR: Color = Color(1.0, 0.6, 0.15)
+const ORDER_COLOR: Color = Color(1.0, 0.85, 0.5)
 ## Story flag: Maren already thought aloud about the furnace (once per save).
 const HINT_FLAG: StringName = &"hint_foreman_furnace"
 const ARRIVE: float = 8.0
-## Facing on the podium: toward the room (its back is to the furnace wall).
-const PODIUM_FACING: Vector2 = Vector2.UP
-const BACK_DOT: float = -0.3
-const TAP_TIMES: Array[float] = [0.0, 0.4, 0.8]
+const PHASE_SHIFTS: Array = [
+	[Shift.NOON, Shift.MORNING], [Shift.EVENING, Shift.MORNING], [Shift.MIDNIGHT, Shift.EVENING],
+]
+const SHIFT_KEYS: Array[StringName] = [&"SHIFT_MORNING", &"SHIFT_NOON", &"SHIFT_EVENING", &"SHIFT_MIDNIGHT"]
+const PHASE_TEMPO: Array[float] = [1.0, 0.92, 0.85]
+const ROW_EVERY: float = 7.0
+const ROCK_EVERY: float = 1.9
+const ROCK_CRACK: float = 50.0
+const ROCK_STUN: float = 2.0
+const CART_DAMAGE: int = 8
+const CART_CRACK: float = 55.0
+const CART_STUN: float = 1.6
+const WAVER_CRACK: float = 60.0
+const WAVER_TIME: float = 1.8
+const GUARD_TIME: float = 5.0
+const GUARD_REACH: float = 46.0
+const GUARD_ANGLE: float = 65.0
+const BREATH_REACH: float = 92.0
+const LUMP_EVERY: float = 0.26
+const LUMP_COLOR: Color = Color(1.9, 0.85, 0.35)
+const HUD_EVERY: float = 0.1
 
 var furnace: ForemanFurnace = null
+var board: ShiftBoard = null
 var hatches: Array[Vector2] = []
-var beams: Array[Vector2] = []
-var podium: Vector2 = Vector2.ZERO
-## Phase 2: miners called by the anvil this cycle, and the next call's size.
-var shift_count: int = 4
-var back_hits: int = 0
+var rails: Array[float] = []
+var shift: int = -1
+## The order he cannot remember until the next bell (&"" = none).
+var forgotten: StringName = &""
 
 var _fd: ForemanData = null
 var _room_ready: bool = false
-## Moves still to come (combo hits, a feint's real follow-up): {"attack", "windup", "feint"}.
-var _queue: Array[Dictionary] = []
-var _windup_override: float = -1.0
-var _recover_override: float = -1.0
 var _carriers: Array = []
 var _shift: Array = []
 var _hazards: Array = []
@@ -53,17 +70,19 @@ var _carriers_sent: int = 0
 var _smash_prompt: WorldText = null
 var _hint_checked: bool = false
 var _returning: bool = false
-var _pending_call: bool = false
-var _on_podium: bool = false
-var _taps: int = 0
-var _pending_bash: bool = false
-var _rocks_left: int = 0
-var _rock_hit: bool = false
-var _bash_charge_in: float = -1.0
-var _throw_cooldown: float = 0.0
-var _sweep_angle: float = 0.0
-var _sweep_hitbox: HitboxComponent = null
-var _bash_hitbox: HitboxComponent = null
+var _load_open: bool = false
+var _bell_due: bool = true
+var _shift_left: float = 0.0
+var _shift_total: float = 1.0
+var _shifts_rung: int = 0
+var _event_timer: float = 0.0
+var _row_left: bool = true
+var _last_order: StringName = &""
+var _guard_left: float = 0.0
+var _lumps: int = 0
+var _burnt: bool = false
+var _hud_left: float = 0.0
+var _drawn_guard: bool = false
 
 
 func _ready() -> void:
@@ -72,11 +91,53 @@ func _ready() -> void:
 	if _fd == null:
 		push_error("HollowForeman needs ForemanData.")
 		return
-	_sweep_hitbox = _make_hitbox("SweepHitbox", _sector_shape(_fd.sweep_range, _fd.sweep_arc_degrees), _fd.sweep_damage)
-	var ring: CircleShape2D = CircleShape2D.new()
-	ring.radius = _fd.bash_radius
-	_bash_hitbox = _make_hitbox("BashHitbox", ring, _fd.bash_damage)
-	shift_count = _fd.shift_miners
+	moves.stand_at = 0.0
+	moves.breath = 0.45
+
+
+func _make_moves() -> Array[EnemyMove]:
+	return [
+		EnemyMove.make(&"staff", 0.75, 0.16, 0.85).near(0.0, 54.0).circle(32.0, 22.0).hurts(1, 260.0).weighs(2.4, 0.0, 2) \
+				.sounds(&"boss_slam_windup").strikes(_staff),
+		EnemyMove.make(&"late_staff", 1.25, 0.16, 0.8).near(0.0, 54.0).circle(34.0, 22.0).hurts(1, 280.0).weighs(0.4, 3.0, 1).aims(0.85) \
+				.answering(&"parry").sounds(&"boss_slam_windup").strikes(_staff),
+		EnemyMove.make(&"shovel", 0.65, 0.16, 0.75).near(0.0, 58.0).arc(58.0, 70.0).hurts(1, 230.0).weighs(2.2, 0.0, 2) \
+				.sounds(&"boss_sweep_windup").strikes(_shovel),
+		EnemyMove.make(&"night_shift", 0.65, 0.14, 0.2).near(0.0, 58.0).arc(58.0, 70.0).hurts(1, 90.0).weighs(1.8, 6.0, 1) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0) \
+				.sounds(&"boss_sweep_windup").strikes(_shovel).then(&"back_sweep"),
+		EnemyMove.make(&"back_sweep", 0.45, 0.14, 0.2).near(INF, INF).arc(58.0, 70.0).hurts(1, 90.0).strikes(_shovel).then(&"last_staff"),
+		EnemyMove.make(&"last_staff", 0.7, 0.16, 1.2).near(INF, INF).circle(36.0, 22.0).hurts(2, 300.0).sounds(&"boss_slam_windup").strikes(_staff),
+		EnemyMove.make(&"coal_fan", 0.75, 0.1, 0.8).near(50.0, 170.0).arc(110.0, 38.0).weighs(1.6, 4.5, 1) \
+				.when(func(read: MarenRead) -> float: return 1.8 if read.just_dodged else 1.0).sounds(&"furnace_load").strikes(_coal_fan),
+		EnemyMove.make(&"breath", 0.95, 0.75, 0.95).near(0.0, 88.0).arc(BREATH_REACH, 28.0).hurts(1, 160.0).weighs(1.0, 7.0, 1).unblockable().aims(0.8) \
+				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.5 else 1.0) \
+				.sounds(&"furnace_alarm").strikes(func() -> void: _burnt = false).runs(_breathe),
+		EnemyMove.make(&"charge", 0.75, 0.75, 0.85).near(80.0, 280.0).lane(170.0, 13.0).hurts(1, 280.0).weighs(1.8, 3.0, 1).aims(0.75) \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.eating else 1.0).sounds(&"boss_charge_windup").runs(_charge),
+		EnemyMove.make(&"three_lumps", 0.7, LUMP_EVERY * 3.0, 0.8).near(60.0, 260.0).weighs(1.7, 5.0, 1) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0) \
+				.sounds(&"thrower_aim").strikes(func() -> void: _lumps = 0).runs(_throw_lumps),
+		EnemyMove.make(&"cart", 0.6, 0.15, 0.7).near(0.0, 500.0).weighs(1.5, 9.0, 1).blind() \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 and not rails.is_empty() else 0.0) \
+				.sounds(&"boss_anvil").strikes(_send_cart),
+		EnemyMove.make(&"order_dig", 0.65, 0.15, 0.6).near(0.0, 500.0).weighs(1.6, 9.0, 1).blind() \
+				.when(func(_read: MarenRead) -> float: return 0.0 if forgotten == &"order_dig" else (2.0 if not get_shift_miners().is_empty() else 0.7)) \
+				.begins(func() -> void: _shout(&"FOREMAN_ORDER_DIG")).strikes(_order_dig),
+		EnemyMove.make(&"order_shield", 0.5, 0.15, 0.4).near(0.0, 500.0).weighs(1.8, 11.0, 1).blind() \
+				.when(func(read: MarenRead) -> float: return 0.0 if forgotten == &"order_shield" or _workers().is_empty() else (2.0 if read.distance < 80.0 else 1.0)) \
+				.begins(func() -> void: _shout(&"FOREMAN_ORDER_SHIELD")).strikes(_order_shield),
+		EnemyMove.make(&"bell", 0.9, 0.2, 0.5).near(INF, INF).begins(func() -> void: _shout(&"FOREMAN_BELL")).sounds(&"boss_anvil").strikes(_ring_bell),
+		EnemyMove.make(&"fake_bell", 0.7, 0.0, 0.2).near(0.0, 240.0).weighs(0.6, 10.0, 1).fake() \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0).then(&"charge"),
+		EnemyMove.make(&"fake_charge", 0.75, 0.0, 0.2).near(70.0, 220.0).lane(170.0, 13.0).weighs(0.7, 8.0, 1).fake() \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.4).then(&"coal_fan"),
+		EnemyMove.make(&"load", 0.25, 2.6, 0.5).near(INF, INF).runs(func(_delta: float) -> void: pass).strikes(_open_furnace).finishes(_furnace_done),
+	]
+
+
+func get_move() -> StringName:
+	return moves.current.id if moves.current != null else &""
 
 
 ## Live Coal Carriers, shift miners and floor hazards (freed ones dropped first, BUG-002).
@@ -95,20 +156,23 @@ func get_hazards() -> Array[Node2D]:
 	return _typed(_hazards)
 
 
-func is_on_podium() -> bool:
-	return _on_podium
+## Workers of his on the floor: called miners and carriers.
+func _workers() -> Array[Node2D]:
+	var all: Array[Node2D] = get_shift_miners()
+	all.append_array(get_carriers())
+	return all
 
 
 func is_returning_to_furnace() -> bool:
 	return _returning
 
 
-func queued_moves() -> int:
-	return _queue.size()
-
-
 func is_feinting() -> bool:
 	return _feint
+
+
+func is_charging() -> bool:
+	return state == State.ATTACK and get_move() == &"charge"
 
 
 func art_phase() -> int:
@@ -119,305 +183,102 @@ func art_phase() -> int:
 func art_action() -> StringName:
 	if state != State.ATTACK:
 		return &""
-	match current_attack:
-		Attack.CHARGE:
+	match get_move():
+		&"charge":
 			return &"charge"
-		Attack.SWEEP:
+		&"shovel", &"night_shift", &"back_sweep", &"coal_fan":
 			return &"sweep"
 	return &""
 
+
+# --- fight ---------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	if _fd == null:
 		return
 	if not _room_ready and arena.size != Vector2.ZERO and is_inside_tree():
 		_setup_room()
+	_guard_left = maxf(_guard_left - delta, 0.0)
 	super._physics_process(delta)
 	if is_engaged() and not is_transitioning() and not is_dead():
-		_tick_phase(delta)
+		_set_tempo()
+		_tick_shift(delta)
+	if _guard_left > 0.0 or _drawn_guard:
+		queue_redraw()
 
 
-func _tick_phase(delta: float) -> void:
-	_throw_cooldown = maxf(_throw_cooldown - delta, 0.0)
-	match phase:
-		1:
-			if loop == null:
-				return
+func _set_tempo() -> void:
+	moves.tempo = PHASE_TEMPO[clampi(phase - 1, 0, 2)] * (0.85 if effects.has(&"red_hot") else 1.0)
+
+
+func _tick_shift(delta: float) -> void:
+	if shift >= 0:
+		_shift_left -= delta
+		if _shift_left <= 0.0:
+			_bell_due = true
+		_event_timer -= delta
+	match shift:
+		Shift.MORNING:
+			if _event_timer <= 0.0:
+				_event_timer = ROW_EVERY
+				_send_row()
+		Shift.NOON:
 			_hint_furnace_once()
-			# Coal comes until the fuel bar is full; full = the boss goes to load it.
-			if furnace != null and not loop.is_window_open() and furnace.fuel + get_carriers().size() < furnace.fuel_max:
-				_carrier_timer += delta
-				if _carrier_timer >= _fd.carrier_interval:
-					_carrier_timer = 0.0
-					_send_carrier()
-			if furnace != null and furnace.is_full() and not loop.is_window_open():
-				_returning = true
-		2:
-			# Every miner of the call down inside the window also counts.
-			if loop != null and loop.is_window_open() and get_shift_miners().is_empty():
-				loop.succeed()
-		3:
-			if _bash_charge_in > 0.0:
-				_bash_charge_in -= delta
-				if _bash_charge_in <= 0.0:
-					_bash_charge_in = -1.0
-					_queue.push_front({"attack": Attack.CHARGE, "windup": -1.0, "feint": false})
+			if furnace != null and furnace.smashable and not _load_open:
+				if furnace.fuel + get_carriers().size() < furnace.fuel_max:
+					_carrier_timer += delta
+					if _carrier_timer >= _fd.carrier_interval:
+						_carrier_timer = 0.0
+						_send_carrier()
+				_returning = furnace.is_full()
+		Shift.MIDNIGHT:
+			if _event_timer <= 0.0:
+				_event_timer = ROCK_EVERY
+				_drop_rock()
+	_hud_left -= delta
+	if _hud_left <= 0.0 and shift >= 0:
+		_hud_left = HUD_EVERY
+		EventBus.boss_loop_changed.emit(SHIFT_KEYS[shift], clampf(1.0 - _shift_left / _shift_total, 0.0, 1.0), _load_open)
 
 
-# --- choosing moves -------------------------------------------------------------------------
-
-func _process_chase(_delta: float) -> void:
+func _process_chase(delta: float) -> void:
 	if not can_see_target(data.detection_radius):
 		_walk_to(last_seen_position, _speed())
 		return
-	if not _queue.is_empty():
-		_start_next_queued()
+	if _returning and furnace != null:
+		if _walk_to(furnace.front(), _speed() * _fd.return_speed_factor) or global_position.distance_to(furnace.front()) <= ARRIVE:
+			velocity = Vector2.ZERO
+			moves.start(moves.get_move(&"load"))
 		return
-	match phase:
-		1:
-			if _returning and furnace != null:
-				if _walk_to(furnace.front(), _speed() * _fd.return_speed_factor) or global_position.distance_to(furnace.front()) <= ARRIVE:
-					velocity = Vector2.ZERO
-					if loop != null and furnace.is_full():
-						if loop.is_resolved():
-							loop.restart()
-						loop.open_window()
-				return
-		2:
-			if _pending_call:
-				_start_call()
-				return
-			if _on_podium:
-				if global_position.distance_to(podium) > ARRIVE:
-					_walk_to(podium, _speed() * _fd.return_speed_factor)
-				else:
-					velocity = Vector2.ZERO
-				return
-		3:
-			if _pending_bash:
-				_start_bash()
-				return
-	var distance: float = global_position.distance_to(target.global_position)
-	if distance <= _boss.slam_trigger_range and _slam_cooldown_left <= 0.0:
-		_pick_close_move()
-	elif distance >= _boss.charge_min_distance and _clear_line_to(target.global_position):
-		_pick_far_move()
-	else:
-		_walk_to(last_seen_position, _speed())
-
-
-func _pick_close_move() -> void:
-	var roll: float = _rng.randf()
-	var combo: float = _fd.night_shift_combo_chance if effects.has(&"night_shift") else _fd.combo_chance
-	if phase >= 3 and roll < _fd.deep_combo_chance:
-		_queue_combo([Attack.SWEEP, Attack.SWEEP, Attack.SLAM, Attack.CHARGE, Attack.SLAM], _fd.dig_deeper_windups)
-	elif phase >= 2 and roll < combo:
-		_queue_combo([Attack.SWEEP, Attack.SWEEP, Attack.SLAM], _fd.night_shift_windups)
-	elif phase >= 2 and roll < combo + _fd.feint_chance:
-		# "Call" feint: the slam pose without the scrape and glint, a freeze, then a real charge.
-		_queue.append({"attack": Attack.SLAM, "windup": -1.0, "feint": true})
-		_queue.append({"attack": Attack.CHARGE, "windup": -1.0, "feint": false})
-	else:
-		_queue.append({"attack": Attack.SLAM if _rng.randf() < 0.5 else Attack.SWEEP, "windup": -1.0, "feint": false})
-	_slam_cooldown_left = _boss.slam_cooldown * _time_factor()
-	_start_next_queued()
-
-
-func _pick_far_move() -> void:
-	if effects.has(&"rock_throw") and _throw_cooldown <= 0.0:
-		_queue.append({"attack": Attack.THROW, "windup": -1.0, "feint": false})
-	elif phase >= 3 and _rng.randf() < _fd.feint_charge_chance:
-		# Charge feint: the charge line and pose, a freeze, then a slam where it stands.
-		_queue.append({"attack": Attack.CHARGE, "windup": -1.0, "feint": true})
-		_queue.append({"attack": Attack.SLAM, "windup": _fd.combo_gap + 0.3, "feint": false})
-	else:
-		_queue.append({"attack": Attack.CHARGE, "windup": -1.0, "feint": false})
-		if effects.has(&"night_shift"):
-			_queue.append({"attack": Attack.CHARGE, "windup": -1.0, "feint": false})
-	_start_next_queued()
-
-
-func _queue_combo(moves: Array[Attack], windups: PackedFloat32Array) -> void:
-	for i: int in moves.size():
-		_queue.append({"attack": moves[i], "windup": windups[i] if i < windups.size() else -1.0, "feint": false})
-
-
-func _start_next_queued() -> void:
-	var move: Dictionary = _queue.pop_front()
-	_feint = bool(move["feint"])
-	_windup_override = float(move["windup"])
-	match int(move["attack"]):
-		Attack.SLAM:
-			_start_slam(false)
-		Attack.CHARGE:
-			_start_charge()
-		Attack.SWEEP:
-			_start_sweep()
-		Attack.THROW:
-			_start_throw()
-
-
-# --- moves ---------------------------------------------------------------------------------------
-
-func _start_slam(_combo: bool) -> void:
-	current_attack = Attack.SLAM
-	_show_slam_telegraph()
-	_change_state(State.WINDUP)
-	if not _feint:
-		EventBus.sfx_requested.emit(_boss.slam_windup_sfx)
-
-
-func _start_charge() -> void:
-	if target == null or not is_instance_valid(target):
+	if _bell_due:
+		moves.start(moves.get_move(&"bell"))
 		return
-	super._start_charge()
-
-
-func _start_sweep() -> void:
-	current_attack = Attack.SWEEP
-	var toward: Vector2 = global_position.direction_to(target.global_position)
-	# The second hit of a combo sweeps back: aim a little to the other side.
-	_sweep_angle = (toward if toward != Vector2.ZERO else Vector2.DOWN).angle()
-	_sweep_hitbox.rotation = _sweep_angle
-	var half: float = deg_to_rad(_fd.sweep_arc_degrees) * 0.5
-	_marker.show_sector(_sweep_hitbox.position, _fd.sweep_range, _sweep_angle - half, _sweep_angle + half)
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"boss_sweep_windup")
-
-
-func _start_throw() -> void:
-	current_attack = Attack.THROW
-	_throw_cooldown = _fd.throw_cooldown
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"thrower_aim")
-
-
-func _start_call() -> void:
-	_pending_call = false
-	current_attack = Attack.CALL
-	_taps = 0
-	_feint = false
-	_windup_override = -1.0
-	_change_state(State.WINDUP)
-
-
-func _start_bash() -> void:
-	_pending_bash = false
-	current_attack = Attack.BASH
-	_feint = false
-	_windup_override = -1.0
-	var ring: Array[Vector3] = [Vector3(0.0, -4.0, _fd.bash_radius)]
-	_marker.show_circles(ring)
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"boss_bash_windup")
-
-
-func _windup_time() -> float:
-	if _windup_override >= 0.0:
-		return _windup_override * _time_factor()
-	match current_attack:
-		Attack.SWEEP:
-			return _fd.sweep_windup * _time_factor()
-		Attack.BASH:
-			return _fd.bash_windup
-		Attack.CALL:
-			return _fd.call_time
-		Attack.THROW:
-			return ROCK_DATA.windup_time
-	return super._windup_time()
-
-
-## The call and the wall bash are not hits: no glint before them.
-func _current_windup() -> float:
-	if current_attack == Attack.CALL:
-		return INF
-	return _windup_time()
+	moves.chase(delta)
 
 
 func _process_attack(delta: float) -> void:
-	match state:
-		State.WINDUP:
-			velocity = Vector2.ZERO
-			if current_attack == Attack.CALL:
-				while _taps < TAP_TIMES.size() and _state_time >= TAP_TIMES[_taps]:
-					_taps += 1
-					EventBus.sfx_requested.emit(&"boss_anvil")
-			if _state_time >= _windup_time():
-				if _feint:
-					_end_feint()
-				else:
-					_release_attack()
-			return
-		State.ATTACK:
-			if current_attack == Attack.LOAD:
-				velocity = Vector2.ZERO
-				return
-		State.RECOVER:
-			velocity = Vector2.ZERO
-			var wait: float = _recover_override if _recover_override >= 0.0 else _boss.attack_recover_time * _time_factor()
-			if not _queue.is_empty():
-				wait = minf(wait, _fd.combo_gap) if _recover_override < 0.0 else _recover_override
-			if _state_time >= wait:
-				_recover_override = -1.0
-				current_attack = Attack.NONE
-				_change_state(State.CHASE)
-			return
-	super._process_attack(delta)
-
-
-func _end_feint() -> void:
-	_cancel_attack()
-	current_attack = Attack.NONE
-	_feint = false
-	_recover_override = _fd.feint_hold
-	_change_state(State.RECOVER)
-
-
-func _release_attack() -> void:
-	_windup_override = -1.0
-	match current_attack:
-		Attack.SWEEP:
-			_marker.clear()
-			_sweep_hitbox.activate(SLAM_ACTIVE_TIME)
-			EventBus.sfx_requested.emit(&"boss_sweep")
-			_change_state(State.ATTACK)
-		Attack.THROW:
-			_throw_rock()
-			_change_state(State.RECOVER)
-		Attack.CALL:
-			_call_shift()
-			_change_state(State.RECOVER)
-			_recover_override = 0.2
-		Attack.BASH:
-			_marker.clear()
-			_bash_hitbox.activate(SLAM_ACTIVE_TIME)
-			EventBus.sfx_requested.emit(&"boss_bash")
-			_drop_rocks()
-			_change_state(State.ATTACK)
-		Attack.SLAM:
-			super._release_attack()
-			if effects.has(&"red_hot"):
-				_add_burn_zone(global_position)
-		_:
-			super._release_attack()
-
-
-## No automatic slam after a charge any more: combos are explicit (the queue).
-func _end_charge(hit_wall: bool) -> void:
-	if hit_wall:
-		super._end_charge(true)
+	if state == State.STUNNED:
+		super._process_attack(delta)
 		return
-	_body_hitbox.deactivate()
-	velocity = Vector2.ZERO
-	_change_state(State.RECOVER)
+	moves.tick(delta, _state_time)
+
+
+func _after_move(_delta: float) -> void:
+	pass
+
+
+func walk_to(point: Vector2, speed: float) -> bool:
+	return _walk_to(point, speed * _speed_factor())
+
+
+func _windup_time() -> float:
+	return moves.windup_time() if moves != null else 0.7
 
 
 func _cancel_attack() -> void:
 	super._cancel_attack()
-	if _sweep_hitbox != null:
-		_sweep_hitbox.deactivate()
-	if _bash_hitbox != null:
-		_bash_hitbox.deactivate()
+	if moves != null:
+		moves.cancel()
 
 
 func _speed_factor() -> float:
@@ -428,113 +289,332 @@ func _damage_factor() -> float:
 	return _fd.vulnerable_factor if effects.has(&"vulnerable") else 1.0
 
 
-func _update_facing() -> void:
-	if _on_podium and state != State.STUNNED:
-		_facing = PODIUM_FACING
-		return
-	super._update_facing()
-
-
 func _update_tint() -> void:
 	super._update_tint()
 	if effects.has(&"red_hot") and (_sprite.modulate == PHASE2_COLOR or _sprite.modulate == Color.WHITE):
 		_sprite.modulate = RED_HOT_TINT_ART if ArtStyle.use_new and ArtStyle.version >= 2 else RED_HOT_TINT
 
 
-# --- loops ---------------------------------------------------------------------------------------
-
-func _on_loop_cycle_started() -> void:
-	match phase:
-		1:
-			_returning = furnace != null and furnace.is_full()
-		2:
-			_pending_call = true
-			back_hits = 0
+func _shout(key: StringName) -> void:
+	WorldText.over(self, tr(key), ORDER_COLOR, 1.1)
 
 
-func _on_loop_window_due() -> void:
-	match phase:
-		1:
-			_returning = furnace != null and furnace.is_full()
-		3:
-			_pending_bash = true
+# --- his own moves -------------------------------------------------------------------------------
+
+func _staff() -> void:
+	var at: Vector2 = global_position + moves.aim * moves.current.ahead
+	var wide: float = moves.current.size
+	moves.land_shape()
+	EventBus.sfx_requested.emit(_boss.slam_sfx)
+	EventBus.screen_shake_requested.emit(SHAKE_SLAM)
+	Vfx.heavy_hit_sound()
+	GroundMark.spawn(get_parent(), at, GroundMark.Kind.CRACK, wide * 0.8, MARK_TIME)
+	if Vfx.enabled():
+		SkillFx.shockwave(get_parent(), at, wide)
+		SkillFx.rocks(get_parent(), at, 7)
+	if effects.has(&"red_hot"):
+		_add_burn_zone(at)
 
 
-func _on_loop_window_opened() -> void:
-	match phase:
-		1:
-			_returning = false
-			loop.window_length = _boss.phases[0].loop_window
-			_cancel_attack()
-			_queue.clear()
-			_feint = false
-			current_attack = Attack.LOAD
-			_change_state(State.ATTACK)
-			if furnace != null:
-				furnace.start_loading(loop.window_length)
-				_smash_prompt = WorldText.over(furnace,
-						tr(&"FOREMAN_SMASH_PROMPT"), SMASH_PROMPT_COLOR, loop.window_length, true)
-			EventBus.sfx_requested.emit(&"furnace_load")
-			EventBus.sfx_requested.emit(&"furnace_alarm")
-		2:
-			back_hits = 0
+func _shovel() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	if Vfx.enabled():
+		for i: int in 5:
+			SkillFx.sparks(get_parent(), global_position + Vector2(0, -8) + moves.aim.rotated(deg_to_rad(-56.0 + i * 28.0)) * 46.0, moves.aim, 3, 60.0)
 
 
-func _on_loop_window_closed(succeeded: bool) -> void:
-	match phase:
-		1:
-			if furnace != null:
-				furnace.stop_loading(succeeded)
-				furnace.clear_fuel()
-			if _smash_prompt != null and is_instance_valid(_smash_prompt):
-				_smash_prompt.queue_free()
-			_smash_prompt = null
-			if current_attack == Attack.LOAD:
-				current_attack = Attack.NONE
-				_change_state(State.CHASE)
-			if succeeded:
-				EventBus.sfx_requested.emit(&"furnace_smash")
-				boss_stun(_fd.smash_stun)
-				drop_armor(_fd.smash_stun)
-				effects.add(&"vulnerable", _fd.vulnerable_time)
-			else:
-				EventBus.sfx_requested.emit(&"boss_red_hot")
-				effects.add(&"red_hot", _fd.red_hot_time)
-		2:
-			_on_podium = false
-			if succeeded:
-				boss_stun(_fd.dazed_time)
-				drop_armor(_fd.dazed_time)
-				shift_count = _fd.shift_miners_after_win
-			else:
-				# The miners left over fall in line behind it.
-				for miner: Node2D in get_shift_miners():
-					miner.queue_free()
-				_shift.clear()
-				effects.add(&"night_shift", maxf(loop.cycle - loop.time, 0.1))
-				shift_count = _fd.shift_miners
-		3:
-			if succeeded:
-				boss_stun(_fd.cave_stun)
-				drop_armor(_fd.cave_stun)
-				_drop_chunk()
-			else:
-				for spot: Vector2 in beams:
-					_add_rubble(spot)
-				effects.add(&"rock_throw", maxf(loop.cycle - loop.time, 0.1))
+func _coal_fan() -> void:
+	EventBus.sfx_requested.emit(&"rock_throw")
+	for i: int in 5:
+		var coal: SpitCoal = SpitCoal.new()
+		coal.radius = 16.0
+		coal.flight = 0.42 + 0.07 * absi(i - 2)
+		coal.thrower = self
+		get_parent().add_child(coal)
+		_hazards.append(coal)
+		var way: Vector2 = moves.aim.rotated(deg_to_rad(lerpf(-32.0, 32.0, i / 4.0)))
+		coal.launch(global_position + Vector2(0, -16), global_position + way * (88.0 if i % 2 == 0 else 58.0))
+
+
+## The furnace on his back breathes out: the cone keeps burning for a moment, so walk out of it.
+func _breathe(_delta: float) -> void:
+	if not _burnt:
+		_burnt = moves.hit_shape(moves.current)
+	if int(_state_time * 60.0) % 4 == 0 and Vfx.enabled():
+		var way: Vector2 = moves.aim.rotated(randf_range(-0.42, 0.42))
+		SkillFx.flame_burst(get_parent(), global_position + way * randf_range(24.0, BREATH_REACH - 12.0), randf_range(12.0, 20.0))
+	if int(_state_time * 60.0) == 1:
+		EventBus.sfx_requested.emit(&"boss_red_hot")
+		Vfx.flash_light(get_parent(), global_position + moves.aim * 40.0, Vfx.FIRE_ORANGE, 130.0, 1.4, 0.7)
+
+
+## Head down across the room. Before a wall he digs his heels in: it costs him nothing any more.
+func _charge(_delta: float) -> void:
+	velocity = moves.aim * _boss.dash_speed * _speed_factor()
+	moves.hit_touching(17.0)
+	if state != State.ATTACK:
+		return
+	var from: Vector2 = global_position + Vector2(0, -6)
+	if not get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + moves.aim * 26.0, WORLD_MASK, [get_rid()])).is_empty():
+		velocity = Vector2.ZERO
+		SkillFx.sparks(get_parent(), global_position, moves.aim, 8, 70.0)
+		moves.finish()
+
+
+func _throw_lumps(_delta: float) -> void:
+	if _lumps >= 3 or _state_time < _lumps * LUMP_EVERY or target == null or not is_instance_valid(target):
+		return
+	_lumps += 1
+	var from: Vector2 = global_position + Vector2(0.0, -16.0)
+	var rock: ThrownRock = ROCK_SCENE.instantiate() as ThrownRock
+	get_parent().add_child(rock)
+	rock.modulate = LUMP_COLOR
+	rock.launch(from, ThrownRock.aim_at(from, target, ROCK_DATA.projectile_speed, _fd.throw_lead), ROCK_DATA, self)
+	face(from.direction_to(target.global_position))
+	_hazards.append(rock)
+	EventBus.sfx_requested.emit(&"rock_throw")
+
+
+## The rails nearest to Maren, from the far end.
+func _send_cart() -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var lane: float = rails[0]
+	for y: float in rails:
+		if absf(y - target.global_position.y) < absf(lane - target.global_position.y):
+			lane = y
+	var cart: OreCartRun = OreCartRun.send(get_parent(), arena, lane, target.global_position.x > arena.get_center().x)
+	cart.ran_over.connect(_on_cart)
+	_hazards.append(cart)
+
+
+func _on_cart(enemy: Enemy) -> void:
+	if enemy == self:
+		_hurt_by_room(CART_DAMAGE, CART_CRACK, CART_STUN, &"cart")
+
+
+## His own mine turned against him: worth less every time.
+func _hurt_by_room(damage: int, amount: float, seconds: float, trick: StringName) -> bool:
+	if state == State.DEAD or is_transitioning():
+		return false
+	var worth: float = crack.habits.factor(trick)
+	_health.take_damage(maxi(ceili(damage * worth), 1))
+	if state == State.DEAD or is_transitioning():
+		return true
+	_flash_time_left = HURT_FLASH_TIME
+	shake(0.3)
+	if crack.add(amount, trick) or is_shattered():
+		return true
+	if worth < 0.3:
+		crack.show_wary()
+		return false
+	boss_stun(seconds * worth)
+	drop_armor(seconds * worth)
+	return true
+
+
+# --- orders --------------------------------------------------------------------------------------
+
+## "Dig!": every worker goes at her at once, and a line of shadows crosses the room.
+func _order_dig() -> void:
+	_last_order = &"order_dig"
+	EventBus.sfx_requested.emit(_boss.summon_sfx)
+	for miner: Node2D in get_shift_miners():
+		var enemy: Enemy = miner as Enemy
+		if enemy.moves != null and enemy.state == State.CHASE:
+			enemy.moves.queue(&"thrust")
+	if get_shift_miners().is_empty() or shift == Shift.MORNING:
+		_send_row()
+
+
+## "Shield!": they stand between him and her. Blows from that side do not reach him; go round, or
+## break the line.
+func _order_shield() -> void:
+	_last_order = &"order_shield"
+	EventBus.sfx_requested.emit(_boss.summon_sfx)
+	var toward: Vector2 = moves.aim
+	var line: Array[Node2D] = _workers().slice(0, 3)
+	for i: int in line.size():
+		var side: float = (i - (line.size() - 1) * 0.5) * 24.0
+		(line[i] as Enemy).stand_guard(self, toward * 28.0 + toward.orthogonal() * side, GUARD_TIME)
+	_guard_left = GUARD_TIME
+
+
+## Workers standing before him on the side of `from`.
+func guards_toward(from: Vector2) -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	if _guard_left <= 0.0:
+		return found
+	for worker: Node2D in _workers():
+		if (worker as Enemy).is_guarding_post() and worker.global_position.distance_to(global_position) <= GUARD_REACH \
+				and absf(global_position.direction_to(worker.global_position).angle_to(global_position.direction_to(from))) <= deg_to_rad(GUARD_ANGLE):
+			found.append(worker)
+	return found
+
+
+func _weigh_blow(damage: int, knockback: Vector2, source: Node2D, hit_effects: HitEffects) -> int:
+	if source != null and is_instance_valid(source) and not guards_toward(source.global_position).is_empty():
+		EventBus.sfx_requested.emit(&"hit_pickaxe_armored")
+		SkillFx.sparks(get_parent(), global_position + Vector2(0, -12), -knockback, 5, 50.0)
+		return -1
+	return super._weigh_blow(damage, knockback, source, hit_effects)
+
+
+## One of his was called by name and left. He stops, and one order is gone with it.
+func _on_worker_freed() -> void:
+	if state == State.DEAD or is_transitioning():
+		return
+	var worth: float = crack.habits.factor(&"waver")
+	wavered.emit(worth)
+	if _last_order != &"":
+		forgotten = _last_order
+	_guard_left = 0.0
+	if crack.add(WAVER_CRACK, &"waver"):
+		return
+	if worth < 0.3:
+		return
+	boss_stun(WAVER_TIME * worth)
+	_say_memory()
+
+
+# --- the shift bell ------------------------------------------------------------------------------
+
+func _ring_bell() -> void:
+	_bell_due = false
+	forgotten = &""
+	var plan: Array = PHASE_SHIFTS[clampi(phase - 1, 0, 2)]
+	start_shift(int(plan[_shifts_rung % plan.size()]))
+	_shifts_rung += 1
+
+
+func start_shift(value: int) -> void:
+	shift = value
+	_shift_total = _boss.phases[phase - 1].loop_cycle
+	_shift_left = _shift_total
+	_event_timer = 0.8
+	_carrier_timer = _fd.carrier_interval * 0.7
+	if value != Shift.NOON:
+		_returning = false
+		for carrier: Node2D in get_carriers():
+			(carrier as CoalCarrier).leave()
+	EventBus.sfx_requested.emit(&"boss_summon")
+	if board != null:
+		board.set_shift(value)
+	if value == Shift.EVENING:
+		_call_shift(_fd.shift_miners - 1 if phase == 2 else _fd.shift_miners_after_win)
+	shift_changed.emit(value)
+
+
+func _call_shift(count: int) -> void:
+	for i: int in count - get_shift_miners().size():
+		var hatch: Vector2 = hatches[i % hatches.size()] if not hatches.is_empty() else global_position
+		var before: int = _minions.size()
+		_summon_minion(hatch)
+		if _minions.size() > before:
+			_shift.append(_minions[_minions.size() - 1])
+
+
+func _prepare_minion(minion: Enemy) -> void:
+	minion.freed.connect(_on_worker_freed)
+
+
+func _send_row() -> void:
+	if arena.size == Vector2.ZERO:
+		return
+	_row_left = not _row_left
+	_hazards.append(DigRow.send(get_parent(), arena, _row_left))
+	EventBus.sfx_requested.emit(&"boss_bash_windup")
+
+
+## Midnight: a stone over Maren's head, or over his, or anywhere.
+func _drop_rock() -> void:
+	var at: Vector2 = Vector2(_rng.randf_range(arena.position.x + 16.0, arena.end.x - 16.0), _rng.randf_range(arena.position.y + 16.0, arena.end.y - 16.0))
+	if target != null and is_instance_valid(target) and _rng.randf() < 0.65:
+		at = target.global_position
+	var rock: FallingRock = FallingRock.new()
+	rock.radius = _fd.rock_radius
+	rock.fuse = 1.5
+	rock.damage = _fd.rock_damage
+	rock.boss = self
+	rock.player = target
+	rock.landed.connect(_on_rock_landed)
+	get_parent().add_child(rock)
+	rock.global_position = at
+	_hazards.append(rock)
+
+
+func _on_rock_landed(hit_boss: bool) -> void:
+	if hit_boss and _hurt_by_room(6, ROCK_CRACK, ROCK_STUN, &"rock"):
+		_drop_chunk()
+
+
+# --- the furnace ---------------------------------------------------------------------------------
+
+func _open_furnace() -> void:
+	_returning = false
+	_load_open = true
+	if furnace == null:
+		return
+	furnace.start_loading(moves.current.active)
+	_smash_prompt = WorldText.over(furnace, tr(&"FOREMAN_SMASH_PROMPT"), SMASH_PROMPT_COLOR, moves.current.active, true)
+	EventBus.sfx_requested.emit(&"furnace_load")
+	EventBus.sfx_requested.emit(&"furnace_alarm")
+
+
+## The loading ran its course: hotter for a while. Broken off (parried, shattered): nothing.
+func _furnace_done() -> void:
+	if _load_open:
+		_close_furnace(state == State.ATTACK and _state_time >= moves.current.active - 0.05, false)
+
+
+func _close_furnace(loaded: bool, put_out: bool) -> void:
+	_load_open = false
+	if furnace != null:
+		furnace.stop_loading(put_out)
+		furnace.clear_fuel()
+	if _smash_prompt != null and is_instance_valid(_smash_prompt):
+		_smash_prompt.queue_free()
+	_smash_prompt = null
+	if loaded:
+		EventBus.sfx_requested.emit(&"boss_red_hot")
+		effects.add(&"red_hot", _fd.red_hot_time)
+
+
+func is_loading() -> bool:
+	return _load_open
+
+
+func _on_furnace_smashed() -> void:
+	if not _load_open:
+		return
+	_close_furnace(false, true)
+	EventBus.sfx_requested.emit(&"furnace_smash")
+	var worth: float = crack.habits.factor(&"furnace")
+	effects.add(&"vulnerable", _fd.vulnerable_time * maxf(worth, 0.2))
+	if crack.add(40.0, &"furnace"):
+		return
+	boss_stun(_fd.smash_stun * maxf(worth, 0.3))
+	drop_armor(_fd.smash_stun)
+
+
+# --- phases --------------------------------------------------------------------------------------
+
+## The old loop clock is the shift clock now.
+func _make_loop(_phase_data: BossPhase) -> void:
+	pass
 
 
 func _enter_phase(number: int) -> void:
-	_queue.clear()
 	_returning = false
-	_pending_call = false
-	_pending_bash = false
-	_on_podium = false
-	_bash_charge_in = -1.0
+	_bell_due = true
+	_shifts_rung = 0
+	_guard_left = 0.0
 	for carrier: Node2D in get_carriers():
 		carrier.queue_free()
 	_carriers.clear()
-	_pending_call = number == 2
+	if _load_open:
+		_close_furnace(false, false)
 	if furnace == null:
 		return
 	if number == 2:
@@ -542,25 +622,6 @@ func _enter_phase(number: int) -> void:
 	elif number >= 3:
 		furnace.break_apart()
 		EventBus.sfx_requested.emit(&"rock_fall")
-
-
-## Phase 1: a Parry on the boss while it loads also puts the furnace out.
-func _on_effects_received(hit_effects: HitEffects, source: Node2D) -> void:
-	super._on_effects_received(hit_effects, source)
-	if phase == 1 and current_attack == Attack.LOAD and hit_effects != null and hit_effects.stun > 0.0 and loop != null:
-		loop.succeed()
-
-
-## Phase 2: hits on its back while it stands on the podium.
-func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
-	super._on_hurt(damage, knockback, source)
-	if phase != 2 or loop == null or not loop.is_window_open() or source == null or not is_instance_valid(source):
-		return
-	var to_source: Vector2 = global_position.direction_to(source.global_position)
-	if to_source.dot(get_facing()) < BACK_DOT:
-		back_hits += 1
-		if back_hits >= _fd.back_hits_needed:
-			loop.succeed()
 
 
 # --- room and spawned things ---------------------------------------------------------------------
@@ -575,14 +636,14 @@ func _setup_room() -> void:
 	get_parent().add_child(furnace)
 	furnace.global_position = Vector2(center.x, arena.end.y - 8.0)
 	furnace.smashed.connect(_on_furnace_smashed)
-	podium = furnace.front() + Vector2(0.0, -10.0)
 	hatches = [Vector2(arena.position.x + 10.0, center.y), Vector2(arena.end.x - 10.0, center.y)]
-	beams = [Vector2(arena.position.x + arena.size.x * 0.28, center.y), center, Vector2(arena.position.x + arena.size.x * 0.72, center.y)]
-
-
-func _on_furnace_smashed() -> void:
-	if phase == 1 and loop != null:
-		loop.succeed()
+	rails = [arena.position.y + arena.size.y * 0.3, arena.position.y + arena.size.y * 0.7]
+	board = ShiftBoard.new()
+	board.name = "ShiftBoard"
+	board.arena = arena
+	board.rails = rails
+	get_parent().add_child(board)
+	board.global_position = Vector2(center.x, arena.position.y + 2.0)
 
 
 func _send_carrier() -> void:
@@ -602,6 +663,7 @@ func _send_carrier() -> void:
 	_add_to_level(carrier, at)
 	carrier.set_target(furnace)
 	carrier.rise(SummonSpot.RISE_TIME)
+	carrier.freed.connect(_on_worker_freed)
 	(carrier as CoalCarrier).delivered.connect(_on_carrier_delivered)
 	_carriers.append(carrier)
 	EventBus.sfx_requested.emit(&"boss_summon")
@@ -616,53 +678,8 @@ func _hint_furnace_once() -> void:
 
 
 func _on_carrier_delivered() -> void:
-	if furnace != null and phase == 1 and (loop == null or not loop.is_window_open()):
+	if furnace != null and shift == Shift.NOON and not _load_open:
 		_returning = furnace.add_fuel() or _returning
-
-
-func _call_shift() -> void:
-	EventBus.sfx_requested.emit(_boss.summon_sfx)
-	for i: int in shift_count:
-		var hatch: Vector2 = hatches[i % hatches.size()] if not hatches.is_empty() else global_position
-		var spot: Vector2 = hatch + Vector2(0.0, (float(i / 2) - 0.5) * 18.0)
-		var before: int = _minions.size()
-		_summon_minion(spot)
-		if _minions.size() > before:
-			_shift.append(_minions[_minions.size() - 1])
-	_on_podium = true
-	if loop != null:
-		loop.open_window()
-
-
-func _drop_rocks() -> void:
-	_rocks_left = 0
-	_rock_hit = false
-	for spot: Vector2 in beams:
-		var rock: FallingRock = FallingRock.new()
-		rock.radius = _fd.rock_radius
-		rock.fuse = _fd.rock_fuse
-		rock.damage = _fd.rock_damage
-		rock.boss = self
-		rock.player = target
-		rock.landed.connect(_on_rock_landed)
-		get_parent().add_child(rock)
-		rock.global_position = spot
-		_hazards.append(rock)
-		_rocks_left += 1
-	if loop != null and loop.is_waiting():
-		loop.open_window()
-	_bash_charge_in = _fd.bash_charge_delay
-
-
-func _on_rock_landed(hit_boss: bool) -> void:
-	_rocks_left -= 1
-	_rock_hit = _rock_hit or hit_boss
-	if loop == null or not loop.is_window_open():
-		return
-	if _rock_hit:
-		loop.succeed()
-	elif _rocks_left <= 0:
-		loop.fail_now()
 
 
 func _drop_chunk() -> void:
@@ -672,14 +689,6 @@ func _drop_chunk() -> void:
 	get_parent().add_child(chunk)
 	chunk.global_position = global_position + Vector2(0.0, 10.0)
 	_hazards.append(chunk)
-
-
-func _add_rubble(at: Vector2) -> void:
-	var rubble: Rubble = Rubble.new()
-	rubble.life = _fd.rubble_time
-	get_parent().add_child(rubble)
-	rubble.global_position = at
-	_hazards.append(rubble)
 
 
 func _add_burn_zone(at: Vector2) -> void:
@@ -693,21 +702,6 @@ func _add_burn_zone(at: Vector2) -> void:
 	_hazards.append(zone)
 
 
-func _throw_rock() -> void:
-	if target == null or not is_instance_valid(target):
-		return
-	# C3 playtest bug: the target's position was passed as the direction (always the same way).
-	var from: Vector2 = global_position + Vector2(0.0, -16.0)
-	var aim: Vector2 = ThrownRock.aim_at(from, target, ROCK_DATA.projectile_speed, _fd.throw_lead)
-	var count: int = maxi(_fd.throw_fan_count, 1)
-	for i: int in count:
-		var offset: float = (float(i) - float(count - 1) * 0.5) * deg_to_rad(_fd.throw_fan_degrees)
-		var rock: ThrownRock = ROCK_SCENE.instantiate() as ThrownRock
-		get_parent().add_child(rock)
-		rock.launch(from, aim.rotated(offset), ROCK_DATA, self)
-		_hazards.append(rock)
-
-
 func _add_to_level(enemy: Enemy, at: Vector2) -> void:
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
@@ -715,34 +709,6 @@ func _add_to_level(enemy: Enemy, at: Vector2) -> void:
 	else:
 		get_parent().add_child(enemy)
 		enemy.global_position = at
-
-
-func _make_hitbox(hitbox_name: String, shape: Shape2D, damage: int) -> HitboxComponent:
-	var hitbox: HitboxComponent = HitboxComponent.new()
-	hitbox.name = hitbox_name
-	hitbox.position = Vector2(0.0, -4.0)
-	hitbox.collision_layer = 0
-	hitbox.collision_mask = 8
-	hitbox.monitoring = false
-	hitbox.monitorable = false
-	var collision: CollisionShape2D = CollisionShape2D.new()
-	collision.shape = shape
-	hitbox.add_child(collision)
-	add_child(hitbox)
-	hitbox.attacker = self
-	hitbox.damage = damage
-	hitbox.knockback_force = _boss.attack_knockback
-	return hitbox
-
-
-func _sector_shape(radius: float, arc_degrees: float) -> ConvexPolygonShape2D:
-	var half: float = deg_to_rad(arc_degrees) * 0.5
-	var points: PackedVector2Array = [Vector2.ZERO]
-	for i: int in SWEEP_POINTS + 1:
-		points.append(Vector2.from_angle(lerpf(-half, half, float(i) / SWEEP_POINTS)) * radius)
-	var sector: ConvexPolygonShape2D = ConvexPolygonShape2D.new()
-	sector.points = points
-	return sector
 
 
 static func _alive(list: Array) -> Array:
@@ -761,9 +727,25 @@ static func _typed(list: Array) -> Array[Node2D]:
 	return out
 
 
+## Chains of light from him to those who stand before him.
+func _draw() -> void:
+	_drawn_guard = _guard_left > 0.0
+	if not _drawn_guard:
+		return
+	for worker: Node2D in _workers():
+		if (worker as Enemy).is_guarding_post():
+			var to: Vector2 = to_local(worker.global_position) + Vector2(0, -12)
+			draw_dashed_line(Vector2(0, -20), to, Color(Vfx.HOLLOW_GLOW, 0.8), 1.0, 3.0)
+			draw_arc(to, 13.0, 0.0, TAU, 20, Color(Vfx.HOLLOW_GLOW, 0.7), 1.0)
+
+
 func _on_died() -> void:
-	_queue.clear()
-	_on_podium = false
+	_guard_left = 0.0
+	_returning = false
+	if _load_open:
+		_close_furnace(false, false)
+	if board != null and is_instance_valid(board):
+		board.set_shift(-1)
 	for carrier: Node2D in get_carriers():
 		carrier.queue_free()
 	for hazard: Node2D in get_hazards():

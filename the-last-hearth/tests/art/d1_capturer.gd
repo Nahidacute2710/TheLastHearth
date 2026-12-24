@@ -203,6 +203,9 @@ func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedS
 	_move(player, rect.get_center() + Vector2(-36, 16))
 	player.set_god_mode(true)
 	await _wait(0.4)
+	if words[1] == "foreman":
+		await _stage_foreman(level, player, rect, words)
+		return
 	var boss: Enemy = _add(level, "res://scenes/enemies/%s.tscn" % BOSSES[words[1]], player, Vector2(76, -6))
 	await _wait(0.3)
 	if words[1] == "demolisher" and words[2] in ["kick_keg", "light_chain", "fake_light"]:
@@ -223,3 +226,34 @@ func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedS
 	else:
 		boss.moves.start(boss.moves.get_move(StringName(words[2])))
 		await _wait(boss.moves.windup_time() * (0.85 if words[3] == "w" else 1.0) + (0.0 if words[3] == "w" else float(words[3]) / 10.0))
+
+
+## The Foreman in a room of his own: a move, or "shift<0-3>" that many tenths after the bell.
+func _stage_foreman(level: Node2D, player: Player, rect: Rect2, words: PackedStringArray) -> void:
+	var close: bool = words[2] in ["staff", "shovel", "breath"]
+	var boss: HollowForeman = (load("res://scenes/enemies/hollow_foreman.tscn") as PackedScene).instantiate() as HollowForeman
+	boss.arena = rect.grow(-17.0)
+	(level as Level).add_enemy(boss, player.global_position + (Vector2(38, -4) if close else Vector2(86, -10)))
+	boss.set_target(player)
+	await _wait(0.3)
+	for move: EnemyMove in boss.moves.moves:
+		move.weight = 0.0
+	boss.set("_bell_due", false)
+	boss.moves.cancel()
+	boss.call(&"_change_state", Enemy.State.CHASE)
+	if not words[2] in ["staff", "shovel", "coal_fan", "breath", "charge", "shift0", "shift1"]:
+		boss.phase = 3 if words[2] == "shift3" else 2
+		boss.furnace.push_to_wall(Vector2(boss.furnace.global_position.x, boss.arena.end.y + 4.0))
+	if words[2].begins_with("shift"):
+		boss.start_shift(int(words[2].right(1)))
+		await _wait(float(words[3]) / 10.0)
+		return
+	if words[2] in ["order_shield", "order_dig"]:
+		boss.start_shift(2)
+		await _wait(0.8)
+	if words[2] == "load":
+		boss.start_shift(1)
+		boss.global_position = boss.furnace.front()
+	boss.moves.cancel()
+	boss.moves.start(boss.moves.get_move(StringName(words[2])))
+	await _wait(boss.moves.windup_time() * (0.85 if words[3] == "w" else 1.0) + (0.0 if words[3] == "w" else float(words[3]) / 10.0))

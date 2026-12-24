@@ -73,6 +73,7 @@ func setup(given: Dictionary, errors: Object) -> void:
 	_style = styles.get(_style_name, styles[&"normal"])
 	_rng.seed = int(args["seed"]) * 7919 + hash(String(_style_name)) + hash(String(args["target"]))
 	seed(_rng.seed)
+	process_mode = Node.PROCESS_MODE_ALWAYS  # a panel opened by mistake is closed again
 	_input = BotInput.new(get_tree())
 	_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(_input, _rng, _style, _style_name)
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -104,6 +105,13 @@ func _process(delta: float) -> void:
 		return
 	if _wait > 0.0:
 		_wait -= delta
+		return
+	if get_tree().paused and SceneRouter.get(&"current_level_id") != &"":
+		for panel: Node in get_tree().root.find_children("*", "Control", true, false):
+			if panel.process_mode == Node.PROCESS_MODE_WHEN_PAUSED and (panel as Control).is_visible_in_tree():
+				_log("closes %s" % panel.name)
+		_input.call(&"tap", &"ui_cancel")
+		_wait = 0.4
 		return
 	var level: Node = SceneRouter.call(&"get_current_level")
 	if level == null:
@@ -296,7 +304,7 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 		who = source.get_script().resource_path.get_file().get_basename() if source.get_script() != null else source.name
 		var boss: Enemy = _boss if is_instance_valid(_boss) else null
 		if boss != null and source == boss:
-			who = "boss:%s" % str(boss.get(&"move")) if boss is ChainOverseer else "boss"
+			who = "boss:%s" % (boss.moves.current.id if boss.moves != null and boss.moves.current != null else &"?")
 			if boss is RuinsMiniBoss:
 				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
 			if boss is HollowCelebrant:
@@ -325,7 +333,7 @@ func _finish() -> void:
 			win_fight = t["fight_s"]
 	result = {"target": String(args["target"]), "style": String(_style_name), "seed": int(args["seed"]), "won": _won,
 		"tries": _tries_log.size(), "deaths": deaths, "win_fight_s": win_fight, "windows": _windows,
-		"damage_taken": _damage_taken, "hurt_by": _hurt_by, "dodges": _tactics.get(&"dodges"), "feints_dodged": _tactics.get(&"feints_dodged"), "errors": _error_lines.size()}
+		"damage_taken": _damage_taken, "hurt_by": _hurt_by, "dodges": _tactics.get(&"dodges"), "hands": (_tactics.get(&"reflex") as RefCounted).get(&"counts"), "errors": _error_lines.size()}
 	for line: String in _error_lines:
 		print("FAIL: %s" % line)
 	print("BOSS_BOT %s" % JSON.stringify(result))

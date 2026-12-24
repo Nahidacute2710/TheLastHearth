@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"brood_mother"
 name_key = &"MINIBOSS_BROOD_MOTHER"
-max_health = 98
+max_health = 145
 move_speed = 30.0
 detection_radius = 140.0
 lose_interest_radius = 240.0

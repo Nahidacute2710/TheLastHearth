@@ -1013,9 +1013,9 @@ func _mine(delta: float, level: Node) -> void:
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
 	_in_arena = arena
-	var antler: Variant = level.get(&"boss") if level is AshForest or level is VaelRuins else null
+	var antler: Variant = level.get(&"boss")
 	if arena and antler != null and is_instance_valid(antler) and not (antler as Enemy).is_dead():
-		# C5.2: the Antler's loops (lanterns, dead trees, fire ring) are played like the boss bot's.
+		# Bosses are fought like the boss bot does.
 		if _tactics == null:
 			_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
 		_tactics.call(&"step", level, player, antler, delta)
@@ -1033,7 +1033,9 @@ func _mine(delta: float, level: Node) -> void:
 		_tactics.set(&"time", float(_tactics.get(&"time")) + delta)
 		if bool(_tactics.call(&"leave_marked_ground", player)):
 			return
-	if _try_dodge(level, player) or _keep_out_of_slam(player):
+	if _charge_held < 0.0 and bool(_hands().call(&"think", player, func(to: Vector2) -> void: _walk_nav(level, player, to, delta), delta)):
+		return
+	if _try_dodge(level, player):
 		return
 	if _goal_age > 0.3 or _goal.is_empty() or not _goal_valid():
 		var before: Variant = _goal.get("interactable", null)
@@ -1338,6 +1340,8 @@ func _try_dodge(level: Node, player: Player) -> bool:
 		var enemy: Enemy = node as Enemy
 		if enemy == null or enemy.is_dead():
 			continue
+		if enemy.moves != null:
+			continue  # bot_reflex.gd answers those
 		var key: int = enemy.get_instance_id()
 		if enemy.state != Enemy.State.WINDUP:
 			_windups.erase(key)
@@ -1345,8 +1349,6 @@ func _try_dodge(level: Node, player: Player) -> bool:
 		var danger: float = enemy.data.attack_range + 28.0
 		if enemy.data.dash_speed > 0.0:
 			danger = enemy.data.dash_speed * enemy.data.dash_time + 30.0
-		if enemy is HollowForeman:
-			danger = 90.0 if (enemy as HollowForeman).current_attack == HollowForeman.Attack.SLAM else 240.0
 		var from: Vector2 = enemy.global_position
 		var d: float = from.distance_to(player.global_position)
 		if enemy is HollowRoot:
@@ -1364,44 +1366,14 @@ func _try_dodge(level: Node, player: Player) -> bool:
 		w["done"] = true
 		_dodge(player, from if from != player.global_position else enemy.global_position)
 		return true
-	for node: Node in level.find_children("*", "Area2D", true, false):
-		var rock: ThrownRock = node as ThrownRock
-		if rock == null:
-			continue
-		var to_player: Vector2 = player.global_position - rock.global_position
-		if to_player.length() > 70.0 or rock.direction.dot(to_player.normalized()) < 0.8:
-			continue
-		var key: int = rock.get_instance_id()
-		if not _windups.has(key):
-			_windups[key] = {"seen": _time, "will": rng.randf() < float(_style["dodge"]), "done": false}
-		var w: Dictionary = _windups[key]
-		if w["done"] or not w["will"] or _time - float(w["seen"]) < float(_style["react"]) * 0.5:
-			continue
-		w["done"] = true
-		_dodge(player, rock.global_position)
-		return true
 	return false
 
 
-## After dodging the boss's slam, stay outside its ground marker until the slam has landed (the
-## marker shows where it hits; walking back in during the wind-up is what a player would not do).
-func _keep_out_of_slam(player: Player) -> bool:
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-		var boss: HollowForeman = node as HollowForeman
-		if boss == null or boss.is_dead() or boss.current_attack != HollowForeman.Attack.SLAM:
-			continue
-		if not boss.state in [Enemy.State.WINDUP, Enemy.State.ATTACK]:
-			continue
-		var w: Dictionary = _windups.get(boss.get_instance_id(), {})
-		if not w.get("done", false):
-			continue
-		var away: Vector2 = player.global_position - boss.global_position
-		if away.length() > (boss.data as BossData).slam_radius + 14.0:
-			input.stop()
-		else:
-			input.move(away.normalized())
-		return true
-	return false
+## The tactics' reflexes (guard, parry, lantern, skills), shared with the boss bots.
+func _hands() -> RefCounted:
+	if _tactics == null:
+		_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
+	return _tactics.get(&"reflex") as RefCounted
 
 
 func _dodge(player: Player, from: Vector2) -> void:

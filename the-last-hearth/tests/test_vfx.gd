@@ -346,7 +346,8 @@ func test_big_attack_zone_spreads_with_the_windup_and_stays_on_top() -> void:
 	check_eq(marker.z_index, Vfx.Z_WARNING, "above every effect")
 	marker.show_circles([Vector3(0, 0, 30)] as Array[Vector3])
 	check_eq(marker.progress, -1.0, "a new telegraph starts empty")
-	var boss: BossEnemy = _foreman()
+	var boss: BossEnemy = (load("res://scenes/enemies/ash_antler.tscn") as PackedScene).instantiate() as BossEnemy
+	level().call("add_enemy", boss, player().global_position + Vector2(90, 0))
 	boss.set_target(player())
 	var seen: Array[float] = []
 	for i: int in 900:
@@ -554,3 +555,12 @@ func test_v2_doses_effects_up_and_v1_keeps_the_old_size() -> void:
 	check_eq(small.radius, 30.0, "v1: same size as before")
 	check(big.radius >= 2.0 * 30.0 * 0.85, "v2: blast wave much bigger (%.0f)" % big.radius)
 	check(dim.texture_scale * 32.0 < 96.0 and wide.texture_scale * 32.0 >= 96.0, "v2: hit lights reach at least 96 px")
+
+
+## BUG-018: ground marks and burning floor were drawn under the floor tiles.
+func test_marks_on_the_ground_lie_over_the_floor() -> void:
+	await _to_mine()
+	await wait_physics(2)
+	for layer: Node in level().find_children("*", "TileMapLayer", true, false):
+		if layer.get_parent() == level():
+			check((layer as TileMapLayer).z_index < Vfx.Z_GROUND, "%s is under Z_GROUND" % layer.name)

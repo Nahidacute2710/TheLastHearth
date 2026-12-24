@@ -470,3 +470,6 @@
 | 2026-12-24 | D1.A | Ô kỹ năng: giá Hơi Ấm nằm trên ô, tên phím rút tối đa 4 ký tự nằm dưới ô. | Không chữ nào đè icon hay chạm ô bên. |
 | 2026-12-24 | D1 | Phím 1 tay cầm, thanh Thế 100, Nứt, thưởng thắp lại, nhánh kỹ năng và chiêu của boss theo `redesign/COMBAT_V2.md` 🧪. | Viết trước khi code theo yêu cầu. |
 | 2026-12-24 | D1 | Tiếng Gọi đặt ngay ở câu đố 1-04, Kéo Tro ở Kẻ Phá Đá Rỗng, Bật Than ở 2-08; ba kỹ năng mới còn lại ở tầng 3 và Rừng Tro. | Demo có 7 kỹ năng, 4 chắc chắn gặp. |
+| 2026-12-25 | D1.E5 | Quản Đốc Rỗng: bốn ca làm (trưa, sáng, tối, nửa đêm) đổi trận bằng chuông; 15 chiêu và đòn nối, 2 đòn giả; thắp lại thợ làm ông quên một lệnh. | "Người chỉ huy" theo yêu cầu D1. |
+| 2026-12-25 | D1.E5 | Máu trùm Mỏ: Đốc Công Xích 96, Kẻ Phá Đá Rỗng 120, Bọ Mẹ Than 145, Quản Đốc 380; Nứt của trùm không tăng trong 9 giây sau khi thắp lại 🧪. | Bot hạ trùm quá nhanh vì cửa đánh nhiều hơn trước. |
+| 2026-12-25 | D1.E5 | Sàn và tường vẽ ở z -10 để vết nứt, lửa sàn, đường ray (z -1) nhìn thấy được. | BUG-018. |

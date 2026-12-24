@@ -28,6 +28,7 @@ func _ready() -> void:
 	z_as_relative = false
 	z_index = Vfx.Z_WARNING
 	_left = fuse
+	add_to_group(&"danger_spots")
 
 
 func time_left() -> float:

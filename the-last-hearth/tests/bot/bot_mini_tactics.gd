@@ -16,6 +16,8 @@ const ROCK_DODGE_AT: float = 0.2
 const FEINT_DODGE: Dictionary = {&"good": 0.1, &"normal": 0.6, &"poor": 1.0}
 const LOOP_PLAY: Dictionary = {&"good": 0.95, &"normal": 0.75, &"poor": 0.45}
 
+## D1: guard, parry, dodge, lantern, skills against creatures with a MoveRunner.
+var reflex: RefCounted = null
 var dodges: int = 0
 var feints_dodged: int = 0
 ## Seconds of fighting (advanced by step); reaction times are measured on it.
@@ -51,12 +53,15 @@ func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Diction
 	_rng = rng_ref
 	_style = style
 	_style_name = style_name
+	reflex = (load("res://tests/bot/bot_reflex.gd") as GDScript).new(input_ref, rng_ref, style, style_name)
 
 
 ## One frame of fighting `boss` (a mini-boss Enemy).
 func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	time += delta
-	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
+	if bool(reflex.call(&"think", player, func(to: Vector2) -> void: walk(level, player, to, delta), delta)):
+		return
+	if boss.moves == null and dodge(player, boss) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
 		return
 	if follows_plan() and loop_move(level, player, boss, delta):
 		return
@@ -77,6 +82,8 @@ func follows_plan() -> bool:
 
 
 func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
+	if boss is HollowForeman and _foreman_loop(level, player, boss as HollowForeman, delta):
+		return true
 	if boss is HollowDemolisher and _kick_a_keg(level, player, boss as HollowDemolisher, delta):
 		return true
 	if boss is AshAlpha:
@@ -298,6 +305,23 @@ func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) ->
 	return false
 
 
+## D1 Hollow Foreman: the coal carriers first, then the furnace while it stands open, then the workers
+## who shield him (freeing them makes him waver); else the man himself.
+func _foreman_loop(level: Node, player: Player, boss: HollowForeman, delta: float) -> bool:
+	if boss.furnace != null and is_instance_valid(boss.furnace) and boss.is_loading():
+		hit(level, player, boss.furnace, delta, boss)
+		return true
+	var carrier: Node2D = _nearest(player, boss.get_carriers())
+	if carrier != null and carrier.global_position.distance_to(player.global_position) < 140.0:
+		hit(level, player, carrier, delta, boss)
+		return true
+	var shield: Node2D = _nearest(player, boss.guards_toward(player.global_position))
+	if shield != null:
+		hit(level, player, shield, delta, boss)
+		return true
+	return false
+
+
 ## A keg lying between them is Maren's shot: get behind it and strike.
 func _kick_a_keg(level: Node, player: Player, boss: HollowDemolisher, delta: float) -> bool:
 	if boss.crack != null and boss.crack.habits.is_wary(&"blast"):
@@ -317,9 +341,6 @@ func _kick_a_keg(level: Node, player: Player, boss: HollowDemolisher, delta: flo
 
 
 ## Walks into reach of `target` (or `at`) and swings; Armor Break on armoured targets when ready.
-
-
-## Walks into reach of `target` (or `at`) and swings; Armor Break on armoured targets when ready.
 func hit(level: Node, player: Player, target: Node2D, delta: float, boss: Enemy, at: Vector2 = Vector2.INF) -> void:
 	var spot: Vector2 = target.global_position if at == Vector2.INF else at
 	var reach: float = GameState.get_active_weapon().get_reach() * 0.85
@@ -329,7 +350,7 @@ func hit(level: Node, player: Player, target: Node2D, delta: float, boss: Enemy,
 		var across: Vector2 = boss.get_facing().orthogonal()
 		_input.call(&"move", across if off.dot(across) >= 0.0 else -across)
 		return
-	if target == boss and boss.state == Enemy.State.WINDUP and d < 70.0:
+	if target == boss and boss.moves == null and boss.state == Enemy.State.WINDUP and d < 70.0:
 		_input.call(&"move", player.global_position - boss.global_position)
 		return
 	if d > reach:
@@ -402,31 +423,6 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	_input.call(&"move", dir)
 	_input.call(&"tap", &"dodge")
 	return true
-
-
-func dodge_rock(player: Player) -> bool:
-	for rock: Node in player.get_tree().get_nodes_in_group(&"enemy_projectile"):
-		var id: int = rock.get_instance_id()
-		if _rocks_seen.has(id) and not bool(_rocks_seen[id]):
-			continue
-		var dir: Vector2 = rock.get("direction")
-		var speed: float = rock.get("speed")
-		var to_player: Vector2 = player.global_position + Vector2(0, -6) - (rock as Node2D).global_position
-		var along: float = to_player.dot(dir)
-		if along <= 0.0 or speed <= 0.0 or absf(to_player.dot(dir.orthogonal())) > 12.0:
-			continue
-		if not _rocks_seen.has(id):
-			_rocks_seen[id] = _rng.randf() < float(_style["dodge"])
-			if not bool(_rocks_seen[id]):
-				continue
-		if along / speed > ROCK_DODGE_AT:
-			continue
-		_rocks_seen[id] = false
-		_input.call(&"move", dir.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0))
-		_input.call(&"tap", &"dodge")
-		dodges += 1
-		return true
-	return false
 
 
 ## A swelling hatchling next to Maren: roll away after the glint (style's dodge chance).

@@ -45,7 +45,7 @@ func test_every_tree_stands_on_a_wall_and_under_the_entities() -> void:
 			if walls.get_cell_source_id(cell + Vector2i.DOWN) == -1 and not fronts.has(cell):
 				bare += 1
 		check_eq(bare, 0, "floor %d: no bare front" % number)
-		check(trees.get_index() < forest.find_child("Entities").get_index() and trees.z_index == 0, "never drawn over a creature or an item")
+		check(trees.get_index() < forest.find_child("Entities").get_index() and trees.z_index <= 0, "never drawn over a creature or an item")
 		check(trees.find_children("*", "CollisionObject2D", true, false).is_empty(), "trees do not collide")
 
 

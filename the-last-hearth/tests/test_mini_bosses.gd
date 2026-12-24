@@ -25,7 +25,7 @@ func test_mini_bosses_stand_in_their_rooms_with_a_boss_bar() -> void:
 	for node: Node in level().find_children("*", "MiniBossSpawn", true, false):
 		spawn = node as MiniBossSpawn
 	check(spawn != null and spawn.enemy is ChainOverseer, "1-10 holds the Chain Overseer")
-	check_eq(spawn.enemy.get_health().max_health, 56, "its own health, not a multiple")
+	check_eq(spawn.enemy.get_health().max_health, 96, "its own health, not a multiple")
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		if enemy != spawn.enemy:
 			enemy.remove_from_group(&"enemies")
