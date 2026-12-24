@@ -545,12 +545,22 @@ func _enter_phase(_number: int) -> void:
 	pass
 
 
+## A9: the phase the v2 art should show. Bosses with their own art per phase return `phase`.
+func art_phase() -> int:
+	return 1
+
+
+## True while the art itself shows the phase (v2), so the placeholder's phase tint stays off.
+func _art_shows_phase() -> bool:
+	return art_phase() > 1 and ArtStyle.use_new and ArtStyle.version >= 2
+
+
 func _update_tint() -> void:
 	if state == State.STUNNED and _flash_time_left <= 0.0:
 		_sprite.modulate = STUNNED_COLOR
 		return
 	super._update_tint()
-	if phase >= 2 and _sprite.modulate == Color.WHITE:
+	if phase >= 2 and _sprite.modulate == Color.WHITE and not _art_shows_phase():
 		_sprite.modulate = PHASE2_COLOR
 
 

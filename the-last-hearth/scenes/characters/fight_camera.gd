@@ -14,6 +14,8 @@ const HEAD_ROOM: float = 38.0
 const FEET_ROOM: float = 8.0
 const SLIDE_SPEED: float = 160.0
 const LIMIT_SPEED: float = 90.0
+## What lies past the edge of a map: the dark, not the engine's grey.
+const BEYOND: Color = Color("0b0a10")
 
 var _camera: Camera2D = null
 var _limits: Rect2i = Rect2i()
@@ -25,6 +27,7 @@ var _heights: Dictionary[int, float] = {}
 
 func _ready() -> void:
 	name = "FightCamera"
+	RenderingServer.set_default_clear_color(BEYOND)
 	_camera = get_parent() as Camera2D
 	if _camera == null:
 		push_error("FightCamera must be a child of a Camera2D")

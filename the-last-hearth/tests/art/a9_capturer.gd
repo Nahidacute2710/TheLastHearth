@@ -35,6 +35,8 @@ var _state: Node = null
 
 
 func _run() -> void:
+	# Software rendering is slow: draw only the frames of the shot itself.
+	RenderingServer.render_loop_enabled = false
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	await _wait(1.0)
 	var router: Node = get_tree().root.get_node("SceneRouter")
@@ -62,6 +64,7 @@ func _take(router: Node, entry: Array, shot: String) -> void:
 		var script: String = "abandoned_mine" if entry[0] == &"dungeon" else "ash_forest"
 		(load("res://scenes/dungeon/%s.gd" % script) as GDScript).set(&"start_at_boss_gate", true)
 	if words[0] == "tavern":
+		_state.call(&"add_gold", 500)
 		var staff: Object = _state.get(&"staff")
 		for id: StringName in [&"cook", &"server", &"porter"]:
 			staff.call(&"hire", id)
@@ -88,7 +91,9 @@ func _take(router: Node, entry: Array, shot: String) -> void:
 			await _fight_mini(level, player, entry[2], words[0] == "mini2")
 		"boss":
 			await _fight_boss(level, player, int(words[1]))
+	RenderingServer.render_loop_enabled = true
 	await _shoot(shot, true, 2)
+	RenderingServer.render_loop_enabled = false
 
 
 func _move(player: Node2D, at: Vector2) -> void:

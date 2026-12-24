@@ -20,6 +20,8 @@ const ROCK_SCENE: PackedScene = preload("res://scenes/enemies/thrown_rock.tscn")
 const ROCK_DATA: EnemyData = preload("res://data/enemies/hollow_thrower.tres")
 const SWEEP_POINTS: int = 12
 const RED_HOT_TINT: Color = Color(1.5, 0.7, 0.45)
+## Over the v2 art: hot, but the coat and the moustache keep their colours.
+const RED_HOT_TINT_ART: Color = Color(1.35, 0.95, 0.78)
 const SMASH_PROMPT_COLOR: Color = Color(1.0, 0.6, 0.15)
 ## Story flag: Maren already thought aloud about the furnace (once per save).
 const HINT_FLAG: StringName = &"hint_foreman_furnace"
@@ -107,6 +109,22 @@ func queued_moves() -> int:
 
 func is_feinting() -> bool:
 	return _feint
+
+
+func art_phase() -> int:
+	return phase
+
+
+## Animation for what the states cannot tell apart (SpriteAnimator).
+func art_action() -> StringName:
+	if state != State.ATTACK:
+		return &""
+	match current_attack:
+		Attack.CHARGE:
+			return &"charge"
+		Attack.SWEEP:
+			return &"sweep"
+	return &""
 
 
 func _physics_process(delta: float) -> void:
@@ -420,7 +438,7 @@ func _update_facing() -> void:
 func _update_tint() -> void:
 	super._update_tint()
 	if effects.has(&"red_hot") and (_sprite.modulate == PHASE2_COLOR or _sprite.modulate == Color.WHITE):
-		_sprite.modulate = RED_HOT_TINT
+		_sprite.modulate = RED_HOT_TINT_ART if ArtStyle.use_new and ArtStyle.version >= 2 else RED_HOT_TINT
 
 
 # --- loops ---------------------------------------------------------------------------------------

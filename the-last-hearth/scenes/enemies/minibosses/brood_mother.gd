@@ -51,6 +51,11 @@ func _ready() -> void:
 	rage.started.connect(func() -> void: _charge_follow = false)
 
 
+## Animation for what the states cannot tell apart (SpriteAnimator).
+func art_action() -> StringName:
+	return &"flipped" if flipped_over else &""
+
+
 func is_feinting() -> bool:
 	return _feint
 
