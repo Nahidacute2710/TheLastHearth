@@ -99,6 +99,9 @@ func test_every_sprite_has_its_canvas_size() -> void:
 			frame = Vector2i(ph.get_width(), ph.get_height())
 		if file == "env_powder_barrel.png":
 			frame = Vector2i(12, 14)
+		# S3: tavern decor pieces are single free-size props with no collision, one image each.
+		if file.begins_with("env_decor_"):
+			frame = Vector2i(image.get_width(), image.get_height())
 		for prefix: String in FRAME_SIZES:
 			if frame != Vector2i.ZERO:
 				break
@@ -516,3 +519,30 @@ func test_settings_darkness_row_switches_and_saves() -> void:
 	menu.press_brightness()
 	await tree.process_frame
 	check_eq(menu.get_brightness_text(), "Thường", "back to Thường")
+
+
+## Art S3: the mini-bosses must read apart from the common Hollow. The Overseer stands to the top of
+## its 64 px frame (the 48 px miners never reach it), and the Demolisher's hip fuses burn in every
+## idle frame and change from frame to frame.
+func test_mini_bosses_stand_out_from_common_hollow() -> void:
+	var overseer: Image = _image("res://assets/enemies/chain_overseer/enm_chain_overseer_v2_idle.png")
+	var top: int = 64
+	for y: int in 64:
+		for x: int in 64:
+			if overseer.get_pixel(x, y).a > 0.9:
+				top = mini(top, y)
+	check(top <= 5, "Overseer reaches the top of its frame (top row %d)" % top)
+	var demolisher: Image = _image("res://assets/enemies/hollow_demolisher/enm_hollow_demolisher_v2_idle.png")
+	var fire: Array[Color] = [Color8(224, 123, 46), Color8(247, 181, 74), Color8(255, 233, 168)]
+	var spark_sets: Array[String] = []
+	for frame: int in 4:
+		var hits: PackedStringArray = []
+		for y: int in 64:
+			for x: int in 64:
+				var c: Color = demolisher.get_pixel(frame * 64 + x, y)
+				for f: Color in fire:
+					if c.a > 0.9 and c.is_equal_approx(f):
+						hits.append("%d,%d" % [x, y])
+		check(hits.size() >= 4, "Demolisher idle frame %d shows burning fuses (%d fire px)" % [frame, hits.size()])
+		spark_sets.append(",".join(hits))
+	check(spark_sets[0] != spark_sets[1] and spark_sets[1] != spark_sets[2], "fuse sparks flicker between idle frames")

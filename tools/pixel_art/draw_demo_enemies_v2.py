@@ -664,9 +664,9 @@ def demolisher_anims():
 ENEMIES = {
     "hollow_thrower": ("ASSET-012", 48, thrower_anims, ["walk=8", "death=14"]),
     "ash_wisp": ("ASSET-016", 48, wisp_anims, ["idle=8", "walk=8", "death=12"]),
-    "chain_overseer": ("MB-01", 64, overseer_anims, ["walk=9", "death=14"]),
-    "hollow_demolisher": ("MB-02", 64, demolisher_anims, ["walk=7", "death=14"]),
 }
+# The mini-bosses were redrawn in art S3 by draw_minibosses_v2.py (the S2 versions below are kept
+# only as a reference and are no longer written).
 ORDER = ("idle", "walk", "windup", "attack", "hurt", "stunned", "death")
 
 

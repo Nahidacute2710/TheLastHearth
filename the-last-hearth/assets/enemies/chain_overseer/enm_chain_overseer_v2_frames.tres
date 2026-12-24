@@ -411,7 +411,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle_down",
-"speed": 6.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -428,7 +428,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle_up",
-"speed": 6.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -445,7 +445,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle_side",
-"speed": 6.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -507,7 +507,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"walk_down",
-"speed": 9.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -536,7 +536,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"walk_up",
-"speed": 9.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -565,7 +565,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"walk_side",
-"speed": 9.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
