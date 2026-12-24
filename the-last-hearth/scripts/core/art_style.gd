@@ -34,6 +34,9 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/enemies/drift_lantern/enm_drift_lantern_placeholder.png": "res://assets/enemies/drift_lantern/enm_drift_lantern_v2_frames.tres",
 	"res://assets/enemies/lesser_scribe/enm_lesser_scribe_placeholder.png": "res://assets/enemies/lesser_scribe/enm_lesser_scribe_v2_frames.tres",
 	"res://assets/enemies/watching_statue/enm_watching_statue_placeholder.png": "res://assets/enemies/watching_statue/enm_watching_statue_v2_frames.tres",
+	"res://assets/enemies/guard_captain/enm_guard_captain_placeholder.png": "res://assets/enemies/guard_captain/enm_guard_captain_v2_frames.tres",
+	"res://assets/enemies/name_scribe/enm_name_scribe_placeholder.png": "res://assets/enemies/name_scribe/enm_name_scribe_v2_frames.tres",
+	"res://assets/enemies/torchbearer/enm_torchbearer_placeholder.png": "res://assets/enemies/torchbearer/enm_torchbearer_v2_frames.tres",
 }
 ## Phong cách v2 S2: scenes that borrow a common enemy's placeholder but have their own, bigger art
 ## (mini-bosses 64-80 px). Scene path -> SpriteFrames; wins over SPRITE_FRAMES_V2 in v2.
@@ -51,6 +54,9 @@ const BODY_FLAKES: Dictionary[String, int] = {
 	"res://assets/enemies/shield_guard/enm_shield_guard_placeholder.png": 0,
 	"res://assets/enemies/drift_lantern/enm_drift_lantern_placeholder.png": 1,
 	"res://assets/enemies/lesser_scribe/enm_lesser_scribe_placeholder.png": 0,
+	"res://assets/enemies/guard_captain/enm_guard_captain_placeholder.png": 0,
+	"res://assets/enemies/name_scribe/enm_name_scribe_placeholder.png": 0,
+	"res://assets/enemies/torchbearer/enm_torchbearer_placeholder.png": 1,
 }
 ## Latest art style. "Mới" in Settings always means this one; v1 stays reachable from the debug
 ## key (Ctrl+F11 cycles Tạm → v1 → v2) and the capture tools, for side-by-side comparisons.

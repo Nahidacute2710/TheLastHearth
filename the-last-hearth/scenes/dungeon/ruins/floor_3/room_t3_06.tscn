@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="3_mini_boss_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/chain_overseer.tscn" id="4_chain_overseer"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/torchbearer.tscn" id="4_torchbearer"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
 
 [node name="RuinsRoom_T3_06" type="Node2D"]
@@ -23,10 +23,10 @@ tile_set = ExtResource("2_ruins_placeholder_tileset")
 [node name="Miniboss1" type="Node2D" parent="Entities"]
 position = Vector2(200, 140)
 script = ExtResource("3_mini_boss_spawn")
-enemy_scene = ExtResource("4_chain_overseer")
+enemy_scene = ExtResource("4_torchbearer")
 flag_id = &"miniboss_t3_06"
 health_factor = 1.0
-size_factor = 1.25
+size_factor = 1.0
 name_key = &"MINIBOSS_TORCHBEARER"
 grants = PackedStringArray("doc_rite_order")
 notes = PackedStringArray("DOC_RITE_ORDER")

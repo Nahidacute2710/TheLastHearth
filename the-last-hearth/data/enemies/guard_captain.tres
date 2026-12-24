@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MiniBossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mini_boss_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"guard_captain"
+name_key = &"MINIBOSS_GUARD_CAPTAIN"
+detection_radius = 170.0
+lose_interest_radius = 280.0
+attack_active_time = 0.14
+hurt_stun_time = 0.25
+super_armor = true
+stun_immune = true
+max_armor_break = 1.0
+warmth_on_kill = 20
+success_stun = 3.0
+phase2_ratio = 0.5
+feint_chance = 0.3
+feint_pause = 0.4
+max_health = 90
+move_speed = 34.0
+attack_range = 46.0
+windup_time = 0.7
+attack_recover_time = 0.9
+attack_damage = 1
+attack_knockback = 170.0
+windup_sfx = &"boss_charge_windup"
+dash_speed = 240.0
+special_windup = 0.95
+special_range = 220.0
+special_damage = 2
+special_interval = 11.0
+window_time = 2.5
+hits_needed = 2
+follow_windup = 0.55
+summon_count = 2
+summon_interval = 24.0
+summon_max = 2

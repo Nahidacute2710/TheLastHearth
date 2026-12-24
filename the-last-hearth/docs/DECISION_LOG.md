@@ -424,3 +424,7 @@
 | 2026-12-24 | C6.1 | Sổ Tên: Torin, Maela, Bess, Caspar, Hale; 6 viên đá có 1 viên thừa "D" (Dale nghe cũng hợp). | Phải nhớ gợi ý, không đoán được. |
 | 2026-12-24 | C6.1 | T1-05 cho Than Hồng + Nhựa Cây thay cuộn công thức; `LETTER_RUINS_Y` vào Sổ Ký Ức dưới id `doc_ruins_letter_y`. | Món Tàn Tích để lô sau (Q8); đúng tiền tố đồ cốt truyện. |
 | 2026-12-24 | C6.1 | Phím debug Tàn Tích là Alt + phím số: 1 vào khu, 2 tầng kế, 3 cửa boss, 4–8 gọi quái, 9 thắp đèn + chìa, 0 coi như đã hạ boss. | Không lấy thêm phím F của editor. |
+| 2026-12-24 | C6.2 | Máu quái Tàn Tích 🧪: Dân Rỗng 4, Lính Gác Khiên 12, Đèn Trôi 5, Thư Ký Tro 6, Tượng Canh 10. Tượng Canh chỉ nhận sát thương lúc di chuyển/đánh hoặc khi bị Bổ Giáp. Quái chỉ rơi Than Hồng (ít). | Nguyên liệu Tàn Tích để lô sau (Q8). |
+| 2026-12-24 | C6.2 | Mỗi tầng Tàn Tích một tileset riêng (đá trắng, gạch xanh thảm đỏ, đá đen vết lạnh). | Nhìn là biết đang ở tầng nào. |
+| 2026-12-24 | C6.3 | Cú húc của Đội Trưởng luôn kết thúc bằng khiên kẹt: vào tường, vào cột, hoặc cày vào nền ở cuối vạch đỏ khi phía trước là cửa. | Phòng có cửa thẳng hàng: húc ra hành lang thì không có cửa sổ, người chơi không học được cơ chế. |
+| 2026-12-24 | C6.3 | Vệ binh Đội Trưởng gọi ra chỉ còn nửa máu, 24 s một lần 🧪. Lửa sàn (`RiteFire`) cần 0,4 s mới bén. Kẻ Chép Tên tan tro sang chỗ khác khi Maren áp sát hơn 2,2 s. | Bot kiểu thường: hai con đầu quá khó (0/6), Kẻ Chép Tên quá dễ. Sau chỉnh: 5/6, 6/6, 6/6. |

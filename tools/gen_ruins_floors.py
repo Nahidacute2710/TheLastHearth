@@ -262,9 +262,9 @@ base.PROP_SCRIPTS = {
 }
 base.PROP_NODE_TYPES = {k: "StaticBody2D" for k in ("chest", "note", "altar", "lamp", "stairs", "hint")}
 base.MINIBOSS_SCENES = {
-    "captain": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
-    "scribe": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
-    "torchbearer": ("res://scenes/enemies/minibosses/chain_overseer.tscn", 1.0),
+    "captain": (_ENEMY % "guard_captain", 1.0),
+    "scribe": (_ENEMY % "name_scribe", 1.0),
+    "torchbearer": (_ENEMY % "torchbearer", 1.0),
 }
 items = base.items
 
@@ -272,6 +272,11 @@ items = base.items
 def stairs(target, going_down):
     kind, at, values = base.stairs(target, going_down)
     return (kind, at, dict(values, level_id="ruins"))
+
+
+def miniboss(*args, **extra):
+    """Ruins mini-bosses are drawn at their own size (64-80 px art), so they are not scaled up."""
+    return base.miniboss(*args, size_factor=1.0, **extra)
 
 
 def lamp(floor, room, order, at=(12, 5)):
@@ -304,7 +309,7 @@ base.FLOORS = {
                                          "notes": ["ITEM_BLUEPRINT3_CLEAVER"], **items(("ember", 6))})], {}),
             "T1-10": ((1, 2), "barracks", [("G", 7, 7), ("G", 16, 7), ("G", 12, 10), ("U", 12, 5)], [], {}),
             "T1-11": ((2, 2), "colonnade", [("V", 4, 13)], [lamp(1, "T1-11", 2)], {}),
-            "T1-12": ((3, 2), "court", [], [base.miniboss("captain", "miniboss_t1_12", "MINIBOSS_GUARD_CAPTAIN",
+            "T1-12": ((3, 2), "court", [], [miniboss("captain", "miniboss_t1_12", "MINIBOSS_GUARD_CAPTAIN",
                      ["key_guild_seal"], ["ITEM_KEY_GUILD_SEAL"], **items(("ember", 6)))], {}),
             "T1-13": ((1, 3), "hall", [("V", 4, 3)], [stairs(2, True)], {}),
             "T1-S": ((4, 0), "market", [], [("note", (12, 6), {"flag_id": "relic_ruins_lamphook", "title_key": "RELIC_RUINS_LAMPHOOK"}),
@@ -343,7 +348,7 @@ base.FLOORS = {
             "T2-09": ((1, 2), "hall", [("C", 8, 8), ("V", 4, 13)], [], {}),
             "T2-10": ((2, 2), "colonnade", [("G", 8, 8), ("G", 15, 8), ("D", 6, 5), ("D", 17, 10)], [], {}),
             "T2-11": ((3, 2), "temple", [("C", 8, 5), ("C", 15, 5), ("C", 8, 10), ("C", 15, 10)], [], {}),
-            "T2-12": ((2, 3), "court", [], [base.miniboss("scribe", "miniboss_t2_12", "MINIBOSS_NAME_SCRIBE",
+            "T2-12": ((2, 3), "court", [], [miniboss("scribe", "miniboss_t2_12", "MINIBOSS_NAME_SCRIBE",
                      ["key_temple", "doc_scribe_last_page"], ["ITEM_KEY_TEMPLE", "DOC_SCRIBE_LAST_PAGE"], **items(("ember", 6)))], {}),
             "T2-13": ((2, 4), "hall", [("V", 4, 3)], [stairs(3, True)], {}),
             "T2-S": ((1, 3), "barracks", [], [("note", (12, 7), {"flag_id": "relic_ruins_badge", "title_key": "RELIC_RUINS_BADGE"}),
@@ -370,7 +375,7 @@ base.FLOORS = {
                      ("note", (12, 3), {"flag_id": "mem_ruins_2", "title_key": "MEM_RUINS_2", "needs_flag": "puzzle_t3_04"})], {}),
             "T3-05": ((1, 1), "temple", [("D", 7, 8), ("D", 16, 8)], [("altar", (12, 5), {}),
                      ("hint", (12, 10), {"text_key": "RUINS_READ_ROOT_COAL", "look": 3})], {}),
-            "T3-06": ((2, 1), "court", [], [base.miniboss("torchbearer", "miniboss_t3_06", "MINIBOSS_TORCHBEARER",
+            "T3-06": ((2, 1), "court", [], [miniboss("torchbearer", "miniboss_t3_06", "MINIBOSS_TORCHBEARER",
                      ["doc_rite_order"], ["DOC_RITE_ORDER"], **items(("ember", 8)))], {}),
             "T3-07": ((2, 2), "barracks", [("U", 7, 7), ("U", 16, 9), ("C", 12, 5), ("C", 12, 10)], [], {}),
             "T3-08": ((1, 2), "colonnade", [("P", 8, 5), ("P", 8, 10)], [("hint", (12, 3), {"text_key": "RUINS_READ_SCRATCHED", "look": 2})], {}),

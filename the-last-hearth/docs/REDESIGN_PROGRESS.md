@@ -60,6 +60,8 @@
 | Mốc | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|
 | C6.1 Khung khu | ✅ | xem git log | 3 tầng 13+1 / 13+1 / 12+1 phòng (`tools/gen_ruins_floors.py` → `data/floors/ruins_floor_N.tres`); mở sau Lão Gạc + lửa 7 kèm thư; Đèn Rước; câu đố Tượng Hướng Lửa, Sổ Tên, Gương Lửa, Bài Đếm; 10 trang Sổ Ký Ức; phím Alt+1…0 |
+| C6.2 Quái và art khu | ✅ | xem git log | 5 loại quái (Dân Rỗng rước lễ, Lính Gác Khiên, Đèn Trôi, Thư Ký Tro, Tượng Canh) vẽ thẳng v2; 3 tileset mỗi tầng một bộ, 23 đồ vật, `RuinsDressing`; `ShieldGuard`/`AshGlyph`/`DangerLane` dùng lại cho mini-boss |
+| C6.3 Mini-boss | ✅ | xem git log | `RuinsMiniBoss` chung; Đội Trưởng Cấm Vệ (90 máu, khiên kẹt), Kẻ Chép Tên (110, cuốn sổ, bản sao không bóng), Người Rước Đuốc (130, xô đổ cột đuốc); 2 pha ở 50 %, art 80×80; bot thường (6 seed, tối đa 3 lượt): 5/6, 6/6, 6/6 |
 
 ## Lịch sử thay đổi
 
@@ -79,3 +81,4 @@
 | 2026-12-17 | C5.1 xong (Rừng Tro cố định 3 tầng) |
 | 2026-12-17 | C5.2 + C5.3 xong, hết C5; dừng chờ chơi thử |
 | 2026-12-24 | C6.1 xong (khung Tàn Tích) |
+| 2026-12-24 | C6.2, C6.3 xong (quái, mini-boss Tàn Tích) |

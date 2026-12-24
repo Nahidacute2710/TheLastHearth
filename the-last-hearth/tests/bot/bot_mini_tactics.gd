@@ -34,6 +34,7 @@ var _plan_roll: float = 0.0
 var _plan_roll_at: float = -99.0
 var _hatch_dodged: Dictionary = {}
 var _lines_seen: Dictionary = {}
+var _marks_seen: Dictionary = {}
 var _lure_rolled: bool = false
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_goal: Vector2 = Vector2.INF
@@ -54,11 +55,13 @@ func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Diction
 ## One frame of fighting `boss` (a mini-boss Enemy).
 func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	time += delta
-	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player):
+	if dodge(player, boss) or dodge_rock(player) or dodge_hatchling(player) or dodge_root_line(player) or leave_marked_ground(player):
 		return
 	if follows_plan() and loop_move(level, player, boss, delta):
 		return
 	var other: Node2D = nearest_other(player, boss)
+	if other is ShieldGuard and other.global_position.distance_to(player.global_position) < 60.0 and _flank(level, player, other as Enemy, delta):
+		return
 	if other != null and other.global_position.distance_to(player.global_position) < 60.0:
 		hit(level, player, other, delta, boss)
 		return
@@ -111,6 +114,15 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 			else:
 				_input.call(&"stop")
 			return true
+	elif boss is GuardCaptain:
+		return _captain_loop(level, player, boss as GuardCaptain, delta)
+	elif boss is NameScribe:
+		return _scribe_loop(level, player, boss as NameScribe, delta)
+	elif boss is Torchbearer:
+		var bearer: Torchbearer = boss as Torchbearer
+		if bearer.is_planted() and bearer.pole != null and is_instance_valid(bearer.pole):
+			hit(level, player, bearer.pole, delta, boss)
+			return true
 	elif boss is AshAntler:
 		return _antler_loop(level, player, boss as AshAntler, delta)
 	elif boss is BroodMother:
@@ -121,6 +133,64 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 		var egg: Node2D = _nearest(player, brood.get_eggs())
 		if egg != null and egg.global_position.distance_to(player.global_position) < 70.0:
 			hit(level, player, egg, delta, boss)
+			return true
+	return false
+
+
+## C6.3 Guard-Captain: his shield covers the front, so get behind him while he recovers or is stuck.
+func _captain_loop(level: Node, player: Player, boss: GuardCaptain, delta: float) -> bool:
+	if not boss.is_shield_up() or boss.state == Enemy.State.WINDUP:
+		return false
+	var guard: Node2D = nearest_other(player, boss)
+	if guard is ShieldGuard and not boss.is_stuck() and guard.global_position.distance_to(player.global_position) < 60.0:
+		return false  # the called guards first
+	if not _flank(level, player, boss, delta):
+		hit(level, player, boss, delta, boss)
+	return true
+
+
+## Walks round a shield (not through it). False = already past its edge: hit away.
+func _flank(level: Node, player: Player, holder: Enemy, delta: float) -> bool:
+	var facing: Vector2 = holder.get_facing()
+	var from: Vector2 = holder.global_position.direction_to(player.global_position)
+	if absf(facing.angle_to(from)) > GuardCaptain.BLOCK_ANGLE + 0.2 or holder.is_stunned():
+		return false
+	var side: float = signf(facing.angle_to(from))
+	var edge: Vector2 = holder.global_position + facing.orthogonal() * (side if side != 0.0 else 1.0) * 26.0
+	walk(level, player, edge if player.global_position.distance_to(edge) > 10.0 else holder.global_position - facing * 20.0, delta)
+	return true
+
+
+## C6.3 Name-Scribe: the book while he reads; a marked round when it is too late for that.
+func _scribe_loop(level: Node, player: Player, boss: NameScribe, delta: float) -> bool:
+	if not boss.is_reading() or boss.book == null or not is_instance_valid(boss.book):
+		return false
+	if float(boss.get(&"_window_left")) < 0.9 and boss.book.hits < boss.book.hits_needed - 1 and boss.blast != null and is_instance_valid(boss.blast):
+		var spot: Vector2 = boss.blast.safe_spots[0]
+		for safe: Vector2 in boss.blast.safe_spots:
+			if safe.distance_to(player.global_position) < spot.distance_to(player.global_position):
+				spot = safe
+		walk(level, player, spot, delta)
+		return true
+	hit(level, player, boss.book, delta, boss)
+	return true
+
+
+## C6: letters of ash and burning floor: walk off them once seen (the style's reaction time).
+func leave_marked_ground(player: Player) -> bool:
+	for group: StringName in [&"ash_glyphs", &"rite_fires"]:
+		for node: Node in player.get_tree().get_nodes_in_group(group):
+			var spot: Node2D = node as Node2D
+			var gap: float = spot.global_position.distance_to(player.global_position)
+			if gap > float(spot.get(&"radius")) + 4.0 or (spot is AshGlyph and not (spot as AshGlyph).is_real):
+				continue
+			var id: int = spot.get_instance_id()
+			if not _marks_seen.has(id):
+				_marks_seen[id] = time if _rng.randf() < maxf(float(_style["dodge"]), 0.5) else INF
+			if time - float(_marks_seen[id]) < float(_style["react"]):
+				continue
+			var away: Vector2 = player.global_position - spot.global_position
+			_input.call(&"move", away if away.length() > 1.0 else Vector2.RIGHT.rotated(_rng.randf() * TAU))
 			return true
 	return false
 
@@ -217,7 +287,7 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 	_input.call(&"point_world", aim)
 	var weapon: WeaponData = GameState.get_active_weapon()
 	var special: WeaponSpecial = player.get_attack().get_special()
-	var wants_break: bool = target == boss or target is WhipSnag or (target is Enemy and (target as Enemy).has_active_armor())
+	var wants_break: bool = target == boss or target is WhipSnag or target is ScribeBook or (target is Enemy and (target as Enemy).has_active_armor())
 	if wants_break and special != null and weapon.special_id == &"armor_break" and special.cooldown_left <= 0.0 and not special.is_busy():
 		_input.call(&"tap", &"special")
 		_last_swing = time + 0.4
@@ -249,6 +319,10 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	var danger: float = 200.0 if boss is BroodMother else 120.0
 	if boss is AshAntler and (boss as AshAntler).current_attack == BossEnemy.Attack.CHARGE:
 		danger = boss.data.dash_speed * boss.data.dash_time + 30.0  # the charge crosses the arena
+	if boss is GuardCaptain and (boss as GuardCaptain).get_move() == GuardCaptain.CHARGE:
+		danger = 230.0
+	if boss is NameScribe:
+		return false  # his letters are walked off, not rolled through
 	if boss.global_position.distance_to(player.global_position) > danger:
 		return false
 	var glint_seen: bool = boss.glint != null and boss.glint.is_showing()
@@ -263,7 +337,7 @@ func dodge(player: Player, boss: Enemy) -> bool:
 		feints_dodged += 1
 	var to_player: Vector2 = player.global_position - boss.global_position
 	var side: Vector2 = to_player.orthogonal().normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
-	var dir: Vector2 = side if boss is BroodMother else (side + to_player.normalized()).normalized()
+	var dir: Vector2 = side if boss is BroodMother or boss is GuardCaptain else (side + to_player.normalized()).normalized()
 	_input.call(&"move", dir)
 	_input.call(&"tap", &"dodge")
 	return true
@@ -376,4 +450,15 @@ func walk(level: Node, player: Node2D, to: Vector2, delta: float) -> void:
 		_unstick_dir = toward.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0) - toward * 0.3
 		_unstick = 0.4
 		_path = PackedVector2Array()
-	_input.call(&"move", next - player.global_position)
+	_input.call(&"move", _round_fire(player, next - player.global_position))
+
+
+## Nobody walks into a fire they can see: steer along its edge.
+func _round_fire(player: Node2D, way: Vector2) -> Vector2:
+	var ahead: Vector2 = player.global_position + way.normalized() * 14.0
+	for node: Node in player.get_tree().get_nodes_in_group(&"rite_fires"):
+		var fire: Node2D = node as Node2D
+		if fire.global_position.distance_to(ahead) < float(fire.get(&"radius")) + 4.0:
+			var side: Vector2 = (player.global_position - fire.global_position).orthogonal()
+			return side if side.dot(way) >= 0.0 else -side
+	return way

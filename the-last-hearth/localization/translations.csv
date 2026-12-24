@@ -725,3 +725,10 @@ ENEMY_LESSER_SCRIBE_NAME,Lesser Scribe,Kẻ Chép Nhỏ
 ENEMY_WATCHING_STATUE_NAME,Watching Statue,Tượng Canh
 MAREN_HINT_STATUE,"It only moves when I'm not looking...","Nó chỉ đi khi mình không nhìn…"
 MAREN_HINT_SHIELD,"Nothing gets through from the front. He turns slowly, though...","Đánh trước mặt không ăn thua. Nhưng hắn quay chậm lắm…"
+CAPTAIN_STUCK_PROMPT,THE SHIELD IS STUCK!,KHIÊN KẸT RỒI!
+SCRIBE_BOOK_PROMPT,THE BOOK!,CUỐN SỔ!
+TORCH_POLE_PROMPT,KNOCK IT OVER!,XÔ ĐỔ CỘT ĐUỐC!
+MAREN_HINT_CAPTAIN,"He can't turn while that shield is stuck. Behind him, quick...","Khiên kẹt thì hắn không quay được. Vòng ra sau lưng, nhanh…"
+MAREN_HINT_SCRIBE,"He reads from that book. Without it...","Hắn đọc từ cuốn sổ đó. Không còn sổ thì…"
+MAREN_HINT_SHADOW,"Three of him... but only one casts a shadow.","Ba tên giống nhau… nhưng chỉ một tên có bóng."
+MAREN_HINT_TORCH,"He's leaning on it to breathe. One good heavy blow on that pole...","Hắn dựa vào cột đuốc mà thở. Một cú thật nặng vào cột…"

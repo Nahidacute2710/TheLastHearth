@@ -18,6 +18,13 @@ const V2_FRAME: Vector2i = Vector2i(48, 48)
 ## Phong cách v2 S2: mini-bosses drawn on 64x64 frames.
 const V2_MINIBOSS_FRAME: Vector2i = Vector2i(64, 64)
 const V2_MINIBOSSES: PackedStringArray = ["enm_chain_overseer_v2", "enm_hollow_demolisher_v2"]
+## C6: Ruins mini-bosses are 80 px, the final boss 96 px.
+const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
+	"enm_guard_captain_v2": Vector2i(80, 80),
+	"enm_name_scribe_v2": Vector2i(80, 80),
+	"enm_torchbearer_v2": Vector2i(80, 80),
+	"enm_hollow_celebrant_v2": Vector2i(96, 96),
+}
 ## File name prefix -> size every frame/cell must divide into (ART_BIBLE 10.3–10.4).
 const FRAME_SIZES: Dictionary[String, Vector2i] = {
 	"tls_": Vector2i(16, 16),
@@ -92,6 +99,9 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		for boss: String in V2_MINIBOSSES:
 			if file.begins_with(boss):
 				frame = V2_MINIBOSS_FRAME
+		for big: String in V2_BIG_FRAMES:
+			if file.begins_with(big):
+				frame = V2_BIG_FRAMES[big]
 		# S2 (A3): a prop drawn over a placeholder keeps the placeholder's size (collision spots).
 		var twin: String = path.get_basename() + "_placeholder.png"
 		if frame == Vector2i.ZERO and ResourceLoader.exists(twin):

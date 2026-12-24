@@ -60,7 +60,7 @@ func _spawn() -> void:
 func _apply_tint() -> void:
 	if enemy == null or not is_instance_valid(enemy):
 		return
-	var own_art: bool = ArtStyle.use_new and ArtStyle.version >= 2 and ArtStyle.SCENE_FRAMES_V2.has(enemy.scene_file_path)
+	var own_art: bool = ArtStyle.use_new and ArtStyle.version >= 2 and (ArtStyle.SCENE_FRAMES_V2.has(enemy.scene_file_path) or enemy is RuinsMiniBoss)
 	enemy.modulate = Color.WHITE if own_art else ELITE_TINT
 
 

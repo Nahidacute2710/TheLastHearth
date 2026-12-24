@@ -6,11 +6,9 @@ extends Node2D
 ## grey without a circle, and only crumbles.
 
 const HIT_TIME: float = 0.25
-const STROKES: Array[PackedVector2Array] = [
-	[Vector2(-0.45, 0.4), Vector2(-0.1, -0.5), Vector2(0.35, 0.4)],
-	[Vector2(-0.3, 0.1), Vector2(0.25, 0.1)],
-	[Vector2(0.05, -0.55), Vector2(0.5, -0.25)],
-]
+const STROKE_A: PackedVector2Array = [Vector2(-0.45, 0.4), Vector2(-0.1, -0.5), Vector2(0.35, 0.4)]
+const STROKE_B: PackedVector2Array = [Vector2(-0.3, 0.1), Vector2(0.25, 0.1)]
+const STROKE_C: PackedVector2Array = [Vector2(0.05, -0.55), Vector2(0.5, -0.25)]
 
 var radius: float = 24.0
 var delay: float = 1.0
@@ -65,8 +63,14 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius, GroundMarker.FILL_COLOR)
 		draw_circle(Vector2.ZERO, maxf(radius * grown, 1.0), GroundMarker.SPREAD_COLOR)
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, GroundMarker.LINE_COLOR, 1.0)
-	for stroke: PackedVector2Array in STROKES:
+	for stroke: PackedVector2Array in strokes():
 		var points: PackedVector2Array = []
 		for point: Vector2 in stroke:
 			points.append(point * radius * 0.8)
 		draw_polyline(points, ink, 2.0)
+
+
+## The letter's lines, in shares of the radius. (A const Array of PackedVector2Array comes out with
+## garbage points in Godot 4.7: it drew a line across the whole room.)
+static func strokes() -> Array[PackedVector2Array]:
+	return [STROKE_A, STROKE_B, STROKE_C]

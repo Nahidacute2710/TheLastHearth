@@ -58,14 +58,7 @@ func _process_attack(_delta: float) -> void:
 
 
 func _spill() -> void:
-	var pool: BurnZone = BurnZone.new()
-	pool.radius = pool_radius
-	pool.life = pool_time
-	pool.damage = data.attack_damage
-	pool.player = target
-	pool.add_to_group(&"fire_pools")
-	get_parent().add_child(pool)
-	pool.global_position = _drop_at
+	RiteFire.light(get_parent(), _drop_at, pool_radius, pool_time, data.attack_damage, target)
 	EventBus.sfx_requested.emit(&"wisp_puff")
 	if Vfx.enabled():
 		SkillFx.sparks(get_parent(), _drop_at, Vector2.UP, 8, 50.0)

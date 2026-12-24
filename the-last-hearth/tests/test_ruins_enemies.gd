@@ -141,15 +141,15 @@ func test_lantern_warns_then_burns_the_floor() -> void:
 	check(await _wait_state(lantern, Enemy.State.WINDUP, 60), "shakes")
 	var marker: GroundMarker = lantern.get_node(^"%Marker") as GroundMarker
 	check(marker.global_position.distance_to(player().global_position) < 2.0, "the circle is under Maren")
-	check_eq(tree.get_nodes_in_group(&"fire_pools").size(), 0, "no fire before the drop lands")
+	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 0, "no fire before the drop lands")
 	var health: int = _health()
 	check(await _wait_state(lantern, Enemy.State.RECOVER, 90), "the drop falls")
 	await wait_physics(4)
-	check_eq(tree.get_nodes_in_group(&"fire_pools").size(), 1, "a pool burns")
+	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 1, "a pool burns")
 	check(_health() < health, "standing in it hurts")
 	lantern.queue_free()
 	await wait(3.2)
-	check_eq(tree.get_nodes_in_group(&"fire_pools").size(), 0, "burnt out after 3 s")
+	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 0, "burnt out after 3 s")
 
 
 func test_killing_the_lantern_stops_the_drop() -> void:
@@ -158,7 +158,7 @@ func test_killing_the_lantern_stops_the_drop() -> void:
 	check(await _wait_state(lantern, Enemy.State.WINDUP, 60), "shakes")
 	_hit(lantern, player().global_position, 99)
 	await wait(1.2)
-	check_eq(tree.get_nodes_in_group(&"fire_pools").size(), 0, "no pool")
+	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 0, "no pool")
 
 
 func test_scribe_writes_under_maren_and_can_be_outrun() -> void:

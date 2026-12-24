@@ -98,6 +98,11 @@ func current_action() -> StringName:
 		if attack != null and attack.has_method(&"is_charging") and attack.call(&"is_charging"):
 			return &"charge"
 	elif _body is Enemy:
+		# C6: a creature with moves its states cannot tell apart names the animation itself.
+		if _body.has_method(&"art_action") and (_body as Enemy).state != Enemy.State.DEAD:
+			var own: StringName = _body.call(&"art_action")
+			if own != &"":
+				return own
 		match (_body as Enemy).state:
 			Enemy.State.DEAD:
 				return &"death"

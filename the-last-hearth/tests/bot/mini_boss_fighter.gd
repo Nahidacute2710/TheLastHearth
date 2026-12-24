@@ -2,7 +2,7 @@ extends Node
 ## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
 ## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -20,6 +20,10 @@ const TARGETS: Dictionary = {
 	"elder": {"forest": true, "floor": 2, "room": &"R2-10", "hearth": 5, "forge": 2},
 	"mother": {"forest": true, "floor": 3, "room": &"R3-06", "hearth": 5, "forge": 2},
 	"antler": {"forest": true, "floor": 3, "room": &"R3-12", "hearth": 5, "forge": 2, "boss": true},
+	# C6: the Ruins open after the Antler at hearth 7.
+	"captain": {"ruins": true, "floor": 1, "room": &"T1-12", "hearth": 7, "forge": 2},
+	"scribe": {"ruins": true, "floor": 2, "room": &"T2-12", "hearth": 7, "forge": 2},
+	"torchbearer": {"ruins": true, "floor": 3, "room": &"T3-06", "hearth": 7, "forge": 2},
 }
 
 var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer"}
@@ -133,7 +137,11 @@ func _begin_try() -> void:
 	_input.call(&"release_all")
 	if _style_name == &"poor":
 		GameState.call(&"_set_food_buff", load("res://data/items/mushroom_stew.tres"))
-	if bool(_target.get("forest", false)):
+	if bool(_target.get("ruins", false)):
+		GameState.unlock_area(GameState.RUINS_AREA, false)
+		MineTravel.next_ruins_floor = int(_target["floor"])
+		SceneRouter.call(&"go_to", &"ruins", &"entrance")
+	elif bool(_target.get("forest", false)):
 		GameState.unlock_area(GameState.FOREST_AREA, false)
 		MineTravel.next_forest_floor = int(_target["floor"])
 		(load("res://scenes/dungeon/ash_forest.gd") as GDScript).set(&"start_at_boss_gate", bool(_target.get("boss", false)))
@@ -145,6 +153,8 @@ func _begin_try() -> void:
 
 
 func _is_target_level(level: Node) -> bool:
+	if bool(_target.get("ruins", false)):
+		return level is VaelRuins
 	return level is AshForest if bool(_target.get("forest", false)) else level is AbandonedMine
 
 
@@ -211,6 +221,8 @@ func _connect_windows(boss: Enemy) -> void:
 		(boss as ElderRoot).heart_ended.connect(record)
 	elif boss is MotherWisp:
 		(boss as MotherWisp).merged.connect(record)
+	elif boss is RuinsMiniBoss:
+		(boss as RuinsMiniBoss).window_ended.connect(record)
 	elif boss is AshAntler:
 		_antler_loop_watch = true
 
@@ -283,6 +295,8 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 		var boss: Enemy = _boss if is_instance_valid(_boss) else null
 		if boss != null and source == boss:
 			who = "boss:%s" % str(boss.get(&"move")) if boss is ChainOverseer else "boss"
+			if boss is RuinsMiniBoss:
+				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
 			if boss is BossEnemy:
 				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage

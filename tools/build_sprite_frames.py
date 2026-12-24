@@ -35,6 +35,12 @@ DEFAULTS = {
     "death": (10, False),
     "spin": (12, True),
     "burn": (8, True),
+    # C6: Ruins mini-boss and boss moves (SpriteAnimator.art_action).
+    "brace": (5, False),
+    "stuck": (6, True),
+    "read": (6, True),
+    "plant": (5, True),
+    "rite": (6, True),
 }
 DIRECTIONS = {1: [""], 3: ["_down", "_up", "_side"]}
 
