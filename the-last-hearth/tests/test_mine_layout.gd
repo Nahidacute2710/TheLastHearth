@@ -104,6 +104,10 @@ func test_navigation_reaches_every_room() -> void:
 		check(not path.is_empty() and path[path.size() - 1].distance_to(closest) < 2.0, "a path leads to room %s" % room["id"])
 
 
+func _fight_camera() -> FightCamera:
+	return player().get_node("%Camera/FightCamera") as FightCamera
+
+
 func test_camera_covers_the_whole_layout() -> void:
 	await start_main()
 	AbandonedMineScript.set("next_seed", 9)
@@ -113,8 +117,15 @@ func test_camera_covers_the_whole_layout() -> void:
 	var bounds: Rect2 = Rect2()
 	for room: Dictionary in level().get("rooms"):
 		bounds = room["rect"] if bounds.size == Vector2.ZERO else bounds.merge(room["rect"])
-	check_eq(Vector2(camera.limit_left, camera.limit_top), bounds.position, "camera limit top-left = layout")
-	check_eq(Vector2(camera.limit_right, camera.limit_bottom), bounds.end, "camera limit bottom-right = layout")
+	# A9: while a bar or a hint covers an edge, the camera may look exactly that much past it.
+	for i: int in 60:
+		if is_equal_approx(float(_fight_camera().get("_extra_top")), ScreenInsets.top(tree)) and is_equal_approx(float(_fight_camera().get("_extra_bottom")), ScreenInsets.bottom(tree)):
+			break
+		await wait_physics(2)
+	var over: Vector2 = Vector2(ScreenInsets.top(tree), ScreenInsets.bottom(tree))
+	check(over.x < 80.0 and over.y < 80.0, "only the height of a bar (%s)" % over)
+	check_eq(Vector2(camera.limit_left, camera.limit_top), bounds.position - Vector2(0, roundi(over.x)), "camera limit top-left = layout")
+	check_eq(Vector2(camera.limit_right, camera.limit_bottom), bounds.end + Vector2(0, roundi(over.y)), "camera limit bottom-right = layout")
 
 
 func test_doorway_passes_and_wall_blocks() -> void:

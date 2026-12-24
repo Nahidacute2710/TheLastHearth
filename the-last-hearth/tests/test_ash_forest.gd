@@ -151,6 +151,9 @@ func test_fog_hides_far_enemies_but_not_telegraphs_or_lit_rooms() -> void:
 	var miner: Enemy = (load(MINER_SCENE) as PackedScene).instantiate() as Enemy
 	forest.call("add_enemy", miner, far)
 	await wait_physics(3)
+	# The fog decides in _process, and a loaded machine can run several physics frames per drawn one.
+	await tree.process_frame
+	await tree.process_frame
 	check(not miner.visible, "an enemy in the dark is hidden")
 	miner.call("_begin_windup")
 	await tree.process_frame
