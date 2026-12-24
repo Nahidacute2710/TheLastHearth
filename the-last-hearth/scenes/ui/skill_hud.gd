@@ -12,6 +12,8 @@ const OUTLINE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804)
 const SLOT_SIZE: float = 20.0
 ## Lô Art Thử Nghiệm: drawn icons / bar (ArtStyle "Mới"); the code drawing stays as the placeholder.
 const SKILL_ART: String = "res://assets/ui/skills/ui_skill_%s.png"
+## A10: the special of each weapon has its own icon; without one the slot shows the placeholder square.
+const SPECIAL_ART: String = "res://assets/ui/skills/ui_special_%s.png"
 const WARMTH_ART: String = "res://assets/ui/hud/ui_warmth_bar_%s.png"
 const SLOT_GAP: float = 4.0
 ## Slots sit at the bottom left of the 640×360 view (the HUD is at 8, 8).
@@ -41,6 +43,7 @@ var _flash_left: Dictionary[int, float] = {}
 ## Last drawn special cooldown (0..1), polled from the player's weapon special.
 var _special_ratio: float = 0.0
 var _has_special: bool = false
+var _special_id: StringName = &""
 var _frozen_left: float = 0.0
 ## C6.4: slot -> seconds of notice left before it is forgotten / seconds it stays forgotten.
 var _fading: Dictionary[int, float] = {}
@@ -112,9 +115,10 @@ func is_warmth_shown() -> bool:
 	return visible and GameState.skills.has_any()
 
 
-## State of the special slot as drawn (tests): visible and cooldown ratio.
+## State of the special slot as drawn (tests): visible, cooldown ratio, icon (null = the
+## placeholder square).
 func get_special_state() -> Dictionary:
-	return {"visible": visible and _has_special, "cooldown": _special_ratio}
+	return {"visible": visible and _has_special, "cooldown": _special_ratio, "icon": _special_icon()}
 
 
 func _poll_special() -> bool:
@@ -124,7 +128,10 @@ func _poll_special() -> bool:
 		var player: Player = level.get_player() if level != null else null
 		special = player.get_attack().get_special() if player != null else null
 	var ratio: float = special.get_cooldown_ratio() if special != null else 0.0
-	var changed: bool = (special != null) != _has_special or not is_equal_approx(ratio, _special_ratio)
+	var weapon: WeaponData = GameState.get_active_weapon()
+	var id: StringName = weapon.special_id if special != null and weapon != null else &""
+	var changed: bool = (special != null) != _has_special or id != _special_id or not is_equal_approx(ratio, _special_ratio)
+	_special_id = id
 	_has_special = special != null
 	_special_ratio = ratio
 	return changed
@@ -239,10 +246,18 @@ func _draw_special(at: Vector2) -> void:
 	var rect: Rect2 = Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE))
 	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
 	draw_rect(rect, SLOT_BG)
-	draw_rect(Rect2(rect.get_center() - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), SPECIAL_COLOR)
+	var art: Texture2D = _special_icon()
+	if art != null:
+		draw_texture(art, at + Vector2(2.0, 2.0))
+	else:
+		draw_rect(Rect2(rect.get_center() - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), SPECIAL_COLOR)
 	if _special_ratio > 0.0:
 		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * _special_ratio)), COOLDOWN_SHADE)
 	draw_string(get_theme_default_font(), at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(&"special"), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
+
+
+func _special_icon() -> Texture2D:
+	return ArtStyle.texture(SPECIAL_ART % _special_id) if _special_id != &"" else null
 
 
 func _key_name(action: StringName) -> String:

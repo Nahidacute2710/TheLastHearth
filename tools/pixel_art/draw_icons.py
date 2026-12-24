@@ -10,6 +10,7 @@
 Writes source_art/pixel/ui/*.pxl (kind image); those grids are the source of truth afterwards
 (edit by hand, run build_art.py; --force overwrites hand edits). Light from the top-left.
 """
+import math
 import os
 import sys
 
@@ -287,6 +288,71 @@ def warm_spread():
     return done(c)
 
 
+# --- Weapon specials (A10, the RMB slot) ----------------------------------------------------------
+def armor_break():
+    """Pickaxe: the point comes down and a cold plate splits."""
+    c = icon()
+    for y, (x0, x1) in enumerate([(3, 12), (3, 12), (4, 11), (4, 11), (5, 10), (6, 9)]):
+        c.line(x0, 9 + y, x1, 9 + y, P.SLATE if y else P.ASH)
+    c.line(8, 8, 7, 11, P.FIRE_CORE)
+    c.line(7, 11, 9, 14, P.FIRE_YELLOW)
+    c.line(12, 1, 8, 6, P.WOOD_MID)
+    c.line(4, 2, 8, 7, P.ASH_LIGHT)
+    c.line(5, 1, 9, 6, P.ASH_WHITE)
+    c.set(8, 8, P.ASH_WHITE)
+    for x, y in [(2, 7), (14, 8), (4, 6), (12, 6)]:
+        c.set(x, y, P.FIRE_ORANGE)
+    return done(c)
+
+
+def knife_throw():
+    """Cleaver: the blade flying up to the right, speed lines behind it."""
+    c = icon()
+    c.poly([(7, 5), (11, 1), (15, 5), (10, 10)], P.ASH_LIGHT)
+    c.line(11, 1, 15, 5, P.ASH_WHITE)
+    c.line(7, 5, 10, 9, P.SLATE)
+    c.line(5, 11, 7, 9, P.WOOD_LIGHT)
+    c.line(5, 12, 8, 9, P.WOOD_MID)
+    for x, y, n in [(1, 8, 3), (0, 11, 3), (4, 15, 2)]:
+        c.line(x, y, x + n, y - n, P.ASH)
+    return done(c)
+
+
+def ground_slam():
+    """Hammer: the head on the ground, the shock running out both ways."""
+    c = icon()
+    c.line(8, 0, 8, 5, P.WOOD_MID)
+    c.line(9, 0, 9, 5, P.WOOD_DARK)
+    c.rect(4, 5, 9, 5, P.ASH)
+    c.rect(4, 5, 9, 1, P.ASH_WHITE)
+    c.rect(4, 9, 9, 1, P.SLATE)
+    c.line(0, 13, 15, 13, P.EMBER_RED)
+    c.line(3, 12, 12, 12, P.FIRE_ORANGE)
+    c.line(6, 11, 10, 11, P.FIRE_YELLOW)
+    for x, y in [(1, 10), (2, 8), (14, 10), (13, 8)]:
+        c.set(x, y, P.FIRE_ORANGE)
+    c.line(5, 13, 3, 15, P.FIRE_YELLOW)
+    c.line(10, 13, 12, 15, P.FIRE_YELLOW)
+    return done(c)
+
+
+def axe_spin():
+    """Axe: the blade at the head of a full turn."""
+    c = icon()
+    for i in range(40):
+        a = math.radians(-20 + i * 7.4)
+        c.set(round(7.5 + math.cos(a) * 6.5), round(8 + math.sin(a) * 6.5), P.ASH_WHITE if i > 28 else P.ASH if i > 14 else P.SLATE)
+        if i > 20:
+            c.set(round(7.5 + math.cos(a) * 5.5), round(8 + math.sin(a) * 5.5), P.ASH_LIGHT)
+    c.line(5, 11, 11, 5, P.WOOD_MID)
+    c.line(5, 12, 11, 6, P.WOOD_DARK)
+    c.poly([(9, 2), (13, 2), (14, 7), (11, 6)], P.ASH_LIGHT)
+    c.line(13, 2, 14, 7, P.ASH_WHITE)
+    c.set(11, 5, P.FIRE_ORANGE)
+    return done(c)
+
+
+SPECIALS = {"armor_break": armor_break, "knife_throw": knife_throw, "ground_slam": ground_slam, "axe_spin": axe_spin}
 SKILLS = {
     "ash_step": ash_step, "chain_hook": chain_hook, "coal_bridge": coal_bridge, "fire_parry": fire_parry,
     "coal_blast": coal_blast, "ember_mark": ember_mark, "fire_ring": fire_ring, "fire_eye": fire_eye,
@@ -349,6 +415,10 @@ def main():
     for name, fn in SKILLS.items():
         skills.add(name, fn())
     files.append(("ui_skill_icons.pxl", skills))
+    specials = PxlFile("ASSET-152 ui_special_icons", "image", "the-last-hearth/assets/ui/skills/ui_special_{name}.png", (16, 16))
+    for name, fn in SPECIALS.items():
+        specials.add(name, fn())
+    files.append(("ui_special_icons.pxl", specials))
     hearts = PxlFile("ASSET-061 ui_heart", "image", "the-last-hearth/assets/ui/hud/ui_heart_{name}.png", (8, 8))
     hearts.add("full", heart(P.DANGER, P.SKIN_LIGHT, P.WINE))
     hearts.add("empty", heart(P.NIGHT, P.STONE_COLD, P.SHADOW_PURPLE))
