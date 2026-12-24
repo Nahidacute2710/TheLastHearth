@@ -418,15 +418,19 @@ HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí c�
 HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_1} / {skill_2} / {skill_3}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_1} / {skill_2} / {skill_3}.
 HINT_ALTAR,Choose your embers at the Fire Altar beside the hearth.,Chọn Tàn Lửa ở Bàn Thờ Lửa cạnh lò sưởi.
 ENEMY_TRAINING_DUMMY_NAME,Training Dummy,Hình Nộm Tập
-TESTROOM_HELP,"TEST ROOM
-1–7 enemies · 8 dummy · 0 clear
-R next weapon · T all skills + Warmth
-` reset · F3 back to the inn
-Altar (E): choose skills","PHÒNG THỬ
-1–7 gọi quái · 8 hình nộm · 0 dọn quái
-R đổi vũ khí · T mở hết kỹ năng + Hơi Ấm
-` làm lại phòng · F3 về quán
-Bàn thờ (E): chọn kỹ năng"
+TESTROOM_HELP,"TEST ROOM · X next page · 0 clear · - dummy
+G next weapon · T all skills + Warmth · L lunch box
+` reset · F3 back to the inn · Altar (E): skills","PHÒNG THỬ · X trang sau · 0 dọn · - hình nộm
+G đổi vũ khí · T mở kỹ năng + Hơi Ấm · L đầy hộp cơm
+` làm lại phòng · F3 về quán · Bàn thờ (E): kỹ năng"
+TESTROOM_WORKER,Named worker,Thợ có tên
+TESTROOM_PROP,Roof prop,Giàn chống
+TESTROOM_CART,Ore cart,Xe goòng
+TESTROOM_GAS,Gas vein,Túi khí
+TESTROOM_STEAM,Steam pipe,Ống hơi
+TESTROOM_POOL,Pool,Vũng nước
+TESTROOM_KEG,Powder keg,Thùng thuốc nổ
+TESTROOM_PIT,Pit,Hố
 TESTROOM_UNLOCKED,"Every skill unlocked, Warmth full.","Đã mở mọi kỹ năng, Hơi Ấm đầy."
 PROMPT_USE,Use,Dùng
 PROMPT_OPEN_CHEST,Open the chest,Mở rương
@@ -993,3 +997,4 @@ FOREMAN_ORDER_DIG,DIG!,ĐÀO!
 FOREMAN_ORDER_SHIELD,SHIELD!,CHẮN!
 FOREMAN_BELL,SHIFT CHANGE!,ĐỔI CA!
 MAREN_HINT_NEST,"Helmets, lamps, a child's boot... It ate the coal they breathed on. It ate what they remembered.","Mũ, đèn, một chiếc ủng trẻ con… Nó ăn than còn hơi người. Nó ăn luôn những gì họ nhớ."
+TOAST_ALTAR_REST,You warm yourself by the fire: +%d hearts,Bạn sưởi bên lửa: +%d máu

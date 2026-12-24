@@ -335,12 +335,26 @@ Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*
 | ASSET-149 | `enm_hollow_foreman_v2`, `enm_ash_antler_v2` | 96×96 | 3 pha: hậu tố `_p2`, `_p3` |
 | ASSET-150 | `chr_ash_hunter_v2`, `chr_brenna_v2`, `chr_pip_v2`, `chr_odo_v2`, `env_supply_crate_1..3` | 48×48 / theo vật | |
 
-### 8.16 A10 (vẽ bằng code, 2026-12-24, 🧪 chờ duyệt)
+### 8.16 A10 (vẽ bằng code, 2026-12-24, ✅ đã duyệt)
 
 | ID | Asset | Kích thước | Ghi chú |
 |---|---|---|---|
 | ASSET-151 | `env_forest_trees_f1/f2/f3` | atlas 6×2, ô 48×64 | 6 cây, gốc cụt, 2 bụi, 2 thân đổ, gốc cụt lật; chân ở y = 61 |
 | ASSET-152 | `ui_special_armor_break/knife_throw/ground_slam/axe_spin` | 16×16 | Ô chuột phải trên HUD |
+
+### 8.17 Lô D1 (vẽ bằng code, 2026-12-25, 🧪 chờ duyệt)
+
+| ID | Asset | Kích thước | Ghi chú |
+|---|---|---|---|
+| ASSET-153 | `enm_worker_<tên>_v2` (harl, wenna, tam, ilse, corr) | 48×48 | Thợ có tên khi còn Rỗng |
+| ASSET-154 | `chr_worker_<tên>_v2` | 48×48 | Cùng người khi đã được thắp lại, ở quán |
+| ASSET-155 | `ui_skill_<id>` của 6 kỹ năng mới | 16×16 | calling, coal_leap, ash_pull, fire_chain, memory_shade, orbit_lantern |
+| ASSET-156 | `env_*` đồ của mini-boss Mỏ, Tường Tên | theo vật | `tools/pixel_art/draw_props_d1.py` |
+| ASSET-157 | `env_mine_room_<phòng>` và `_front` | 640×352 (3-12: 896×512) | Tranh nền và tiền cảnh 44 phòng; `tools/pixel_art/paint_mine_rooms.py`, không có nguồn `.pxl` |
+| ASSET-158 | `env_mine_solid_<loại>_<cỡ>_<tầng>`, `env_mine_waterwheel` | theo vật | Vật rắn xếp theo y; guồng nước 8 khung |
+| ASSET-159 | `env_push_cart`, `env_roof_prop`, `env_door_shutter`, `_side` | theo vật | Bẫy và cửa sập |
+
+BOSS-01 (`enm_hollow_foreman_v2`) vẽ lại ở D1: da tro, vết nứt lạnh rộng dần theo pha.
 
 ## 9. Quy trình import và thay placeholder (VS-B)
 

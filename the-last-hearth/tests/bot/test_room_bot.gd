@@ -129,10 +129,10 @@ func _set_up_step() -> void:
 	if _step == 0:
 		print("test room bot: start weapon %s" % (GameState.equipped_weapon.resource_path if GameState.equipped_weapon != null else "none"))
 	if (_step == 0 and not _holds_pickaxe()) or (_step > 0 and step["weapon"] != _plan[_step - 1]["weapon"]):
-		_key(KEY_R)
+		_key(KEY_G)
 	_key(KEY_T)
 	if step["kind"] >= 0:
-		_key(KEY_1 + step["kind"])
+		_key(KEY_2 + step["kind"])
 
 
 func _fight(delta: float) -> void:

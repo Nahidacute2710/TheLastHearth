@@ -155,3 +155,23 @@ func test_light_step_and_keeper_memory_speed_cooldowns() -> void:
 	run.take(RunModifiers.HUNGRY_FIRE)
 	check_eq(run.kill_warmth(), 5, "+5 Warmth a kill")
 	run.clear()
+
+
+## D1: the altar's fire gives two hearts back, once per run, and the HUD shows it.
+func test_resting_at_the_altar_heals_once() -> void:
+	await start_main()
+	_state().set("day", 2)
+	var mine: AbandonedMine = await _enter_floor_one()
+	var altar: SilentAltar = mine.find_children("*", "SilentAltar", true, false)[0] as SilentAltar
+	var health: HealthComponent = (player() as Player).get_health()
+	check(altar.can_rest(), "the fire is warm")
+	health.take_damage(3)
+	var hurt: int = health.current_health
+	altar._use(player())
+	await wait(0.2)
+	check_eq(health.current_health, hurt + SilentAltar.REST_HEAL, "two hearts back")
+	check_eq(int(main.find_child("HUD", true, false).get("current_health") if main.find_child("HUD", true, false) != null else -1), health.current_health, "the HUD shows them")
+	check(not altar.can_rest(), "once per run")
+	health.take_damage(1)
+	altar._use(player())
+	check_eq(health.current_health, hurt + SilentAltar.REST_HEAL - 1, "no second rest")

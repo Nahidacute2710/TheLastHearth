@@ -2,6 +2,17 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D1: Cải tổ 2, chiến đấu và khu Mỏ làm chuẩn mẫu (2026-12-25)
+
+Đổi gameplay, số liệu, demo và phím. Save cũ mở được, có bản sao `_before_d1`.
+- Maren: đánh có bước tới, né hủy mọi đoạn, đỡ và phản đòn (Shift), 2 vũ khí đổi bằng con lăn, hộp cơm (phím 1), 3 ô kỹ năng tự do Q / F / R.
+- Nứt và Thắp Lại: ép quái Rỗng nứt vỡ rồi giơ đèn gọi họ về. Năm thợ có tên cứu được, lên quán, hiện trên Tường Tên.
+- Kỹ năng 10 → 16, mỗi kỹ năng 2 nhánh loại trừ nhau; 7 kết hợp ghi vào Sổ.
+- Quái và boss Mỏ chọn chiêu theo tình huống, nhớ mẹo lặp lại, tối đa 2 con đánh cùng lúc. Bỏ choáng khi húc tường (trừ Bọ Giáp Than).
+- Mỏ dựng lại: 44 phòng, mỗi phòng một màn hình, cửa sập khi đánh, bản đồ nhỏ, hố và 6 loại bẫy, tranh nền riêng từng phòng.
+- Quản Đốc Rỗng vẽ lại: da tro, hốc mắt sâu, vết nứt lạnh. Đổi tên thợ Harl, Wenna; thống nhất tên 4 mini-boss.
+- Sửa: 4 kỹ năng cũ không có cách nào nhận (BUG-019); dấu trên đất bị sàn che (BUG-018); mọi bảng vừa màn hình ở cả hai ngôn ngữ và hai cỡ chữ.
+
 ## [Chưa phát hành] — A10: Rừng Tro ra rừng, Maren luôn thấy được (2026-12-24)
 
 Không đổi số liệu, hitbox, va chạm, gameplay.

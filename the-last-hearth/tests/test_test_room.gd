@@ -46,7 +46,7 @@ func test_keys_spawn_every_enemy_swap_weapons_and_unlock_skills() -> void:
 	var room: TestRoom = _room()
 	var before: int = tree.get_nodes_in_group(&"enemies").size()
 	for i: int in 7:
-		check(room.handle_key(KEY_1 + i), "key %d" % (i + 1))
+		check(room.handle_key(KEY_2 + i), "key %d" % (i + 2))
 	await wait_physics(3)
 	check(tree.get_nodes_in_group(&"enemies").size() >= before + 7, "an enemy of every kind")
 	room.handle_key(KEY_0)
@@ -54,16 +54,44 @@ func test_keys_spawn_every_enemy_swap_weapons_and_unlock_skills() -> void:
 	var left: Array[Node] = tree.get_nodes_in_group(&"enemies").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 	check_eq(left.size(), 1, "0 clears all but the dummy")
 	var first: WeaponData = _state().get("equipped_weapon")
-	room.handle_key(KEY_R)
-	check(_state().get("equipped_weapon") != first, "R swaps the weapon")
+	room.handle_key(KEY_G)
+	check(_state().get("equipped_weapon") != first, "G swaps the weapon")
 	for i: int in 4:
-		room.handle_key(KEY_R)
+		room.handle_key(KEY_G)
 	check(_state().call("owns_weapon", &"smith_hammer"), "every weapon owned")
 	room.handle_key(KEY_T)
 	check_eq((_state().get("skills") as SkillLoadout).unlocked.size(), SkillDB.all().size(), "T unlocks every skill")
 	check_eq(_state().call("get_warmth"), 100, "and fills Warmth")
 	check_eq(_skill_hud().call("get_shown_warmth"), 100, "HUD shows 100")
 	check((_skill_hud().call("get_slot_state", 2) as Dictionary)["visible"], "slots appear on the HUD")
+
+
+func test_pages_hold_every_mine_boss_worker_and_trap() -> void:
+	await _enter()
+	var room: TestRoom = _room()
+	var help: Label = room.get_node("%Help") as Label
+	var first: String = help.text
+	room.handle_key(KEY_X)
+	check(help.text != first and help.text.contains(tr(&"MINIBOSS_BROOD_MOTHER")), "page 2 named on screen")
+	_body().call("set_god_mode", true)
+	for i: int in 5:
+		check(room.handle_key(KEY_2 + i), "Mine boss key %d" % (i + 2))
+		await wait(0.6)
+		var found: Array[Node] = tree.get_nodes_in_group(&"enemies").filter(func(n: Node) -> bool: return n != room.dummy and not n.is_queued_for_deletion())
+		check(not found.is_empty(), "somebody came")
+		room.handle_key(KEY_0)
+		await wait_physics(3)
+	room.handle_key(KEY_X)
+	for i: int in 7:
+		check(room.handle_key(KEY_2 + i), "trap key %d" % (i + 2))
+	await wait(0.3)
+	check_eq(tree.get_nodes_in_group(&"test_traps").size(), 7, "seven traps")
+	check(not room.handle_key(KEY_9), "no eighth trap")
+	room.handle_key(KEY_L)
+	check_eq((_state().get("lunchbox") as Array).size(), 2, "two dishes")
+	room.handle_key(KEY_0)
+	await wait_physics(3)
+	check_eq(tree.get_nodes_in_group(&"test_traps").size(), 0, "0 clears traps too")
 
 
 func test_hits_show_floating_numbers_and_the_dummy_heals() -> void:

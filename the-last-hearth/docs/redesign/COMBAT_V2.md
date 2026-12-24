@@ -163,7 +163,7 @@ Lần đầu gặp: tên hiện lên, ghi vào Sổ Ký Ức mục "Kết hợp"
 **Kẻ Phá Đá Rỗng — bày trận thuốc nổ.** Đặt thùng · ném thỏi có ngòi · đá thùng về Maren · **châm chuỗi** · búa sập khi gần · gài dây mìn · **nổ vách (tím)** đổi địa hình · giả châm ngòi. Đánh vào thùng là đá nó theo hướng nhắm; phản thỏi thuốc là trả lại. Nổ trúng hắn: Nứt +50.
 **Bọ Mẹ Than — con vật giữ tổ.** Đào hầm trồi lên · bò trần rơi xuống · phun than quạt · húc rồi phanh · quét chân · **nuốt vỉa** hồi giáp · đẻ trứng · dậm giả. Có 4 chân: gãy 2 chân thì **lật ngửa**. Ép nó húc không còn là lời giải.
 ### 5.3 Quản Đốc Rỗng — người chỉ huy
-10 chiêu: nện gậy chuông · quét xẻng lò · hất than (quạt) · **hơi lò (tím)** · lao vai · ném ba cục than · **xe goòng** chạy ngang phòng · **chuông đổi ca** · lệnh "Đào!" · lệnh "Chắn!" · chuông giả.
+17 chiêu và đòn nối, trong đó 2 đòn giả. Nện gậy chuông (và bản nện trễ, nện cuối) · quét xẻng lò · quét ngược sau lưng · hất than (quạt) · **hơi lò (tím)** · lao vai · ném ba cục than · xe goòng chạy ngang phòng · lệnh "Đào!" · lệnh "Chắn!" · chất than vào lò · đòn ca đêm · **chuông đổi ca** · chuông giả · lao giả. Máu 380.
 - **Chuông đổi ca** đổi luật trận, có biển ca trên tường: *Sáng* thợ đào hàng ngang; *Trưa* thợ khiêng than nuôi lò; *Tối* đèn tắt bớt, thợ vây; *Khuya* trần rơi.
 - Ba pha giữ tinh thần cũ: **Lò Than** (100–70 %), **Ca Đêm** (70–35 %), **Sập Trần** (35–0 %).
 - **Thắp lại một người thợ của ông làm ông dao động**: đứng khựng, Nứt +60, quên mất một mệnh lệnh.
@@ -184,3 +184,4 @@ Lần đầu gặp: tên hiện lên, ghi vào Sổ Ký Ức mục "Kết hợp"
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-24 | 1.0 | Bản đầu cho Lô D1 |
+| 2026-12-25 | 1.1 | Khớp với bản đã code: chiêu Quản Đốc, máu trùm 96 / 120 / 145 / 380, nguồn đủ 16 kỹ năng (`SkillSources`) |

@@ -11,6 +11,10 @@ const COLD_EMBER: Color = Color(0.5, 0.4, 0.35)
 const FLAME: Color = Color(1.0, 0.6, 0.2)
 const FLAME_CORE: Color = Color(1.0, 0.88, 0.5)
 
+## D1: hearts given back by resting at the fire, once per altar and run 🧪. The doors of the new Mine
+## shut behind her, so a floor needs one place to breathe.
+const REST_HEAL: int = 2
+
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _time: float = 0.0
 
@@ -55,11 +59,17 @@ func can_offer() -> bool:
 	return false
 
 
+## The fire still has warmth for her this run.
+func can_rest() -> bool:
+	return GameState.day >= RunModifiers.FIRST_DAY and not GameState.blessings.rested_altars.has(get_key())
+
+
 func get_key() -> String:
 	return String(get_path()) if is_inside_tree() else ""
 
 
-func _use(_actor: Node2D) -> void:
+func _use(actor: Node2D) -> void:
+	_rest(actor as Player)
 	if GameState.day < RunModifiers.FIRST_DAY:
 		EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_SILENT"))
 	elif is_used():
@@ -69,6 +79,17 @@ func _use(_actor: Node2D) -> void:
 	else:
 		EventBus.sfx_requested.emit(&"hearth_kindle")
 		EventBus.blessing_altar_requested.emit(get_key(), GameState.blessings.draw(_rng))
+
+
+func _rest(player: Player) -> void:
+	if player == null or not can_rest() or player.get_health().current_health >= player.get_max_health():
+		return
+	GameState.blessings.rested_altars.append(get_key())
+	player.get_health().heal(REST_HEAL)
+	EventBus.toast_requested.emit(tr(&"TOAST_ALTAR_REST") % REST_HEAL)
+	EventBus.sfx_requested.emit(&"warm_spread")
+	if Vfx.enabled():
+		SkillFx.sparks(get_parent(), global_position + Vector2(0, -20), Vector2.UP, 14, 60.0)
 
 
 func _on_blessing_changed() -> void:

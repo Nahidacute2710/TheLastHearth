@@ -485,3 +485,5 @@
 | 2026-12-25 | D1.G | Vết Than, Đuốc Gốc, Cầu Than, Hơi Ấm Lan giờ mới có nguồn thật (Thợ Mỏ Già mốc 2, nhiệm vụ Đường Tro, lửa cấp 5, lửa cấp 6) đúng như UNLOCKS.md. | BUG-019: từ C4 không có cách nào nhận chúng. |
 | 2026-12-25 | D1.G | Save cũ mở ra được nhận ngay kỹ năng có nguồn đã đi qua (`SkillSources`). | Người đã hạ mini-boss trước D1 không mất kỹ năng mới. |
 | 2026-12-25 | D1.G | Đèn Bay ở Sói Đầu Đàn Mắt Tro. | Kỹ năng mới duy nhất nằm ngoài Mỏ. |
+| 2026-12-25 | D1.H 🧪 | Bàn thờ ở phòng nghỉ sưởi lại 2 máu, mỗi bàn thờ một lần mỗi chuyến (từ ngày 2). | Cửa sập khi đánh nên không né được phòng nào; bot có Chìa Sắt vẫn chết hoài trên đường dài tầng 2. |
+| 2026-12-25 | D1.H | Phòng thử nghiệm chia trang bằng X, gọi bằng 2–9. | Phím 1 là hộp cơm, Q/F/R là kỹ năng. |

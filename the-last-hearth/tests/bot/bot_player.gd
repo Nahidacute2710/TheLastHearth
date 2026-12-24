@@ -36,6 +36,8 @@ const UNSTICK_TIME: float = 0.4
 const REPATH_TIME: float = 0.5
 const ENGAGE_RANGE: float = 120.0
 
+const CAUTION_AFTER: int = 2
+
 var style_name: StringName = &"normal"
 var chaos: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -89,6 +91,10 @@ var _last_swing: float = -99.0
 var _windups: Dictionary = {}
 var _visited: Dictionary = {}
 var _mine_time: float = 0.0
+## Trips in a row that ended in death. After CAUTION_AFTER of them the bot stays on floor 1 for a
+## trip and comes home alive with coal and food, as a player who keeps dying does.
+var _death_streak: int = 0
+var _dead_now: bool = false
 ## Boss health share below which every style stays to finish the fight 🧪.
 const BOSS_PUSH_RATIO: float = 0.3
 var _in_arena: bool = false
@@ -668,6 +674,8 @@ func _on_level_entered(level_id: StringName) -> void:
 		_last_expedition = level_id
 	if SceneRouter.is_expedition(level_id) and not SceneRouter.is_expedition(previous):
 		_expedition_runs += 1
+	if level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _dead_now:
+		_death_streak = 0
 	if SceneRouter.is_expedition(level_id):
 		_visited.clear()
 		_boss_started = false
@@ -728,7 +736,7 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 			goal = _use_goal_at(node as Node2D, (node as Chest).interactable)
 		elif node is StoryNote and not (node as StoryNote).is_done():
 			goal = _use_goal_at(node as Node2D, (node as StoryNote).interactable)
-		elif node is SilentAltar and (node as SilentAltar).can_offer():
+		elif node is SilentAltar and ((node as SilentAltar).can_offer() or ((node as SilentAltar).can_rest() and player.get_health().current_health < player.get_max_health() - 1)):
 			goal = _use_goal_at(node as Node2D, (node as SilentAltar).interactable)
 		elif node is SequencePuzzle:
 			goal = _lamp_goal(node as SequencePuzzle)
@@ -913,6 +921,8 @@ func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
 ## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
 ## end), or from floor 1 the cage lift to the deepest station switched on.
 func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dictionary:
+	if _death_streak >= CAUTION_AFTER and level.floor_number == 1:
+		return {}
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
 			return _use_goal_at(node as Node2D, (node as LiftStation).interactable)
@@ -960,6 +970,17 @@ func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
 
 
 ## Health enough to start a mini-boss fight (MINI_BOSS_HEALTH of the maximum) 🧪.
+## D1: the stairs are open and lead somewhere new (a floor without its lift yet, or the end of the
+## demo with the Iron Key in hand): a player goes down instead of combing every room again.
+func _wants_down(level: Node, player: Player) -> bool:
+	var mine: FixedDungeon = level as FixedDungeon
+	if mine == null or level is VaelRuins or _death_streak >= CAUTION_AFTER:
+		return false
+	if player.get_health().current_health <= int(_style["retreat_hp"]) + 1:
+		return false
+	return _deepest_shortcut(level) <= mine.floor_number
+
+
 func _rested(player: Player) -> bool:
 	return player.get_health().current_health >= ceili(player.get_max_health() * MINI_BOSS_HEALTH)
 
@@ -991,8 +1012,12 @@ func _waiting_mini_boss_room(level: Node, player: Player) -> int:
 func _mine(delta: float, level: Node) -> void:
 	var player: Player = level.call(&"get_player") as Player
 	if player == null or player.is_dead():
+		if player != null and not _dead_now:
+			_dead_now = true
+			_death_streak += 1
 		input.release_all()
 		return
+	_dead_now = false
 	if _mine_time == 0.0:
 		_boss_run = _boss_ready(player)
 		if _boss_run:
@@ -1112,6 +1137,9 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	var boss_ready: bool = _boss_run and not _area_boss_defeated(level)
 	if boss_ready and level is FixedDungeon and boss_room >= 0 and not _open_rooms(level).has(boss_room):
 		boss_ready = false  # the boss door is still shut: its key first
+	var shut_in: Node2D = _shut_in_with(level, player)
+	if shut_in != null:
+		return {"kind": &"fight", "node": shut_in}
 	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
 		# C4: stairs down close by and no lift switched on below yet: go down, switch the station on
 		# in the next floor's entrance and ride it home (what a player who knows the lift does).
@@ -1119,7 +1147,7 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 			var mine: FixedDungeon = level as FixedDungeon
 			var open: Dictionary = _walkable_rooms(mine)
 			var down: Dictionary = _onward_goal(mine, player, open)
-			if not down.is_empty() and (down["at"] as Vector2).distance_to(player.global_position) < 200.0:
+			if not down.is_empty() and (down["at"] as Vector2).distance_to(player.global_position) < (1100.0 if _visited.has(int(level.call(&"room_index_at", down["at"]))) or GameState.world.has(GameState.DEMO_KEY_FLAG) else 200.0):
 				return down
 			# The gate to the stairs right here (the key just won from the mini-boss): open it first.
 			for link: FloorLink in mine.doorway_nodes:
@@ -1127,7 +1155,7 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 				if gate == null or gate.kind != FloorGate.Kind.KEY_GATE or link.b != mine.floor_data.stairs_down:
 					continue
 				var through: Dictionary = _gate_goal(mine, gate, open)
-				if not through.is_empty() and (through["at"] as Vector2).distance_to(player.global_position) < 160.0:
+				if not through.is_empty() and (through["at"] as Vector2).distance_to(player.global_position) < 330.0:
 					return through
 		return exit_goal
 	var enemy: Node2D = _nearest_enemy(level, player, boss_room, boss_ready)
@@ -1162,6 +1190,11 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		if d < best_d:
 			best_d = d
 			best = node as Node2D
+	if best == null or int(level.call(&"room_index_at", best.global_position)) != int(level.call(&"room_index_at", player.global_position)):
+		if _wants_down(level, player):
+			var down: Dictionary = _onward_goal(level as FixedDungeon, player, open_rooms)
+			if not down.is_empty():
+				return down
 	if best != null:
 		return {"kind": &"mine", "node": best} if best is OreVein else {"kind": &"walk", "at": best.global_position, "node": best}
 	var waiting_mini: int = _waiting_mini_boss_room(level, player)
@@ -1177,6 +1210,18 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		if not onward.is_empty():
 			return onward
 	return exit_goal
+
+
+## D1: the doors are down: nothing else to do than fight whoever is in here.
+func _shut_in_with(level: Node, player: Player) -> Node2D:
+	var mine: FixedDungeon = level as FixedDungeon
+	if mine == null or mine.room_lock == null or not mine.room_lock.is_locked():
+		return null
+	var best: Enemy = null
+	for enemy: Enemy in mine.room_lock.foes_in(mine.room_lock.locked_room):
+		if enemy.visible and (best == null or enemy.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position)):
+			best = enemy
+	return best
 
 
 func _area_boss_defeated(level: Node) -> bool:

@@ -4,8 +4,10 @@ extends Level
 ## skill. Six alcoves along the top wall are each closed by one skill obstacle; an armoured
 ## training dummy and a lantern stand in the arena; a Fire Altar picks the skills. Hits show
 ## floating damage numbers (only here). Keys (shown on screen):
-## 1–7 spawn one enemy of each kind · 8 new training dummy · 0 clear enemies
-## R next weapon (all owned) · T unlock every skill, Warmth 100, cooldowns reset · ` reset the room
+## 2–9 spawn from the shown page (X turns it: enemies / Mine bosses and named workers / traps)
+## - new training dummy · 0 clear · G next weapon (all owned) · L fill the lunch box
+## T unlock every skill, Warmth 100, cooldowns reset · ` reset the room
+## D1 moved the keys: 1 eats lunch and R is the third skill slot in the game itself.
 ## Dying here just refills health.
 
 const SIZE: Vector2i = Vector2i(40, 22)
@@ -29,6 +31,17 @@ const ENEMY_SCENES: Array[String] = [
 	"res://scenes/enemies/hollow_root.tscn",
 	"res://scenes/enemies/ash_wisp.tscn",
 ]
+const MINI_DIR: String = "res://scenes/enemies/minibosses/"
+const FOREMAN_SCENE: String = "res://scenes/enemies/hollow_foreman.tscn"
+const TRAP_DIR: String = "res://scenes/dungeon/traps/"
+## Pages of the number keys: 2 is the first entry. Names are translation keys for the help text.
+const PAGES: Array[Array] = [
+	[&"ENEMY_HOLLOW_MINER_NAME", &"ENEMY_ASH_BAT_NAME", &"ENEMY_HOLLOW_THROWER_NAME", &"ENEMY_COAL_BEETLE_NAME", &"ENEMY_ASH_WOLF_NAME", &"ENEMY_HOLLOW_ROOT_NAME", &"ENEMY_ASH_WISP_NAME"],
+	[&"MINIBOSS_CHAIN_OVERSEER", &"MINIBOSS_DEMOLITION", &"MINIBOSS_BROOD_MOTHER", &"ENEMY_HOLLOW_FOREMAN_NAME", &"TESTROOM_WORKER"],
+	[&"TESTROOM_PROP", &"TESTROOM_CART", &"TESTROOM_GAS", &"TESTROOM_STEAM", &"TESTROOM_POOL", &"TESTROOM_KEG", &"TESTROOM_PIT"],
+]
+const TRAP_SCRIPTS: Array[String] = ["roof_prop.gd", "push_cart.gd", "gas_vein.gd", "steam_pipe.gd", "shallow_pool.gd", "", "pit.gd"]
+const LUNCH: Array[StringName] = [&"mushroom_stew", &"bat_wing_skewer"]
 const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
 const LANTERN_SCENE: PackedScene = preload("res://scenes/dungeon/lantern.tscn")
 const ALTAR_SCENE: PackedScene = preload("res://scenes/interactions/fire_altar.tscn")
@@ -47,6 +60,9 @@ const ALTAR_SPOT: Vector2 = Vector2(9.5 * TILE, 19 * TILE)
 var dummy: TrainingDummy = null
 var obstacles: Array[Node2D] = []
 var damage_numbers_shown: int = 0
+var page: int = 0
+
+var _next_worker: int = 0
 
 @onready var _walls: TileMapLayer = %Walls
 @onready var _help: Label = %Help
@@ -58,12 +74,12 @@ func _ready() -> void:
 	super._ready()
 	_build_props()
 	spawn_dummy()
-	_help.text = tr(&"TESTROOM_HELP")
+	_show_help()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_help.text = tr(&"TESTROOM_HELP")
+		_show_help()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -76,15 +92,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## One test-room key. Returns true when it did something.
 func handle_key(keycode: Key) -> bool:
-	if keycode >= KEY_1 and keycode <= KEY_7:
-		spawn_enemy(keycode - KEY_1)
-		return true
+	if keycode >= KEY_2 and keycode <= KEY_9:
+		return spawn_from_page(page, keycode - KEY_2) != null
 	match keycode:
-		KEY_8:
+		KEY_X:
+			page = (page + 1) % PAGES.size()
+			_show_help()
+		KEY_L:
+			fill_lunch_box()
+		KEY_MINUS:
 			spawn_dummy()
 		KEY_0:
 			clear_enemies()
-		KEY_R:
+		KEY_G:
 			next_weapon()
 		KEY_T:
 			unlock_everything()
@@ -93,14 +113,71 @@ func handle_key(keycode: Key) -> bool:
 	return true
 
 
+func spawn_from_page(which: int, index: int) -> Node2D:
+	if index < 0 or index >= PAGES[which].size():
+		return null
+	match which:
+		0:
+			return spawn_enemy(index)
+		1:
+			return spawn_mine_boss(index)
+	return spawn_trap(index)
+
+
+## Page 2: the three mini-bosses and the Foreman of the Mine, then the named workers in turn.
+func spawn_mine_boss(index: int) -> Enemy:
+	var enemy: Enemy = null
+	match index:
+		0, 1, 2:
+			enemy = (load(MINI_DIR + ["chain_overseer", "hollow_demolisher", "brood_mother"][index] + ".tscn") as PackedScene).instantiate() as Enemy
+		3:
+			var foreman: HollowForeman = (load(FOREMAN_SCENE) as PackedScene).instantiate() as HollowForeman
+			foreman.arena = Rect2(Vector2(TILE, 7 * TILE), Vector2((SIZE.x - 2) * TILE, (SIZE.y - 8) * TILE))
+			enemy = foreman
+		_:
+			var workers: Array[WorkerData] = WorkerDb.all()
+			enemy = NamedWorker.make(workers[_next_worker % workers.size()])
+			_next_worker += 1
+	add_enemy(enemy, _beside_player(SPAWN_DISTANCE * 1.4))
+	return enemy
+
+
+## Page 3: the usable traps of the Mine rooms, a little ahead of her.
+func spawn_trap(index: int) -> Node2D:
+	var trap: Node2D = PowderKeg.new() if TRAP_SCRIPTS[index] == "" else (load(TRAP_DIR + TRAP_SCRIPTS[index]) as GDScript).new() as Node2D
+	trap.add_to_group(&"test_traps")
+	trap.position = _entities.to_local(_beside_player(SPAWN_DISTANCE * 0.7))
+	_entities.add_child(trap)
+	trap.reset_physics_interpolation()
+	return trap
+
+
+func fill_lunch_box() -> void:
+	GameState.lunchbox.clear()
+	for id: StringName in LUNCH:
+		GameState.lunchbox.append(ItemDB.get_item(id))
+	EventBus.lunchbox_changed.emit()
+
+
 ## Spawns enemy kind `index` (0–6) beside Maren, on the arena side.
 func spawn_enemy(index: int) -> Node2D:
 	if index < 0 or index >= ENEMY_SCENES.size():
 		return null
 	var enemy: Node2D = (load(ENEMY_SCENES[index]) as PackedScene).instantiate() as Node2D
-	var side: float = 1.0 if _player.global_position.x < SIZE.x * TILE * 0.5 else -1.0
-	add_enemy(enemy, _player.global_position + Vector2(SPAWN_DISTANCE * side, 0.0))
+	add_enemy(enemy, _beside_player(SPAWN_DISTANCE))
 	return enemy
+
+
+func _beside_player(distance: float) -> Vector2:
+	var side: float = 1.0 if _player.global_position.x < SIZE.x * TILE * 0.5 else -1.0
+	return _player.global_position + Vector2(distance * side, 0.0)
+
+
+func _show_help() -> void:
+	var names: PackedStringArray = []
+	for i: int in PAGES[page].size():
+		names.append("%d %s" % [i + 2, tr(PAGES[page][i] as StringName)])
+	_help.text = "%s\n%s" % [tr(&"TESTROOM_HELP"), " · ".join(names)]
 
 
 func spawn_dummy() -> TrainingDummy:
@@ -119,6 +196,8 @@ func clear_enemies() -> void:
 	for child: Node in _entities.get_children():
 		if child.name.begins_with("AshBatFlock") or child.name.begins_with("AshWolfPack"):
 			child.queue_free()
+	for trap: Node in get_tree().get_nodes_in_group(&"test_traps"):
+		trap.queue_free()
 
 
 func next_weapon() -> WeaponData:

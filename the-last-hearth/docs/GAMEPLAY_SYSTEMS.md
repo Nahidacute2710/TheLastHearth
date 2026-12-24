@@ -293,6 +293,16 @@
 - **Phần thưởng nối về khu cũ:** Ấn Hội mở 3 cửa (Mỏ 3-V, Rừng R2-V, R3-V); 4 lần **Thức Tỉnh** kỹ năng ở Bàn Thờ Lửa mở 3-C, R1-G, R2-W và 2 bia chữ cổ; **Tôi lửa** vũ khí (200 vàng + 15 Than Hồng, chỉ đổi hình); lửa cấp 8 (cần Than Gốc Vỡ, +1 máu); vết nứt ở quán dẫn tới màn "Tầng Hầm chưa mở".
 - Nguyên liệu, món và khách Tàn Tích để lô sau.
 
+### 5.21 Chiến đấu v2 và khu Mỏ v2 (Lô D1, 🧪 2026-12-25)
+
+Thiết kế và số: `redesign/COMBAT_V2.md`. Từng phòng: `redesign/MINE_ROOMS.md`. Mục này thắng các mục 5.14, 5.16–5.18 ở chỗ khác nhau.
+
+- **Maren:** đánh có bước tới, né hủy mọi đoạn; giữ Shift để đỡ (tốn Thế), bấm đúng lúc là phản đòn; 2 vũ khí đổi bằng con lăn; hộp cơm 2 món, phím 1; 3 ô kỹ năng Q / F / R.
+- **Nứt và Thắp Lại:** ép quái Rỗng nứt vỡ rồi bấm E để thắp lại. Người được giải thoát, thưởng nhiều hơn giết. Năm thợ trong Sổ Ca chỉ thắp lại mới cứu được, lên quán làm khách và hiện trên Tường Tên.
+- **Kỹ năng:** 16 Tàn Lửa, mỗi cái 2 nhánh loại trừ nhau chọn ở Bàn Thờ Lửa; 7 kết hợp ghi vào Sổ khi phát hiện.
+- **Mỏ:** 44 phòng, mỗi phòng một màn hình; cửa sập khi có quái; phòng đã dọn trong ngày đi tự do; bản đồ nhỏ; bẫy dùng được cho cả hai bên.
+- **Nguồn kỹ năng ở quán:** lửa cấp 2 Nổ Than, cấp 5 Cầu Than, cấp 6 Hơi Ấm Lan; Thợ Mỏ Già mốc 2 Vết Than; nhiệm vụ Đường Tro Đuốc Gốc.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -334,3 +344,4 @@
 | 2026-12-17 | — | Mục 5.19: Rừng Tro cố định, mini-boss rừng, Lão Gạc Tro 3 pha (C5) |
 | 2026-12-18 | — | Mục 4.5: Lô Nhân Viên (Bảng Tuyển Người, 3 vai, lương mỗi sáng, nghỉ khi không được trả) |
 | 2026-12-24 | — | Mục 5.20: Tàn Tích (C6) |
+| 2026-12-25 | — | Mục 5.21 chiến đấu v2 và khu Mỏ v2 (Lô D1); thống nhất tên mini-boss |

@@ -328,6 +328,18 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Thức Tỉnh, Tôi lửa, lửa cấp 8:** cờ `awakening_1..4`, `awake_<skill>`, `tempered_<weapon>`; hàm trong `GameState`; `HearthLevelData.requires_flag` ẩn cấp 8 khi chưa có mảnh Than Gốc. `FloorGraph.held_after_ruins()` tính phòng tới được sau khu 3.
 - **Bot:** `tests/bot/bot_ruins.gd` (câu đố, đèn, cách đánh từng loại quái), `trial=ruins`, `preset=ruins`.
 
+## 6.21 Chiến đấu v2 và phòng Mỏ v2 (Lô D1, 2026-12-25)
+
+- **Chiêu của quái:** `EnemyMove` (dữ liệu một chiêu: tầm, góc, trọng số, có đỡ được không, có phải đòn giả) + `MoveRunner` (chọn và chạy chiêu) đọc `MarenRead` (khoảng cách, đang đỡ, vừa né, đang ăn). `HabitMemory` làm giảm hiệu quả một mẹo lặp lại; `AttackDirector` chỉ cho 2 quái đánh cùng lúc.
+- **Nứt:** `CrackMeter` trên mỗi quái; vỡ thì `is_shattered()`, Maren bấm E (`PlayerRelight`) để thắp lại, quái không phải người thì hạ gục. Trùm miễn thêm Nứt 9 giây sau khi thắp lại.
+- **Maren:** `PlayerGuard` (đỡ, Thế, phản đòn), `PlayerLunch` (hộp cơm), hai vũ khí trong `GameState`. Kết hợp kỹ năng ở `scripts/combat/reactions.gd`.
+- **Nguồn kỹ năng:** `SkillSources` liệt kê mỗi Tàn Lửa đến từ đâu; `GameState.pay_owed_skills()` trả phần quán nợ và bù cho save cũ khi mở. Test bắt buộc mọi kỹ năng có nguồn.
+- **Phòng:** `RoomDungeon` nhận phòng mọi cỡ (`RoomData.shift`, `FloorData.cell_size`). `RoomCamera` khóa theo phòng, `RoomLock` + `DoorShutter` sập cửa khi có quái, `Minimap` trên HUD.
+- **Dữ liệu phòng Mỏ:** một nguồn duy nhất `tools/mine/rooms.py` → `tools/gen_mine_floors.py` (scene, `FloorData`, `redesign/MINE_ROOMS.md`; tự kiểm tra đi tới được mọi phòng) và `tools/pixel_art/paint_mine_rooms.py` (tranh nền + tiền cảnh từng phòng). **Đừng sửa tay scene hay PNG của phòng Mỏ.**
+- **`MineRoomArt`** đặt tranh nền, vật rắn xếp theo y, đèn từng phòng (chỉ phòng đang đứng và phòng vừa rời sáng). Ở "Đồ họa: Tạm" nó ẩn và ô gạch hiện lại; va chạm luôn theo ô gạch.
+- **Bẫy phòng** (`scenes/dungeon/traps/`): `RoomTrap` là lớp nền; giàn chống, xe goòng, vũng nước, túi khí, ống hơi, hố (`RoomPit`, lớp 7).
+- **Thứ tự z:** tranh nền và sàn −10 · dấu trên đất −1 · nhân vật 0 · tiền cảnh, sương, bóng tối 3 · hiệu ứng 4 · cảnh báo đòn 5 · tia lóe 6 · chữ 30.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -340,6 +352,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 | 4 | `PlayerHurtbox` | `Area2D` hurtbox của player | Vùng player nhận sát thương |
 | 5 | `EnemyHurtbox` | `Area2D` hurtbox của quái | Vùng quái nhận sát thương |
 | 6 | `Interactable` | `Area2D` của component `Interactable` | Vùng tương tác: bếp, cửa, khách |
+| 7 | `Pit` | `StaticBody2D` của hố (`RoomPit`, D1) | Chặn Maren và quái đi bộ; dơi, đốm, đá ném và tầm nhìn đi qua |
 | 7–32 | (trống) | | Thêm layer mới phải được duyệt |
 
 | Đối tượng | Layer | Mask | Ghi chú |
@@ -530,3 +543,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-24 | — | Mục 6.20: Tàn Tích (C6) |
 | 2026-12-24 | — | Mục 10: `ThoughtBand`, `FightCamera`, `art_phase()` (A9) |
 | 2026-12-24 | — | Mục 10: `ForestTrees`, `PlayerGlow`, `FigurePixels` (A10) |
+| 2026-12-25 | — | Mục 6.21 chiến đấu v2 và phòng Mỏ v2; lớp va chạm 7 (Lô D1) |

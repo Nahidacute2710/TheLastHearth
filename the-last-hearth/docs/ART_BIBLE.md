@@ -297,6 +297,17 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 
 **A10 (2026-12-24, 🧪 chờ duyệt):** khu ngoài trời không dùng khối tường: nền bụi rậm mép lởm chởm và cây rời đứng trên ô tường, tán nhô lên trên. Mỗi tầng một **dáng** cây khác (tô đen trùng nhau dưới 50 %, có test), rồi mới tới màu. Bóng tối vẫn phải đọc được lối đi: sương đổi màu chứ không mỏng đi. Maren bị che thì hiện viền ấm xuyên qua, dưới vùng cảnh báo và tia lóe. Boss đứng yên phải có ít nhất hai thứ cử động lệch nhịp (thở, khói, lửa).
 
+### 10.12 Phòng Mỏ (D1, 2026-12-25, 🧪 chuẩn mẫu cho Rừng và Tàn Tích ở D2)
+
+1. **Mỗi phòng một điểm nhấn lớn** chiếm ít nhất 6 × 3 ô, kể được chuyện khi không có chữ (guồng nước, cần trục, giếng sâu, tượng, lán thợ). Không hai phòng liền nhau cùng điểm nhấn.
+2. **Tường có chiều cao:** mặt tường bắc cao 3 ô, có gờ sáng trên đỉnh, bóng đổ dưới chân; cột chống cách nhau không đều.
+3. **Sàn đổi vật liệu** theo việc từng làm ở đó (ván, đá lát, kim loại, than, bùn). Đường ray chạy xuyên cửa để dẫn mắt sang phòng kế.
+4. **Ánh sáng có hướng:** 2–3 đèn mỗi phòng, một đèn chính ở điểm nhấn; đèn lạnh chỉ cho tro, nước, Rỗng.
+5. **Tiền cảnh** mờ ở mép dưới và góc, không che cửa hay chỗ đánh.
+6. **Ba tầng tách nhau khi nhìn thoáng qua:** T1 nâu gỗ, đèn dầu · T2 xanh đá ướt, nước chảy · T3 đen, mạch than đỏ.
+7. Vật cản phải có lý do ghi trong `MINE_ROOMS.md`: che đạn, chia luồng hoặc bẫy.
+8. **Kẻ Rỗng** luôn có đủ: da tro, hốc mắt tối với mắt sáng lạnh, vết nứt lạnh, tro bong. Quản Đốc theo luật này từ D1.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -313,3 +324,4 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-24 | 0.8 | Mục 10.11 Phong cách v2: khung 48×48, "Lửa ấm – Rỗng lạnh", +4 màu lạnh (#33–#36), viền chọn lọc, bóng dáng, pose-to-pose, ánh sáng A1 + Độ tối, tăng liều hiệu ứng |
 | 2026-12-24 | 1.1 | Mục 10.11 A9: thân boss theo pha, nhận diện Mỏ tầng 3 và 3 tầng rừng, quy tắc tô đen |
 | 2026-12-24 | 1.2 | Mục 10.11 A10: cây thay khối tường ở khu ngoài trời, Maren luôn thấy được, boss đứng yên |
+| 2026-12-25 | — | Mục 10.12 phòng Mỏ làm chuẩn mẫu (Lô D1) |

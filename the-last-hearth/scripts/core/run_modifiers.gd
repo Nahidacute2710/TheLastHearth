@@ -59,6 +59,8 @@ const SPECIAL_COOLDOWN_FACTOR: float = 0.65
 var taken: Array[StringName] = []
 ## Altars (by node path) already used this run.
 var used_altars: Array[String] = []
+## D1: altars whose warmth she has rested at this run.
+var rested_altars: Array[String] = []
 var last_breath_used: bool = false
 var parry_heals: int = 0
 
@@ -66,6 +68,7 @@ var parry_heals: int = 0
 func clear() -> void:
 	taken.clear()
 	used_altars.clear()
+	rested_altars.clear()
 	last_breath_used = false
 	parry_heals = 0
 
