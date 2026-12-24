@@ -15,9 +15,15 @@ const SKILL_ART: String = "res://assets/ui/skills/ui_skill_%s.png"
 ## A10: the special of each weapon has its own icon; without one the slot shows the placeholder square.
 const SPECIAL_ART: String = "res://assets/ui/skills/ui_special_%s.png"
 const WARMTH_ART: String = "res://assets/ui/hud/ui_warmth_bar_%s.png"
-const SLOT_GAP: float = 4.0
+## D1: wide enough for a short key name under each slot without touching the next one.
+const SLOT_GAP: float = 12.0
+## Heights (px) of the cost line above a slot and of the key name below it.
+const COST_HEIGHT: float = 12.0
+const KEY_HEIGHT: float = 12.0
+const LABEL_FONT: Font = preload("res://resources/ui/fnt_hud.tres")
+const LABEL_SIZE: int = 10
 ## Slots sit at the bottom left of the 640×360 view (the HUD is at 8, 8).
-const SLOTS_ORIGIN: Vector2 = Vector2(0.0, 308.0)
+const SLOTS_ORIGIN: Vector2 = Vector2(4.0, 306.0)
 const SLOT_BG: Color = Color(0.12, 0.1, 0.12, 0.85)
 const SLOT_DIM: Color = Color(0.35, 0.35, 0.35, 1.0)
 const FAIL_COLOR: Color = Color(0.9, 0.2, 0.15)
@@ -228,9 +234,25 @@ func _draw_slot(at: Vector2, slot: SkillData.Slot, skill: SkillData) -> void:
 	if cooling > 0.0:
 		var ratio: float = cooling / _cooldown_total.get(slot, 1.0)
 		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * ratio)), COOLDOWN_SHADE)
-	var font: Font = get_theme_default_font()
-	draw_string(font, at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(ACTIONS[slot]), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
-	draw_string(font, at + Vector2(SLOT_SIZE - 9.0, 8.0), str(skill.warmth_cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, BAR_COLOR if affordable else SLOT_DIM)
+	_draw_label(cost_rect(at), str(skill.warmth_cost), BAR_COLOR if affordable else SLOT_DIM)
+	_draw_label(key_rect(at), InputGlyphs.short_label(ACTIONS[slot]))
+
+
+## Where the cost and the key name of a slot at `at` are drawn (tests: they never touch the icon
+## or the next slot).
+static func cost_rect(at: Vector2) -> Rect2:
+	return Rect2(at + Vector2(-SLOT_GAP * 0.5 + 1.0, -COST_HEIGHT - 1.0), Vector2(SLOT_SIZE + SLOT_GAP - 2.0, COST_HEIGHT))
+
+
+static func key_rect(at: Vector2) -> Rect2:
+	return Rect2(at + Vector2(-SLOT_GAP * 0.5 + 1.0, SLOT_SIZE + 2.0), Vector2(SLOT_SIZE + SLOT_GAP - 2.0, KEY_HEIGHT))
+
+
+func _draw_label(rect: Rect2, text: String, color: Color = Color.WHITE) -> void:
+	var width: float = LABEL_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE).x
+	var at: Vector2 = Vector2(roundf(rect.position.x + (rect.size.x - width) * 0.5), rect.end.y - 3.0)
+	draw_string_outline(LABEL_FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, 4, OUTLINE_COLOR)
+	draw_string(LABEL_FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, color)
 
 
 ## C6.4: a forgotten slot: grey ash over an empty name, with the seconds left.
@@ -253,22 +275,8 @@ func _draw_special(at: Vector2) -> void:
 		draw_rect(Rect2(rect.get_center() - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), SPECIAL_COLOR)
 	if _special_ratio > 0.0:
 		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * _special_ratio)), COOLDOWN_SHADE)
-	draw_string(get_theme_default_font(), at + Vector2(1.0, SLOT_SIZE + 9.0), _key_name(&"special"), HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE + SLOT_GAP, 8)
+	_draw_label(key_rect(at), InputGlyphs.short_label(&"special"))
 
 
 func _special_icon() -> Texture2D:
 	return ArtStyle.texture(SPECIAL_ART % _special_id) if _special_id != &"" else null
-
-
-func _key_name(action: StringName) -> String:
-	if InputGlyphs.using_gamepad:
-		return InputGlyphs.label(action)
-	for event: InputEvent in InputMap.action_get_events(action):
-		var mouse: InputEventMouseButton = event as InputEventMouseButton
-		if mouse != null:
-			return tr(&"KEY_MOUSE_RIGHT_SHORT") if mouse.button_index == MOUSE_BUTTON_RIGHT else tr(&"KEY_MOUSE_OTHER_SHORT") % mouse.button_index
-		var key: InputEventKey = event as InputEventKey
-		if key != null:
-			var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-			return OS.get_keycode_string(code)
-	return ""

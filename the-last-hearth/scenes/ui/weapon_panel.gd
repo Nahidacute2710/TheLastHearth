@@ -23,6 +23,7 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_gold_changed)
 	EventBus.weapon_equipped.connect(_on_weapon_equipped)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, _list)
 
 
 func _input(event: InputEvent) -> void:

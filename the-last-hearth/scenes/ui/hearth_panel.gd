@@ -37,6 +37,7 @@ func _ready() -> void:
 	_bonfire_button.pressed.connect(_on_bonfire_pressed)
 	EventBus.day_changed.connect(_on_state_changed)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, _letter_list)
 
 
 func _input(event: InputEvent) -> void:

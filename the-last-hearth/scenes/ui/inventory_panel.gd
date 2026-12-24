@@ -27,6 +27,7 @@ func _ready() -> void:
 	GameState.stash.changed.connect(_refresh)
 	_eat_button.focus_mode = Control.FOCUS_NONE
 	_eat_button.pressed.connect(_on_eat_pressed)
+	PanelFit.wrap(self, $Center/Frame as Control, _quest_log)
 
 
 func _input(event: InputEvent) -> void:

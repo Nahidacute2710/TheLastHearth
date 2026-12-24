@@ -7,6 +7,8 @@ const MAX_LINES: int = 4
 ## Bottom edge of the messages (px from the bottom of the screen) and the gap over Maren's band.
 const BOTTOM_EDGE: float = 24.0
 const BAND_GAP: float = 4.0
+## D1: longer messages wrap at this width (px).
+const MAX_WIDTH: float = 440.0
 
 
 func _ready() -> void:
@@ -31,6 +33,9 @@ func show_message(message: String) -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.text = message
 	add_child(line)
+	if line.get_combined_minimum_size().x > MAX_WIDTH:
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = MAX_WIDTH
 	var tween: Tween = line.create_tween()
 	tween.tween_interval(SHOW_TIME)
 	tween.tween_property(line, "modulate:a", 0.0, FADE_TIME)

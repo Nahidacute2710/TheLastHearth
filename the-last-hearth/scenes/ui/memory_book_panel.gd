@@ -102,6 +102,7 @@ func _build_frame() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var frame: PanelContainer = PanelContainer.new()
+	frame.name = "Frame"
 	frame.custom_minimum_size = Vector2(500, 280)
 	center.add_child(frame)
 	var rows: VBoxContainer = VBoxContainer.new()
@@ -116,17 +117,20 @@ func _build_frame() -> void:
 	rows.add_child(body)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(170, 220)
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	_text = Label.new()
-	_text.custom_minimum_size = Vector2(310, 220)
+	_text.custom_minimum_size = Vector2(300, 220)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(_text)
+	PanelFit.wrap(self, frame, _text)
 	_close_button = Button.new()
 	_close_button.text = "HEARTH_CLOSE"
 	_close_button.theme_type_variation = &"CompactButton"

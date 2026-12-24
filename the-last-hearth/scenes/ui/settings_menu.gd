@@ -56,6 +56,7 @@ func _ready() -> void:
 	_hints_check.toggled.connect(SaveManager.set_show_hints)
 	_reset_keys_button.pressed.connect(_on_reset_keys_pressed)
 	_back_button.pressed.connect(close)
+	_wrap_columns()
 
 
 func _notification(what: int) -> void:
@@ -368,3 +369,21 @@ func _on_reset_keys_pressed() -> void:
 	SaveManager.reset_key_bindings()
 	_error_label.text = ""
 	_refresh()
+
+
+## D1: the settings scroll when they do not fit; the Back button stays below them.
+func _wrap_columns() -> void:
+	var frame: Control = $Center/Frame as Control
+	var columns: Control = $Center/Frame/Columns as Control
+	var rows: VBoxContainer = VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 6)
+	columns.owner = null
+	frame.remove_child(columns)
+	frame.add_child(rows)
+	rows.add_child(columns)
+	_back_button.owner = null
+	_back_button.get_parent().remove_child(_back_button)
+	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_back_button.custom_minimum_size.x = 160.0
+	rows.add_child(_back_button)
+	PanelFit.wrap(self, frame, columns)

@@ -27,6 +27,14 @@ const _PS_BUTTONS: Dictionary[int, String] = {
 	JOY_BUTTON_DPAD_LEFT: "D-Left", JOY_BUTTON_DPAD_RIGHT: "D-Right",
 }
 
+const SHORT_LENGTH: int = 4
+const SHORT_NAMES: Dictionary[String, String] = {
+	"Shift": "Shf", "Ctrl": "Ctl", "Space": "Spc", "Escape": "Esc", "Backspace": "Bsp", "Enter": "Ent",
+	"CapsLock": "Cap", "Up": "Up", "Down": "Dn", "Left": "Lf", "Right": "Rt",
+	"D-Up": "D^", "D-Down": "Dv", "D-Left": "D<", "D-Right": "D>",
+	"Cross": "Crs", "Circle": "Cir", "Square": "Sqr", "Triangle": "Tri", "Options": "Opt", "Share": "Shr",
+}
+
 static var using_gamepad: bool = false
 static var pad: Pad = Pad.XBOX
 
@@ -104,3 +112,28 @@ static func describe_axis(axis: int, value: float) -> String:
 		JOY_AXIS_RIGHT_Y:
 			return "RS Up" if value < 0.0 else "RS Down"
 	return "Axis %d" % axis
+
+
+## D1: at most four characters, for the key under a HUD slot ("Shift" -> "Shf", "D-Right" -> "D>").
+static func short_label(action: StringName) -> String:
+	var full: String = "?"
+	for event: InputEvent in InputMap.action_get_events(action):
+		if is_gamepad_event(event) != using_gamepad:
+			continue
+		var mouse: InputEventMouseButton = event as InputEventMouseButton
+		if mouse != null:
+			match mouse.button_index:
+				MOUSE_BUTTON_LEFT:
+					return TranslationServer.translate(&"KEY_MOUSE_LEFT_SHORT")
+				MOUSE_BUTTON_RIGHT:
+					return TranslationServer.translate(&"KEY_MOUSE_RIGHT_SHORT")
+				MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+					return TranslationServer.translate(&"KEY_MOUSE_WHEEL_SHORT")
+			return TranslationServer.translate(&"KEY_MOUSE_OTHER_SHORT") % mouse.button_index
+		var key: InputEventKey = event as InputEventKey
+		if key != null:
+			full = OS.get_keycode_string(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
+		else:
+			full = describe(event)
+		break
+	return SHORT_NAMES.get(full, full.left(SHORT_LENGTH))

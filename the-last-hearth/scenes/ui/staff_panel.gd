@@ -106,6 +106,7 @@ func _build_frame() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var frame: PanelContainer = PanelContainer.new()
+	frame.name = "Frame"
 	frame.custom_minimum_size = Vector2(470, 0)
 	center.add_child(frame)
 	var rows: VBoxContainer = VBoxContainer.new()
@@ -127,6 +128,7 @@ func _build_frame() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_close_button.pressed.connect(close)
 	rows.add_child(_close_button)
+	PanelFit.wrap(self, frame, _list)
 
 
 func _build_rows() -> void:

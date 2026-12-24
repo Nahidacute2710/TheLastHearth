@@ -93,6 +93,8 @@ KEY_MOUSE_RIGHT,Right mouse,Chuột phải
 KEY_MOUSE_MIDDLE,Middle mouse,Chuột giữa
 KEY_MOUSE_OTHER,Mouse %d,Chuột %d
 KEY_MOUSE_RIGHT_SHORT,RMB,C.P
+KEY_MOUSE_LEFT_SHORT,LMB,C.T
+KEY_MOUSE_WHEEL_SHORT,Whl,Lăn
 KEY_MOUSE_OTHER_SHORT,M%d,C%d
 ITEM_EMBER_COAL_NAME,Ember Coal,Than Hồng
 TOAST_DISHES_COOKED,Cooked %d %s,Đã nấu xong %d %s

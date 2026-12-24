@@ -19,6 +19,7 @@ func _ready() -> void:
 	EventBus.skill_altar_requested.connect(open)
 	EventBus.skills_changed.connect(_on_skills_changed)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, _list)
 
 
 func _input(event: InputEvent) -> void:

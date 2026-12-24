@@ -23,6 +23,7 @@ func _ready() -> void:
 	hide()
 	EventBus.blessing_altar_requested.connect(open)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, $Center/Frame/Rows/Cards as Control)
 
 
 func _input(event: InputEvent) -> void:

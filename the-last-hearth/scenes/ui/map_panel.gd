@@ -23,6 +23,7 @@ func _ready() -> void:
 	hide()
 	EventBus.map_board_requested.connect(open)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, _list)
 
 
 func _input(event: InputEvent) -> void:

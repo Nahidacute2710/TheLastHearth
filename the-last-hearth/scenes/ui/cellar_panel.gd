@@ -17,11 +17,15 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var frame: PanelContainer = PanelContainer.new()
+	frame.name = "Frame"
 	frame.custom_minimum_size = Vector2(400, 0)
 	center.add_child(frame)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 8)
 	frame.add_child(rows)
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.add_theme_constant_override(&"separation", 8)
+	rows.add_child(texts)
 	for key: String in ["CELLAR_TITLE", "CELLAR_BODY", "CELLAR_CLOSED"]:
 		var label: Label = Label.new()
 		label.text = key
@@ -29,12 +33,13 @@ func _ready() -> void:
 		label.custom_minimum_size = Vector2(380, 0)
 		if key != "CELLAR_BODY":
 			label.modulate = Color(1.0, 0.8, 0.4)
-		rows.add_child(label)
+		texts.add_child(label)
 	_close_button = Button.new()
 	_close_button.text = "HEARTH_CLOSE"
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_close_button.pressed.connect(close)
 	rows.add_child(_close_button)
+	PanelFit.wrap(self, frame, texts)
 	hide()
 	EventBus.cellar_panel_requested.connect(open)
 

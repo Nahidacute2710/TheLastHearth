@@ -8,9 +8,6 @@ extends Control
 const ICON_SIZE: Vector2 = Vector2(32, 32)
 const BUTTON_WIDTH: float = 96.0
 const LOCKED_ICON_TINT: Color = Color(0.0, 0.0, 0.0, 0.6)
-## The recipe list scrolls past this height so the panel always fits the 640×360 screen (8 recipes
-## since the Ash Forest ran off the top and bottom).
-const MAX_LIST_HEIGHT: float = 262.0
 
 var _stove: Node2D = null
 var _recipes: Array[RecipeData] = []
@@ -27,6 +24,7 @@ func _ready() -> void:
 	hide()
 	EventBus.cook_panel_requested.connect(open)
 	_close_button.pressed.connect(close)
+	PanelFit.wrap(self, $Center/Frame as Control, _list)
 
 
 func _input(event: InputEvent) -> void:
@@ -91,7 +89,6 @@ func _build_rows() -> void:
 	_needs_labels.clear()
 	for recipe: RecipeData in _recipes:
 		_list.add_child(_make_row(recipe))
-	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, MAX_LIST_HEIGHT)
 	_scroll.scroll_vertical = 0
 
 
