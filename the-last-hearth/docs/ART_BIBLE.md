@@ -273,7 +273,7 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 - Vết sau đòn (nứt, cháy, đá vụn) mờ dần trong vài giây, nằm dưới thân nhân vật.
 - Chậm hình chỉ cho lúc kết: chuyển pha boss (0,25 s) và boss/mini-boss chết (0,4 s).
 
-### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án; khung S1 ✅ ĐÃ DUYỆT 2026-12-24, S2 duyệt có điều kiện 2026-12-24, S3 chờ duyệt)
+### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án; khung S1 ✅ ĐÃ DUYỆT 2026-12-24, S2 duyệt có điều kiện 2026-12-24, S3 ✅ duyệt)
 
 Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / Tạm giữ nguyên ("Mới" = v2). Phím debug Ctrl+F11 xoay vòng Tạm → v1 → v2 để so sánh.
 

@@ -18,7 +18,7 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | A7 icon | 12 icon món ăn / nguyên liệu / túi thư còn tạm | `draw_icons_s2.py` |
 | A8 hiệu ứng | Lửa lò sưởi 6 khung, đá ném, thang mỏ | `draw_fx_s2.py` |
 
-## S3 ✅ LÀM XONG (2026-12-24, S2 duyệt có điều kiện; S3 chờ duyệt)
+## S3 ✅ ĐÃ DUYỆT (2026-12-24)
 
 | Phần | Nội dung | Script / file |
 |---|---|---|
@@ -34,9 +34,16 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 - Mỏ tầng 3 dùng tileset tầng 1.
 - Quán chưa có đêm thật (ảnh "quán tối" trong báo cáo S2 là dàn dựng).
 
+## Để sau (chủ dự án ghi khi duyệt S3, 2026-12-24)
+
+- Kẻ Phá Đá Rỗng còn thô như khối hộp, hướng ngang chưa rõ tay.
+- Quán giữa phòng còn trống: thử đồ treo trần, bóng dầm trên sàn.
+- Thử camera 1,25× trong hầm, sau khi chơi thử.
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
 |---|---|
 | 2026-12-24 | Tạo file: S1 duyệt, S2 làm xong |
 | 2026-12-24 | S3: lỗi nhuộm đỏ, quán bày biện, mini-boss, Đốm Tro, Mỏ tầng 2 |
+| 2026-12-24 | S3 duyệt; thêm danh sách để sau |
