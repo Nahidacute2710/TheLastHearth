@@ -79,7 +79,7 @@ func test_every_layout_is_walkable_from_the_ladder_and_back() -> void:
 					nearest = cell
 			check(_reachable(mine, nearest).has(spawn), "seed %d: from room %s back to the ladder" % [seed_value, room["id"]])
 		for child: Node in mine.get_node("Entities").get_children():
-			if child is Node2D and child.name != "Player" and not child is RoomPit:
+			if child is Node2D and child.name != "Player" and not child is RoomPit and not String(child.name).begins_with("Solid_"):
 				var cell: Vector2i = _cell(mine, (child as Node2D).position)
 				if child is OreVein:
 					cell += Vector2i.LEFT

@@ -181,6 +181,7 @@ func _setup_forest_trial() -> void:
 	# C5: the forest opens after the Foreman, so the Mine's first mini-boss fights, keys and lift are done.
 	for flag: StringName in [&"miniboss_1_10", &"miniboss_2_11", &"miniboss_3_06", &"key_copper", &"key_iron", &"lift_2", &"lift_3"]:
 		GameState.world.set_flag(flag)
+	GameState.pay_owed_skills(false)
 	var hammer: WeaponData = load("res://data/items/smith_hammer.tres")
 	for id: StringName in [&"smith_hammer", &"rusty_pickaxe"]:
 		if not GameState.owned_weapons.has(id):
@@ -206,6 +207,7 @@ func _setup_staff_trial() -> void:
 	GameState.record_antler_kill(&"LETTER_ANTLER")
 	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_cake", &"recipe_moss_tea", &"recipe_sap_glazed"]:
 		GameState.world.set_flag(flag)
+	GameState.pay_owed_skills(false)
 	GameState.add_gold(150)
 	GameState.stash.add(load("res://data/items/ash_wood.tres"), 10)
 	bot.set(&"staff_target", int(args["staff"]))
