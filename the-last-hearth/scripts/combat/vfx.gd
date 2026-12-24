@@ -46,6 +46,11 @@ const HUSH_MAGIC: Color = Color("8fb8d9")
 const HUSH_BRIGHT: Color = Color("cfe6f2")
 const GOLD: Color = Color("ffd35c")
 const MEMORY: Color = Color("fff4d6")
+## Phong cách v2 (#33–#36): cold Hollow body and its glow (eyes, cracks, flaking ash).
+const HOLLOW_LIGHT: Color = Color("7c8794")
+const HOLLOW_MID: Color = Color("4f5866")
+const HOLLOW_GLOW: Color = Color("8fe8ff")
+const HOLLOW_GLOW_DEEP: Color = Color("3f9fd6")
 
 ## HDR multiplier of fire-coloured pixels under the emissive shader (eyes, flames, coal) 🧪.
 const EMISSIVE_ENERGY: float = 1.8
@@ -54,6 +59,9 @@ const EMISSIVE_SHADER: Shader = preload("res://resources/shaders/emissive.gdshad
 static var _slow_token: int = 0
 static var _light_texture: Texture2D = null
 static var _emissive: ShaderMaterial = null
+static var _emissive_base: float = EMISSIVE_ENERGY
+static var _emissive_boost: float = 1.0
+static var _unshaded: CanvasItemMaterial = null
 static var _dot_texture: Texture2D = null
 
 
@@ -99,7 +107,43 @@ static func emissive_material() -> ShaderMaterial:
 
 
 static func set_emissive_energy(energy: float) -> void:
-	emissive_material().set_shader_parameter(&"energy", energy)
+	_emissive_base = energy
+	emissive_material().set_shader_parameter(&"energy", _emissive_base * _emissive_boost)
+
+
+## Phong cách v2: SceneLight darkens the dungeon; glowing pixels are pushed up by the same factor
+## so eyes, flames and cracks still read as lights.
+static func set_emissive_boost(boost: float) -> void:
+	_emissive_boost = boost
+	emissive_material().set_shader_parameter(&"energy", _emissive_base * _emissive_boost)
+
+
+## Phong cách v2: warnings and readouts ignore the dungeon darkness (SceneLight), so attack reads
+## never get worse in the dark. Keeps a material the item already has.
+## Phong cách v2 "tăng liều hiệu ứng": skill and blast effects grow (2–4× a character), lights
+## reach at least 96 px, trails thicken, smoke lingers. 1.0 with v1 / Tạm 🧪.
+const DOSE_V2: float = 1.8
+const LIGHT_MIN_V2: float = 96.0
+
+
+static func dose() -> float:
+	return DOSE_V2 if ArtStyle.is_v2() else 1.0
+
+
+static func emissive_boost() -> float:
+	return _emissive_boost
+
+
+static func make_unshaded(item: CanvasItem) -> void:
+	if item != null and item.material == null:
+		item.material = unshaded_material()
+
+
+static func unshaded_material() -> CanvasItemMaterial:
+	if _unshaded == null:
+		_unshaded = CanvasItemMaterial.new()
+		_unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _unshaded
 
 
 ## Makes the fire-coloured pixels of `item` glow (keeps a material it already has).
@@ -132,6 +176,8 @@ static func burst(parent: Node, at: Vector2, amount: int, lifetime: float) -> CP
 	particles.z_as_relative = false
 	particles.one_shot = true
 	particles.emitting = false
+	# Phong cách v2: fire, sparks and ash give light, the dungeon darkness must not dim them.
+	particles.material = unshaded_material()
 	particles.explosiveness = 1.0
 	particles.amount = maxi(amount / 2, 2) if GameSettings.flashes_reduced else maxi(amount, 1)
 	particles.lifetime = lifetime
@@ -168,6 +214,8 @@ static func flash_light(parent: Node, at: Vector2, color: Color, radius: float, 
 	var light: PointLight2D = PointLight2D.new()
 	light.add_to_group(GROUP_LIGHTS)
 	light.texture = light_texture()
+	if ArtStyle.is_v2():
+		radius = maxf(radius * 1.5, LIGHT_MIN_V2)
 	light.texture_scale = radius / 32.0
 	light.color = color
 	# Many hits in the same instant (a blast in a pack) share the brightness instead of whiting out.

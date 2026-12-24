@@ -70,13 +70,13 @@ static func ash_puff(parent: Node, at: Vector2, puff_radius: float, amount: int)
 
 ## Hot sparks flying along `direction` (spread in degrees).
 static func sparks(parent: Node, at: Vector2, direction: Vector2, amount: int, spread: float) -> void:
-	var burst: CPUParticles2D = Vfx.burst(parent, at, amount, 0.4)
+	var burst: CPUParticles2D = Vfx.burst(parent, at, roundi(amount * sqrt(Vfx.dose())), 0.4 * sqrt(Vfx.dose()))
 	if burst == null:
 		return
 	burst.direction = direction.normalized() if direction != Vector2.ZERO else Vector2.UP
 	burst.spread = spread
-	burst.initial_velocity_min = 30.0
-	burst.initial_velocity_max = 90.0
+	burst.initial_velocity_min = 30.0 * Vfx.dose()
+	burst.initial_velocity_max = 90.0 * Vfx.dose()
 	burst.damping_min = 80.0
 	burst.damping_max = 140.0
 	burst.gravity = Vector2(0, 60)
@@ -86,13 +86,13 @@ static func sparks(parent: Node, at: Vector2, direction: Vector2, amount: int, s
 
 ## Rocks thrown out of a blast (dark grey, fall back down).
 static func rocks(parent: Node, at: Vector2, amount: int) -> void:
-	var burst: CPUParticles2D = Vfx.burst(parent, at, amount, 0.6)
+	var burst: CPUParticles2D = Vfx.burst(parent, at, roundi(amount * sqrt(Vfx.dose())), 0.6 * sqrt(Vfx.dose()))
 	if burst == null:
 		return
 	burst.direction = Vector2.UP
 	burst.spread = 180.0
-	burst.initial_velocity_min = 50.0
-	burst.initial_velocity_max = 110.0
+	burst.initial_velocity_min = 50.0 * Vfx.dose()
+	burst.initial_velocity_max = 110.0 * Vfx.dose()
 	burst.gravity = Vector2(0, 300)
 	burst.scale_amount_min = 1.5
 	burst.scale_amount_max = 3.0
@@ -102,24 +102,27 @@ static func rocks(parent: Node, at: Vector2, amount: int) -> void:
 	colors.set_color(0, Vfx.STONE_COLD)
 	colors.set_color(1, Vfx.SLATE)
 	burst.color_initial_ramp = colors
+	burst.material = null  # rocks are lit by the scene like the floor
 	Vfx.fire(burst)
 
 
 ## Slow grey smoke rising from a blast.
 static func smoke(parent: Node, at: Vector2, smoke_radius: float) -> void:
-	var burst: CPUParticles2D = Vfx.burst(parent, at, 12, 1.2)
+	# v2: bigger, slower smoke that takes its time to clear.
+	var burst: CPUParticles2D = Vfx.burst(parent, at, 12 if Vfx.dose() <= 1.0 else 18, 1.2 * Vfx.dose() * 1.2 if Vfx.dose() > 1.0 else 1.2)
 	if burst == null:
 		return
 	burst.explosiveness = 0.6
 	burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	burst.emission_sphere_radius = smoke_radius * 0.5
+	burst.emission_sphere_radius = smoke_radius * 0.5 * Vfx.dose()
 	burst.direction = Vector2.UP
 	burst.spread = 30.0
 	burst.initial_velocity_min = 6.0
 	burst.initial_velocity_max = 16.0
-	burst.scale_amount_min = 3.0
-	burst.scale_amount_max = 5.0
+	burst.scale_amount_min = 3.0 * Vfx.dose()
+	burst.scale_amount_max = 5.0 * Vfx.dose()
 	burst.color_ramp = Vfx.fade_ramp(Color(Vfx.SLATE, 0.55))
+	burst.material = null  # smoke is matter, lit by the scene
 	Vfx.fire(burst)
 
 
@@ -142,7 +145,7 @@ static func _spawn(parent: Node, at: Vector2, fx_kind: Kind, fx_radius: float, s
 		return null
 	var fx: SkillFx = SkillFx.new()
 	fx.kind = fx_kind
-	fx.radius = fx_radius
+	fx.radius = fx_radius * Vfx.dose()
 	fx.life = seconds
 	fx.position = (parent as Node2D).to_local(at) if parent is Node2D else at
 	parent.add_child(fx)
@@ -161,6 +164,7 @@ static func _player_frame(player: Node2D) -> Dictionary:
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	add_to_group(&"skill_fx")
 	z_as_relative = false
 	z_index = Vfx.Z_FX if kind != Kind.AFTERIMAGE else 0

@@ -35,6 +35,7 @@ var _color: Color = Color.WHITE
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	name = "SwingTrail"
 	z_as_relative = false
 	z_index = Vfx.Z_FX
@@ -73,7 +74,11 @@ func play(weapon: WeaponData, reach: float, radius: float, active: float, step_i
 		_:
 			_width = radius * 0.8
 			_color = Vfx.ASH_WHITE
-	_life = _sweep + LINGER + (0.06 * power if style == Style.HAMMER else 0.0)
+	# Phong cách v2: thick trails with a smear ghost; the combo finisher (power ≥ 1) is much bigger.
+	if ArtStyle.is_v2():
+		_width *= 1.6 + 0.35 * power
+		_reach += 2.0 + 3.0 * power
+	_life = _sweep + LINGER + (0.06 * power if style == Style.HAMMER else 0.0) + (0.06 if ArtStyle.is_v2() else 0.0)
 	visible = true
 	queue_redraw()
 	_impact(radius, power)
@@ -159,6 +164,9 @@ func _draw() -> void:
 			var lag: float = i * 0.22 * _sign
 			_arc(_reach - _width * 1.2 + i * _width * 1.2, tail + lag, head + lag * 0.5, _width, Color(_color, (1.0 - i * 0.2) * fade))
 		return
+	if ArtStyle.is_v2():
+		# Smear: a wide faint ghost of the sweep just behind the blade.
+		_arc(_reach - _width * 0.4, tail, head - 0.25 * _sign, _width * 1.6, Color(_color, _color.a * 0.3 * fade))
 	_arc(_reach, tail, head, _width, Color(_color, _color.a * fade))
 	if style == Style.PICKAXE or style == Style.HAMMER:
 		# A hot inner core along the leading half.

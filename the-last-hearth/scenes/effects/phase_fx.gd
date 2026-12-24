@@ -42,6 +42,7 @@ static func tr_phase(number: int) -> String:
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	add_to_group(&"phase_fx")
 	z_as_relative = false
 	z_index = Vfx.Z_FX

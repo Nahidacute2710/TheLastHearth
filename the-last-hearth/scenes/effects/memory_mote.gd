@@ -30,6 +30,7 @@ static func spawn(parent: Node, at: Vector2, wait: float = 0.0) -> MemoryMote:
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	add_to_group(&"memory_mote")
 	z_as_relative = false
 	z_index = Vfx.Z_FX

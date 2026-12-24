@@ -32,6 +32,7 @@ static func spawn(parent: Node, at: Vector2, hit_direction: Vector2, hit_weight:
 
 
 func _ready() -> void:
+	Vfx.make_unshaded(self)
 	add_to_group(&"impact_burst")
 	z_as_relative = false
 	z_index = Vfx.Z_FX
