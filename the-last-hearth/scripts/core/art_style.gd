@@ -28,6 +28,7 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/characters/customers/chr_weary_traveler_placeholder.png": "res://assets/characters/customers/chr_weary_traveler_v2_frames.tres",
 	"res://assets/characters/customers/chr_old_miner_placeholder.png": "res://assets/characters/customers/chr_old_miner_v2_frames.tres",
 	"res://assets/characters/customers/chr_ash_courier_placeholder.png": "res://assets/characters/customers/chr_ash_courier_v2_frames.tres",
+	"res://assets/characters/customers/chr_hunter_placeholder.png": "res://assets/characters/customers/chr_ash_hunter_v2_frames.tres",
 	# A9: Mine floor 3 and the Ash Forest (drawn in v2 only).
 	"res://assets/enemies/hollow_foreman/enm_hollow_foreman_placeholder.png": "res://assets/enemies/hollow_foreman/enm_hollow_foreman_v2_frames.tres",
 	"res://assets/enemies/ash_wolf/enm_ash_wolf_placeholder.png": "res://assets/enemies/ash_wolf/enm_ash_wolf_v2_frames.tres",
@@ -273,6 +274,12 @@ static func tileset_for(tile_set: TileSet, scene_path: String = "") -> TileSet:
 			if scene_path.begins_with(prefix):
 				return _load(TILESETS_BY_SCENE_V2[prefix]) as TileSet
 	return _load(TILESETS[tile_set.resource_path]) as TileSet
+
+
+## Frames for figures that draw themselves. Kept loaded: a texture dropped right after a draw call
+## shows as a white square.
+static func sprite_frames(path: String) -> SpriteFrames:
+	return _load(path) as SpriteFrames
 
 
 static func _load(path: String) -> Resource:

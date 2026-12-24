@@ -159,3 +159,28 @@ func test_fog_does_not_cut_a_boss_in_half() -> void:
 	elder.global_position = player().global_position + Vector2(0, -(fog.get_vision_radius() + 30.0))
 	await wait(0.1)
 	check(not elder.visible, "feet in the dark: still hidden, as before")
+
+
+func test_staff_are_people_not_boxes() -> void:
+	await start_main()
+	for role: StaffData.Role in [StaffData.Role.COOK, StaffData.Role.SERVER, StaffData.Role.PORTER]:
+		GameState.hire_staff(GameState.STAFF_TABLE.get_role(role), true)
+	await wait_physics(3)
+	var members: Array[Node] = level().find_children("*", "StaffMember", true, false)
+	check_eq(members.size(), 3, "three at work")
+	for node: Node in members:
+		var member: StaffMember = node as StaffMember
+		check(member.get_art_frame() != null and member.get_art_frame().get_height() == 48, "%s is drawn" % member.name)
+		check(member.get_art_frame() == member.get_art_frame(), "%s: the picture stays loaded between draws" % member.name)
+	ArtStyle.set_use_new(false)
+	await wait_physics(2)
+	for node: Node in members:
+		check((node as StaffMember).get_art_frame() == null, "%s, Tạm: the plain figure" % node.name)
+	ArtStyle.set_use_new(true)
+	var server: StaffServer = level().find_child("StaffServer", true, false) as StaffServer
+	server.state = StaffServer.State.BACK
+	for way: Array in [[Vector2(-9, 1), &"side", true], [Vector2(9, 1), &"side", false], [Vector2(0, -5), &"up", false], [Vector2(0, 5), &"down", false]]:
+		server.set("_heading", way[0])
+		check_eq(server.call("_art_view"), way[1], "Pip walks %s" % way[1])
+		check_eq(server.call("_art_flipped"), way[2], "Pip faces where he goes")
+		check(server.get_art_frame() != null, "and is drawn")

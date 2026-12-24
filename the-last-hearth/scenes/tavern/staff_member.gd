@@ -3,10 +3,21 @@ extends Node2D
 ## A hired staff member standing at their station in the tavern (Lô Nhân Viên). Shown only while
 ## hired; greyed out with a "z" on a day off (unpaid). The cook stirs the pot (steam while the stove
 ## cooks, which goes faster with them there); the porter stands by the supply crate holding this
-## morning's delivery. The server walks the tables (StaffServer). Placeholder drawing until VS-B.
+## morning's delivery. The server walks the tables (StaffServer). A9: drawn from v2 sprites; the plain
+## shapes stay for "Tạm".
 
 const BOB_SPEED: float = 5.0
 const OFF_MODULATE: Color = Color(0.6, 0.6, 0.6, 0.7)
+const ART: Dictionary[StaffData.Role, String] = {
+	StaffData.Role.COOK: "res://assets/characters/staff/chr_brenna_v2_frames.tres",
+	StaffData.Role.SERVER: "res://assets/characters/staff/chr_pip_v2_frames.tres",
+	StaffData.Role.PORTER: "res://assets/characters/staff/chr_odo_v2_frames.tres",
+}
+## Top left corner of a 48 px frame whose feet stand on this node.
+const ART_CORNER: Vector2 = Vector2(-24, -45)
+const CRATE_ART: String = "res://assets/environments/tavern/env_supply_crate_%d.png"
+## Delivered pieces that fill the crate one step more.
+const CRATE_STEP: int = 3
 
 @export var role: StaffData.Role = StaffData.Role.COOK
 ## The stove the cook stirs (cook only).
@@ -23,6 +34,7 @@ func _ready() -> void:
 		_stove = get_node_or_null(stove_path)
 	EventBus.staff_changed.connect(_refresh)
 	EventBus.day_changed.connect(_refresh.unbind(1))
+	EventBus.art_style_changed.connect(queue_redraw.unbind(1))
 	_refresh()
 
 
@@ -65,7 +77,33 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(6, -24), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.8, 0.8, 1.0))
 
 
+## The v2 picture for this moment; null with "Tạm" or the older style.
+func get_art_frame() -> Texture2D:
+	if not ArtStyle.is_v2():
+		return null
+	var frames: SpriteFrames = ArtStyle.sprite_frames(ART[role])
+	# Views drawn from the front only are named after the action alone.
+	var action: StringName = _art_action()
+	var count: int = frames.get_frame_count(action)
+	var frame: int = int(_time * frames.get_animation_speed(action)) % count if is_working() else 0
+	return frames.get_frame_texture(action, frame)
+
+
+func _art_action() -> StringName:
+	return &"stir" if role == StaffData.Role.COOK and is_working() and is_stove_busy() else &"idle"
+
+
+func _art_flipped() -> bool:
+	return false
+
+
 func _draw_figure(at: Vector2) -> void:
+	var art: Texture2D = get_art_frame()
+	if art != null:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if _art_flipped() else 1.0, 1.0))
+		draw_texture(art, ART_CORNER)
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_rect(Rect2(at + Vector2(-5, -14), Vector2(10, 14)), data.color)
 	draw_circle(at + Vector2(0, -18), 4.0, Color(0.92, 0.78, 0.62))
 	match role:
@@ -80,6 +118,12 @@ func _draw_figure(at: Vector2) -> void:
 
 ## The supply crate: logs and coal from this morning's delivery (a small generic pile otherwise).
 func _draw_crate(at: Vector2) -> void:
+	if ArtStyle.is_v2():
+		var total: int = 0
+		for item: ItemData in GameState.staff.last_delivery:
+			total += GameState.staff.last_delivery[item]
+		draw_texture(ArtStyle.texture(CRATE_ART % clampi(ceili(float(total) / CRATE_STEP), 1, 3)), at + Vector2(-5, -24))
+		return
 	draw_rect(Rect2(at + Vector2(-9, -10), Vector2(18, 10)), Color(0.42, 0.3, 0.18))
 	draw_line(at + Vector2(-9, -5), at + Vector2(9, -5), Color(0.3, 0.2, 0.12), 1.0)
 	var pieces: int = 0

@@ -9,6 +9,9 @@ enum State { IDLE, TO_TABLE, BACK }
 const WALK_SPEED: float = 70.0
 const REACH: float = 6.0
 
+## Where the dish sits on the raised tray of each drawn view (px from the feet; side faces right).
+const TRAY_SPOTS: Dictionary[StringName, Vector2] = {&"down": Vector2(9, -44), &"up": Vector2(-8, -44), &"side": Vector2(-2, -44)}
+
 ## Group of the customer nodes (set by customer.gd).
 const CUSTOMER_GROUP: StringName = &"tavern_customers"
 
@@ -22,6 +25,8 @@ var _wait: float = 0.0
 var _target: Variant = null
 var _carrying: ItemData = null
 var _ledger: Node2D = null
+## Way walked this frame, for the drawing.
+var _heading: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -111,12 +116,34 @@ func _go_home_now() -> void:
 
 
 func _walk_to(spot: Vector2, delta: float) -> bool:
+	_heading = spot - global_position
 	global_position = global_position.move_toward(spot, WALK_SPEED * delta)
 	return global_position.distance_to(spot) <= REACH
 
 
+func _art_view() -> StringName:
+	if state == State.IDLE:
+		return &"down"
+	return SpriteAnimator.direction_name(_heading)
+
+
+func _art_action() -> StringName:
+	return &"idle" if state == State.IDLE else StringName("walk_%s" % _art_view())
+
+
+func _art_flipped() -> bool:
+	return _art_view() == &"side" and _heading.x < 0.0
+
+
 func _draw() -> void:
 	super()
+	if get_art_frame() != null:
+		if _carrying != null and _carrying.icon != null:
+			var spot: Vector2 = TRAY_SPOTS[_art_view()]
+			if _art_flipped():
+				spot.x = -spot.x
+			draw_texture_rect(_carrying.icon, Rect2(spot + Vector2(-6, -10), Vector2(12, 12)), false)
+		return
 	# The tray, with the dish on it while carrying one.
 	draw_line(Vector2(5, -10), Vector2(12, -10), Color(0.75, 0.75, 0.8), 1.0)
 	if _carrying != null:
