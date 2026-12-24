@@ -133,7 +133,13 @@ func _place_quest_items(_seed_value: int) -> void:
 func _after_build(seed_value: int) -> void:
 	super._after_build(seed_value)
 	var bounds: Rect2 = get_layout_rect()
-	_fog.setup(_player, Rect2(to_global(bounds.position), bounds.size))
+	_fog.setup(_player, Rect2(to_global(bounds.position), bounds.size), floor_number)
+	var trees: ForestTrees = ForestTrees.new()
+	trees.setup(get_walls(), floor_number)
+	add_child(trees)
+	# Over the ground, under the props on it and every entity.
+	move_child(trees, get_walls().get_index() + 1)
+	trees.add_shapes_to(_fog, _fog.get_shape_material())
 	_fog.light_room(get_room_rect_global(room_index_of(floor_data.entrance)))
 	for lantern: Lantern in get_lanterns():
 		lantern.lit.connect(_on_lantern_lit.bind(int(lantern.get_meta(&"room_index", -1))))

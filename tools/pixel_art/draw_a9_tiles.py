@@ -4,10 +4,9 @@
 Same atlas layout as tls_mine (scenes/main/art_tiles.gd). One idea per place, readable at a glance:
 - tls_mine_f3, the Foreman's floor: black basalt over fire. Iron plates bolted on the floor, seams
   that glow deep red, riveted ribs in the walls. The only Mine floor with warm light in the ground.
-- tls_forest_f1, the Ash Road: grey-brown ash earth, dead grass, walls of close-set grey trunks.
-- tls_forest_f2, the Sap Wood: wine-dark loam laced with roots, walls of thick brown roots that
-  bleed amber.
-- tls_forest_f3, the Moon Clearing: ash like blue snow, black birches with pale rings.
+- tls_forest_f1, the Ash Road: grey-brown ash earth, dead grass, grey thickets (trees: draw_forest_trees.py).
+- tls_forest_f2, the Sap Wood: wine-dark loam laced with roots, black-green thickets.
+- tls_forest_f3, the Moon Clearing: ash like blue snow, night-blue thickets.
 Writes source_art/pixel/tilesets/<name>.pxl and the TileSet .tres (--force overwrites hand edits).
 """
 import math
@@ -152,11 +151,11 @@ def mine3_face(ends, seed, rib):
 # ------------------------------------------------------------------------------------- Forest
 FOREST = {
     "tls_forest_f1": dict(base=P.STONE_COLD, spots=(P.NIGHT, P.SLATE, P.SLATE), light=P.SLATE, drift=(P.ASH, P.ASH_LIGHT),
-                          grass=P.STONE_LIGHT, root=P.NIGHT, trunk=(P.SLATE, P.ASH, P.NIGHT), glow=None, top=(P.NIGHT, P.SHADOW_PURPLE, P.CLOTH_MOSS), edge=P.SLATE),
+                          grass=P.STONE_LIGHT, root=P.NIGHT, trunk=(P.SLATE, P.ASH, P.NIGHT), glow=None, under=(P.SHADOW_PURPLE, P.NIGHT, P.STONE_COLD)),
     "tls_forest_f2": dict(base=P.WARM_SHADOW, spots=(P.WOOD_DARK, P.SHADOW_PURPLE, P.SHADOW_PURPLE), light=P.WOOD_DARK, drift=(P.BRICK, P.WOOD_MID),
-                          grass=P.CLOTH_MOSS, root=P.BRICK, trunk=(P.WOOD_DARK, P.WOOD_MID, K), glow=P.FIRE_ORANGE, top=(K, P.WARM_SHADOW, P.WOOD_DARK), edge=P.BRICK),
+                          grass=P.CLOTH_MOSS, root=P.BRICK, trunk=(P.WOOD_DARK, P.WOOD_MID, K), glow=P.FIRE_ORANGE, under=(K, P.SHADOW_PURPLE, P.CLOTH_MOSS)),
     "tls_forest_f3": dict(base=P.CLOTH_BLUE, spots=(P.HOLLOW_MID, P.STONE_COLD, P.HOLLOW_MID), light=P.HOLLOW_MID, drift=(P.HOLLOW_LIGHT, P.HUSH_MAGIC),
-                          grass=P.HOLLOW_GLOW_DEEP, root=P.NIGHT, trunk=(P.ASH_BLACK, P.HOLLOW_LIGHT, P.ASH_BLACK), glow=P.HUSH_MAGIC, top=(P.NIGHT, P.STONE_COLD, P.HOLLOW_MID), edge=P.HUSH_MAGIC),
+                          grass=P.HOLLOW_GLOW_DEEP, root=P.NIGHT, trunk=(P.HOLLOW_LIGHT, P.HOLLOW_LIGHT, P.ASH_BLACK), glow=None, under=(P.NIGHT, P.STONE_COLD, P.HOLLOW_GLOW_DEEP)),
 }
 
 
@@ -216,62 +215,46 @@ def twigs(c, s):
     return c
 
 
-def canopy(s, mask, seed):
-    """Seen from above the wall is a mass of dead crowns."""
-    rng = random.Random(seed)
-    c = Canvas(16, 16, s["top"][0])
-    for _ in range(7):
-        x, y = rng.randrange(16), rng.randrange(16)
-        c.ellipse(x, y, 3, 2, s["top"][1])
-        c.rect(x - 1, y - 1, 2, 1, s["top"][2])
-    if mask & 1:
-        for x in range(16):
-            c.rect(x, 0, 1, 1 + (x * 5 + seed) % 3, s["edge"] if x % 3 else s["top"][2])
-    if mask & 2:
-        for y in range(16):
-            c.rect(16 - 1 - (y * 5 + seed) % 2, y, 2, 1, s["edge"])
-    if mask & 4:
-        for y in range(16):
-            c.rect(0, y, 1 + (y * 7 + seed) % 2, 1, s["edge"])
+def dapple(c, s, seed):
+    """Floor right under the trees: broken shade instead of a black bar."""
+    for x in range(16):
+        for y in range(3):
+            if (x * 3 + y * 5 + seed) % (2 + y * 2) == 0:
+                c.set(x, y, s["under"][1])
     return c
 
 
-def trunks(s, name, ends, seed, big):
-    """The wall face: trunks shoulder to shoulder, black gaps between them."""
+def thicket(s, seed, north=False, east=False, west=False, south=False):
+    """A10: ground under the trees. Not a block: black undergrowth whose open sides fray into the
+    earth, with roots and brush reaching over. The trees themselves are ForestTrees."""
     rng = random.Random(seed)
-    body, light, dark = s["trunk"]
-    c = Canvas(16, 16, K)
-    spans = ((0, 16),) if big else ((0, 5), (6, 4), (11, 5)) if seed % 2 else ((0, 4), (5, 6), (12, 4))
-    for x0, w in spans:
-        birch = name == "tls_forest_f3"
-        c.rect(x0, 0, w, 16, body if not birch else light if (x0 + seed) % 2 else P.STONE_COLD)
-        c.rect(x0, 0, 1, 16, light if not birch else P.METAL)
-        c.rect(x0 + w - 1, 0, 1, 16, dark if not birch else P.STONE_COLD)
-        if birch:
-            for y in range(1 + (x0 * 3 + seed) % 4, 15, 4):   # rings of the birch bark
-                c.rect(x0 + (y % 2), y, max(1, w - 2), 1, K)
-        else:
-            for _ in range(w):                                 # bark
-                x, y = x0 + 1 + rng.randrange(max(1, w - 2)), rng.randrange(1, 11)
-                c.rect(x, y, 1, rng.randrange(2, 5), dark)
-        c.rect(x0 - 1, 14, w + 1, 2, body if not birch else P.STONE_COLD)     # feet spread into the ground
-    if big:                                                    # one old tree with a hollow
-        c.ellipse(8, 7, 3.4, 4.6, K)
-        c.ellipse(8, 8, 2, 3, P.SHADOW_PURPLE)
-        if s["glow"] is not None:
-            c.rect(7, 8, 2, 4, s["glow"])
-            c.set(7, 8, P.FIRE_CORE if name == "tls_forest_f2" else P.HUSH_BRIGHT)
-    elif name == "tls_forest_f2" and seed % 3 != 1:            # a bleed of sap
-        x = 2 + (seed * 5) % 11
-        c.rect(x, 4, 1, 7, P.FIRE_ORANGE)
-        c.set(x, 4, P.FIRE_CORE)
-        c.rect(x, 11, 2, 1, P.FIRE_YELLOW)
-    c.rect(0, 15, 16, 1, K)
-    for x in range(16):
-        if (x * 7 + seed) % 5 == 0:
-            c.set(x, 14, s["drift"][0])
-    if ends & 1:
-        c.rect(15, 0, 1, 15, K)
+    c = earth(s, 20 + seed % 5)
+    deep, mid, brush = s["under"]
+    depth = lambda on, k, lo, hi: 0 if not on else lo + round((hi - lo) * (0.5 + 0.5 * math.sin(k * 0.9 + seed * 1.7)) + rng.uniform(-0.7, 0.7))  # noqa: E731
+    top = [depth(north, k, 1, 5) for k in range(16)]
+    bot = [depth(south, k + 5, 3, 7) for k in range(16)]
+    lef = [depth(west, k + 9, 1, 4) for k in range(16)]
+    rig = [depth(east, k + 3, 1, 4) for k in range(16)]
+    inside = lambda x, y: y >= top[x] and y < 16 - bot[x] and x >= lef[y] and x < 16 - rig[y]  # noqa: E731
+    for y in range(16):
+        for x in range(16):
+            if inside(x, y):
+                edge = not all(inside(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + a < 16 and 0 <= y + b < 16)
+                c.set(x, y, mid if edge else deep)
+    for _ in range(9):                                         # leaf litter and brush in the dark
+        x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+        if c.get(x, y) == deep:
+            c.set(x, y, mid)
+            c.set(x + 1, y, brush if rng.random() < 0.4 else mid)
+    if south:
+        for k in range(3):                                     # roots gripping the open ground
+            x, y = 2 + k * 5 + rng.randrange(3), 9 + rng.randrange(2)
+            for t in range(6):
+                c.set(x, y + t, s["trunk"][0] if t < 4 else s["root"])
+                x += rng.choice((-1, 0, 0, 1))
+        for x in range(16):                                    # soft shade at the foot, no ruled line
+            if (x + seed) % 3 == 0:
+                c.set(x, 15 - bot[x] + 1, mid)
     return c
 
 
@@ -284,8 +267,8 @@ def atlas(name):
     else:
         s = FOREST[name]
         cells = [earth(s, i) for i in range(4)] + [drift(earth(s, 4), s, 5), tuft(earth(s, 5), s), roots(earth(s, 6), s, 2), twigs(earth(s, 8), s)]
-        cells += [shade_top(earth(s, 9 + i), s["spots"][0]) for i in range(2)] + [earth(s, 12 + i) for i in range(6)]
-        cells += [canopy(s, m, 40 + m) for m in range(8)] + [trunks(s, name, m, 60 + m, False) for m in range(4)] + [trunks(s, name, m, 70 + m, True) for m in range(4)]
+        cells += [dapple(earth(s, 9 + i), s, i) for i in range(2)] + [earth(s, 12 + i) for i in range(6)]
+        cells += [thicket(s, 40 + m, bool(m & 1), bool(m & 2), bool(m & 4)) for m in range(8)] + [thicket(s, 60 + m, False, bool(m % 4 & 1), bool(m % 4 & 2), True) for m in range(8)]
     for i, c in enumerate(cells):
         pxl.add(f"tile_{i:02d}", c)
     return pxl

@@ -49,11 +49,21 @@ func _run() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("only="):
 			only = arg.trim_prefix("only=").split(",")
-	for shot: String in SHOTS:
+	var shots: Dictionary[String, Array] = _shots()
+	for shot: String in shots:
 		if only.is_empty() or shot in only:
-			await _take(router, SHOTS[shot], shot)
+			await _take(router, shots[shot], shot)
 	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
 	get_tree().quit(0)
+
+
+func _shots() -> Dictionary[String, Array]:
+	return SHOTS
+
+
+## Later batches stage their own kinds of shot here.
+func _stage_shot(_level: Node2D, _player: Node2D, _entry: Array, _words: PackedStringArray) -> void:
+	pass
 
 
 func _take(router: Node, entry: Array, shot: String) -> void:
@@ -91,6 +101,8 @@ func _take(router: Node, entry: Array, shot: String) -> void:
 			await _fight_mini(level, player, entry[2], words[0] == "mini2")
 		"boss":
 			await _fight_boss(level, player, int(words[1]))
+		_:
+			await _stage_shot(level, player, entry, words)
 	RenderingServer.render_loop_enabled = true
 	await _shoot(shot, true, 2)
 	RenderingServer.render_loop_enabled = false

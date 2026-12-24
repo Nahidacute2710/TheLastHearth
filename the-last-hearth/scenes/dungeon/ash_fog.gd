@@ -17,6 +17,22 @@ const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 10
 ## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
 const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
+## A10: the haze of each floor, so a floor is known before a lantern burns: ash grey, sap brown, moon
+## blue. As thick as before (or thicker): only its colour is lighter, the trees show as dark shapes
+## in it (ForestTrees), creatures and items do not.
+const HAZE: Dictionary[int, Color] = {
+	1: Color(0.34, 0.33, 0.32, 0.93),
+	2: Color(0.36, 0.23, 0.13, 0.93),
+	3: Color(0.17, 0.29, 0.45, 0.93),
+}
+const HAZE_PLACEHOLDER: Color = Color(0.086, 0.078, 0.11, 0.9)
+## The tree shapes in it.
+const SHAPE: Dictionary[int, Color] = {
+	1: Color(0.06, 0.06, 0.08, 0.88),
+	2: Color(0.07, 0.04, 0.04, 0.88),
+	3: Color(0.04, 0.07, 0.14, 0.88),
+}
+const SHAPE_SHADER: Shader = preload("res://resources/shaders/ash_fog_trees.gdshader")
 const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 
 ## Clear sight around the player (px) 🧪. A food buff can add to it (GameState.get_food_fog_vision_bonus).
@@ -34,6 +50,8 @@ var _lit_rooms: Array[Rect2] = []
 ## id -> Vector3(x, y, radius) in global px.
 var _lights: Dictionary[StringName, Vector3] = {}
 var _material: ShaderMaterial = null
+var _shape_material: ShaderMaterial = null
+var _floor_number: int = 1
 
 
 func _ready() -> void:
@@ -42,13 +60,33 @@ func _ready() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	material = _material
+	_shape_material = ShaderMaterial.new()
+	_shape_material.shader = SHAPE_SHADER
+	EventBus.art_style_changed.connect(func(_use_new: bool) -> void: _apply_haze())
 	EventBus.fire_eye_changed.connect(_on_fire_eye_changed)
 
 
-func setup(target: Node2D, bounds: Rect2) -> void:
+func setup(target: Node2D, bounds: Rect2, floor_number: int = 1) -> void:
 	_target = target
 	_bounds = bounds
+	_floor_number = clampi(floor_number, 1, 3)
+	_apply_haze()
 	queue_redraw()
+
+
+## The haze as drawn now (tests).
+func get_haze() -> Color:
+	return HAZE[_floor_number] if ArtStyle.use_new else HAZE_PLACEHOLDER
+
+
+## Material for the tree shapes: cleared by the same light as the fog.
+func get_shape_material() -> ShaderMaterial:
+	return _shape_material
+
+
+func _apply_haze() -> void:
+	_material.set_shader_parameter(&"fog_color", get_haze())
+	_shape_material.set_shader_parameter(&"shape_color", SHAPE[_floor_number])
 
 
 func _process(_delta: float) -> void:
@@ -113,22 +151,27 @@ func _update_enemy(enemy: Enemy) -> void:
 
 
 func _update_material() -> void:
-	_material.set_shader_parameter(&"player_pos", _target.global_position)
-	_material.set_shader_parameter(&"radius", get_vision_radius())
-	_material.set_shader_parameter(&"softness", softness)
+	_set_both(&"player_pos", _target.global_position)
+	_set_both(&"radius", get_vision_radius())
+	_set_both(&"softness", softness)
 	var rects: Array[Vector4] = []
 	for rect: Rect2 in _lit_rooms:
 		rects.append(Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 	while rects.size() < MAX_LIT_ROOMS:
 		rects.append(Vector4.ZERO)
-	_material.set_shader_parameter(&"lit_rects", rects)
-	_material.set_shader_parameter(&"lit_count", _lit_rooms.size())
+	_set_both(&"lit_rects", rects)
+	_set_both(&"lit_count", _lit_rooms.size())
 	var lights: Array[Vector3] = []
 	lights.assign(_lights.values())
 	while lights.size() < MAX_LIGHTS:
 		lights.append(Vector3.ZERO)
-	_material.set_shader_parameter(&"lights", lights)
-	_material.set_shader_parameter(&"light_count", _lights.size())
+	_set_both(&"lights", lights)
+	_set_both(&"light_count", _lights.size())
+
+
+func _set_both(parameter: StringName, value: Variant) -> void:
+	_material.set_shader_parameter(parameter, value)
+	_shape_material.set_shader_parameter(parameter, value)
 
 
 func _draw() -> void:
