@@ -455,7 +455,7 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 - **Thứ tự vẽ (bắt buộc):** vết trên đất z −1 < thân nhân vật < hiệu ứng z 4 (sương tro z 3) < vùng cảnh báo z 5 (`GroundMarker`, vòng đá rơi) < tia lóe z 6. Hiệu ứng không bao giờ che cảnh báo đòn.
 - **Giới hạn để giữ 60 FPS:** tối đa 40 nút hạt, 10 đèn chớp, 24 vết trên đất cùng lúc (`Vfx.MAX_*`); vượt thì bỏ hiệu ứng mới, không bỏ gameplay.
 - **Glow:** `project.godot` `rendering/viewport/hdr_2d=true` (chủ dự án yêu cầu glow HDR) + `GlowEnvironment` trong `Main` (UI không bị glow, giảm khi Chớp Giảm).
-- Node hiệu ứng ở `scenes/effects/`: `ScreenShake` (con của camera, theo tùy chọn), `SwingTrail`, `ImpactBurst`, `GroundMark`, `MemoryMote`, `PhaseFx`, `SceneTint`, `SkillFx`, `AmbientFx` (thêm bởi `RoomDungeon`), `LightPool` (đèn, bàn thờ, lò, lửa trại).
+- Node hiệu ứng ở `scenes/effects/`: `ScreenShake` (con của camera, theo tùy chọn), `SwingTrail`, `ImpactBurst`, `GroundMark`, `MemoryMote`, `PhaseFx`, `SceneTint`, `SkillFx`, `AmbientFx` (thêm bởi `RoomDungeon`), `LightPool` (đèn, bàn thờ, lò, lửa trại). Art S3: `TavernDecor` (`scenes/tavern/`, đồ trang trí quán, 2 lớp phẳng/đứng, không va chạm) và `MineFloorDressing` (`scenes/dungeon/mine/`, thêm bởi `AbandonedMine` chỉ ở tầng 2: ray, vũng nước, vòi hơi giới hạn 4 vòi gần camera, lấp lánh), đều chỉ hiện khi Đồ họa: Mới.
 - Hiệu ứng chỉ là hình/âm: không đổi số liệu, hitbox, thời gian đòn. Ngoại lệ đã ghi: Đỡ Lửa đúng lúc dùng `Level.hit_stop(0.1)` nên mọi thứ (cả hồi chiêu) dừng 0,1 s.
 
 ### Phong cách v2 (2026-12-24)
@@ -504,3 +504,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-18 | — | Mục 6.19: nhân viên quán (`StaffRoster`, `StaffWork`, khóa save `staff`) |
 | 2026-12-18 | — | Mục 8: cột tay cầm, `InputGlyphs`, `InputWatcher`, đổi nút tay cầm (Lô Hoàn Thiện P2) |
 | 2026-12-18 | — | Mục 9.2: preset xuất Windows `windows_demo` / `windows_full_debug` (Lô Hoàn Thiện P4) |
+| 2026-12-24 | — | Art S3: `TavernDecor`, `MineFloorDressing` (mục 10) |

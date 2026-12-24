@@ -273,7 +273,7 @@ Lấy đà của quái luôn có **1 frame "giữ"** (tư thế cực đại, đ
 - Vết sau đòn (nứt, cháy, đá vụn) mờ dần trong vài giây, nằm dưới thân nhân vật.
 - Chậm hình chỉ cho lúc kết: chuyển pha boss (0,25 s) và boss/mini-boss chết (0,4 s).
 
-### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án; khung S1 ✅ ĐÃ DUYỆT 2026-12-24, S2 chờ duyệt)
+### 10.11 Phong cách v2 (2026-12-24, quyết định của Claude chat thay chủ dự án; khung S1 ✅ ĐÃ DUYỆT 2026-12-24, S2 duyệt có điều kiện 2026-12-24, S3 chờ duyệt)
 
 Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / Tạm giữ nguyên ("Mới" = v2). Phím debug Ctrl+F11 xoay vòng Tạm → v1 → v2 để so sánh.
 
@@ -289,6 +289,8 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 10. **Nhân vật S2:** khách quen trong quán chỉ cần `idle` 4 khung (thở + chớp mắt, đứng yên một chỗ). Mini-boss có art riêng 64×64 theo scene (`ArtStyle.SCENE_FRAMES_V2`) dù mượn placeholder của quái thường, và **không** nhuộm đỏ "elite" ở v2 (đỏ phá quy tắc Rỗng lạnh; to + thanh máu boss đã đủ nhận ra).
 11. **Môi trường S2:** quán gỗ sồi ấm (sàn ván rộng 8 px tương phản thấp để người nổi lên; tường dầm tối, gạch, vữa, ốp gỗ); đồ vật quán vẽ đúng kích thước placeholder để giữ chỗ va chạm. Mỏ tầng 2 có tileset riêng ở v2 (sàn tối hơn, cục than, vỉa than trên tường), áp theo thư mục phòng (`TILESETS_BY_SCENE_V2`).
 
+**Art S3 (2026-12-24):** mini-boss phải khác quái thường ngay ở tô đen: dùng hết khung 64, dáng riêng (Đốc Công thẳng lưng, Kẻ Phá Đá vai u đầu thấp) và một chi tiết phát sáng riêng (mắt xích lạnh / ngòi cháy ấm). Nhấp nháy báo đòn ở v2 là sáng ấm, không phủ đỏ. Quái "đáng sợ" không có mặt dễ thương (Đốm Tro: hốc mắt trũng, miệng há). Mỗi tầng có nhận diện riêng ngoài tile: Mỏ tầng 2 = ray goòng, vũng nước, hơi lạnh, than lấp lánh. Quán: đồ trang trí không va chạm, cửa sổ ánh lạnh đối lập lửa ấm.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -300,5 +302,6 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-09 | 0.3 | Mục 10 (VS-B, ĐỀ XUẤT): 3 nguyên tắc, palette 32 màu kèm quy tắc quán/mỏ và mù màu, giữ tile 16×16, kích thước sprite, góc nhìn, hướng sáng, viền, bảng frame/FPS, mâu thuẫn tìm thấy |
 | 2026-12-10 | 0.4 | Chủ dự án duyệt tạm palette 32 màu, tile 16×16, boss 64×64 (chốt sau mockup); mục 5 bỏ rung camera: không rung màn hình, nếu thêm thì là tùy chọn mặc định tắt |
 | 2026-12-23 | 0.7 | Mục 10.10: quy tắc hiệu ứng (glow theo bảng màu, thứ tự vẽ, rung tùy chọn, đốm sáng ký ức, vết sau đòn) |
+| 2026-12-24 | 1.0 | Mục 10.11 Art S3: quy tắc mini-boss, nhấp nháy báo đòn v2, nhận diện Mỏ tầng 2, đồ trang trí quán |
 | 2026-12-24 | 0.9 | Mục 10.11: S1 đã duyệt; thêm quy tắc S2 (bất đối xứng, khách quen idle, mini-boss art riêng không nhuộm đỏ, quán, Mỏ tầng 2) |
 | 2026-12-24 | 0.8 | Mục 10.11 Phong cách v2: khung 48×48, "Lửa ấm – Rỗng lạnh", +4 màu lạnh (#33–#36), viền chọn lọc, bóng dáng, pose-to-pose, ánh sáng A1 + Độ tối, tăng liều hiệu ứng |

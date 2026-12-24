@@ -6,7 +6,7 @@ Trạng thái các đợt art v2 (ART_BIBLE 10.11). Nguồn: lưới `source_art
 
 Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều hiệu ứng. Báo cáo `2026-12-24_phong-cach-v2.md`.
 
-## S2 ✅ LÀM XONG (2026-12-24, chờ duyệt)
+## S2 ✅ DUYỆT CÓ ĐIỀU KIỆN (2026-12-24, sửa ở S3)
 
 | Phần | Nội dung | Script vẽ |
 |---|---|---|
@@ -17,6 +17,16 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | A4 Mỏ tầng 2 | `tls_mine_f2` (chỉ v2), thùng thuốc nổ | `draw_mine_tiles_f2.py`, `draw_tavern_props_v2.py` |
 | A7 icon | 12 icon món ăn / nguyên liệu / túi thư còn tạm | `draw_icons_s2.py` |
 | A8 hiệu ứng | Lửa lò sưởi 6 khung, đá ném, thang mỏ | `draw_fx_s2.py` |
+
+## S3 ✅ LÀM XONG (2026-12-24, S2 duyệt có điều kiện; S3 chờ duyệt)
+
+| Phần | Nội dung | Script / file |
+|---|---|---|
+| Lỗi Đốc Công đỏ ở v2 | Nguyên nhân: nhấp nháy báo đòn (`WINDUP_COLOR` đỏ) nhân cả thân; v2 dùng sáng ấm `WINDUP_COLOR_ART`. Test hồi quy | `scripts/enemies/enemy.gd`, `test_art_style.gd` |
+| Quán bày biện | Quầy bar + kệ chai, 3 thảm, thùng, bao tải, hòm, kệ chén bát, 4 ghế, 2 cửa sổ ánh lạnh, đèn tường, nến trên bàn, tranh, gạc hươu, dây thảo mộc/tỏi; sàn ván ít vệt, tương phản thấp | `draw_tavern_decor.py`, `scenes/tavern/tavern_decor.gd`, `draw_tavern_tiles.py` |
+| Mini-boss | Đốc Công Xích cao hết khung 64, đứng thẳng, mũ vành, xích gỉ chéo người có mắt xích sáng lạnh; Kẻ Phá Đá Rỗng vai u, đầu quấn khăn, thuốc nổ chéo ngực, 2 thùng hông ngòi cháy lập lòe | `draw_minibosses_v2.py` |
+| Đốm Tro | Mặt đau khổ (hốc mắt trũng, miệng há), lửa lạnh rách mép, mẩu lửa bứt bay | `draw_demo_enemies_v2.py` |
+| Mỏ tầng 2 | Đường ray goòng mỗi phòng, vũng nước phản sáng, hơi lạnh phả từ chân tường (tối đa 4 vòi gần camera), than lấp lánh ở vỉa và tường; vệt than trong tile sáng hơn | `scenes/dungeon/mine/mine_floor_dressing.gd`, `draw_mine_tiles_f2.py` |
 
 ## Chưa vẽ (ngoài demo hoặc để sau)
 
@@ -29,3 +39,4 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | Ngày | Nội dung |
 |---|---|
 | 2026-12-24 | Tạo file: S1 duyệt, S2 làm xong |
+| 2026-12-24 | S3: lỗi nhuộm đỏ, quán bày biện, mini-boss, Đốm Tro, Mỏ tầng 2 |
