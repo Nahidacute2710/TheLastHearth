@@ -42,11 +42,12 @@ static func ambient() -> Color:
 
 
 static func place_of(level: Node) -> Place:
-	if level is AshForest:
+	# By scene path, not by class: naming level classes here would pull level.gd (which preloads
+	# pickup.tscn) into Vfx's dependency chain and break that preload in a cycle.
+	var path: String = level.scene_file_path if level != null else ""
+	if path.contains("forest"):
 		return Place.FOREST
-	if level is RoomDungeon:
-		return Place.MINE
-	if level != null and level.scene_file_path.contains("/tavern/"):
+	if path.contains("/tavern/"):
 		return Place.TAVERN
 	return Place.MINE
 
@@ -91,15 +92,15 @@ func refresh() -> void:
 
 
 func _lantern() -> PointLight2D:
-	var level: Level = get_parent() as Level
-	if level == null or not is_instance_valid(level.get_player()):
+	var player: Node2D = _player()
+	if player == null:
 		return null
-	return level.get_player().get_node_or_null(NodePath(LANTERN_NAME)) as PointLight2D
+	return player.get_node_or_null(NodePath(LANTERN_NAME)) as PointLight2D
 
 
 func _attach_lantern() -> void:
-	var level: Level = get_parent() as Level
-	if level == null or level.get_player() == null or _lantern() != null:
+	var player: Node2D = _player()
+	if player == null or _lantern() != null:
 		return
 	var light: PointLight2D = PointLight2D.new()
 	light.name = LANTERN_NAME
@@ -108,5 +109,13 @@ func _attach_lantern() -> void:
 	light.color = Vfx.FIRE_ORANGE.lerp(Vfx.FIRE_YELLOW, 0.55)
 	light.energy = LANTERN_ENERGY * (0.6 if place == Place.TAVERN else 1.0)
 	light.position = LANTERN_OFFSET
-	level.get_player().add_child(light)
+	player.add_child(light)
 	refresh()
+
+
+func _player() -> Node2D:
+	var level: Node = get_parent()
+	if level == null or not level.has_method(&"get_player"):
+		return null
+	var player: Node2D = level.call(&"get_player") as Node2D
+	return player if is_instance_valid(player) else null
