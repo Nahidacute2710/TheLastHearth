@@ -11,7 +11,8 @@ const PROPS: PackedStringArray = [
 
 
 func _enter(floor_index: int) -> Node2D:
-	await start_main()
+	if main == null:
+		await start_main()  # a second Main would stay behind and take the next tests' input
 	tree.root.get_node("GameState").call("unlock_area", &"ruins")
 	MineTravel.next_ruins_floor = floor_index
 	router().call("go_to", &"ruins", &"entrance")

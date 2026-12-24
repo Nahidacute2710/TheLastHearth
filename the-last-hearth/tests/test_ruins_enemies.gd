@@ -146,9 +146,10 @@ func test_lantern_warns_then_burns_the_floor() -> void:
 	check(await _wait_state(lantern, Enemy.State.RECOVER, 90), "the drop falls")
 	await wait_physics(4)
 	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 1, "a pool burns")
+	await wait(0.6)  # the floor needs 0.4 s to catch
 	check(_health() < health, "standing in it hurts")
 	lantern.queue_free()
-	await wait(3.2)
+	await wait(3.0)
 	check_eq(tree.get_nodes_in_group(&"rite_fires").size(), 0, "burnt out after 3 s")
 
 
