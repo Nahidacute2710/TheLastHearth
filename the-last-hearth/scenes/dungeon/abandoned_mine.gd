@@ -25,6 +25,22 @@ func _init() -> void:
 	area_level_id = SceneRouter.DUNGEON
 
 
+## Art S3: floor 2 (the deep coal galleries) gets its own dressing: rails, puddles, steam, sparkle.
+func _add_ambient() -> void:
+	super._add_ambient()
+	if floor_number != 2:
+		return
+	var veins: Array[Vector2] = []
+	for child: Node in _entities.get_children():
+		if child is OreVein:
+			veins.append((child as Node2D).global_position)
+	var dressing: MineFloorDressing = MineFloorDressing.new()
+	dressing.setup(_floor, get_walls(), rooms, veins, floor_number)
+	add_child(dressing)
+	# Over the floor tiles, under the walls' props and every entity.
+	move_child(dressing, get_walls().get_index() + 1)
+
+
 func _floors() -> Array[FloorData]:
 	return FLOORS
 

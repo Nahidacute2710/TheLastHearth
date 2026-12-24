@@ -33,8 +33,8 @@ def coal_seam(c, rng, rows):
         c.set(x, y, P.ASH_BLACK)
         c.set(x, y + 1, P.ASH_BLACK)
         c.set(x, y + 2, P.NIGHT)
-        if rng.random() < 0.2:
-            c.set(x, y, P.ASH_LIGHT if rng.random() < 0.4 else P.STONE_LIGHT)
+        if rng.random() < 0.32:  # art S3: glints brighter and more often (coal that sparkles)
+            c.set(x, y, P.ASH_WHITE if rng.random() < 0.5 else P.STONE_LIGHT)
 
 
 def main():

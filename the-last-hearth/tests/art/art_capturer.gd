@@ -5,6 +5,8 @@ var out_dir: String = "user://art_shots"
 ## "s1": the Mine floor 1 review shots (Tạm | v1 | v2). "s2": the S2 scenes (tavern day and dark,
 ## room 1-02, the Overseer and Demolisher rooms), v2 only next to the placeholder.
 var shot_set: String = "s1"
+## "s3" runs the S2 scenes without the placeholder shots, plus floor 1 and floor 2 rooms side by side.
+var _s3: bool = false
 
 
 func _ready() -> void:
@@ -20,7 +22,8 @@ func _run() -> void:
 	var settings: Node = get_tree().root.get_node("SaveManager")
 	settings.call(&"set_show_hints", false)
 	state.call(&"equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
-	if shot_set == "s2":
+	if shot_set == "s2" or shot_set == "s3":
+		_s3 = shot_set == "s3"
 		await _run_s2(router)
 		return
 	router.call(&"go_to", &"dungeon")
@@ -60,7 +63,8 @@ func _run_s2(router: Node) -> void:
 		maren.process_mode = Node.PROCESS_MODE_DISABLED
 		if night != null:
 			night.color = day_color
-		await _shoot("tavern_%s_day_placeholder" % view[0], false, 1)
+		if not _s3:
+			await _shoot("tavern_%s_day_placeholder" % view[0], false, 1)
 		await _shoot("tavern_%s_day_v2" % view[0], true, 2)
 		if night != null:
 			night.color = Color(0.42, 0.36, 0.46)
@@ -73,13 +77,17 @@ func _run_s2(router: Node) -> void:
 	await _wait(1.5)
 	var level: Node2D = router.call(&"get_current_level") as Node2D
 	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	if _s3:
+		await _shoot_room(level, player, &"1-03", "floor1_room_v2")
 	await _stage("1_02_fight", level, player)
-	await _shoot("1_02_fight_placeholder", false, 1)
+	if not _s3:
+		await _shoot("1_02_fight_placeholder", false, 1)
 	await _shoot("1_02_fight_v2", true, 2)
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	_maren_pose = []
 	await _stage_mini_boss(level, player, &"1-10", false)
-	await _shoot("overseer_fight_placeholder", false, 1)
+	if not _s3:
+		await _shoot("overseer_fight_placeholder", false, 1)
 	await _shoot("overseer_fight_v2", true, 2)
 	# Mine floor 2 (its own tileset in v2): the Demolisher's room with the barrels laid.
 	MineTravel.next_floor = 2
@@ -87,12 +95,26 @@ func _run_s2(router: Node) -> void:
 	await _wait(1.5)
 	level = router.call(&"get_current_level") as Node2D
 	player = level.find_child("Player", true, false) as Node2D
+	if _s3:
+		await _shoot_room(level, player, &"2-03", "floor2_room_v2")
 	await _stage_mini_boss(level, player, &"2-11", true)
-	await _shoot("demolisher_barrels_placeholder", false, 1)
+	if not _s3:
+		await _shoot("demolisher_barrels_placeholder", false, 1)
 	await _shoot("demolisher_barrels_v2", true, 2)
 	get_tree().root.get_node("SaveManager").call(&"set_new_art", true)
 	print("ART_CAPTURE done -> ", ProjectSettings.globalize_path(out_dir))
 	get_tree().quit(0)
+
+
+## Art S3: Maren in the middle of a room, enemies frozen, for the floor 1 / floor 2 comparison.
+func _shoot_room(level: Node2D, player: Node2D, room: StringName, shot: String) -> void:
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	player.call(&"set_god_mode", true)
+	player.global_position = rect.get_center()
+	player.reset_physics_interpolation()
+	await _wait(0.8)
+	await _shoot(shot, true, 2)
 
 
 ## Lets the room's mini-boss notice Maren and fight for a moment, then freezes both for the shot.
