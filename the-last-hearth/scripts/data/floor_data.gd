@@ -12,6 +12,8 @@ extends Resource
 @export var entrance: StringName = &""
 ## Room with the stairs down to the next floor (&"" on the last floor).
 @export var stairs_down: StringName = &""
+## D1: hearth level the lantern needs to pass the cold on those stairs (0 = none).
+@export var stairs_hearth: int = 0
 ## Daily variants offered on this floor (MINE_LEVEL_DESIGN.md §1.5), "kind target":
 ## "collapse 1-06>1-07" (rubble in that doorway), "bats 1-06" (one more flock), "vein 1-11" (one more vein).
 @export var variants: PackedStringArray = []

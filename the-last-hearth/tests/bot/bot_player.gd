@@ -289,7 +289,7 @@ func _tavern(delta: float, level: Node) -> void:
 			input.stop()
 			return
 		_task["age"] = 0.0
-		_task["step"] = {&"eat": &"open_inventory", &"wait_cook": &"wait_cook"}.get(_task["kind"], &"walk")
+		_task["step"] = {&"eat": &"open_inventory", &"pack": &"open_inventory", &"wait_cook": &"wait_cook"}.get(_task["kind"], &"walk")
 		logged.emit(&"task", {"kind": _task["kind"]})
 	_task["age"] = float(_task["age"]) + delta
 	if float(_task["age"]) > INTERACT_TIMEOUT + 10.0:
@@ -336,7 +336,7 @@ func _tavern(delta: float, level: Node) -> void:
 			_task["step"] = &"eat_press"
 			_wait = float(_style["ui_delay"])
 		&"eat_press":
-			var eat: Button = _find(&"EatButton") as Button
+			var eat: Button = _find(&"PackButton" if _task["kind"] == &"pack" else &"EatButton") as Button
 			if eat.is_visible_in_tree() and not eat.disabled:
 				_click(eat)
 			_task["step"] = &"close"
@@ -424,7 +424,7 @@ func _use_task(level: Node) -> void:
 				_wait = delay
 			else:
 				_task = {}
-		&"eat":
+		&"eat", &"pack":
 			pass
 		&"map":
 			var panel: Node = _ui(&"MapPanel")
@@ -505,6 +505,11 @@ func _next_task(level: Node) -> Dictionary:
 	var weapon_task: Dictionary = _weapon_task(level)
 	if not weapon_task.is_empty():
 		return weapon_task
+	# D1: a dish nobody is waiting for goes in the lunch box once Maren has eaten.
+	if GameState.has_food_buff() and GameState.lunchbox.size() < GameState.LUNCH_SLOTS:
+		var packed: ItemData = _spare_food(customers, true)
+		if packed != null:
+			return {"kind": &"pack", "item": packed, "interactable": null}
 	if not GameState.has_food_buff():
 		var food: ItemData = _spare_food(customers)
 		if food != null:
@@ -601,14 +606,14 @@ func _weapon_task(level: Node) -> Dictionary:
 	return {}
 
 
-func _spare_food(customers: Array[Node2D]) -> ItemData:
+func _spare_food(customers: Array[Node2D], to_pack: bool = false) -> ItemData:
 	var needed: Dictionary = {}
 	for customer: Node2D in customers:
 		var wanted: ItemData = (customer.get(&"data") as CustomerData).wanted_item
 		needed[wanted] = int(needed.get(wanted, 0)) + 1
 	var totals: Dictionary[ItemData, int] = GameState.stash.get_totals()
 	for item: ItemData in totals:
-		if item.is_food() and GameState.can_eat(item) and totals[item] > int(needed.get(item, 0)):
+		if item.is_food() and (GameState.can_pack_lunch(item) if to_pack else GameState.can_eat(item)) and totals[item] > int(needed.get(item, 0)):
 			return item
 	return null
 
@@ -932,7 +937,7 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 			return _use_goal_at(node as Node2D, (node as CampfireStation).interactable)
 	for node: Node in level.find_children("*", "MineStairs", true, false):
 		var stairs: MineStairs = node as MineStairs
-		if not stairs.going_down or not open.has(int(level.call(&"room_index_at", stairs.global_position))):
+		if not stairs.going_down or stairs.is_cold() or not open.has(int(level.call(&"room_index_at", stairs.global_position))):
 			continue
 		if stairs.level_id != SceneRouter.DUNGEON:
 			pass  # the forest has no demo rules

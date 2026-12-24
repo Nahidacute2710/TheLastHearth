@@ -280,6 +280,7 @@ func test_mini_boss_gives_key_and_skill_then_comes_back_weaker() -> void:
 
 func test_stairs_and_lift_between_floors() -> void:
 	var mine: AbandonedMine = await _enter(1)
+	_state().set("hearth_level", 3)
 	(_entity(mine, "MineStairs", &"1-12") as MineStairs).call("_use", player())
 	await wait(0.8)
 	mine = level() as AbandonedMine
@@ -338,3 +339,20 @@ func test_world_flags_survive_save_load_and_new_game_clears_them() -> void:
 	await wait_physics(2)
 	var label: Label = main.find_child("DayLabel", true, false) as Label
 	check(label == null or label.text != "", "HUD still shows the day")
+
+
+## D1: the way down is thick with cold until the tavern's hearth is strong enough.
+func test_cold_stairs_wait_for_the_hearth() -> void:
+	var mine: AbandonedMine = await _enter(1)
+	var stairs: MineStairs = _entity(mine, "MineStairs", &"1-12") as MineStairs
+	check_eq(stairs.hearth_needed, 3, "floor 1 asks for hearth 3")
+	check(stairs.is_cold(), "cold at hearth 1")
+	stairs.call("_use", player())
+	await wait(0.2)
+	check_eq(int(MineTravel.next_floor), 0, "nobody goes down")
+	check(router().call("get_current_level") == mine, "still on floor 1")
+	_state().set("hearth_level", 3)
+	check(not stairs.is_cold(), "hearth 3 opens the way")
+	_state().set("hearth_level", 1)
+	_world().set_flag(&"lift_2")
+	check(not stairs.is_cold(), "an old save that has been below keeps its way")

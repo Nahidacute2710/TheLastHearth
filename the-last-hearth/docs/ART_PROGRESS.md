@@ -38,7 +38,7 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | 2b Rừng Tro | `tls_forest_f1/f2/f3`; Sói Tro, Gốc Rễ Rỗng (48); Sói Đầu Đàn, Gốc Rễ Cổ Thụ, Mẹ Đốm Tro (80); Lão Gạc Tro (96, 3 pha, lao, gầm) | `draw_a9_tiles.py`, `draw_forest_beasts.py` |
 | 2c Người | Thợ Săn Tro, Brenna, Pip, Lão Odo, thùng hàng của Odo | `draw_villagers_v2.py` |
 
-## A10 ✅ LÀM XONG (2026-12-24, chờ duyệt)
+## A10 ✅ ĐÃ DUYỆT (2026-12-24)
 
 | Phần | Nội dung | Script / file |
 |---|---|---|
@@ -46,6 +46,12 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | Maren luôn thấy được | Viền ấm + hình mờ xuyên qua vật che, toàn game | `scenes/characters/player_glow.gd`, `scripts/core/figure_pixels.gd` |
 | Ô chuột phải | 4 icon đòn đặc biệt | `draw_icons.py`, `scenes/ui/skill_hud.gd` |
 | Boss đứng yên | Quản Đốc và Lão Gạc: 8 khung thở, khói, gạc cháy, cả 3 pha; pha 2–3 không còn đứng hình khi đi | `draw_mine3_bosses.py`, `draw_forest_beasts.py`, `build_sprite_frames.py` |
+
+## D1 ✅ LÀM XONG (2026-12-25, chờ chơi thử)
+
+- 44 phòng Mỏ có tranh nền riêng (`tools/mine/rooms.py` → `tools/pixel_art/paint_mine_rooms.py`): 38 điểm nhấn, tường có chiều cao và mép, sàn nhiều vật liệu, đèn có hướng, lớp tiền cảnh tối. Tầng 1 ấm (gỗ, đất), tầng 2 lạnh và ngập nước, tầng 3 đỏ (than cháy, sắt).
+- Quản Đốc vẽ lại thành Kẻ Rỗng; 5 thợ có tên có dáng riêng; vật bẫy (giàn chống, xe goòng, vỉa nổ, ống hơi), cửa sập, Tường Tên, icon 6 kỹ năng mới, 7 hiệu ứng kết hợp.
+- Vẽ bằng code: ô kỹ năng, thanh Thế, thanh Nứt, bản đồ nhỏ, băng lạnh trên cầu thang.
 
 ## Còn vẽ bằng code (cố ý, là hiệu ứng hoặc dấu hiệu, không phải đồ vật)
 
@@ -73,3 +79,4 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 | 2026-12-24 | S3 duyệt; thêm danh sách để sau |
 | 2026-12-24 | A9: sửa hiển thị C6, đồ vật còn tạm, Mỏ tầng 3, Rừng Tro, Thợ Săn Tro và nhân viên |
 | 2026-12-24 | A9 duyệt có điều kiện; A10: Rừng Tro, Maren luôn thấy được, icon chuột phải, boss đứng yên |
+| 2026-12-25 | Lô D1: phòng Mỏ vẽ tranh nền, Quản Đốc Rỗng, thợ có tên. |

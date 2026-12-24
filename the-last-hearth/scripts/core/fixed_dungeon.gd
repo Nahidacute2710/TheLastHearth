@@ -313,6 +313,7 @@ func _place_spawns() -> void:
 	for child: Node in _entities.get_children():
 		if child is MineStairs and (child as MineStairs).going_down:
 			below = (child as Node2D).position + Vector2(-28, 0)
+			(child as MineStairs).hearth_needed = floor_data.stairs_hearth
 	_set_spawn(SPAWN_FROM_BELOW, below)
 
 

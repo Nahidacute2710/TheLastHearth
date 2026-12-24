@@ -119,9 +119,9 @@ HEARTH_CLOSE,Close,Đóng
 TOAST_HEARTH_KINDLED,The Hearth reached level %d: %s,Ngọn Lửa Gốc lên cấp %d: %s
 HEARTH_UNLOCK_1,A faint fire,Ngọn lửa le lói
 HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster; the Old Miner visits","Bếp nấu 2 món một lần, nhanh hơn; Thợ Mỏ Già ghé quán"
-HEARTH_UNLOCK_3,A second traveler comes each day,Mỗi ngày có thêm một Lữ Khách
+HEARTH_UNLOCK_3,A second traveler comes each day; the lantern pierces the cold below Mine floor 1,Mỗi ngày có thêm một Lữ Khách; đèn xuyên được cái lạnh dưới Mỏ tầng 1
 HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits","+1 máu tối đa vĩnh viễn; Người Đưa Thư Đường Tro ghé quán"
-HEARTH_UNLOCK_5,Your dodge dashes further; ember skill Coal Bridge,Né lướt xa hơn; kỹ năng Cầu Than
+HEARTH_UNLOCK_5,Your dodge dashes further; ember skill Coal Bridge; the lantern pierces the cold below Mine floor 2,Né lướt xa hơn; kỹ năng Cầu Than; đèn xuyên được cái lạnh dưới Mỏ tầng 2
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
 LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
@@ -998,3 +998,4 @@ FOREMAN_ORDER_SHIELD,SHIELD!,CHẮN!
 FOREMAN_BELL,SHIFT CHANGE!,ĐỔI CA!
 MAREN_HINT_NEST,"Helmets, lamps, a child's boot... It ate the coal they breathed on. It ate what they remembered.","Mũ, đèn, một chiếc ủng trẻ con… Nó ăn than còn hơi người. Nó ăn luôn những gì họ nhớ."
 TOAST_ALTAR_REST,You warm yourself by the fire: +%d hearts,Bạn sưởi bên lửa: +%d máu
+TOAST_STAIRS_COLD,The cold down there swallows the lantern's light. The hearth must reach level %d.,Cái lạnh bên dưới nuốt mất ánh đèn. Lửa ở quán phải lên cấp %d.

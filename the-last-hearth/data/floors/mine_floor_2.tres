@@ -492,5 +492,6 @@ rooms = Array[ExtResource("2_room_data")]([SubResource("Room_2_01"), SubResource
 links = Array[ExtResource("3_floor_link")]([SubResource("Link_0"), SubResource("Link_1"), SubResource("Link_2"), SubResource("Link_3"), SubResource("Link_4"), SubResource("Link_5"), SubResource("Link_6"), SubResource("Link_7"), SubResource("Link_8"), SubResource("Link_9"), SubResource("Link_10"), SubResource("Link_11"), SubResource("Link_12"), SubResource("Link_13"), SubResource("Link_14")])
 entrance = &"2-01"
 stairs_down = &"2-13"
+stairs_hearth = 5
 variants = PackedStringArray("collapse 2-03>2-06", "bats 2-07", "vein 2-12", "collapse 2-06>2-07")
 key_sources = Dictionary[StringName, StringName]({&"fence_2_05": &"2-05", &"key_valve": &"2-10", &"key_iron": &"2-11"})

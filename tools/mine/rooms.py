@@ -242,9 +242,9 @@ F3_LINKS = [
 ]
 
 FLOORS = {
-    1: {"title": "Mỏ của thợ", "entrance": "1-01", "stairs_down": "1-12", "rooms": F1, "links": F1_LINKS,
+    1: {"title": "Mỏ của thợ", "entrance": "1-01", "stairs_down": "1-12", "stairs_hearth": 3, "rooms": F1, "links": F1_LINKS,
         "key_sources": {"key_copper": "1-10", "key_small_copper": "1-04"}, "variants": ["collapse 1-05>1-06", "bats 1-03", "vein 1-11", "bats 1-12"]},
-    2: {"title": "Mạch sâu", "entrance": "2-01", "stairs_down": "2-13", "rooms": F2, "links": F2_LINKS,
+    2: {"title": "Mạch sâu", "entrance": "2-01", "stairs_down": "2-13", "stairs_hearth": 5, "rooms": F2, "links": F2_LINKS,
         "key_sources": {"fence_2_05": "2-05", "key_valve": "2-10", "key_iron": "2-11"}, "variants": ["collapse 2-03>2-06", "bats 2-07", "vein 2-12", "collapse 2-06>2-07"]},
     3: {"title": "Than cháy", "entrance": "3-01", "stairs_down": "", "rooms": F3, "links": F3_LINKS,
         "key_sources": {"key_stone": "3-08"}, "variants": ["collapse 3-08>3-10", "bats 3-05", "vein 3-03", "collapse 3-05>3-07"]},

@@ -53,6 +53,9 @@ func test_the_stairs_of_2_13_end_the_demo_after_the_iron_key() -> void:
 	if stairs == null:
 		return
 	(_state().get("world") as WorldFlags).set_flag(&"key_iron")
+	stairs.call("_use", player())
+	check(not _state().call("has_flag", &"demo_goal_reached") and stairs.is_cold(), "the cold holds below hearth 5")
+	_state().set("hearth_level", 5)
 	_played().clear()
 	stairs.call("_use", player())
 	check(_played().has(&"boss_roar"), "the Foreman roars from below")

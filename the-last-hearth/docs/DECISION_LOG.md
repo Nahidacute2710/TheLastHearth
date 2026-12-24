@@ -487,3 +487,5 @@
 | 2026-12-25 | D1.G | Đèn Bay ở Sói Đầu Đàn Mắt Tro. | Kỹ năng mới duy nhất nằm ngoài Mỏ. |
 | 2026-12-25 | D1.H 🧪 | Bàn thờ ở phòng nghỉ sưởi lại 2 máu, mỗi bàn thờ một lần mỗi chuyến (từ ngày 2). | Cửa sập khi đánh nên không né được phòng nào; bot có Chìa Sắt vẫn chết hoài trên đường dài tầng 2. |
 | 2026-12-25 | D1.H | Phòng thử nghiệm chia trang bằng X, gọi bằng 2–9. | Phím 1 là hộp cơm, Q/F/R là kỹ năng. |
+| 2026-12-25 | D1.H 🧪 | Cầu thang xuống tầng dưới bị cái lạnh chặn: cần lửa quán cấp 3 (xuống tầng 2) và cấp 5 (cầu thang hết demo). Save đã từng xuống dưới thì không bị chặn. | Hệ đánh mới mạnh hơn nên bot lao thẳng xuống, xong demo ở phút 13–15 mà chưa cần tới quán. Hai nửa game phải cần nhau. |
+| 2026-12-25 | D1.H 🧪 | Giá lửa cấp 3–6: 100+12, 200+22, 340+30, 380+34 (trước: 80+10, 150+18, 250+25, 300+30). | Với giá cũ bot thường xong ở phút 32–46; giá mới 34–54, trung vị 47. |

@@ -344,7 +344,7 @@ def write_floor(number, data):
     lines += ['[resource]', 'script = %s' % ext.ref("res://scripts/data/floor_data.gd"), 'number = %d' % number, 'cell_size = Vector2i(%d, %d)' % (mine.W, mine.H),
               'rooms = Array[ExtResource("2_room_data")]([%s])' % ", ".join(room_refs),
               'links = Array[ExtResource("3_floor_link")]([%s])' % ", ".join(link_refs),
-              'entrance = &"%s"' % data["entrance"], 'stairs_down = &"%s"' % data["stairs_down"],
+              'entrance = &"%s"' % data["entrance"], 'stairs_down = &"%s"' % data["stairs_down"], "stairs_hearth = %d" % data.get("stairs_hearth", 0),
               'variants = PackedStringArray(%s)' % ", ".join('"%s"' % v for v in data["variants"]),
               'key_sources = Dictionary[StringName, StringName]({%s})' % sources, '']
     # The header must list the scripts first (ids 1-3 are referenced by name above).

@@ -2,6 +2,10 @@ extends "res://tests/art/a9_capturer.gd"
 ## Drives tests/art/capture_d1.gd. Shots are described by their name (see _shots).
 
 const PANEL_ENTITIES: Dictionary[String, String] = {"WeaponPanel": "WeaponRack", "ForgePanel": "Forge", "MapPanel": "MapBoard"}
+const FILM_STEP: int = 4
+
+var _film_dir: String = ""
+var _film_frame: int = 0
 
 
 func _shots() -> Dictionary[String, Array]:
@@ -31,7 +35,35 @@ func _shots() -> Dictionary[String, Array]:
 	return shots
 
 
+## film=<seconds> (one shot per run): also keeps a frame every FILM_STEP frames, from the staging until
+## that long after it, as <out>/film_<shot>/NNN.jpg for a GIF.
 func _stage_shot(level: Node2D, player: Node2D, entry: Array, words: PackedStringArray) -> void:
+	var seconds: float = 0.0
+	var shot: String = "shot"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("film="):
+			seconds = arg.trim_prefix("film=").to_float()
+		elif arg.begins_with("only="):
+			shot = arg.trim_prefix("only=")
+	if seconds > 0.0:
+		RenderingServer.render_loop_enabled = true
+		_film_dir = out_dir.path_join("film_" + shot)
+		DirAccess.make_dir_recursive_absolute(_film_dir)
+	await _stage_words(level, player, entry, words)
+	if seconds > 0.0:
+		await _wait(seconds)
+		_film_dir = ""
+
+
+func _process(_delta: float) -> void:
+	if _film_dir.is_empty():
+		return
+	_film_frame += 1
+	if _film_frame % FILM_STEP == 0:
+		get_viewport().get_texture().get_image().save_jpg(_film_dir.path_join("%04d.jpg" % _film_frame), 0.92)
+
+
+func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStringArray) -> void:
 	match words[0]:
 		"d1room":
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", entry[2]))
@@ -114,6 +146,20 @@ func _stage_fight(level: Node2D, player: Player, room: StringName, moment: Strin
 	one.add_crack(24.0)
 	two.add_crack(30.0)
 	if moment == "crack":
+		return
+	if moment in ["guard", "parry"]:
+		two.queue_free()
+		one.set_target(player)
+		player.set("_pointer", get_viewport().get_canvas_transform() * one.global_position)
+		one.moves.start(one.moves.moves[0])
+		await _wait(one.moves.windup_time() * 0.6)
+		if moment == "guard":
+			player.get_guard().press()
+			await _wait(one.moves.windup_time() * 0.4 + 0.1)
+		else:
+			await _wait(one.moves.windup_time() * 0.4 - 0.06)
+			player.get_guard().press()
+			await _wait(0.12)
 		return
 	if moment == "boss_crack":
 		var boss: Enemy = _add(level, "res://scenes/enemies/minibosses/chain_overseer.tscn", player, Vector2(60, 40))
