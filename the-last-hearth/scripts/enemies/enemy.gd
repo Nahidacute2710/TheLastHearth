@@ -129,6 +129,8 @@ var _blow_crack: float = 0.0
 var _blow_trick: StringName = &""
 var _blow_shatters: bool = false
 var _relit: bool = false
+## D1: its moves (null = the sub-class runs its own attack).
+var moves: MoveRunner = null
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _body_shape: CollisionShape2D = %BodyShape
@@ -145,6 +147,13 @@ func _ready() -> void:
 	_health.died.connect(_on_died)
 	_hurtbox.hurt.connect(_on_hurt)
 	_hurtbox.effects_received.connect(_on_effects_received)
+	var list: Array[EnemyMove] = _make_moves()
+	if not list.is_empty():
+		moves = MoveRunner.new(self, list)
+		if glint == null:
+			glint = AttackGlint.new()
+			glint.position = Vector2(0.0, -data.body_height * 0.75)
+			add_child(glint)
 	burn = BurnStatus.new()
 	burn.setup(self)
 	add_child(burn)
@@ -155,6 +164,42 @@ func _ready() -> void:
 		crack.shattered.connect(_on_shattered)
 		_hurtbox.block = _weigh_blow
 		_health.last_stand = func() -> bool: return _blow_shatters
+
+
+## D1: the moves MoveRunner picks from. Empty = the sub-class overrides the attack functions.
+func _make_moves() -> Array[EnemyMove]:
+	return []
+
+
+## MoveRunner -> enemy: a move starts winding up, strikes, recovers, is over.
+func begin_move(move: EnemyMove) -> void:
+	_unblockable = move.violet
+	_feint = move.feint
+	face(moves.aim)
+	_begin_windup()
+
+
+func go_to_strike() -> void:
+	_change_state(State.ATTACK)
+
+
+func go_to_recover() -> void:
+	_change_state(State.RECOVER)
+
+
+func end_move() -> void:
+	_unblockable = false
+	_feint = false
+	_change_state(State.CHASE)
+
+
+func face(direction: Vector2) -> void:
+	if direction != Vector2.ZERO:
+		_facing = direction.normalized()
+
+
+func walk_to(point: Vector2, speed: float) -> bool:
+	return _walk_to(point, speed)
 
 
 func set_target(new_target: Node2D) -> void:
@@ -441,7 +486,7 @@ func _say_memory() -> void:
 
 
 ## D1: effects of its current blow on Maren (null = an ordinary one a guard can hold).
-func _blow_effects() -> HitEffects:
+func blow_effects() -> HitEffects:
 	if not _unblockable:
 		return null
 	var effects: HitEffects = HitEffects.new()
@@ -485,6 +530,8 @@ func _physics_process(delta: float) -> void:
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
 	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
 	_tick_lure(delta)
+	if moves != null:
+		moves.cool(delta)
 	if _flee_left > 0.0 and _hold_left <= 0.0:
 		_flee_left -= delta
 		velocity = _flee_from.direction_to(global_position) * data.move_speed * 1.25
@@ -548,8 +595,10 @@ func _process_idle(_delta: float) -> void:
 
 
 ## Default chase: walk to the target and start the attack in range. Sub-classes may override.
-func _process_chase(_delta: float) -> void:
-	if global_position.distance_to(target.global_position) <= data.attack_range:
+func _process_chase(delta: float) -> void:
+	if moves != null:
+		moves.chase(delta)
+	elif global_position.distance_to(target.global_position) <= data.attack_range:
 		_start_attack_from_chase()
 	else:
 		_walk_to(last_seen_position, data.move_speed)
@@ -561,7 +610,10 @@ func _start_attack_from_chase() -> void:
 
 
 ## WINDUP, ATTACK, RECOVER, STUNNED. Sub-classes override.
-func _process_attack(_delta: float) -> void:
+func _process_attack(delta: float) -> void:
+	if moves != null:
+		moves.tick(delta, _state_time)
+		return
 	velocity = Vector2.ZERO
 	if _state_time >= data.attack_recover_time:
 		_change_state(State.CHASE)
@@ -569,7 +621,8 @@ func _process_attack(_delta: float) -> void:
 
 ## Hides attack visuals and hitboxes (hit or death). Sub-classes override.
 func _cancel_attack() -> void:
-	pass
+	if moves != null:
+		moves.cancel()
 
 
 ## After move_and_slide (for example to react to hitting a wall). Sub-classes override.
@@ -590,6 +643,8 @@ func _is_telegraphing() -> bool:
 ## Length of the current wind-up (the glint shows AttackGlint.LEAD before its end). Sub-classes
 ## with several attacks override.
 func _current_windup() -> float:
+	if moves != null and moves.current != null:
+		return moves.windup_time()
 	return data.windup_time
 
 

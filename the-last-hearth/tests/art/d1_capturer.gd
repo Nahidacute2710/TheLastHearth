@@ -18,6 +18,9 @@ func _shots() -> Dictionary[String, Array]:
 			elif parts[0] == "skill":
 				# skill.<id>.<branch 0-2>.<tenths of a second> or skill.<reaction id>.r.<tenths>
 				shots[shot] = [&"dungeon", 1, &"1-02", "skill %s %s %s" % [parts[1], parts[2], parts[3]]]
+			elif parts[0] == "boss":
+				# boss.<name>.<move>.<w = end of the wind-up | tenths of a second after the strike>
+				shots[shot] = [&"dungeon", 1, &"1-02", "mineboss %s %s %s" % [parts[1], parts[2], parts[3]]]
 			elif parts[0] == "tavern":
 				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
 			elif parts[0] == "worker":
@@ -54,6 +57,8 @@ func _stage_shot(level: Node2D, player: Node2D, entry: Array, words: PackedStrin
 			await _stage_fight(level, player as Player, entry[2], words[1])
 		"skill":
 			await _stage_skill(level, player as Player, entry[2], words)
+		"mineboss":
+			await _stage_boss(level, player as Player, entry[2], words)
 		"panel":
 			_unlock_everything()
 			TranslationServer.set_locale(words[2])
@@ -181,3 +186,40 @@ func _stage_skill(level: Node2D, player: Player, room: StringName, words: Packed
 	if words[1] == "gathered":
 		player.get_relight().start()
 	await _wait(float(words[3]) / 10.0)
+
+
+const BOSSES: Dictionary[String, String] = {
+	"overseer": "minibosses/chain_overseer", "demolisher": "minibosses/hollow_demolisher",
+	"brood": "minibosses/brood_mother", "foreman": "hollow_foreman",
+}
+
+
+## One move of a Mine boss on Maren, stopped at the end of its warning or just after it landed.
+func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedStringArray) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.remove_from_group(&"enemies")
+		node.queue_free()
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	_move(player, rect.get_center() + Vector2(-36, 16))
+	player.set_god_mode(true)
+	await _wait(0.4)
+	var boss: Enemy = _add(level, "res://scenes/enemies/%s.tscn" % BOSSES[words[1]], player, Vector2(76, -6))
+	await _wait(0.3)
+	if words[1] == "demolisher" and words[2] in ["kick_keg", "light_chain", "fake_light"]:
+		for at: Vector2 in [Vector2(-24, 6), Vector2(-52, 40), Vector2(-60, -36)]:
+			var keg: PowderKeg = PowderKeg.new()
+			boss.get_parent().add_child(keg)
+			keg.global_position = boss.global_position + at
+	if words[2] in ["ring", "elbow", "hammer", "sweep", "fake_stamp", "step_back", "hop_back", "staff", "breath"]:
+		boss.global_position = player.global_position + Vector2(32, -4)
+	boss.set_target(player)
+	if words[2] == "bound":
+		boss.moves.start(boss.moves.get_move(&"lash"))
+		boss.on_parried(player, 40.0, 1.0)
+		await _wait(0.4)
+	elif words[2] == "flip":
+		boss.call(&"_flip")
+		await _wait(0.5)
+	else:
+		boss.moves.start(boss.moves.get_move(StringName(words[2])))
+		await _wait(boss.moves.windup_time() * (0.85 if words[3] == "w" else 1.0) + (0.0 if words[3] == "w" else float(words[3]) / 10.0))

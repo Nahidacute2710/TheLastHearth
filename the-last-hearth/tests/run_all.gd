@@ -30,7 +30,7 @@ func _run() -> void:
 	var failed: int = 0
 	for file_name: String in files:
 		var script: GDScript = load(TESTS_DIR + file_name) as GDScript
-		if script == null:
+		if script == null or not script.can_instantiate():
 			print("FAIL %s: could not load" % file_name)
 			failed += 1
 			continue

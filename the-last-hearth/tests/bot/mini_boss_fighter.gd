@@ -212,9 +212,9 @@ func _connect_windows(boss: Enemy) -> void:
 		pair[0 if ok else 1] += 1
 		_windows[phase] = pair
 	if boss is ChainOverseer:
-		(boss as ChainOverseer).snag_ended.connect(record)
+		(boss as ChainOverseer).bound.connect(func(_s: float) -> void: record.call(true))
 	elif boss is HollowDemolisher:
-		(boss as HollowDemolisher).fuse_ended.connect(record)
+		(boss as HollowDemolisher).blasted.connect(func(worth: float) -> void: record.call(worth >= 0.3))
 	elif boss is BroodMother:
 		(boss as BroodMother).flip_ended.connect(record)
 	elif boss is AshAlpha:

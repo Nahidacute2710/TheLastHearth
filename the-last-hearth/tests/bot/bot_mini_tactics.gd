@@ -77,24 +77,9 @@ func follows_plan() -> bool:
 
 
 func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
-	if boss is ChainOverseer:
-		var overseer: ChainOverseer = boss as ChainOverseer
-		if overseer.is_snagged():
-			hit(level, player, overseer.snag, delta, boss)
-			return true
-	elif boss is HollowDemolisher:
-		var demolisher: HollowDemolisher = boss as HollowDemolisher
-		if demolisher.has_chain():
-			var chain: FuseChain = demolisher.chain
-			if chain.main != null and is_instance_valid(chain.main) and chain.main.visible:
-				hit(level, player, chain.main, delta, boss, chain.main.global_position + chain.main.direction * chain.main.length * 0.5)
-				return true
-			return _escape_barrels(level, player, chain.barrel_positions(), demolisher, delta)
-		if demolisher.fuse != null and is_instance_valid(demolisher.fuse):
-			var fuse: FuseLine = demolisher.fuse
-			hit(level, player, fuse, delta, boss, fuse.global_position + fuse.direction * fuse.length * 0.3)
-			return true
-	elif boss is AshAlpha:
+	if boss is HollowDemolisher and _kick_a_keg(level, player, boss as HollowDemolisher, delta):
+		return true
+	if boss is AshAlpha:
 		var alpha: AshAlpha = boss as AshAlpha
 		if alpha.is_ring_up():
 			var wolf: Node2D = _nearest(player, alpha.ring.get_wolves())
@@ -264,7 +249,6 @@ func _way_out(player: Player, group: StringName, stride: float) -> Vector2:
 	return best
 
 
-## Lit side fuses: cut the one nearest Maren if it is close, else walk out of the blasts.
 ## C5.2 Ash Antler: relight the dark lanterns in the window; stand behind a dry tree during the lure
 ## charge; roll through the fire ring as it reaches Maren.
 func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) -> bool:
@@ -314,23 +298,22 @@ func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) ->
 	return false
 
 
-func _escape_barrels(level: Node, player: Player, spots: Array[Vector2], boss: HollowDemolisher, delta: float) -> bool:
-	var radius: float = (boss.data as MiniBossData).blast_radius + 10.0
-	var threat: Vector2 = Vector2.INF
-	for spot: Vector2 in spots:
-		if spot.distance_to(player.global_position) < radius:
-			threat = spot
-	if threat == Vector2.INF:
+## A keg lying between them is Maren's shot: get behind it and strike.
+func _kick_a_keg(level: Node, player: Player, boss: HollowDemolisher, delta: float) -> bool:
+	if boss.crack != null and boss.crack.habits.is_wary(&"blast"):
 		return false
-	var side: FuseLine = null
-	for fuse: FuseLine in boss.chain.get_sides():
-		if fuse.barrel_positions()[0] == threat:
-			side = fuse
-	if side != null and player.global_position.distance_to(side.global_position + side.direction * side.length * 0.5) < 26.0:
-		hit(level, player, side, delta, boss, side.global_position + side.direction * side.length * 0.5)
+	for keg: PowderKeg in boss.get_kegs():
+		var to_boss: Vector2 = keg.global_position.direction_to(boss.global_position)
+		if keg.is_lit() or keg.global_position.distance_to(boss.global_position) > 110.0 or keg.global_position.distance_to(player.global_position) > 60.0:
+			continue
+		var spot: Vector2 = keg.global_position - to_boss * 14.0
+		if player.global_position.distance_to(spot) > 7.0:
+			walk(level, player, spot, delta)
+		else:
+			_input.call(&"stop")
+			_swing_at(player, boss.global_position, keg, boss)
 		return true
-	_input.call(&"move", player.global_position - threat)
-	return true
+	return false
 
 
 ## Walks into reach of `target` (or `at`) and swings; Armor Break on armoured targets when ready.
@@ -361,7 +344,7 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 	_input.call(&"point_world", aim)
 	var weapon: WeaponData = GameState.get_active_weapon()
 	var special: WeaponSpecial = player.get_attack().get_special()
-	var wants_break: bool = target == boss or target is WhipSnag or target is ScribeBook or (target is Enemy and (target as Enemy).has_active_armor())
+	var wants_break: bool = target == boss or target is ScribeBook or (target is Enemy and (target as Enemy).has_active_armor())
 	if wants_break and special != null and weapon.special_id == &"armor_break" and special.cooldown_left <= 0.0 and not special.is_busy():
 		_input.call(&"tap", &"special")
 		_last_swing = time + 0.4

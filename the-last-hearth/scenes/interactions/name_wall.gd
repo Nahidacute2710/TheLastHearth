@@ -3,6 +3,8 @@ extends WorldProp
 ## The Name Wall (D1): a board on the tavern's wall. The five names of the Shift Log, dark until
 ## their owner is relit, and a small flame for every nameless person set free. Opens NameWallPanel.
 
+const ART: String = "res://assets/environments/tavern/env_name_wall.png"
+const ART_SIZE: Vector2 = Vector2(76, 40)
 const BOARD: Vector2 = Vector2(68, 27)
 const LIT: Color = Color(1.0, 0.8, 0.42)
 const DARK: Color = Color(0.2, 0.13, 0.1)
@@ -41,13 +43,9 @@ func _use(_actor: Node2D) -> void:
 
 func _draw() -> void:
 	var from: Vector2 = Vector2(-BOARD.x * 0.5, -BOARD.y * 0.5)
-	draw_rect(Rect2(from - Vector2(2, 2), BOARD + Vector2(4, 5)), Color(0.11, 0.07, 0.06))
-	draw_rect(Rect2(from, BOARD), Color(0.42, 0.27, 0.17))
-	for row: int in 3:
-		draw_rect(Rect2(from + Vector2(0, 8 + row * 9), Vector2(BOARD.x, 1)), Color(0.3, 0.19, 0.12))
-	draw_rect(Rect2(from, Vector2(BOARD.x, 1)), Color(0.6, 0.42, 0.26))
-	for corner: Vector2 in [from + Vector2(2, 2), from + Vector2(BOARD.x - 4, 2), from + Vector2(2, BOARD.y - 4), from + BOARD - Vector2(4, 4)]:
-		draw_rect(Rect2(corner, Vector2(2, 2)), Color(0.75, 0.68, 0.55))
+	if not ArtStyle.draw(self, ART, (-ART_SIZE * 0.5).round()):
+		draw_rect(Rect2(from - Vector2(2, 2), BOARD + Vector2(4, 5)), Color(0.11, 0.07, 0.06))
+		draw_rect(Rect2(from, BOARD), Color(0.42, 0.27, 0.17))
 	# Five carved names: strokes as wide as the letters, burning once their owner is home.
 	for i: int in WorkerDb.IDS.size():
 		var saved: bool = WorkerDb.is_saved(WorkerDb.IDS[i])

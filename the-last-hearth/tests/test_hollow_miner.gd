@@ -48,6 +48,11 @@ func test_idle_when_far_and_chases_when_near() -> void:
 
 func test_contact_does_not_hurt_only_the_windup_attack_does() -> void:
 	var miner: CharacterBody2D = await _setup(Vector2(12, 0))
+	for move: EnemyMove in (miner as Enemy).moves.moves:
+		move.weight = 1.0 if move.id == &"chop" else 0.0
+	(miner as Enemy).moves.cancel()
+	(miner as Enemy).moves.queue(&"chop")
+	miner.call("_change_state", Enemy.State.CHASE)
 	await wait(0.3)
 	check_eq(miner.get("state"), 2, "winding up while touching the target")
 	check_eq(_target_health.get("current_health"), 10, "no damage from contact or wind-up")

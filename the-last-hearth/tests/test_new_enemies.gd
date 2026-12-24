@@ -91,6 +91,9 @@ func test_bat_flock_spawns_three_or_four_bats() -> void:
 func test_bat_circles_then_dashes_with_a_screech() -> void:
 	await _empty_start_room(Vector2(180, 130))
 	var bat: Node2D = _spawn(BAT_SCENE, Vector2(260, 130))
+	# D1: the plain dive (it has other moves now, test_enemy_moves.gd).
+	for id: StringName in [&"loop", &"shriek", &"pincer"]:
+		(bat as Enemy).moves.get_move(id).weight = 0.0
 	_played().clear()
 	var saw_windup: bool = false
 	var still_in_windup: bool = true
@@ -158,6 +161,8 @@ func test_beetle_charges_into_the_wall_and_is_stunned() -> void:
 	await _empty_start_room(Vector2(60, 130))
 	var beetle: Node2D = _spawn(BEETLE_SCENE, Vector2(150, 130))
 	player().call("set_god_mode", true)
+	for id: StringName in [&"stamp", &"spit", &"curl"]:
+		(beetle as Enemy).moves.get_move(id).weight = 0.0
 	_played().clear()
 	var saw_line: bool = false
 	var stunned: bool = false

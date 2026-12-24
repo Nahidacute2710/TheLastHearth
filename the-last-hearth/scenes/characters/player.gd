@@ -32,6 +32,8 @@ const SLIDE_FRICTION: float = 900.0
 var state: State = State.NORMAL
 
 var _state_time_left: float = 0.0
+## D1: seconds since the last dodge or dash began (enemies read it).
+var time_since_dodge: float = 99.0
 var _dodge_cooldown_left: float = 0.0
 var _dodge_velocity: Vector2 = Vector2.ZERO
 var _blink_time: float = 0.0
@@ -109,6 +111,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_time_left = maxf(_state_time_left - delta, 0.0)
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	time_since_dodge += delta
 	_regenerate(delta)
 	match state:
 		State.NORMAL:
@@ -430,6 +433,7 @@ func dodge(direction: Vector2) -> bool:
 	_guard.drop()
 	_lunch.interrupt()
 	_dodging = true
+	time_since_dodge = 0.0
 	_lunge_left = 0.0
 	_attack.cancel_for_dodge()
 	# Hearth Flame level 5: faster dash for the same time, so it goes further.

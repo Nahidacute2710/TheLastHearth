@@ -13,8 +13,8 @@
 | C2 | Năm thợ có tên, Tường Tên; đổi tên Harl, Wenna và 4 mini-boss | ✅ |
 | D1 | Nhánh kỹ năng, 6 kỹ năng mới | ✅ |
 | D2 | Cháy và 7 kết hợp | ✅ |
-| E1 | Luật quái chung, 4 quái thường | ○ |
-| E2–E4 | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than | ○ |
+| E1 | Luật quái chung, 4 quái thường | ✅ |
+| E2–E4 | Đốc Công Xích, Kẻ Phá Đá Rỗng, Bọ Mẹ Than | ✅ |
 | E5 | Quản Đốc Rỗng | ○ |
 | F1–F3 | Phòng một màn hình, camera, cửa sập, bản đồ nhỏ; dựng lại 3 tầng; art | ○ |
 | G | Tên gọi, Quản Đốc ra Kẻ Rỗng, bảng rà cốt truyện | ○ |

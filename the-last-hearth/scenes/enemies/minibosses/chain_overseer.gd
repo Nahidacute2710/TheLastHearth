@@ -1,87 +1,226 @@
 class_name ChainOverseer
 extends HollowMiner
-## Mini-boss of Mine floor 1, room 1-10 (C3.3, redesign/BOSSES.md §4.1): the Chain Overseer.
-## Close: the miner's shovel swing. Every `special_interval` it cracks its chain whip in a straight
-## red line (`special_range`); a hit pulls Maren in and the next swing comes at once (the kick).
-## Loop: after every second whip the chain snags on a post for `window_time` (a hittable knot at the
-## whip's end). `hits_needed` hits on it, or one armor-breaking hit, cut it → stunned
-## `success_stun`, no armor. Missed → it tears the chain free and spins it all around.
-## Phase 2 (C3 playtest, at MiniBossData.phase2_ratio): roars, then whips twice in a row (the second
-## re-aimed; the snag comes after the pair), adds Chain Spin (red ring on the floor, dodge by rolling
-## or walking out) when Maren is close, calls `summon_count` Hollow Miners every `summon_interval`,
-## and some whips are feints (no glint, no sound, stops short, then a real whip or spin).
-## Real attacks glint (AttackGlint); placeholder lines and shapes drawn in code.
+## Mini-boss of Mine floor 1 (D1, COMBAT_V2.md §5.3): the Chain Overseer rules the distance. He wants
+## Maren STAND_AT px away: steps back when she comes close, drags her in when she stays far.
+## Moves: lash · two-beat lash (the second beat late) · ring sweep (safe hugging him) · hook that
+## drags her in, then an elbow · leg bind (violet) · smashes a prop: rocks fall round her · throws the
+## chain past her and jerks it back from behind · fake lash · calls the shift (phase 2).
+## A parried lash or hook wraps the chain round himself: deep crack, bound BOUND_TIME. The same
+## answer again and again is worth less (HabitMemory) and he changes his beat.
 
-signal snagged
-signal snag_ended(cut: bool)
+signal bound(seconds: float)
 
-enum Move { SWING, WHIP, SPIN }
-
-const LINE_WIDTH: float = 10.0
-const WHIP_COLOR: Color = Color(1.0, 0.35, 0.2, 0.75)
-const CHAIN_COLOR: Color = Color(0.7, 0.7, 0.72)
-const SPIN_POINTS: int = 20
-const RING_COLOR: Color = Color(1.0, 0.25, 0.15, 0.55)
+const STAND_AT: float = 82.0
+const REACH: float = 104.0
+const RING_OUT: float = 80.0
+const RING_SAFE: float = 27.0
+const HOOK_REACH: float = 150.0
+const BOUND_CRACK: float = 70.0
+const BOUND_TIME: float = 2.0
+const BIND_HOLD: float = 0.9
+const YANK_DELAY: float = 0.42
+const STEP_SPEED: float = 210.0
+const FAST: float = 0.85
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
-const NO_FOLLOW: int = -1
 
-var move: Move = Move.SWING
-var whips: int = 0
-var snag: WhipSnag = null
+var rage: MiniBossRage = null
+var chain: ChainFx = null
 
 var _md: MiniBossData = null
-var _whip_left: float = 0.0
-var _whip_direction: Vector2 = Vector2.RIGHT
-var _whip_hitbox: HitboxComponent = null
-var _spin_hitbox: HitboxComponent = null
-var _kick_next: bool = false
-var _snag_left: float = 0.0
-var _windup_now: float = 0.6
-var _whip_line: Line2D = null
-var rage: MiniBossRage = null
-## Move that comes right after this one (second whip, the real move after a feint).
-var _follow: int = NO_FOLLOW
-var _follow_delay: float = 0.0
-## The current whip is the second of a pair (phase 2): the snag comes after it.
-var _paired: bool = false
-var _spin_left: float = 0.0
-var _summon_left: float = 0.0
 var _minions: Array = []
+var _yank_left: float = 0.0
+var _yank_from: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	super._ready()
 	_md = data as MiniBossData
+	super._ready()
 	if _md == null:
 		push_error("ChainOverseer needs MiniBossData.")
 		return
-	glint = AttackGlint.new()
-	glint.position = Vector2(10.0, -24.0)
-	add_child(glint)
-	var rect: RectangleShape2D = RectangleShape2D.new()
-	rect.size = Vector2(_md.special_range, LINE_WIDTH)
-	_whip_hitbox = _make_hitbox("WhipHitbox", rect, Vector2(_md.special_range * 0.5, 0.0))
-	_whip_hitbox.hit_landed.connect(_on_whip_landed)
-	var ring: CircleShape2D = CircleShape2D.new()
-	ring.radius = _md.spin_radius
-	_spin_hitbox = _make_hitbox("SpinHitbox", ring, Vector2.ZERO)
-	_whip_line = Line2D.new()
-	_whip_line.width = 3.0
-	_whip_line.default_color = WHIP_COLOR
-	_whip_line.z_index = 5
-	_whip_line.visible = false
-	add_child(_whip_line)
-	_whip_left = _md.special_interval * 0.5
+	glint.position = Vector2(10.0, -30.0)
+	moves.stand_at = STAND_AT
+	moves.breath = 0.5
+	chain = ChainFx.new()
+	chain.name = "ChainFx"
+	add_child(chain)
 	rage = MiniBossRage.new(self, _md.phase2_ratio)
-	rage.started.connect(_on_rage)
+	rage.started.connect(func() -> void: moves.tempo = FAST)
 
 
-func is_snagged() -> bool:
-	return snag != null and is_instance_valid(snag)
+func _has_moves() -> bool:
+	return true
+
+
+func _make_moves() -> Array[EnemyMove]:
+	var pull: float = _md.pull_force if _md != null else 260.0
+	return [
+		EnemyMove.make(&"lash", 0.62, 0.16, 0.75).near(30.0, REACH).lane(REACH, 7.0).hurts(1, -pull * 0.5).weighs(3.0) \
+				.sounds(&"whip_windup").strikes(_lash),
+		EnemyMove.make(&"two_beat", 0.5, 0.14, 0.4).near(30.0, REACH).lane(REACH, 7.0).hurts(1, -40.0).weighs(1.4, 4.0, 1) \
+				.answering(&"parry").sounds(&"whip_windup").strikes(_lash).then(&"late_beat"),
+		EnemyMove.make(&"late_beat", 0.95, 0.16, 0.9).near(INF, INF).lane(REACH, 9.0).hurts(1, 180.0).aims(0.85).strikes(_lash),
+		EnemyMove.make(&"ring", 0.85, 0.3, 0.9).near(0.0, RING_OUT).ring(RING_OUT, RING_SAFE).hurts(1, 200.0).weighs(1.6, 4.0, 1) \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.just_dodged else 1.0).sounds(&"whip_windup").strikes(_ring),
+		EnemyMove.make(&"hook", 0.75, 0.24, 0.12).near(70.0, HOOK_REACH).lane(HOOK_REACH, 6.0).hurts(1, 0.0).weighs(2.0, 4.0, 1) \
+				.when(func(read: MarenRead) -> float: return 3.0 if read.distance > 100.0 or read.eating else 1.0) \
+				.sounds(&"whip_windup").strikes(_hook),
+		EnemyMove.make(&"elbow", 0.45, 0.14, 0.8).near(0.0, 30.0).arc(34.0, 60.0).hurts(1, 230.0).weighs(1.2, 1.5) \
+				.sounds(&"enemy_windup").strikes(_swing.bind(1.4)),
+		EnemyMove.make(&"bind", 0.95, 0.12, 0.9).near(30.0, 120.0).circle(20.0).hurts(1, 0.0).weighs(1.0, 7.0, 1).unblockable().aims(0.65) \
+				.when(func(read: MarenRead) -> float: return 6.0 if read.guarding > 0.7 else 1.0) \
+				.sounds(&"whip_windup").winds(_reach_for_legs).strikes(_bind),
+		EnemyMove.make(&"prop", 0.7, 0.15, 0.7).near(40.0, 200.0).weighs(1.0, 8.0, 1).sounds(&"whip_windup").strikes(_smash_prop),
+		EnemyMove.make(&"yank", 0.5, YANK_DELAY + 0.14, 0.8).near(40.0, REACH).weighs(1.3, 5.0, 1).answering(&"backstab") \
+				.when(func(read: MarenRead) -> float: return 2.5 if read.guarding > 0.3 else 1.0) \
+				.sounds(&"whip_windup").strikes(_throw_past).runs(_yank_back),
+		EnemyMove.make(&"fake_lash", 0.45, 0.0, 0.3).near(30.0, REACH).lane(REACH, 7.0).weighs(0.6, 6.0, 1).fake() \
+				.when(func(read: MarenRead) -> float: return 2.0 if rage != null and rage.is_raging() or read.guarding > 0.2 else 0.5),
+		EnemyMove.make(&"step_back", 0.14, 0.26, 0.05).near(0.0, 34.0).weighs(2.2, 3.0, 1).strikes(_kick_dust).runs(_step_back),
+		EnemyMove.make(&"shift_call", 0.6, 0.2, 0.6).near(0.0, 260.0).weighs(4.0, 16.0, 1).blind().sounds(&"boss_summon") \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.is_raging() and get_minions().size() < _md.summon_max else 0.0) \
+				.strikes(_summon_miners),
+	]
+
+
+## The name of the move he is making (bot, reports).
+func get_move() -> StringName:
+	return moves.current.id if moves.current != null else &""
+
+
+func is_bound() -> bool:
+	return chain != null and chain.is_bound()
 
 
 func is_feinting() -> bool:
 	return _feint
+
+
+func _lash() -> void:
+	var move: EnemyMove = moves.current
+	chain.throw_to(moves.aim * move.size, 0.32)
+	EventBus.sfx_requested.emit(&"whip_snap")
+	moves.land_shape()
+
+
+func _ring() -> void:
+	chain.spin(RING_OUT, 0.35)
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	moves.land_shape()
+
+
+## Caught: she is dragged to arm's length and the elbow comes next.
+func _hook() -> void:
+	var move: EnemyMove = moves.current
+	chain.throw_to(moves.aim * move.size, 0.45)
+	EventBus.sfx_requested.emit(&"whip_snap")
+	var hit: bool = moves.land_shape()
+	if not hit or target == null or not is_instance_valid(target) or state != State.ATTACK:
+		return
+	if target is Player:
+		var gap: float = maxf(global_position.distance_to(target.global_position) - 26.0, 0.0)
+		(target as Player).shove(target.global_position.direction_to(global_position) * gap * 5.0)
+	moves.history.append(&"hook")
+	moves.rest(0.0)
+	moves.queue(&"elbow")
+
+
+## The circle on the floor follows her feet while he aims.
+func _reach_for_legs(ratio: float) -> void:
+	if ratio < moves.current.track and target != null and is_instance_valid(target):
+		moves.current.ahead = minf(global_position.distance_to(target.global_position), 120.0)
+
+
+func _bind() -> void:
+	var move: EnemyMove = moves.current
+	chain.throw_to(moves.aim * move.ahead, 0.5)
+	EventBus.sfx_requested.emit(&"whip_snap")
+	var hit: bool = moves.land_shape()
+	if hit and target is Player and is_instance_valid(target):
+		(target as Player).stagger(BIND_HOLD)
+
+
+func _smash_prop() -> void:
+	EventBus.sfx_requested.emit(&"ground_slam")
+	chain.throw_to(moves.aim * 40.0 + Vector2(0, -46), 0.35)
+	var count: int = 5 if rage.is_raging() else 3
+	for i: int in count:
+		var rock: FallingRock = FallingRock.new()
+		rock.player = target
+		rock.radius = 20.0
+		rock.fuse = 0.85 + 0.22 * i
+		rock.damage = 1
+		get_parent().add_child(rock)
+		var at: Vector2 = target.global_position if target != null and is_instance_valid(target) else global_position
+		rock.global_position = at + (Vector2.ZERO if i == 0 else Vector2.from_angle(TAU * i / (count - 1) + randf()) * randf_range(30.0, 46.0))
+
+
+func _throw_past() -> void:
+	_yank_left = YANK_DELAY
+	_yank_from = global_position + moves.aim * (REACH + 16.0)
+	chain.throw_to(moves.aim * (REACH + 16.0), YANK_DELAY + 0.3)
+	EventBus.sfx_requested.emit(&"knife_throw")
+
+
+## The end of the chain lies behind her, glowing; then it comes home. Guard it by facing it.
+func _yank_back(delta: float) -> void:
+	if _yank_left <= 0.0:
+		return
+	_yank_left -= delta
+	queue_redraw()
+	if _yank_left > 0.0:
+		return
+	queue_redraw()
+	EventBus.sfx_requested.emit(&"whip_snap")
+	var from: BlowFrom = BlowFrom.at(self, _yank_from)
+	for victim: Node2D in moves.victims():
+		var offset: Vector2 = victim.global_position - global_position
+		if absf(offset.dot(moves.aim.orthogonal())) <= 14.0 and offset.dot(moves.aim) > 4.0 and offset.dot(moves.aim) < REACH + 18.0:
+			var hurtbox: HurtboxComponent = MoveRunner.hurtbox_of(victim)
+			if hurtbox != null:
+				hurtbox.receive_hit(1, -moves.aim * 210.0, from)
+
+
+func _draw() -> void:
+	if _yank_left <= 0.0 or state != State.ATTACK:
+		return
+	var tip: Vector2 = to_local(_yank_from)
+	var grown: float = 1.0 - _yank_left / YANK_DELAY
+	var side: Vector2 = moves.aim.orthogonal() * 9.0
+	var back: Vector2 = tip.lerp(Vector2.ZERO, grown)
+	draw_colored_polygon(PackedVector2Array([tip + side, back + side, back - side, tip - side]), Color(MoveTelegraph.RED, 0.3))
+	draw_line(tip + side, side, Color(MoveTelegraph.RED, 0.8), 1.0)
+	draw_line(tip - side, -side, Color(MoveTelegraph.RED, 0.8), 1.0)
+	draw_circle(tip, 5.0 + 3.0 * grown, Color(1, 1, 1, 0.8))
+
+
+func _kick_dust() -> void:
+	SkillFx.smoke(get_parent(), global_position, 12.0)
+
+
+func _step_back(_delta: float) -> void:
+	velocity = -moves.aim * STEP_SPEED
+
+
+## D1: a turned lash or hook wraps round himself.
+func on_parried(by: Player, crack_amount: float, seconds: float) -> void:
+	var move: StringName = get_move()
+	if not move in [&"lash", &"two_beat", &"late_beat", &"hook", &"yank"] or crack == null or is_shattered():
+		super.on_parried(by, crack_amount, seconds)
+		return
+	var worth: float = crack.habits.factor(&"parry")
+	if crack.add(BOUND_CRACK, &"parry"):
+		return
+	_cancel_attack()
+	_feint = false
+	if worth < 0.3:
+		crack.show_wary()
+		interrupt_attack(0.3)
+		return
+	stun(BOUND_TIME * worth, true)
+	chain.bind(BOUND_TIME * worth)
+	EventBus.sfx_requested.emit(&"rope_snap")
+	bound.emit(BOUND_TIME * worth)
 
 
 ## Hollow Miners it called that are still up (freed ones dropped first, BUG-002).
@@ -94,191 +233,10 @@ func get_minions() -> Array[Node2D]:
 	return alive
 
 
-func _on_rage() -> void:
-	_follow = NO_FOLLOW
-	_summon_left = 0.5
-	_spin_left = 0.0
-
-
-func _physics_process(delta: float) -> void:
-	if _md == null:
-		return
-	if state != State.IDLE and state != State.DEAD:
-		_whip_left = maxf(_whip_left - delta, 0.0)
-		_spin_left = maxf(_spin_left - delta, 0.0)
-		if rage.is_raging():
-			_summon_left -= delta
-			if _summon_left <= 0.0 and state == State.CHASE:
-				_summon_left = _md.summon_interval
-				_summon_miners()
-	if state == State.WINDUP and move == Move.SPIN:
-		queue_redraw()
-	if _snag_left > 0.0:
-		_snag_left -= delta
-		if _snag_left <= 0.0:
-			_end_snag(false)
-	super._physics_process(delta)
-
-
-func _process_chase(delta: float) -> void:
-	if is_snagged():
-		velocity = Vector2.ZERO
-		return
-	var distance: float = global_position.distance_to(target.global_position)
-	if _kick_next and distance <= data.attack_range * 2.0:
-		_kick_next = false
-		move = Move.SWING
-		_start_attack_from_chase()
-	elif rage.is_raging() and _spin_left <= 0.0 and distance <= _md.spin_radius + 6.0:
-		_start_spin()
-	elif _whip_left <= 0.0 and distance <= _md.special_range and can_see_target(_md.special_range):
-		_start_whip()
-	else:
-		move = Move.SWING
-		super._process_chase(delta)
-
-
-func _start_whip(follow_up: bool = false) -> void:
-	move = Move.WHIP
-	_whip_left = _md.special_interval
-	_paired = follow_up and _follow_delay <= 0.0
-	_feint = not follow_up and rage.is_raging() and randf() < _md.feint_chance
-	_windup_now = _md.follow_windup if follow_up else _md.special_windup
-	_whip_direction = global_position.direction_to(target.global_position)
-	if _whip_direction == Vector2.ZERO:
-		_whip_direction = Vector2.RIGHT
-	_whip_hitbox.rotation = _whip_direction.angle()
-	_whip_line.points = PackedVector2Array([Vector2(0, -6), _whip_direction * _md.special_range + Vector2(0, -6)])
-	_whip_line.default_color = WHIP_COLOR
-	_whip_line.visible = true
-	_change_state(State.WINDUP)
-	if not _feint:
-		EventBus.sfx_requested.emit(&"whip_windup")
-
-
-func _start_spin(follow_up: bool = false) -> void:
-	move = Move.SPIN
-	_feint = false
-	_spin_left = _md.spin_interval
-	_windup_now = _md.follow_windup if follow_up else _md.spin_windup
-	_change_state(State.WINDUP)
-	EventBus.sfx_requested.emit(&"whip_windup")
-	queue_redraw()
-
-
-func _current_windup() -> float:
-	return _windup_now if move != Move.SWING else data.windup_time
-
-
-func _process_attack(delta: float) -> void:
-	if move == Move.SWING:
-		super._process_attack(delta)
-		return
-	velocity = Vector2.ZERO
-	match state:
-		State.WINDUP:
-			if _state_time >= _windup_now:
-				if _feint:
-					_end_feint()
-				else:
-					_release_special()
-		State.ATTACK:
-			if _state_time >= data.attack_active_time:
-				_whip_line.visible = false
-				_change_state(State.RECOVER)
-				queue_redraw()
-				if move == Move.WHIP:
-					if rage.is_raging() and not _paired:
-						_follow = Move.WHIP
-						_follow_delay = 0.0
-					elif (rage.is_raging() and _paired) or (not rage.is_raging() and whips % 2 == 0):
-						_begin_snag()
-		_:
-			if _follow != NO_FOLLOW and _state_time >= _follow_delay:
-				var next: int = _follow
-				_follow = NO_FOLLOW
-				if next == Move.SPIN:
-					_start_spin(true)
-				else:
-					_start_whip(true)
-				_follow_delay = 0.0
-			elif _follow == NO_FOLLOW and _state_time >= data.attack_recover_time:
-				move = Move.SWING
-				_change_state(State.CHASE)
-
-
-## A feint stops short with no crack, holds `feint_pause`, then comes the real move.
-func _end_feint() -> void:
-	_feint = false
-	_whip_line.visible = false
-	_change_state(State.RECOVER)
-	var close: bool = target != null and global_position.distance_to(target.global_position) <= _md.spin_radius + 10.0
-	_follow = Move.SPIN if close else Move.WHIP
-	_follow_delay = _md.feint_pause
-
-
-func _release_special() -> void:
-	if move == Move.WHIP:
-		whips += 1
-		_whip_hitbox.activate(data.attack_active_time)
-		_whip_line.default_color = CHAIN_COLOR
-		EventBus.sfx_requested.emit(&"whip_snap")
-	else:
-		_spin_hitbox.activate(data.attack_active_time)
-		EventBus.sfx_requested.emit(&"boss_sweep")
-	_change_state(State.ATTACK)
-
-
-func _on_whip_landed(hurtbox: HurtboxComponent) -> void:
-	var player: Node = hurtbox.get_parent()
-	if player != null and player.has_method(&"shove"):
-		player.call(&"shove", player.call(&"get_global_position").direction_to(global_position) * _md.pull_force)
-	_kick_next = true
-
-
-func _begin_snag() -> void:
-	snag = WhipSnag.new()
-	snag.hits_needed = _md.hits_needed
-	get_parent().add_child(snag)
-	snag.global_position = global_position + _whip_direction * _md.special_range
-	snag.cut.connect(_end_snag.bind(true))
-	_snag_left = _md.window_time
-	_whip_line.points = PackedVector2Array([Vector2(0, -6), snag.global_position - global_position])
-	_whip_line.default_color = CHAIN_COLOR
-	_whip_line.visible = true
-	_cancel_attack_visuals_only()
-	_change_state(State.CHASE)
-	snagged.emit()
-
-
-func _end_snag(was_cut: bool) -> void:
-	if not is_snagged():
-		return
-	_snag_left = 0.0
-	snag.queue_free()
-	snag = null
-	_whip_line.visible = false
-	snag_ended.emit(was_cut)
-	if was_cut:
-		EventBus.sfx_requested.emit(&"rope_snap")
-		stun(_md.success_stun, true)
-		break_armor_for(_md.success_stun)
-	elif state != State.DEAD:
-		_start_spin()
-
-
-## Loop result: no armor for `seconds` (above the normal armor-break cap).
-func break_armor_for(seconds: float) -> void:
-	_armor_broken_left = maxf(_armor_broken_left, seconds)
-
-
 func _summon_miners() -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	var room: int = _md.summon_max - get_minions().size()
-	if room <= 0:
-		return
-	EventBus.sfx_requested.emit(&"boss_summon")
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	for i: int in mini(_md.summon_count, room):
@@ -291,51 +249,22 @@ func _summon_miners() -> void:
 		_minions.append(miner)
 
 
-func _draw() -> void:
-	if state == State.WINDUP and move == Move.SPIN:
-		var grown: float = clampf(_state_time / maxf(_windup_now, 0.01), 0.2, 1.0)
-		draw_circle(Vector2.ZERO, _md.spin_radius * grown, Color(RING_COLOR, 0.25))
-		draw_arc(Vector2.ZERO, _md.spin_radius, 0.0, TAU, SPIN_POINTS, RING_COLOR, 2.0)
+## Reminded of his name he lets go of the others: they stop, and crack.
+func _after_relight(_by: Player) -> void:
+	for miner: Node2D in get_minions():
+		(miner as Enemy).stun(2.0, true)
+		(miner as Enemy).add_crack(25.0)
 
 
 func _cancel_attack() -> void:
 	super._cancel_attack()
-	_follow = NO_FOLLOW
+	_yank_left = 0.0
 	queue_redraw()
-	if _whip_hitbox != null:
-		_whip_hitbox.deactivate()
-		_spin_hitbox.deactivate()
-	if not is_snagged() and _whip_line != null:
-		_whip_line.visible = false
-
-
-func _cancel_attack_visuals_only() -> void:
-	_whip_hitbox.deactivate()
+	if chain != null:
+		chain.clear()
 
 
 func _on_died() -> void:
 	for miner: Node2D in get_minions():
 		(miner as Enemy).get_health().take_damage(999)
-	if is_snagged():
-		snag.queue_free()
-		snag = null
 	super._on_died()
-
-
-func _make_hitbox(hitbox_name: String, shape: Shape2D, offset: Vector2) -> HitboxComponent:
-	var hitbox: HitboxComponent = HitboxComponent.new()
-	hitbox.name = hitbox_name
-	hitbox.position = Vector2(0.0, -6.0)
-	hitbox.collision_layer = 0
-	hitbox.collision_mask = 8
-	hitbox.monitoring = false
-	hitbox.monitorable = false
-	var collision: CollisionShape2D = CollisionShape2D.new()
-	collision.shape = shape
-	collision.position = offset
-	hitbox.add_child(collision)
-	add_child(hitbox)
-	hitbox.attacker = self
-	hitbox.damage = _md.special_damage
-	hitbox.knockback_force = 60.0
-	return hitbox

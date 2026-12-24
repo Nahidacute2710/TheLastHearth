@@ -145,6 +145,11 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## A cold ring round its eyes: it has seen this trick too often.
+func show_wary() -> void:
+	_wary_flash = 0.6
+
+
 func _send() -> void:
 	if _boss:
 		EventBus.boss_crack_changed.emit(ratio(), _shattered)
