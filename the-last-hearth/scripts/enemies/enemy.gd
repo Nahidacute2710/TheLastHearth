@@ -97,6 +97,8 @@ var glint: AttackGlint = null
 ## C3.1: the current wind-up is a feint (no glint).
 var _feint: bool = false
 var _glint_done: bool = false
+## D1: the current attack cannot be guarded: violet glint and a struck-out skull overhead.
+var _unblockable: bool = false
 var _damage_carry: float = 0.0
 ## Summoned by a boss (C3 playtest): sees Maren at any range (walls still block sight).
 var hunts: bool = false
@@ -236,6 +238,31 @@ func stun(seconds: float, force: bool = false) -> void:
 	_hold_left = seconds
 
 
+## D1: Maren turned its blow. The attack ends and it is off balance for `seconds`, armour or not
+## (stun-immune bosses recover twice as fast). Sub-classes answer in their own way.
+func on_parried(_by: Player, _crack: float, seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_cancel_attack()
+	_feint = false
+	velocity = Vector2.ZERO
+	_change_state(State.STUNNED)
+	_hold_left = seconds * (0.5 if data.stun_immune else 1.0)
+
+
+## D1: effects of its current blow on Maren (null = an ordinary one a guard can hold).
+func _blow_effects() -> HitEffects:
+	if not _unblockable:
+		return null
+	var effects: HitEffects = HitEffects.new()
+	effects.unblockable = true
+	return effects
+
+
+func is_unblockable() -> bool:
+	return _unblockable
+
+
 func is_stunned() -> bool:
 	return state == State.STUNNED
 
@@ -264,7 +291,7 @@ func _physics_process(delta: float) -> void:
 	if glint != null and state == State.WINDUP and not _feint and not _glint_done \
 			and _current_windup() - _state_time <= AttackGlint.LEAD:
 		_glint_done = true
-		glint.flash()
+		glint.flash(_unblockable)
 	_flash_time_left = maxf(_flash_time_left - delta, 0.0)
 	_armor_broken_left = maxf(_armor_broken_left - delta, 0.0)
 	if _hold_left > 0.0:

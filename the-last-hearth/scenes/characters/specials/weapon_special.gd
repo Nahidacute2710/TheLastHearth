@@ -45,10 +45,6 @@ func move_factor() -> float:
 	return 1.0
 
 
-## True when a dodge may cancel it now.
-func can_dodge() -> bool:
-	return not is_busy()
-
 
 ## Maren was hit. Returns true when the special was interrupted.
 func interrupt() -> bool:

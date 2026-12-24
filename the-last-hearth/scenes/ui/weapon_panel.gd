@@ -2,14 +2,15 @@ class_name WeaponPanel
 extends Control
 ## Weapon rack panel (L3), opened from the rack in the tavern. One row per owned weapon (C4.1:
 ## nothing is sold here, weapons are forged at the Forge): icon, name, short description and a
-## button: "Carrying" (disabled) for the carried one, "Carry" for the others. Pauses the world;
-## Esc (pause) or Close closes it.
+## button pair (D1): "In hand" and "On her back"; the place a weapon holds is disabled. Pauses the
+## world; Esc (pause) or Close closes it.
 
 const ICON_SIZE: Vector2 = Vector2(32, 32)
-const BUTTON_WIDTH: float = 112.0
+const BUTTON_WIDTH: float = 100.0
 
 var _weapons: Array[WeaponData] = []
 var _buttons: Array[Button] = []
+var _back_buttons: Array[Button] = []
 
 @onready var _gold_label: Label = %GoldLabel
 @onready var _list: VBoxContainer = %List
@@ -84,6 +85,7 @@ func _build_rows() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	_back_buttons.clear()
 	for weapon: WeaponData in _weapons:
 		_list.add_child(_make_row(weapon))
 	_refresh()
@@ -111,17 +113,25 @@ func _make_row(weapon: WeaponData) -> Control:
 	description.modulate = Color(1.0, 1.0, 1.0, 0.75)
 	text.add_child(description)
 	row.add_child(text)
-	var button: Button = Button.new()
-	button.custom_minimum_size = Vector2(BUTTON_WIDTH, 0.0)
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.theme_type_variation = &"CompactButton"
-	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	button.pressed.connect(_on_button_pressed.bind(weapon))
-	row.add_child(button)
-	_buttons.append(button)
+	var places: VBoxContainer = VBoxContainer.new()
+	places.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	places.add_theme_constant_override(&"separation", 2)
+	row.add_child(places)
+	_buttons.append(_make_button(places, _on_button_pressed.bind(weapon)))
+	_back_buttons.append(_make_button(places, _on_back_pressed.bind(weapon)))
 	for label: Label in [name_label, description]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return row
+
+
+func _make_button(places: Control, on_pressed: Callable) -> Button:
+	var button: Button = Button.new()
+	button.custom_minimum_size = Vector2(BUTTON_WIDTH, 0.0)
+	button.theme_type_variation = &"CompactButton"
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.pressed.connect(on_pressed)
+	places.add_child(button)
+	return button
 
 
 func _refresh() -> void:
@@ -130,20 +140,30 @@ func _refresh() -> void:
 	_gold_label.text = tr(&"WEAPON_RACK_GOLD") % GameState.gold
 	for i: int in _buttons.size():
 		var weapon: WeaponData = _weapons[i]
-		var button: Button = _buttons[i]
-		if GameState.equipped_weapon == weapon:
-			button.text = tr(&"WEAPON_RACK_EQUIPPED")
-			button.disabled = true
-			button.theme_type_variation = &"CompactButton"
-		else:
-			button.text = tr(&"WEAPON_RACK_EQUIP")
-			button.disabled = not GameState.owns_weapon(weapon.id)
+		var owned: bool = GameState.owns_weapon(weapon.id)
+		var in_hand: bool = GameState.equipped_weapon == weapon
+		var on_back: bool = GameState.second_weapon == weapon
+		_buttons[i].text = tr(&"WEAPON_RACK_EQUIPPED" if in_hand else &"WEAPON_RACK_EQUIP")
+		_buttons[i].disabled = in_hand or not owned
+		_back_buttons[i].text = tr(&"WEAPON_RACK_ON_BACK" if on_back else &"WEAPON_RACK_TO_BACK")
+		_back_buttons[i].disabled = on_back or not owned or (in_hand and GameState.second_weapon == null)
 
 
 func _on_button_pressed(weapon: WeaponData) -> void:
 	if GameState.owns_weapon(weapon.id):
 		GameState.equip_weapon(weapon)
 		EventBus.sfx_requested.emit(&"pickup")
+	_refresh()
+
+
+func press_back_button(index: int) -> void:
+	if not _back_buttons[index].disabled:
+		_back_buttons[index].pressed.emit()
+
+
+func _on_back_pressed(weapon: WeaponData) -> void:
+	GameState.set_second_weapon(weapon)
+	EventBus.sfx_requested.emit(&"pickup")
 	_refresh()
 
 

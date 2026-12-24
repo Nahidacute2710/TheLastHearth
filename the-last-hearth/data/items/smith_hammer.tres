@@ -34,6 +34,7 @@ hit_radius = 2.0
 
 [sub_resource type="Resource" id="Step_1"]
 script = ExtResource("8_step")
+lunge = 8.0
 startup = 0.3
 active = 0.12
 recovery = 0.4
@@ -46,6 +47,7 @@ sfx = &"swing_heavy"
 
 [sub_resource type="Resource" id="Charge_1"]
 script = ExtResource("8_step")
+lunge = 8.0
 startup = 0.0
 active = 0.12
 recovery = 0.45
@@ -58,6 +60,7 @@ sfx = &"swing_heavy"
 
 [sub_resource type="Resource" id="Charge_2"]
 script = ExtResource("8_step")
+lunge = 10.0
 startup = 0.0
 active = 0.12
 recovery = 0.5
@@ -71,6 +74,7 @@ sfx = &"swing_heavy"
 
 [sub_resource type="Resource" id="Charge_3"]
 script = ExtResource("8_step")
+lunge = 12.0
 startup = 0.0
 active = 0.14
 recovery = 0.6
@@ -83,6 +87,51 @@ mining_bonus = 20
 sfx = &"swing_heavy"
 finisher = true
 
+[sub_resource type="Resource" id="Open_Dodge"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.08
+recovery = 0.2
+reach = 16.0
+hit_radius = 11.0
+damage_bonus = -2
+knockback = 420.0
+arc_degrees = 50.0
+lunge = 14.0
+crack = 14.0
+armored_flinch = 0.35
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Open_Parry"]
+script = ExtResource("8_step")
+startup = 0.14
+active = 0.14
+recovery = 0.34
+reach = 10.0
+hit_radius = 30.0
+damage_bonus = 1
+knockback = 260.0
+arc_degrees = 360.0
+lunge = 6.0
+crack = 30.0
+stun = 1.0
+sfx = &"swing_heavy"
+finisher = true
+
+[sub_resource type="Resource" id="Open_Swap"]
+script = ExtResource("8_step")
+startup = 0.08
+active = 0.12
+recovery = 0.35
+reach = 17.0
+hit_radius = 18.0
+damage_bonus = 2
+knockback = 380.0
+arc_degrees = 150.0
+lunge = 10.0
+crack = 14.0
+sfx = &"swing_heavy"
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_hammer"
@@ -90,7 +139,7 @@ armored_hit_sfx = &"hit_hammer_armored"
 damage = 4
 hit_stop_time = 0.08
 swing_tint = Color(1, 0.7, 0.45, 1)
-swing_move_factor = 0.25
+swing_move_factor = 0.35
 chain_window = 0.0
 charge_levels = PackedFloat32Array(0.5, 1, 1.6)
 charge_armor_break = PackedFloat32Array(0, 2, 3)
@@ -113,3 +162,6 @@ icon = ExtResource("2_icon")
 max_stack = 1
 description_key = &"WEAPON_SMITH_HAMMER_DESC"
 upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResource("Upgrade_2"), SubResource("Upgrade_3")])
+dodge_step = SubResource("Open_Dodge")
+parry_step = SubResource("Open_Parry")
+swap_step = SubResource("Open_Swap")

@@ -43,6 +43,7 @@ const DEMO_GOAL_FLAG: StringName = &"demo_goal_reached"
 const DEMO_KEY_FLAG: StringName = &"key_iron"
 ## Last floor of the demo; deeper floors only in the full game (and debug builds).
 const DEMO_LAST_FLOOR: int = 2
+const LUNCH_SLOTS: int = 2
 const DEMO_FEATURE: String = "demo"
 ## C1 Warmth 🧪 (docs/redesign/SKILLS.md §1).
 const WARMTH_START: int = 25
@@ -91,6 +92,10 @@ const HIRE_NEED_GOLD: StringName = &"need_gold"
 var equipped_weapon: WeaponData = null
 ## Weapons bought (or taken) at the rack: kept for good, also after death. Ids, in order of getting them.
 var owned_weapons: Array[StringName] = []
+## D1: the other weapon on Maren's back, swapped in with `swap_weapon`.
+var second_weapon: WeaponData = null
+## D1: dishes packed for the trip (at most LUNCH_SLOTS); eaten underground with `lunch`.
+var lunchbox: Array[ItemData] = []
 var bag: Inventory = Inventory.new(BAG_SLOTS)
 var stash: Inventory = Inventory.new(STASH_SLOTS)
 ## R5: guest rooms of the inn (Hearth level 6+).
@@ -157,12 +162,39 @@ func _ready() -> void:
 	world.changed.connect(_on_world_flag_changed)
 
 
-## Carries `weapon` (and owns it from now on).
+## Carries `weapon` in hand (and owns it from now on). The weapon it replaces goes on her back when
+## that place is empty or held `weapon` itself.
 func equip_weapon(weapon: WeaponData) -> void:
+	if weapon != null and equipped_weapon != null and weapon != equipped_weapon \
+			and (second_weapon == null or second_weapon == weapon):
+		second_weapon = equipped_weapon
 	equipped_weapon = weapon
 	if weapon != null and not owned_weapons.has(weapon.id):
 		owned_weapons.append(weapon.id)
 	EventBus.weapon_equipped.emit(weapon)
+
+
+## D1: puts an owned weapon on Maren's back (null = nothing). The one in hand is swapped with it.
+func set_second_weapon(weapon: WeaponData) -> void:
+	if weapon == second_weapon or (weapon != null and not owns_weapon(weapon.id)):
+		return
+	if weapon != null and weapon == equipped_weapon:
+		if second_weapon != null:
+			swap_weapons()
+		return
+	second_weapon = weapon
+	EventBus.weapon_equipped.emit(equipped_weapon)
+
+
+## The weapon on her back comes to hand. False when there is only one.
+func swap_weapons() -> bool:
+	if second_weapon == null or equipped_weapon == null:
+		return false
+	var other: WeaponData = second_weapon
+	second_weapon = equipped_weapon
+	equipped_weapon = other
+	EventBus.weapon_equipped.emit(equipped_weapon)
+	return true
 
 
 func owns_weapon(id: StringName) -> bool:
@@ -231,6 +263,51 @@ func eat_from_stash(item: ItemData) -> bool:
 	_set_food_buff(item)
 	EventBus.autosave_requested.emit()
 	return true
+
+
+## D1 lunch box: only food, only from the stash in the tavern, while there is room.
+func can_pack_lunch(item: ItemData) -> bool:
+	return item != null and item.is_food() and lunchbox.size() < LUNCH_SLOTS \
+		and SceneRouter.current_level_id == SceneRouter.TAVERN and stash.count_of(item) > 0
+
+
+func pack_lunch(item: ItemData) -> bool:
+	if not can_pack_lunch(item) or not stash.remove(item, 1):
+		return false
+	lunchbox.append(item)
+	EventBus.lunchbox_changed.emit()
+	EventBus.autosave_requested.emit()
+	return true
+
+
+func unpack_lunch(index: int) -> bool:
+	if index < 0 or index >= lunchbox.size() or SceneRouter.current_level_id != SceneRouter.TAVERN:
+		return false
+	if stash.add(lunchbox[index], 1) > 0:
+		return false
+	lunchbox.remove_at(index)
+	EventBus.lunchbox_changed.emit()
+	EventBus.autosave_requested.emit()
+	return true
+
+
+## Eats the first packed dish underground: its buff replaces the one running, for the rest of the
+## trip (one dish works at a time, as with the meal eaten at home). Returns the dish, null when none.
+func eat_lunch() -> ItemData:
+	if lunchbox.is_empty() or not SceneRouter.in_expedition():
+		return null
+	var item: ItemData = lunchbox.pop_front()
+	_set_food_buff(item)
+	EventBus.lunchbox_changed.emit()
+	return item
+
+
+## Dishes brought home go back on the shelf.
+func _return_lunch() -> void:
+	for i: int in range(lunchbox.size() - 1, -1, -1):
+		if stash.add(lunchbox[i], 1) == 0:
+			lunchbox.remove_at(i)
+	EventBus.lunchbox_changed.emit()
 
 
 func has_food_buff() -> bool:
@@ -877,6 +954,8 @@ func start_new_game() -> void:
 ## Any new session field must be cleared here (a test checks the common ones).
 func _clear_session() -> void:
 	equipped_weapon = null
+	second_weapon = null
+	lunchbox.clear()
 	owned_weapons.clear()
 	bag.clear()
 	stash.clear()
@@ -915,6 +994,7 @@ func _notify_session_changed() -> void:
 	EventBus.day_changed.emit(day)
 	EventBus.gold_changed.emit(gold)
 	EventBus.weapon_equipped.emit(equipped_weapon)
+	EventBus.lunchbox_changed.emit()
 	EventBus.max_health_buff_changed.emit(max_health_buff)
 	EventBus.food_buff_changed.emit(food_buff)
 	EventBus.hearth_level_changed.emit(hearth_level)
@@ -936,6 +1016,7 @@ func _on_level_changed(level_id: StringName) -> void:
 	# The debug test room is outside the game's days: leaving it stores nothing and passes no day.
 	if from_dungeon and level_id == SceneRouter.TAVERN and not from_test_room:
 		_report_stored(_store_and_count())
+		_return_lunch()
 		_set_food_buff(null)
 		_set_bonfire_warmth(false)
 		advance_day()
@@ -963,6 +1044,8 @@ func _on_player_died() -> void:
 	_end_run_blessings()
 	set_warmth(0)
 	apply_death_penalty()
+	lunchbox.clear()
+	EventBus.lunchbox_changed.emit()
 	_set_food_buff(null)
 	_set_bonfire_warmth(false)
 

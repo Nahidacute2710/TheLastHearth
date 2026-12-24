@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scenes/characters/charge_indicator.gd" id="10_charge"]
 [ext_resource type="Script" path="res://scenes/characters/player_skills.gd" id="11_skills"]
 
+[ext_resource type="Script" path="res://scenes/characters/player_guard.gd" id="12_guard"]
+[ext_resource type="Script" path="res://scenes/characters/player_lunch.gd" id="13_lunch"]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 5.0
 
@@ -89,3 +92,11 @@ script = ExtResource("10_charge")
 [node name="Skills" type="Node2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("11_skills")
+
+[node name="Guard" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("12_guard")
+
+[node name="Lunch" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("13_lunch")

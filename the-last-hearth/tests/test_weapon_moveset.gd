@@ -168,23 +168,6 @@ func test_hit_while_charging_loses_the_charge_but_level_three_stands() -> void:
 	check_eq(body.state, Player.State.NORMAL, "at level 3 she does not stagger")
 
 
-func test_dodge_cancels_recovery_but_not_startup_except_the_cleaver() -> void:
-	await _room(Vector2(120, 140), PICKAXE)
-	var body: Player = player() as Player
-	_attack().attack_towards(Vector2.RIGHT)
-	check(not body.dodge(Vector2.LEFT), "no dodge during the pickaxe startup")
-	await wait(0.2)
-	check_eq(_attack().get_phase(), PlayerAttack.Phase.RECOVERY, "in recovery")
-	check(body.dodge(Vector2.LEFT), "a dodge cancels the recovery")
-	check_eq(_attack().get_phase(), PlayerAttack.Phase.IDLE, "step cancelled")
-	await wait(1.0)
-	_state().call("equip_weapon", load(CLEAVER))
-	await wait_physics(2)
-	_attack().attack_towards(Vector2.RIGHT)
-	check_eq(_attack().get_phase(), PlayerAttack.Phase.STARTUP, "cleaver startup")
-	check(body.dodge(Vector2.LEFT), "the cleaver's dodge cancels the startup too")
-
-
 func test_armor_break_special_breaks_armor_and_stuns() -> void:
 	await _room(Vector2(120, 140), PICKAXE)
 	var beetle: Enemy = _spawn(BEETLE_SCENE, player().global_position + Vector2(24, -8))
@@ -241,7 +224,7 @@ func test_cleaver_backstab_from_behind_only() -> void:
 	miner.set("_facing", Vector2.LEFT)  # facing Maren
 	await wait(0.25)
 	_attack().attack_towards(Vector2.RIGHT)
-	await wait(0.08)
+	await wait(0.14)
 	check_eq(_hp(miner), 2, "1 from the front")
 
 

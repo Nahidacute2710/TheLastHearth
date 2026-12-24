@@ -14,6 +14,8 @@ static func encode(gs: Node) -> Dictionary:
 		"day": gs.day,
 		"gold": gs.gold,
 		"equipped_weapon": String(gs.equipped_weapon.id) if gs.equipped_weapon != null else "",
+		"second_weapon": String(gs.second_weapon.id) if gs.second_weapon != null else "",
+		"lunchbox": gs.lunchbox.map(func(item: ItemData) -> String: return String(item.id)),
 		"owned_weapons": gs.owned_weapons.map(func(id: StringName) -> String: return String(id)),
 		"stash": gs.stash.to_array(),
 		"customer_served_day": served,
@@ -52,6 +54,18 @@ static func decode(gs: Node, data: Dictionary) -> void:
 			gs.owned_weapons.append(owned_id)
 	if gs.equipped_weapon != null and not gs.owned_weapons.has(gs.equipped_weapon.id):
 		gs.owned_weapons.append(gs.equipped_weapon.id)
+	# Saves from before D1 have no second weapon: the first other one Maren owns.
+	var second_id: StringName = StringName(str(data.get("second_weapon", "")))
+	if not data.has("second_weapon"):
+		for id: StringName in gs.owned_weapons:
+			if gs.equipped_weapon != null and id != gs.equipped_weapon.id and second_id == &"":
+				second_id = id
+	if second_id != &"" and second_id != weapon_id and gs.owned_weapons.has(second_id):
+		gs.second_weapon = ItemDB.get_item(second_id) as WeaponData
+	for id: Variant in data.get("lunchbox", []) as Array:
+		var dish: ItemData = ItemDB.get_item(StringName(str(id))) if ItemDB.has_item(StringName(str(id))) else null
+		if dish != null and dish.is_food() and gs.lunchbox.size() < gs.LUNCH_SLOTS:
+			gs.lunchbox.append(dish)
 	gs.stash.load_array(data["stash"] as Array)
 	var served: Dictionary = data.get("customer_served_day", {}) as Dictionary
 	for customer_id: Variant in served:

@@ -1,21 +1,26 @@
 extends Control
 ## Bag + tavern stash panel. The `inventory` action (Tab, I) opens and closes it; `pause` (Esc) closes it.
 ## The world is paused while it is open. Input is read in _input and marked handled, so Tab never
-## reaches GUI focus navigation (TECH-006). No control in the panel can take focus.
-## Hovering or clicking a slot shows the item name below the grids. Selecting food in the stash
-## (in the tavern) shows an Eat button.
+## reaches GUI focus navigation (TECH-006). D1: slots take the focus, so a gamepad can walk them.
+## Hovering, focusing or clicking a slot shows the item name below the grids. Selecting food in the
+## stash (in the tavern) shows Eat and "Put in the lunch box"; a click on a packed dish puts it back.
 ## S3: below, a minimal quest log: active quests (title + what to do), then done ones.
 
 const SLOT_SIZE: Vector2 = Vector2(20.0, 20.0)
 const SLOT_COLOR: Color = Color(0.16, 0.13, 0.15)
+const FOCUS_COLOR: Color = Color(1.0, 0.78, 0.4)
 const SLOT_BORDER: Color = Color(0.0862745, 0.0784314, 0.109804)
 
 @onready var _bag_grid: GridContainer = %BagGrid
 @onready var _stash_grid: GridContainer = %StashGrid
 @onready var _item_name: Label = %ItemName
 @onready var _eat_button: Button = %EatButton
+@onready var _pack_button: Button = %PackButton
+@onready var _lunch_title: Label = %LunchTitle
+@onready var _lunch_grid: GridContainer = %LunchGrid
 @onready var _quest_log: Label = %QuestLog
 
+var _focus_before: Control = null
 var _selected_slot: Control = null
 var _slot_items: Dictionary[Control, ItemData] = {}
 
@@ -25,7 +30,8 @@ func _ready() -> void:
 	hide()
 	GameState.bag.changed.connect(_refresh)
 	GameState.stash.changed.connect(_refresh)
-	_eat_button.focus_mode = Control.FOCUS_NONE
+	EventBus.lunchbox_changed.connect(_refresh)
+	_pack_button.pressed.connect(_on_pack_pressed)
 	_eat_button.pressed.connect(_on_eat_pressed)
 	PanelFit.wrap(self, $Center/Frame as Control, _quest_log)
 
@@ -37,7 +43,7 @@ func _input(event: InputEvent) -> void:
 			close()
 		elif SceneRouter.get_current_level() != null and not SceneRouter.is_transitioning() and not get_tree().paused:
 			open()
-	elif visible and event.is_action_pressed(&"pause"):
+	elif visible and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")):
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -47,11 +53,16 @@ func open() -> void:
 	_refresh()
 	show()
 	get_tree().paused = true
+	_focus_before = get_viewport().gui_get_focus_owner()
+	(_stash_grid.get_child(0) as Control).grab_focus()
 
 
 func close() -> void:
 	hide()
 	get_tree().paused = false
+	if is_instance_valid(_focus_before):
+		_focus_before.grab_focus()
+	_focus_before = null
 
 
 func is_open() -> bool:
@@ -72,6 +83,7 @@ func get_slot_texts(which: StringName) -> PackedStringArray:
 func _refresh() -> void:
 	_fill(_bag_grid, GameState.bag)
 	_fill(_stash_grid, GameState.stash)
+	_fill_lunch()
 	_show_item(_selected_item())
 	_update_eat_button()
 	_quest_log.text = get_quest_log_text()
@@ -86,6 +98,32 @@ func get_quest_log_text() -> String:
 	for quest: QuestData in GameState.get_quests(QuestData.State.DONE):
 		lines.append("- %s (%s)" % [tr(quest.title_key), tr(quest.done_key)])
 	return "\n".join(lines) if not lines.is_empty() else tr(&"QUEST_LOG_EMPTY")
+
+
+func _fill_lunch() -> void:
+	_lunch_title.text = tr(&"UI_LUNCHBOX") % [GameState.lunchbox.size(), GameState.LUNCH_SLOTS]
+	while _lunch_grid.get_child_count() < GameState.LUNCH_SLOTS:
+		_lunch_grid.add_child(_make_slot())
+	for i: int in GameState.LUNCH_SLOTS:
+		var slot: Control = _lunch_grid.get_child(i) as Control
+		var item: ItemData = GameState.lunchbox[i] if i < GameState.lunchbox.size() else null
+		(slot.get_node("Icon") as TextureRect).texture = item.icon if item != null else null
+		_slot_items[slot] = item
+
+
+## Ids of the packed dishes as shown (tests).
+func get_lunch_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for slot: Node in _lunch_grid.get_children():
+		var item: ItemData = _slot_items.get(slot as Control, null)
+		if item != null:
+			ids.append(item.id)
+	return ids
+
+
+func _draw_focus(slot: Control) -> void:
+	if slot.has_focus():
+		slot.draw_rect(Rect2(Vector2.ZERO, slot.size).grow(-0.5), FOCUS_COLOR, false, 1.0)
 
 
 func _fill(grid: GridContainer, inventory: Inventory) -> void:
@@ -109,7 +147,10 @@ func _fill(grid: GridContainer, inventory: Inventory) -> void:
 func _make_slot() -> Control:
 	var slot: Panel = Panel.new()
 	slot.custom_minimum_size = SLOT_SIZE
-	slot.focus_mode = Control.FOCUS_NONE
+	slot.focus_mode = Control.FOCUS_ALL
+	slot.focus_entered.connect(_select.bind(slot))
+	slot.draw.connect(_draw_focus.bind(slot))
+	slot.focus_exited.connect(slot.queue_redraw)
 	slot.mouse_entered.connect(_on_slot_hovered.bind(slot))
 	slot.mouse_exited.connect(_on_slot_unhovered)
 	slot.gui_input.connect(_on_slot_gui_input.bind(slot))
@@ -200,6 +241,7 @@ func _show_item(item: ItemData) -> void:
 
 ## Eat button: only for food selected in the stash grid. Disabled with a reason when it cannot be eaten.
 func _update_eat_button() -> void:
+	_update_pack_button()
 	var item: ItemData = _selected_item()
 	var in_stash: bool = _selected_slot != null and _selected_slot.get_parent() == _stash_grid
 	_eat_button.visible = item != null and in_stash and item.is_food()
@@ -212,6 +254,41 @@ func _update_eat_button() -> void:
 		_eat_button.text = tr(&"UI_EAT_ALREADY")
 	else:
 		_eat_button.text = tr(&"UI_EAT_TAVERN_ONLY")
+
+
+func _update_pack_button() -> void:
+	var item: ItemData = _selected_item()
+	var packed: bool = _selected_slot != null and _selected_slot.get_parent() == _lunch_grid
+	var in_stash: bool = _selected_slot != null and _selected_slot.get_parent() == _stash_grid
+	_pack_button.visible = item != null and item.is_food() and (packed or in_stash)
+	if not _pack_button.visible:
+		return
+	_pack_button.text = tr(&"UI_LUNCH_TAKE_OUT" if packed else &"UI_LUNCH_PACK")
+	_pack_button.disabled = SceneRouter.current_level_id != SceneRouter.TAVERN if packed else not GameState.can_pack_lunch(item)
+
+
+func is_pack_button_enabled() -> bool:
+	return _pack_button.visible and not _pack_button.disabled
+
+
+func press_pack_button() -> void:
+	if is_pack_button_enabled():
+		_pack_button.pressed.emit()
+
+
+func select_lunch(index: int) -> void:
+	_select(_lunch_grid.get_child(index) as Control)
+
+
+func _on_pack_pressed() -> void:
+	var item: ItemData = _selected_item()
+	if _selected_slot != null and _selected_slot.get_parent() == _lunch_grid:
+		GameState.unpack_lunch(_selected_slot.get_index())
+	elif item != null and GameState.pack_lunch(item):
+		EventBus.sfx_requested.emit(&"pickup")
+	_refresh()
+	if not is_pack_button_enabled() and _selected_slot != null:
+		_selected_slot.grab_focus()
 
 
 func _on_eat_pressed() -> void:

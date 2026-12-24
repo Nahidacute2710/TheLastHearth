@@ -56,12 +56,38 @@ custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 auto_translate_mode = 2
 
-[node name="EatButton" type="Button" parent="Center/Frame/Rows"]
+[node name="FoodButtons" type="HBoxContainer" parent="Center/Frame/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EatButton" type="Button" parent="Center/Frame/Rows/FoodButtons"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 0
+theme_type_variation = &"CompactButton"
 auto_translate_mode = 2
+
+[node name="PackButton" type="Button" parent="Center/Frame/Rows/FoodButtons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"CompactButton"
+auto_translate_mode = 2
+
+[node name="LunchRow" type="HBoxContainer" parent="Center/Frame/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LunchTitle" type="Label" parent="Center/Frame/Rows/LunchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+
+[node name="LunchGrid" type="GridContainer" parent="Center/Frame/Rows/LunchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 2
+columns = 2
 
 [node name="QuestTitle" type="Label" parent="Center/Frame/Rows"]
 layout_mode = 2

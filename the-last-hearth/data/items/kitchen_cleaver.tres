@@ -33,6 +33,7 @@ crit_chance = 0.1
 
 [sub_resource type="Resource" id="Step_1"]
 script = ExtResource("8_step")
+lunge = 5.0
 startup = 0.05
 active = 0.05
 recovery = 0.1
@@ -45,6 +46,7 @@ sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_2"]
 script = ExtResource("8_step")
+lunge = 5.0
 startup = 0.05
 active = 0.05
 recovery = 0.1
@@ -57,6 +59,7 @@ sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_3"]
 script = ExtResource("8_step")
+lunge = 5.0
 startup = 0.05
 active = 0.05
 recovery = 0.1
@@ -69,6 +72,7 @@ sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_4"]
 script = ExtResource("8_step")
+lunge = 9.0
 startup = 0.05
 active = 0.05
 recovery = 0.1
@@ -79,6 +83,51 @@ knockback = 60.0
 arc_degrees = 90.0
 sfx = &"swing"
 
+[sub_resource type="Resource" id="Open_Dodge"]
+script = ExtResource("8_step")
+startup = 0.03
+active = 0.07
+recovery = 0.12
+reach = 2.0
+hit_radius = 23.0
+damage_bonus = 1
+knockback = 50.0
+arc_degrees = 360.0
+lunge = 6.0
+repeats = 2
+crack = 7.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Open_Parry"]
+script = ExtResource("8_step")
+startup = 0.03
+active = 0.05
+recovery = 0.14
+reach = 12.0
+hit_radius = 10.0
+damage_bonus = 1
+knockback = 20.0
+arc_degrees = 70.0
+lunge = 8.0
+repeats = 3
+crack = 10.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Open_Swap"]
+script = ExtResource("8_step")
+startup = 0.04
+active = 0.09
+recovery = 0.12
+reach = 14.0
+hit_radius = 11.0
+damage_bonus = 0
+knockback = 60.0
+arc_degrees = 60.0
+lunge = 24.0
+crack = 14.0
+always_crit = true
+sfx = &"swing"
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_cleaver"
@@ -86,7 +135,7 @@ armored_hit_sfx = &"hit_cleaver_armored"
 damage = 1
 hit_stop_time = 0.03
 swing_tint = Color(0.72, 0.88, 1, 1)
-swing_move_factor = 0.6
+swing_move_factor = 0.55
 chain_window = 0.3
 hold_repeats = true
 backstab_bonus = 2
@@ -94,7 +143,6 @@ backstab_cone = 120.0
 special_id = &"knife_throw"
 warmth_per_hit = 2
 special_cooldown = 3.0
-dodge_cancels_startup = true
 dodge_distance_factor = 0.8
 dodge_cooldown_factor = 0.75
 mining_damage = 1
@@ -109,3 +157,6 @@ icon = ExtResource("2_icon")
 max_stack = 1
 description_key = &"WEAPON_KITCHEN_CLEAVER_DESC"
 upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResource("Upgrade_2"), SubResource("Upgrade_3")])
+dodge_step = SubResource("Open_Dodge")
+parry_step = SubResource("Open_Parry")
+swap_step = SubResource("Open_Swap")

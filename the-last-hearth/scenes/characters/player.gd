@@ -17,6 +17,14 @@ const DEAD_TINT: Color = Color(0.55, 0.25, 0.25)
 const PAD_AIM_DISTANCE: float = 48.0
 const PAD_AIM_DEADZONE: float = 0.35
 
+## D1 (COMBAT_V2.md §1): early presses are remembered this long.
+const BUFFER_TIME: float = 0.25
+## After a dodge the next blow is the weapon's own dodge blow for this long.
+const DODGE_FOLLOW_UP: float = 0.4
+## A step forward stops this far from an enemy's feet.
+const LUNGE_GAP: float = 13.0
+const SLIDE_FRICTION: float = 900.0
+
 @export var data: PlayerData
 
 var state: State = State.NORMAL
@@ -37,6 +45,16 @@ var _pad_stick: Vector2 = Vector2.ZERO
 ## C1: one near-miss Warmth bonus per dodge.
 var _near_miss_given: bool = true
 var _framing: FightCamera = null
+## D1: a press that came too early runs as soon as it can (BUFFER_TIME).
+var _queued: Callable = Callable()
+var _queued_left: float = 0.0
+var _dodging: bool = false
+var _lunge: Vector2 = Vector2.ZERO
+var _lunge_left: float = 0.0
+var _slide: Vector2 = Vector2.ZERO
+var _stagger_left: float = 0.0
+## Multiplies the guard's Stance regeneration (Spreading Warmth, dishes).
+var stance_regen_factor: float = 1.0
 
 @onready var _camera: Camera2D = %Camera
 @onready var _attack: PlayerAttack = %WeaponPivot
@@ -45,6 +63,8 @@ var _framing: FightCamera = null
 @onready var _hurtbox: HurtboxComponent = %Hurtbox
 @onready var _charge_indicator: ChargeIndicator = %ChargeIndicator
 @onready var _skills: PlayerSkills = %Skills
+@onready var _guard: PlayerGuard = %Guard
+@onready var _lunch: PlayerLunch = %Lunch
 
 
 func _ready() -> void:
@@ -53,6 +73,11 @@ func _ready() -> void:
 	_camera.add_child(_framing)
 	_attack.aim_provider = get_aim_position
 	_attack.special_gate = _can_use_special
+	_attack.lunged.connect(_on_lunged)
+	_guard.player = self
+	_guard.raised.connect(_lunch.interrupt)
+	_lunch.player = self
+	_hurtbox.block = _guard.receive
 	_attack.attack_landed.connect(_on_attack_landed)
 	_attack.creature_hit.connect(_on_creature_hit)
 	_hurtbox.evaded.connect(_on_evaded)
@@ -81,6 +106,9 @@ func _physics_process(delta: float) -> void:
 			velocity = _dodge_velocity
 			if _state_time_left <= 0.0:
 				state = State.NORMAL
+				if _dodging:
+					_dodging = false
+					_attack.open_follow_up(PlayerAttack.OPEN_DODGE, DODGE_FOLLOW_UP)
 		State.KNOCKBACK:
 			velocity = velocity.move_toward(Vector2.ZERO, data.friction * delta)
 			if _state_time_left <= 0.0:
@@ -88,6 +116,8 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			velocity = Vector2.ZERO
 	move_and_slide()
+	_push_along(delta)
+	_run_queued(delta)
 	_update_visual(delta)
 
 
@@ -104,24 +134,94 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DEAD:
 		return
 	if event.is_action_pressed(&"attack"):
-		press_attack(get_aim_position() - _attack.global_position)
+		_press(_input_attack)
 	elif event.is_action_released(&"attack"):
 		release_attack(get_aim_position() - _attack.global_position)
 	elif event.is_action_pressed(&"special"):
-		use_special(get_aim_position() - _attack.global_position)
+		_press(func() -> bool: return _can_use_special() and (use_special(get_aim_position() - _attack.global_position) or true))
 	elif event.is_action_released(&"special"):
 		_attack.release_special()
 	elif event.is_action_pressed(&"skill_1"):
-		use_skill(0)
+		_press(_input_skill.bind(0))
 	elif event.is_action_pressed(&"skill_2"):
-		use_skill(1)
+		_press(_input_skill.bind(1))
 	elif event.is_action_pressed(&"skill_3"):
-		use_skill(2)
+		_press(_input_skill.bind(2))
+	elif event.is_action_pressed(&"guard"):
+		_guard.press(true)
+	elif event.is_action_released(&"guard"):
+		_guard.release()
 	elif event.is_action_pressed(&"dodge"):
-		var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-		if direction == Vector2.ZERO:
-			direction = get_aim_position() - _attack.global_position
-		dodge(direction)
+		_press(_input_dodge)
+	elif event.is_action_pressed(&"swap_weapon"):
+		swap_weapon()
+	elif event.is_action_pressed(&"lunch"):
+		eat_lunch()
+
+
+## D1: the weapon on Maren's back comes to hand, also in the middle of a combo (then its first blow
+## is the link blow). False when she carries one weapon or cannot act.
+func swap_weapon() -> bool:
+	if state == State.DEAD or GameState.second_weapon == null:
+		return false
+	var linked: bool = _attack.in_combo(PlayerAttack.SWAP_LINK)
+	if not GameState.swap_weapons():
+		return false
+	_attack.on_swapped(linked)
+	EventBus.sfx_requested.emit(&"pickup")
+	return true
+
+
+func eat_lunch() -> bool:
+	return state == State.NORMAL and not _skills.is_busy() and not _attack.is_swinging() and _lunch.start()
+
+
+func get_lunch() -> PlayerLunch:
+	return _lunch
+
+
+## Runs `action` now, or remembers it for BUFFER_TIME when it cannot run yet (returned false).
+func _press(action: Callable) -> void:
+	_queued = Callable()
+	if not bool(action.call()):
+		_queued = action
+		_queued_left = BUFFER_TIME
+
+
+func _run_queued(delta: float) -> void:
+	if not _queued.is_valid():
+		return
+	_queued_left -= delta
+	if state == State.DEAD or _queued_left <= 0.0 or bool(_queued.call()):
+		_queued = Callable()
+
+
+func has_queued_press() -> bool:
+	return _queued.is_valid()
+
+
+func _input_attack() -> bool:
+	if state != State.NORMAL or _skills.is_busy():
+		return false
+	_attack.track_aim = true
+	press_attack(get_aim_position() - _attack.global_position)
+	if not Input.is_action_pressed(&"attack"):
+		release_attack(get_aim_position() - _attack.global_position)
+	return true
+
+
+func _input_skill(slot: int) -> bool:
+	if state != State.NORMAL or _skills.is_busy() or not _attack.can_guard():
+		return false
+	use_skill(slot)
+	return true
+
+
+func _input_dodge() -> bool:
+	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
+	if direction == Vector2.ZERO:
+		direction = get_aim_position() - _attack.global_position
+	return dodge(direction)
 
 
 ## World position the player aims at: the pointer from the last mouse event, else the OS cursor.
@@ -167,6 +267,8 @@ func _note_pad_aim(motion: InputEventJoypadMotion) -> void:
 func attack_towards(direction: Vector2) -> bool:
 	if state != State.NORMAL or _skills.is_busy():
 		return false
+	_guard.drop()
+	_lunch.interrupt()
 	return _attack.attack_towards(direction)
 
 
@@ -174,6 +276,8 @@ func attack_towards(direction: Vector2) -> bool:
 func press_attack(direction: Vector2) -> bool:
 	if state != State.NORMAL or _skills.is_busy():
 		return false
+	_guard.drop()
+	_lunch.interrupt()
 	return _attack.press_attack(direction)
 
 
@@ -196,6 +300,8 @@ func release_attack(direction: Vector2) -> bool:
 func use_special(direction: Vector2) -> bool:
 	if not _can_use_special():
 		return false
+	_guard.drop()
+	_lunch.interrupt()
 	return _attack.press_special(direction)
 
 
@@ -214,7 +320,7 @@ func get_hurtbox() -> HurtboxComponent:
 ## Uses the skill in `slot` (C1): a movement skill goes the way Maren walks (else where she aims), the
 ## others toward the aim. Like a dodge, it may cut a step's recovery. True when it started.
 func use_skill(slot: int) -> bool:
-	if state != State.NORMAL or _skills.is_busy() or not _attack.can_dodge():
+	if state != State.NORMAL or _skills.is_busy() or not _attack.can_guard():
 		return false
 	var direction: Vector2 = get_aim_position() - _attack.global_position
 	if _is_move_skill(slot):
@@ -223,6 +329,8 @@ func use_skill(slot: int) -> bool:
 			direction = walking
 	if not _skills.use_slot(slot, direction):
 		return false
+	_guard.drop()
+	_lunch.interrupt()
 	_attack.cancel_for_dodge()
 	return true
 
@@ -238,6 +346,7 @@ func hold_for_skill(seconds: float) -> void:
 	if state == State.DEAD:
 		return
 	state = State.DODGE
+	_dodging = false
 	_state_time_left = seconds
 	_dodge_velocity = Vector2.ZERO
 
@@ -282,13 +391,17 @@ func is_charging() -> bool:
 
 ## Short dash with i-frames. Returns true when the dodge started.
 func dodge(direction: Vector2) -> bool:
-	if state != State.NORMAL or _dodge_cooldown_left > 0.0 or not _attack.can_dodge() or _skills.is_busy():
+	if state != State.NORMAL or _dodge_cooldown_left > 0.0 or _skills.is_busy():
 		return false
 	var dash_direction: Vector2 = direction.normalized() if direction != Vector2.ZERO else Vector2.DOWN
 	var weapon: WeaponData = GameState.get_active_weapon()
 	var distance_factor: float = weapon.dodge_distance_factor if weapon != null else 1.0
 	var cooldown_factor: float = weapon.dodge_cooldown_factor if weapon != null else 1.0
-	# C1: the dodge cancels a step's recovery (the cleaver's also its startup).
+	# D1: the dodge cancels every part of a swing or special.
+	_guard.drop()
+	_lunch.interrupt()
+	_dodging = true
+	_lunge_left = 0.0
 	_attack.cancel_for_dodge()
 	# Hearth Flame level 5: faster dash for the same time, so it goes further.
 	_dodge_velocity = dash_direction * data.dodge_speed * GameState.get_dodge_distance_factor() * distance_factor
@@ -300,6 +413,62 @@ func dodge(direction: Vector2) -> bool:
 	_hurtbox.start_invulnerability(data.dodge_invulnerability, true)
 	EventBus.sfx_requested.emit(&"dodge")
 	return true
+
+
+## D1: Maren may raise (or keep up) her guard now.
+func can_guard() -> bool:
+	return state == State.NORMAL and not _skills.is_busy() and _attack.can_guard()
+
+
+func get_guard() -> PlayerGuard:
+	return _guard
+
+
+## Where the guard faces: the aim.
+func get_guard_direction() -> Vector2:
+	return get_aim_position() - _attack.global_position
+
+
+## Pushed back without losing control (a held blow).
+func slide(push: Vector2) -> void:
+	_slide = push
+
+
+## Off balance for `seconds` (guard broken): cannot act.
+func stagger(seconds: float) -> void:
+	_stagger_left = seconds
+
+
+## A blow's step forward, a held blow's push: moves the body beside its own walking, stopping at walls.
+func _push_along(delta: float) -> void:
+	if _lunge_left > 0.0:
+		_lunge_left -= delta
+		if state == State.NORMAL and not _enemy_ahead(_lunge.normalized()):
+			move_and_collide(_lunge * delta)
+	if _slide != Vector2.ZERO:
+		if state != State.DEAD:
+			move_and_collide(_slide * delta)
+		_slide = _slide.move_toward(Vector2.ZERO, SLIDE_FRICTION * delta)
+
+
+func _on_lunged(direction: Vector2, distance: float, seconds: float) -> void:
+	var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
+	# Backing away while striking stays backing away.
+	if walking.dot(direction) < -0.3:
+		return
+	_lunge = direction * distance / maxf(seconds, 0.01)
+	_lunge_left = seconds
+
+
+func _enemy_ahead(direction: Vector2) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Enemy = node as Enemy
+		if enemy == null or enemy.is_dead():
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		if offset.length() <= LUNGE_GAP and offset.dot(direction) > 0.0:
+			return true
+	return false
 
 
 func is_dead() -> bool:
@@ -345,7 +514,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
-	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor() * _skills.move_factor()
+	var speed: float = data.max_speed * GameState.get_food_speed_factor() * _attack.get_move_factor() * _skills.move_factor() * _guard.move_factor() * _lunch.move_factor()
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction * speed, data.acceleration * delta)
 	else:
@@ -438,20 +607,32 @@ func _on_hurt(_damage: int, knockback: Vector2, source: Node2D) -> void:
 		RevealOutline.mark(source, RunModifiers.REVEAL_TIME)
 	# C1: a top-level hammer charge or an uninterruptible special keeps Maren on her feet.
 	_skills.on_owner_hurt()
+	_lunch.interrupt()
 	var staggers: bool = _attack.on_owner_hurt()
 	_hurtbox.start_invulnerability(data.hurt_invulnerability)
 	if not staggers:
 		return
 	velocity = knockback
 	state = State.KNOCKBACK
-	_state_time_left = data.hurt_knockback_time
+	_state_time_left = maxf(data.hurt_knockback_time, _stagger_left)
+	_stagger_left = 0.0
+	_dodging = false
 
 
 ## Buff and Hearth Flame changes happen in the tavern (eating, kindling), on the way back, on a new game
 ## or a load, so a full reset is safe. (The debug "next level" key can also do it in the mine.)
 func _on_max_health_buff_changed(_amount: int) -> void:
-	if state != State.DEAD:
-		_health.reset(get_max_health())
+	if state == State.DEAD:
+		return
+	# D1: a dish from the lunch box underground changes the maximum without healing her whole.
+	if SceneRouter.in_expedition():
+		var gained: int = get_max_health() - _health.max_health
+		_health.max_health = get_max_health()
+		_health.current_health = mini(_health.current_health, _health.max_health)
+		_health.health_changed.emit(_health.current_health, _health.max_health)
+		_health.heal(maxi(gained, 0))
+		return
+	_health.reset(get_max_health())
 
 
 ## C4.2 whispers: Smoldering Coal raises max health at once (+1 healed).
@@ -489,6 +670,7 @@ func _on_died() -> void:
 	state = State.DEAD
 	_attack.cancel_all()
 	_skills.cancel_all()
+	_guard.reset()
 	_sprite.rotation_degrees = 90.0
 	_hurtbox.set_deferred(&"monitorable", false)
 	died.emit()

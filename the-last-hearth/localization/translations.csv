@@ -133,8 +133,8 @@ WEAPON_KITCHEN_CLEAVER_DESC,"Fast and short, light hits. Mines slowly.","Nhanh, 
 WEAPON_SMITH_HAMMER_DESC,"Slow and wide, knocks enemies far. Mines fast.","Chậm, đánh rộng, đẩy quái văng xa. Đào nhanh."
 WEAPON_RACK_TITLE,Weapon Rack,Giá Vũ Khí
 WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
-WEAPON_RACK_EQUIPPED,Carrying,Đang mang
-WEAPON_RACK_EQUIP,Carry,Mang theo
+WEAPON_RACK_EQUIPPED,In hand,Đang cầm
+WEAPON_RACK_EQUIP,Take in hand,Cầm tay
 WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
 WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry one into the mine. Each has its own special on the right mouse button.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang theo 1 cái. Mỗi vũ khí có một đòn đặc biệt riêng ở chuột phải."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
@@ -518,7 +518,7 @@ BLESSING_ASH_UNDERFOOT_WHISPER,Leave them your ashes.,Để lại tro cho chúng
 BLESSING_ASH_UNDERFOOT_DESC,Movement skills leave ash for 2 s that slows enemies.,Kỹ năng Di chuyển để lại vệt tro 2 s làm quái chậm.
 BLESSING_RETURNING_FLAME_NAME,Returning Flame,Lửa Phản
 BLESSING_RETURNING_FLAME_WHISPER,"What they give, return twice.","Chúng cho gì, trả gấp đôi."
-BLESSING_RETURNING_FLAME_DESC,Fire Parry counter deals double damage and heals 1 (3 times per run).,Đỡ Lửa: phản sát thương ×2 và hồi 1 máu (3 lần mỗi chuyến).
+BLESSING_RETURNING_FLAME_DESC,A turned blow deals 3 more damage back and heals 1 (3 times per run).,Phản đòn trả lại thêm 3 sát thương và hồi 1 máu (3 lần mỗi chuyến).
 BLESSING_FALLING_EMBERS_NAME,Falling Embers,Tàn Rơi
 BLESSING_FALLING_EMBERS_WHISPER,A marked one burns brighter.,Kẻ bị đánh dấu cháy rực hơn.
 BLESSING_FALLING_EMBERS_DESC,Ember Mark bursts wider and harder.,"Vết Than nổ rộng hơn, mạnh hơn."
@@ -889,3 +889,10 @@ HINT_UNBLOCKABLE,A violet blow with a struck-out skull cannot be guarded. Dodge 
 HINT_RELIGHT,It has cracked. Come close and raise your lantern: {interact}.,Nó đã nứt vỡ. Lại gần và giơ đèn lên: {interact}.
 HINT_SWAP,"You carry two weapons. Swap with {swap_weapon}, even in the middle of a combo.","Bạn mang hai vũ khí. Đổi bằng {swap_weapon}, giữa combo cũng được."
 HINT_LUNCH,Eat from your lunch box with {lunch}. Being hit interrupts it.,Ăn hộp cơm bằng {lunch}. Bị đánh trúng thì phải dừng.
+TOAST_UNBLOCKABLE,Guard broken: that blow cannot be held!,Vỡ thế: đòn này không đỡ được!
+WEAPON_RACK_TO_BACK,Carry on back,Đeo lưng
+WEAPON_RACK_ON_BACK,On her back,Đang đeo
+UI_LUNCHBOX,Lunch box %d/%d,Hộp cơm %d/%d
+UI_LUNCH_PACK,Put in lunch box,Bỏ vào hộp cơm
+UI_LUNCH_TAKE_OUT,Take out,Lấy ra
+TOAST_LUNCH_EMPTY,The lunch box is empty.,Hộp cơm trống rỗng.

@@ -24,3 +24,17 @@ extends Resource
 @export var sfx: StringName = &"swing"
 ## Last step of the combo (chain finisher): brighter arc, WeaponData.finisher_damage_bonus.
 @export var finisher: bool = false
+
+@export_group("D1 combat v2")
+## Short step forward (px) as the blow comes out; stops in front of an enemy.
+@export var lunge: float = 0.0
+## The blow lands this many times (a flurry), with a short gap.
+@export var repeats: int = 1
+## Extra crack put on a creature (COMBAT_V2.md §3.1), on top of the crack from damage.
+@export var crack: float = 0.0
+@export var armor_break: float = 0.0
+@export var stun: float = 0.0
+## Always critical (knife swap-in).
+@export var always_crit: bool = false
+## The next press lands on the combo's finisher (axe after a parry).
+@export var opens_finisher: bool = false

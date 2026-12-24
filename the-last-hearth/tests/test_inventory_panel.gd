@@ -40,10 +40,11 @@ func test_tab_and_i_keys_toggle_and_tab_does_not_move_focus() -> void:
 	await tree.process_frame
 	await _key(KEY_TAB)
 	check(_panel().call("is_open"), "Tab opens the panel")
-	check(button.has_focus(), "Tab did not move GUI focus (TECH-006)")
+	check(_panel().is_ancestor_of(main.get_viewport().gui_get_focus_owner()), "a slot has the focus (gamepad, D1), not the next button (TECH-006)")
+	check(not other.has_focus(), "Tab did not move GUI focus")
 	await _key(KEY_TAB)
 	check(not _panel().call("is_open"), "Tab closes the panel")
-	check(button.has_focus(), "focus still unchanged")
+	check(button.has_focus(), "the focus goes back")
 	await _key(KEY_I)
 	check(_panel().call("is_open"), "I opens the panel")
 	await _key(KEY_ESCAPE)

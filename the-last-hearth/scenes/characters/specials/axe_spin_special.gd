@@ -60,9 +60,6 @@ func move_factor() -> float:
 	return SPIN_MOVE_FACTOR if stage == Stage.SPIN else (0.0 if stage == Stage.STAGGER else 1.0)
 
 
-func can_dodge() -> bool:
-	return stage == Stage.IDLE
-
 
 ## A hit while spinning knocks her out of it (cooldown as if released).
 func interrupt() -> bool:

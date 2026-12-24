@@ -423,11 +423,15 @@ func test_every_skill_has_layered_effects_in_moi() -> void:
 	var attacker: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
 	level().call("add_enemy", attacker, player().global_position + Vector2(16, 0))
 	attacker.set_target(null)
-	check(await _use(&"fire_parry"), "parry")
+	tree.root.get_node("GameState").call(&"unlock_skill", &"fire_parry")
+	var guard: PlayerGuard = (player() as Player).get_guard()
+	guard.press()
+	guard.facing = Vector2.RIGHT
 	check(not (player() as Player).get_hurtbox().receive_hit(1, Vector2(100, 0), attacker), "parried")
 	check((level() as Level).is_hit_stop_active(), "the moment freezes")
 	check(_skill_fx() >= 1, "a ring of fire bursts")
 	check(sounds.has(&"impact_heavy_high"), "a bright clang layer")
+	guard.release()
 	await wait(1.0)
 	# Spreading Warmth: flames + its own light.
 	check(await _use(&"warm_spread"), "warm ring")

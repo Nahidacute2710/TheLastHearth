@@ -59,9 +59,6 @@ func move_factor() -> float:
 	return WINDUP_MOVE_FACTOR if stage == Stage.WINDUP else (0.0 if stage == Stage.WAVE else 1.0)
 
 
-func can_dodge() -> bool:
-	return stage == Stage.IDLE or stage == Stage.RECOVERY
-
 
 func get_wave_radius() -> float:
 	return _shape.radius if stage == Stage.WAVE else 0.0

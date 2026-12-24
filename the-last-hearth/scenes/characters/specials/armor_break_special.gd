@@ -47,9 +47,6 @@ func move_factor() -> float:
 	return 0.3 if stage != Stage.IDLE else 1.0
 
 
-func can_dodge() -> bool:
-	return stage == Stage.IDLE or stage == Stage.RECOVERY
-
 
 func interrupt() -> bool:
 	if stage != Stage.WINDUP:

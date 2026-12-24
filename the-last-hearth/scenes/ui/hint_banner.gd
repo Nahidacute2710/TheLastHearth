@@ -36,6 +36,8 @@ func _ready() -> void:
 	GameState.bag.changed.connect(_on_bag_changed)
 	GameState.stash.changed.connect(_check_kindle)
 	EventBus.skills_changed.connect(_on_skills_changed)
+	EventBus.lunchbox_changed.connect(_check_carried)
+	EventBus.unblockable_struck.connect(func() -> void: request(&"unblockable"))
 
 
 func _process(delta: float) -> void:
@@ -143,6 +145,7 @@ func _in(level_id: StringName) -> bool:
 
 
 func _on_level_changed(level_id: StringName) -> void:
+	_check_carried()
 	if level_id == SceneRouter.TAVERN:
 		if GameState.equipped_weapon == null:
 			request(&"take_weapon")
@@ -152,6 +155,7 @@ func _on_level_changed(level_id: StringName) -> void:
 	elif SceneRouter.is_expedition(level_id):
 		request(&"pick_up")
 		if GameState.equipped_weapon != null:
+			request(&"guard")
 			request(&"special")
 			if GameState.equipped_weapon.can_charge():
 				request(&"charge")
@@ -199,3 +203,13 @@ func _on_gold_changed(_gold: int) -> void:
 func _check_kindle() -> void:
 	if _in(SceneRouter.TAVERN) and GameState.get_kindle_block() == GameState.KINDLE_OK:
 		request(&"kindle")
+
+
+## D1: what Maren carries underground: two weapons, a packed lunch.
+func _check_carried() -> void:
+	if not SceneRouter.in_expedition():
+		return
+	if GameState.second_weapon != null:
+		request(&"swap")
+	if not GameState.lunchbox.is_empty():
+		request(&"lunch")

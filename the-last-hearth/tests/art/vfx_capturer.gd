@@ -136,7 +136,7 @@ func _scene_coal_blast(take: String) -> void:
 	var player: Player = _player(level)
 	level.call(&"unlock_everything")
 	var blast: SkillData = SkillDB.get_skill(&"coal_blast")
-	_state.call(&"equip_skill", blast.slot, &"coal_blast")
+	_state.call(&"equip_skill", 0, &"coal_blast")
 	player.global_position = Vector2(300, 170)
 	player.reset_physics_interpolation()
 	for i: int in 6:
@@ -144,7 +144,7 @@ func _scene_coal_blast(take: String) -> void:
 	await _wait(0.5)
 	_record(take)
 	await _wait(0.2)
-	player.use_skill(blast.slot)
+	player.use_skill(0)
 	await _wait(1.8)
 	_stop()
 
@@ -153,8 +153,6 @@ func _scene_fire_parry(take: String) -> void:
 	var level: Node = await _room()
 	var player: Player = _player(level)
 	level.call(&"unlock_everything")
-	var parry: SkillData = SkillDB.get_skill(&"fire_parry")
-	_state.call(&"equip_skill", parry.slot, &"fire_parry")
 	_state.call(&"equip_weapon", load(WEAPONS[0]))
 	player.global_position = Vector2(300, 170)
 	player.reset_physics_interpolation()
@@ -166,7 +164,7 @@ func _scene_fire_parry(take: String) -> void:
 		if miner.state == Enemy.State.WINDUP and float(miner.call(&"_current_windup")) - float(miner.get(&"_state_time")) <= 0.1:
 			break
 		await get_tree().physics_frame
-	player.use_skill(parry.slot)
+	player.get_guard().press()
 	await _wait(1.6)
 	_stop()
 

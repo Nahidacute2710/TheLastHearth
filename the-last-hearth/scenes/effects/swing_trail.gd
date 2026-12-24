@@ -17,7 +17,9 @@ const STYLE_BY_WEAPON: Dictionary[StringName, Style] = {
 const HALF_ARC: Dictionary[Style, float] = {
 	Style.PICKAXE: 1.2, Style.CLEAVER: 1.1, Style.HAMMER: 1.35, Style.AXE: 2.8, Style.PLAIN: 1.0,
 }
-const SEGMENTS: int = 14
+const SEGMENTS: int = 18
+const WIDE_ARC: float = 215.0
+const THRUST_ARC: float = 70.0
 ## How long the trail lingers after the active part (the sweep itself takes the active time).
 const LINGER: float = 0.1
 
@@ -33,6 +35,7 @@ var _width: float = 4.0
 var _sweep: float = 0.1
 var _age: float = 0.0
 var _life: float = 0.0
+var _half: float = 0.0
 var _sign: float = 1.0
 var _color: Color = Color.WHITE
 
@@ -51,10 +54,17 @@ static func style_for(weapon: WeaponData) -> Style:
 
 ## Starts a trail: `reach` and `radius` of the hit circle, `active` seconds of the sweep.
 ## `step_index` alternates the sweep side; `power` 0..3 (charge level, finisher = 1).
-func play(weapon: WeaponData, reach: float, radius: float, active: float, step_index: int, power: int) -> void:
+func play(weapon: WeaponData, reach: float, radius: float, active: float, step_index: int, power: int, arc_degrees: float = 0.0) -> void:
 	style = style_for(weapon)
 	strength = power
 	tempered = weapon != null and GameState.is_weapon_tempered(weapon.id)
+	# D1: sweeps around Maren (and narrow thrusts) draw their own width instead of the weapon's.
+	_half = 0.0
+	if arc_degrees >= WIDE_ARC:
+		_half = deg_to_rad(minf(arc_degrees, 350.0) * 0.5)
+		reach = maxf(reach, radius * 0.75)
+	elif arc_degrees > 0.0 and arc_degrees <= THRUST_ARC:
+		_half = deg_to_rad(arc_degrees * 0.5)
 	_reach = reach
 	_sweep = maxf(active, 0.05)
 	_age = 0.0
@@ -182,7 +192,7 @@ func _temper_embers(radius: float) -> void:
 func _draw() -> void:
 	var sweep: float = clampf(_age / _sweep, 0.0, 1.0)
 	var fade: float = 1.0 if _age <= _sweep else clampf(1.0 - (_age - _sweep) / (_life - _sweep), 0.0, 1.0)
-	var half: float = HALF_ARC[style]
+	var half: float = _half if _half > 0.0 else HALF_ARC[style]
 	var head: float = lerpf(-half, half, ease(sweep, 0.5)) * _sign
 	var tail: float = -half * _sign
 	if style == Style.CLEAVER:
@@ -207,19 +217,20 @@ func _draw() -> void:
 func _arc(radius: float, from: float, to: float, width: float, color: Color) -> void:
 	if is_equal_approx(from, to):
 		return
-	var outer: PackedVector2Array = []
-	var inner: PackedVector2Array = []
+	# A strip of triangles by index: a polygon fails to triangulate when it (nearly) closes on itself.
+	var points: PackedVector2Array = []
 	var colors: PackedColorArray = []
+	var indices: PackedInt32Array = []
 	for i: int in SEGMENTS + 1:
 		var t: float = float(i) / SEGMENTS
 		var angle: float = lerpf(from, to, t)
 		var w: float = width * (0.2 + 0.8 * t)
-		outer.append(Vector2.from_angle(angle) * (radius + w * 0.5))
-		inner.append(Vector2.from_angle(angle) * maxf(radius - w * 0.5, 2.0))
-		colors.append(Color(color, color.a * t * t))
-	var points: PackedVector2Array = outer.duplicate()
-	var fill: PackedColorArray = colors.duplicate()
-	for i: int in range(SEGMENTS, -1, -1):
-		points.append(inner[i])
-		fill.append(colors[i])
-	draw_polygon(points, fill)
+		points.append(Vector2.from_angle(angle) * (radius + w * 0.5))
+		points.append(Vector2.from_angle(angle) * maxf(radius - w * 0.5, 2.0))
+		var shade: Color = Color(color, color.a * t * t)
+		colors.append(shade)
+		colors.append(shade)
+		if i > 0:
+			var at: int = i * 2
+			indices.append_array([at - 2, at - 1, at, at - 1, at + 1, at])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colors)

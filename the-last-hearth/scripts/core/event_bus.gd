@@ -14,6 +14,7 @@ signal level_changed(level_id: StringName)
 signal weapon_equipped(weapon: WeaponData)
 
 ## An enemy died (loot and quests listen to this).
+signal lunchbox_changed
 signal enemy_died(enemy_data: EnemyData, position: Vector2)
 
 ## Player health changed (HUD).
@@ -107,6 +108,8 @@ signal skill_slot_fading(slot: int, seconds: float)
 ## C6.4: Maren cannot use the skill in `slot` for `seconds`.
 signal skill_slot_forgotten(slot: int, seconds: float)
 ## C1: the Fire Altar in the tavern was used: open the skill panel.
+signal unblockable_struck
+signal parried(source: Node2D)
 signal skill_altar_requested
 ## C4.2: a floor altar offers whispers (BlessingPanel opens with `choices`; `altar_key` marks it used).
 signal blessing_altar_requested(altar_key: String, choices: Array[BlessingData])

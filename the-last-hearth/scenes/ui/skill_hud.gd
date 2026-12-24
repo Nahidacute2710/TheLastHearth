@@ -69,6 +69,8 @@ func _ready() -> void:
 		_fading[slot] = 0.0
 		_forgotten[slot] = seconds
 		queue_redraw())
+	EventBus.weapon_equipped.connect(func(_weapon: WeaponData) -> void: queue_redraw())
+	EventBus.lunchbox_changed.connect(queue_redraw)
 	warmth = GameState.get_warmth()
 	_on_level_changed(SceneRouter.current_level_id)
 
@@ -186,6 +188,33 @@ func _draw() -> void:
 		if skill != null:
 			_draw_slot(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), slot, skill)
 			index += 1
+	if GameState.second_weapon != null:
+		_draw_item_slot(index, GameState.second_weapon.icon, &"swap_weapon", "")
+		index += 1
+	if not GameState.lunchbox.is_empty():
+		_draw_item_slot(index, GameState.lunchbox[0].icon, &"lunch", "×%d" % GameState.lunchbox.size())
+
+
+## D1: the weapon on her back and the lunch box, after the skills.
+func _draw_item_slot(index: int, icon: Texture2D, action: StringName, count: String) -> void:
+	var at: Vector2 = SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0)
+	var rect: Rect2 = Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE))
+	draw_rect(rect.grow(1.0), OUTLINE_COLOR)
+	draw_rect(rect, SLOT_BG)
+	if icon != null:
+		draw_texture_rect(icon, Rect2(at + Vector2(2.0, 2.0), Vector2(16.0, 16.0)), false)
+	if count != "":
+		_draw_label(cost_rect(at), count)
+	_draw_label(key_rect(at), InputGlyphs.short_label(action))
+
+
+## What the item slots show (tests): ids of the weapon on her back and of the next dish.
+func get_item_slots() -> Dictionary:
+	return {
+		"second": GameState.second_weapon.id if visible and GameState.second_weapon != null else &"",
+		"lunch": GameState.lunchbox[0].id if visible and not GameState.lunchbox.is_empty() else &"",
+		"lunch_count": GameState.lunchbox.size() if visible else 0,
+	}
 
 
 func _draw_bar() -> void:

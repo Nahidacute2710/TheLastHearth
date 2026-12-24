@@ -37,7 +37,7 @@ func _use_altar(altar: Node2D) -> void:
 	await wait_physics(2)
 
 
-func test_fifteen_whispers_with_texts_and_a_starting_pool_of_five() -> void:
+func test_fifteen_whispers_with_texts_and_a_starting_pool_of_six() -> void:
 	await start_main()
 	var table: BlessingTable = RunModifiers.TABLE
 	check_eq(table.blessings.size(), 15, "15 whispers")
@@ -51,13 +51,13 @@ func test_fifteen_whispers_with_texts_and_a_starting_pool_of_five() -> void:
 			TranslationServer.set_locale("vi")
 			check(tr(key) != String(key), "%s has VI text" % key)
 	TranslationServer.set_locale("en")
-	check_eq(RunModifiers.pool().size(), 5, "five whispers from the start")
+	check_eq(RunModifiers.pool().size(), 6, "six whispers from the start (Returning Flame works on every parry, D1)")
 	_state().call("equip_weapon", load(PICKAXE))
 	GameState.world.set_flag(&"blueprint_kitchen_cleaver")
 	_state().call("craft_weapon", load(CLEAVER), true)
 	GameState.world.set_flag(&"miniboss_1_10")
 	var pool: Array[BlessingData] = RunModifiers.pool()
-	check_eq(pool.size(), 7, "forging the cleaver + the Overseer add Hidden Edge and Deep Crack")
+	check_eq(pool.size(), 8, "forging the cleaver + the Overseer add Hidden Edge and Deep Crack")
 	check(RunModifiers.fits_loadout(table.get_blessing(RunModifiers.HIDDEN_EDGE)), "Hidden Edge suits the carried cleaver")
 	check_eq(RunModifiers.weight(table.get_blessing(RunModifiers.HIDDEN_EDGE)), 6.0, "common ×2 when it fits")
 	check_eq(RunModifiers.weight(table.get_blessing(RunModifiers.SMOLDERING_COAL)), 3.0, "common")

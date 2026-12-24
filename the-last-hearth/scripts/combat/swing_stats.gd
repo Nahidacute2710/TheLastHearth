@@ -14,7 +14,7 @@ static func step_damage(weapon: WeaponData, step: AttackStep, charge_level: int,
 	return damage
 
 
-## Armoured flinch of the step plus the hammer's armor break / stun at `charge_level` (null = none).
+## Armoured flinch of the step plus the hammer's armor break / stun at `charge_level` , and which weapon it was.
 static func step_effects(weapon: WeaponData, step: AttackStep, charge_level: int) -> HitEffects:
 	var effects: HitEffects = HitEffects.new()
 	effects.armored_flinch = step.armored_flinch
@@ -22,7 +22,11 @@ static func step_effects(weapon: WeaponData, step: AttackStep, charge_level: int
 		effects.armor_break = weapon.charge_armor_break[charge_level - 1]
 	if charge_level > 0 and charge_level <= weapon.charge_stun.size():
 		effects.stun = weapon.charge_stun[charge_level - 1]
-	return null if effects.is_empty() else effects
+	effects.armor_break = maxf(effects.armor_break, step.armor_break)
+	effects.stun = maxf(effects.stun, step.stun)
+	effects.crack = step.crack
+	effects.weapon_id = weapon.id
+	return effects
 
 
 ## True when `attacker_at` is inside the weapon's backstab cone behind an unarmoured `enemy`.

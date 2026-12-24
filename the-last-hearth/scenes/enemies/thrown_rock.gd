@@ -5,6 +5,8 @@ extends Node2D
 ## it hits, or after projectile_range.
 
 const WORLD_MASK: int = 1
+const REFLECT_SPEED: float = 1.5
+const REFLECT_RANGE: float = 260.0
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 0.0
@@ -58,6 +60,24 @@ func _physics_process(delta: float) -> void:
 func shoot_down() -> void:
 	EventBus.sfx_requested.emit(&"ore_break")
 	_break()
+
+
+## D1: turned by a parry: flies back at whoever threw it (else the way Maren faces) and hurts them.
+func reflect(by: Node2D, facing: Vector2, damage: int) -> void:
+	var thrower: Node2D = get_meta(&"thrower") as Node2D if has_meta(&"thrower") and is_instance_valid(get_meta(&"thrower")) else null
+	direction = global_position.direction_to(thrower.global_position + Vector2(0, -6)) if thrower != null else facing
+	speed *= REFLECT_SPEED
+	distance_left = REFLECT_RANGE
+	remove_from_group(&"enemy_projectile")
+	_hitbox.collision_mask = CombatArea.ENEMY_HURTBOX_MASK
+	_hitbox.damage = damage
+	_hitbox.attacker = by
+	var effects: HitEffects = HitEffects.new()
+	effects.crack = PlayerGuard.PARRY_CRACK
+	effects.trick = &"reflect"
+	_hitbox.effects = effects
+	_hitbox.deactivate()
+	_hitbox.activate.call_deferred(REFLECT_RANGE / maxf(speed, 1.0) + 0.1)
 
 
 func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:

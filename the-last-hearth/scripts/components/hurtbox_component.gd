@@ -5,7 +5,7 @@ extends Area2D
 ## Invulnerability (hurt i-frames, dodge) turns the hurtbox off so hitboxes cannot see it.
 
 signal hurt(damage: int, knockback: Vector2, source: Node2D)
-## C1: status of the hit (armor break, stun...), emitted just before `hurt` when the hit has any.
+## C1: status of the hit (armor break, stun...), emitted just before `hurt` when the hit carries any.
 signal effects_received(effects: HitEffects, source: Node2D)
 ## C1: a hit reached it during an evading invulnerability (a dodge): a near miss.
 signal evaded(source: Node2D)
@@ -26,6 +26,10 @@ var debug_invulnerable: bool = false
 ## C1: optional parry, `func(damage, knockback, source, effects) -> bool`; true = the hit is
 ## stopped (no damage, not landed). Set by the "Đỡ Lửa" skill during its window.
 var guard: Callable = Callable()
+
+## D1: optional guard that may lower the damage, `func(damage, knockback, source, effects) -> int`:
+## the damage left, or -1 when the hit is stopped whole (PlayerGuard).
+var block: Callable = Callable()
 
 var _evading: bool = false
 
@@ -49,7 +53,11 @@ func receive_hit(damage: int, knockback: Vector2, source: Node2D, effects: HitEf
 		return false
 	if guard.is_valid() and bool(guard.call(damage, knockback, source, effects)):
 		return false
-	if effects != null and not effects.is_empty():
+	if block.is_valid():
+		damage = int(block.call(damage, knockback, source, effects))
+		if damage < 0:
+			return false
+	if effects != null:
 		effects_received.emit(effects, source)
 	if health != null:
 		health.take_damage(damage)

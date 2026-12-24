@@ -65,7 +65,7 @@ func _refresh() -> void:
 		if not _sprites.has(weapon.id):
 			continue
 		var sprite: Sprite2D = _sprites[weapon.id]
-		sprite.visible = GameState.equipped_weapon != weapon
+		sprite.visible = GameState.equipped_weapon != weapon and GameState.second_weapon != weapon
 		sprite.modulate = Color.WHITE if GameState.owns_weapon(weapon.id) else NOT_OWNED_TINT
 	_interactable.prompt_key = &"PROMPT_TAKE_PICKAXE" if _takes_free_weapon() else &"PROMPT_WEAPON_RACK"
 

@@ -10,4 +10,3 @@ whisper_key = &"BLESSING_RETURNING_FLAME_WHISPER"
 description_key = &"BLESSING_RETURNING_FLAME_DESC"
 rarity = 1
 tags = Array[StringName]([&"fire_parry"])
-unlock = "skill:fire_parry"

@@ -105,7 +105,7 @@ func test_knife_recall_dodge_weapon_change_and_freed_target() -> void:
 	await wait(0.15)
 	miner.queue_free()  # BUG-002: an enemy the knife already hit is freed mid-flight
 	await wait_physics(2)
-	check(_attack().can_dodge(), "Maren can dodge while the knife flies")
+	check(_attack().can_guard(), "Maren can guard and dodge while the knife flies")
 	_attack().cancel_for_dodge()
 	check(_knife(special) != null, "a dodge does not recall the knife")
 	body.use_special(Vector2.RIGHT)
@@ -179,7 +179,7 @@ func test_axe_spin_hits_around_slows_and_staggers_on_release() -> void:
 	var special: WeaponSpecial = _attack().get_special()
 	check(body.use_special(Vector2.RIGHT), "spin starts")
 	check(is_equal_approx(_attack().get_move_factor(), 0.4), "slow walk while spinning")
-	check(not _attack().can_dodge(), "no dodge while spinning")
+	check(not _attack().can_guard(), "no guard while spinning (a dodge cancels it, D1)")
 	await wait(0.8)
 	check(special.get("ticks") as int >= 3, "a hit every 0.25 s")
 	check(_hp(miner) <= 3, "the miner behind is hit again and again")

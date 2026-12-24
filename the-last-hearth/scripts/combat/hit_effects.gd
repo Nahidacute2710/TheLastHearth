@@ -11,6 +11,18 @@ var stun: float = 0.0
 ## Seconds an armoured target flinches anyway (interrupts its attack, no stun).
 var armored_flinch: float = 0.0
 
+## D1: extra crack, on top of the crack from damage (COMBAT_V2.md §3.1).
+var crack: float = 0.0
+## D1: how the opening was made (&"parry", &"backstab", &"dodge_hit"...): repeated tricks wear off.
+var trick: StringName = &""
+## D1: weapon that landed it (EnemyData.weak_to), &"" for skills.
+var weapon_id: StringName = &""
+## D1: seconds the target burns.
+var burn: float = 0.0
+## D1, hits on Maren: a guard does not stop it (violet warning).
+var unblockable: bool = false
+
 
 func is_empty() -> bool:
-	return armor_break <= 0.0 and stun <= 0.0 and armored_flinch <= 0.0
+	return armor_break <= 0.0 and stun <= 0.0 and armored_flinch <= 0.0 \
+			and crack <= 0.0 and burn <= 0.0

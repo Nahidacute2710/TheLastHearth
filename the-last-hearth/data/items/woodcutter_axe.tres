@@ -34,6 +34,7 @@ combo_damage = 1
 
 [sub_resource type="Resource" id="Step_1"]
 script = ExtResource("8_step")
+lunge = 8.0
 startup = 0.12
 active = 0.1
 recovery = 0.16
@@ -46,6 +47,7 @@ sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_2"]
 script = ExtResource("8_step")
+lunge = 9.0
 startup = 0.12
 active = 0.1
 recovery = 0.16
@@ -58,6 +60,7 @@ sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_3"]
 script = ExtResource("8_step")
+lunge = 12.0
 startup = 0.16
 active = 0.12
 recovery = 0.28
@@ -69,6 +72,49 @@ arc_degrees = 200.0
 sfx = &"axe_combo"
 finisher = true
 
+[sub_resource type="Resource" id="Open_Dodge"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.12
+recovery = 0.18
+reach = 9.0
+hit_radius = 22.0
+damage_bonus = 0
+knockback = 120.0
+arc_degrees = 220.0
+lunge = 8.0
+crack = 14.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Open_Parry"]
+script = ExtResource("8_step")
+startup = 0.08
+active = 0.1
+recovery = 0.2
+reach = 15.0
+hit_radius = 14.0
+damage_bonus = 2
+knockback = 90.0
+arc_degrees = 120.0
+lunge = 10.0
+crack = 30.0
+opens_finisher = true
+sfx = &"axe_combo"
+
+[sub_resource type="Resource" id="Open_Swap"]
+script = ExtResource("8_step")
+startup = 0.05
+active = 0.14
+recovery = 0.2
+reach = 0.0
+hit_radius = 26.0
+damage_bonus = 1
+knockback = 200.0
+arc_degrees = 360.0
+lunge = 0.0
+crack = 14.0
+sfx = &"axe_combo"
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_axe"
@@ -77,7 +123,7 @@ blueprint_flag = &"blueprint_woodcutter_axe"
 damage = 2
 hit_stop_time = 0.05
 swing_tint = Color(0.75, 1, 0.7, 1)
-swing_move_factor = 0.4
+swing_move_factor = 0.45
 rhythm_min = 0.3
 rhythm_max = 0.8
 eager_penalty = 0.1
@@ -97,3 +143,6 @@ max_stack = 1
 requires_area = &"ash_forest"
 description_key = &"WEAPON_WOODCUTTER_AXE_DESC"
 upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResource("Upgrade_2"), SubResource("Upgrade_3")])
+dodge_step = SubResource("Open_Dodge")
+parry_step = SubResource("Open_Parry")
+swap_step = SubResource("Open_Swap")

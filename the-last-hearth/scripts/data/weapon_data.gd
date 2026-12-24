@@ -13,7 +13,7 @@ extends ItemData
 ## Colour of the swing arc, so each weapon reads differently.
 @export var swing_tint: Color = Color.WHITE
 ## Movement speed multiplier during a step (startup to recovery).
-@export var swing_move_factor: float = 0.4
+@export var swing_move_factor: float = 0.45
 ## Sound when it lands on flesh, and on an enemy whose super armour holds (P1 hit feel).
 @export var hit_sfx: StringName = &"hit"
 @export var armored_hit_sfx: StringName = &"hit"
@@ -44,6 +44,13 @@ extends ItemData
 
 ## C1: Warmth gained per creature a normal hit lands on 🧪 (4; the twice-as-fast cleaver 2).
 @export var warmth_per_hit: int = 4
+
+@export_group("Openings (D1)")
+## Blow used instead of the combo's first step right after a dodge, after a parry, and when this
+## weapon is swapped in during a combo.
+@export var dodge_step: AttackStep = null
+@export var parry_step: AttackStep = null
+@export var swap_step: AttackStep = null
 
 @export_group("Backstab")
 ## Hits on an unarmoured enemy from behind (inside a cone of backstab_cone degrees around its back)
@@ -77,8 +84,6 @@ extends ItemData
 @export var special_buffer: float = 0.2
 
 @export_group("Dodge")
-## The dodge also cancels a step's startup (Kitchen Cleaver); every weapon's dodge cancels recovery.
-@export var dodge_cancels_startup: bool = false
 ## Multiplies the dodge distance / cooldown while this weapon is carried.
 @export var dodge_distance_factor: float = 1.0
 @export var dodge_cooldown_factor: float = 1.0

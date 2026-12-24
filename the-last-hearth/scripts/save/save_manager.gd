@@ -319,6 +319,10 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.has("owned_weapons") and not state["owned_weapons"] is Array:
 		return false
+	if state.has("lunchbox") and not state["lunchbox"] is Array:
+		return false
+	if state.has("second_weapon") and not state["second_weapon"] is String:
+		return false
 	if state.has("foreman_defeated") and not state["foreman_defeated"] is bool:
 		return false
 	if state.has("antler_defeated") and not state["antler_defeated"] is bool:

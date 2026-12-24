@@ -11,6 +11,8 @@ extends Node2D
 signal attack_landed(hurtbox: HurtboxComponent)
 ## C1: a creature (not an ore vein or a trunk) was hit; `by_special` for the weapon special (Warmth).
 signal creature_hit(hurtbox: HurtboxComponent, by_special: bool)
+## D1: a blow steps forward `distance` px over `seconds` (the player body moves itself).
+signal lunged(direction: Vector2, distance: float, seconds: float)
 
 enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
 
@@ -28,6 +30,19 @@ const SHAKE_CHARGE_3: float = 0.8
 const CRIT_NUMBER_SIZE: int = 16
 const CRIT_NUMBER_OFFSET: Vector2 = Vector2(0, -20)
 const CritFlash: GDScript = preload("res://scenes/effects/crit_flash.gd")
+## D1: Maren keeps turning toward the aim while a blow winds up (rad/s) 🧪.
+const TURN_SPEED: float = 14.0
+## Gap between the hits of a flurry (AttackStep.repeats).
+const REPEAT_GAP: float = 0.05
+const LUNGE_TIME_MIN: float = 0.08
+const LUNGE_TIME_MAX: float = 0.2
+## Openings: which blow replaces the combo's first step.
+const OPEN_DODGE: StringName = &"dodge_hit"
+const OPEN_PARRY: StringName = &"parry_hit"
+const OPEN_SWAP: StringName = &"swap_hit"
+## A swap this soon after a combo blow links; the link blow waits this long 🧪.
+const SWAP_LINK: float = 0.5
+const SWAP_FOLLOW_UP: float = 0.6
 const SPECIALS: Dictionary[StringName, String] = {
 	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
 	&"knife_throw": "res://scenes/characters/specials/knife_throw_special.gd",
@@ -52,6 +67,14 @@ var last_backstabs: int = 0
 ## Rolls critical hits; tests can seed it.
 var crit_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+## True for presses from the player's input: the blow follows the aim until it goes out.
+var track_aim: bool = false
+## Opening used by the last step (OPEN_*), &"" for a normal one.
+var last_opening: StringName = &""
+
+var _openings: Dictionary[StringName, float] = {}
+var _repeats_left: int = 0
+var _finisher_next: bool = false
 var _phase: Phase = Phase.IDLE
 var _phase_left: float = 0.0
 var _step: AttackStep = null
@@ -71,6 +94,8 @@ var _attack_held: bool = false
 var _charge: HammerCharge = HammerCharge.new()
 var _special: WeaponSpecial = null
 var _special_weapon: StringName = &""
+## D1: cooldown left of the special of the weapon on her back.
+var _special_cooldowns: Dictionary[StringName, float] = {}
 var _backstabbed: Array[HurtboxComponent] = []
 var _arc_left: float = 0.0
 var _weapon_id: StringName = &""
@@ -100,6 +125,10 @@ func _physics_process(delta: float) -> void:
 	_check_weapon(weapon)
 	_since_active_end += delta
 	_since_step_start += delta
+	for id: StringName in _special_cooldowns:
+		_special_cooldowns[id] = maxf(_special_cooldowns[id] - delta * GameState.blessings.special_cooldown_speed(), 0.0)
+	for opening: StringName in _openings:
+		_openings[opening] -= delta
 	if _special_buffer_left >= 0.0:
 		_special_buffer_left -= delta
 	if _arc_left > 0.0:
@@ -115,6 +144,8 @@ func _physics_process(delta: float) -> void:
 	elif _phase == Phase.IDLE and _attack_held and weapon != null and weapon.hold_repeats:
 		press_attack(_aim_direction())
 	if _phase == Phase.STARTUP:
+		if track_aim and aim_provider.is_valid():
+			rotation = rotate_toward(rotation, _aim_direction().angle(), TURN_SPEED * delta)
 		queue_redraw()
 
 
@@ -126,7 +157,7 @@ func press_attack(direction: Vector2) -> bool:
 	_check_weapon(weapon)
 	if weapon == null or weapon.combo.is_empty() or (_special != null and _special.blocks_attack()):
 		return false
-	if weapon.can_charge():
+	if weapon.can_charge() and (_phase != Phase.IDLE or _open_step(weapon) == null):
 		return begin_charge()
 	if _phase != Phase.IDLE:
 		_buffered = true
@@ -136,10 +167,45 @@ func press_attack(direction: Vector2) -> bool:
 	return _start_next(weapon, direction, _since_step_start)
 
 
+## D1: for `seconds` the next blow is the weapon's `opening` blow (after a dodge, parry or swap).
+func open_follow_up(opening: StringName, seconds: float) -> void:
+	_openings[opening] = seconds
+
+
+func has_opening(opening: StringName) -> bool:
+	return _openings.get(opening, 0.0) > 0.0
+
+
+## True shortly after a combo blow landed or while one runs (a swap then links, §2.4).
+func in_combo(window: float) -> bool:
+	return _phase != Phase.IDLE or _since_active_end <= window
+
+
+## The weapon in hand just changed (Player.swap_weapon): mid-combo, its first blow is the link blow.
+func on_swapped(linked: bool) -> void:
+	_check_weapon(GameState.get_active_weapon())
+	_openings.erase(OPEN_DODGE)
+	_openings.erase(OPEN_PARRY)
+	if linked:
+		open_follow_up(OPEN_SWAP, SWAP_FOLLOW_UP)
+
+
+## The blow the best open window gives, or null.
+func _open_step(weapon: WeaponData) -> AttackStep:
+	if has_opening(OPEN_PARRY) and weapon.parry_step != null:
+		return weapon.parry_step
+	if has_opening(OPEN_SWAP) and weapon.swap_step != null:
+		return weapon.swap_step
+	if has_opening(OPEN_DODGE) and weapon.dodge_step != null:
+		return weapon.dodge_step
+	return null
+
+
 ## One press that is never buffered (tests, debug): true when a step (or the charge) started now.
 func attack_towards(direction: Vector2) -> bool:
 	if _phase != Phase.IDLE:
 		return false
+	track_aim = false
 	var started: bool = press_attack(direction)
 	_attack_held = false
 	return started
@@ -266,17 +332,9 @@ func get_move_factor() -> float:
 	return weapon.swing_move_factor if _phase != Phase.IDLE else 1.0
 
 
-## True when a dodge may start now (it cancels recovery; the cleaver's also cancels startup).
-func can_dodge() -> bool:
-	var weapon: WeaponData = GameState.get_active_weapon()
-	if _special != null and not _special.can_dodge():
-		return false
-	match _phase:
-		Phase.ACTIVE:
-			return false
-		Phase.STARTUP:
-			return weapon != null and weapon.dodge_cancels_startup
-	return true
+## True when a guard or a skill may start: anything but a blow that is landing right now.
+func can_guard() -> bool:
+	return _phase != Phase.ACTIVE and (_special == null or not _special.is_busy())
 
 
 func cancel_for_dodge() -> void:
@@ -352,6 +410,20 @@ func strike(direction: Vector2, reach: float, radius: float, damage: int, knockb
 
 
 func _start_next(weapon: WeaponData, direction: Vector2, since_start: float) -> bool:
+	var opening: AttackStep = _open_step(weapon)
+	if opening != null:
+		last_opening = OPEN_PARRY if opening == weapon.parry_step else (OPEN_SWAP if opening == weapon.swap_step else OPEN_DODGE)
+		_openings.clear()
+		_eager = false
+		_start_step(weapon, opening, -1, direction, 0)
+		_finisher_next = opening.opens_finisher
+		return true
+	last_opening = &""
+	if _finisher_next:
+		_finisher_next = false
+		_eager = false
+		_start_step(weapon, weapon.combo[-1], weapon.combo.size() - 1, direction, 0)
+		return true
 	var index: int = 0
 	var penalty: bool = false
 	if weapon.rhythm_max > 0.0:
@@ -375,6 +447,12 @@ func _start_step(weapon: WeaponData, step: AttackStep, index: int, direction: Ve
 	_step_charge_level = charge_level
 	_since_step_start = 0.0
 	_buffered = false
+	_repeats_left = step.repeats - 1
+	if charge_level > 0:
+		last_opening = &""
+	if step.lunge > 0.0:
+		var seconds: float = clampf((step.startup + step.active) * weapon.timing_factor, LUNGE_TIME_MIN, LUNGE_TIME_MAX)
+		lunged.emit(Vector2.RIGHT.rotated(rotation), step.lunge, seconds)
 	_phase = Phase.STARTUP
 	_phase_left = step.startup * weapon.timing_factor
 	if _phase_left <= 0.0:
@@ -392,6 +470,11 @@ func _advance_phase() -> void:
 			_phase = Phase.ACTIVE
 			_phase_left = _step.active * weapon.timing_factor
 			_go_active(weapon)
+		Phase.ACTIVE when _repeats_left > 0:
+			_repeats_left -= 1
+			_hitbox.deactivate()
+			_phase = Phase.STARTUP
+			_phase_left = REPEAT_GAP
 		Phase.ACTIVE:
 			_phase = Phase.RECOVERY
 			_since_active_end = 0.0
@@ -433,7 +516,7 @@ func _go_active(weapon: WeaponData) -> void:
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
 	_hitbox.position = Vector2(step.reach, 0.0)
 	var damage: int = SwingStats.step_damage(weapon, step, _step_charge_level, GameState.get_food_damage_bonus())
-	last_swing_crit = weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
+	last_swing_crit = step.always_crit or weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
 	if last_swing_crit:
 		damage = roundi(damage * weapon.crit_multiplier)
 	_hitbox.damage = damage
@@ -441,6 +524,7 @@ func _go_active(weapon: WeaponData) -> void:
 	_hitbox.mining_damage = weapon.mining_damage + step.mining_bonus + GameState.blessings.mining_bonus()
 	_hitbox.chopping_damage = weapon.get_chopping_damage() + step.mining_bonus
 	_hitbox.effects = SwingStats.step_effects(weapon, step, _step_charge_level)
+	_hitbox.effects.trick = last_opening
 	_backstabbed.clear()
 	last_backstabs = 0
 	last_swing_charged = _step_charge_level > 0
@@ -459,7 +543,7 @@ func _go_active(weapon: WeaponData) -> void:
 	_show_arc(step.reach, _hitbox.scale, tint, _phase_left + 0.04)
 	if Vfx.enabled():
 		var power: int = _step_charge_level if _step_charge_level > 0 else (1 if step.finisher else 0)
-		_trail.play(weapon, step.reach, radius, _phase_left, maxi(_step_index, 0), power)
+		_trail.play(weapon, step.reach, radius, _phase_left, maxi(_step_index, 0), power, step.arc_degrees)
 	EventBus.sfx_requested.emit(step.sfx)
 
 
@@ -503,6 +587,7 @@ func _sync_special(weapon: WeaponData) -> void:
 		return
 	if _special != null:
 		_special.cancel()
+		_special_cooldowns[_special_weapon] = _special.cooldown_left
 		_special.queue_free()
 		_special = null
 	_special_weapon = wanted
@@ -512,6 +597,7 @@ func _sync_special(weapon: WeaponData) -> void:
 	_special.attack = self
 	_special.weapon = weapon
 	_special.name = "Special"
+	_special.cooldown_left = _special_cooldowns.get(wanted, 0.0)
 	add_child(_special)
 
 

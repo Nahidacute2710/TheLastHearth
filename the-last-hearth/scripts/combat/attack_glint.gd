@@ -16,10 +16,16 @@ const HALO_COLOR: Color = Color(1.0, 0.97, 0.85, 0.45)
 const REDUCED_RING_COLOR: Color = Color(1.0, 0.8, 0.3)
 const REDUCED_STAR_COLOR: Color = Color(0.95, 0.88, 0.7)
 
+const UNBLOCKABLE_COLOR: Color = Color(1.0, 0.35, 0.85)
+const SKULL_AT: Vector2 = Vector2(0, -15)
+
 const GLINT_ART: String = "res://assets/effects/vfx_attack_glint_%d.png"
 
 ## Times flashed (tests).
 var flashes: int = 0
+
+## The last flash warned of an unblockable blow.
+var violet: bool = false
 
 var _left: float = 0.0
 
@@ -30,8 +36,10 @@ func _ready() -> void:
 	visible = false
 
 
-func flash() -> void:
+## `unblockable` (D1): violet star with a struck-out skull above it: a guard will not hold this one.
+func flash(unblockable: bool = false) -> void:
 	flashes += 1
+	violet = unblockable
 	_left = SHOW_TIME
 	visible = true
 	queue_redraw()
@@ -55,6 +63,9 @@ func _draw() -> void:
 	# Pulses once: full size at the flash, a touch smaller as the hit comes.
 	var scale_now: float = lerpf(0.8, 1.0, clampf(_left / SHOW_TIME, 0.0, 1.0))
 	var size: float = SIZE * scale_now
+	if violet:
+		_draw_unblockable(size)
+		return
 	if GameSettings.flashes_reduced:
 		draw_arc(Vector2.ZERO, size * 0.9, 0.0, TAU, 20, REDUCED_RING_COLOR, 1.5)
 		draw_line(Vector2(-size * 0.6, 0), Vector2(size * 0.6, 0), REDUCED_STAR_COLOR, 1.0)
@@ -71,3 +82,24 @@ func _draw() -> void:
 	draw_line(Vector2(-d, -d), Vector2(d, d), COLOR, 1.0)
 	draw_line(Vector2(-d, d), Vector2(d, -d), COLOR, 1.0)
 	draw_rect(Rect2(-1.5, -1.5, 3, 3), COLOR)
+
+
+func _draw_unblockable(size: float) -> void:
+	var color: Color = UNBLOCKABLE_COLOR
+	if not GameSettings.flashes_reduced and Vfx.enabled():
+		color = Vfx.glow(UNBLOCKABLE_COLOR, 1.6)
+	draw_arc(Vector2.ZERO, size * 1.1, 0.0, TAU, 20, color, 2.0)
+	draw_line(Vector2(-size, 0), Vector2(size, 0), color, 2.0)
+	draw_line(Vector2(0, -size), Vector2(0, size), color, 2.0)
+	draw_skull(self, SKULL_AT, color)
+
+
+## A small skull struck out: the shape that means "do not guard", apart from the colour.
+static func draw_skull(item: CanvasItem, at: Vector2, color: Color) -> void:
+	item.draw_circle(at, 7.5, Color(0.08, 0.03, 0.08, 0.85))
+	item.draw_circle(at + Vector2(0, -1), 4.0, Color(0.96, 0.92, 0.95))
+	item.draw_rect(Rect2(at + Vector2(-2, 2), Vector2(4, 3)), Color(0.96, 0.92, 0.95))
+	item.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(2, 2)), Color(0.15, 0.05, 0.15))
+	item.draw_rect(Rect2(at + Vector2(1, -2), Vector2(2, 2)), Color(0.15, 0.05, 0.15))
+	item.draw_arc(at, 7.5, 0.0, TAU, 20, color, 1.5)
+	item.draw_line(at + Vector2(-5.3, 5.3), at + Vector2(5.3, -5.3), color, 2.0)
