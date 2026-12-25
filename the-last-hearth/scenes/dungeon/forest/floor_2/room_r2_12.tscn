@@ -5,7 +5,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="3_hollow_root"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="4_ash_wisp"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/stairs.gd" id="6_stairs"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="6_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="7_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/stairs.gd" id="8_stairs"]
 
 [node name="ForestRoom_R2-12" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -37,9 +39,13 @@ position = Vector2(328, 140)
 [node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(104, 220)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("6_pickup")]
+position = Vector2(424, 136)
+item = ExtResource("7_cave_mushroom")
+
 [node name="Stairs1" type="StaticBody2D" parent="Entities"]
 position = Vector2(472, 236)
-script = ExtResource("6_stairs")
+script = ExtResource("8_stairs")
 level_id = &"forest"
 target_floor = 3
 target_spawn = &"entrance"

@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="4_ash_wisp"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="5_ash_trunk"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="6_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="7_gas_vein"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="7_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="8_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="9_gas_vein"]
 
 [node name="ForestRoom_R1-09" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -38,7 +40,11 @@ position = Vector2(136, 140)
 [node name="Lantern1" parent="Entities" instance=ExtResource("6_lantern")]
 position = Vector2(232, 92)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("7_pickup")]
+position = Vector2(408, 136)
+item = ExtResource("8_cave_mushroom")
+
 [node name="Trap1_gas" type="Node2D" parent="Entities"]
 position = Vector2(296, 188)
-script = ExtResource("7_gas_vein")
+script = ExtResource("9_gas_vein")
 look = &"spore"

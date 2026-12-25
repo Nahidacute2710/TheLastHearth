@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="3_ash_wisp"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="4_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="6_chest"]
-[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="7_ash_wood"]
-[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="8_night_berry"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="6_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="7_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="8_chest"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="9_ash_wood"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="10_night_berry"]
 
 [node name="ForestRoom_R3-09" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -36,9 +38,21 @@ position = Vector2(216, 220)
 [node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(152, 188)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("6_pickup")]
+position = Vector2(280, 232)
+item = ExtResource("7_cave_mushroom")
+
+[node name="Mushroom2" parent="Entities" instance=ExtResource("6_pickup")]
+position = Vector2(360, 168)
+item = ExtResource("7_cave_mushroom")
+
+[node name="Mushroom3" parent="Entities" instance=ExtResource("6_pickup")]
+position = Vector2(408, 248)
+item = ExtResource("7_cave_mushroom")
+
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(424, 156)
-script = ExtResource("6_chest")
-items = [ExtResource("7_ash_wood"), ExtResource("8_night_berry")]
+script = ExtResource("8_chest")
+items = [ExtResource("9_ash_wood"), ExtResource("10_night_berry")]
 counts = PackedInt32Array(4, 3)
 flag_id = &"chest_r3_09_1"

@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_forest_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="3_ash_trunk"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/silent_altar.gd" id="4_silent_altar"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="4_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="5_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/silent_altar.gd" id="6_silent_altar"]
 
 [node name="ForestRoom_R1-07" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -26,6 +28,10 @@ tile_set = ExtResource("2_forest_placeholder_tileset")
 [node name="Trunk1" parent="Entities" instance=ExtResource("3_ash_trunk")]
 position = Vector2(440, 268)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("4_pickup")]
+position = Vector2(216, 184)
+item = ExtResource("5_cave_mushroom")
+
 [node name="Altar1" type="StaticBody2D" parent="Entities"]
 position = Vector2(328, 124)
-script = ExtResource("4_silent_altar")
+script = ExtResource("6_silent_altar")

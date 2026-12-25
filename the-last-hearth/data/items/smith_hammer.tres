@@ -51,6 +51,8 @@ damage_bonus = 0
 knockback = 300.0
 arc_degrees = 140.0
 sfx = &"swing_heavy"
+crack = 8.0
+armored_flinch = 0.3
 
 [sub_resource type="Resource" id="Charge_1"]
 script = ExtResource("8_step")
@@ -64,6 +66,7 @@ damage_bonus = 2
 knockback = 380.0
 arc_degrees = 150.0
 sfx = &"swing_heavy"
+crack = 12.0
 
 [sub_resource type="Resource" id="Charge_2"]
 script = ExtResource("8_step")
@@ -78,6 +81,7 @@ knockback = 450.0
 arc_degrees = 160.0
 mining_bonus = 20
 sfx = &"swing_heavy"
+crack = 20.0
 
 [sub_resource type="Resource" id="Charge_3"]
 script = ExtResource("8_step")
@@ -93,6 +97,7 @@ arc_degrees = 180.0
 mining_bonus = 20
 sfx = &"swing_heavy"
 finisher = true
+crack = 35.0
 
 [sub_resource type="Resource" id="Open_Dodge"]
 script = ExtResource("8_step")
@@ -201,6 +206,8 @@ damage_bonus = 0
 knockback = 260.0
 arc_degrees = 140.0
 sfx = &"swing_heavy"
+crack = 8.0
+armored_flinch = 0.3
 
 [sub_resource type="Resource" id="Step_3"]
 script = ExtResource("8_step")
@@ -215,6 +222,10 @@ knockback = 360.0
 arc_degrees = 140.0
 sfx = &"swing_heavy"
 finisher = true
+crack = 18.0
+armored_flinch = 0.4
+armor_break = 1.5
+trace = &"crack"
 
 [resource]
 script = ExtResource("1_script")
@@ -233,6 +244,9 @@ charge_move_factor = 0.35
 charge_auto_release = 2.4
 special_id = &"ground_slam"
 special_cooldown = 5.0
+quake_radius = 40.0
+quake_damage = 2
+quake_crack = 12.0
 mining_damage = 3
 combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
 charge_steps = Array[ExtResource("8_step")]([SubResource("Charge_1"), SubResource("Charge_2"), SubResource("Charge_3")])

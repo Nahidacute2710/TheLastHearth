@@ -186,6 +186,7 @@ swing_move_factor = 0.45
 chain_window = 0.45
 special_id = &"armor_break"
 special_cooldown = 5.0
+armor_crack_factor = 2.4
 mining_damage = 2
 combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
 price = 0

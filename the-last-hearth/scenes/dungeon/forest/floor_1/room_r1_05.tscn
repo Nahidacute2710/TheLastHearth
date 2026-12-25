@@ -6,10 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="4_ash_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="5_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="6_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="7_chest"]
-[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="8_ember_coal"]
-[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="9_night_berry"]
-[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="10_powder_keg"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="7_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="8_chest"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="9_ember_coal"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="10_night_berry"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="11_powder_keg"]
 
 [node name="ForestRoom_R1-05" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -41,13 +42,16 @@ position = Vector2(536, 236)
 [node name="Lantern1" parent="Entities" instance=ExtResource("6_lantern")]
 position = Vector2(376, 76)
 
+[node name="Trunk1" parent="Entities" instance=ExtResource("7_ash_trunk")]
+position = Vector2(152, 156)
+
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(536, 140)
-script = ExtResource("7_chest")
-items = [ExtResource("8_ember_coal"), ExtResource("9_night_berry")]
+script = ExtResource("8_chest")
+items = [ExtResource("9_ember_coal"), ExtResource("10_night_berry")]
 counts = PackedInt32Array(3, 2)
 flag_id = &"chest_r1_05_1"
 
 [node name="Trap1_keg" type="Node2D" parent="Entities"]
 position = Vector2(328, 252)
-script = ExtResource("10_powder_keg")
+script = ExtResource("11_powder_keg")

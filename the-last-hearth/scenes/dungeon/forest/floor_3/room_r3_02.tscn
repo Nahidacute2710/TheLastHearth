@@ -7,7 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="5_ash_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="6_ash_trunk"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="7_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/guild_carving.gd" id="8_guild_carving"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="8_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="9_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/guild_carving.gd" id="10_guild_carving"]
 
 [node name="ForestRoom_R3-02" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -50,8 +52,12 @@ position = Vector2(120, 156)
 [node name="Lantern1" parent="Entities" instance=ExtResource("7_lantern")]
 position = Vector2(136, 220)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("8_pickup")]
+position = Vector2(488, 136)
+item = ExtResource("9_cave_mushroom")
+
 [node name="Carving1" type="StaticBody2D" parent="Entities"]
 position = Vector2(504, 124)
-script = ExtResource("8_guild_carving")
+script = ExtResource("10_guild_carving")
 flag_id = &"doc_hearthkeeper_carving_2"
 text_key = &"DOC_HEARTHKEEPER_CARVING_2"

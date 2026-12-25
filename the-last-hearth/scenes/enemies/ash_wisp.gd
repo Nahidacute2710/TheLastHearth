@@ -107,7 +107,10 @@ func _blink_behind() -> void:
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = 6.0
 	var spot: Vector2 = target.global_position + global_position.direction_to(target.global_position) * BEHIND
-	if SummonSpot.is_free(get_world_2d().direct_space_state, spot, circle):
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	# BUG-023: never through a wall. Behind it nobody could reach the wisp again.
+	var way: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(target.global_position, spot, WORLD_MASK)
+	if space.intersect_ray(way).is_empty() and SummonSpot.is_free(space, spot, circle):
 		global_position = spot
 		reset_physics_interpolation()
 	SkillFx.sparks(get_parent(), global_position + Vector2(0, -8), Vector2.UP, 6, 60.0)

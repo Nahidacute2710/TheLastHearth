@@ -4,9 +4,11 @@
 [ext_resource type="TileSet" path="res://resources/tilesets/forest_placeholder_tileset.tres" id="2_forest_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="3_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="4_ash_trunk"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="5_chest"]
-[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="6_night_berry"]
-[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="7_ember_coal"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="5_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="6_cave_mushroom"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="7_chest"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="8_night_berry"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="9_ember_coal"]
 
 [node name="ForestRoom_R4-07" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -35,9 +37,17 @@ position = Vector2(392, 236)
 [node name="Trunk1" parent="Entities" instance=ExtResource("4_ash_trunk")]
 position = Vector2(456, 172)
 
+[node name="Mushroom1" parent="Entities" instance=ExtResource("5_pickup")]
+position = Vector2(296, 232)
+item = ExtResource("6_cave_mushroom")
+
+[node name="Mushroom2" parent="Entities" instance=ExtResource("5_pickup")]
+position = Vector2(328, 168)
+item = ExtResource("6_cave_mushroom")
+
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(312, 188)
-script = ExtResource("5_chest")
+script = ExtResource("7_chest")
 flag_id = &"chest_fern_hollow"
-items = [ExtResource("6_night_berry"), ExtResource("7_ember_coal")]
+items = [ExtResource("8_night_berry"), ExtResource("9_ember_coal")]
 counts = PackedInt32Array(3, 3)

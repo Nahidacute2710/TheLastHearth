@@ -43,8 +43,9 @@ static func hit(hurtbox: HurtboxComponent, damage: int, from: Vector2, knockback
 	return hurtbox.receive_hit(damage, push, source, effects)
 
 
-## Hits every creature within `radius` of `center` once (an explosion). Returns how many were hit.
-static func blast(world: Node2D, center: Vector2, radius: float, damage: int, knockback: float, source: Node2D, effects: HitEffects = null) -> int:
+## Hits every creature within `radius` of `center` once (an explosion). `spare(hurtbox)` true = not that one.
+## Returns how many were hit.
+static func blast(world: Node2D, center: Vector2, radius: float, damage: int, knockback: float, source: Node2D, effects: HitEffects = null, spare: Callable = Callable()) -> int:
 	if world == null or not world.is_inside_tree():
 		return 0
 	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
@@ -58,7 +59,7 @@ static func blast(world: Node2D, center: Vector2, radius: float, damage: int, kn
 	var count: int = 0
 	for found: Dictionary in world.get_world_2d().direct_space_state.intersect_shape(params, 32):
 		var hurtbox: HurtboxComponent = found["collider"] as HurtboxComponent
-		if hurtbox == null or hurtbox.takes_mining_damage or hurtbox.takes_chopping_damage:
+		if hurtbox == null or hurtbox.takes_mining_damage or hurtbox.takes_chopping_damage or spare.is_valid() and bool(spare.call(hurtbox)):
 			continue
 		if hit(hurtbox, damage, center, knockback, source, effects):
 			count += 1

@@ -46,11 +46,12 @@ startup = 0.12
 active = 0.1
 recovery = 0.16
 reach = 14.0
-hit_radius = 14.0
+hit_radius = 16.0
 damage_bonus = 0
 knockback = 130.0
 arc_degrees = 150.0
 sfx = &"swing"
+crack = 6.0
 
 [sub_resource type="Resource" id="Step_2"]
 script = ExtResource("8_step")
@@ -59,11 +60,12 @@ startup = 0.12
 active = 0.1
 recovery = 0.16
 reach = 14.0
-hit_radius = 14.0
+hit_radius = 16.0
 damage_bonus = 0
 knockback = 130.0
 arc_degrees = 150.0
 sfx = &"swing"
+crack = 6.0
 
 [sub_resource type="Resource" id="Step_3"]
 script = ExtResource("8_step")
@@ -72,12 +74,13 @@ startup = 0.16
 active = 0.12
 recovery = 0.28
 reach = 15.0
-hit_radius = 16.0
+hit_radius = 18.0
 damage_bonus = 2
 knockback = 290.0
 arc_degrees = 200.0
 sfx = &"axe_combo"
 finisher = true
+crack = 10.0
 
 [sub_resource type="Resource" id="Open_Dodge"]
 script = ExtResource("8_step")
@@ -198,6 +201,9 @@ rhythm_max = 0.8
 eager_penalty = 0.1
 special_id = &"axe_spin"
 special_cooldown = 6.0
+wood_bonus = 4
+crowd_damage = 1
+crowd_count = 2
 mining_damage = 1
 chopping_damage = 4
 combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])

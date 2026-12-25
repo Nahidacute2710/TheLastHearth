@@ -87,6 +87,8 @@ func worth(damage: int, sneaked: bool, effects: HitEffects) -> float:
 		if effects.weapon_id != &"" and enemy.data.weak_to.has(effects.weapon_id):
 			amount *= WEAK_FACTOR
 		amount += effects.crack
+		if enemy.has_active_armor() and not enemy.data.wooden:  # bark is no shell
+			amount *= effects.armor_crack_factor
 	return amount * gain_factor
 
 

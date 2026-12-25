@@ -92,6 +92,26 @@ extends ItemData
 @export var dodge_distance_factor: float = 1.0
 @export var dodge_cooldown_factor: float = 1.0
 
+@export_group("Character (D2.1)")
+## Every blow that lands shakes the floor (hammer): whatever else stands within quake_radius of the
+## one it hit takes quake_damage and quake_crack, and loses its footing, armoured or not. 0 = no quake.
+@export var quake_radius: float = 0.0
+@export var quake_damage: int = 0
+@export var quake_crack: float = 0.0
+@export var quake_flinch: float = 0.3
+## Combo blows cut one creature at a time (cleaver): little help against a ring of them.
+@export var single_target: bool = false
+## Recovery of the combo blows while crowd_count or more creatures stand close around Maren.
+@export var crowd_factor: float = 1.0
+@export var crowd_count: int = 3
+## Extra damage of the combo blows in the same case (axe: the more of them, the better it bites).
+@export var crowd_damage: int = 0
+## Crack put on a creature whose armour holds is multiplied by this (cleaver: it skids off;
+## pickaxe: made for shells).
+@export var armor_crack_factor: float = 1.0
+## Extra damage to creatures of wood (EnemyData.wooden): the axe.
+@export var wood_bonus: int = 0
+
 @export_group("Mining")
 ## Damage to ore veins per normal hit (a vein has 6 health).
 @export var mining_damage: int = 2

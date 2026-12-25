@@ -15,6 +15,7 @@ const CASES: Dictionary = {
 	"wolves": [["ash_wolf_pack", 1]],
 	"root": [["hollow_root", 1]],
 	"wisps": [["ash_wisp", 3]],
+	"burners": [["hollow_burner", 2]],
 	"mixed": [["hollow_miner", 2], ["hollow_thrower", 1], ["coal_beetle", 1]],
 }
 const LIMIT: float = 60.0

@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_root.tscn" id="3_hollow_root"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="4_ash_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="6_gas_vein"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="6_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="7_gas_vein"]
 
 [node name="ForestRoom_R4-08" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -40,7 +41,10 @@ position = Vector2(504, 252)
 [node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(120, 156)
 
+[node name="Trunk1" parent="Entities" instance=ExtResource("6_ash_trunk")]
+position = Vector2(440, 236)
+
 [node name="Trap1_gas" type="Node2D" parent="Entities"]
 position = Vector2(376, 220)
-script = ExtResource("6_gas_vein")
+script = ExtResource("7_gas_vein")
 look = &"spore"

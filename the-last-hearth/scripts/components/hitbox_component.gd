@@ -21,8 +21,12 @@ var effects: HitEffects = null
 ## C1: optional extra damage per creature hit, `func(hurtbox: HurtboxComponent) -> int` (backstab).
 var damage_modifier: Callable = Callable()
 
+## D2.1: creatures one activation can hit (0 = all); ore and trunks do not count.
+var max_creatures: int = 0
+
 var _hit_this_activation: Array[HurtboxComponent] = []
 var _active_time_left: float = 0.0
+var _creatures_hit: int = 0
 
 
 func _ready() -> void:
@@ -40,6 +44,7 @@ func _physics_process(delta: float) -> void:
 
 func activate(duration: float) -> void:
 	_hit_this_activation.clear()
+	_creatures_hit = 0
 	_active_time_left = duration
 	set_deferred(&"monitoring", true)
 
@@ -47,6 +52,11 @@ func activate(duration: float) -> void:
 func deactivate() -> void:
 	_active_time_left = 0.0
 	set_deferred(&"monitoring", false)
+
+
+## True when `hurtbox` was hit by the running (or last) activation.
+func has_hit(hurtbox: HurtboxComponent) -> bool:
+	return _hit_this_activation.has(hurtbox)
 
 
 func is_active() -> bool:
@@ -57,11 +67,15 @@ func _on_area_entered(area: Area2D) -> void:
 	var hurtbox: HurtboxComponent = area as HurtboxComponent
 	if hurtbox == null or _hit_this_activation.has(hurtbox) or not is_active():
 		return
+	var is_creature: bool = not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage
+	if is_creature and max_creatures > 0:
+		if _creatures_hit >= max_creatures:
+			return
+		_creatures_hit += 1
 	_hit_this_activation.append(hurtbox)
 	var origin: Vector2 = attacker.global_position if attacker != null else global_position
 	var direction: Vector2 = (hurtbox.global_position - origin).normalized()
 	var dealt: int = _damage_for(hurtbox)
-	var is_creature: bool = not hurtbox.takes_mining_damage and not hurtbox.takes_chopping_damage
 	if is_creature and damage_modifier.is_valid():
 		dealt += int(damage_modifier.call(hurtbox))
 	if hurtbox.receive_hit(dealt, direction * knockback_force, attacker, effects if is_creature else null):

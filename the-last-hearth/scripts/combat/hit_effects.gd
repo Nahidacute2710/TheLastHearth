@@ -17,6 +17,8 @@ var crack: float = 0.0
 var trick: StringName = &""
 ## D1: weapon that landed it (EnemyData.weak_to), &"" for skills.
 var weapon_id: StringName = &""
+## D2.1: the crack is multiplied by this while the target's armour holds (a cleaver skids off).
+var armor_crack_factor: float = 1.0
 ## D1: seconds the target burns.
 var burn: float = 0.0
 ## D1, hits on Maren: a guard does not stop it (violet warning).

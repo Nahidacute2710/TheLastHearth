@@ -50,6 +50,8 @@ const SWAP_FOLLOW_UP: float = 0.6
 ## D2: how long after a blow the right mouse button still means "finisher" 🧪.
 const FINISHER_WINDOW: float = 0.32
 const HOP_TIME: float = 0.14
+## How near counts as "around her" for a weapon's crowd rules.
+const CROWD_RADIUS: float = 60.0
 ## Ringing hammer: when and how strong the second shock is.
 const AFTERSHOCK_DELAY: float = 0.45
 ## Beat axe: faster per caught beat, up to BEAT_MAX.
@@ -73,6 +75,8 @@ var last_charge_level: int = 0
 var last_swing_crit: bool = false
 ## True while the pivot hitbox carries a special's strike (Armor Break), not a combo step.
 var _strike_is_special: bool = false
+## D2.1: where the running blow landed (INF = nowhere yet): the hammer's quake starts there.
+var _quake_at: Vector2 = Vector2.INF
 var last_swing_combo: bool = false
 var last_step_index: int = -1
 ## Hurtboxes the current activation backstabbed.
@@ -513,6 +517,8 @@ func strike(direction: Vector2, reach: float, radius: float, damage: int, knockb
 	last_swing_crit = false
 	_strike_is_special = true
 	_strike_hit_stop = hit_stop
+	_hitbox.max_creatures = 0
+	_quake_at = Vector2.INF
 	_hitbox.activate(active_time)
 	_show_arc(_hitbox.position.x, _hitbox.scale, tint, active_time)
 
@@ -587,9 +593,10 @@ func _advance_phase() -> void:
 			_phase = Phase.STARTUP
 			_phase_left = REPEAT_GAP
 		Phase.ACTIVE:
+			_quake(weapon)
 			_phase = Phase.RECOVERY
 			_since_active_end = 0.0
-			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * _tempo(weapon)
+			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * _tempo(weapon) * _crowd_factor(weapon)
 			if _step.follow != null:
 				_start_step(weapon, _step.follow, -1, Vector2.RIGHT.rotated(rotation), 0)
 				return
@@ -638,6 +645,8 @@ func _go_active(weapon: WeaponData) -> void:
 	_hitbox.position = Vector2(step.reach, 0.0)
 	var damage: int = SwingStats.step_damage(weapon, step, _step_charge_level, GameState.get_food_damage_bonus())
 	damage += _bonus
+	if weapon.crowd_damage > 0 and _crowded(weapon):
+		damage += weapon.crowd_damage
 	last_swing_crit = step.always_crit or (step.last_crit and _repeats_left == 0 and step.repeats > 1) or _crit_open_left > 0.0 \
 			or weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
 	_crit_open_left = 0.0
@@ -662,6 +671,8 @@ func _go_active(weapon: WeaponData) -> void:
 	if _step_charge_level >= 3 and GameState.blessings.leaves_hot_ring():
 		BlessingZone.spawn(_hitbox.global_position, 32.0, 2.0, 1, 0.0, owner as Node2D)
 	_strike_is_special = false
+	_hitbox.max_creatures = 1 if weapon.single_target and weapon.combo.has(step) else 0
+	_quake_at = Vector2.INF
 	_hitbox.activate(_phase_left)
 	var tint: Color = CRIT_TINT if last_swing_crit else weapon.swing_tint * (FINISHER_TINT_BOOST if step.finisher or last_swing_charged else 1.0)
 	_show_arc(step.reach, _hitbox.scale, tint, _phase_left + 0.04)
@@ -689,8 +700,9 @@ func _leave_trace(weapon: WeaponData, step: AttackStep, radius: float) -> void:
 				SkillFx.sparks(parent, global_position + forward.rotated(deg_to_rad(-90.0 + i * 30.0)) * radius, forward.rotated(deg_to_rad(-90.0 + i * 30.0)), 3, 90.0)
 		&"crack":
 			GroundMark.spawn(parent, at, GroundMark.Kind.CRACK, radius * 1.5, 2.6)
-			EventBus.screen_shake_requested.emit(SHAKE_CHARGE_3)
-			Vfx.heavy_hit_sound()
+			if step.name_key != &"":
+				EventBus.screen_shake_requested.emit(SHAKE_CHARGE_3)
+				Vfx.heavy_hit_sound()
 			SkillFx.rocks(parent, at, 8)
 		&"wind":
 			SkillFx.shockwave(parent, global_position, radius)
@@ -699,6 +711,39 @@ func _leave_trace(weapon: WeaponData, step: AttackStep, radius: float) -> void:
 		BlessingZone.spawn(at, 20.0, 2.0, 1, 0.0, owner as Node2D)
 	if weapon.branch == &"ringing_hammer" and (heavy or _step_charge_level >= 1):
 		aftershock(at, radius + 8.0, maxi(ceili(_hitbox.damage * 0.5), 1))
+
+
+## D2.1, the cleaver: with a ring of them around her there is no rhythm to keep.
+func _crowd_factor(weapon: WeaponData) -> float:
+	return weapon.crowd_factor if _crowded(weapon) else 1.0
+
+
+func _crowded(weapon: WeaponData) -> bool:
+	if weapon.crowd_factor == 1.0 and weapon.crowd_damage == 0 or not weapon.combo.has(_step):
+		return false
+	var close: int = 0
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Enemy = node as Enemy
+		if enemy != null and not enemy.is_dead() and enemy.global_position.distance_to(global_position) <= CROWD_RADIUS:
+			close += 1
+	return close >= weapon.crowd_count
+
+
+## D2.1, the hammer: the floor jumps under whatever stands around the one it hit.
+func _quake(weapon: WeaponData) -> void:
+	if weapon.quake_radius <= 0.0 or _quake_at == Vector2.INF:
+		return
+	var level: Node2D = SceneRouter.get_current_level()
+	var at: Vector2 = _quake_at
+	_quake_at = Vector2.INF
+	if level == null:
+		return
+	var effects: HitEffects = HitEffects.new()
+	effects.armored_flinch = weapon.quake_flinch
+	effects.crack = weapon.quake_crack
+	effects.weapon_id = weapon.id
+	CombatArea.blast(level, at, weapon.quake_radius, weapon.quake_damage, 150.0, owner as Node2D, effects, _hitbox.has_hit)
+	SkillFx.shockwave(level, at, weapon.quake_radius)
 
 
 ## Ringing hammer: the floor answers a moment later.
@@ -773,13 +818,17 @@ func _sync_special(weapon: WeaponData) -> void:
 ## HitboxComponent.damage_modifier: backstab bonus on an unarmoured enemy hit from behind.
 func _backstab_bonus(hurtbox: HurtboxComponent) -> int:
 	var weapon: WeaponData = GameState.get_active_weapon()
-	if not SwingStats.is_backstab(weapon, (owner as Node2D).global_position, hurtbox.owner as Enemy):
-		return 0
+	var enemy: Enemy = hurtbox.owner as Enemy
+	var wood: int = weapon.wood_bonus if weapon != null and enemy != null and enemy.data.wooden else 0
+	if wood > 0 and enemy.is_big():
+		wood = 1  # an old trunk, not a stump
+	if not SwingStats.is_backstab(weapon, (owner as Node2D).global_position, enemy):
+		return wood
 	_backstabbed.append(hurtbox)
 	last_backstabs += 1
 	if _special != null:
 		_special.on_backstab()
-	return weapon.backstab_bonus + GameState.blessings.backstab_bonus()
+	return wood + weapon.backstab_bonus + GameState.blessings.backstab_bonus()
 
 
 func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
@@ -789,6 +838,8 @@ func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
 		if _backstabbed.has(hurtbox):
 			amount += _backstab_amount()
 		_crit_feedback(hurtbox.global_position, amount)
+	if creature and not _strike_is_special and _quake_at == Vector2.INF:
+		_quake_at = hurtbox.global_position
 	attack_landed.emit(hurtbox)
 	if creature:
 		creature_hit.emit(hurtbox, _strike_is_special)

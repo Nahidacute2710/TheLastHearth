@@ -189,7 +189,7 @@ func catch_beat() -> bool:
 func _hit_all() -> void:
 	ticks += 1
 	for hurtbox: HurtboxComponent in creatures_in(_area):
-		hit_creature(hurtbox, DAMAGE + GameState.get_food_damage_bonus(), global_position, KNOCKBACK)
+		hit_creature(hurtbox, DAMAGE + _wood_bite(hurtbox) + GameState.get_food_damage_bonus(), global_position, KNOCKBACK)
 	if ticks % 2 == 1:
 		EventBus.sfx_requested.emit(&"swing")
 
@@ -231,3 +231,9 @@ func _draw_ash_tornado() -> void:
 		var spot: Vector2 = (Vector2.from_angle(angle) * Vector2(r, r * 0.6) + Vector2(0, -rise)).round()
 		var color: Color = Vfx.glow(Vfx.FIRE_ORANGE, 1.6) if flake % 6 == 0 else Color(Vfx.ASH_WHITE, 0.8)
 		draw_rect(Rect2(spot, Vector2.ONE * (2.0 if flake % 4 == 0 else 1.0)), color)
+
+
+## D2.1: a turning axe chips a living stump twice as deep (the combo has WeaponData.wood_bonus).
+func _wood_bite(hurtbox: HurtboxComponent) -> int:
+	var enemy: Enemy = hurtbox.owner as Enemy
+	return DAMAGE if enemy != null and enemy.data.wooden and not enemy.is_big() else 0

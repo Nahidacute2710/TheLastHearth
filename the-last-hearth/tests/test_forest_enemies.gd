@@ -297,6 +297,29 @@ func test_every_forest_enemy_has_four_moves_and_a_name_for_each() -> void:
 		await wait_physics(2)
 
 
+## BUG-023: it blinked "behind her" to the far side of a wall, where nobody could reach it.
+func test_a_wisp_does_not_blink_through_a_wall() -> void:
+	await _empty_forest_start(Vector2(320, 180))
+	var wisp: AshWisp = _spawn(WISP_SCENE, Vector2(280, 180)) as AshWisp
+	wisp.set_physics_process(false)
+	wisp.set_target(player())
+	var wall: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(6, 120)
+	shape.shape = box
+	wall.add_child(shape)
+	level().add_child(wall)
+	wall.global_position = Vector2(343, 180)
+	await wait_physics(3)
+	wisp.call(&"_blink_behind")
+	check(wisp.global_position.x < 340.0, "stays on her side of the wall (x %.0f)" % wisp.global_position.x)
+	wall.queue_free()
+	await wait_physics(3)
+	wisp.call(&"_blink_behind")
+	check(wisp.global_position.x > 340.0, "in the open it does get behind her (x %.0f)" % wisp.global_position.x)
+
+
 func test_a_burning_lamp_calls_a_wisp_and_it_sleeps() -> void:
 	await _empty_forest_start(Vector2(200, 180))
 	var lamp: Lantern = (load("res://scenes/dungeon/lantern.tscn") as PackedScene).instantiate() as Lantern

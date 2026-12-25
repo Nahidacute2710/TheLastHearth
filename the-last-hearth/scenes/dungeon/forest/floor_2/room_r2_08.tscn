@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="3_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wisp.tscn" id="4_ash_wisp"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="6_pickup"]
+[ext_resource type="Resource" path="res://data/items/cave_mushroom.tres" id="7_cave_mushroom"]
 
 [node name="ForestRoom_R2-08" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -38,3 +40,7 @@ position = Vector2(392, 220)
 
 [node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(488, 188)
+
+[node name="Mushroom1" parent="Entities" instance=ExtResource("6_pickup")]
+position = Vector2(328, 232)
+item = ExtResource("7_cave_mushroom")

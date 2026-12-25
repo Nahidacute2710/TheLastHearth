@@ -184,6 +184,9 @@ func _check_arrival() -> void:
 		# Hearth 7: the morning after a run, warm inn rooms burn 1 Ash Wood each from the stash.
 		if item == GameState.HEARTH_TABLE.wood_item and GameState.HEARTH_TABLE.has_warm_rooms(GameState.hearth_level):
 			expected = maxi(now, expected - GameState.inn.room_count()) if now < expected else expected
+		# BUG-022: a free bowl may wait in the stash on a morning with nothing to cook.
+		if item != null and item.id == ThinSoup.SOUP and now == expected + 1:
+			expected = now
 		if now < expected:
 			_problem(&"items_lost", {"item": id, "expected": expected, "now": now, "died": _died_this_run}, "items_lost %s" % id)
 		elif now > expected:

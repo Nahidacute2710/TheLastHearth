@@ -73,5 +73,7 @@ extends Resource
 @export var shatter_time: float = 4.0
 ## Weapons that crack it twice as fast.
 @export var weak_to: Array[StringName] = []
+## D2.1: roots and trunks: the axe bites deeper (WeaponData.wood_bonus).
+@export var wooden: bool = false
 ## What it says when relit (translation keys, one picked at random).
 @export var memory_lines: Array[StringName] = []

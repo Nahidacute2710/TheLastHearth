@@ -3,11 +3,19 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="coal"]
 
 [sub_resource type="Resource" id="Resource_drop"]
 script = ExtResource("2_loot")
 item = ExtResource("3_item")
-chance = 0.35
+chance = 0.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="Resource_coal"]
+script = ExtResource("2_loot")
+item = ExtResource("coal")
+chance = 0.6
 min_count = 1
 max_count = 1
 
@@ -15,8 +23,8 @@ max_count = 1
 script = ExtResource("1_script")
 id = &"hollow_burner"
 name_key = &"ENEMY_HOLLOW_BURNER_NAME"
-loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
-max_health = 9
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop"), SubResource("Resource_coal")])
+max_health = 8
 move_speed = 40.0
 detection_radius = 150.0
 lose_interest_radius = 220.0
@@ -34,5 +42,5 @@ crack_capacity = 52.0
 shatter_time = 4.0
 body_height = 33.0
 hollow = true
-weak_to = Array[StringName]([&"rusty_pickaxe"])
+weak_to = Array[StringName]([&"smith_hammer"])
 memory_lines = Array[StringName]([&"BURNER_LINE_1", &"BURNER_LINE_2", &"BURNER_LINE_3", &"BURNER_LINE_4"])

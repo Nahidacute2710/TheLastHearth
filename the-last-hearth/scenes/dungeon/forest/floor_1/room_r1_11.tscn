@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ash_wolf.tscn" id="4_ash_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="5_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="6_lantern"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="7_roof_prop"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="7_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="8_roof_prop"]
 
 [node name="ForestRoom_R1-11" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -38,7 +39,10 @@ position = Vector2(120, 124)
 [node name="Lantern1" parent="Entities" instance=ExtResource("6_lantern")]
 position = Vector2(232, 92)
 
+[node name="Trunk1" parent="Entities" instance=ExtResource("7_ash_trunk")]
+position = Vector2(472, 236)
+
 [node name="Trap1_prop" type="Node2D" parent="Entities"]
 position = Vector2(328, 252)
-script = ExtResource("7_roof_prop")
+script = ExtResource("8_roof_prop")
 look = &"tree"

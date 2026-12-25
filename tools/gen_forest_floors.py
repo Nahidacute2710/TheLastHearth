@@ -31,7 +31,7 @@ gen.FLOORS = forest.FLOORS
 gen.AREA = "forest"
 gen.NODE_NAME = "ForestRoom"
 gen.TILESET = "res://resources/tilesets/forest_placeholder_tileset.tres"
-gen.ITEMS = {}
+gen.ITEMS = {"M": "res://data/items/cave_mushroom.tres"}
 gen.ENTITY_SCENES = {
     "W": ("Wolves", "res://scenes/enemies/ash_wolf_pack.tscn"),
     "w": ("Wolf", "res://scenes/enemies/ash_wolf.tscn"),
@@ -40,6 +40,7 @@ gen.ENTITY_SCENES = {
     "B": ("Burner", "res://scenes/enemies/hollow_burner.tscn"),
     "K": ("Trunk", "res://scenes/dungeon/ash_trunk.tscn"),
     "Y": ("Bush", "res://scenes/dungeon/berry_bush.tscn"),
+    "M": ("Mushroom", "res://scenes/items/pickup.tscn"),
     "L": ("Lantern", "res://scenes/dungeon/lantern.tscn"),
     "A": ("Antler", "res://scenes/enemies/ash_antler.tscn"),
 }
@@ -49,7 +50,7 @@ gen.PROP_NODE_TYPES = dict(gen.PROP_NODE_TYPES, camp="StaticBody2D")
 gen.TRAP_NAMES = {"prop": "Cây khô sắp đổ", "gas": "Túi bào tử", "pool": "Vũng nhựa", "keg": "Thùng dầu"}
 
 LEGEND = ["", "- `#` cây và bụi, `o` vật cản, `~` suối nhựa / khe / hồ, chữ thường là bẫy, chữ hoa là quái và nguyên liệu.",
-          "- Chữ cái: W bầy sói, w một con sói, O rễ, S đốm, B người đốt rừng (ở R1-11 là Runa, R2-05 là Osk), K gỗ, Y quả mọng, L cột đèn, A Lão Gạc; `*` đồ vật dùng được.", ""]
+          "- Chữ cái: W bầy sói, w một con sói, O rễ, S đốm, B người đốt rừng (ở R1-11 là Runa, R2-05 là Osk), K gỗ, Y quả mọng, M nấm gốc cây, L cột đèn, A Lão Gạc; `*` đồ vật dùng được.", ""]
 
 if __name__ == "__main__":
     gen.main()

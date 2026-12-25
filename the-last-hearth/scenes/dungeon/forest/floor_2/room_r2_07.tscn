@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_burner.tscn" id="3_hollow_burner"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/berry_bush.tscn" id="4_berry_bush"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/lantern.tscn" id="5_lantern"]
-[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="6_powder_keg"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="6_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="7_powder_keg"]
 
 [node name="ForestRoom_R2-07" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -37,6 +38,9 @@ position = Vector2(552, 236)
 [node name="Lantern1" parent="Entities" instance=ExtResource("5_lantern")]
 position = Vector2(280, 124)
 
+[node name="Trunk1" parent="Entities" instance=ExtResource("6_ash_trunk")]
+position = Vector2(120, 140)
+
 [node name="Trap1_keg" type="Node2D" parent="Entities"]
 position = Vector2(392, 188)
-script = ExtResource("6_powder_keg")
+script = ExtResource("7_powder_keg")

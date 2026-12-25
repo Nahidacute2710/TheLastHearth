@@ -550,10 +550,10 @@ func _wants_hire() -> bool:
 	return false
 
 
-## After the demo: the forest, unless the next Hearth level only lacks Ember Coal (then the mine).
+## After the demo: the forest feeds itself (D2.1), the Mine only when the larder or the coal runs dry.
 func _wants_forest() -> bool:
 	if _larder_low() and _last_expedition == SceneRouter.FOREST:
-		return false  # mushrooms grow in the Mine only
+		return false  # the forest's few mushrooms were not enough: the Mine grows more
 	if not GameState.is_area_id_unlocked(GameState.FOREST_AREA):
 		return false
 	var next: HearthLevelData = GameState.get_next_hearth_level()

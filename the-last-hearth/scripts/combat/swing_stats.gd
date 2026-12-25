@@ -25,6 +25,7 @@ static func step_effects(weapon: WeaponData, step: AttackStep, charge_level: int
 	effects.armor_break = maxf(effects.armor_break, step.armor_break)
 	effects.stun = maxf(effects.stun, step.stun)
 	effects.crack = step.crack
+	effects.armor_crack_factor = weapon.armor_crack_factor
 	effects.burn = step.burn
 	effects.weapon_id = weapon.id
 	return effects
