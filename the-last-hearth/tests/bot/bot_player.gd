@@ -723,6 +723,9 @@ func _walkable_rooms(level: FixedDungeon) -> Dictionary:
 		blocked.append(level.variant_link)
 	# D3: nobody hurt walks through a waiting mini-boss's room to see what lies behind it.
 	var shunned: int = _shunned_room(level)
+	var beyond: Array[int] = [level.room_index_of(&"V1-14"), level.room_index_of(&"V1-15")]
+	if shunned >= 0 and level is VaelRuins and level.floor_number == 1 and beyond.has(level.room_index_at(level.get_player().global_position)):
+		return {beyond[0]: true, beyond[1]: true}  # carried past the Captain by the lamp: the way is on
 	if shunned >= 0:
 		for link: FloorLink in data.links:
 			if shunned in [level.room_index_of(link.a), level.room_index_of(link.b)]:
