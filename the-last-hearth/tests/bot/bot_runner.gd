@@ -180,79 +180,23 @@ func _setup_boss_trial() -> void:
 	_on_logged(&"trial", {"boss_hp": boss_data.get("max_health"), "slam": boss_data.get("slam_damage"), "charge": boss_data.get("attack_damage")})
 
 
-## Lô Rừng Tro: start from a typical demo-end state (from bot runs: Hearth 5, Foreman down, Smith
-## Hammer forged once, a little gold and coal) so forest runs are measured without the demo before.
+## The start states live in bot_trials.gd (the watch mode uses the same ones).
 func _setup_forest_trial() -> void:
 	_trial_ready = true
-	GameState.mark_intro_seen(false)
-	while GameState.hearth_level < 5 and GameState.kindle_hearth(true):
-		pass
-	GameState.record_foreman_kill(&"LETTER_FOREMAN")
-	GameState.set_flag(GameState.DEMO_END_FLAG)
-	GameState.unlock_area(GameState.FOREST_AREA)
-	# C5: the forest opens after the Foreman, so the Mine's first mini-boss fights, keys and lift are done.
-	for flag: StringName in [&"miniboss_1_10", &"miniboss_2_11", &"miniboss_3_06", &"key_copper", &"key_iron", &"lift_2", &"lift_3",
-			&"puzzle_1_04", &"chest_2_08_1", &"doc_vael_decree", &"chest_3_09_1"]:
-		GameState.world.set_flag(flag)
-	GameState.pay_owed_skills(false)
-	var hammer: WeaponData = load("res://data/items/smith_hammer.tres")
-	for id: StringName in [&"smith_hammer", &"rusty_pickaxe"]:
-		if not GameState.owned_weapons.has(id):
-			GameState.owned_weapons.append(id)
-	# D2: the hammer is slow against wolves; most players come with the pickaxe they know.
-	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
-	(bot.get(&"weapon_order") as Array).push_front(&"rusty_pickaxe")
-	GameState.equip_weapon(pickaxe)
-	GameState.upgrade_weapon(hammer, true)
-	for i: int in 2:
-		GameState.upgrade_weapon(pickaxe, true)
-	GameState.add_gold(150)
-	# D2: whoever beat the Foreman has cooked for weeks: a larder, not only coal.
-	GameState.stash.add(load("res://data/items/ember_coal.tres"), 20)
-	GameState.stash.add(load("res://data/items/cave_mushroom.tres"), 14)
-	GameState.stash.add(load("res://data/items/bat_wing.tres"), 6)
-	GameState.stash.add(load("res://data/items/mushroom_stew.tres"), 3)
-	bot.set(&"forest_mode", true)
+	(load("res://tests/bot/bot_trials.gd") as GDScript).call(&"forest", bot)
 	args["forest"] = "1"
-	SaveManager.save_game()
 	_on_logged(&"trial", {"forest": true})
 
 
-## Lô Nhân Viên economy check: the late game (Hearth 7, Mine and forest bosses down, Mine recipes
-## known, Iron Key held) with some gold and goods; `staff` applicants are hired by the bot itself.
 func _setup_staff_trial() -> void:
-	_setup_forest_trial()
-	bot.set(&"forest_mode", false)
-	args["forest"] = "0"
-	while GameState.hearth_level < 7 and GameState.kindle_hearth(true):
-		pass
-	GameState.record_antler_kill(&"LETTER_ANTLER")
-	for flag: StringName in [&"recipe_bat_skewer", &"recipe_moss_cake", &"recipe_moss_tea", &"recipe_sap_glazed"]:
-		GameState.world.set_flag(flag)
-	GameState.pay_owed_skills(false)
-	GameState.add_gold(150)
-	GameState.stash.add(load("res://data/items/ash_wood.tres"), 10)
-	bot.set(&"staff_target", int(args["staff"]))
-	SaveManager.save_game()
+	_trial_ready = true
+	(load("res://tests/bot/bot_trials.gd") as GDScript).call(&"staff", bot, int(args["staff"]))
 	_on_logged(&"trial", {"staff": int(args["staff"])})
 
 
-## C6.6: the state a player has when the Ruins open: Hearth 7, both bosses down, the Mine and forest
-## chests and keys taken, the Pickaxe forged twice, some food in the stash. No skill is used (the bot
-## plays without them everywhere).
 func _setup_ruins_trial() -> void:
-	_setup_staff_trial()
-	args["trial"] = "ruins"
-	bot.set(&"ruins_mode", true)
-	# The Pickaxe breaks armor: what the first Shield Guard teaches her to bring.
-	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
-	(bot.get(&"weapon_order") as Array).push_front(&"rusty_pickaxe")
-	GameState.equip_weapon(pickaxe)
-	for i: int in 2:
-		GameState.upgrade_weapon(pickaxe, true)
-	GameState.stash.add(load("res://data/items/cave_mushroom.tres"), 16)
-	GameState.open_ruins_if_ready(false)
-	SaveManager.save_game()
+	_trial_ready = true
+	(load("res://tests/bot/bot_trials.gd") as GDScript).call(&"ruins", bot)
 	_on_logged(&"trial", {"ruins": GameState.is_area_id_unlocked(GameState.RUINS_AREA)})
 
 

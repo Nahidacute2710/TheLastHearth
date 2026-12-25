@@ -301,11 +301,13 @@ func get_children_near() -> Array[AshWisp]:
 func _call_children() -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	for i: int in 2 if get_children_near().size() <= 1 else 1:
+	# D3: one at a time until she is hurt; a child's burst stings, it does not maul (6 of 6 bot deaths here).
+	for i: int in 2 if get_children_near().size() <= 1 and rage.is_raging() else 1:
 		var child: AshWisp = CHILD_SCENE.instantiate() as AshWisp
 		var bare: EnemyData = child.data.duplicate()
 		bare.loot = []
 		bare.warmth_on_kill = 0
+		bare.attack_damage = 1
 		child.data = bare
 		child.lulled.connect(_on_child_home)
 		child.tree_exiting.connect(_on_child_gone.bind(child))

@@ -74,6 +74,8 @@ func _physics_process(_delta: float) -> void:
 	if enemy == null or not is_instance_valid(enemy) or enemy.is_dead():
 		return
 	var fighting: bool = enemy.state not in [Enemy.State.IDLE, Enemy.State.SEARCH, Enemy.State.RETURN]
+	if fighting:
+		_send_guests_home()
 	if fighting == _engaged:
 		return
 	_engaged = fighting
@@ -91,6 +93,17 @@ func _physics_process(_delta: float) -> void:
 	else:
 		enemy.remove_from_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_ended.emit(false)
+
+
+## D3: whoever followed Maren here from another room wants no part of this one: back to its place in a
+## puff of ash. Her fight is with the one who lives here and what it calls.
+func _send_guests_home() -> void:
+	if not enemy.court.has_area():
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var guest: Enemy = node as Enemy
+		if guest != null and guest != enemy and not guest.hunts and not enemy.court.has_point(guest.home_position) and enemy.court.has_point(guest.global_position):
+			guest.slip_home()
 
 
 func is_engaged() -> bool:

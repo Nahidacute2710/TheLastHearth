@@ -154,7 +154,8 @@ func _on_level_entered(level: Node) -> void:
 
 func _end_run() -> void:
 	logged.emit(&"run", {"seconds": snappedf(_time - float(_run["start"]), 0.1), "died": _died_this_run,
-		"damage": _run["damage"], "kills": _run["kills"], "rooms": (_run["rooms"] as Dictionary).size(), "area": _run.get("area", "dungeon")})
+		"damage": _run["damage"], "kills": _run["kills"], "rooms": (_run["rooms"] as Dictionary).size(), "area": _run.get("area", "dungeon"),
+		"home": _level_id == SceneRouter.TAVERN})
 	_run = {}
 
 

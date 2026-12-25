@@ -10,6 +10,11 @@ const TRAIL: Color = Color(1.0, 0.85, 0.45, 0.75)
 const RIPE: Color = Color(1.0, 0.92, 0.6)
 ## The lamps stand well inside the clearing.
 const SPREAD: float = 0.92
+## D3: a lamp warms Maren once in every phase of the fight: stand by it for WARM_TIME.
+const WARM_REACH: float = 26.0
+const WARM_TIME: float = 1.0
+const WARM_HEAL: int = 2
+const HEART: Color = Color(1.0, 0.42, 0.36)
 const LIGHT_PREFIX: String = "antler_lantern_%d"
 
 var boss: Node2D = null
@@ -22,6 +27,9 @@ var _trees: Array = []
 ## Seconds each lamp has burned without a break, by instance id.
 var _burned: Dictionary = {}
 var _ripe_after: float = 8.0
+## Lamps (instance ids) that gave their warmth in this phase, and how long Maren stood by one.
+var _warmed: Dictionary = {}
+var _warm_left: float = WARM_TIME
 
 
 func _ready() -> void:
@@ -93,6 +101,41 @@ func burned_for(lamp: Lantern) -> float:
 	return float(_burned.get(lamp.get_instance_id(), 0.0))
 
 
+## A new phase: every lamp has warmth to give again.
+func renew_warmth() -> void:
+	_warmed.clear()
+
+
+## Burning lamps that can still warm Maren in this phase.
+func warm_lamps() -> Array[Lantern]:
+	return lit_lanterns().filter(func(l: Lantern) -> bool: return not _warmed.has(l.get_instance_id()))
+
+
+func _needs_warmth() -> bool:
+	if player == null or not is_instance_valid(player) or not player.has_method(&"get_health"):
+		return false
+	var health: HealthComponent = player.call(&"get_health") as HealthComponent
+	return not health.is_dead() and health.current_health < health.max_health
+
+
+func _warm_maren(delta: float) -> void:
+	var by: Lantern = null
+	if _needs_warmth():
+		for lamp: Lantern in warm_lamps():
+			if lamp.global_position.distance_to(player.global_position) <= WARM_REACH:
+				by = lamp
+	if by == null:
+		_warm_left = WARM_TIME
+		return
+	_warm_left -= delta
+	if _warm_left > 0.0:
+		return
+	_warm_left = WARM_TIME
+	_warmed[by.get_instance_id()] = true
+	(player.call(&"get_health") as HealthComponent).heal(WARM_HEAL)
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+
+
 func lit_spots() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for lantern: Lantern in lit_lanterns():
@@ -155,6 +198,10 @@ func clear_lights() -> void:
 		fog.set_light(StringName(LIGHT_PREFIX % i), Vector2.ZERO, 0.0)
 
 
+func _physics_process(delta: float) -> void:
+	_warm_maren(delta)
+
+
 func _process(_delta: float) -> void:
 	if fog != null:
 		for i: int in _lanterns.size():
@@ -169,6 +216,9 @@ func _draw() -> void:
 		var share: float = clampf(burned_for(lamp) / _ripe_after, 0.0, 1.0)
 		var at: Vector2 = to_local(lamp.global_position)
 		draw_arc(at, 15.0, -PI * 0.5, -PI * 0.5 + TAU * share, 28, Color(RIPE if share >= 1.0 else TRAIL, 0.9), 2.0 if share >= 1.0 else 1.0)
+	if _needs_warmth():
+		for lamp: Lantern in warm_lamps():
+			_heart(to_local(lamp.global_position) + Vector2(0.0, -44.0))
 	if player == null or not is_instance_valid(player) or boss == null or not is_instance_valid(boss) or not boss.call(&"is_engaged"):
 		return
 	var nearest: Lantern = null
@@ -177,6 +227,13 @@ func _draw() -> void:
 			nearest = lantern
 	if nearest != null and lit_lanterns().size() < 2:
 		_dotted(player.global_position, nearest.global_position, TRAIL)
+
+
+## The sign over a lamp that still has warmth for her.
+func _heart(at: Vector2) -> void:
+	for side: float in [-2.0, 2.0]:
+		draw_circle(at + Vector2(side, 0.0), 2.4, HEART)
+	draw_colored_polygon(PackedVector2Array([at + Vector2(-4.4, 0.8), at + Vector2(4.4, 0.8), at + Vector2(0.0, 5.6)]), HEART)
 
 
 func _dotted(from: Vector2, to: Vector2, color: Color) -> void:

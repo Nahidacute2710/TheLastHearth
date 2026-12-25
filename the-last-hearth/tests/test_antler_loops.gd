@@ -167,6 +167,7 @@ func test_fire_ring_burns_and_a_lit_lamp_is_an_island() -> void:
 		player().call("set_god_mode", false)
 		GameState.add_warmth(50)
 		_teleport(at)
+		boss.arena_props.set_physics_process(false)  # (the lamp's warmth would hide a burn)
 		boss.call("_spawn_fire_ring")
 		boss.get_ring().ended.connect(func(hit: bool) -> void: hits.append(hit))
 		var before: int = int(player().call("get_health").get("current_health"))
@@ -223,3 +224,22 @@ func test_he_ends_before_the_lantern_not_by_a_blow() -> void:
 	check(not is_instance_valid(boss), "and is gone")
 	for text: String in _texts():
 		check(not text.contains("Ysolde"), "nobody says why")
+
+
+## D3: a burning lamp warms Maren, once in each phase; the HUD's hearts follow.
+func test_a_lamp_warms_her_once_in_every_phase() -> void:
+	var boss: AshAntler = await _fight()
+	var health: HealthComponent = player().call("get_health") as HealthComponent
+	health.current_health = 1
+	var lamp: Lantern = boss.arena_props.lit_lanterns()[0]
+	boss.set_physics_process(false)
+	_teleport(lamp.global_position + Vector2(0, 16))
+	await wait(AntlerArena.WARM_TIME + 0.3)
+	check_eq(health.current_health, 1 + AntlerArena.WARM_HEAL, "the lamp warmed her")
+	check_eq((main.find_child("HUD", true, false) as Control).get("current_health"), 1 + AntlerArena.WARM_HEAL, "the HUD shows it")
+	await wait(AntlerArena.WARM_TIME + 0.5)
+	check_eq(health.current_health, 1 + AntlerArena.WARM_HEAL, "only once")
+	check(not boss.arena_props.warm_lamps().has(lamp), "no heart over it any more")
+	boss.arena_props.renew_warmth()
+	await wait(AntlerArena.WARM_TIME + 0.3)
+	check_eq(health.current_health, 1 + 2 * AntlerArena.WARM_HEAL, "a new phase, new warmth")

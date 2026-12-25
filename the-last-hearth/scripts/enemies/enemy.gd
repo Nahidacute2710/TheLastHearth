@@ -748,6 +748,18 @@ func _throw_off() -> void:
 	CrackBurst.start(self)
 
 
+## D3: gives the hunt up at once and is back where it lives (another creature's fight goes on here).
+func slip_home() -> void:
+	if is_dead() or kneeling or not _home_set:
+		return
+	SkillFx.sparks(get_parent(), global_position + Vector2(0, -8), Vector2.UP, 8, 60.0)
+	_cancel_attack()
+	global_position = home_position
+	reset_physics_interpolation()
+	velocity = Vector2.ZERO
+	_change_state(State.IDLE)
+
+
 ## Default idle: stands until it sees the target. Sub-classes may override (C6: the procession).
 func _process_idle(_delta: float) -> void:
 	velocity = Vector2.ZERO

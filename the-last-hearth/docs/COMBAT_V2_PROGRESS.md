@@ -55,3 +55,16 @@ Bắt đầu 2026-12-25 14:39 (giờ VN) từ `6664ddd`. Không thêm nội dung
 | 4 | Chất của 4 vũ khí | ✅ c673444 |
 | 5 | Rừng tự nuôi, BUG-023, BUG-024 | ✅ c673444, 0e670f8, 5b934d9, f027b26, 00d50c1 |
 | Cuối | Trọn bộ test, bot, báo cáo, exe | ✅ báo cáo `2026-12-25_d2-1.md` |
+
+# Lô D3 — Tàn Tích Vael 5 tầng
+
+Bắt đầu 2026-12-25 18:38 (giờ VN) từ `34f5438`. Bản vẽ: `docs/redesign/RUINS_ROOMS.md`.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| A1 | Chế độ xem bot chơi, `xem_bot.bat` | ✅ |
+| A2 | Rừng: bot thường chết dưới 25% số chuyến | đang đo |
+| B | 5 tầng Tàn Tích | |
+| C | Quái, 5 mini-boss, Chủ Lễ Rỗng | |
+| D | Quán nối với Tàn Tích | |
+| E | Cốt truyện, `CELLAR_DESIGN.md` | |

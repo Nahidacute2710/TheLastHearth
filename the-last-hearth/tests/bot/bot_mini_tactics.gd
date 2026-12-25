@@ -306,6 +306,18 @@ func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) ->
 			_input.call(&"move", ring.global_position - player.global_position)
 			_input.call(&"tap", &"dodge")
 			return true
+	# D3: hurt, she goes to a lamp that still has warmth for her.
+	if boss.arena_props != null and player.get_health().current_health <= maxi(3, player.get_max_health() / 2):
+		var lamps: Array[Node2D] = []
+		lamps.assign(boss.arena_props.warm_lamps())
+		var warm: Node2D = _nearest(player, lamps)
+		if warm != null:
+			if warm.global_position.distance_to(player.global_position) > AntlerArena.WARM_REACH - 6.0:
+				walk(level, player, warm.global_position + warm.global_position.direction_to(player.global_position) * 16.0, delta)
+				return true
+			if boss.global_position.distance_to(player.global_position) > 70.0:
+				_input.call(&"stop")
+				return true
 	if boss.arena_props == null or boss.arena_props.lit_lanterns().size() >= 2 or boss.state == Enemy.State.STUNNED:
 		return false
 	return _light_nearest(level, player, boss.arena_props.dark_lanterns(), delta)

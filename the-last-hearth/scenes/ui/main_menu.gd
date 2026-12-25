@@ -7,11 +7,14 @@ signal continue_requested
 signal new_game_requested
 signal quit_requested
 signal settings_requested
+## Watch the playtest bot play (only in builds that carry it).
+signal watch_requested
 
 @onready var _continue_button: Button = %ContinueButton
 @onready var _new_game_button: Button = %NewGameButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _watch_button: Button = %WatchBotButton
 @onready var _error_label: Label = %ErrorLabel
 @onready var _buttons: Control = %Buttons
 @onready var _confirm: Control = %Confirm
@@ -24,6 +27,7 @@ func _ready() -> void:
 	_new_game_button.pressed.connect(_on_new_game_pressed)
 	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
 	_quit_button.pressed.connect(func() -> void: quit_requested.emit())
+	_watch_button.pressed.connect(func() -> void: watch_requested.emit())
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_close_confirm)
 
@@ -45,6 +49,11 @@ func close() -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+## The button that opens the bot watch mode (main.gd: debug builds with tests/bot/ inside).
+func offer_watch(offered: bool) -> void:
+	_watch_button.visible = offered
 
 
 ## Called by the settings menu when it closes.

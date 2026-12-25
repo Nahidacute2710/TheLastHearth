@@ -2,6 +2,11 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D3: Tàn Tích Vael 5 tầng (2026-12-25)
+
+- Chế độ xem bot chơi trong bản full debug: chọn kiểu bot, khu hoặc boss, vũ khí; tạm dừng, tốc độ 0,5× tới 4×, dòng chữ cho biết bot đang định làm gì. Dùng save riêng.
+- Rừng Tro: trận mini-boss không bị quái phòng khác chen vào; con của Mẹ Đốm Tro nhẹ tay hơn; đèn ở trảng Lão Gạc sưởi ấm Maren.
+
 ## [Chưa phát hành] — D2.1: sửa trước khi chơi thử (2026-12-25)
 
 Không thêm nội dung mới. Save cũ mở được.

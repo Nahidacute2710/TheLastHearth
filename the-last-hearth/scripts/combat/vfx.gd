@@ -57,6 +57,8 @@ const EMISSIVE_ENERGY: float = 1.8
 const EMISSIVE_SHADER: Shader = preload("res://resources/shaders/emissive.gdshader")
 
 static var _slow_token: int = 0
+## Speed the game runs at when nothing is slowed (the bot watch mode changes it).
+static var base_speed: float = 1.0
 static var _light_texture: Texture2D = null
 static var _emissive: ShaderMaterial = null
 static var _emissive_base: float = EMISSIVE_ENERGY
@@ -87,14 +89,14 @@ static func slow_motion(seconds: float, scale: float) -> void:
 		return
 	_slow_token += 1
 	var token: int = _slow_token
-	Engine.time_scale = clampf(scale, 0.05, 1.0)
+	Engine.time_scale = clampf(scale, 0.05, 1.0) * base_speed
 	await tree.create_timer(seconds, true, false, true).timeout
 	if token == _slow_token:
-		Engine.time_scale = 1.0
+		Engine.time_scale = base_speed
 
 
 static func is_slow_motion() -> bool:
-	return Engine.time_scale < 1.0
+	return Engine.time_scale < base_speed
 
 
 ## One shared material: fire-coloured pixels of the item glow (energy 1 with "Tạm" = no change).

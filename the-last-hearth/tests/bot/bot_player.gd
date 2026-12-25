@@ -107,6 +107,9 @@ var _in_arena: bool = false
 var _boss_started: bool = false
 ## Decided on entering the mine: this run heads for the boss.
 var _boss_run: bool = false
+## D3: the run of the last try at an area boss; after losing, a run or two go by before the next one
+## (MINI_BOSS_RETRY_RUNS), as nobody walks back into the same fight straight away.
+var _boss_tried_run: int = -99
 var _dialogue_line: int = -1
 var _dialogue_id: StringName = &""
 var _read_left: float = 0.0
@@ -717,12 +720,31 @@ func _walkable_rooms(level: FixedDungeon) -> Dictionary:
 			blocked.append(link)
 	if level.variant_link != null:
 		blocked.append(level.variant_link)
+	# D3: nobody hurt walks through a waiting mini-boss's room to see what lies behind it.
+	var shunned: int = _shunned_room(level)
+	if shunned >= 0:
+		for link: FloorLink in data.links:
+			if shunned in [level.room_index_of(link.a), level.room_index_of(link.b)]:
+				blocked.append(link)
 	var has: Callable = func(flag: StringName) -> bool: return GameState.world.has(flag) and not gate_keys.has(flag)
 	var no_skills: Array[StringName] = []
 	var open: Dictionary = {}
 	for id: StringName in FloorGraph.reachable(data, has, no_skills, blocked, false):
 		open[level.room_index_of(id)] = true
 	return open
+
+
+## The room of a mini-boss waiting for its first fight, while Maren is too hurt for it (-1: none).
+func _shunned_room(level: FixedDungeon) -> int:
+	var player: Player = level.get_player() as Player
+	if player == null or _rested(player):
+		return -1
+	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
+		var spawn: MiniBossSpawn = node as MiniBossSpawn
+		if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
+			var room: int = level.room_index_at(spawn.global_position)
+			return -1 if room == level.room_index_at(player.global_position) else room
+	return -1
 
 
 ## The next thing worth doing on a fixed floor, in a room Maren can walk into: switch on the lift
@@ -1073,6 +1095,7 @@ func _mine(delta: float, level: Node) -> void:
 	if arena and not _in_arena:
 		_boss_started = _boss_started or _boss_run
 		boss_attempts += 1
+		_boss_tried_run = _expedition_runs
 		logged.emit(&"boss_enter", {"attempt": boss_attempts})
 	elif not arena and _in_arena:
 		logged.emit(&"boss_leave", {})
@@ -1310,6 +1333,8 @@ func _boss_ready(player: Player) -> bool:
 	elif GameState.hearth_level < GameState.DEMO_END_HEARTH_LEVEL or GameState.foreman_defeated:
 		return false
 	if player.get_health().current_health < player.get_max_health():
+		return false
+	if level is AshForest and _expedition_runs - _boss_tried_run <= int(MINI_BOSS_RETRY_RUNS.get(style_name, 1)):
 		return false
 	var weapon: WeaponData = GameState.equipped_weapon
 	if weapon == null or GameState.get_weapon_level(weapon.id) < int(_style["boss_forge"]):

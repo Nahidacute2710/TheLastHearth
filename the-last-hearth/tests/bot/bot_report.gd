@@ -65,6 +65,10 @@ static func summarize(job: Dictionary) -> Dictionary:
 				game["runs"] += 1
 				if e.get("died", false):
 					game["deaths"] += 1
+				# D3: a trip is tavern to tavern; a change of floor used to count as one too and
+				# halved the death rate on paper.
+				if not e.get("home", true):
+					continue
 				if e.get("area", "") == "forest":
 					game["forest_runs"] += 1
 					if e.get("died", false):

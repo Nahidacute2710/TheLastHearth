@@ -406,6 +406,8 @@ func _spawn_fire_ring() -> void:
 
 
 func _enter_phase(number: int) -> void:
+	if arena_props != null:
+		arena_props.renew_warmth()
 	if get_ring() != null:
 		ring.queue_free()
 	moves.queue(&"falling_trees" if number == 2 else &"burning_ring")

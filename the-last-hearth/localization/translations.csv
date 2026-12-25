@@ -35,6 +35,7 @@ MENU_SAVE_OUTDATED,"This save is from an older version of the game. Please start
 GAME_TITLE,The Last Hearth,The Last Hearth
 MENU_CONTINUE,Continue,Tiếp tục
 MENU_NEW_GAME,New Game,Chơi mới
+MENU_WATCH_BOT,Watch the bot,Xem bot chơi
 MENU_QUIT,Quit,Thoát
 MENU_CONFIRM_OVERWRITE,Start a new game? The current save will be overwritten.,Chơi mới? File lưu hiện tại sẽ bị ghi đè.
 MENU_YES,Yes,Có

@@ -5,6 +5,11 @@ extends Node
 
 const INTRO: DialogueData = preload("res://data/dialogue/intro.tres")
 
+## D3: watching the bot play. Debug builds only; the demo leaves tests/ out altogether.
+const WATCH_SCRIPT: String = "res://tests/bot/watch/bot_watch.gd"
+## Command line (after --): open the watch mode at once (xem_bot.bat).
+const WATCH_ARGUMENT: String = "watch_bot"
+
 @onready var _level_root: Node2D = %LevelRoot
 @onready var _main_menu: MainMenu = %MainMenu
 @onready var _pause_menu: PauseMenu = %PauseMenu
@@ -32,6 +37,23 @@ func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	SaveManager.load_settings()
 	_main_menu.open()
+	_main_menu.offer_watch(can_watch_bot())
+	_main_menu.watch_requested.connect(watch_bot)
+	if can_watch_bot() and OS.get_cmdline_user_args().has(WATCH_ARGUMENT):
+		watch_bot.call_deferred()
+
+
+func can_watch_bot() -> bool:
+	return OS.is_debug_build() and ResourceLoader.exists(WATCH_SCRIPT)
+
+
+## Opens the bot watch mode over the menu. It keeps its own save folder and gives this one back.
+func watch_bot() -> CanvasLayer:
+	var watch: CanvasLayer = (load(WATCH_SCRIPT) as GDScript).new() as CanvasLayer
+	watch.name = "BotWatch"
+	get_tree().root.add_child(watch)
+	watch.call(&"open", self)
+	return watch
 
 
 ## Fresh session in the tavern. Overwrites the save right away (the menu asked first).
@@ -107,6 +129,20 @@ func _leave_level_and_save_if_in_tavern() -> void:
 	SceneRouter.unload()
 	if in_tavern:
 		SaveManager.save_game()
+
+
+## The bot watch mode is over: nothing of its game stays (GameState was wiped by the caller).
+func back_from_watch() -> void:
+	get_tree().paused = false
+	SceneRouter.unload()
+
+
+func show_menu() -> void:
+	_main_menu.open()
+
+
+func hide_menu() -> void:
+	_main_menu.close()
 
 
 func _on_quit_requested() -> void:

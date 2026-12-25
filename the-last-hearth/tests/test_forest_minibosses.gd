@@ -417,3 +417,39 @@ func test_a_mini_boss_neither_leaves_its_room_nor_looks_out_of_it() -> void:
 	player().global_position = boss.court.get_center()
 	await wait_physics(2)
 	check(boss.can_see_target(300.0), "inside, she does")
+
+
+# --- D3: what killed the bot most often ----------------------------------------------------------
+
+func test_mother_wisp_calls_one_child_at_a_time_until_she_is_hurt() -> void:
+	var boss: MotherWisp = await _spawn(MOTHER, Vector2(80, 0)) as MotherWisp
+	_still(boss)
+	boss.target = player()
+	for child: AshWisp in boss.get_children_near():
+		child.free()
+	boss.call("_call_children")
+	await wait_physics(3)
+	check_eq(boss.get_children_near().size(), 1, "one child")
+	for child: AshWisp in boss.get_children_near():
+		check_eq(child.data.attack_damage, 1, "that stings, not mauls")
+
+
+## Wolves that chased Maren into the Alpha's clearing turned a duel into a brawl.
+func test_a_guest_goes_home_when_a_mini_boss_fights() -> void:
+	await _forest()
+	var forest: RoomDungeon = level() as RoomDungeon
+	var spawn: MiniBossSpawn = forest.find_children("*", "MiniBossSpawn", true, false)[0] as MiniBossSpawn
+	spawn.enemy = await _add(ALPHA, Vector2(60, 0))
+	var room: Dictionary = forest.rooms[forest.room_index_at(player().global_position)]
+	spawn.enemy.court = Rect2(forest.to_global((room["rect"] as Rect2).position), (room["rect"] as Rect2).size)
+	var guest: Enemy = await _add(load("res://scenes/enemies/ash_wolf.tscn") as PackedScene, Vector2(900, 0))
+	var home: Vector2 = guest.global_position
+	guest.home_position = home
+	guest.global_position = player().global_position + Vector2(20, 0)
+	spawn.enemy.target = player()
+	spawn.enemy.set("state", Enemy.State.CHASE)
+	spawn.call("_physics_process", 0.016)
+	check(guest.global_position.distance_to(home) < 4.0, "the wolf is back where it lives")
+	check(spawn.enemy.court.has_point(player().global_position), "and the duel goes on here")
+	guest.free()
+	spawn.call("_send_guests_home")
