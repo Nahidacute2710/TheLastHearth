@@ -37,7 +37,7 @@ const PHASE_SHIFTS: Array = [
 ]
 const SHIFT_KEYS: Array[StringName] = [&"SHIFT_MORNING", &"SHIFT_NOON", &"SHIFT_EVENING", &"SHIFT_MIDNIGHT"]
 const PHASE_TEMPO: Array[float] = [1.0, 0.92, 0.85]
-const ROW_EVERY: float = 10.0
+const ROW_EVERY: float = 14.0
 const ROCK_EVERY: float = 1.9
 const ROCK_CRACK: float = 50.0
 const ROCK_STUN: float = 2.0
@@ -50,7 +50,7 @@ const GUARD_TIME: float = 5.0
 const RING_TIME: float = 14.0
 const RING_COUNT: int = 3
 ## Health Maren gets back when she opens the ring with the lantern.
-const RING_WARMTH: int = 2
+const RING_WARMTH: int = 3
 ## Health left at which phases 2 and 3 close the ring a second time.
 const RING_AGAIN: Array[float] = [0.5, 0.16]
 const RING_RADIUS: float = 30.0

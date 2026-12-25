@@ -5,7 +5,7 @@ extends Node2D
 ## is the gap. Each hurts Maren once (a guard holds it).
 
 const FRAMES: String = "res://assets/enemies/hollow_miner/enm_hollow_miner_v2_frames.tres"
-const WARN: float = 1.4
+const WARN: float = 1.6
 const SPACING: float = 32.0
 const GAP: int = 2
 const REACH: float = 13.0
@@ -13,7 +13,7 @@ const TINT: Color = Color(0.55, 0.8, 1.15, 0.8)
 
 var arena: Rect2 = Rect2()
 var from_left: bool = true
-var speed: float = 72.0
+var speed: float = 66.0
 ## Lane heights (global) that have a digger, and the free ones.
 var lanes: Array[float] = []
 var free_lanes: Array[float] = []
