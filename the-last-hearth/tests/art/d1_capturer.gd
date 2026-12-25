@@ -90,7 +90,9 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 				world.call(&"set_flag", StringName("worker_%s_thanked" % id))
 			world.call(&"set_flag", GameState.RELIT_COUNT, 17)
 			_state.call(&"advance_day")
-			_move(player, Vector2(330, 90))
+			# tavern.<x>_<y>: from another corner of the hall.
+			var spot: PackedStringArray = words[1].split("_")
+			_move(player, Vector2(330, 90) if spot.size() != 2 else Vector2(float(spot[0]), float(spot[1])))
 			await _wait(0.8)
 		"worker":
 			for tag: Node in get_tree().get_nodes_in_group(&"named_workers"):

@@ -107,7 +107,9 @@ def rug(c, x, y, w, h, base=21, line=3, gold=1, seed=3):
             c.dot(kx, k, gold)
             c.dot(kx, k + 1, 2)
     step = 26
-    for cx in range(x + 28, x + w - 20, step):
+    count = max(1, (w - 40) // step)
+    for k in range(count):
+        cx = int(x + w / 2 + (k - (count - 1) / 2) * step)
         for r, ink in ((9, line), (6, 17), (3, gold)):
             c.poly([(cx, y + h // 2 - r), (cx + r, y + h // 2), (cx, y + h // 2 + r), (cx - r, y + h // 2)], ink)
         c.dot(cx, y + h // 2, 30)
@@ -117,13 +119,13 @@ def rug(c, x, y, w, h, base=21, line=3, gold=1, seed=3):
     a = c.array()
     zone = np.zeros_like(a, dtype=bool)
     zone[y + 1:y + h - 1, x + 1:x + w - 1] = True
-    worn = zone & (fbm(a.shape, 18, seed) > 0.56) & (bayer(a.shape) > 0.45)
+    worn = zone & (fbm(a.shape, 9, seed) > 0.55) & (bayer(a.shape) > 0.72)
     c.shade(worn, -1)
 
 
 def round_rug(c, cx, cy, rx, ry):
     c.shadow(cx - rx - 3, cy - ry + 2, 2 * rx + 6, 2 * ry + 4, -1.4)
-    for k, ink in ((0, 18), (1, 5), (5, 3), (9, 21), (17, 6), (19, 21), (27, 2), (29, 3)):
+    for k, ink in ((0, 18), (1, 7), (4, 8), (8, 21), (11, 8), (13, 5), (15, 8), (22, 21), (25, 8), (36, 7), (44, 18)):
         if rx - k > 3 and ry - k * ry / rx > 2:
             c.disc(cx, cy, rx - k, ink, ry - k * ry / rx)
     for k in range(20):
@@ -428,7 +430,7 @@ def light_and_shade(c):
     for y0 in (196, 268, 396):
         field -= np.clip(1 - np.abs(yy - y0) / 7, 0, 1) * 0.75
     # Warm pools: hearth, stove, the two chandeliers, the forge, the door lamp.
-    for x, y, r, gain in ((608, 118, 118, 1.5), (520, 112, 58, 0.9), (306, 222, 92, 1.0), (486, 250, 92, 1.0), (592, 402, 60, 0.9), (406, 70, 56, 0.8), (160, 96, 80, 0.6)):
+    for x, y, r, gain in ((608, 118, 118, 1.5), (520, 112, 52, 0.5), (306, 222, 92, 1.0), (486, 250, 92, 1.0), (592, 402, 60, 0.9), (406, 70, 56, 0.8), (160, 96, 80, 0.6)):
         d = np.sqrt((xx - x) ** 2 + ((yy - y) * 1.35) ** 2) / r
         field += np.clip(1 - d, 0, 1) * gain * (yy >= WALL)
     c.shade_field(field)
@@ -467,7 +469,7 @@ def main():
     a = c.array()
     boards(a, (0, WALL, W, H), (7, 7, 6, 6, 5), 11, 88, SEED)
     boards(a, (SIDE, WALL, 212, 150), (8, 7, 7, 6), 10, 60, 5, True, 6)     # behind and before the bar
-    flags(a, (450, WALL, 572, 150), (13, 13, 12, 12, 10), 20, 14, 6, 10, 33)  # kitchen
+    flags(a, (450, WALL, 572, 150), (33, 13, 13, 13, 12), 20, 14, 6, 11, 33)  # kitchen
     flags(a, (572, WALL, W - SIDE, 186), (33, 33, 13, 13), 28, 18, 14, 12, 15)  # hearth
     flags(a, (536, 338, W - SIDE, H - SIDE), (16, 15, 15, 33), 26, 17, 23, 13, 18)  # workshop
     c.put(a)

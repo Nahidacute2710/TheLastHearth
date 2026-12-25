@@ -70,3 +70,59 @@ func test_decor_never_blocks_anyone() -> void:
 		query.exclude = [maren.get_rid()]
 		var hit: Dictionary = space.intersect_ray(query)
 		check(hit.is_empty() or not (hit["collider"] as Node).get_parent() is TavernDecor, "nothing decorative between Maren and %s" % target)
+
+
+## Every place of the hall reached on foot from the middle, on a grid of 8 px, by somebody as wide
+## as Maren (what the painted hall and its new tables block is what physics says).
+func _reachable(hall: Node2D, from: Vector2) -> Dictionary:
+	const STEP: int = 8
+	var space: PhysicsDirectSpaceState2D = hall.get_world_2d().direct_space_state
+	var shape: CircleShape2D = CircleShape2D.new()
+	shape.radius = 6.0
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var seen: Dictionary = {}
+	var queue: Array[Vector2i] = [Vector2i(from / STEP)]
+	seen[queue[0]] = true
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = cell + side
+			if seen.has(next) or next.x < 0 or next.y < 0 or next.x >= 96 or next.y >= 60:
+				continue
+			query.transform = Transform2D(0.0, Vector2(next * STEP))
+			if space.intersect_shape(query, 1).is_empty():
+				seen[next] = true
+				queue.append(next)
+	return seen
+
+
+func test_painted_hall_leaves_every_path_open() -> void:
+	await start_main()
+	await wait(0.3)
+	var hall: Node2D = level()
+	check(not (hall.get_node("Floor") as CanvasItem).visible, "Mới: the picture stands in for the tiles")
+	var seen: Dictionary = _reachable(hall, Vector2(384, 280))
+	check(seen.size() > 2500, "most of the hall is floor to walk on (%d of 5760 cells)" % seen.size())
+	var goals: Array[Node] = hall.find_children("*", "Interactable", true, false)
+	goals.append_array(hall.get_node("Spawns").get_children())
+	goals.append_array(tree.get_nodes_in_group(&"tavern_customers"))
+	for path: String in ["Entities/StaffServer", "Entities/StaffPorter", "Entities/StaffCook"]:
+		goals.append(hall.get_node(path))
+	for goal: Node in goals:
+		var at: Vector2 = (goal as Node2D).global_position
+		var near: bool = false
+		for cell: Vector2i in seen:
+			if Vector2(cell * 8).distance_to(at) <= 26.0:
+				near = true
+				break
+		check(near, "%s at %s can be walked to" % [goal.get_path(), at])
+	# In "Tạm" the painted things are not there, and neither are their bodies.
+	SaveManager.set_new_art(false)
+	await wait_physics(3)
+	check((hall.get_node("Floor") as CanvasItem).visible, "Tạm: the tiles are back")
+	for shape: Node in hall.get_node("HallArt/PaintedSolids").get_children():
+		check((shape as CollisionShape2D).disabled, "Tạm: nothing invisible in the way")
+	SaveManager.set_new_art(true)
+	await wait_physics(3)
