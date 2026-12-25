@@ -32,6 +32,7 @@ gen.AREA = "forest"
 gen.NODE_NAME = "ForestRoom"
 gen.TILESET = "res://resources/tilesets/forest_placeholder_tileset.tres"
 gen.ITEMS = {"M": "res://data/items/cave_mushroom.tres"}
+gen.ITEM_COUNTS = {"M": 2}
 gen.ENTITY_SCENES = {
     "W": ("Wolves", "res://scenes/enemies/ash_wolf_pack.tscn"),
     "w": ("Wolf", "res://scenes/enemies/ash_wolf.tscn"),

@@ -31,10 +31,12 @@ position = Vector2(456, 252)
 [node name="Mushroom1" parent="Entities" instance=ExtResource("4_pickup")]
 position = Vector2(216, 216)
 item = ExtResource("5_cave_mushroom")
+count = 2
 
 [node name="Mushroom2" parent="Entities" instance=ExtResource("4_pickup")]
 position = Vector2(392, 232)
 item = ExtResource("5_cave_mushroom")
+count = 2
 
 [node name="Altar1" type="StaticBody2D" parent="Entities"]
 position = Vector2(408, 140)

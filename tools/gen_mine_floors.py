@@ -35,6 +35,7 @@ ENTITY_SCENES = {
     "F": ("Foreman", "res://scenes/enemies/hollow_foreman.tscn"),
 }
 ITEMS = {"M": "res://data/items/cave_mushroom.tres", "G": "res://data/items/glow_moss.tres"}
+ITEM_COUNTS = {}  # pickups lying in clusters (the forest: mushrooms by twos)
 WORLD = "res://scenes/dungeon/world/"
 PROP_SCRIPTS = {
     "chest": WORLD + "chest.gd", "note": WORLD + "story_note.gd", "altar": WORLD + "silent_altar.gd",
@@ -284,6 +285,8 @@ def write_room(floor_number, floor, room_id):
         body.append('position = Vector2(%d, %d)' % (px, py))
         if ch in ITEMS:
             body.append('item = %s' % ext.ref(ITEMS[ch]))
+            if ch in ITEM_COUNTS:
+                body.append('count = %d' % ITEM_COUNTS[ch])
         body.append('')
     for kind, (x, y), values in room["props"]:
         counts[kind] = counts.get(kind, 0) + 1

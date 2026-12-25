@@ -38,6 +38,7 @@ const ENGAGE_RANGE: float = 120.0
 
 ## Mushrooms (bag and store together) under which floor 1 is worth a walk.
 const LARDER_LOW: int = 5
+const LARDER_THIN: int = 12
 ## Ember Coal a forest trip brings home about (D2.1): short by less than this, the forest will do.
 const FOREST_COAL: int = 10
 const CAUTION_AFTER: int = 2
@@ -528,10 +529,16 @@ func _next_task(level: Node) -> Dictionary:
 			return {"kind": &"eat", "item": food, "interactable": null}
 		if not stove.call(&"is_cooking"):
 			var recipes: Array = stove.call(&"get_offered_recipes")
+			var best: int = -1
 			for i: int in recipes.size():
 				var recipe: RecipeData = recipes[i]
-				if recipe.is_unlocked() and stove.call(&"get_batch_size", recipe) > 0:
-					return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": i})
+				if not recipe.is_unlocked() or stove.call(&"get_batch_size", recipe) <= 0:
+					continue
+				# D2.1: with few mushrooms left she cooks her own meal from something else.
+				if best < 0 or _larder_low(LARDER_THIN) and not _needs_mushrooms(recipe) and _needs_mushrooms(recipes[best]):
+					best = i
+			if best >= 0:
+				return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": best})
 		elif stove.call(&"is_cooking"):
 			return {"kind": &"wait_cook", "interactable": null}
 	if ruins_mode and _wants_ruins():
@@ -969,9 +976,13 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 
 
 ## D2: nothing left to cook with. Mushrooms grow on floor 1: pick those first, like anyone would.
-func _larder_low() -> bool:
+func _larder_low(limit: int = LARDER_LOW) -> bool:
 	var mushroom: ItemData = load("res://data/items/cave_mushroom.tres")
-	return GameState.bag.count_of(mushroom) + GameState.stash.count_of(mushroom) < LARDER_LOW
+	return GameState.bag.count_of(mushroom) + GameState.stash.count_of(mushroom) < limit
+
+
+func _needs_mushrooms(recipe: RecipeData) -> bool:
+	return recipe.ingredients.any(func(part: RecipeIngredient) -> bool: return part.item.id == &"cave_mushroom")
 
 
 ## A mini-boss fighting Maren close by (its room's spawn reports the fight).
