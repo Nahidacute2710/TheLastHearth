@@ -515,3 +515,4 @@
 | 2026-12-25 | D2.D 🧪 | Lửa cấp 5 cần 20 than (trước 23). | Một ván bot giỏi kẹt 45 phút ở cấp 4 vì mỗi lần chết mất hết than trong túi. |
 | 2026-12-25 | D2.A | Maren an toàn ngay trong khung hình boss quỳ. | Đòn rơi đúng khung hình đó vẫn có thể làm thua, trái luật "không thua được ở đoạn này". |
 | 2026-12-25 | D2.F | Quán giữ nguyên chỗ mọi vật dùng được, chỉ thêm 3 bàn và va chạm cho ống khói, giá thùng, cầu thang. | Người chơi đã quen chỗ; có test đi tới được mọi nơi. |
+| 2026-12-25 | D2.Cuối | Bot báo "ngày kéo quá lâu" ở Mỏ từ 20 phút (trước 10), như Rừng và Tàn Tích. | Một chuyến giỏi giờ đi liền hai tầng và hạ hai mini-boss, quá 10 phút mà không kẹt. Kẹt thật vẫn do `stuck_player` bắt. |
