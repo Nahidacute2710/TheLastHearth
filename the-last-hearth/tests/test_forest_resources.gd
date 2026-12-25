@@ -273,7 +273,7 @@ func test_forest_dishes_appear_after_the_forest_and_cook() -> void:
 	await wait(2.5)
 	check_eq(stash.count_of(_item("night_berry_tart")), 1, "tart in the stash")
 	check_eq(stash.count_of(_item("night_berry")), 0, "berries used")
-	check_eq(_item("night_berry_tart").get_buff_text(), "+3 tiles of sight in the Ash Fog", "tart buff text")
+	check_eq(_item("night_berry_tart").get_buff_text(), "+2 max health, +3 tiles of sight in the Ash Fog", "tart buff text")
 	check_eq(_item("sap_glazed_meat").get_buff_text(), "-1 damage from blasts", "glazed meat buff text")
 	TranslationServer.set_locale("vi")
 	check_eq(tr(&"ITEM_NIGHT_BERRY_TART_NAME"), "Bánh Quả Mọng Đêm", "Vietnamese name")

@@ -9,4 +9,5 @@ id = &"night_berry_tart"
 name_key = &"ITEM_NIGHT_BERRY_TART_NAME"
 icon = ExtResource("2_icon")
 max_stack = 10
+buff_max_health = 2
 buff_fog_vision = 40.0

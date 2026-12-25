@@ -323,7 +323,7 @@ Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`
 - **Cảnh kết trận:** chữ E, thanh máu, thông báo và đồ rơi nhường chỗ cho trùm; đồ hiện sau, nằm cạnh.
 - **Súp Loãng:** kho không nấu nổi món nào thì sáng đó có 1 phần miễn phí (+1 máu tối đa, không bán được).
 - **Chất của vũ khí:** Búa rung sàn quanh con trúng đòn; Dao một con một nhát, kém với giáp và khi bị vây; Cuốc nứt giáp nhanh; Rìu bổ sâu vào quái bằng gỗ, mạnh hơn khi bị vây.
-- **Rừng tự nuôi:** thêm thân cây đổ (bên trong còn 1–2 than đỏ) và nấm gốc cây; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng Rỗng rơi than; Bánh Quả Mọng Đêm cần 4 quả mọng, không cần nấm. Mỏ vẫn cần cho Cánh Dơi, rêu và khi kho cạn.
+- **Rừng tự nuôi:** thêm thân cây đổ (bên trong còn 1–2 than đỏ) và nấm gốc cây; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng Rỗng rơi than; Bánh Quả Mọng Đêm cần 4 quả mọng, không cần nấm, và cho +2 máu tối đa. Mỏ vẫn cần cho Cánh Dơi, rêu và khi kho cạn.
 
 ## 6. Lịch sử thay đổi
 
