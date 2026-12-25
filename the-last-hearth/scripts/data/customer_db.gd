@@ -16,6 +16,10 @@ const CUSTOMER_PATHS: Dictionary[StringName, String] = {
 	&"worker_runa": "res://data/customers/worker_runa.tres",
 	&"worker_osk": "res://data/customers/worker_osk.tres",
 	&"worker_linnet": "res://data/customers/worker_linnet.tres",
+	&"worker_edda": "res://data/customers/worker_edda.tres",
+	&"worker_joss": "res://data/customers/worker_joss.tres",
+	&"worker_pell": "res://data/customers/worker_pell.tres",
+	&"worker_anselm": "res://data/customers/worker_anselm.tres",
 }
 
 

@@ -1201,3 +1201,39 @@ CELEBRANT_LET_GO_6,"""She left like that, too.""",“Cô ấy cũng đi như th�
 MEMORY_CELEBRANT_1,"""One name each. So that nobody would ever be cold again.""",“Mỗi người một cái tên. Để không ai phải lạnh nữa.”
 MEMORY_CELEBRANT_2,"""When the names ran out, it breathed out. That was the ash.""","“Khi hết tên, nó thở ra. Thứ nó thở ra là tro.”"
 MEMORY_CELEBRANT_3,"""One of us said no. I told her to sit down.""",“Có một người nói không. Tôi đã bảo cô ấy ngồi xuống.”
+DIALOGUE_ASK_VAEL,What happened in Vael?,Ở Vael đã xảy ra chuyện gì?
+WORKER_EDDA_NAME,Edda,Edda
+WORKER_JOSS_NAME,Joss,Joss
+WORKER_PELL_NAME,Pell,Pell
+WORKER_ANSELM_NAME,Anselm,Anselm
+WORKER_EDDA_MEMORY,"""Edda. I lit the road so nobody would walk in the dark. I never asked where they were walking.""","""Edda. Tôi thắp đường cho không ai phải đi trong tối. Tôi chưa từng hỏi họ đi đâu."""
+WORKER_JOSS_MEMORY,"""Joss. One bell, all's well. Two bells... I never got to ring two.""","""Joss. Một hồi chuông là bình yên. Hai hồi... tôi chưa kịp gõ hai hồi."""
+WORKER_PELL_MEMORY,"""Pell... that one's mine. I wrote it on my sleeve so I'd know.""","""Pell... tên đó là của tôi. Tôi chép lên tay áo để khỏi quên."""
+WORKER_ANSELM_MEMORY,"""Anselm. The first name I ever gave the fire was my own.""","""Anselm. Cái tên đầu tiên tôi đưa cho ngọn lửa là tên mình."""
+WORKER_EDDA_THANKS_1,"Someone else's lamp, for once. It's a nice thing, being walked home.","Lần này là đèn của người khác. Có người đưa về nhà, dễ chịu thật."
+WORKER_EDDA_THANKS_2,Honey. The temple paid the lamplighters with it. I was so proud of that jar.,Mật ong đấy. Đền trả công thợ thắp đèn bằng thứ này. Hồi đó tôi tự hào về hũ mật lắm.
+WORKER_EDDA_GREET,"{name}, from the lamp road. {dish}, dear, and I'll see to your wicks while I wait.","{name} ở đường đèn đây. Cho tôi {dish} nhé cô bé, trong lúc chờ tôi tỉa bấc đèn cho."
+WORKER_EDDA_FED,There. Now I could light a whole street.,Đấy. Giờ tôi thắp được cả con phố.
+WORKER_EDDA_TALK,"They told us: tonight the fire stops dying. No more hauling wood, no more children freezing. We sang all the way there. Nobody pushed us. I want you to know that.","Người ta bảo: từ đêm nay lửa sẽ không tắt nữa. Hết phải gánh củi, hết trẻ con chết rét. Chúng tôi hát suốt đường đi. Không ai ép cả. Tôi muốn cô biết điều đó."
+WORKER_JOSS_THANKS_1,"Quiet night, miss. First one in a long while I can say that and mean it.","Đêm yên, thưa cô. Lâu lắm rồi tôi mới nói câu đó mà nói thật."
+WORKER_JOSS_THANKS_2,Street collection. People gave a coin a month for the watch. It should go to whoever's watching now.,Tiền góp của cả phố. Mỗi nhà một đồng mỗi tháng nuôi phu canh. Giờ ai canh thì người đó nhận.
+WORKER_JOSS_GREET,"{name}, off shift. {dish}, if it's hot. I'll sit where I can see the door.","{name}, hết ca. Cho tôi {dish}, nóng thì tốt. Tôi ngồi chỗ nhìn được cửa."
+WORKER_JOSS_FED,One bell. All's well.,Một hồi chuông. Bình yên.
+WORKER_JOSS_TALK,"The windows went dark one street at a time, starting from the temple. No smoke, no shouting. I called to the neighbours and couldn't find their names in my mouth.","Cửa sổ tắt dần từng phố, bắt đầu từ phía đền. Không khói, không ai kêu. Tôi gọi hàng xóm mà trong miệng không còn cái tên nào."
+WORKER_PELL_THANKS_1,You said it out loud. My name. Do you know how long I'd only been writing it?,Cô gọi thành tiếng. Tên tôi ấy. Cô có biết tôi đã chỉ viết nó bao lâu rồi không?
+WORKER_PELL_THANKS_2,"The keeper of the drawers couldn't throw this away. Rye, from the last harvest. It should be bread.",Người trông ngăn kéo không nỡ vứt thứ này. Lúa của vụ cuối. Nó nên thành bánh thì hơn.
+WORKER_PELL_GREET,"{name}! {dish}, please. Sorry about the ink on your table. And the chair.",{name} đây! Cho em {dish} ạ. Em xin lỗi vì mực dính lên bàn. Với cả lên ghế.
+WORKER_PELL_FED,I'm writing that down. The good things get lost first.,Em phải chép lại mới được. Mấy thứ ngon lành toàn bị quên trước.
+WORKER_PELL_TALK,"The Master said a name burns longer than any log. So we copied them all, to have more. One drawer he told me to leave empty. She'd taken her name back, he said. The label only had a Y.","Thầy bảo một cái tên cháy lâu hơn mọi khúc củi. Nên bọn em chép hết lại, cho có nhiều. Có một ngăn thầy dặn để trống. Thầy nói người đó đã lấy tên mình về. Nhãn chỉ còn chữ Y."
+WORKER_ANSELM_THANKS_1,"We wanted a fire that would never go out. It never did. It ate the wood, then the names, and when there were no more names it went on eating. What it left is the Silent Ash.","Chúng tôi muốn một ngọn lửa không bao giờ tắt. Và nó không tắt thật. Nó ăn hết củi, rồi ăn tới tên người, hết tên rồi nó vẫn ăn. Thứ nó bỏ lại chính là Tro Lặng."
+WORKER_ANSELM_THANKS_2,I raked these out from under the altar. Ordinary coals. They go out if you forget them. That is what's good about them.,Tôi cời mấy cục này từ dưới lễ đài. Than thường thôi. Quên là nó tắt. Cái hay của nó là ở chỗ đó.
+WORKER_ANSELM_GREET,"{name}. {dish}, if it's no trouble. May I sit by your fire? I won't touch it.","{name}. Cho tôi {dish}, nếu không phiền. Tôi ngồi gần lửa được không? Tôi sẽ không chạm vào."
+WORKER_ANSELM_FED,Warm. And in an hour I'll be hungry again. Good.,Ấm. Rồi một giờ nữa tôi lại đói. Thế là tốt.
+WORKER_ANSELM_TALK,"One of us stood up that night. She said a fire that cannot die isn't keeping anyone, it's only eating. Then she took a live coal from the bowl, and her grey shawl, and left. We all heard the door. None of us followed.","Đêm đó có một người trong chúng tôi đứng dậy. Cô ấy nói lửa không chết được thì không giữ ấm cho ai cả, nó chỉ ăn thôi. Rồi cô ấy lấy một cục than đỏ trong bát, quàng khăn xám và đi. Ai cũng nghe tiếng cửa đóng. Không ai đi theo."
+NAME_WALL_EDDA,home. The lamps never smoke now.,đã về. Từ đó đèn quán không bao giờ ám khói.
+NAME_WALL_JOSS,"home. Checks the lock twice, every night.",đã về. Đêm nào cũng kiểm tra khóa cửa hai lần.
+NAME_WALL_PELL,home. There is ink on everything.,đã về. Chỗ nào cũng dính mực.
+NAME_WALL_ANSELM,"home. Puts one log on, and no more.","đã về. Chỉ bỏ một khúc củi, không bỏ thêm."
+NAME_WALL_PAGES_1,"Pages from the Scribe's book are pinned around the board. Each has one name, in its owner's own hand.","Những trang từ cuốn sổ của Kẻ Chép Tên được ghim quanh bảng. Mỗi trang một cái tên, do chính người đó viết."
+NAME_WALL_PAGES_2,Pages from the Scribe's book and cards from the Vault are pinned around the board. Nobody keeps them in a drawer any more.,Những trang từ sổ của Kẻ Chép Tên và thẻ từ Kho Tên được ghim quanh bảng. Không ai nhốt chúng trong ngăn kéo nữa.
+TOAST_PAGES_HOME,The freed names have found the Name Wall.,Những cái tên được thả đã tìm về Tường Tên.

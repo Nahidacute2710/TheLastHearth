@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CustomerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/customer_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/customers/chr_old_miner_placeholder.png" id="2_sprite"]
+[ext_resource type="Resource" path="res://data/items/mushroom_stew.tres" id="3_dish"]
+[ext_resource type="Resource" path="res://data/dialogue/customer_worker_joss.tres" id="4_dialogue"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"worker_joss"
+name_key = &"WORKER_JOSS_NAME"
+sprite = ExtResource("2_sprite")
+wanted_item = ExtResource("3_dish")
+payment = 30
+dialogue = ExtResource("4_dialogue")

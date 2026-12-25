@@ -6,6 +6,7 @@ const LIFE: float = 3.4
 
 var _pages: Array[Vector4] = []
 var _age: float = 0.0
+var _home: bool = false
 
 
 static func rise(parent: Node, at: Vector2, count: int) -> FreedPages:
@@ -14,6 +15,13 @@ static func rise(parent: Node, at: Vector2, count: int) -> FreedPages:
 	pages.global_position = at
 	for i: int in count:
 		pages._pages.append(Vector4(randf_range(-30, 30), randf_range(0.0, 1.0), randf_range(26, 62), randf() * TAU))
+	return pages
+
+
+## The other way round: pages come down out of the dark and end on `board` (the Name Wall).
+static func settle(board: Node2D, count: int) -> FreedPages:
+	var pages: FreedPages = rise(board, board.global_position, count)
+	pages._home = true
 	return pages
 
 
@@ -34,9 +42,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	for sheet: Vector4 in _pages:
 		var t: float = _age - sheet.y
-		if t < 0.0:
+		if _home:
+			t = LIFE - 1.0 - t  # the same flight, played towards the board
+		if t < 0.0 or t > LIFE:
 			continue
-		var at: Vector2 = Vector2(sheet.x * (0.3 + t * 0.6) + sin(t * 2.6 + sheet.w) * 9.0, -t * sheet.z)
+		var at: Vector2 = Vector2(sheet.x * (0.3 + t * 0.6) + sin(t * 2.6 + sheet.w) * 9.0, t * sheet.z * (1.2 if _home else -1.0))
 		var turn: float = cos(t * 5.0 + sheet.w)
 		var there: float = clampf(1.0 - t / (LIFE - 1.0), 0.0, 1.0)
 		draw_set_transform(at, sin(t * 2.0 + sheet.w) * 0.4, Vector2(maxf(absf(turn), 0.15), 1.0))

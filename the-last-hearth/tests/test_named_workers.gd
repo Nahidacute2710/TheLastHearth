@@ -25,8 +25,8 @@ func test_each_worker_stands_in_their_room_once() -> void:
 	for number: int in [1, 2, 3]:
 		await _floor(number)
 		for worker: WorkerData in WorkerDb.all():
-			if String(worker.room_id).begins_with("R"):
-				continue # keepers of the forest: test_forest_keepers
+			if worker.area != &"mine":
+				continue # test_forest_keepers, test_ruins_people
 			var body: Enemy = _found(worker.id)
 			check_eq(body != null, worker.floor_number == number, "%s on floor %d" % [worker.id, number])
 			if body != null:

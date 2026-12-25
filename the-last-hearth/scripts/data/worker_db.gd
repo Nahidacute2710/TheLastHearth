@@ -1,8 +1,9 @@
 class_name WorkerDb
 extends RefCounted
-## The named people to be relit: five miners in Shift Log order, then the three Forest keepers (D2). Every file in data/workers/ must be listed here.
+## The named people to be relit: five miners in Shift Log order, the three Forest keepers (D2), the four of Vael (D3). Every file in data/workers/ must be listed here.
 
-const IDS: Array[StringName] = [&"harl", &"wenna", &"tam", &"ilse", &"corr", &"runa", &"osk", &"linnet"]
+const IDS: Array[StringName] = [&"harl", &"wenna", &"tam", &"ilse", &"corr", &"runa", &"osk", &"linnet",
+	&"edda", &"joss", &"pell", &"anselm"]
 
 
 static func all() -> Array[WorkerData]:
@@ -12,10 +13,14 @@ static func all() -> Array[WorkerData]:
 	return result
 
 
-## Whose place on the Name Wall is shown: a keeper only once the road to the Forest is open.
+## The map board area each `WorkerData.area` belongs to.
+const AREAS: Dictionary[StringName, StringName] = {&"mine": &"", &"forest": &"ash_forest", &"ruins": &"ashen_ruins"}
+
+
+## Whose place on the Name Wall is shown: someone of a later area only once the road there is open.
 static func on_the_wall() -> Array[WorkerData]:
 	return all().filter(func(worker: WorkerData) -> bool:
-		return worker.area == &"mine" or is_saved(worker.id) or GameState.is_area_id_unlocked(&"ash_forest"))
+		return is_saved(worker.id) or GameState.is_area_id_unlocked(AREAS[worker.area]))
 
 
 static func get_worker(id: StringName) -> WorkerData:

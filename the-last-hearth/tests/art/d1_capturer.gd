@@ -39,7 +39,7 @@ func _shots() -> Dictionary[String, Array]:
 				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
 			elif parts[0] == "worker":
 				var who: WorkerData = WorkerDb.get_worker(StringName(parts[1]))
-				shots[shot] = [&"dungeon", who.floor_number, who.room_id, "worker " + parts[1]]
+				shots[shot] = [{&"mine": &"dungeon", &"forest": &"forest", &"ruins": &"ruins"}[who.area], who.floor_number, who.room_id, "worker " + parts[1]]
 			elif parts[0] == "panel":
 				shots[shot] = [&"tavern", 0, &"", "panel %s %s" % [parts[1], parts[2]]]
 	return shots
@@ -94,6 +94,11 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 					break
 				world.call(&"set_flag", StringName("worker_%s_thanked" % id))
 			world.call(&"set_flag", GameState.RELIT_COUNT, 17)
+			if words[1] == "full":
+				for flag: StringName in [NameWall.SCRIBE_FLAG, NameWall.LIBRARIAN_FLAG, LastTorch.FLAG, &"miniboss_v2_12", &"miniboss_t3_06"]:
+					world.call(&"set_flag", flag)
+				world.call(&"set_flag", NameWall.PAGES_SEEN, 2)
+				_state.set(&"hearth_level", 7)
 			_state.call(&"advance_day")
 			# tavern.<x>_<y>: from another corner of the hall.
 			var spot: PackedStringArray = words[1].split("_")

@@ -1,6 +1,6 @@
 class_name NameWallPanel
 extends Control
-## D1: reading the Name Wall. The five names of the Shift Log with where they are now, and how many
+## D1: reading the Name Wall. The names of the lost with where they are now, and how many
 ## nameless people Maren has relit. Pauses the world; Esc or Close closes it.
 
 var _close_button: Button = null
@@ -86,6 +86,8 @@ func _fill() -> void:
 		var saved: bool = WorkerDb.is_saved(worker.id)
 		var state: String = tr(StringName("NAME_WALL_%s" % String(worker.id).to_upper())) if saved else tr(&"NAME_WALL_MISSING")
 		_names.add_child(_label("%s — %s" % [tr(worker.name_key), state], Color(1.0, 0.8, 0.42) if saved else Color(0.6, 0.66, 0.74)))
+	if NameWall.page_count() > 0:
+		_names.add_child(_label(tr(StringName("NAME_WALL_PAGES_%d" % NameWall.page_count())), Color(0.93, 0.9, 0.82)))
 	_count.text = tr(&"NAME_WALL_COUNT") % NameWall.relit_count()
 
 

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WorkerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/hollow_keeper.tscn" id="2_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/workers/enm_worker_anselm_v2_frames.tres" id="3_hollow"]
+[ext_resource type="Resource" path="res://data/customers/worker_anselm.tres" id="4_guest"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/workers/chr_worker_anselm_v2_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/dialogue/worker_anselm_thanks.tres" id="6_thanks"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="7_gift"]
+
+[resource]
+script = ExtResource("1_script")
+area = &"ruins"
+id = &"anselm"
+name_key = &"WORKER_ANSELM_NAME"
+floor_number = 5
+room_id = &"V5-10"
+scene = ExtResource("2_scene")
+hollow_frames = ExtResource("3_hollow")
+guest = ExtResource("4_guest")
+guest_frames = ExtResource("5_frames")
+max_health = 20
+crack_capacity = 100.0
+speed_factor = 0.9
+memory_key = &"WORKER_ANSELM_MEMORY"
+thanks = ExtResource("6_thanks")
+gift_item = ExtResource("7_gift")
+gift_count = 8
