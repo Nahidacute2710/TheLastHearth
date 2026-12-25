@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"ash_alpha"
 name_key = &"MINIBOSS_ASH_ALPHA"
-max_health = 260
+max_health = 280
 move_speed = 60.0
 detection_radius = 170.0
 lose_interest_radius = 260.0

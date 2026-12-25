@@ -50,7 +50,7 @@ func _ready() -> void:
 		push_error("ElderRoot needs MiniBossData.")
 		return
 	glint.position = Vector2(0.0, -40.0)
-	moves.breath = 0.55
+	moves.breath = 0.85
 	_heart_left = _md.special_interval * 0.5
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
 	rage.started.connect(_on_phase)

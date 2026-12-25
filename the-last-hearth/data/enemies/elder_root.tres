@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"elder_root"
 name_key = &"MINIBOSS_ELDER_ROOT"
-max_health = 340
+max_health = 360
 move_speed = 0.0
 detection_radius = 220.0
 lose_interest_radius = 260.0

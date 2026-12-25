@@ -58,7 +58,7 @@ func _ready() -> void:
 		return
 	glint.position = Vector2(0.0, -20.0)
 	moves.stand_at = 62.0
-	moves.breath = 0.6
+	moves.breath = 1.05
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
 	rage.started.connect(_on_phase)
 
@@ -79,7 +79,7 @@ func _make_moves() -> Array[EnemyMove]:
 		_leap_at(&"triple_1", data.windup_time, 0.08).near(44.0, 130.0).weighs(2.2, 5.0, 1).then(&"triple_2"),
 		_leap_at(&"triple_2", 0.42, 0.08).then(&"triple_3"),
 		_leap_at(&"triple_3", 0.5, 1.1),
-		EnemyMove.make(&"jaws", 0.4, 0.12, 0.16).near(0.0, 38.0).arc(38.0, 46.0).hurts(1, 100.0).weighs(3.0, 1.0).then(&"jaws_again"),
+		EnemyMove.make(&"jaws", 0.5, 0.12, 0.16).near(0.0, 38.0).arc(38.0, 46.0).hurts(1, 100.0).weighs(3.0, 1.0).then(&"jaws_again"),
 		EnemyMove.make(&"jaws_again", 0.3, 0.12, 0.75).near(INF, INF).arc(41.0, 46.0).hurts(1, 180.0),
 		EnemyMove.make(&"side_run", 0.24, 0.55, 0.05).near(20.0, 110.0).weighs(1.5, 3.5, 1).begins(_pick_side).runs(_side_run) \
 				.when(func(read: MarenRead) -> float: return 2.5 if read.guarding > 0.4 or read.side < 60.0 else 1.0).then(&"pounce"),
