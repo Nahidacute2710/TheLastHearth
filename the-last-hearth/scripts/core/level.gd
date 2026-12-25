@@ -8,6 +8,10 @@ const DEFAULT_SPAWN: StringName = &"default"
 const PICKUP_SCENE: PackedScene = preload("res://scenes/items/pickup.tscn")
 ## Random offset of dropped loot around the enemy (px).
 const LOOT_SCATTER: float = 6.0
+## D2.1: how far from where a boss ended his things lie (px, added to his own radius), and how many
+## fit side by side in the arc below that place.
+const ENDING_CLEAR: float = 20.0
+const ENDING_ARC: int = 7
 ## D1: floor, walls and what lies on them, under every mark on the ground (Vfx.Z_GROUND = -1).
 const Z_FLOOR: int = -10
 
@@ -17,6 +21,12 @@ const Z_FLOOR: int = -10
 @onready var _entities: Node2D = %Entities
 
 var _hit_stop_active: bool = false
+## D2.1: a boss's last scene is playing. What he leaves, and the words about it, wait for its end.
+var _ending: bool = false
+var _ending_at: Vector2 = Vector2.ZERO
+var _ending_clear: float = 0.0
+var _held: Array[Pickup] = []
+var _after_ending: Array[Callable] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -117,8 +127,79 @@ func spawn_pickup(item: ItemData, count: int, at: Vector2) -> Pickup:
 	pickup.item = item
 	pickup.count = count
 	pickup.position = at
-	_entities.add_child.call_deferred(pickup)
+	if in_ending():
+		_held.append(pickup)
+	else:
+		_entities.add_child.call_deferred(pickup)
 	return pickup
+
+
+## `boss` begins his last scene: until he is gone from the room nothing falls and nothing is said.
+func begin_ending(boss: Enemy) -> void:
+	if in_ending():
+		_end_ending()
+	_ending = true
+	_ending_at = boss.global_position
+	_ending_clear = boss.get_body_radius() + ENDING_CLEAR
+	boss.tree_exited.connect(func() -> void: _end_ending.call_deferred(), CONNECT_ONE_SHOT)
+
+
+func in_ending() -> bool:
+	return _ending
+
+
+## Runs `then` when the scene is over (now, when none is playing).
+func after_ending(then: Callable) -> void:
+	if in_ending():
+		_after_ending.append(then)
+	else:
+		then.call()
+
+
+## Maren leaves before the end of the scene: what was hers is in her bag, not lost.
+func collect_held() -> void:
+	for pickup: Pickup in _held:
+		GameState.bag.add(pickup.item, pickup.count)
+		pickup.free()
+	_held.clear()
+	_say_waiting()
+
+
+func _end_ending() -> void:
+	if not is_inside_tree() or not _ending:
+		return
+	_ending = false
+	for i: int in _held.size():
+		_held[i].position = _entities.to_local(_beside_ending(i))
+		_entities.add_child(_held[i])
+		_held[i].reset_physics_interpolation()
+	_held.clear()
+	_say_waiting()
+
+
+func _say_waiting() -> void:
+	_ending = false
+	var waiting: Array[Callable] = _after_ending.duplicate()
+	_after_ending.clear()
+	for then: Callable in waiting:
+		then.call()
+
+
+## Rows of an arc in front of the place, clear of walls.
+func _beside_ending(i: int) -> Vector2:
+	var row: int = i / ENDING_ARC
+	var column: int = i % ENDING_ARC
+	var angle: float = PI * 0.5 + ceilf(column * 0.5) * (1.0 if column % 2 == 0 else -1.0) * (PI / ENDING_ARC)
+	var way: Vector2 = Vector2.from_angle(angle)
+	var spot: Vector2 = _ending_at + way * (_ending_clear + row * 12.0 + _rng.randf_range(-2.0, 5.0))
+	return Pickup.clear_spot(get_world_2d().direct_space_state, _ending_at, spot)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for pickup: Pickup in _held:
+			if is_instance_valid(pickup):
+				pickup.free()
 
 
 func _on_enemy_died(enemy_data: EnemyData, at: Vector2) -> void:

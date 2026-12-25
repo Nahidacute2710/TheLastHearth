@@ -322,6 +322,7 @@ func test_elder_falls_and_linnet_is_free() -> void:
 	check(WorkerDb.is_saved(&"linnet"), "saved at once, whatever happens next")
 	check(await _wait_until(func() -> bool: return not level().find_children("*", "FreedSoul", true, false).is_empty(), 240), "she stands where the roots were")
 	check(_texts().has(tr(WorkerDb.get_worker(&"linnet").memory_key)), "and says what she remembers")
+	await see_ending()
 	var toasts: PackedStringArray = main.find_child("Toast", true, false).call("get_messages")
 	check("\n".join(toasts).contains(tr(WorkerDb.get_worker(&"linnet").name_key)), "her name on the screen")
 

@@ -184,6 +184,15 @@ func write_save_text(text: String) -> void:
 	file.close()
 
 
+## D2.1: until the boss's last scene is over and what he left lies there.
+func see_ending() -> void:
+	for i: int in 200:
+		if not bool(level().call("in_ending")):
+			break
+		await wait(0.1)
+	await wait_physics(2)
+
+
 ## D2: the last blow. A boss who is a person falls to his knees first and has to be lit.
 func finish(enemy: Enemy) -> void:
 	enemy.get_health().take_damage(99999)

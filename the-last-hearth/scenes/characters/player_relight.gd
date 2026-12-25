@@ -97,6 +97,9 @@ func _draw() -> void:
 	var tall: float = subject.get_head_height()
 	var heart: Vector2 = toward + Vector2(0, -tall * 0.55)
 	var glow: Color = Vfx.glow(LIGHT, 1.8) if Vfx.enabled() else LIGHT
+	if not subject.data.hollow:
+		_draw_offered(lamp, toward, t, glow)
+		return
 	var across: Vector2 = (heart - lamp).orthogonal().normalized()
 	draw_polygon(PackedVector2Array([lamp + across * 2.0, lamp - across * 2.0, heart - across * tall * 0.5, heart + across * tall * 0.5]),
 			PackedColorArray([Color(LIGHT, 0.5), Color(LIGHT, 0.5), Color(LIGHT, 0.1), Color(LIGHT, 0.1)]))
@@ -114,7 +117,25 @@ func _draw() -> void:
 	draw_arc(heart, lerpf(46.0, 6.0, ease(t, 0.5)), 0.0, TAU, 40, Color(glow, 0.25 + 0.6 * t), 1.5)
 	draw_circle(heart, 3.0 + 5.0 * t, Color(LIGHT, 0.3 * t))
 	draw_circle(heart, 1.0 + 2.5 * t, Color(glow, 0.9))
-	# The lantern itself: ring, cap, glass, base.
+	_draw_lamp(lamp, t, glow)
+
+
+## D2.1: held out to a beast that knows it: the light stays at the lantern and warms the ground, and
+## nothing lies over him while he lowers his head.
+func _draw_offered(lamp: Vector2, toward: Vector2, t: float, glow: Color) -> void:
+	draw_set_transform(toward * 0.5, 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, 40.0 + 14.0 * t, Color(LIGHT, 0.05 + 0.05 * t))
+	draw_set_transform(Vector2.ZERO)
+	for i: int in 8:
+		var along: float = fposmod(t * 1.6 + i / 8.0, 1.0)
+		var at: Vector2 = Vector2(lamp.x + sin(i * 2.1 + t * 5.0) * 9.0, lamp.y + 30.0 * along)
+		draw_rect(Rect2(at, Vector2.ONE), Color(glow, 0.8 * (1.0 - along)))
+	draw_circle(lamp, 12.0 + 6.0 * t, Color(LIGHT, 0.10 + 0.08 * t))
+	_draw_lamp(lamp, t, glow)
+
+
+## The lantern itself: ring, cap, glass, base.
+func _draw_lamp(lamp: Vector2, t: float, glow: Color) -> void:
 	draw_circle(lamp, 9.0 + 2.0 * sin(t * 20.0), Color(LIGHT, 0.2))
 	draw_rect(Rect2(lamp + Vector2(-3, -5), Vector2(7, 10)), Color(0.24, 0.15, 0.1))
 	draw_rect(Rect2(lamp + Vector2(-2, -3), Vector2(5, 6)), glow)

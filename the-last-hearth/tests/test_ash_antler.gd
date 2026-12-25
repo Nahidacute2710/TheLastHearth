@@ -55,7 +55,7 @@ func _teleport(at: Vector2) -> void:
 func _wood_near(at: Vector2) -> int:
 	var wood: int = 0
 	for child: Node in level().get_node("Entities").get_children():
-		if child is Pickup and (child as Pickup).item.id == &"ash_wood" and (child as Node2D).global_position.distance_to(at) < 40.0:
+		if child is Pickup and (child as Pickup).item.id == &"ash_wood" and (child as Node2D).global_position.distance_to(at) < 90.0:
 			wood += (child as Pickup).count
 	return wood
 
@@ -181,7 +181,8 @@ func test_first_kill_rewards_then_wood_only() -> void:
 	await wait_physics(2)
 	var at: Vector2 = boss.global_position
 	await finish(boss)
-	await wait(0.5)
+	await see_ending()
+	await wait(0.2)
 	var fog: AshFog = _fog()
 	check(_state().get("antler_defeated"), "defeat recorded")
 	check((_state().get("hearth_letters") as Array).has(&"LETTER_ANTLER"), "a new letter part")
@@ -202,7 +203,8 @@ func test_first_kill_rewards_then_wood_only() -> void:
 	var letters: int = (_state().get("hearth_letters") as Array).size()
 	at = again.global_position
 	await finish(again)
-	await wait(0.5)
+	await see_ending()
+	await wait(0.2)
 	var wood: int = _wood_near(at)
 	check(wood >= 4 and wood <= 6, "later kills: 4–6 wood (%d)" % wood)
 	check_eq((_state().get("hearth_letters") as Array).size(), letters, "no new letter part")

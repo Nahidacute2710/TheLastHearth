@@ -111,6 +111,7 @@ func _swap_level(level_id: StringName, spawn_id: StringName) -> void:
 		push_error("SceneRouter: level '%s' is missing or does not extend Level." % level_id)
 		return
 	if _current_level != null:
+		_current_level.collect_held()
 		_level_root.remove_child(_current_level)
 		_current_level.queue_free()
 	_level_root.add_child(level)

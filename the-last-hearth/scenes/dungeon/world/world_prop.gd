@@ -63,7 +63,11 @@ static func give_grants(grants: PackedStringArray) -> void:
 			GameState.world.set_flag(sparkle)
 		# C4.3: a Memory Fragment is relived at once in the Memory Book.
 		if grant.begins_with("mem_"):
-			EventBus.memory_book_requested.emit.call_deferred(grant)
+			var room: Level = SceneRouter.get_current_level()
+			if room != null and room.in_ending():  # D2.1: not over a boss's last scene
+				room.after_ending(func() -> void: EventBus.memory_book_requested.emit(grant))
+			else:
+				EventBus.memory_book_requested.emit.call_deferred(grant)
 
 
 func is_done() -> bool:

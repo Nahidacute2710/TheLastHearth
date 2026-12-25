@@ -91,6 +91,14 @@ func refresh() -> void:
 func _kneel() -> void:
 	speed_scale = 1.0
 	flip_h = false
+	if _body.has_method(&"ending_frame"):
+		var own_scene: Array = _body.call(&"ending_frame")
+		if sprite_frames.has_animation(own_scene[0]):
+			flip_h = own_scene[2]
+			animation = own_scene[0]
+			frame = own_scene[1]
+			pause()
+			return
 	if not sprite_frames.has_animation(&"kneel"):
 		var standing: StringName = resolve(action_variant(&"idle"), &"down")
 		if standing == &"":
@@ -202,6 +210,8 @@ static func direction_name(facing: Vector2) -> StringName:
 
 
 func _facing_direction(action: StringName) -> Vector2:
+	if _body is Enemy and (_body as Enemy).is_dead():
+		return (_body as Enemy).get_facing()  # the last scene turns him, not his speed
 	if action in [&"attack", &"charge"] and _body is Player:
 		var pivot: Node2D = _body.get_node_or_null(^"%WeaponPivot") as Node2D
 		if pivot != null:

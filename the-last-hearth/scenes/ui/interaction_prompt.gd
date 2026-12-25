@@ -17,6 +17,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _target == null or not is_instance_valid(_target):
 		return
+	# D2.1: nothing asks for a key while a boss's last scene plays.
+	visible = not is_ending()
 	var anchor: Vector2 = _target.get_global_transform_with_canvas().origin + SCREEN_OFFSET
 	position = (anchor - size * 0.5).round()
 
@@ -33,6 +35,13 @@ func _on_focus_changed(interactable: Interactable) -> void:
 		return
 	_refresh_text()
 	show()
+
+
+static func is_ending() -> bool:
+	var level: Level = SceneRouter.get_current_level()
+	if level == null:
+		return false
+	return level.in_ending() or (level.get_player() != null and level.get_player().get_relight().is_active())
 
 
 func _refresh_text() -> void:

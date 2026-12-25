@@ -486,7 +486,7 @@ def mother_anims():
 
 
 # --------------------------------------------------------------------------------- Ash Antler
-def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False, life=None):
+def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False, life=None, low=1.0):
     """One antler from its root; `s` = which way it opens, `tilt` leans the whole rack."""
     k = 0.56 if small else 0.86
     beam = [(0, 0), (5, -9), (10, -17), (12, -26), (9, -35)]
@@ -506,7 +506,7 @@ def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False, life=None
         e = q(beam[-1])
         c.set(e[0], e[1] - 1, pal.FIRE_YELLOW)
         c.rect(e[0] - 1, e[1], 3, 2, pal.WOOD_DARK)
-    size = ((1.7, 4.0, 4.8)[ph - 1]) * (0.8 if small else 1.0)
+    size = ((1.7, 4.0, 4.8)[ph - 1]) * (0.8 if small else 1.0) * low
     for i, t in enumerate(tips):
         e = q(t)
         if life is None:
@@ -520,15 +520,16 @@ def antler(c, x, y, s, ph, phase, tilt=0.0, small=False, broken=False, life=None
             c.set(e[0] + round(2 * math.sin(h * 0.5 + i)), e[1] - 3 - h, pal.FIRE_YELLOW if h < 5 else pal.FIRE_ORANGE if h < 10 else pal.EMBER_RED)
 
 
-def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False, life=None):
-    """`life` = frame 0..7 of the standing loop (A10): ribs, neck, ears, breath and flames move."""
+def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False, dim=False, life=None, bow=0.0):
+    """`life` = frame 0..7 of the standing loop (A10): ribs, neck, ears, breath and flames move.
+    `bow` (side only, D2.1) = 0..1: he goes down on one foreleg and lays his head at the light."""
     c, f = Canvas(96, 96), 93
     fur, fur_l, fur_d = ((pal.ASH, pal.ASH_LIGHT, pal.SLATE), (pal.ASH, pal.ASH_LIGHT, pal.STONE_COLD), (pal.SLATE, pal.STONE_LIGHT, pal.STONE_COLD))[ph - 1]
     moss, moss_d = (pal.CLOTH_MOSS, pal.MOSS_STONE) if ph == 1 else (pal.WARM_SHADOW, pal.ASH_BLACK)
     lie = pose == "lie"
     drop = 17 if lie else 0
     if d == "side":
-        cx, y = 38 + sway - (6 if pose in ("low", "charge", "swing") else 0), 52 + bob + drop                     # y = line of the back
+        cx, y = 38 + sway - (6 if pose in ("low", "charge", "swing") else 0) - round(5 * bow), 52 + bob + drop                     # y = line of the back
         gait = [0, 0, 0, 0] if step < 0 else [round(6 * math.sin(step * 1.05 + q)) for q in (0, 3.1, 1.6, 4.7)]
         if pose == "charge":
             gait = [13, 8, -12, -6] if phase % 2 == 0 else [-6, -2, 7, 12]
@@ -544,13 +545,24 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
                 thick(c, cx + x0 + 13 - far * 3, y + 4 + far * 5, cx + x0 + 12, y + 17 + far * 4, 4, col, lt)
                 c.rect(cx + x0 + 10, y + 17 + far * 4, 5, 4, pal.ASH_BLACK)
                 continue
+            if bow > 0 and k == 0:                              # the near foreleg folds under him
+                knee = y + 14 + round((f - 4 - y - 14) * (0.55 + 0.45 * bow))
+                thick(c, cx + x0, y + 12, cx + x0 + 7, knee, 6, col, lt)
+                thick(c, cx + x0 + 7, knee, cx + x0 - round(7 * bow), f - 3, 4, col, lt)
+                c.rect(cx + x0 - 3 - round(7 * bow), f - 4, 6, 4, pal.ASH_BLACK)
+                continue
+            if bow > 0 and k == 1:                              # the far one goes out in front
+                thick(c, cx + x0, y + 10, cx + x0 + 5 + round(9 * bow), y + 26, 5, col, lt)
+                thick(c, cx + x0 + 5 + round(9 * bow), y + 26, cx + x0 + 4 + round(16 * bow), f - 3, 4, col, lt)
+                c.rect(cx + x0 + 3 + round(16 * bow), f - 4, 6, 4, pal.ASH_BLACK)
+                continue
             g = gait[k]
             kx, ky = cx + x0 + (g // 2 if front else g // 2 - 4), y + 27
             thick(c, cx + x0, y + 12, kx, ky, 6 if front else 7, col, lt)
             thick(c, kx, ky, cx + x0 + g, f - 3, 4, col, lt)
             c.rect(cx + x0 + g - 2, f - 4, 6, 4, pal.ASH_BLACK)
             c.rect(cx + x0 + g - 2, f - 7, 5, 2, moss_d if ph < 3 else pal.EMBER_RED)
-        ty = -8 if rear else 0
+        ty = -8 if rear else round(9 * bow)
         # Barrel of the body, high at the withers; ribs with the cold behind them.
         c.poly([(cx - 25, y + 4), (cx - 18, y - 2), (cx + 4, y + ty // 2 - 1), (cx + 17, y - 6 + ty), (cx + 24, y + 3 + ty), (cx + 21, y + 17 + ty // 2), (cx + 4, y + 21), (cx - 13, y + 15), (cx - 24, y + 14)], fur)
         c.poly([(cx + 21, y + 17 + ty // 2), (cx + 4, y + 21), (cx - 13, y + 15), (cx - 24, y + 14), (cx - 12, y + 12), (cx + 6, y + 16), (cx + 22, y + 10 + ty // 2)], fur_d)
@@ -564,6 +576,8 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
         # Neck and head.
         nx, ny = cx + 19, y + 1 + ty
         hx, hy = {"low": (cx + 34, y + 7), "charge": (cx + 36, y + 9), "swing": (cx + 33, y + 11), "rear": (cx + 25, y - 28), "lie": (cx + 34, y + 3)}.get(pose, (cx + 30, y - 19))
+        if bow > 0:
+            hx, hy = cx + 30 + round(2 * bow), y - 19 + round(41 * bow)
         c.poly([(nx - 9, ny - 5), (nx + 5, ny + 11), (hx + 1, hy + 6), (hx - 4, hy - 4)], fur)
         c.line(nx - 9, ny - 5, hx - 4, hy - 4, fur_l)
         for k in range(6):                                      # lichen hanging from the throat and back
@@ -576,7 +590,7 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
             bx = cx - 20 + k * 6
             by = y - 1 + (ty * k // 9 if k > 3 else 0) - (2 if k > 5 else 0)
             if ph == 3:
-                flame(c, bx, by + 1, 3 + (k + phase) % 3, phase + k)
+                flame(c, bx, by + 1, (3 + (k + phase) % 3) * (1.0 - 0.7 * bow), phase + k)
             elif ph == 1:
                 c.rect(bx, by, 5, 2, moss)
                 c.line(bx + 2, by, bx + 2 - k % 2, by + 5 + k % 3, moss_d)
@@ -585,6 +599,8 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
                 c.set(bx + 2, by, pal.FIRE_ORANGE if (k + phase) % 2 else pal.EMBER_RED)
         down = pose in ("low", "charge", "swing")
         ua = 0.95 if down else -0.1 if pose == "rear" else 0.35
+        if bow > 0:
+            ua = 0.35 + 0.75 * bow
         bone = ph == 3
         head, head_l, head_d = (pal.ASH_LIGHT, pal.ASH_WHITE, pal.ASH) if bone else (fur, fur_l, fur_d)
         ux, uy = math.cos(ua), math.sin(ua)
@@ -601,10 +617,11 @@ def stag(d, ph=1, *, bob=0, sway=0, step=-1, phase=0, pose="stand", flash=False,
         c.rect(*hp(3, -2), 2, 2, GLOW)
         c.set(*hp(2, -1), GLOW_D)
         c.poly([hp(-4, -3), hp(-11, -6), hp(-5, 0)], fur_d)
-        tilt = 0.8 if down else -0.25 if pose == "rear" else 0.0
+        tilt = 0.8 if down else -0.25 if pose == "rear" else 0.7 * bow
         ax, ay = hp(-3, -4)
-        antler(c, ax + 2, ay, 1, ph, phase + 1, tilt - 0.15, True, life=life)
-        antler(c, ax - 1, ay, -1 if not down else 1, ph, phase, tilt + (0.1 if not down else -0.45), False, broken=ph == 3, life=life)
+        fire = 1.0 - 0.75 * bow
+        antler(c, ax + 2, ay, 1, ph, phase + 1, tilt - 0.15, True, life=life, low=fire)
+        antler(c, ax - 1, ay, -1 if not down else 1, ph, phase, tilt + (0.1 if not down else -0.45), False, broken=ph == 3, life=life, low=fire)
         if pose == "swing":
             for k in range(26):
                 a = -1.25 + k * 0.1
@@ -709,12 +726,15 @@ def stag_anims():
             out[("roar" + sfx, d)] = [g(d, pose="rear"), g(d, bob=-1, pose="rear", phase=1), g(d, pose="rear", phase=2, flash=True)]
             out[("hurt" + sfx, d)] = [g(d, bob=2, sway=-4, flash=True), g(d, bob=1, sway=-2, phase=1)]
             out[("stunned" + sfx, d)] = [g(d, pose="lie", dim=True), g(d, pose="lie", bob=1, dim=True, phase=1)]
+    # D2.1: the ending. `bow_p3` while Maren holds up the lantern, `bow` when the fire has left him.
+    for sfx, ph in (("", 1), ("_p3", 3)):
+        out[("bow" + sfx, "side")] = [stag("side", ph, bow=t, phase=i % 3) for i, t in enumerate((0.2, 0.4, 0.6, 0.8, 1.0))]
     out[("death", "-")] = base.crumble_death(stag("side", 3, pose="lie", flash=True), 93, 48)
     return out
 
 
 ACTIONS = ("idle", "walk", "windup", "attack", "charge", "roar", "hurt", "stunned")
-base.ORDER = tuple(base.ORDER) + tuple(a for a in ("howl", "charge", "roar") if a not in base.ORDER) + tuple(f"{a}_p{p}" for p in (2, 3) for a in ACTIONS)
+base.ORDER = tuple(base.ORDER) + tuple(a for a in ("howl", "charge", "roar") if a not in base.ORDER) + tuple(f"{a}_p{p}" for p in (2, 3) for a in ACTIONS) + ("bow", "bow_p3")
 
 if __name__ == "__main__":
     NOTE = "Phong cách v2 / A9"

@@ -28,6 +28,7 @@ func _ready() -> void:
 	EventBus.boss_fight_started.connect(_on_fight_started)
 	EventBus.boss_health_changed.connect(_on_health_changed)
 	EventBus.boss_fight_ended.connect(_on_fight_ended)
+	EventBus.boss_knelt.connect(func(_boss: Enemy) -> void: hide())  # beaten: the bar has nothing more to say
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.boss_phases_set.connect(_on_phases_set)
 	EventBus.boss_loop_changed.connect(_on_loop_changed)

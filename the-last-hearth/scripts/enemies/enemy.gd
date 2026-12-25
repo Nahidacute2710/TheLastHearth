@@ -79,6 +79,8 @@ const DRAG_SPEED: float = 420.0
 const DRAG_TIME: float = 0.4
 const DRAG_STUN: float = 0.6
 const FAREWELL_FADE: float = 1.3
+## He is gone, the shape that rose from him not yet: his things wait for it too.
+const FAREWELL_REST: float = 0.7
 const RELIT_WARMTH: int = 25
 const MEMORY_COLOR: Color = Color(1.0, 0.88, 0.62)
 const SHATTER_TINT: Color = Color(0.72, 0.9, 1.15)
@@ -150,6 +152,8 @@ var _relit: bool = false
 ## D2: a person who ruled a room, out of strength: on his knees, waiting for the lantern (E). The
 ## fight is over; nothing can hurt Maren until it is done.
 var kneeling: bool = false
+## D2.1: Maren has raised the lantern to him: the key over his head has done its work.
+var answered: bool = false
 ## D2: animation it holds while it goes down in its own way ("" = its death animation).
 var ending_pose: StringName = &""
 var _crumbling: bool = false
@@ -474,6 +478,14 @@ func _outlives_blow() -> bool:
 	return _blow_shatters and not is_big()
 
 
+## The room he stands in (null for a boss opened alone, F6).
+func _level() -> Level:
+	var node: Node = get_parent()
+	while node != null and not node is Level:
+		node = node.get_parent()
+	return node as Level
+
+
 ## The fight is over: he stops, what he called falls to ash, and Maren is safe.
 func _kneel() -> void:
 	_cancel_attack()
@@ -571,6 +583,7 @@ func _on_shattered() -> void:
 func begin_relight(seconds: float) -> void:
 	_hold_left = maxf(_hold_left, seconds)
 	if kneeling:
+		answered = true
 		_say_memory(seconds + 1.6)
 	elif crack != null:
 		crack.being_lit = true
@@ -1006,6 +1019,8 @@ func _on_died() -> void:
 	_hurtbox.set_deferred(&"monitorable", false)
 	_sprite.modulate = HURT_FLASH_SOFT_COLOR if GameSettings.flashes_reduced else HURT_FLASH_COLOR
 	var freed_person: bool = _relit and data.hollow
+	if is_big() and _level() != null:
+		_level().begin_ending(self)
 	EventBus.enemy_died.emit(_certain_loot() if freed_person else data, global_position)
 	if kneeling:
 		_farewell()
@@ -1034,6 +1049,7 @@ func _farewell() -> void:
 			MemoryMote.spawn(get_parent(), global_position + Vector2(randf_range(-14.0, 14.0), randf_range(-30.0, -4.0)), i * 0.18)
 	var tween: Tween = create_tween()
 	tween.tween_property(_sprite, "modulate", Color(1.3, 1.05, 0.75, 0.0), FAREWELL_FADE)
+	tween.tween_interval(FAREWELL_REST)
 	tween.tween_callback(queue_free)
 
 

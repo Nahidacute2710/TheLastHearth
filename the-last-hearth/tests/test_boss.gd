@@ -190,7 +190,8 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	await wait(0.3)
 	var at: Vector2 = boss.global_position
 	await finish(boss)
-	await wait(0.5)
+	await see_ending()
+	await wait(0.2)
 	check(not _bar().visible, "bar hides when the boss dies")
 	check(_state().get("foreman_defeated"), "defeat recorded")
 	check((_state().get("hearth_letters") as Array).has(&"LETTER_FOREMAN"), "a new letter part")
@@ -200,6 +201,9 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	check(_toasts().has("...we dug... what for, again?"), "its last words")
 	check((_state().get("skills") as SkillLoadout).is_unlocked(&"fire_parry"), "first kill: the Fire Parry ember")
 	check((_state().get("world") as WorldFlags).has(&"mem_mine_3"), "first kill: Memory Fragment 3")
+	var book: MemoryBookPanel = main.find_child("MemoryBookPanel", true, false) as MemoryBookPanel
+	check(book.is_open(), "the memory opens once his last scene is over")
+	book.close()
 	# Second time: a new mine, the boss again.
 	AbandonedMineScript.set("next_seed", SEED)
 	AbandonedMineScript.set("start_at_boss_gate", true)  # C2: the Foreman is on floor 3
@@ -211,7 +215,8 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	var letters: int = (_state().get("hearth_letters") as Array).size()
 	at = again.global_position
 	await finish(again)
-	await wait(0.5)
+	await see_ending()
+	await wait(0.2)
 	coal = _coal_near(at)
 	check(coal >= 4 and coal <= 5, "later kills: 4–5 coal (%d)" % coal)
 	check_eq((_state().get("hearth_letters") as Array).size(), letters, "no new letter part")
@@ -255,6 +260,6 @@ func test_debug_start_at_boss_gate() -> void:
 func _coal_near(at: Vector2) -> int:
 	var coal: int = 0
 	for child: Node in level().get_node("Entities").get_children():
-		if child is Pickup and (child as Pickup).item.id == &"ember_coal" and (child as Node2D).global_position.distance_to(at) < 40.0:
+		if child is Pickup and (child as Pickup).item.id == &"ember_coal" and (child as Node2D).global_position.distance_to(at) < 90.0:
 			coal += (child as Pickup).count
 	return coal + int(_state().get("bag").call("count_of", load("res://data/items/ember_coal.tres")))

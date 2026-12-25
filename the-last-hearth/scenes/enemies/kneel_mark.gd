@@ -19,7 +19,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var enemy: Enemy = get_parent() as Enemy
-	if enemy == null or not enemy.kneeling:
+	# Once she raises the lantern its own light tells the story, and nothing lies over him.
+	if enemy == null or not enemy.kneeling or enemy.answered:
 		queue_free()
 		return
 	queue_redraw()
@@ -29,9 +30,8 @@ func _draw() -> void:
 	var enemy: Enemy = get_parent() as Enemy
 	var breath: float = 0.5 + 0.5 * sin(_time * 2.2)
 	var glow: Color = Vfx.glow(WARM, 1.4) if Vfx.enabled() else WARM
-	var maren: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
-	var waiting: bool = enemy.can_be_relit() and (maren == null or not maren.get_relight().is_active())
-	if waiting:  # once she raises the lantern its own light tells the story
+	var waiting: bool = enemy.can_be_relit() and not enemy.answered
+	if waiting:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, RING + 3.0 * breath, 0.0, TAU, 40, Color(glow, 0.35 + 0.35 * breath), 1.0)
 		draw_circle(Vector2.ZERO, RING, Color(WARM, 0.05 + 0.05 * breath))

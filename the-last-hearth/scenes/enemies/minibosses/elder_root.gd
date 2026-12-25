@@ -348,6 +348,8 @@ func _fall() -> void:
 			_let_her_go(parent, at)
 		_death_fx())
 	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), 0.6)
+	if _freed_now:
+		tween.tween_interval(FreedSoul.LIFE * 1.7 - 0.5)  # her moment first, his wood after
 	tween.tween_callback(queue_free)
 
 

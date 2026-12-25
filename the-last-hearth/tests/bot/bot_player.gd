@@ -1194,6 +1194,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 				if not through.is_empty() and (through["at"] as Vector2).distance_to(player.global_position) < 330.0:
 					return through
 		return exit_goal
+	if (level as Level).in_ending():  # D2.1: she watches; what he leaves comes after it
+		return {"kind": &"walk", "at": player.global_position}
 	var enemy: Node2D = _nearest_enemy(level, player, boss_room, boss_ready)
 	if enemy != null and (not boss_ready or _in_arena or enemy.global_position.distance_to(player.global_position) < 70.0):
 		return {"kind": &"fight", "node": enemy}

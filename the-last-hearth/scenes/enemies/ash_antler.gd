@@ -40,6 +40,9 @@ const RAIN: int = 7
 const RAIN_EVERY: float = 0.3
 const HUD_EVERY: float = 0.1
 const BOW_TIME: float = 2.6
+## Between her and him when he bows (px).
+const BOW_SPACE: float = 60.0
+const RISE_TIME: float = 0.9
 const LEAVE_STEPS: int = 9
 
 ## Radius of the antler light (px); smaller while the fire is low.
@@ -48,6 +51,9 @@ const LEAVE_STEPS: int = 9
 
 var arena_props: AntlerArena = null
 var ring: FireRing = null
+## D2.1: how far his head is down (0..1) and whether the fire has left him (the art follows both).
+var bow: float = 0.0
+var healed: bool = false
 ## He is going back into the forest (SpriteAnimator keeps him walking).
 var leaving: bool = false
 
@@ -108,7 +114,32 @@ func get_move() -> StringName:
 
 
 func art_phase() -> int:
-	return phase
+	return 1 if healed else phase
+
+
+## The last scene, seen from the side, his head going down to the light: [animation, frame, flipped].
+func ending_frame() -> Array:
+	return [&"bow" if healed or phase < 3 else &"bow_p3", clampi(floori(bow * 5.0), 0, 4), _facing.x < 0.0]
+
+
+func _kneel() -> void:
+	super._kneel()
+	if target != null and is_instance_valid(target):
+		face(global_position.direction_to(target.global_position))
+
+
+func begin_relight(seconds: float) -> void:
+	super.begin_relight(seconds)
+	if target != null and is_instance_valid(target):
+		face(global_position.direction_to(target.global_position))
+		# A step back, so that his head comes down in front of her and not on her.
+		var away: float = 1.0 if global_position.x >= target.global_position.x else -1.0
+		var spot: Vector2 = global_position
+		spot.x = away * maxf(away * spot.x, away * target.global_position.x + BOW_SPACE)
+		if arena.has_area():
+			spot.x = clampf(spot.x, arena.position.x, arena.end.x)
+		create_tween().tween_property(self, "global_position", spot, 0.5)
+	create_tween().tween_property(self, "bow", 1.0, seconds * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Animation for what the states cannot tell apart (SpriteAnimator).
@@ -414,10 +445,13 @@ func _farewell() -> void:
 	EventBus.sfx_requested.emit(&"antler_dim")
 	var parent: Node = get_parent()
 	_sprite.modulate = Color.WHITE
+	healed = true
+	bow = 1.0
 	var tween: Tween = create_tween()
 	for i: int in 5:
 		tween.tween_interval(BOW_TIME / 5.0)
-		tween.tween_callback(func() -> void: MemoryMote.spawn(parent, global_position + Vector2(-16 + i * 8, -34 - (i % 2) * 8), 0.0))
+		tween.tween_callback(func() -> void: MemoryMote.spawn(parent, global_position + Vector2(-16 + i * 8, -62 - (i % 2) * 8), 0.0))
+	tween.tween_property(self, "bow", 0.0, RISE_TIME)
 	tween.tween_callback(func() -> void:
 		kneeling = false
 		leaving = true

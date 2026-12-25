@@ -13,7 +13,7 @@ const MAX_WIDTH: float = 440.0
 
 func _ready() -> void:
 	EventBus.items_stored.connect(_on_items_stored)
-	EventBus.toast_requested.connect(show_message)
+	EventBus.toast_requested.connect(_on_toast_requested)
 
 
 func _process(_delta: float) -> void:
@@ -21,6 +21,15 @@ func _process(_delta: float) -> void:
 		var edge: float = maxf(BOTTOM_EDGE, ScreenInsets.bottom(get_tree()) + BAND_GAP)
 		offset_top += -edge - offset_bottom
 		offset_bottom = -edge
+
+
+## D2.1: words wait until a boss's last scene is over.
+func _on_toast_requested(message: String) -> void:
+	var level: Level = SceneRouter.get_current_level()
+	if level != null:
+		level.after_ending(show_message.bind(message))
+	else:
+		show_message(message)
 
 
 func show_message(message: String) -> void:
