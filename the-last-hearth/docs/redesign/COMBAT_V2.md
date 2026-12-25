@@ -255,7 +255,7 @@ Chọn một, có hình riêng, đổi lại ở Lò Rèn với 40 vàng. Save c
 4. `tests/test_warnings.gd` rà mọi quái và boss: không còn hình báo nào khi không có chiêu.
 
 ### 8.9 Máu trùm sau khi đo 🧪
-Mỏ: Đốc Công Xích 255, Kẻ Phá Đá Rỗng 285, Bọ Mẹ Than 350, Quản Đốc Rỗng 820. Rừng: Sói Đầu Đàn 260, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 340, Mẹ Đốm Tro 260, Lão Gạc Tro 740.
+Mỏ: Đốc Công Xích 255, Kẻ Phá Đá Rỗng 285, Bọ Mẹ Than 350, Quản Đốc Rỗng 820. Rừng: Sói Đầu Đàn 260, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 340, Mẹ Đốm Tro 260, Lão Gạc Tro 680.
 
 ### 8.10 Vũ khí với từng nhóm quái
 Bot kiểu thường, giây trung bình để hạ cả nhóm. Đậm là nhanh nhất.

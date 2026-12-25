@@ -16,8 +16,8 @@ const FLAME_TINT: Color = Color(1.5, 0.75, 0.3)
 const HOME_GOAL: int = 6
 const HOME_SHARE: float = 0.09
 const MAX_CHILDREN: int = 3
-const GRIEF_TIME: float = 6.0
-const GRIEF: float = 0.76
+const GRIEF_TIME: float = 4.0
+const GRIEF: float = 0.85
 const FAST: float = 0.86
 const HEART: Vector2 = Vector2(0, -14)
 const SWELL: float = 54.0
@@ -56,7 +56,7 @@ func _ready() -> void:
 		return
 	glint.position = Vector2(0.0, -26.0)
 	moves.stand_at = 92.0
-	moves.breath = 0.6
+	moves.breath = 0.95
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
 	rage.started.connect(_on_phase)
 
@@ -77,7 +77,7 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"dart", 0.55, 0.42, 0.75).near(40.0, 150.0).lane(118.0, 11.0).hurts(1, 170.0).weighs(2.0, 2.5, 1).aims(0.7).runs(_rush),
 		EnemyMove.make(&"orbit", 0.6, 2.6, 0.6).near(0.0, 110.0).ring(ORBIT_OUT, ORBIT_IN - 12.0).weighs(1.9, 6.0, 1).blind() \
 				.strikes(_light_orbit).runs(_run_orbit).finishes(func() -> void: _orbit = 0.0),
-		EnemyMove.make(&"call", 0.7, 0.1, 0.6).near(0.0, 260.0).weighs(3.0, 6.0, 1).blind().sounds(&"wisp_recall") \
+		EnemyMove.make(&"call", 0.7, 0.1, 0.6).near(0.0, 260.0).weighs(2.0, 11.0, 1).blind().sounds(&"wisp_recall") \
 				.when(func(_read: MarenRead) -> float: return 1.0 if get_children_near().size() < MAX_CHILDREN - 1 else 0.0).strikes(_call_children),
 		EnemyMove.make(&"drain", 1.0, 0.1, 0.8).near(0.0, 260.0).weighs(1.6, 9.0, 1).blind() \
 				.when(func(_read: MarenRead) -> float: return float(_lit_lamps().size()) * 0.6).begins(_choose_lamp).strikes(_drain),

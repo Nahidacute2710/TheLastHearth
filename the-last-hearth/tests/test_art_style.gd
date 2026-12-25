@@ -28,6 +28,7 @@ const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
 	"enm_brood_mother_v2": Vector2i(80, 80),
 	"enm_hollow_foreman_v2": Vector2i(96, 96),
 	"enm_ash_alpha_v2": Vector2i(80, 80),
+	"enm_lamp_snuffer_v2": Vector2i(64, 64),
 	"enm_elder_root_v2": Vector2i(80, 80),
 	"enm_mother_wisp_v2": Vector2i(80, 80),
 	"enm_ash_antler_v2": Vector2i(96, 96),
@@ -129,7 +130,7 @@ func test_every_sprite_has_its_canvas_size() -> void:
 		if file == "env_powder_barrel.png":
 			frame = Vector2i(12, 14)
 		# S3 tavern decor, C6 Ruins props and the painted Mine rooms (D1) are single free-size images, one per file.
-		if file.begins_with("env_decor_") or file.begins_with("env_ruins_") or path.contains("/mine/rooms/") or path.contains("/mine/solids/") \
+		if file.begins_with("env_decor_") or file.begins_with("env_ruins_") or path.contains("/mine/rooms/") or path.contains("/mine/solids/") or path.contains("/forest/solids/") or file.begins_with("env_forest_dead_tree") or file.begins_with("env_root_shutter") \
 				or file.get_basename() in ["env_push_cart", "env_roof_prop", "env_door_shutter", "env_door_shutter_side"]:
 			frame = Vector2i(image.get_width(), image.get_height())
 		# A9 props are free-size too: the PNG must match the size its grid file declares.

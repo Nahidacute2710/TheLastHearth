@@ -776,6 +776,14 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 
 
 ## Deepest floor the area's shortcut reaches (Mine lift stations, forest campfires).
+## The next Hearth level only lacks Ash Wood: a calm trip on floor 1 for it, as a player would make.
+func _wood_trip() -> bool:
+	var next: HearthLevelData = GameState.get_next_hearth_level()
+	return next != null and next.wood_cost > 0 and GameState.gold >= next.gold_cost \
+			and GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) >= next.ember_cost \
+			and GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) + GameState.bag.count_of(ItemDB.get_item(ASH_WOOD)) < next.wood_cost
+
+
 func _deepest_shortcut(level: Node) -> int:
 	if level is VaelRuins:
 		var lamp: Array = ProcessionLamp.deepest_lit()
@@ -934,7 +942,7 @@ func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
 ## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
 ## end), or from floor 1 the cage lift to the deepest station switched on.
 func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dictionary:
-	if level.floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine)):
+	if level.floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine) or (_wood_trip() and level is AshForest)):
 		return {}
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
@@ -993,7 +1001,7 @@ func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
 ## demo with the Iron Key in hand): a player goes down instead of combing every room again.
 func _wants_down(level: Node, player: Player) -> bool:
 	var mine: FixedDungeon = level as FixedDungeon
-	if mine == null or level is VaelRuins or _death_streak >= CAUTION_AFTER:
+	if mine == null or level is VaelRuins or _death_streak >= CAUTION_AFTER or (_wood_trip() and level is AshForest):
 		return false
 	if player.get_health().current_health <= int(_style["retreat_hp"]) + 1:
 		return false
@@ -1018,7 +1026,7 @@ func _ready_for_mini_boss(player: Player) -> bool:
 ## none): the bot goes in rested, like a careful player.
 func _waiting_mini_boss_room(level: Node, player: Player) -> int:
 	# On a careful trip (gathering on floor 1 after deaths) nobody walks in for a rematch.
-	var careful: bool = level is FixedDungeon and (level as FixedDungeon).floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine))
+	var careful: bool = level is FixedDungeon and (level as FixedDungeon).floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine) or (_wood_trip() and level is AshForest))
 	if not level is FixedDungeon or (_ready_for_mini_boss(player) and not careful):
 		return -1
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):

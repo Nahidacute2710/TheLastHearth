@@ -11,7 +11,7 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 - Kinh tế: ít than thừa hơn, giá tăng dần, thêm vàng cho người chơi giỏi.
 - Rừng Tro: 4 tầng, 60 phòng vẽ riêng, mini-boss Kẻ Tắt Đèn, quái Người Đốt Rừng Rỗng, 3 người giữ rừng cứu được, đèn dỗ được Đốm Tro, Lão Gạc kết bằng ánh đèn.
 - Quán: sảnh vẽ lại thành 5 góc, thêm bàn, ánh sáng từng góc.
-- Sửa: chữ nút chạm viền, lời quái đè lên quái khác, phòng 2-02 và 2-03 quá khó, quái đứng yên trong sương làm kẹt cửa, TECH-012.
+- Sửa: chữ nút chạm viền, lời quái đè lên quái khác, phòng 2-02 và 2-03 quá khó, quái đứng yên trong sương làm kẹt cửa, game khựng 0,05 giây mỗi khi mở cổng, TECH-012.
 
 ## [Chưa phát hành] — D1: Cải tổ 2, chiến đấu và khu Mỏ làm chuẩn mẫu (2026-12-25)
 

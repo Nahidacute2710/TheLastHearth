@@ -30,10 +30,10 @@ const LAMP_TIME: float = 8.0
 const LAMP_REACH: float = 104.0
 const FALTER_CRACK: float = 95.0
 const FALTER_TIME: float = 1.8
-const PHASE_TEMPO: Array[float] = [1.0, 0.9, 0.82]
-const ANGRY_TEMPO: float = 0.84
+const PHASE_TEMPO: Array[float] = [1.06, 0.98, 0.9]
+const ANGRY_TEMPO: float = 0.9
 const ROAR_EVERY: float = 15.0
-const WOLF_EVERY: float = 24.0
+const WOLF_EVERY: float = 34.0
 const TRUNKS: int = 4
 const TRUNK_EVERY: float = 0.75
 const RAIN: int = 7
@@ -67,7 +67,7 @@ func _ready() -> void:
 		push_error("AshAntler needs AntlerData.")
 		return
 	moves.stand_at = 58.0
-	moves.breath = 0.75
+	moves.breath = 1.6
 
 
 func _make_moves() -> Array[EnemyMove]:
@@ -75,14 +75,14 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"sweep", 0.72, 0.16, 0.85).near(0.0, 66.0).arc(66.0, 74.0).hurts(1, 260.0).weighs(2.6, 0.6, 2).sounds(&"antler_sweep_windup").strikes(_sweep),
 		EnemyMove.make(&"two_sweeps", 0.68, 0.16, 0.12).near(0.0, 66.0).arc(66.0, 74.0).hurts(1, 110.0).weighs(2.0, 4.0, 1).sounds(&"antler_sweep_windup").strikes(_sweep).then(&"sweep_back"),
 		EnemyMove.make(&"sweep_back", 0.48, 0.16, 0.95).near(INF, INF).arc(68.0, 74.0).hurts(1, 280.0).strikes(_sweep),
-		EnemyMove.make(&"charge", 0.75, 0.62, 0.95).near(74.0, 330.0).lane(190.0, 14.0).hurts(1, 300.0).weighs(2.4, 2.2, 1).aims(0.72) \
+		EnemyMove.make(&"charge", 0.88, 0.62, 0.95).near(74.0, 330.0).lane(190.0, 14.0).hurts(1, 300.0).weighs(2.4, 2.2, 1).aims(0.72) \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.eating else 1.0).sounds(&"antler_charge_windup").runs(_charge),
-		EnemyMove.make(&"charge_on", 0.7, 0.62, 0.12).near(70.0, 330.0).lane(190.0, 14.0).hurts(1, 220.0).weighs(1.8, 8.0, 1).aims(0.72) \
+		EnemyMove.make(&"charge_on", 0.82, 0.62, 0.12).near(70.0, 330.0).lane(190.0, 14.0).hurts(1, 220.0).weighs(1.8, 8.0, 1).aims(0.72) \
 				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0).sounds(&"antler_charge_windup").runs(_charge).then(&"charge_two"),
 		EnemyMove.make(&"charge_two", 0.5, 0.62, 0.12).near(INF, INF).lane(190.0, 14.0).hurts(1, 220.0).aims(0.72).runs(_charge).then(&"charge_three"),
 		EnemyMove.make(&"charge_three", 0.55, 0.62, 1.4).near(INF, INF).lane(190.0, 14.0).hurts(1, 320.0).aims(0.72).runs(_charge),
 		EnemyMove.make(&"stomp", 0.62, 0.16, 0.8).near(0.0, 46.0).circle(44.0).hurts(1, 240.0).weighs(1.9, 2.5, 1).answering(&"backstab").sounds(&"boss_bash_windup").strikes(_stomp),
-		EnemyMove.make(&"toss", 0.85, 0.16, 0.95).near(0.0, 56.0).circle(24.0, 38.0).hurts(2, 380.0).weighs(1.4, 4.0, 1).aims(0.8) \
+		EnemyMove.make(&"toss", 0.85, 0.16, 0.95).near(0.0, 56.0).circle(24.0, 38.0).hurts(1, 380.0).weighs(1.4, 5.0, 1).aims(0.8) \
 				.answering(&"parry").sounds(&"antler_sweep_windup").strikes(_sweep),
 		EnemyMove.make(&"back_kick", 0.85, 0.14, 1.0).near(0.0, 52.0).circle(26.0, 30.0).hurts(1, 340.0).weighs(1.0, 6.0, 1).unblockable().aims(0.6) \
 				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.6 else 1.0).strikes(_stomp),
@@ -259,10 +259,12 @@ func _sweep() -> void:
 
 
 func _stomp() -> void:
+	# A parry or a crack can end the move while it lands: the spot is read first.
+	var at: Vector2 = global_position + moves.aim * moves.current.ahead
 	moves.land_shape()
 	EventBus.sfx_requested.emit(&"antler_stomp")
 	EventBus.screen_shake_requested.emit(SHAKE_SLAM)
-	SkillFx.rocks(get_parent(), global_position + moves.aim * moves.current.ahead, 5)
+	SkillFx.rocks(get_parent(), at, 5)
 
 
 func _charge(_delta: float) -> void:
@@ -306,8 +308,10 @@ func _shoot_embers() -> void:
 		_ember(aim.rotated(deg_to_rad(_ad.blaze_bolt_spread_degrees) * (i - (count - 1) * 0.5)))
 
 
+## One wolf in the opening phase, the pair after it: the first minutes are for learning him.
 func _call_wolves() -> void:
-	for i: int in mini(_boss.summon_count, _boss.max_minions - get_alive_minions()):
+	var wanted: int = 1 if phase <= 1 else _boss.summon_count
+	for i: int in mini(wanted, _boss.max_minions - get_alive_minions()):
 		_summon_minion(global_position + Vector2.from_angle(PI * i) * 40.0)
 
 

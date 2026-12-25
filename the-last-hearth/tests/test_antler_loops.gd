@@ -197,6 +197,7 @@ func test_rain_and_trees_are_drawn_before_they_land() -> void:
 func test_he_ends_before_the_lantern_not_by_a_blow() -> void:
 	var boss: AshAntler = await _fight()
 	boss.get_health().take_damage(99999)
+	check((player() as Player).get_hurtbox().sheltered, "safe at once, also from what lands in this very frame")
 	await wait_physics(3)
 	check(boss.kneeling and not boss.is_dead(), "his fire goes low and he stands there")
 	check(not GameState.antler_defeated, "nothing is decided yet")

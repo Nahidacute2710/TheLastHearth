@@ -36,9 +36,9 @@ const PHASE_SHIFTS: Array = [
 	[Shift.NOON, Shift.MORNING], [Shift.EVENING, Shift.MORNING], [Shift.MIDNIGHT, Shift.EVENING],
 ]
 const SHIFT_KEYS: Array[StringName] = [&"SHIFT_MORNING", &"SHIFT_NOON", &"SHIFT_EVENING", &"SHIFT_MIDNIGHT"]
-const PHASE_TEMPO: Array[float] = [1.0, 0.92, 0.85]
-const ROW_EVERY: float = 14.0
-const ROCK_EVERY: float = 1.9
+const PHASE_TEMPO: Array[float] = [1.05, 0.97, 0.9]
+const ROW_EVERY: float = 17.0
+const ROCK_EVERY: float = 2.4
 const ROCK_CRACK: float = 50.0
 const ROCK_STUN: float = 2.0
 const CART_DAMAGE: int = 8
@@ -105,7 +105,7 @@ func _ready() -> void:
 		push_error("HollowForeman needs ForemanData.")
 		return
 	moves.stand_at = 0.0
-	moves.breath = 0.9
+	moves.breath = 1.4
 
 
 func _make_moves() -> Array[EnemyMove]:

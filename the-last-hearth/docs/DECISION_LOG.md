@@ -504,4 +504,9 @@
 | 2026-12-25 | D2.E | Mẹ Đốm Tro dịu lại khi 6 đốm con ngủ trong đèn; phần thưởng như khi đánh bại. | STORY_AUDIT_D1: đèn dỗ được Đốm Tro; hai lối giải phải đáng như nhau. |
 | 2026-12-25 | D2.E 🧪 | Trong phòng rễ đã khép, quái còn sống hiện bóng mờ qua Sương Tro. | Bot mắc 35 giây vì một Gốc Rễ đứng trong góc tối; người chơi cũng sẽ phải đi mò. |
 | 2026-12-25 | D2.E 🧪 | Sói Đầu Đàn nghỉ 1,35 s sau đòn (trước 1,1). | Bot giỏi mất 7 máu mỗi trận với nó, nhiều hơn các mini-boss sau. |
+| 2026-12-25 | D2.E 🧪 | Lão Gạc 740 → 680 máu, nghỉ giữa đòn 0,75 → 1,6 s, đòn hất còn 1 máu, pha 1 chỉ gọi 1 sói, báo cú lao lâu hơn 0,13 s. | Bot thường thua 4/4 từ đầy máu; sau chỉnh thắng 6/8, trận khoảng 2,5 phút. |
+| 2026-12-25 | D2.E 🧪 | Mẹ Đốm Tro gọi con mỗi 11 s (trước 6), giận nhẹ và ngắn hơn khi con chết. | Phần lớn máu mất là do đốm con; bot thường từ 0/4 lên 4/6. |
+| 2026-12-25 | D2.A 🧪 | Quản Đốc nghỉ giữa đòn 0,9 → 1,4 s, đá rơi và hàng lửa thưa hơn, giữ 820 máu. | Bot thường thua 4/4; sau chỉnh thắng 5/8, trận khoảng 2,5–3 phút. |
+| 2026-12-25 | D2.E | Mini-boss trong phòng một màn hình không nhìn và không bước ra khỏi phòng của mình. | Bot bị Mẹ Đốm Tro đuổi sang phòng bên trước khi rễ kịp khép. |
+| 2026-12-25 | D2.A | Maren an toàn ngay trong khung hình boss quỳ. | Đòn rơi đúng khung hình đó vẫn có thể làm thua, trái luật "không thua được ở đoạn này". |
 | 2026-12-25 | D2.F | Quán giữ nguyên chỗ mọi vật dùng được, chỉ thêm 3 bàn và va chạm cho ống khói, giá thùng, cầu thang. | Người chơi đã quen chỗ; có test đi tới được mọi nơi. |

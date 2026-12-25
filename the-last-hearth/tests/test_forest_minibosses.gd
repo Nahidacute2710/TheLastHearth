@@ -369,7 +369,7 @@ func test_mother_child_killed_makes_her_angry() -> void:
 	var children: Array[AshWisp] = boss.get_children_near()
 	children[0].get_health().take_damage(99)
 	await wait(0.9)
-	check(boss.moves.tempo < 0.85, "she is faster for a while (%.2f)" % boss.moves.tempo)
+	check(boss.moves.tempo <= MotherWisp.GRIEF + 0.001, "she is faster for a while (%.2f)" % boss.moves.tempo)
 	check_eq(boss.home_count, 0, "a killed child did not go home")
 	for child: AshWisp in boss.get_children_near():
 		child.queue_free()
@@ -384,3 +384,35 @@ func test_mother_drains_a_lamp() -> void:
 	_begin(boss, &"drain")
 	await wait(1.4)
 	check((boss.call("_lit_lamps") as Array).size() < lamps.size(), "she drew the light out of one")
+
+
+# --- their own room --------------------------------------------------------------------------------
+
+## The forest bot had the Mother follow it out of her clearing before the roots had closed.
+func test_a_mini_boss_neither_leaves_its_room_nor_looks_out_of_it() -> void:
+	await _forest()
+	no_room_lock()
+	MineTravel.next_forest_floor = 4
+	router().call("go_to", &"forest", &"entrance")
+	await wait(1.0)
+	player().call("set_god_mode", true)
+	var boss: MotherWisp = null
+	for node: Node in tree.get_nodes_in_group(&"enemies"):
+		if node is MotherWisp:
+			boss = node as MotherWisp
+	check(boss != null, "the Mother is on floor 4")
+	if boss == null:
+		return
+	check(boss.court.has_area(), "she knows her room")
+	boss.global_position = Vector2(boss.court.get_center().x, boss.court.end.y - 20.0)
+	player().global_position = Vector2(boss.court.get_center().x, boss.court.end.y + 30.0)
+	boss.target = player()
+	check(not boss.can_see_target(300.0), "she does not see Maren in the next room")
+	boss.velocity = Vector2(0, 600)
+	for i: int in 20:
+		boss.velocity = Vector2(0, 600)
+		boss.call("_move_slowed")
+	check(boss.court.has_point(boss.global_position), "she cannot be carried out of her room")
+	player().global_position = boss.court.get_center()
+	await wait_physics(2)
+	check(boss.can_see_target(300.0), "inside, she does")

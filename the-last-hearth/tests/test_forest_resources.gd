@@ -308,6 +308,7 @@ func test_glazed_meat_softens_wisp_blasts() -> void:
 	await wait_physics(2)
 	var wisp: AshWisp = (load(WISP_SCENE) as PackedScene).instantiate() as AshWisp
 	level().call("add_enemy", wisp, Vector2(230, 130))
+	wisp.moves.moves.assign([wisp.moves.get_move(&"burst")])  # not its dart: the blast is measured
 	var health: HealthComponent = player().call("get_health")
 	var before: int = health.current_health
 	for i: int in 300:

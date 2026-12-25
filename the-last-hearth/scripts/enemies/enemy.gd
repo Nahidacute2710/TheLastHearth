@@ -28,6 +28,8 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD, SEARCH, RETURN, S
 
 const WORLD_MASK: int = 1
 const EYE_OFFSET: Vector2 = Vector2(0, -8)
+## How far a court holder stays from the border of its room.
+const COURT_EDGE: float = 14.0
 const ARRIVE_DISTANCE: float = 6.0
 ## The navigation target is moved only when the goal moved further than this (px).
 const REPATH_DISTANCE: float = 8.0
@@ -87,6 +89,8 @@ var state: State = State.IDLE
 var target: Node2D = null
 ## Where it stands when idle; set on its first physics frame.
 var home_position: Vector2 = Vector2.ZERO
+## Mini-bosses of one-screen rooms: the room they neither leave nor look out of. Empty = no limit.
+var court: Rect2 = Rect2()
 var last_seen_position: Vector2 = Vector2.ZERO
 
 var _state_time: float = 0.0
@@ -463,6 +467,8 @@ func _outlives_blow() -> bool:
 	if kneels():
 		if not kneeling:
 			kneeling = true
+			# At once, not with the rest: nothing that lands in this same frame may still beat her.
+			_shelter_maren()
 			_kneel.call_deferred()
 		return true
 	return _blow_shatters and not is_big()
@@ -481,12 +487,15 @@ func _kneel() -> void:
 	if crack != null:
 		crack.visible = false
 	_quiet_field()
-	var maren: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
-	if maren != null:
-		maren.shelter(true)
 	EventBus.sfx_requested.emit(&"enemy_ash")
 	add_child(KneelMark.new())
 	EventBus.boss_knelt.emit(self)
+
+
+func _shelter_maren() -> void:
+	var maren: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+	if maren != null:
+		maren.shelter(true)
 
 
 ## Everything this boss put into the room goes (sub-classes add their own things).
@@ -613,6 +622,8 @@ func is_stunned() -> bool:
 ## True when the target is within `radius` and no World wall is in the way.
 func can_see_target(radius: float) -> bool:
 	if target == null or not is_instance_valid(target) or not target.is_inside_tree():
+		return false
+	if court.has_area() and not court.has_point(target.global_position):
 		return false
 	var from: Vector2 = global_position + EYE_OFFSET
 	var to: Vector2 = target.global_position + EYE_OFFSET
@@ -761,6 +772,9 @@ func _process_attack(delta: float) -> void:
 func clear_warnings() -> void:
 	if moves != null:
 		moves.telegraph.clear_windup()
+	for child: Node in get_children():
+		if child is GroundMarker:
+			(child as GroundMarker).clear()
 
 
 ## Hides attack visuals and hitboxes (hit or death). Sub-classes override.
@@ -1141,6 +1155,9 @@ func _move_slowed() -> void:
 	_wade = 1.0
 	velocity *= scale_by
 	move_and_slide()
+	if court.has_area():
+		var inner: Rect2 = court.grow(-COURT_EDGE)
+		global_position = global_position.clamp(inner.position, inner.end)
 	if scale_by > 0.0:
 		velocity /= scale_by
 

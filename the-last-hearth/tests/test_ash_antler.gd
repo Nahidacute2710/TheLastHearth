@@ -140,6 +140,7 @@ func test_call_brings_two_wolves_on_different_flanks() -> void:
 	_teleport(boss.arena.get_center() + Vector2(-80, 0))
 	await wait(0.4)
 	boss.target = player()
+	boss.phase = 2  # the opening phase calls one
 	boss.moves.start(boss.moves.get_move(&"call"))
 	for i: int in 180:
 		await tree.physics_frame
@@ -268,3 +269,14 @@ func test_debug_alt_f10_counts_the_antler_as_defeated() -> void:
 	await tree.process_frame
 	check(_state().get("antler_defeated"), "Alt+F10 counts the Antler as defeated")
 	check(not _state().get("foreman_defeated"), "not the Foreman (Ctrl+F4 does that)")
+
+
+## Found by the forest bot: the stomp that is parried ends his move while it is still landing.
+func test_a_stomp_that_ends_while_it_lands_is_no_error() -> void:
+	var boss: AshAntler = await _at_boss_gate()
+	boss.set_physics_process(false)
+	boss.target = player()
+	boss.moves.start(boss.moves.get_move(&"stomp"))
+	boss.moves.landed.connect(func(_move: EnemyMove, _hit: bool) -> void: boss.moves.cancel(), CONNECT_ONE_SHOT)
+	boss.call("_stomp")
+	check(boss.moves.current == null, "the move ended while it landed")

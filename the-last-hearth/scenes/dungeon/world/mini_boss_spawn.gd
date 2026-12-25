@@ -47,6 +47,9 @@ func _spawn() -> void:
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
 		level.add_enemy(enemy, global_position)
+		# Not typed as FixedDungeon: that closes a load cycle (level, floor data, room scene, this).
+		if level.get(&"room_lock") != null:
+			enemy.court = level.call(&"get_room_rect_global", level.call(&"room_index_at", global_position))
 	else:
 		get_parent().add_child(enemy)
 		enemy.global_position = global_position

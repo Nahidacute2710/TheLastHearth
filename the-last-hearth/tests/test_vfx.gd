@@ -298,6 +298,11 @@ func test_mini_boss_death_slows_time_briefly_and_frees_memories() -> void:
 	boss.set_target(null)
 	await wait_physics(2)
 	boss.get_health().take_damage(9999)
+	# D2: the Alpha first limps home and howls; time slows when it goes to ash.
+	for i: int in 420:
+		if Vfx.is_slow_motion():
+			break
+		await tree.physics_frame
 	check(Vfx.is_slow_motion(), "slow motion as it dies")
 	var start: int = Time.get_ticks_msec()
 	while Vfx.is_slow_motion() and Time.get_ticks_msec() - start < 2000:
@@ -347,7 +352,9 @@ func test_big_attack_zone_spreads_with_the_windup_and_stays_on_top() -> void:
 	check_eq(marker.z_index, Vfx.Z_WARNING, "above every effect")
 	marker.show_circles([Vector3(0, 0, 30)] as Array[Vector3])
 	check_eq(marker.progress, -1.0, "a new telegraph starts empty")
-	var boss: BossEnemy = (load("res://scenes/enemies/ash_antler.tscn") as PackedScene).instantiate() as BossEnemy
+	(player() as Player).set_god_mode(true)
+	# The Antler and the Foreman draw their moves with MoveTelegraph since D1; this one still uses zones.
+	var boss: BossEnemy = (load("res://scenes/enemies/celebrant/hollow_celebrant.tscn") as PackedScene).instantiate() as BossEnemy
 	level().call("add_enemy", boss, player().global_position + Vector2(90, 0))
 	boss.set_target(player())
 	var seen: Array[float] = []
