@@ -151,6 +151,7 @@ func _fight(delta: float) -> void:
 	_special_wait -= delta
 	_skill_wait -= delta
 	# Like a player: stop swinging when the special is due and press it once the swing ends.
+	# D2: right-click inside a combo is a finisher, so no swings here either.
 	# The pickaxe on the dummy: press the special only in reach and skip skills, so the armour
 	# check does not depend on a dash or a parry stance eating the press (it did, randomly).
 	var armour_round: bool = _plan[_step]["kind"] < 0 and _plan[_step]["weapon"] == 0
@@ -163,7 +164,7 @@ func _fight(delta: float) -> void:
 		_special_wait = SPECIAL_EVERY
 	elif _special_wait < SPECIAL_EVERY - 0.45 and _special_wait > SPECIAL_EVERY - 1.2 and player.call(&"get_attack").call(&"get_special").call(&"takes_every_press"):
 		_input.call(&"tap", &"special")  # D2: fly to the thrown pickaxe
-	elif not special_due and to.length() <= REACH * 1.6 and _attack_wait <= 0.0 \
+	elif not armour_round and not special_due and to.length() <= REACH * 1.6 and _attack_wait <= 0.0 \
 			and not player.call(&"get_attack").call(&"get_special").call(&"takes_every_press"):  # a swing would call the pickaxe home
 		_input.call(&"tap", &"attack")
 		_attack_wait = ATTACK_EVERY
