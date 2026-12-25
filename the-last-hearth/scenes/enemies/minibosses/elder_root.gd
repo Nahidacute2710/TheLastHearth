@@ -67,7 +67,7 @@ func _has_moves() -> bool:
 
 func _make_moves() -> Array[EnemyMove]:
 	return [
-		EnemyMove.make(&"burst", 0.45, 1.5, 0.7).near(0.0, FAR).weighs(2.6, 1.5, 1).strikes(_first_beat).runs(_bursts.bind(0.42, 3)),
+		EnemyMove.make(&"burst", 0.45, 1.9, 0.7).near(0.0, FAR).weighs(2.2, 3.0, 1).strikes(_first_beat).runs(_bursts.bind(0.58, 3)),
 		EnemyMove.make(&"root_line", 0.7, 0.1, 1.2).near(40.0, FAR).weighs(2.2, 2.5, 1).aims(0.0).begins(_cross_lines),
 		EnemyMove.make(&"chase_line", 0.7, 0.1, 1.2).near(60.0, FAR).weighs(1.8, 4.0, 1).blind().strikes(func() -> void: _send_lines(2 if rage.is_raging() else 1)),
 		EnemyMove.make(&"whip", 0.68, 0.16, 0.85).near(0.0, 70.0).arc(72.0, 80.0).hurts(1, 260.0).weighs(4.0, 1.4).sounds(&"whip_windup").strikes(_whip),
@@ -148,7 +148,7 @@ func _bursts(delta: float, every: float, count: int) -> void:
 		return
 	_beat = every
 	_beats += 1
-	RootBurst.at(self, _her(), 24.0, 0.72, 1)
+	RootBurst.at(self, _her(), 23.0, 0.8, 1)
 
 
 func _cross_lines() -> void:
