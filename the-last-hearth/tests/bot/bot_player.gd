@@ -735,14 +735,19 @@ func _walkable_rooms(level: FixedDungeon) -> Dictionary:
 	return open
 
 
-## The room of a mini-boss waiting for its first fight, while Maren is too hurt for it (-1: none).
+## The room of a mini-boss waiting for its first fight while Maren is too hurt for it, or of one
+## there is no more reason to pass (-1: none).
 func _shunned_room(level: FixedDungeon) -> int:
 	var player: Player = level.get_player() as Player
-	if player == null or _rested(player):
+	if player == null:
+		return -1
+	# Past the Captain by the second lamp: a day's rematch with him for a chest behind him is no bargain.
+	var past_captain: bool = level is VaelRuins and level.floor_number == 1 and not ProcessionLamp.deepest_lit().is_empty()
+	if _rested(player) and not past_captain:
 		return -1
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
 		var spawn: MiniBossSpawn = node as MiniBossSpawn
-		if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
+		if (spawn.is_first_fight() or past_captain) and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
 			var room: int = level.room_index_at(spawn.global_position)
 			return -1 if room == level.room_index_at(player.global_position) else room
 	return -1

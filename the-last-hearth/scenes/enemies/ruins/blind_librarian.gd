@@ -44,7 +44,7 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"stave_round", 0.62, 0.16, 0.7).near(0.0, 56.0).arc(58.0, 82.0).hurts(1, 210.0).weighs(3.0, 0.6).aims(0.3).sounds(&"boss_sweep_windup").strikes(_round).when(_hears),
 		EnemyMove.make(&"stave_thrust", 0.55, 0.12, 0.6).near(34.0, 96.0).lane(96.0, 8.0).hurts(1, 180.0).weighs(2.5, 0.8).aims(0.5).when(_hears),
 		EnemyMove.make(&"cards", 0.7, 0.1, 0.7).near(50.0, 260.0).weighs(2.0, 3.6, 1).aims(0.6).sounds(&"thrower_aim").strikes(_cards).when(_hears),
-		EnemyMove.make(&"shelves", 0.9, 0.1, 0.8).near(0.0, 400.0).weighs(1.5, 7.0, 1).quiet().sounds(&"beam_crack").strikes(_shelves).when(_hears),
+		EnemyMove.make(&"shelves", 0.9, 0.1, 0.8).near(0.0, 400.0).weighs(1.5, 7.0, 1).quiet().sounds(&"root_creak").strikes(_shelves).when(_hears),
 		EnemyMove.make(&"rush", 0.72, 0.8, 0.9).near(70.0, 300.0).lane(RUSH_SPEED * 0.8, 13.0).hurts(1, 260.0).weighs(1.7, 5.0, 1).aims(0.5).sounds(&"boss_charge_windup").runs(_rush).when(_hears).then(&""),
 		EnemyMove.make(&"rush_again", 0.45, 0.7, 0.05).near(INF, INF).lane(RUSH_SPEED * 0.7, 13.0).hurts(1, 240.0).aims(0.6).sounds(&"boss_charge_windup").runs(_rush).then(&"rush_last"),
 		EnemyMove.make(&"rush_last", 0.45, 0.8, 1.3).near(INF, INF).lane(RUSH_SPEED * 0.8, 13.0).hurts(1, 260.0).aims(0.6).sounds(&"boss_charge_windup").runs(_rush),

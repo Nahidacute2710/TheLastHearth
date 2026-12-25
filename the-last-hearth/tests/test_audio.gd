@@ -34,6 +34,28 @@ func test_every_sound_id_has_a_stream() -> void:
 			check(stream.get_length() > 0.0, "%s is not empty" % id)
 
 
+## D3: the Librarian's falling shelves asked for a sound nobody had made; the bot heard silence.
+func test_every_sound_a_move_or_event_asks_for_exists() -> void:
+	var library: Resource = _library()
+	var asks: RegEx = RegEx.create_from_string("(?:\\.sounds\\(|sfx_requested\\.emit\\()&\"([a-z0-9_]+)\"")
+	var seen: int = 0
+	for path: String in _scripts_in("res://scenes") + _scripts_in("res://scripts"):
+		for found: RegExMatch in asks.search_all(FileAccess.get_file_as_string(path)):
+			seen += 1
+			check(library.call("get_stream", StringName(found.get_string(1))) != null, "%s asks for '%s'" % [path.get_file(), found.get_string(1)])
+	check(seen > 100, "found the places that ask (%d)" % seen)
+
+
+func _scripts_in(folder: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			out.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		out.append_array(_scripts_in(folder.path_join(sub)))
+	return out
+
+
 func test_enemy_windup_stands_out() -> void:
 	var library: Resource = _library()
 	var windup: float = (library.call("get_stream", &"enemy_windup") as AudioStream).get_length()
