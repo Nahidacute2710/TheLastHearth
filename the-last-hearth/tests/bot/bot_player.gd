@@ -763,6 +763,8 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 		if not open.has(int(level.call(&"room_index_at", at))):
 			continue
 		var d: float = at.distance_to(player.global_position)
+		if goal.get("interactable") != null and goal.get("interactable") == _goal.get("interactable"):
+			d *= 0.6  # stay with what it set out for: two goals as far apart pulled it to and fro
 		if d < best_d:
 			best_d = d
 			best = goal

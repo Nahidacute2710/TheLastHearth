@@ -92,6 +92,13 @@ func test_pages_hold_every_mine_boss_worker_and_trap() -> void:
 	room.handle_key(KEY_0)
 	await wait_physics(3)
 	check_eq(tree.get_nodes_in_group(&"test_traps").size(), 0, "0 clears traps too")
+	room.handle_key(KEY_X)
+	check(help.text.contains(tr(&"MINIBOSS_LAMP_SNUFFER")), "page 4 holds the forest's mini-bosses")
+	for i: int in 4:
+		check(room.handle_key(KEY_2 + i), "forest boss key %d" % (i + 2))
+		await wait(0.6)
+		room.handle_key(KEY_0)
+		await wait_physics(3)
 
 
 func test_hits_show_floating_numbers_and_the_dummy_heals() -> void:

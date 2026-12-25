@@ -4,7 +4,8 @@ extends Level
 ## skill. Six alcoves along the top wall are each closed by one skill obstacle; an armoured
 ## training dummy and a lantern stand in the arena; a Fire Altar picks the skills. Hits show
 ## floating damage numbers (only here). Keys (shown on screen):
-## 2–9 spawn from the shown page (X turns it: enemies / Mine bosses and named workers / traps)
+## 2–9 spawn from the shown page (X turns it: enemies / Mine bosses and named workers / traps /
+## forest mini-bosses)
 ## - new training dummy · 0 clear · G next weapon (all owned) · L fill the lunch box
 ## T unlock every skill, Warmth 100, cooldowns reset · ` reset the room
 ## D1 moved the keys: 1 eats lunch and R is the third skill slot in the game itself.
@@ -30,15 +31,19 @@ const ENEMY_SCENES: Array[String] = [
 	"res://scenes/enemies/ash_wolf_pack.tscn",
 	"res://scenes/enemies/hollow_root.tscn",
 	"res://scenes/enemies/ash_wisp.tscn",
+	"res://scenes/enemies/hollow_burner.tscn",
 ]
+## Page 4 (D2).
+const FOREST_BOSSES: Array[String] = ["ash_alpha", "lamp_snuffer", "elder_root", "mother_wisp"]
 const MINI_DIR: String = "res://scenes/enemies/minibosses/"
 const FOREMAN_SCENE: String = "res://scenes/enemies/hollow_foreman.tscn"
 const TRAP_DIR: String = "res://scenes/dungeon/traps/"
 ## Pages of the number keys: 2 is the first entry. Names are translation keys for the help text.
 const PAGES: Array[Array] = [
-	[&"ENEMY_HOLLOW_MINER_NAME", &"ENEMY_ASH_BAT_NAME", &"ENEMY_HOLLOW_THROWER_NAME", &"ENEMY_COAL_BEETLE_NAME", &"ENEMY_ASH_WOLF_NAME", &"ENEMY_HOLLOW_ROOT_NAME", &"ENEMY_ASH_WISP_NAME"],
+	[&"ENEMY_HOLLOW_MINER_NAME", &"ENEMY_ASH_BAT_NAME", &"ENEMY_HOLLOW_THROWER_NAME", &"ENEMY_COAL_BEETLE_NAME", &"ENEMY_ASH_WOLF_NAME", &"ENEMY_HOLLOW_ROOT_NAME", &"ENEMY_ASH_WISP_NAME", &"ENEMY_HOLLOW_BURNER_NAME"],
 	[&"MINIBOSS_CHAIN_OVERSEER", &"MINIBOSS_DEMOLITION", &"MINIBOSS_BROOD_MOTHER", &"ENEMY_HOLLOW_FOREMAN_NAME", &"TESTROOM_WORKER"],
 	[&"TESTROOM_PROP", &"TESTROOM_CART", &"TESTROOM_GAS", &"TESTROOM_STEAM", &"TESTROOM_POOL", &"TESTROOM_KEG", &"TESTROOM_PIT"],
+	[&"MINIBOSS_ASH_ALPHA", &"MINIBOSS_LAMP_SNUFFER", &"MINIBOSS_ELDER_ROOT", &"MINIBOSS_MOTHER_WISP"],
 ]
 const TRAP_SCRIPTS: Array[String] = ["roof_prop.gd", "push_cart.gd", "gas_vein.gd", "steam_pipe.gd", "shallow_pool.gd", "", "pit.gd"]
 const LUNCH: Array[StringName] = [&"mushroom_stew", &"bat_wing_skewer"]
@@ -121,6 +126,10 @@ func spawn_from_page(which: int, index: int) -> Node2D:
 			return spawn_enemy(index)
 		1:
 			return spawn_mine_boss(index)
+		3:
+			var boss: Enemy = (load(MINI_DIR + FOREST_BOSSES[index] + ".tscn") as PackedScene).instantiate() as Enemy
+			add_enemy(boss, _beside_player(SPAWN_DISTANCE * 1.4))
+			return boss
 	return spawn_trap(index)
 
 
@@ -159,7 +168,7 @@ func fill_lunch_box() -> void:
 	EventBus.lunchbox_changed.emit()
 
 
-## Spawns enemy kind `index` (0–6) beside Maren, on the arena side.
+## Spawns enemy kind `index` (0–7) beside Maren, on the arena side.
 func spawn_enemy(index: int) -> Node2D:
 	if index < 0 or index >= ENEMY_SCENES.size():
 		return null
