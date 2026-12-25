@@ -63,11 +63,13 @@ Bắt đầu 2026-12-25 18:38 (giờ VN) từ `34f5438`. Bản vẽ: `docs/redes
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | A1 | Chế độ xem bot chơi, `xem_bot.bat` | ✅ |
-| A2 | Rừng: bot thường chết 8 / 35 chuyến = **23 %** (đích dưới 25 %; đo đúng cách trước khi sửa là 14 / 20 = 70 %) | ✅ 0a3cda6 |
+| A2 | Rừng: bot thường chết 8 / 35 chuyến = **23 %** (đích dưới 25 %; đo đúng cách trước khi sửa là 14 / 20 = 70 %). Đo lại cuối lô trên 6 ván: 5 / 23 = **22 %** | ✅ 0a3cda6 |
 | B | 5 tầng Tàn Tích, 78 phòng | ✅ 6d5bc32 |
 | C1–C2 | 8 loại quái, 5 mini-boss | ✅ 6d5bc32 |
 | C3 | Chủ Lễ Rỗng và sáu người giữ lửa | ✅ 9b4668a |
 | C4 | 4 người cứu được, trang tên trên Tường Tên, ngọn đuốc cuối | ✅ d1542b9 |
 | D | 3 món, 2 khách, 21 đoạn trò chuyện trong quán, kinh tế lửa 7–8 | ✅ 816d627 |
 | E | Cốt truyện, cửa hầm, `CELLAR_DESIGN.md` (chưa code) | ✅ 97dbc6f, e611e00 |
-| Cuối | Trọn bộ test, bot, báo cáo, exe | đang làm |
+| Cuối | Trọn bộ test (854), bot, báo cáo, exe | ✅ báo cáo `2026-12-25_d3-tan-tich.md` |
+
+Bot chơi trọn Tàn Tích từ lúc mở khu (`BOT_REPORT_RUINS.md`): giỏi 4/4 hạ Chủ Lễ ở phút 35–38, thường 4/4 ở phút 36–50, kém 0/4 trong 90 phút (cả 4 ván qua Đội Trưởng và Vợ Chồng Thợ Bánh, 3 ván qua Kẻ Chép Tên và Thủ Thư Mù).
