@@ -356,3 +356,24 @@ func test_cold_stairs_wait_for_the_hearth() -> void:
 	_state().set("hearth_level", 1)
 	_world().set_flag(&"lift_2")
 	check(not stairs.is_cold(), "an old save that has been below keeps its way")
+
+
+## D2: opening a gate baked the whole floor's navigation inside one frame (about 50 ms, a visible
+## hitch). It bakes beside the game now, and enemies still learn of the new way.
+func test_a_gate_opens_without_a_hitch_and_navigation_follows() -> void:
+	await start_main()
+	no_room_lock()
+	MineTravel.next_floor = 1
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.9)
+	var region: NavigationRegion2D = level().get_node("%Navigation") as NavigationRegion2D
+	var before: NavigationPolygon = region.navigation_polygon
+	check(before != null and before.get_polygon_count() > 0, "baked with the floor")
+	var began: int = Time.get_ticks_usec()
+	level().call("_bake_navigation")
+	var took: float = (Time.get_ticks_usec() - began) / 1000.0
+	check(took < 25.0, "the frame goes on (%.1f ms)" % took)
+	level().call("_bake_navigation")
+	await wait(1.0)
+	check(region.navigation_polygon != before, "the new navigation is in place")
+	check(region.navigation_polygon.get_polygon_count() > 0, "and holds the floor")

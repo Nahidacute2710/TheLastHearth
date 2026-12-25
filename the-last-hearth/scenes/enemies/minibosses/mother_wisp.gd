@@ -398,7 +398,30 @@ func _fall() -> void:
 		for post: Lantern in _lamps:
 			if is_instance_valid(post):
 				post.light(true)
+				_send_light(parent, post)
 		_death_fx())
 	tween.tween_property(_sprite, "position:y", _sprite.position.y - 46.0, 1.2)
 	tween.parallel().tween_property(_sprite, "modulate:a", 0.0, 1.2)
 	tween.tween_callback(queue_free)
+
+
+## Two of the lights she took, on their way back to a lamp.
+func _send_light(parent: Node, post: Lantern) -> void:
+	if not Vfx.enabled():
+		return
+	for i: int in 2:
+		var spark: Sprite2D = Sprite2D.new()
+		spark.texture = Vfx.light_texture()
+		spark.scale = Vector2.ONE * 0.22
+		spark.modulate = Color(1.0, 0.9, 0.7)
+		spark.z_index = Vfx.Z_FX
+		Vfx.make_unshaded(spark)
+		parent.add_child(spark)
+		var from: Vector2 = global_position + HEART
+		var to: Vector2 = post.global_position + Vector2(0, -18)
+		var bend: Vector2 = (to - from).orthogonal() * (0.35 if i == 0 else -0.35)
+		spark.global_position = from
+		var tween: Tween = spark.create_tween()
+		tween.tween_method(func(t: float) -> void: spark.global_position = from.lerp(to, t) + bend * sin(t * PI), 0.0, 1.0, 1.5 + 0.35 * i).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(spark, "modulate:a", 0.0, 0.25)
+		tween.tween_callback(spark.queue_free)

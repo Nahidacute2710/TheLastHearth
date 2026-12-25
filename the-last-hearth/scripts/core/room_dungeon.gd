@@ -33,6 +33,10 @@ const GATE_APPROACH: float = 112.0
 ## Clearance kept from walls when baking navigation (px), about an enemy's feet radius.
 @export var nav_agent_radius: float = 6.0
 
+## Counts navigation bakes: an older one that ends late is dropped.
+var _nav_bake: int = 0
+var _wall_runs: Array[PackedVector2Array] = []
+var _wall_count: int = -1
 var layout: MineLayout = null
 ## Per room: {"id": StringName, "rect": Rect2 (px), "coal_rich": bool, "depth": int}.
 var rooms: Array[Dictionary] = []
@@ -390,13 +394,13 @@ static func shuffle(values: Array, rng: RandomNumberGenerator) -> void:
 		values[j] = swap
 
 
-## Navigation for enemies: every room is walkable, walls (merged per row) and resource spots are obstacles.
-func _bake_navigation() -> void:
-	var source: NavigationMeshSourceGeometryData2D = NavigationMeshSourceGeometryData2D.new()
-	for room: Dictionary in rooms:
-		var rect: Rect2 = room["rect"]
-		source.add_traversable_outline(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]))
+## Runs of wall tiles as outlines; the same until the number of walls changes.
+func _wall_outlines() -> Array[PackedVector2Array]:
 	var walls: Array[Vector2i] = _walls.get_used_cells()
+	if walls.size() == _wall_count:
+		return _wall_runs
+	_wall_count = walls.size()
+	_wall_runs.clear()
 	walls.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var run_start: int = 0
 	for i: int in walls.size() + 1:
@@ -404,10 +408,21 @@ func _bake_navigation() -> void:
 		if i > run_start and ends:
 			var from: Vector2 = Vector2(walls[run_start] * TILE_SIZE)
 			var to: Vector2 = Vector2((walls[i - 1] + Vector2i.ONE) * TILE_SIZE)
-			source.add_obstruction_outline(PackedVector2Array([from, Vector2(to.x, from.y), to, Vector2(from.x, to.y)]))
+			_wall_runs.append(PackedVector2Array([from, Vector2(to.x, from.y), to, Vector2(from.x, to.y)]))
 			run_start = i
 		elif i < walls.size() and ends:
 			run_start = i
+	return _wall_runs
+
+
+## Navigation for enemies: every room is walkable, walls (merged per row) and resource spots are obstacles.
+func _bake_navigation() -> void:
+	var source: NavigationMeshSourceGeometryData2D = NavigationMeshSourceGeometryData2D.new()
+	for room: Dictionary in rooms:
+		var rect: Rect2 = room["rect"]
+		source.add_traversable_outline(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]))
+	for outline: PackedVector2Array in _wall_outlines():
+		source.add_obstruction_outline(outline)
 	for vein: OreVein in get_veins():
 		var at: Vector2 = vein.position + Vector2(0, -5)
 		source.add_obstruction_outline(PackedVector2Array([at + Vector2(-12, -5), at + Vector2(12, -5), at + Vector2(12, 5), at + Vector2(-12, 5)]))
@@ -415,5 +430,15 @@ func _bake_navigation() -> void:
 		source.add_obstruction_outline(outline)
 	var polygon: NavigationPolygon = NavigationPolygon.new()
 	polygon.agent_radius = nav_agent_radius
-	NavigationServer2D.bake_from_source_geometry_data(polygon, source)
-	_navigation.navigation_polygon = polygon
+	_nav_bake += 1
+	if _navigation.navigation_polygon == null:
+		NavigationServer2D.bake_from_source_geometry_data(polygon, source)
+		_navigation.navigation_polygon = polygon
+		return
+	# D2: a gate opening in play: the whole floor takes about 50 ms, so it bakes beside the game.
+	NavigationServer2D.bake_from_source_geometry_data_async(polygon, source, _on_nav_baked.bind(polygon, _nav_bake))
+
+
+func _on_nav_baked(polygon: NavigationPolygon, bake: int) -> void:
+	if bake == _nav_bake and is_inside_tree():
+		_navigation.navigation_polygon = polygon
