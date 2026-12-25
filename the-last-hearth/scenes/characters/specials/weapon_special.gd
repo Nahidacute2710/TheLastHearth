@@ -25,6 +25,31 @@ func release() -> void:
 	pass
 
 
+## D2: the attack button while the special keeps the weapon away.
+func on_attack_pressed() -> void:
+	pass
+
+
+## D2: Maren just dodged.
+func on_dodged() -> void:
+	pass
+
+
+## D2: a backstab landed.
+func on_backstab() -> void:
+	pass
+
+
+## D2: the weapon has just come back to her hand: an attack now keeps the beat. True when it did.
+func catch_beat() -> bool:
+	return false
+
+
+## D2: true while a press belongs to the special even inside a combo (the pickaxe is out there).
+func takes_every_press() -> bool:
+	return false
+
+
 ## True while the special is running (blocks normal attacks and another special).
 func is_busy() -> bool:
 	return false

@@ -339,6 +339,8 @@ func _is_valid_game_state(value: Variant) -> bool:
 		return false
 	if state.get("food_buff", "") != "" and not ItemDB.has_item(StringName(state["food_buff"])):
 		return false
+	if state.has("weapon_branches") and not state["weapon_branches"] is Dictionary:
+		return false
 	if state.has("weapon_levels"):
 		if not state["weapon_levels"] is Dictionary:
 			return false

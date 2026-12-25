@@ -155,6 +155,12 @@ func _cancel_attack() -> void:
 	_aim_line.visible = false
 
 
+func clear_warnings() -> void:
+	super.clear_warnings()
+	if _aim_line != null:
+		_aim_line.visible = false
+
+
 func is_aiming() -> bool:
 	return _aim_line.visible
 

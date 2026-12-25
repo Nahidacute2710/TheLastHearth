@@ -1,31 +1,39 @@
 extends WeaponSpecial
-## Woodcutter's Axe special "Xoay Rìu" (C1): hold to spin. Every tick hits every enemy around Maren
-## and pushes them out; she walks slowly. A pouncing Ash Wolf that runs into the spin is thrown back
-## and stunned. Releasing (or the max time) leaves her off balance for a moment; the cooldown starts
-## then. Values 🧪 (docs/redesign/WEAPONS.md §3.4).
+## Woodcutter's Axe special "Xoay Rìu" (D2, COMBAT_V2.md §8.5): hold to spin, walking almost freely;
+## every tick hits and pushes out everything around her, a pouncing Ash Wolf bounces off. Letting go
+## throws the axe toward the aim; it comes back (AxeFlight). Attack pressed as it reaches her hand
+## (CATCH_EARLY before to CATCH_LATE after) keeps the beat: the combo goes on at blow 2, harder.
+## Branches: wind_axe whirls at the far point and draws creatures in; beat_axe: each caught beat makes
+## her faster (PlayerAttack.beats). Values 🧪.
 
 const TICK: float = 0.25
 const FIRST_TICK: float = 0.05
 const RADIUS: float = 22.0
 const DAMAGE: int = 1
 const KNOCKBACK: float = 120.0
-const MAX_TIME: float = 2.5
-const STAGGER: float = 0.3
-const SPIN_MOVE_FACTOR: float = 0.4
+const MAX_TIME: float = 2.0
+const SPIN_MOVE_FACTOR: float = 0.7
+const THROW_DAMAGE_BONUS: int = 0
+const CATCH_EARLY: float = 0.14
+const CATCH_LATE: float = 0.16
+const CATCH_BONUS: int = 2
 const WOLF_STUN: float = 0.8
 const WOLF_KNOCKBACK: float = 260.0
 const SPIN_COLOR: Color = Color(0.95, 0.85, 0.6)
 
-enum Stage { IDLE, SPIN, STAGGER }
+enum Stage { IDLE, SPIN, AWAY, CATCH }
 
 var stage: Stage = Stage.IDLE
 var ticks: int = 0
 var wolves_repelled: int = 0
+var flight: AxeFlight = null
+var caught_on_beat: int = 0
 
 var _left: float = 0.0
 var _tick_left: float = 0.0
 var _angle: float = 0.0
 var _area: Area2D = null
+var _early: bool = false
 
 
 func _ready() -> void:
@@ -53,11 +61,22 @@ func release() -> void:
 
 
 func is_busy() -> bool:
-	return stage != Stage.IDLE
+	return stage == Stage.SPIN
+
+
+func blocks_attack() -> bool:
+	return stage == Stage.SPIN or stage == Stage.AWAY
 
 
 func move_factor() -> float:
-	return SPIN_MOVE_FACTOR if stage == Stage.SPIN else (0.0 if stage == Stage.STAGGER else 1.0)
+	return SPIN_MOVE_FACTOR if stage == Stage.SPIN else 1.0
+
+
+## The axe is on its way: this press counts if it comes just before the catch; too early spoils it.
+func on_attack_pressed() -> void:
+	if stage == Stage.AWAY and flight != null and is_instance_valid(flight):
+		_early = flight.time_to_hand() <= CATCH_EARLY
+
 
 
 
@@ -72,9 +91,23 @@ func interrupt() -> bool:
 func cancel() -> void:
 	if stage == Stage.SPIN:
 		cooldown_left = weapon.special_cooldown
+	if stage == Stage.AWAY and attack != null and attack.is_inside_tree() and attack.get_special() == self \
+			and not (attack.owner as Player).is_dead() and GameState.get_active_weapon() != null and GameState.get_active_weapon().id == weapon.id:
+		return
+	_drop_flight()
 	stage = Stage.IDLE
 	_area.set_deferred(&"monitoring", false)
 	queue_redraw()
+
+
+func _exit_tree() -> void:
+	_drop_flight()
+
+
+func _drop_flight() -> void:
+	if flight != null and is_instance_valid(flight):
+		flight.queue_free()
+	flight = null
 
 
 func _tick(delta: float) -> void:
@@ -90,18 +123,67 @@ func _tick(delta: float) -> void:
 			_left -= delta
 			if _left <= 0.0:
 				_stop()
-		Stage.STAGGER:
+		Stage.AWAY:
+			if flight == null or not is_instance_valid(flight):
+				_back_in_hand()
+		Stage.CATCH:
 			_left -= delta
 			if _left <= 0.0:
 				stage = Stage.IDLE
 
 
+## Out of the spin the axe goes where she aims.
 func _stop() -> void:
-	stage = Stage.STAGGER
-	_left = STAGGER
-	cooldown_left = weapon.special_cooldown
 	_area.set_deferred(&"monitoring", false)
+	cooldown_left = weapon.special_cooldown
 	queue_redraw()
+	var level: Node = SceneRouter.get_current_level()
+	if level == null:
+		stage = Stage.IDLE
+		return
+	stage = Stage.AWAY
+	_early = false
+	flight = AxeFlight.new()
+	flight.special = self
+	flight.holder = attack.owner as Node2D
+	flight.damage = weapon.damage + THROW_DAMAGE_BONUS + GameState.get_food_damage_bonus()
+	flight.hovers = weapon.branch == &"wind_axe"
+	flight.returned.connect(_back_in_hand)
+	var aim: Vector2 = attack._aim_direction()
+	# A hit may end the spin in the middle of the physics step: areas are only born after it.
+	_let_fly.call_deferred(flight, level, attack.global_position, aim)
+	attack.rotation = aim.angle()
+	EventBus.sfx_requested.emit(&"knife_throw")
+
+
+func _let_fly(axe: AxeFlight, level: Node, from: Vector2, aim: Vector2) -> void:
+	if is_instance_valid(axe) and is_instance_valid(level) and not axe.is_queued_for_deletion():
+		level.add_child(axe)
+		axe.launch(from, aim)
+
+
+func _back_in_hand() -> void:
+	flight = null
+	if stage != Stage.AWAY:
+		return
+	EventBus.sfx_requested.emit(&"pickup")
+	stage = Stage.CATCH
+	_left = CATCH_LATE
+	if _early:
+		catch_beat()
+
+
+## True when a press now would keep the beat (PlayerAttack asks before a normal blow).
+func catch_beat() -> bool:
+	if stage != Stage.CATCH:
+		return false
+	stage = Stage.IDLE
+	caught_on_beat += 1
+	attack.beats = mini(attack.beats + 1, PlayerAttack.BEAT_MAX) if weapon.branch == &"beat_axe" else 0
+	EventBus.sfx_requested.emit(&"parry_success")
+	SkillFx.sparks(attack.get_parent().get_parent(), attack.global_position, Vector2.UP, 10, 120.0)
+	attack.continue_combo(1, CATCH_BONUS, attack._aim_direction())
+	return true
 
 
 func _hit_all() -> void:

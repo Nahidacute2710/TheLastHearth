@@ -5,7 +5,7 @@ extends Node2D
 ## is the gap. Each hurts Maren once (a guard holds it).
 
 const FRAMES: String = "res://assets/enemies/hollow_miner/enm_hollow_miner_v2_frames.tres"
-const WARN: float = 1.1
+const WARN: float = 1.4
 const SPACING: float = 32.0
 const GAP: int = 2
 const REACH: float = 13.0
@@ -13,7 +13,7 @@ const TINT: Color = Color(0.55, 0.8, 1.15, 0.8)
 
 var arena: Rect2 = Rect2()
 var from_left: bool = true
-var speed: float = 78.0
+var speed: float = 72.0
 ## Lane heights (global) that have a digger, and the free ones.
 var lanes: Array[float] = []
 var free_lanes: Array[float] = []
@@ -34,6 +34,7 @@ static func send(parent: Node, room: Rect2, left: bool) -> DigRow:
 
 func _ready() -> void:
 	z_index = 1
+	add_to_group(&"danger_spots")
 	var count: int = maxi(int(arena.size.y / SPACING), 3)
 	var gap: int = randi_range(0, count - GAP)
 	for i: int in count:
@@ -47,6 +48,25 @@ func _ready() -> void:
 
 func is_moving() -> bool:
 	return _age >= WARN
+
+
+## How far `at` is from being walked over (px, bots): only the lanes, only what the line has yet to cross.
+func gap_to(at: Vector2) -> float:
+	var ahead: float = (at.x - _x) * (1.0 if from_left else -1.0)
+	if ahead < -REACH or ahead > 100.0:
+		return INF
+	var gap: float = INF
+	for y: float in lanes:
+		gap = minf(gap, absf(at.y - y) - REACH)
+	return gap
+
+
+func way_out(at: Vector2) -> Vector2:
+	var best: float = INF
+	for y: float in free_lanes:
+		if absf(y - at.y) < absf(best - at.y):
+			best = y
+	return Vector2(0.0, best - at.y) if best != INF else Vector2.ZERO
 
 
 func _physics_process(delta: float) -> void:

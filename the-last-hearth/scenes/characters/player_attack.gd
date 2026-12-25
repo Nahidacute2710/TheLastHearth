@@ -6,13 +6,17 @@ extends Node2D
 ## after it continues it inside WeaponData.chain_window (or the rhythm window of the axe). The Smith
 ## Hammer charges instead (3 levels, HammerCharge; step numbers in SwingStats). The special (right mouse button) is a
 ## WeaponSpecial child created per weapon; a special pressed mid-swing is buffered
+## D2: pressed INSIDE a combo the right mouse button is a finisher instead (WeaponData.finishers).
 ## (WeaponData.special_buffer) and fires as soon as the swing's active part ends. Reads GameState.get_active_weapon() (forge upgrades).
 
 signal attack_landed(hurtbox: HurtboxComponent)
 ## C1: a creature (not an ore vein or a trunk) was hit; `by_special` for the weapon special (Warmth).
 signal creature_hit(hurtbox: HurtboxComponent, by_special: bool)
-## D1: a blow steps forward `distance` px over `seconds` (the player body moves itself).
-signal lunged(direction: Vector2, distance: float, seconds: float)
+## D1: a blow steps forward `distance` px over `seconds` (the player body moves itself). `through`:
+## past creatures, unhurt.
+signal lunged(direction: Vector2, distance: float, seconds: float, through: bool)
+## D2: a finisher started (1, 2 or 3).
+signal finisher_used(number: int)
 
 enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
 
@@ -43,6 +47,15 @@ const OPEN_SWAP: StringName = &"swap_hit"
 ## A swap this soon after a combo blow links; the link blow waits this long 🧪.
 const SWAP_LINK: float = 0.5
 const SWAP_FOLLOW_UP: float = 0.6
+## D2: how long after a blow the right mouse button still means "finisher" 🧪.
+const FINISHER_WINDOW: float = 0.32
+const HOP_TIME: float = 0.14
+## Ringing hammer: when and how strong the second shock is.
+const AFTERSHOCK_DELAY: float = 0.45
+## Beat axe: faster per caught beat, up to BEAT_MAX.
+const BEAT_SPEED: float = 0.12
+const BEAT_MAX: int = 3
+const CRIT_OPEN_TIME: float = 1.2
 const SPECIALS: Dictionary[StringName, String] = {
 	&"armor_break": "res://scenes/characters/specials/armor_break_special.gd",
 	&"knife_throw": "res://scenes/characters/specials/knife_throw_special.gd",
@@ -72,6 +85,18 @@ var track_aim: bool = false
 ## Opening used by the last step (OPEN_*), &"" for a normal one.
 var last_opening: StringName = &""
 
+## Number of the last finisher used (0 = none yet).
+var last_finisher: int = 0
+## D2 beat axe: caught beats in a row.
+var beats: int = 0
+
+var _finisher_left: float = -1.0
+var _finisher_direction: Vector2 = Vector2.RIGHT
+## Damage added to the next blow (a caught axe).
+var _bonus_next: int = 0
+var _bonus: int = 0
+var _crit_open_left: float = 0.0
+var _swing_number: int = 0
 var _openings: Dictionary[StringName, float] = {}
 var _repeats_left: int = 0
 var _finisher_next: bool = false
@@ -131,6 +156,9 @@ func _physics_process(delta: float) -> void:
 		_openings[opening] -= delta
 	if _special_buffer_left >= 0.0:
 		_special_buffer_left -= delta
+	if _finisher_left >= 0.0:
+		_finisher_left -= delta
+	_crit_open_left = maxf(_crit_open_left - delta, 0.0)
 	if _arc_left > 0.0:
 		_arc_left -= delta
 		if _arc_left <= 0.0:
@@ -155,9 +183,14 @@ func press_attack(direction: Vector2) -> bool:
 	_attack_held = true
 	var weapon: WeaponData = GameState.get_active_weapon()
 	_check_weapon(weapon)
-	if weapon == null or weapon.combo.is_empty() or (_special != null and _special.blocks_attack()):
+	if weapon == null or weapon.combo.is_empty():
 		return false
-	if weapon.can_charge() and (_phase != Phase.IDLE or _open_step(weapon) == null):
+	if _special != null and _special.blocks_attack():
+		_special.on_attack_pressed()
+		return false
+	if _special != null and _special.catch_beat():
+		return true
+	if weapon.can_charge() and _phase == Phase.IDLE and _open_step(weapon) == null:
 		return begin_charge()
 	if _phase != Phase.IDLE:
 		_buffered = true
@@ -234,7 +267,7 @@ func release_charge(direction: Vector2) -> bool:
 	var level: int = _charge.level
 	cancel_charge()
 	if level <= 0:
-		return _start_next(weapon, direction, INF)
+		return _start_next(weapon, direction, _since_step_start)
 	_start_step(weapon, weapon.charge_steps[level - 1], -1, direction, level)
 	return true
 
@@ -261,6 +294,8 @@ func press_special(direction: Vector2) -> bool:
 	_check_weapon(GameState.get_active_weapon())
 	if _special == null or is_charging():
 		return false
+	if not _special.takes_every_press() and _press_finisher(direction):
+		return true
 	if _phase in [Phase.STARTUP, Phase.ACTIVE]:
 		var weapon: WeaponData = GameState.get_active_weapon()
 		_special_buffer_left = weapon.special_buffer if weapon != null else 0.0
@@ -269,6 +304,77 @@ func press_special(direction: Vector2) -> bool:
 	if _phase == Phase.RECOVERY:
 		_end_step()
 	return _special.press(direction)
+
+
+## D2: mid-combo the press picks the finisher by the blows made so far. True when one started or waits.
+func _press_finisher(direction: Vector2) -> bool:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null or finisher_ready() == 0:
+		return false
+	if _phase in [Phase.STARTUP, Phase.ACTIVE]:
+		_finisher_left = 0.6
+		_finisher_direction = direction
+		return true
+	_start_finisher(weapon, direction)
+	return true
+
+
+## Which finisher the right mouse button would give now (1..3), 0 = the special.
+func finisher_ready() -> int:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null or weapon.finishers.is_empty() or _step_index < 0 or _step == null or _step.name_key != &"" or _step.follow != null:
+		return 0
+	if _phase == Phase.IDLE and _since_active_end > FINISHER_WINDOW:
+		return 0
+	return mini(_step_index + 1, weapon.finishers.size())
+
+
+func _start_finisher(weapon: WeaponData, direction: Vector2) -> void:
+	var number: int = finisher_ready()
+	_finisher_left = -1.0
+	if number == 0:
+		return
+	_buffered = false
+	_finisher_next = false
+	_eager = false
+	last_opening = &""
+	last_finisher = number
+	if _phase != Phase.IDLE:
+		_end_step()
+	_start_step(weapon, weapon.finishers[number - 1], -1, direction, 0)
+	finisher_used.emit(number)
+
+
+## D2 (axe): the combo goes on from blow `index` with `bonus` more damage, whatever the rhythm.
+func continue_combo(index: int, bonus: int, direction: Vector2) -> void:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if weapon == null or weapon.combo.is_empty():
+		return
+	if _phase != Phase.IDLE:
+		_end_step()
+	_bonus_next = bonus
+	last_opening = &""
+	var step: int = clampi(index, 0, weapon.combo.size() - 1)
+	_start_step(weapon, weapon.combo[step], step, direction, 0)
+
+
+## D2 (anchor pickaxe): the next blow within `seconds` is critical.
+func open_crit(seconds: float = CRIT_OPEN_TIME) -> void:
+	_crit_open_left = seconds
+
+
+## Maren dodged (Player): some branches answer by themselves.
+func on_dodged() -> void:
+	if _special != null:
+		_special.on_dodged()
+
+
+func lunge(direction: Vector2, distance: float, seconds: float, through: bool = false) -> void:
+	lunged.emit(direction, distance, seconds, through)
+
+
+func _tempo(weapon: WeaponData) -> float:
+	return weapon.timing_factor * (1.0 - BEAT_SPEED * beats if weapon.branch == &"beat_axe" else 1.0)
 
 
 func release_special() -> void:
@@ -317,7 +423,7 @@ func get_step_duration() -> float:
 	var weapon: WeaponData = GameState.get_active_weapon()
 	if _step == null or weapon == null:
 		return 0.0
-	return (_step.startup + _step.active + _step.recovery) * weapon.timing_factor
+	return (_step.startup + _step.active + _step.recovery) * _tempo(weapon)
 
 
 ## Movement speed multiplier now.
@@ -341,6 +447,7 @@ func cancel_for_dodge() -> void:
 	cancel_charge()
 	_buffered = false
 	_special_buffer_left = -1.0
+	_finisher_left = -1.0
 	# A thrown knife keeps flying through a dodge; only a special Maren is performing is cancelled.
 	if _special != null and _special.is_busy():
 		_special.cancel()
@@ -361,6 +468,7 @@ func report_special_hit(hurtbox: HurtboxComponent, crit: bool, damage: int = 0) 
 ## special keeps her on her feet). Charges and startups are lost either way.
 func on_owner_hurt() -> bool:
 	var weapon: WeaponData = GameState.get_active_weapon()
+	beats = 0
 	if _special != null and _special.is_uninterruptible():
 		return false
 	if _special != null:
@@ -443,6 +551,9 @@ func _start_next(weapon: WeaponData, direction: Vector2, since_start: float) -> 
 func _start_step(weapon: WeaponData, step: AttackStep, index: int, direction: Vector2, charge_level: int) -> void:
 	rotation = (direction if direction != Vector2.ZERO else Vector2.RIGHT).angle()
 	_step = step
+	_swing_number += 1
+	_bonus = _bonus_next
+	_bonus_next = 0
 	_step_index = index if index >= 0 else -1
 	_step_charge_level = charge_level
 	_since_step_start = 0.0
@@ -451,10 +562,10 @@ func _start_step(weapon: WeaponData, step: AttackStep, index: int, direction: Ve
 	if charge_level > 0:
 		last_opening = &""
 	if step.lunge > 0.0:
-		var seconds: float = clampf((step.startup + step.active) * weapon.timing_factor, LUNGE_TIME_MIN, LUNGE_TIME_MAX)
-		lunged.emit(Vector2.RIGHT.rotated(rotation), step.lunge, seconds)
+		var seconds: float = clampf((step.startup + step.active) * _tempo(weapon), LUNGE_TIME_MIN, LUNGE_TIME_MAX)
+		lunged.emit(Vector2.RIGHT.rotated(rotation), step.lunge, seconds, step.pass_through)
 	_phase = Phase.STARTUP
-	_phase_left = step.startup * weapon.timing_factor
+	_phase_left = step.startup * _tempo(weapon)
 	if _phase_left <= 0.0:
 		_advance_phase()
 	queue_redraw()
@@ -468,7 +579,7 @@ func _advance_phase() -> void:
 	match _phase:
 		Phase.STARTUP:
 			_phase = Phase.ACTIVE
-			_phase_left = _step.active * weapon.timing_factor
+			_phase_left = _step.active * _tempo(weapon)
 			_go_active(weapon)
 		Phase.ACTIVE when _repeats_left > 0:
 			_repeats_left -= 1
@@ -478,7 +589,14 @@ func _advance_phase() -> void:
 		Phase.ACTIVE:
 			_phase = Phase.RECOVERY
 			_since_active_end = 0.0
-			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * weapon.timing_factor
+			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * _tempo(weapon)
+			if _step.follow != null:
+				_start_step(weapon, _step.follow, -1, Vector2.RIGHT.rotated(rotation), 0)
+				return
+			if _finisher_left >= 0.0:
+				_start_finisher(weapon, _finisher_direction)
+				queue_redraw()
+				return
 			if _special_buffer_left >= 0.0:
 				_fire_buffered_special()
 				queue_redraw()
@@ -488,6 +606,9 @@ func _advance_phase() -> void:
 			if _buffered:
 				_buffered = false
 				var held: bool = _attack_held
+				if weapon.can_charge() and held:
+					begin_charge()
+					return
 				_start_next(weapon, _buffer_direction, _buffer_time if weapon.rhythm_max > 0.0 else -1.0)
 				_attack_held = held
 	queue_redraw()
@@ -516,7 +637,10 @@ func _go_active(weapon: WeaponData) -> void:
 	_hitbox.scale = Vector2.ONE * radius / BASE_HIT_RADIUS
 	_hitbox.position = Vector2(step.reach, 0.0)
 	var damage: int = SwingStats.step_damage(weapon, step, _step_charge_level, GameState.get_food_damage_bonus())
-	last_swing_crit = step.always_crit or weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
+	damage += _bonus
+	last_swing_crit = step.always_crit or (step.last_crit and _repeats_left == 0 and step.repeats > 1) or _crit_open_left > 0.0 \
+			or weapon.crit_chance > 0.0 and crit_rng.randf() < weapon.crit_chance
+	_crit_open_left = 0.0
 	if last_swing_crit:
 		damage = roundi(damage * weapon.crit_multiplier)
 	_hitbox.damage = damage
@@ -545,6 +669,51 @@ func _go_active(weapon: WeaponData) -> void:
 		var power: int = _step_charge_level if _step_charge_level > 0 else (1 if step.finisher else 0)
 		_trail.play(weapon, step.reach, radius, _phase_left, maxi(_step_index, 0), power, step.arc_degrees)
 	EventBus.sfx_requested.emit(step.sfx)
+	_leave_trace(weapon, step, radius)
+
+
+## What a finisher (or a branch of the last forge level) leaves behind.
+func _leave_trace(weapon: WeaponData, step: AttackStep, radius: float) -> void:
+	var at: Vector2 = _hitbox.global_position
+	var forward: Vector2 = Vector2.RIGHT.rotated(rotation)
+	var parent: Node = SceneRouter.get_current_level()
+	if step.hop_back > 0.0:
+		lunged.emit(-forward, step.hop_back, HOP_TIME, true)
+	if parent == null:
+		return
+	if step.name_key != &"":
+		FinisherFx.spawn(parent, self, step, radius, weapon.branch, step.repeats - _repeats_left, _repeats_left == 0 and step.follow == null)
+	match step.trace:
+		&"embers":
+			for i: int in 7:
+				SkillFx.sparks(parent, global_position + forward.rotated(deg_to_rad(-90.0 + i * 30.0)) * radius, forward.rotated(deg_to_rad(-90.0 + i * 30.0)), 3, 90.0)
+		&"crack":
+			GroundMark.spawn(parent, at, GroundMark.Kind.CRACK, radius * 1.5, 2.6)
+			EventBus.screen_shake_requested.emit(SHAKE_CHARGE_3)
+			Vfx.heavy_hit_sound()
+			SkillFx.rocks(parent, at, 8)
+		&"wind":
+			SkillFx.shockwave(parent, global_position, radius)
+	var heavy: bool = step.name_key != &"" and step.follow == null
+	if weapon.branch == &"ember_tip" and heavy or weapon.branch == &"furnace_hammer" and (heavy or _step_charge_level >= 2):
+		BlessingZone.spawn(at, 20.0, 2.0, 1, 0.0, owner as Node2D)
+	if weapon.branch == &"ringing_hammer" and (heavy or _step_charge_level >= 1):
+		aftershock(at, radius + 8.0, maxi(ceili(_hitbox.damage * 0.5), 1))
+
+
+## Ringing hammer: the floor answers a moment later.
+func aftershock(at: Vector2, radius: float, damage: int) -> void:
+	var ring: Aftershock = Aftershock.new()
+	ring.radius = radius
+	ring.damage = damage
+	ring.delay = AFTERSHOCK_DELAY
+	ring.source = owner as Node2D
+	ring.attack = self
+	var level: Node = SceneRouter.get_current_level()
+	if level == null:
+		return
+	level.add_child(ring)
+	ring.global_position = at
 
 
 func _show_arc(reach: float, hit_scale: Vector2, tint: Color, duration: float) -> void:
@@ -608,6 +777,8 @@ func _backstab_bonus(hurtbox: HurtboxComponent) -> int:
 		return 0
 	_backstabbed.append(hurtbox)
 	last_backstabs += 1
+	if _special != null:
+		_special.on_backstab()
 	return weapon.backstab_bonus + GameState.blessings.backstab_bonus()
 
 
@@ -656,7 +827,7 @@ func _draw() -> void:
 	if _phase != Phase.STARTUP or _step == null:
 		return
 	var weapon: WeaponData = GameState.get_active_weapon()
-	var total: float = maxf(_step.startup * (weapon.timing_factor if weapon != null else 1.0), 0.01)
+	var total: float = maxf(_step.startup * (_tempo(weapon) if weapon != null else 1.0), 0.01)
 	var progress: float = clampf(1.0 - _phase_left / total, 0.0, 1.0)
 	var radius: float = _step.hit_radius + (weapon.radius_bonus if weapon != null else 0.0)
 	draw_arc(Vector2(_step.reach, 0.0), radius * (0.4 + 0.6 * progress), 0.0, TAU, 16, STARTUP_COLOR, 1.0)

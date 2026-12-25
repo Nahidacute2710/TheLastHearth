@@ -100,11 +100,13 @@ func test_ground_slam_shakes_only_when_the_option_allows() -> void:
 	var body: Player = player() as Player
 	_set_level(GameSettings.SHAKE_OFF)
 	check(body.use_special(Vector2.RIGHT), "slam starts")
+	(body.get_node("WeaponPivot") as PlayerAttack).release_special()
 	check_eq(await _max_offset(1.0), 0.0, "Off: the camera never moves")
 	await wait(0.4)
 	_attack_special_ready(body)
 	_set_level(GameSettings.SHAKE_LIGHT)
 	check(body.use_special(Vector2.RIGHT), "slam again")
+	(body.get_node("WeaponPivot") as PlayerAttack).release_special()
 	var light_offset: float = await _max_offset(1.0)
 	var light: float = _shaker().peak_size
 	check(light > 0.0 and light <= ScreenShake.amplitude(GameSettings.SHAKE_LIGHT, 1.0), "Light: a small shake (%s px)" % light)
@@ -114,6 +116,7 @@ func test_ground_slam_shakes_only_when_the_option_allows() -> void:
 	_attack_special_ready(body)
 	_set_level(GameSettings.SHAKE_STRONG)
 	check(body.use_special(Vector2.RIGHT), "slam a third time")
+	(body.get_node("WeaponPivot") as PlayerAttack).release_special()
 	await _max_offset(1.0)
 	var strong: float = _shaker().peak_size
 	check(strong > light, "Strong shakes more (%s > %s px)" % [strong, light])
@@ -126,6 +129,8 @@ func test_normal_hits_never_shake_even_on_strong() -> void:
 	level().call("add_enemy", miner, player().global_position + Vector2(14, 0))
 	miner.set_target(null)
 	await wait_physics(2)
+	miner.get_health().max_health = 60  # it must outlive the combo
+	miner.get_health().current_health = 60
 	var hp: int = miner.get_health().current_health
 	var biggest: float = 0.0
 	for swing: int in 3:

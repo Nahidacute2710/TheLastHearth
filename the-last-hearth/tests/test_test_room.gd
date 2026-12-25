@@ -128,7 +128,9 @@ func test_special_slot_shows_the_weapon_special_cooldown() -> void:
 	_body().reset_physics_interpolation()
 	await wait_physics(2)
 	check(_body().use_special(Vector2.RIGHT), "special used")
-	await wait(1.2)
+	await wait(0.4)
+	check(_body().use_special(Vector2.RIGHT), "and pressed again: she flies to the pickaxe")
+	await wait(1.0)
 	state = _skill_hud().call("get_special_state")
 	check(state["cooldown"] > 0.0 and state["cooldown"] < 1.0, "the slot shades while it cools down (%s)" % state["cooldown"])
 	check(room.dummy.is_armor_broken(), "Armor Break opened the dummy's armour")
@@ -204,7 +206,7 @@ func test_debug_keys_avoid_editor_shortcuts() -> void:
 	check_eq((main.find_child("HUD", true, false) as Node).get("current_health"), _body().get_health().current_health, "HUD follows the health")
 
 
-func test_special_pressed_mid_swing_fires_after_the_swing() -> void:
+func test_special_pressed_mid_swing_is_the_finisher_of_that_blow() -> void:
 	await _enter()
 	var room: TestRoom = _room()
 	_state().call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
@@ -213,15 +215,13 @@ func test_special_pressed_mid_swing_fires_after_the_swing() -> void:
 	await wait_physics(3)
 	var attack: PlayerAttack = _body().get_attack()
 	check(_body().attack_towards(Vector2.RIGHT), "a swing starts")
-	check(not _body().use_special(Vector2.RIGHT), "the special cannot start mid-swing")
-	check(attack.has_buffered_special(), "but the press is remembered")
-	await wait(0.25)
-	check(not attack.has_buffered_special(), "the buffer is used")
-	check(attack.get_special().is_busy(), "Armor Break starts right after the swing")
-	await wait(0.6)
-	check(attack.get_special().get_cooldown_ratio() > 0.0, "and goes on cooldown")
-	check(room.dummy.is_armor_broken(), "and broke the dummy's armour")
-	check((_skill_hud().call("get_special_state") as Dictionary)["cooldown"] > 0.0, "HUD shows the special cooling down")
+	_body().use_special(Vector2.RIGHT)
+	check(not attack.has_buffered_special(), "not the special")
+	await wait(0.3)
+	check_eq(attack.last_finisher, 1, "the first finisher follows the blow")
+	check_eq(attack.get_special().get_cooldown_ratio(), 0.0, "the special is still ready")
+	_body().use_special(Vector2.RIGHT)
+	check(attack.has_buffered_special() or attack.get_special().is_busy(), "pressed again in the finisher: the special waits its turn")
 
 
 func test_special_buffer_expires_and_a_dodge_drops_it() -> void:
@@ -230,25 +230,19 @@ func test_special_buffer_expires_and_a_dodge_drops_it() -> void:
 	await wait_physics(3)
 	var attack: PlayerAttack = _body().get_attack()
 	var hammer: WeaponData = _state().call("get_active_weapon")
-	check(hammer.combo.size() > 0 and hammer.combo[0].startup > hammer.special_buffer, "the hammer winds up longer than the buffer")
+	attack.open_follow_up(PlayerAttack.OPEN_PARRY, 1.0)  # an opening blow has no finisher
 	_body().press_attack(Vector2.RIGHT)
-	_body().release_attack(Vector2.RIGHT)  # a tap: an uncharged swing
+	_body().release_attack(Vector2.RIGHT)
 	check(attack.is_swinging(), "a slow swing starts")
 	_body().use_special(Vector2.RIGHT)
 	check(attack.has_buffered_special(), "pressed during the wind-up")
-	await wait(hammer.special_buffer + 0.05)
-	check(not attack.has_buffered_special(), "an early press expires")
-	await wait(1.0)
-	check_eq(attack.get_special().get_cooldown_ratio(), 0.0, "the slam did not fire on its own")
-	_body().press_attack(Vector2.RIGHT)
-	_body().release_attack(Vector2.RIGHT)
-	_body().use_special(Vector2.RIGHT)
-	check(attack.has_buffered_special(), "pressed again mid-swing")
 	attack.cancel_for_dodge()
 	check(not attack.has_buffered_special(), "a dodge drops the buffered press")
+	await wait(hammer.special_buffer + 1.0)
+	check_eq(attack.get_special().get_cooldown_ratio(), 0.0, "the slam did not fire on its own")
 
 
-func test_armor_break_is_quick_heavy_and_shakes_the_armoured_enemy() -> void:
+func test_pickaxe_special_is_heavy_and_shakes_the_armoured_enemy() -> void:
 	await _enter()
 	var room: TestRoom = _room()
 	_state().call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
@@ -256,9 +250,9 @@ func test_armor_break_is_quick_heavy_and_shakes_the_armoured_enemy() -> void:
 	_body().reset_physics_interpolation()
 	await wait_physics(3)
 	var attack: PlayerAttack = _body().get_attack()
-	check(_body().attack_towards(Vector2.RIGHT), "a normal swing")
-	await wait(0.26)  # into the swing's recovery (0.18–0.36 s)
-	check(_body().use_special(Vector2.RIGHT), "Armor Break cancels the recovery and starts at once")
+	check(_body().use_special(Vector2.RIGHT), "thrown")
+	await wait(0.35)
+	check(_body().use_special(Vector2.RIGHT), "flies to it")
 	var shook: bool = false
 	var broken_after: float = -1.0
 	for frame: int in 30:
@@ -266,10 +260,10 @@ func test_armor_break_is_quick_heavy_and_shakes_the_armoured_enemy() -> void:
 		shook = shook or float(room.dummy.get("_shake_left")) > 0.0
 		if broken_after < 0.0 and room.dummy.is_armor_broken():
 			broken_after = (frame + 1) / 60.0
-	check(broken_after > 0.0 and broken_after <= 0.3, "the chop lands after the 0.2 s wind-up (%.2f s)" % broken_after)
+	check(broken_after > 0.0 and broken_after <= 0.3, "it comes down at once (%.2f s)" % broken_after)
 	check(shook, "the armoured dummy shakes (no screen shake)")
 	check_eq(attack.get_hit_stop_time(), 0.08, "a heavier hit-stop than a normal hit")
-	await wait(0.5)
+	await wait(0.6)
 	attack.attack_towards(Vector2.RIGHT)
 	await wait(0.15)
 	check_eq(attack.get_hit_stop_time(), (_state().call("get_active_weapon") as WeaponData).hit_stop_time, "normal hits keep the weapon's hit-stop")

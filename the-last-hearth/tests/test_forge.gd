@@ -174,7 +174,11 @@ func test_forge_panel_in_the_tavern() -> void:
 	check_eq(_panel().call("get_button_text", 0), "Not enough coal", "short of coal (live refresh)")
 	_state().call("upgrade_weapon", load(PICKAXE), true)
 	_state().call("upgrade_weapon", load(PICKAXE), true)
-	check_eq(_panel().call("get_next_text", 0), "Fully forged.", "max text")
+	check_eq(_panel().call("get_next_text", 0), "Choose what it becomes (free)", "max text: a branch to choose")
+	check((_panel().call("get_branch_text", 0, 0) as String).contains(":"), "the two ways are on the row")
+	_panel().call("press_branch", 0, 1)
+	check_eq(_state().call("get_weapon_branch", load(PICKAXE)), &"anchor", "chosen in the panel")
+	check((_panel().call("get_branch_text", 0, 1) as String).begins_with("»"), "and marked")
 	check_eq(_panel().call("get_button_text", 0), "Max", "max button")
 	TranslationServer.set_locale("vi")
 	await tree.process_frame

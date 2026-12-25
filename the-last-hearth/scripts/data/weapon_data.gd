@@ -52,6 +52,10 @@ extends ItemData
 @export var parry_step: AttackStep = null
 @export var swap_step: AttackStep = null
 
+## D2 (COMBAT_V2.md §8.4): the right mouse button inside a combo. [0] after the first blow (move),
+## [1] after the second (wide), [2] after the third or later (one target).
+@export var finishers: Array[AttackStep] = []
+
 @export_group("Backstab")
 ## Hits on an unarmoured enemy from behind (inside a cone of backstab_cone degrees around its back)
 ## always crit: + backstab_bonus damage. 0 = no backstab.
@@ -100,6 +104,9 @@ extends ItemData
 @export var crit_multiplier: float = 2.0
 ## Forge levels, in order (S0). Level n = the first n upgrades.
 @export var upgrades: Array[WeaponUpgrade] = []
+## D2 (§8.6): the two ways the last forge level can go; `branch` is the one chosen (&"" = none yet).
+@export var branches: Array[StringName] = []
+var branch: StringName = &""
 
 @export_group("Rack")
 ## Before C4.1: gold to buy it at the weapon rack. Now only "0 = the free starting weapon"; new

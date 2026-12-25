@@ -235,6 +235,7 @@ func finish() -> void:
 
 func cancel() -> void:
 	telegraph.clear()
+	enemy.clear_warnings()
 	if current != null and current.on_finish.is_valid() and enemy.state == Enemy.State.ATTACK:
 		current.on_finish.call()
 	current = null

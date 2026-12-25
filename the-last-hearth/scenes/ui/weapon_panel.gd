@@ -95,7 +95,7 @@ func _make_row(weapon: WeaponData) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	var icon: TextureRect = TextureRect.new()
-	icon.texture = weapon.icon
+	icon.texture = WeaponBranchLook.icon(weapon)
 	icon.custom_minimum_size = ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -112,6 +112,11 @@ func _make_row(weapon: WeaponData) -> Control:
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.modulate = Color(1.0, 1.0, 1.0, 0.75)
 	text.add_child(description)
+	var moves: Label = Label.new()
+	moves.text = move_list(weapon)
+	moves.theme_type_variation = &"HudGoldLabel"
+	moves.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(moves)
 	row.add_child(text)
 	var places: VBoxContainer = VBoxContainer.new()
 	places.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -119,9 +124,28 @@ func _make_row(weapon: WeaponData) -> Control:
 	row.add_child(places)
 	_buttons.append(_make_button(places, _on_button_pressed.bind(weapon)))
 	_back_buttons.append(_make_button(places, _on_back_pressed.bind(weapon)))
-	for label: Label in [name_label, description]:
+	for label: Label in [name_label, description, moves]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return row
+
+
+## D2: what the weapon can do, in a few short lines: combo, the three finishers, the special, its branch.
+static func move_list(weapon: WeaponData) -> String:
+	var right: String = InputGlyphs.short_label(&"special")
+	var names: PackedStringArray = []
+	for step: AttackStep in weapon.finishers:
+		names.append(TranslationServer.translate(step.name_key))
+	var lines: PackedStringArray = []
+	if not names.is_empty():
+		lines.append(TranslationServer.translate(&"MOVES_FINISHERS") % [right, " · ".join(names)])
+	lines.append(TranslationServer.translate(&"MOVES_SPECIAL") % [right, TranslationServer.translate(StringName("SPECIAL_" + String(weapon.special_id).to_upper()))])
+	if weapon.can_charge():
+		lines.append(TranslationServer.translate(&"MOVES_HAMMER_HOLD") % InputGlyphs.short_label(&"attack"))
+	var branch: StringName = GameState.get_weapon_branch(weapon)
+	if branch != &"":
+		var key: String = "BRANCH_" + String(branch).to_upper()
+		lines.append("%s: %s" % [TranslationServer.translate(StringName(key)), TranslationServer.translate(StringName(key + "_DESC"))])
+	return "\n".join(lines)
 
 
 func _make_button(places: Control, on_pressed: Callable) -> Button:

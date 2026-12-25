@@ -16,6 +16,9 @@ var _buttons: Array[Button] = []
 var _level_labels: Array[Label] = []
 var _next_labels: Array[Label] = []
 var _cost_labels: Array[Label] = []
+## D2: the two branch buttons of each row (shown when the weapon is fully forged).
+var _branch_buttons: Array[Array] = []
+var _icons: Array[TextureRect] = []
 
 @onready var _gold_label: Label = %GoldLabel
 @onready var _list: VBoxContainer = %List
@@ -107,6 +110,8 @@ func _build_rows() -> void:
 	_level_labels.clear()
 	_next_labels.clear()
 	_cost_labels.clear()
+	_branch_buttons.clear()
+	_icons.clear()
 	for weapon: WeaponData in _weapons:
 		_list.add_child(_make_row(weapon))
 	_refresh()
@@ -116,12 +121,13 @@ func _make_row(weapon: WeaponData) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	var icon: TextureRect = TextureRect.new()
-	icon.texture = weapon.icon
+	icon.texture = WeaponBranchLook.icon(weapon)
 	icon.custom_minimum_size = ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(icon)
+	_icons.append(icon)
 	var text: VBoxContainer = VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override(&"separation", 0)
@@ -133,6 +139,18 @@ func _make_row(weapon: WeaponData) -> Control:
 	for label: Label in [level_label, next_label, cost_label]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		text.add_child(label)
+	var pair: Array[Button] = []
+	for branch: StringName in weapon.branches:
+		var choice: Button = Button.new()
+		choice.theme_type_variation = &"CompactButton"
+		choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		choice.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		choice.visible = false
+		choice.pressed.connect(_on_branch_pressed.bind(weapon, branch))
+		text.add_child(choice)
+		pair.append(choice)
+	_branch_buttons.append(pair)
 	row.add_child(text)
 	var button: Button = Button.new()
 	button.custom_minimum_size = Vector2(BUTTON_WIDTH, 0.0)
@@ -156,6 +174,7 @@ func _refresh() -> void:
 	var coal_have: int = GameState.stash.count_of(coal)
 	for i: int in _buttons.size():
 		var weapon: WeaponData = _weapons[i]
+		_refresh_branches(i, weapon)
 		if not GameState.owns_weapon(weapon.id):
 			_refresh_craft_row(i, weapon, coal, coal_have)
 			continue
@@ -167,6 +186,8 @@ func _refresh() -> void:
 		var block: StringName = GameState.get_upgrade_block(weapon)
 		_level_labels[i].text = tr(&"FORGE_LEVEL") % [tr(weapon.name_key), level, weapon.max_forge_level()]
 		_next_labels[i].text = tr(&"FORGE_TEMPERED" if GameState.is_weapon_tempered(weapon.id) else &"FORGE_MAX_LEVEL") if next == null else tr(&"FORGE_NEXT") % tr(next.description_key)
+		if next == null and GameState.get_weapon_branch(weapon) == &"" and not GameState.is_weapon_tempered(weapon.id):
+			_next_labels[i].text = tr(&"FORGE_BRANCH_CHOOSE")
 		_cost_labels[i].visible = next != null
 		if next != null:
 			_cost_labels[i].text = tr(&"FORGE_COST") % [GameState.get_upgrade_gold_cost(next), next.coal_cost, tr(coal.name_key), coal_have]
@@ -176,6 +197,43 @@ func _refresh() -> void:
 		button.disabled = block != GameState.UPGRADE_OK
 		button.text = _button_text(block, next)
 		button.modulate = SHORT_COLOR if button.disabled and block != GameState.UPGRADE_MAX_LEVEL else Color.WHITE
+
+
+## D2 (§8.6): a fully forged weapon goes one of two ways; the first choice is free.
+func _refresh_branches(i: int, weapon: WeaponData) -> void:
+	var done: bool = GameState.owns_weapon(weapon.id) and GameState.get_weapon_level(weapon.id) >= weapon.max_forge_level()
+	var chosen: StringName = GameState.get_weapon_branch(weapon)
+	_icons[i].texture = WeaponBranchLook.icon(weapon)
+	var cost: int = GameState.get_forge_branch_cost(weapon)
+	for n: int in _branch_buttons[i].size():
+		var choice: Button = _branch_buttons[i][n]
+		choice.visible = done
+		if not done:
+			continue
+		var branch: StringName = weapon.branches[n]
+		var key: String = "BRANCH_" + String(branch).to_upper()
+		var line: String = "%s: %s" % [tr(StringName(key)), tr(StringName(key + "_DESC"))]
+		if chosen != branch and cost > 0:
+			line += " (%s)" % (tr(&"FORGE_BRANCH_PRICE") % cost)
+		choice.text = ("» " if chosen == branch else "") + line
+		choice.disabled = not GameState.can_choose_forge_branch(weapon, branch)
+
+
+func get_branch_text(index: int, branch: int) -> String:
+	return (_branch_buttons[index][branch] as Button).text
+
+
+func press_branch(index: int, branch: int) -> void:
+	var choice: Button = _branch_buttons[index][branch]
+	if choice.visible and not choice.disabled:
+		choice.pressed.emit()
+
+
+func _on_branch_pressed(weapon: WeaponData, branch: StringName) -> void:
+	if GameState.choose_forge_branch(weapon, branch):
+		EventBus.sfx_requested.emit(&"hearth_kindle")
+		EventBus.toast_requested.emit("%s: %s" % [tr(weapon.name_key), tr(StringName("BRANCH_" + String(branch).to_upper()))])
+	_refresh()
 
 
 ## C6.5: fully forged and its old plan found: temper it (looks only).

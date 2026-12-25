@@ -39,10 +39,10 @@ startup = 0.12
 active = 0.1
 recovery = 0.16
 reach = 14.0
-hit_radius = 12.0
+hit_radius = 14.0
 damage_bonus = 0
-knockback = 170.0
-arc_degrees = 120.0
+knockback = 130.0
+arc_degrees = 150.0
 sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_2"]
@@ -52,10 +52,10 @@ startup = 0.12
 active = 0.1
 recovery = 0.16
 reach = 14.0
-hit_radius = 12.0
+hit_radius = 14.0
 damage_bonus = 0
-knockback = 170.0
-arc_degrees = 120.0
+knockback = 130.0
+arc_degrees = 150.0
 sfx = &"swing"
 
 [sub_resource type="Resource" id="Step_3"]
@@ -115,20 +115,82 @@ lunge = 0.0
 crack = 14.0
 sfx = &"axe_combo"
 
+[sub_resource type="Resource" id="Fin_3b"]
+script = ExtResource("8_step")
+name_key = &"FIN_AXE_3"
+startup = 0.24
+active = 0.1
+recovery = 0.44
+reach = 16.0
+hit_radius = 13.0
+damage_bonus = 4
+knockback = 240.0
+arc_degrees = 80.0
+crack = 26.0
+trace = &"crack"
+sfx = &"swing_heavy"
+finisher = true
+
+[sub_resource type="Resource" id="Fin_1"]
+script = ExtResource("8_step")
+name_key = &"FIN_AXE_1"
+startup = 0.14
+active = 0.1
+recovery = 0.28
+reach = 13.0
+hit_radius = 15.0
+damage_bonus = 1
+knockback = 150.0
+arc_degrees = 90.0
+lunge = 46.0
+crack = 8.0
+sfx = &"axe_combo"
+
+[sub_resource type="Resource" id="Fin_2"]
+script = ExtResource("8_step")
+name_key = &"FIN_AXE_2"
+startup = 0.16
+active = 0.12
+recovery = 0.32
+reach = 0.0
+hit_radius = 31.0
+damage_bonus = 1
+knockback = -230.0
+arc_degrees = 360.0
+crack = 10.0
+trace = &"wind"
+sfx = &"axe_combo"
+finisher = true
+
+[sub_resource type="Resource" id="Fin_3"]
+script = ExtResource("8_step")
+name_key = &"FIN_AXE_3"
+startup = 0.14
+active = 0.08
+recovery = 0.04
+reach = 15.0
+hit_radius = 11.0
+damage_bonus = 1
+knockback = 20.0
+arc_degrees = 60.0
+crack = 8.0
+sfx = &"swing"
+follow = SubResource("Fin_3b")
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_axe"
 armored_hit_sfx = &"hit_axe_armored"
 blueprint_flag = &"blueprint_woodcutter_axe"
 damage = 2
-hit_stop_time = 0.05
+hit_stop_time = 0.06
 swing_tint = Color(0.75, 1, 0.7, 1)
 swing_move_factor = 0.45
 rhythm_min = 0.3
 rhythm_max = 0.8
 eager_penalty = 0.1
 special_id = &"axe_spin"
-special_cooldown = 8.0
+special_cooldown = 6.0
 mining_damage = 1
 chopping_damage = 4
 combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
@@ -146,3 +208,5 @@ upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResourc
 dodge_step = SubResource("Open_Dodge")
 parry_step = SubResource("Open_Parry")
 swap_step = SubResource("Open_Swap")
+finishers = Array[ExtResource("8_step")]([SubResource("Fin_1"), SubResource("Fin_2"), SubResource("Fin_3")])
+branches = Array[StringName]([&"wind_axe", &"beat_axe"])

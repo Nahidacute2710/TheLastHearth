@@ -61,6 +61,7 @@ var _queued_left: float = 0.0
 var _dodging: bool = false
 var _lunge: Vector2 = Vector2.ZERO
 var _lunge_left: float = 0.0
+var _lunge_through: bool = false
 var _slide: Vector2 = Vector2.ZERO
 var _stagger_left: float = 0.0
 ## Multiplies the guard's Stance regeneration (Spreading Warmth, dishes).
@@ -361,6 +362,7 @@ func use_skill(slot: int) -> bool:
 	_guard.drop()
 	_lunch.interrupt()
 	_attack.cancel_for_dodge()
+	_attack.on_dodged()
 	return true
 
 
@@ -478,7 +480,7 @@ func stagger(seconds: float) -> void:
 func _push_along(delta: float) -> void:
 	if _lunge_left > 0.0:
 		_lunge_left -= delta
-		if state == State.NORMAL and not _enemy_ahead(_lunge.normalized()):
+		if state == State.NORMAL and (_lunge_through or not _enemy_ahead(_lunge.normalized())):
 			move_and_collide(_lunge * delta)
 	if _slide != Vector2.ZERO:
 		if state != State.DEAD:
@@ -486,7 +488,13 @@ func _push_along(delta: float) -> void:
 		_slide = _slide.move_toward(Vector2.ZERO, SLIDE_FRICTION * delta)
 
 
-func _on_lunged(direction: Vector2, distance: float, seconds: float) -> void:
+func _on_lunged(direction: Vector2, distance: float, seconds: float, through: bool = false) -> void:
+	_lunge_through = through
+	if through:
+		_hurtbox.start_invulnerability(seconds)
+		_lunge = direction * distance / maxf(seconds, 0.01)
+		_lunge_left = seconds
+		return
 	var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 	# Backing away while striking stays backing away.
 	if walking.dot(direction) < -0.3:

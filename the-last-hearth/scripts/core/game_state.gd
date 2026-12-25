@@ -33,6 +33,8 @@ const BRANCH_FIRST_COST: int = 2
 const BRANCH_CHANGE_COST: int = 1
 const AWAKENABLE: Array[StringName] = [&"chain_hook", &"ash_step", &"fire_eye", &"coal_bridge", &"root_torch"]
 ## C6.5: price of tempering a weapon at the Forge 🧪.
+## D2: changing the branch of a fully forged weapon 🧪.
+const FORGE_BRANCH_GOLD: int = 40
 const TEMPER_GOLD: int = 200
 const TEMPER_COAL: int = 15
 const EMBER_COAL_ID: StringName = &"ember_coal"
@@ -150,6 +152,8 @@ var world: WorldFlags = WorldFlags.new()
 var session_serial: int = 0
 
 var _last_level_id: StringName = &""
+## D2 (COMBAT_V2.md §8.6): the branch chosen for a fully forged weapon, by weapon id.
+var weapon_branches: Dictionary[StringName, StringName] = {}
 ## Upgraded copy of the carried weapon (get_active_weapon), rebuilt when the weapon or its level changes.
 var _active_weapon: WeaponData = null
 var _active_source: WeaponData = null
@@ -463,6 +467,36 @@ func upgrade_weapon(weapon: WeaponData, free: bool = false) -> bool:
 	return true
 
 
+## D2: the branch of a fully forged weapon; &"" = not forged that far, or not chosen yet.
+func get_weapon_branch(weapon: WeaponData) -> StringName:
+	if weapon == null or get_weapon_level(weapon.id) < weapon.max_forge_level():
+		return &""
+	var chosen: StringName = weapon_branches.get(weapon.id, &"")
+	return chosen if weapon.branches.has(chosen) else &""
+
+
+## The first choice is free, changing it later costs FORGE_BRANCH_GOLD.
+func get_forge_branch_cost(weapon: WeaponData) -> int:
+	return 0 if get_weapon_branch(weapon) == &"" else FORGE_BRANCH_GOLD
+
+
+func can_choose_forge_branch(weapon: WeaponData, branch: StringName) -> bool:
+	return weapon != null and owns_weapon(weapon.id) and get_weapon_level(weapon.id) >= weapon.max_forge_level() \
+			and weapon.branches.has(branch) and get_weapon_branch(weapon) != branch and gold >= get_forge_branch_cost(weapon)
+
+
+func choose_forge_branch(weapon: WeaponData, branch: StringName) -> bool:
+	if not can_choose_forge_branch(weapon, branch):
+		return false
+	var cost: int = get_forge_branch_cost(weapon)
+	if cost > 0:
+		add_gold(-cost)
+	weapon_branches[weapon.id] = branch
+	EventBus.weapon_upgraded.emit(weapon, get_weapon_level(weapon.id))
+	EventBus.autosave_requested.emit()
+	return true
+
+
 ## The carried weapon with its forge upgrades applied (null when nothing is carried). Combat reads
 ## this; `equipped_weapon` stays the plain resource (rack, save, HUD compare by it).
 func get_active_weapon() -> WeaponData:
@@ -471,8 +505,9 @@ func get_active_weapon() -> WeaponData:
 	var level: int = get_weapon_level(equipped_weapon.id)
 	if level <= 0:
 		return equipped_weapon
-	if _active_source != equipped_weapon or _active_level != level or _active_weapon == null:
+	if _active_source != equipped_weapon or _active_level != level or _active_weapon == null or _active_weapon.branch != get_weapon_branch(equipped_weapon):
 		_active_weapon = forged_weapon(equipped_weapon, level)
+		_active_weapon.branch = get_weapon_branch(equipped_weapon)
 		_active_source = equipped_weapon
 		_active_level = level
 	return _active_weapon
@@ -975,6 +1010,7 @@ func _clear_session() -> void:
 	foreman_defeated = false
 	antler_defeated = false
 	weapon_levels.clear()
+	weapon_branches.clear()
 	story_flags.clear()
 	affinity.clear()
 	quest_states.clear()

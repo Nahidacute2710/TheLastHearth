@@ -18,6 +18,8 @@ const LOOP_PLAY: Dictionary = {&"good": 0.95, &"normal": 0.75, &"poor": 0.45}
 
 ## D1: guard, parry, dodge, lantern, skills against creatures with a MoveRunner.
 var reflex: RefCounted = null
+## D2: finishers and specials (bot_weapons.gd).
+var weapons: RefCounted = null
 var dodges: int = 0
 var feints_dodged: int = 0
 ## Seconds of fighting (advanced by step); reaction times are measured on it.
@@ -54,11 +56,13 @@ func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Diction
 	_style = style
 	_style_name = style_name
 	reflex = (load("res://tests/bot/bot_reflex.gd") as GDScript).new(input_ref, rng_ref, style, style_name)
+	weapons = (load("res://tests/bot/bot_weapons.gd") as GDScript).new(input_ref, rng_ref, {&"good": 0.9, &"normal": 0.65, &"poor": 0.3}.get(style_name, 0.65))
 
 
 ## One frame of fighting `boss` (a mini-boss Enemy).
 func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	time += delta
+	weapons.call(&"keep", player, delta)
 	if bool(reflex.call(&"think", player, func(to: Vector2) -> void: walk(level, player, to, delta), delta)):
 		return
 	if boss.moves == null and dodge(player, boss) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
@@ -354,7 +358,9 @@ func hit(level: Node, player: Player, target: Node2D, delta: float, boss: Enemy,
 		_input.call(&"move", player.global_position - boss.global_position)
 		return
 	if d > reach:
-		walk(level, player, spot, delta)
+		_input.call(&"point_world", spot + Vector2(0, -6))
+		if at != Vector2.INF or not bool(weapons.call(&"think", player, target)):
+			walk(level, player, spot, delta)
 		return
 	_input.call(&"stop")
 	_swing_at(player, spot, target, boss)
@@ -364,11 +370,7 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 	var aim: Vector2 = at + Vector2(0, -6) + Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * float(_style["aim_error"])
 	_input.call(&"point_world", aim)
 	var weapon: WeaponData = GameState.get_active_weapon()
-	var special: WeaponSpecial = player.get_attack().get_special()
-	var wants_break: bool = target == boss or target is ScribeBook or (target is Enemy and (target as Enemy).has_active_armor())
-	if wants_break and special != null and weapon.special_id == &"armor_break" and special.cooldown_left <= 0.0 and not special.is_busy():
-		_input.call(&"tap", &"special")
-		_last_swing = time + 0.4
+	if bool(weapons.call(&"think", player, target)):
 		return
 	if time - _last_swing >= weapon.get_first_step_time() + 0.02:
 		_input.call(&"tap", &"attack")
@@ -385,7 +387,7 @@ func dodge(player: Player, boss: Enemy) -> bool:
 		winding = false  # shown on the floor: walked off / rolled through later
 	if winding and not _was_winding:
 		_windup_serial += 1
-		var feint: bool = bool(boss.call(&"is_feinting"))
+		var feint: bool = boss.has_method(&"is_feinting") and bool(boss.call(&"is_feinting"))
 		var will: bool = _rng.randf() < float(_style["dodge"])
 		if feint:
 			will = will and _rng.randf() < float(FEINT_DODGE.get(_style_name, 0.6))

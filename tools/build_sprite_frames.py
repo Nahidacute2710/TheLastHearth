@@ -36,6 +36,9 @@ DEFAULTS = {
     "death": (10, False),
     "spin": (12, True),
     "burn": (8, True),
+    # D2: the Brood Mother eats the vein and kicks on her back for as long as it takes.
+    "chew": (9, True),
+    "flipped": (6, True),
     # C6: Ruins mini-boss and boss moves (SpriteAnimator.art_action).
     "brace": (5, False),
     "stuck": (6, True),

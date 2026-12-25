@@ -158,6 +158,63 @@ def brood(d, *, bob=0, sway=0, step=0, jaw=1, hot=False, pose="stand", flash=Fal
     return base.finish(c, 80, 27, flash, dim, foot=f)
 
 
+def brood_lay(d, k):
+    """Laying: she squats, the split back swells and glows, and an egg slides out behind her."""
+    c = brood(d, bob=(1, 3, 4, 2)[k], step=0, jaw=1, hot=k > 0)
+    f, r = FOOT_B, (2, 4, 6, 6)[k]
+    if d == "side":
+        x, y = (9, 7, 6, 5)[k], f - (14, 11, 7, 4)[k]
+        c.ellipse(x + 5, y - 2, 7, 6, COAL_D)
+        egg(c, x, y, r, True)
+        for i in range(3 if k > 1 else 0):
+            c.set(x - 3 + i * 3, f + 1 - i % 2, GLOW)
+    else:
+        x, y = 40, f - (3 if d == "down" else 26) + (0 if d == "down" else -k)
+        if d == "down":
+            for s in (-1, 1):
+                egg(c, x + s * (15 + k * 2), f - 4 + k // 2, r, True)
+        else:
+            egg(c, x, y + 23, r + 1, True)
+    return c
+
+
+def brood_chew(d, k):
+    """Eating the vein: head down in the ore, shards and embers jumping."""
+    c = brood(d, bob=2, sway=(0, 2, 1, 3)[k], step=k, jaw=(6, 1, 5, 0)[k], pose="low", hot=k % 2 == 1)
+    x, y = (70, FOOT_B - 8) if d == "side" else (40, FOOT_B - 6)
+    if d != "up":
+        for i, (dx, dy) in enumerate(((-9, -5), (-5, -12), (1, -8), (5, -14), (8, -4), (-2, -17))):
+            j = (i + k) % 6
+            c.rect(min(x + dx, 77), y + dy - j, 2 + (i + k) % 2, 2, (pal.FIRE_YELLOW, pal.FIRE_ORANGE, pal.STONE_LIGHT, COAL_L)[(i + k) % 4])
+        for dx in range(-8, 9, 4):
+            c.rect(min(x + dx, 76), y + 5, 3, 3, COAL_L if (dx // 4 + k) % 2 else COAL)
+    return c
+
+
+def brood_dig(d, k):
+    """Going under: the body sinks line by line into a boiling heap of earth."""
+    src = brood(d, bob=0, step=k * 2, jaw=4, pose="low")
+    c, down = Canvas(80, 80), (6, 18, 32, 46)[k]
+    f = FOOT_B
+    for y in range(80 - down):
+        if y + down > f + 1:
+            break
+        for x in range(80):
+            v = src.get(x, y)
+            if v is not None and v >= 0:
+                c.set(x, y + down, v)
+    wide = (26, 32, 34, 28)[k]
+    c.ellipse(40, f - 1, wide, 6, pal.ASH_BLACK)
+    c.ellipse(40, f - 2, wide - 2, 5, pal.WOOD_DARK)
+    c.ellipse(40, f - 4, wide - 8, 3, pal.BRICK)
+    for i in range(12):
+        a = math.pi * (i + 0.5) / 12
+        h = (10, 18, 22, 12)[k] * (0.6 + 0.4 * math.sin(i * 2.3 + k))
+        x, y = int(40 - math.cos(a) * (wide - 3)), int(f - 5 - math.sin(a) * h)
+        c.rect(x, y, 3 if i % 2 else 2, 3 if i % 3 else 2, (pal.WOOD_MID, pal.BRICK, pal.STONE_LIGHT)[i % 3])
+    return c
+
+
 def brood_anims():
     f, out = brood, {}
     for d in DIRS:
@@ -167,6 +224,9 @@ def brood_anims():
         out[("attack", d)] = [f(d, bob=1, sway=2, step=1, jaw=6, pose="low", hot=True, flash=True), f(d, bob=2, sway=3, step=3, jaw=5, pose="low", hot=True, flash=True), f(d, bob=1, sway=2, step=5, jaw=6, pose="low", hot=True)]
         out[("hurt", d)] = [f(d, bob=2, sway=-3, jaw=5, flash=True), f(d, bob=1, sway=-1, jaw=3)]
         out[("stunned", d)] = [f(d, bob=3, jaw=0, dim=True), f(d, bob=3, sway=1, jaw=1, dim=True)]
+        out[("lay", d)] = [brood_lay(d, k) for k in range(4)]
+        out[("chew", d)] = [brood_chew(d, k) for k in range(4)]
+        out[("dig", d)] = [brood_dig(d, k) for k in range(4)]
     out[("flipped", "-")] = [f("side", pose="flip", step=i, bob=i % 2) for i in range(4)]
     out[("death", "-")] = base.crumble_death(f("side", pose="flip", flash=True), FOOT_B, 40)
     return out
@@ -560,8 +620,8 @@ def foreman_anims():
 
 
 ACTIONS = ("idle", "walk", "windup", "attack", "sweep", "charge", "hurt", "stunned")
-base.ORDER = tuple(base.ORDER) + tuple(a for a in ("flipped", "sweep", "charge") if a not in base.ORDER) + tuple(f"{a}_p{p}" for p in (2, 3) for a in ACTIONS)
+base.ORDER = tuple(base.ORDER) + tuple(a for a in ("flipped", "lay", "chew", "dig", "sweep", "charge") if a not in base.ORDER) + tuple(f"{a}_p{p}" for p in (2, 3) for a in ACTIONS)
 
 if __name__ == "__main__":
-    write_all({"brood_mother": ("ENM-17", brood_anims, ["flipped=6"])}, 80, "Phong cách v2 / A9")
+    write_all({"brood_mother": ("ENM-17", brood_anims, ["flipped=6", "lay=5", "chew=9", "dig=7"])}, 80, "Phong cách v2 / A9")
     write_all({"hollow_foreman": ("BOSS-01", foreman_anims, [f"idle{s}=7" for s in ("", "_p2", "_p3")] + [f"walk{s}=8" for s in ("_p2", "_p3")])}, 96, "Phong cách v2 / A9")

@@ -118,6 +118,56 @@ lunge = 4.0
 crack = 14.0
 sfx = &"swing"
 
+[sub_resource type="Resource" id="Fin_1"]
+script = ExtResource("8_step")
+name_key = &"FIN_PICK_1"
+startup = 0.06
+active = 0.08
+recovery = 0.22
+reach = 18.0
+hit_radius = 12.0
+damage_bonus = 0
+knockback = 170.0
+arc_degrees = 70.0
+crack = 8.0
+hop_back = 38.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Fin_2"]
+script = ExtResource("8_step")
+name_key = &"FIN_PICK_2"
+startup = 0.16
+active = 0.12
+recovery = 0.36
+reach = 8.0
+hit_radius = 27.0
+damage_bonus = 1
+knockback = 190.0
+arc_degrees = 210.0
+crack = 10.0
+burn = 2.0
+trace = &"embers"
+sfx = &"swing_heavy"
+finisher = true
+
+[sub_resource type="Resource" id="Fin_3"]
+script = ExtResource("8_step")
+name_key = &"FIN_PICK_3"
+startup = 0.26
+active = 0.1
+recovery = 0.44
+reach = 17.0
+hit_radius = 11.0
+damage_bonus = 4
+knockback = 80.0
+arc_degrees = 50.0
+crack = 30.0
+armor_break = 3.0
+stun = 0.4
+trace = &"crack"
+sfx = &"swing_heavy"
+finisher = true
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_pickaxe"
@@ -128,7 +178,7 @@ swing_tint = Color(1, 1, 1, 1)
 swing_move_factor = 0.45
 chain_window = 0.45
 special_id = &"armor_break"
-special_cooldown = 6.0
+special_cooldown = 5.0
 mining_damage = 2
 combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
 price = 0
@@ -141,3 +191,5 @@ upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResourc
 dodge_step = SubResource("Open_Dodge")
 parry_step = SubResource("Open_Parry")
 swap_step = SubResource("Open_Swap")
+finishers = Array[ExtResource("8_step")]([SubResource("Fin_1"), SubResource("Fin_2"), SubResource("Fin_3")])
+branches = Array[StringName]([&"ember_tip", &"anchor"])

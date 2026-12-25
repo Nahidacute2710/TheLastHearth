@@ -38,3 +38,19 @@ extends Resource
 @export var always_crit: bool = false
 ## The next press lands on the combo's finisher (axe after a parry).
 @export var opens_finisher: bool = false
+
+@export_group("D2 finishers")
+## Name on the weapon rack's move list.
+@export var name_key: StringName = &""
+## Jumps back (px) as the blow lands.
+@export var hop_back: float = 0.0
+## Goes through creatures instead of stopping in front of them, unhurt on the way.
+@export var pass_through: bool = false
+## Seconds what it hits burns.
+@export var burn: float = 0.0
+## The last hit of a flurry is critical.
+@export var last_crit: bool = false
+## A second, heavier beat that follows by itself.
+@export var follow: AttackStep = null
+## What the blow leaves in the world: &"" , &"embers" (a fan of sparks), &"crack" (split floor), &"wind".
+@export var trace: StringName = &""

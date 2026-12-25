@@ -57,6 +57,11 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var fade: float = clampf(time_left / maxf(_start_time, 0.01), 0.0, 1.0)
+	if damage > 0 and Vfx.enabled():
+		# Her own fire is flames and embers, never a ring: rings on the floor are what enemies announce.
+		draw_circle(Vector2.ZERO, radius, Color(HOT_COLOR, 0.12 * fade))
+		SkillFx.draw_flames(self, Vector2.ZERO, radius * 0.55, 6, time_left * 1.7 + position.x, 9.0, 0.85 * fade)
+		return
 	var color: Color = HOT_COLOR if damage > 0 else ASH_COLOR
 	draw_circle(Vector2.ZERO, radius, Color(color, 0.18 * fade))
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color(color, 0.6 * fade), 1.0)

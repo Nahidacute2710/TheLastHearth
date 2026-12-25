@@ -1063,6 +1063,7 @@ func _mine(delta: float, level: Node) -> void:
 		_tactics.set(&"time", float(_tactics.get(&"time")) + delta)
 		if bool(_tactics.call(&"leave_marked_ground", player)):
 			return
+	_weapons().call(&"keep", player, delta)
 	if _charge_held < 0.0 and bool(_hands().call(&"think", player, func(to: Vector2) -> void: _walk_nav(level, player, to, delta), delta)):
 		return
 	if _try_dodge(level, player):
@@ -1353,14 +1354,8 @@ func _fight(level: Node, player: Player, target: Node2D, delta: float) -> void:
 		elif _charge_held > wanted + 1.0:
 			_release_charge(player, aim)
 		return
-	# C1: the pickaxe's Armor Break on armoured enemies whenever it is ready.
-	var special: WeaponSpecial = player.get_attack().get_special()
-	if target is Enemy and (target as Enemy).has_active_armor() and special != null \
-			and weapon.special_id == &"armor_break" and special.cooldown_left <= 0.0 and not special.is_busy() \
-			and d <= reach * 1.3:
-		input.tap(&"special")
-		_last_swing = _time + 0.5
-		logged.emit(&"special", {"id": String(weapon.special_id)})
+	# D2: finishers and specials (bot_weapons.gd).
+	if target is Enemy and bool(_weapons().call(&"think", player, target)):
 		return
 	if d <= reach * 1.1 and _time - _last_swing >= weapon.get_first_step_time() + 0.02:
 		var calm: bool = not (target is Enemy) or (target as Enemy).state in [Enemy.State.RECOVER, Enemy.State.STUNNED, Enemy.State.HURT, Enemy.State.IDLE]
@@ -1424,6 +1419,12 @@ func _hands() -> RefCounted:
 	if _tactics == null:
 		_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(input, rng, _style, style_name)
 	return _tactics.get(&"reflex") as RefCounted
+
+
+## Finishers and specials (bot_weapons.gd).
+func _weapons() -> RefCounted:
+	_hands()
+	return _tactics.get(&"weapons") as RefCounted
 
 
 func _dodge(player: Player, from: Vector2) -> void:

@@ -26,6 +26,7 @@ static func encode(gs: Node) -> Dictionary:
 		"foreman_defeated": gs.foreman_defeated,
 		"antler_defeated": gs.antler_defeated,
 		"weapon_levels": _ids_to_dict(gs.weapon_levels),
+		"weapon_branches": _branches_to_dict(gs.weapon_branches),
 		"affinity": _ids_to_dict(gs.affinity),
 		"quests": _ids_to_dict(gs.quest_states),
 		"forge_discount_percent": gs.forge_discount_percent,
@@ -92,6 +93,12 @@ static func decode(gs: Node, data: Dictionary) -> void:
 			var level: int = clampi(int(levels[key]), 0, weapon.max_forge_level())
 			if level > 0:
 				gs.weapon_levels[weapon.id] = level
+	# Saves from before D2 have no branches: a fully forged weapon may choose one for free.
+	var branches: Dictionary = data.get("weapon_branches", {}) as Dictionary
+	for key: Variant in branches:
+		var owner_weapon: WeaponData = ItemDB.get_item(StringName(str(key))) as WeaponData
+		if owner_weapon != null and owner_weapon.branches.has(StringName(str(branches[key]))):
+			gs.weapon_branches[owner_weapon.id] = StringName(str(branches[key]))
 	gs.foreman_defeated = bool(data.get("foreman_defeated", false))
 	gs.antler_defeated = bool(data.get("antler_defeated", false))
 	# Saves from before R0 have no area list: beating the Foreman is what opens the forest.
@@ -140,3 +147,10 @@ static func _ids_to_dict(values: Dictionary) -> Dictionary:
 	for id: Variant in values:
 		result[String(id)] = values[id]
 	return result
+
+
+static func _branches_to_dict(branches: Dictionary[StringName, StringName]) -> Dictionary:
+	var out: Dictionary = {}
+	for id: StringName in branches:
+		out[String(id)] = String(branches[id])
+	return out

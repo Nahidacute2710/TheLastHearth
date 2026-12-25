@@ -30,6 +30,9 @@ var strength: int = 0
 ## C6.5: the weapon was tempered in the Ruins' fire (looks only).
 var tempered: bool = false
 
+## D2: edge colour of the forge branch (clear = none).
+var branch_edge: Color = Color.TRANSPARENT
+
 var _reach: float = 12.0
 var _width: float = 4.0
 var _sweep: float = 0.1
@@ -58,6 +61,7 @@ func play(weapon: WeaponData, reach: float, radius: float, active: float, step_i
 	style = style_for(weapon)
 	strength = power
 	tempered = weapon != null and GameState.is_weapon_tempered(weapon.id)
+	branch_edge = WeaponBranchLook.tint(weapon.branch, Color.TRANSPARENT) if weapon != null else Color.TRANSPARENT
 	# D1: sweeps around Maren (and narrow thrusts) draw their own width instead of the weapon's.
 	_half = 0.0
 	if arc_degrees >= WIDE_ARC:
@@ -199,7 +203,7 @@ func _draw() -> void:
 		# Three thin blades, a hair apart: fast and silver.
 		for i: int in 3:
 			var lag: float = i * 0.22 * _sign
-			_arc(_reach - _width * 1.2 + i * _width * 1.2, tail + lag, head + lag * 0.5, _width, Color(_color, (1.0 - i * 0.2) * fade))
+			_arc(_reach - _width * 1.2 + i * _width * 1.2, tail + lag, head + lag * 0.5, _width, Color(_color.lerp(branch_edge, 0.75) if branch_edge.a > 0.0 and i != 1 else _color, (1.0 - i * 0.2) * fade))
 		return
 	if ArtStyle.is_v2():
 		# Smear: a wide faint ghost of the sweep just behind the blade.
@@ -207,6 +211,8 @@ func _draw() -> void:
 	_arc(_reach, tail, head, _width, Color(_color, _color.a * fade))
 	if tempered:
 		_arc(_reach + _width * 0.45, lerpf(tail, head, 0.25), head, maxf(_width * 0.35, 1.5), Color(Vfx.glow(Vfx.FIRE_ORANGE, 1.7), fade))
+	if branch_edge.a > 0.0:
+		_arc(_reach + _width * 0.55, lerpf(tail, head, 0.15), head, maxf(_width * 0.45, 2.0), Color(Vfx.glow(branch_edge, 1.4), fade))
 	if style == Style.PICKAXE or style == Style.HAMMER:
 		# A hot inner core along the leading half.
 		var core: Color = Vfx.glow(Vfx.FIRE_CORE, 1.4) if style == Style.PICKAXE else Color(Vfx.glow(Vfx.ASH_WHITE, 1.2), 0.8)

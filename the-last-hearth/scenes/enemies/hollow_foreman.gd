@@ -37,7 +37,7 @@ const PHASE_SHIFTS: Array = [
 ]
 const SHIFT_KEYS: Array[StringName] = [&"SHIFT_MORNING", &"SHIFT_NOON", &"SHIFT_EVENING", &"SHIFT_MIDNIGHT"]
 const PHASE_TEMPO: Array[float] = [1.0, 0.92, 0.85]
-const ROW_EVERY: float = 7.0
+const ROW_EVERY: float = 10.0
 const ROCK_EVERY: float = 1.9
 const ROCK_CRACK: float = 50.0
 const ROCK_STUN: float = 2.0
@@ -49,6 +49,10 @@ const WAVER_TIME: float = 1.8
 const GUARD_TIME: float = 5.0
 const RING_TIME: float = 14.0
 const RING_COUNT: int = 3
+## Health Maren gets back when she opens the ring with the lantern.
+const RING_WARMTH: int = 2
+## Health left at which phases 2 and 3 close the ring a second time.
+const RING_AGAIN: Array[float] = [0.5, 0.16]
 const RING_RADIUS: float = 30.0
 const GUARD_REACH: float = 46.0
 const GUARD_ANGLE: float = 65.0
@@ -85,6 +89,9 @@ var _row_left: bool = true
 var _last_order: StringName = &""
 var _guard_left: float = 0.0
 var _ring_due: bool = false
+var _ring: Array = []
+## Rings already called in this phase: one as it opens, one when half of it is gone.
+var _rings_rung: int = 0
 var _lumps: int = 0
 var _burnt: bool = false
 var _hud_left: float = 0.0
@@ -98,7 +105,7 @@ func _ready() -> void:
 		push_error("HollowForeman needs ForemanData.")
 		return
 	moves.stand_at = 0.0
-	moves.breath = 0.75
+	moves.breath = 0.9
 
 
 func _make_moves() -> Array[EnemyMove]:
@@ -116,7 +123,7 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"last_staff", 0.7, 0.16, 1.2).near(INF, INF).circle(36.0, 22.0).hurts(2, 300.0).sounds(&"boss_slam_windup").strikes(_staff),
 		EnemyMove.make(&"coal_fan", 0.75, 0.1, 0.8).near(50.0, 170.0).arc(110.0, 38.0).weighs(1.6, 4.5, 1) \
 				.when(func(read: MarenRead) -> float: return 1.8 if read.just_dodged else 1.0).sounds(&"furnace_load").strikes(_coal_fan),
-		EnemyMove.make(&"breath", 0.95, 0.75, 0.95).near(0.0, 88.0).arc(BREATH_REACH, 28.0).hurts(1, 160.0).weighs(1.0, 7.0, 1).unblockable().aims(0.8) \
+		EnemyMove.make(&"breath", 0.95, 0.75, 0.95).near(0.0, 88.0).arc(BREATH_REACH, 28.0).hurts(1, 160.0).weighs(0.8, 9.0, 1).unblockable().aims(0.8) \
 				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.5 else 1.0) \
 				.sounds(&"furnace_alarm").strikes(func() -> void: _burnt = false).runs(_breathe),
 		EnemyMove.make(&"charge", 0.75, 0.75, 0.85).near(80.0, 280.0).lane(170.0, 13.0).hurts(1, 280.0).weighs(1.8, 3.0, 1).aims(0.75) \
@@ -257,8 +264,11 @@ func _process_chase(delta: float) -> void:
 			velocity = Vector2.ZERO
 			moves.start(moves.get_move(&"load"))
 		return
+	if phase >= 2 and _rings_rung == 1 and _guard_left <= 0.0 and float(get_health().current_health) / get_health().max_health <= RING_AGAIN[phase - 2]:
+		_ring_due = true
 	if _ring_due:
 		_ring_due = false
+		_rings_rung += 1
 		moves.start(moves.get_move(&"order_ring"))
 		return
 	if _bell_due:
@@ -457,16 +467,32 @@ func _order_ring() -> void:
 	_last_order = &"order_shield"
 	_call_shift(RING_COUNT)
 	var circle: Array[Node2D] = get_shift_miners().slice(0, RING_COUNT)
+	_ring.assign(circle)
 	for i: int in circle.size():
 		(circle[i] as Enemy).stand_guard(self, Vector2.from_angle(moves.aim.angle() + TAU * i / circle.size()) * RING_RADIUS, RING_TIME)
 	_guard_left = RING_TIME
 
 
+## While the ring stands nothing reaches him: call ONE of them back with the lantern, or break all three.
+func is_ringed() -> bool:
+	return _guard_left > 0.0 and not _ring_standing().is_empty()
+
+
+func _ring_standing() -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for worker: Variant in _ring:
+		if is_instance_valid(worker) and not (worker as Enemy).is_dead() and (worker as Enemy).is_guarding_post():
+			out.append(worker as Node2D)
+	return out
+
+
 ## Workers standing before him on the side of `from`.
 func guards_toward(from: Vector2) -> Array[Node2D]:
-	var found: Array[Node2D] = []
 	if _guard_left <= 0.0:
-		return found
+		return []
+	if is_ringed():
+		return _ring_standing()
+	var found: Array[Node2D] = []
 	for worker: Node2D in _workers():
 		if (worker as Enemy).is_guarding_post() and worker.global_position.distance_to(global_position) <= GUARD_REACH \
 				and absf(global_position.direction_to(worker.global_position).angle_to(global_position.direction_to(from))) <= deg_to_rad(GUARD_ANGLE):
@@ -486,6 +512,12 @@ func _weigh_blow(damage: int, knockback: Vector2, source: Node2D, hit_effects: H
 func _on_worker_freed() -> void:
 	if state == State.DEAD or is_transitioning():
 		return
+	if is_ringed():
+		# What one of them gives back as the ring opens: a little of her own warmth.
+		var maren: Player = target as Player
+		if maren != null and not maren.is_dead():
+			maren.get_health().heal(RING_WARMTH)
+			SkillFx.flame_burst(maren.get_parent(), maren.global_position, 14.0)
 	var worth: float = crack.habits.factor(&"waver")
 	wavered.emit(worth)
 	if _last_order != &"":
@@ -631,6 +663,7 @@ func _enter_phase(number: int) -> void:
 	_bell_due = true
 	_shifts_rung = 0
 	_ring_due = number >= 2
+	_rings_rung = 0
 	_guard_left = 0.0
 	for carrier: Node2D in get_carriers():
 		carrier.queue_free()

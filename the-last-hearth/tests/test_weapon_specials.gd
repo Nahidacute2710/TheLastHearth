@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## C1.3: the specials of the Kitchen Cleaver (throw and recall), Smith's Hammer (ground slam) and
-## Woodcutter's Axe (spin). docs/redesign/WEAPONS.md §3.2–3.4.
+## D2 (COMBAT_V2.md §8.5): the four specials: the pickaxe thrown and flown to, the three knives called
+## home, the hammer's running crack, the axe let go out of a spin; and what their branches change.
 
 const AbandonedMineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 const CLEAVER: String = "res://data/items/kitchen_cleaver.tres"
@@ -60,139 +60,354 @@ func _rock_toward_player(from_offset: Vector2) -> ThrownRock:
 	return rock
 
 
-func _knife(special: WeaponSpecial) -> ThrownKnife:
-	return special.get("knife") as ThrownKnife
-
-
-func test_thrown_knife_pierces_out_and_back_and_maren_is_unarmed_meanwhile() -> void:
-	await _room(CLEAVER)
-	var body: Player = player() as Player
-	var near: Enemy = _spawn(MINER_SCENE, Vector2(24, -8))
-	var far: Enemy = _spawn(MINER_SCENE, Vector2(44, -8))
-	for miner: Enemy in [near, far]:
-		miner.set_physics_process(false)
-		miner.set("_facing", Vector2.LEFT)
+func _forge(weapon_path: String, branch: StringName) -> void:
+	var weapon: WeaponData = load(weapon_path)
+	while _state().call("get_weapon_level", weapon.id) < weapon.max_forge_level():
+		_state().call("upgrade_weapon", weapon, true)
+	check(_state().call("choose_forge_branch", weapon, branch), "branch %s chosen" % branch)
 	await wait_physics(2)
-	var special: WeaponSpecial = _attack().get_special()
-	check(body.use_special(Vector2.RIGHT), "knife thrown")
-	check(_played().has(&"knife_throw"), "throw sound")
-	check(_knife(special) != null, "knife in flight")
-	check(_attack().blocks_attack_now(), "unarmed while the knife flies")
-	check(not _attack().attack_towards(Vector2.RIGHT), "no normal attack while unarmed")
-	check(is_equal_approx(_attack().get_move_factor(), 1.1), "10 % faster while unarmed")
-	await wait(0.3)
-	check_eq(_hp(near), 5, "first enemy cut on the way out")
-	check_eq(_hp(far), 5, "pierces to the second")
-	await wait(1.6)
-	check(_knife(special) == null, "the knife came back")
-	check(_played().has(&"knife_return"), "return sound")
-	# On the way back the knife flies the way the miners face (left): a backstab, 1 + 2.
-	check_eq(_hp(near), 2, "cut again on the way back, from behind")
-	check_eq(_hp(far), 2, "both on the way back")
-	check(_played().has(&"crit_hit"), "the backstab plays the crit sound")
-	check(special.cooldown_left > 1.5, "cooldown starts on the catch")
-	check(not _attack().blocks_attack_now(), "armed again")
-	check(_attack().attack_towards(Vector2.RIGHT), "normal attacks work again")
 
 
-func test_knife_recall_dodge_weapon_change_and_freed_target() -> void:
-	await _room(CLEAVER)
+func _dummy(path: String, offset: Vector2) -> Enemy:
+	var enemy: Enemy = _spawn(path, offset)
+	enemy.set_target(null)
+	enemy.set_physics_process(false)
+	enemy.set("_facing", Vector2.LEFT)
+	return enemy
+
+
+## Specials let go by a release follow the pointer: in tests, straight to the right.
+func _aim_right() -> void:
+	_attack().aim_provider = func() -> Vector2: return _attack().global_position + Vector2(100, 0)
+
+
+func test_pickaxe_sticks_in_the_floor_and_brings_maren_to_it() -> void:
+	await _room(PICKAXE)
 	var body: Player = player() as Player
 	var special: WeaponSpecial = _attack().get_special()
-	var miner: Enemy = _spawn(MINER_SCENE, Vector2(30, -8))
-	miner.set_physics_process(false)
-	await wait_physics(2)
-	body.use_special(Vector2.RIGHT)
-	await wait(0.15)
-	miner.queue_free()  # BUG-002: an enemy the knife already hit is freed mid-flight
-	await wait_physics(2)
-	check(_attack().can_guard(), "Maren can guard and dodge while the knife flies")
-	_attack().cancel_for_dodge()
-	check(_knife(special) != null, "a dodge does not recall the knife")
-	body.use_special(Vector2.RIGHT)
-	check_eq(_knife(special).leg, ThrownKnife.Leg.BACK, "second press recalls it early")
-	await wait(1.0)
-	check(_knife(special) == null, "caught")
-	special.cooldown_left = 0.0
-	body.use_special(Vector2.RIGHT)
-	var knife: ThrownKnife = _knife(special)
-	_state().call("equip_weapon", load(PICKAXE))
-	await wait_physics(2)
-	check(not is_instance_valid(knife), "changing weapon brings the knife back at once")
-	check(not _attack().blocks_attack_now(), "not stuck unarmed")
-
-
-func test_knife_and_slam_knock_rocks_out_of_the_air() -> void:
-	await _room(CLEAVER)
-	var body: Player = player() as Player
-	var rock: ThrownRock = _rock_toward_player(Vector2(60, 0))
-	await wait_physics(1)
-	body.use_special(Vector2.RIGHT)
-	await wait(0.3)
-	check(not is_instance_valid(rock), "the knife broke the rock")
-	check_eq(body.get_health().current_health, body.get_health().max_health, "Maren was not hit")
-	_state().call("equip_weapon", load(HAMMER))
-	await wait(1.5)
-	_attack().press_special(Vector2.RIGHT)
-	var special: WeaponSpecial = _attack().get_special()
-	var second: ThrownRock = _rock_toward_player(Vector2(0, 80))
-	await wait(0.62)
-	check(special.get("rocks_shot_down") as int >= 1 or not is_instance_valid(second), "the slam ring broke the rock")
-
-
-func test_ground_slam_pushes_everyone_out_and_cannot_be_interrupted() -> void:
-	await _room(HAMMER)
-	var body: Player = player() as Player
-	var left: Enemy = _spawn(MINER_SCENE, Vector2(-20, -8))
-	var right: Enemy = _spawn(MINER_SCENE, Vector2(30, -8))
-	var beetle: Enemy = _spawn(BEETLE_SCENE, Vector2(0, -36))
-	await wait_physics(2)
-	for enemy: Enemy in [left, right, beetle]:
-		enemy.set_target(null)
-	var special: WeaponSpecial = _attack().get_special()
-	check(body.use_special(Vector2.RIGHT), "slam starts")
-	check(_played().has(&"ground_slam_windup"), "wind-up sound")
-	check(special.is_uninterruptible(), "wind-up cannot be interrupted")
-	await wait(0.2)
-	var hp_before: int = body.get_health().current_health
-	(body.get_node("%Hurtbox") as HurtboxComponent).receive_hit(1, Vector2(200, 0), null)
-	check_eq(body.get_health().current_health, hp_before - 1, "Maren still loses health")
-	check(special.is_busy(), "but the slam goes on")
-	var left_distance: float = left.global_position.distance_to(body.global_position)
-	await wait(0.65)
-	check(_played().has(&"ground_slam"), "slam sound")
-	check_eq(_hp(left), 3, "3 damage behind Maren")
-	check_eq(_hp(right), 3, "3 damage in front")
-	check(_hp(beetle) < 12, "the beetle is hit too")
-	check(not beetle.is_armor_broken(), "the slam does not break armor")
-	check(left.global_position.distance_to(body.global_position) > left_distance, "pushed outwards")
-	check(special.cooldown_left > 6.0, "7 s cooldown")
+	var start: Vector2 = body.global_position
+	check(body.use_special(Vector2.RIGHT), "thrown")
 	await wait(0.6)
-	check(not special.is_busy(), "slam over")
+	var pick: ThrownPick = special.get("pick")
+	check(pick != null and pick.is_stuck(), "the pickaxe stands in the floor")
+	check(not _attack().press_attack(Vector2.LEFT) or pick == null, "empty hands: no blow")
+	await wait(0.6)
+	check_eq(special.get("stage"), 0, "attack whistled it home")
+	check(special.cooldown_left > 0.0, "and the special cools down")
+	special.cooldown_left = 0.0
+	check(body.use_special(Vector2.RIGHT), "thrown again")
+	await wait(0.6)
+	check(body.use_special(Vector2.RIGHT), "pressed again: she goes")
+	await wait(0.7)
+	check(body.global_position.x > start.x + 60.0, "Maren flew to it (%s px)" % (body.global_position.x - start.x))
+	check(not special.is_busy(), "free again")
 
 
-func test_axe_spin_hits_around_slows_and_staggers_on_release() -> void:
-	await _room(AXE)
+func test_pickaxe_breaks_armour_and_survives_a_freed_target() -> void:
+	await _room(PICKAXE)
 	var body: Player = player() as Player
-	var miner: Enemy = _spawn(MINER_SCENE, Vector2(-14, -8))
-	miner.set_physics_process(false)
-	await wait_physics(2)
 	var special: WeaponSpecial = _attack().get_special()
-	check(body.use_special(Vector2.RIGHT), "spin starts")
-	check(is_equal_approx(_attack().get_move_factor(), 0.4), "slow walk while spinning")
-	check(not _attack().can_guard(), "no guard while spinning (a dodge cancels it, D1)")
+	var beetle: Enemy = _dummy(BEETLE_SCENE, Vector2(70, -8))
+	var before: int = _hp(beetle)
+	check(body.use_special(Vector2.RIGHT), "thrown")
+	await wait(0.5)
+	check_eq((special.get("pick") as ThrownPick).get_caught(), beetle, "stuck in the beetle")
+	check(body.use_special(Vector2.RIGHT), "goes")
+	await wait(0.35)
+	check(beetle.is_armor_broken(), "the shell is broken")
+	check(beetle.is_stunned(), "and the beetle stunned")
+	check(_hp(beetle) <= before - 3, "hurt (%d of %d)" % [_hp(beetle), before])
+	await wait(0.6)
+	special.cooldown_left = 0.0
+	check(body.use_special(Vector2.RIGHT), "thrown at it again")
+	await wait(0.5)
+	beetle.queue_free()
+	await wait_physics(3)
+	check_eq((special.get("pick") as ThrownPick).get_caught(), null, "the freed beetle is forgotten")
+	body.use_special(Vector2.RIGHT)
 	await wait(0.8)
-	check(special.get("ticks") as int >= 3, "a hit every 0.25 s")
-	check(_hp(miner) <= 3, "the miner behind is hit again and again")
-	_attack().release_special()
-	check(is_equal_approx(_attack().get_move_factor(), 0.0), "off balance after release")
-	check(special.cooldown_left > 7.0, "8 s cooldown from the release")
+	check(not special.is_busy(), "no hang")
+
+
+func test_anchor_drags_the_light_and_ember_tip_explodes() -> void:
+	await _room(PICKAXE)
+	var body: Player = player() as Player
+	await _forge(PICKAXE, &"anchor")
+	var miner: Enemy = _spawn(MINER_SCENE, Vector2(80, -8))
+	miner.set_target(null)
+	var at: Vector2 = body.global_position
+	body.use_special(Vector2.RIGHT)
+	await wait(0.5)
+	check(body.use_special(Vector2.RIGHT), "pulled")
 	await wait(0.4)
-	check(not special.is_busy(), "stagger over")
+	check(miner.global_position.distance_to(body.global_position) < 45.0, "the miner came to her (%s px)" % miner.global_position.distance_to(body.global_position))
+	check(body.global_position.distance_to(at) < 5.0, "she did not move")
+	(_state().get("weapon_branches") as Dictionary)[&"rusty_pickaxe"] = &"ember_tip"
+	await wait_physics(2)
+	miner.queue_free()
+	var near: Enemy = _dummy(BEETLE_SCENE, Vector2(70, -8))
+	var beside: Enemy = _dummy(MINER_SCENE, Vector2(70, -36))
+	var before: int = _hp(beside)
+	_attack().get_special().cooldown_left = 0.0
+	check(body.use_special(Vector2.RIGHT), "thrown")
+	await wait(0.5)
+	body.use_special(Vector2.RIGHT)
+	await wait(0.4)
+	check(near != null and _hp(beside) < before, "the burst reaches the one beside it")
+
+
+func test_three_knives_stay_and_come_home_through_everything() -> void:
+	await _room(CLEAVER)
+	var body: Player = player() as Player
+	var special: WeaponSpecial = _attack().get_special()
+	var miner: Enemy = _dummy(MINER_SCENE, Vector2(60, -8))
+	var before: int = _hp(miner)
+	for i: int in 4:
+		body.use_special(Vector2.RIGHT)
+		_attack().release_special()
+		await wait(0.27)
+	check_eq((special.call("get_knives") as Array).size(), 3, "three knives and no more")
+	check_eq(special.call("in_hand"), 0, "belt empty")
+	check(special.get_cooldown_ratio() >= 0.99, "the HUD ring is full")
+	check_eq(_hp(miner), before - 3, "each cut once and stayed in")
+	check(_attack().press_attack(Vector2.LEFT), "the cleaver is still in her hand")
+	_attack().release_attack(Vector2.LEFT)
+	await wait(1.2)
+	body.use_special(Vector2.RIGHT)
+	await wait(0.35)
+	_attack().release_special()
+	await wait(0.6)
+	check_eq((special.call("get_knives") as Array).size(), 0, "holding called all home")
+	check(not is_instance_valid(miner) or _hp(miner) < before - 3, "cut again on the way back")
+
+
+func test_knives_survive_a_freed_target_dodge_and_weapon_change() -> void:
+	await _room(CLEAVER)
+	var body: Player = player() as Player
+	var special: WeaponSpecial = _attack().get_special()
+	var miner: Enemy = _dummy(MINER_SCENE, Vector2(50, -8))
+	body.use_special(Vector2.RIGHT)
+	_attack().release_special()
+	await wait(0.3)
+	miner.queue_free()
+	await wait_physics(3)
+	check_eq(((special.call("get_knives") as Array)[0] as ThrownKnife).get_body(), null, "freed target forgotten")
+	body.dodge(Vector2.LEFT)
+	await wait(0.4)
+	check(special.call("is_knife_out"), "a dodge does not lose it")
+	_state().call("equip_weapon", load(PICKAXE))
+	await wait_physics(3)
+	check_eq(tree.root.find_children("*", "ThrownKnife", true, false).size(), 0, "back in the belt with another weapon")
+
+
+func test_knife_branches() -> void:
+	await _room(CLEAVER)
+	var body: Player = player() as Player
+	await _forge(CLEAVER, &"five_blades")
+	var special: WeaponSpecial = _attack().get_special()
+	check_eq(special.call("max_knives"), 5, "five blades")
+	var beetle: Enemy = _dummy(MINER_SCENE, Vector2(50, -8))
+	body.use_special(Vector2.RIGHT)
+	_attack().release_special()
+	await wait(0.3)
+	var stuck: int = _hp(beetle)
+	await wait(1.2)
+	check(_hp(beetle) < stuck, "the stuck knife keeps bleeding ash")
+	(_state().get("weapon_branches") as Dictionary)[&"kitchen_cleaver"] = &"shadow_blade"
+	special.call("recall")
+	await wait(0.8)
+	special = _attack().get_special()
+	_attack().on_dodged()
+	await wait_physics(2)
+	check_eq((special.call("get_knives") as Array).size(), 1, "one flies by itself after a dodge")
+	_attack().get_special().on_backstab()
+	await wait(0.8)
+	check_eq((special.call("get_knives") as Array).size(), 0, "a backstab brings it home")
+
+
+func test_knives_knock_rocks_out_of_the_air() -> void:
+	await _room(CLEAVER)
+	var rock: ThrownRock = _rock_toward_player(Vector2(70, -8))
+	(player() as Player).use_special(Vector2.RIGHT)
+	await wait(0.5)
+	check(not is_instance_valid(rock), "rock knocked down")
+
+
+func test_ground_slam_crack_runs_farther_when_held() -> void:
+	await _room(HAMMER)
+	_aim_right()
+	var body: Player = player() as Player
+	var special: WeaponSpecial = _attack().get_special()
+	var near: Enemy = _dummy(BEETLE_SCENE, Vector2(50, -4))
+	var far: Enemy = _dummy(MINER_SCENE, Vector2(130, -4))
+	var aside: Enemy = _dummy(MINER_SCENE, Vector2(40, -46))
+	var hp: Array[int] = [_hp(near), _hp(far), _hp(aside)]
+	check(body.use_special(Vector2.RIGHT), "gathers")
+	_attack().release_special()
+	await wait(0.1)
+	check_eq(special.get("stage"), 1, "a tap still needs the wind-up")
+	(body.get_node("%Hurtbox") as HurtboxComponent).receive_hit(1, Vector2(100, 0), null)
+	check(special.is_busy(), "a hit does not stop her")
+	await wait(0.9)
+	check(_hp(near) < hp[0], "the near one is hit")
+	check_eq(_hp(far), hp[1], "a short crack does not reach the far one")
+	check_eq(special.get("last_level"), 0, "level 1")
+	special.cooldown_left = 0.0
+	await wait(0.3)
+	check(body.use_special(Vector2.RIGHT), "gathers again")
+	await wait(1.3)
+	_attack().release_special()
+	await wait(0.7)
+	check_eq(special.get("last_level"), 2, "held to level 3")
+	check(not is_instance_valid(far) or _hp(far) < hp[1], "now it reaches the far one")
+	check_eq(_hp(aside), hp[2], "a line, not a circle")
+
+
+func test_hammer_branches() -> void:
+	await _room(HAMMER)
+	_aim_right()
+	var body: Player = player() as Player
+	await _forge(HAMMER, &"ringing_hammer")
+	body.use_special(Vector2.RIGHT)
+	_attack().release_special()
+	await wait(0.4)
+	check_eq(tree.root.find_children("*", "CrackLine", true, false).size(), 2, "the crack rings a second time")
+	(_state().get("weapon_branches") as Dictionary)[&"smith_hammer"] = &"furnace_hammer"
+	_attack().get_special().cooldown_left = 0.0
+	await wait(0.6)
+	body.use_special(Vector2.RIGHT)
+	_attack().release_special()
+	await wait(0.6)
+	check(tree.root.find_children("*", "BlessingZone", true, false).size() >= 2, "the furnace crack keeps burning")
+
+
+func test_axe_spin_lets_go_and_a_timed_catch_keeps_the_beat() -> void:
+	await _room(AXE)
+	_aim_right()
+	var body: Player = player() as Player
+	var special: WeaponSpecial = _attack().get_special()
+	var near: Enemy = _dummy(BEETLE_SCENE, Vector2(16, -8))
+	var far: Enemy = _dummy(MINER_SCENE, Vector2(80, 0))
+	var hp: int = _hp(far)
+	check(body.use_special(Vector2.RIGHT), "spins")
+	await wait(0.6)
+	check(_hp(near) < 12, "ticks around her")
+	check(body.get_speed_factor() < 1.0 if body.has_method("get_speed_factor") else special.move_factor() < 1.0, "walking slower")
+	_attack().release_special()
+	await wait_physics(2)
+	var flight: AxeFlight = special.get("flight")
+	check(flight != null, "let go: the axe flies")
+	check(not _attack().press_attack(Vector2.RIGHT), "empty hands")
+	_attack().release_attack(Vector2.RIGHT)
+	for i: int in 200:
+		if not is_instance_valid(flight) or flight.time_to_hand() < 0.08:
+			break
+		await tree.physics_frame
+	_attack().press_attack(Vector2.RIGHT)
+	_attack().release_attack(Vector2.RIGHT)
+	await wait_physics(8)
+	check(not is_instance_valid(far) or _hp(far) < hp, "the far one is cut")
+	check_eq(special.get("caught_on_beat"), 1, "caught on the beat")
+	check_eq(_attack().get_step_index(), 1, "the combo goes on from the second blow")
+	await wait(1.0)
 	special.cooldown_left = 0.0
 	body.use_special(Vector2.RIGHT)
-	await wait(2.7)
-	check(not special.is_busy() or special.get("stage") != 1, "the spin stops by itself after 2.5 s")
+	await wait(0.2)
+	_attack().release_special()
+	await wait(1.6)
+	check_eq(special.get("caught_on_beat"), 1, "no press: just caught")
+	check(not special.blocks_attack(), "and back in hand")
+
+
+func test_axe_branches() -> void:
+	await _room(AXE)
+	_aim_right()
+	var body: Player = player() as Player
+	await _forge(AXE, &"wind_axe")
+	var miner: Enemy = _spawn(MINER_SCENE, Vector2(92, -45))
+	miner.set_target(null)
+	miner.set_physics_process(false)
+	var before: Vector2 = miner.global_position
+	body.use_special(Vector2.RIGHT)
+	await wait(0.1)
+	_attack().release_special()
+	await wait(1.1)
+	check(miner.global_position.y > before.y + 12.0, "the whirl draws it in (%s)" % (miner.global_position - before))
+	await wait(1.4)
+	(_state().get("weapon_branches") as Dictionary)[&"woodcutter_axe"] = &"beat_axe"
+	await wait_physics(2)
+	var special: WeaponSpecial = _attack().get_special()
+	special.set("stage", 3)
+	special.set("_left", 0.2)
+	_attack().press_attack(Vector2.RIGHT)
+	check_eq(_attack().beats, 1, "a beat kept")
+
+
+func test_finishers_by_blow_and_a_lone_press_is_the_special() -> void:
+	for path: String in [PICKAXE, CLEAVER, AXE]:
+		await _room(path)
+		for blows: int in [1, 2, 3]:
+			await wait(1.3)
+			_attack().last_finisher = 0
+			_attack().press_attack(Vector2.RIGHT)
+			_attack().release_attack(Vector2.RIGHT)
+			for frame: int in 300:
+				if _attack().get_step_index() == blows - 1 and _attack().get_phase() == PlayerAttack.Phase.RECOVERY:
+					break
+				if _attack().get_phase() == PlayerAttack.Phase.RECOVERY:
+					_attack().press_attack(Vector2.RIGHT)
+					_attack().release_attack(Vector2.RIGHT)
+				await tree.physics_frame
+			check_eq(_attack().get_step_index(), blows - 1, "%s blow %d reached" % [path.get_file(), blows])
+			(player() as Player).use_special(Vector2.RIGHT)
+			_attack().release_special()
+			check_eq(_attack().last_finisher, blows, "%s: finisher %d" % [path.get_file(), blows])
+			check(not _attack().get_special().is_busy(), "the special did not start")
+			await wait(1.0)
+		var used: int = _attack().last_finisher
+		check(_attack().finisher_ready() == 0, "a pause ends the combo")
+		(player() as Player).use_special(Vector2.RIGHT)
+		_attack().release_special()
+		await wait_physics(4)
+		check_eq(_attack().last_finisher, used, "alone it is the special")
+
+
+func test_every_weapon_has_three_named_finishers_and_two_branches() -> void:
+	TranslationServer.set_locale("vi")
+	for path: String in [PICKAXE, CLEAVER, HAMMER, AXE]:
+		var weapon: WeaponData = load(path)
+		check_eq(weapon.finishers.size(), 3, "%s: three finishers" % weapon.id)
+		check_eq(weapon.branches.size(), 2, "%s: two branches" % weapon.id)
+		var keys: Array[String] = ["SPECIAL_" + String(weapon.special_id).to_upper()]
+		for step: AttackStep in weapon.finishers:
+			keys.append(String(step.name_key))
+		for branch: StringName in weapon.branches:
+			keys.append("BRANCH_" + String(branch).to_upper())
+			keys.append("BRANCH_%s_DESC" % String(branch).to_upper())
+		for key: String in keys:
+			check(TranslationServer.translate(StringName(key)) != StringName(key), "%s translated" % key)
+	TranslationServer.set_locale("en")
+
+
+func test_forge_branch_first_free_then_paid_and_saved() -> void:
+	await _room(PICKAXE)
+	var weapon: WeaponData = load(PICKAXE)
+	check(not _state().call("can_choose_forge_branch", weapon, &"anchor"), "not before level 3")
+	_state().set("gold", 0)
+	await _forge(PICKAXE, &"anchor")
+	check_eq((_state().call("get_active_weapon") as WeaponData).branch, &"anchor", "the weapon in hand has it")
+	check(not _state().call("choose_forge_branch", weapon, &"ember_tip"), "changing costs gold")
+	_state().call("add_gold", 100)
+	check(_state().call("choose_forge_branch", weapon, &"ember_tip"), "paid")
+	check_eq(_state().get("gold"), 100 - int(_state().get("FORGE_BRANCH_GOLD")), "gold taken")
+	check(not _state().call("choose_forge_branch", weapon, &"five_blades"), "not another weapon's branch")
+	router().call("go_to", &"tavern", &"cellar_door")
+	await wait(0.8)
+	var saves: Node = tree.root.get_node("SaveManager")
+	check(saves.call("save_game"), "saved")
+	(_state().get("weapon_branches") as Dictionary).clear()
+	check_eq(saves.call("load_game"), 0, "loaded")
+	check_eq(_state().call("get_weapon_branch", weapon), &"ember_tip", "the branch came back")
 
 
 func test_axe_spin_throws_back_a_pouncing_wolf() -> void:

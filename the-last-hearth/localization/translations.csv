@@ -128,15 +128,13 @@ LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls wi
 LETTER_HEARTH_5,The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
 ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
 ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
-WEAPON_RUSTY_PICKAXE_DESC,"Balanced. Mines a vein in 3 swings.","Cân bằng. Đào vỉa than 3 cú."
-WEAPON_KITCHEN_CLEAVER_DESC,"Fast and short, light hits. Mines slowly.","Nhanh, tầm ngắn, đòn nhẹ. Đào chậm."
-WEAPON_SMITH_HAMMER_DESC,"Slow and wide, knocks enemies far. Mines fast.","Chậm, đánh rộng, đẩy quái văng xa. Đào nhanh."
+WEAPON_RUSTY_PICKAXE_DESC,Steady. Breaks shells and stone; slow against a swarm.,Đều tay. Phá mai giáp và đá; chậm khi bị bầy vây.
+WEAPON_KITCHEN_CLEAVER_DESC,"Very fast, very close. Deadly from behind, dull on armour.","Rất nhanh, rất gần. Đánh lén chí mạng, cùn với giáp."
+WEAPON_SMITH_HAMMER_DESC,Slow and heavy. Shakes the floor; small quick things slip away.,Chậm và nặng. Rung cả sàn; con nhỏ nhanh dễ lọt.
 WEAPON_RACK_TITLE,Weapon Rack,Giá Vũ Khí
 WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
 WEAPON_RACK_EQUIPPED,In hand,Đang cầm
 WEAPON_RACK_EQUIP,Take in hand,Cầm tay
-WEAPON_RACK_BUY,Buy · %d gold,Mua · %d vàng
-WEAPON_RACK_HINT,"Weapons you buy are yours for good; you carry two into the mine, one in hand and one on your back. Each has its own special on the right mouse button.","Vũ khí đã mua là của bạn mãi; mỗi chuyến mang 2 cái, một cầm tay, một đeo lưng. Mỗi vũ khí có một đòn đặc biệt riêng ở chuột phải."
 PROMPT_WEAPON_RACK,Look at the weapon rack,Xem giá vũ khí
 PROMPT_FORGE,Use the forge,Dùng lò rèn
 FORGE_TITLE,Forge,Lò Rèn
@@ -159,13 +157,13 @@ FORGE_CRAFTED,%s forged! It hangs on the rack now.,Đã rèn %s! Vũ khí đã t
 FORGE_HINT,"Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.","Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao."
 FORGE_RUSTY_PICKAXE_1,+1 damage,+1 sát thương
 FORGE_RUSTY_PICKAXE_2,"Faster swings, +1 mining","Vung nhanh hơn, +1 đào quặng"
-FORGE_RUSTY_PICKAXE_3,"+1 damage, +2 charged damage","+1 sát thương, +2 sát thương tụ lực"
+FORGE_RUSTY_PICKAXE_3,"+1 damage, then choose one of two ways","+1 sát thương, rồi chọn một trong hai hướng"
 FORGE_KITCHEN_CLEAVER_1,15% chance of a critical hit (×2),15% cơ hội chí mạng (×2)
 FORGE_KITCHEN_CLEAVER_2,"Faster swings, +10% critical chance","Vung nhanh hơn, +10% chí mạng"
-FORGE_KITCHEN_CLEAVER_3,"+1 damage, +10% critical chance","+1 sát thương, +10% chí mạng"
+FORGE_KITCHEN_CLEAVER_3,"+1 damage, +10% critical chance, then choose one of two ways","+1 sát thương, +10% chí mạng, rồi chọn một trong hai hướng"
 FORGE_SMITH_HAMMER_1,"+1 damage, stronger knockback","+1 sát thương, đẩy lùi mạnh hơn"
 FORGE_SMITH_HAMMER_2,"+2 charged damage, charged blow knocks back further","+2 sát thương tụ lực, đòn tụ lực đẩy xa hơn"
-FORGE_SMITH_HAMMER_3,"+1 damage, wider swing","+1 sát thương, vung rộng hơn"
+FORGE_SMITH_HAMMER_3,"+1 damage, wider swing, then choose one of two ways","+1 sát thương, vung rộng hơn, rồi chọn một trong hai hướng"
 ENEMY_HOLLOW_FOREMAN_NAME,The Hollow Foreman,Quản Đốc Rỗng
 BOSS_WARNING,"Heavy footsteps beyond this door. Turn back if you are not ready.","Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại."
 BOSS_FIRST_KILL,"The Hollow Foreman falls. A folded letter page slips from his coat.","Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta."
@@ -321,10 +319,10 @@ ITEM_NIGHT_BERRY_NAME,Night Berry,Quả Mọng Đêm
 ITEM_NIGHT_BERRY_TART_NAME,Night Berry Tart,Bánh Quả Mọng Đêm
 ITEM_SAP_GLAZED_MEAT_NAME,Sap-Glazed Wolf Meat,Thịt Sói Nướng Nhựa
 ITEM_WOODCUTTER_AXE_NAME,Woodcutter Axe,Rìu Tiều Phu
-WEAPON_WOODCUTTER_AXE_DESC,"Chops wood fast. Every third swing in a row hits harder.","Chặt gỗ nhanh. Cứ nhát thứ ba liên tiếp đánh mạnh hơn."
+WEAPON_WOODCUTTER_AXE_DESC,Wide sweeps on a beat. Loves a pack; chops wood fast.,Quét rộng theo nhịp. Thích đánh bầy; chặt gỗ nhanh.
 FORGE_WOODCUTTER_AXE_1,"+1 chopping, third swing +1 damage","+1 chặt gỗ, nhát thứ ba +1 sát thương"
 FORGE_WOODCUTTER_AXE_2,"+1 damage, faster swings","+1 sát thương, vung nhanh hơn"
-FORGE_WOODCUTTER_AXE_3,"+2 charged damage, third swing +1 damage","+2 sát thương tụ lực, nhát thứ ba +1 sát thương"
+FORGE_WOODCUTTER_AXE_3,"Third swing +1 damage, then choose one of two ways","Nhát thứ ba +1 sát thương, rồi chọn một trong hai hướng"
 BUFF_BLAST_RESIST,-%d damage from blasts,Giảm %d sát thương từ vụ nổ
 PROMPT_PICK_BERRIES,Pick berries,Hái quả
 ENEMY_ASH_ANTLER_NAME,The Ash Antler,Lão Gạc Tro
@@ -999,3 +997,41 @@ FOREMAN_BELL,SHIFT CHANGE!,ĐỔI CA!
 MAREN_HINT_NEST,"Helmets, lamps, a child's boot... It ate the coal they breathed on. It ate what they remembered.","Mũ, đèn, một chiếc ủng trẻ con… Nó ăn than còn hơi người. Nó ăn luôn những gì họ nhớ."
 TOAST_ALTAR_REST,You warm yourself by the fire: +%d hearts,Bạn sưởi bên lửa: +%d máu
 TOAST_STAIRS_COLD,The cold down there swallows the lantern's light. The hearth must reach level %d.,Cái lạnh bên dưới nuốt mất ánh đèn. Lửa ở quán phải lên cấp %d.
+FIN_PICK_1,Hook and Hop,Móc Lui
+FIN_PICK_2,Coal Fan,Quạt Than
+FIN_PICK_3,Drive the Stake,Đóng Cọc
+FIN_CLEAVER_1,Cut Through,Lướt Cắt
+FIN_CLEAVER_2,Leaf Whirl,Xoáy Lá
+FIN_CLEAVER_3,Boning,Lóc Xương
+FIN_HAMMER_1,Shoulder,Húc Vai
+FIN_HAMMER_2,Full Turn,Quay Búa
+FIN_HAMMER_3,From the Top,Giáng Đỉnh
+FIN_AXE_1,Leap,Bổ Nhào
+FIN_AXE_2,Reap,Gặt Vòng
+FIN_AXE_3,Fell the Trunk,Đốn Gốc
+MOVES_FINISHERS,"After 1, 2, 3 blows, %s: %s","Sau 1, 2, 3 nhát, %s: %s"
+MOVES_SPECIAL,%s alone: %s,%s riêng: %s
+SPECIAL_ARMOR_BREAK,"Planted Pick: throw it, press again to fly to it and bring it down","Cắm Mỏ: phóng cuốc, bấm lại để lao tới bổ xuống"
+SPECIAL_KNIFE_THROW,"Three Blades: throw small knives, hold to call them all back","Ba Lưỡi: ném dao con, bấm giữ gọi tất cả về"
+SPECIAL_GROUND_SLAM,"Ground Slam: hold, then a crack runs ahead spitting coal","Nện Đất: giữ rồi thả, vết nứt chạy thẳng phun than"
+SPECIAL_AXE_SPIN,"Axe Spin: spin while walking, let go to throw it; attack as it lands in your hand","Xoay Rìu: vừa đi vừa xoay, thả ra để ném; đánh đúng lúc rìu về tay"
+MOVES_HAMMER_HOLD,Hold %s to gather a heavier blow,Giữ %s để tụ đòn nặng hơn
+FORGE_BRANCH_CHOOSE,Choose what it becomes (free),Chọn hướng rèn (miễn phí)
+BRANCH_EMBER_TIP,Ember Tip,Mũi Than
+BRANCH_EMBER_TIP_DESC,Flying to the pick sets off a blast; finishers leave fire,Lao tới chỗ cuốc cắm thì nổ; đòn kết để lại lửa
+BRANCH_ANCHOR,Anchor,Móc Neo
+BRANCH_ANCHOR_DESC,"Pressing again drags them to you, and the next blow is critical","Bấm lại thì kéo quái về phía mình, nhát kế chí mạng"
+BRANCH_FIVE_BLADES,Five Blades,Năm Lưỡi
+BRANCH_FIVE_BLADES_DESC,Five small knives; whatever they are stuck in keeps losing ash,5 dao con; dao còn cắm thì quái chảy tro
+BRANCH_SHADOW_BLADE,Shadow Blade,Lưỡi Bóng
+BRANCH_SHADOW_BLADE_DESC,A dodge throws a knife by itself; a backstab brings one home,Né xong tự ném 1 dao; đánh lén gọi về 1 dao
+BRANCH_FURNACE_HAMMER,Furnace Hammer,Búa Lò
+BRANCH_FURNACE_HAMMER_DESC,The crack and heavy blows leave fire behind,Vết nứt và đòn nặng để lại lửa
+BRANCH_RINGING_HAMMER,Ringing Hammer,Búa Vang
+BRANCH_RINGING_HAMMER_DESC,Every heavy blow strikes a second time,Mỗi cú nện có thêm một dư chấn
+BRANCH_WIND_AXE,Wind Axe,Rìu Gió
+BRANCH_WIND_AXE_DESC,"Thrown, it whirls for a second and draws them in","Rìu ném đứng xoáy 1 giây, hút quái vào"
+BRANCH_BEAT_AXE,Beat Axe,Rìu Nhịp
+BRANCH_BEAT_AXE_DESC,"Each caught beat makes you faster, up to 3; a wound ends it","Mỗi lần bắt nhịp đánh nhanh hơn, tối đa 3 bậc; trúng đòn thì mất"
+WEAPON_RACK_HINT,"You carry two weapons into the dark, one in hand and one on your back.","Mỗi chuyến mang hai vũ khí: một cầm tay, một đeo lưng."
+FORGE_BRANCH_PRICE,%d gold,%d vàng

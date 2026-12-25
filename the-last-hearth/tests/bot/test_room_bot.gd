@@ -161,7 +161,10 @@ func _fight(delta: float) -> void:
 		_input.call(&"tap", &"special")
 		_specials_used += 1
 		_special_wait = SPECIAL_EVERY
-	elif not special_due and to.length() <= REACH * 1.6 and _attack_wait <= 0.0:
+	elif _special_wait < SPECIAL_EVERY - 0.45 and _special_wait > SPECIAL_EVERY - 1.2 and player.call(&"get_attack").call(&"get_special").call(&"takes_every_press"):
+		_input.call(&"tap", &"special")  # D2: fly to the thrown pickaxe
+	elif not special_due and to.length() <= REACH * 1.6 and _attack_wait <= 0.0 \
+			and not player.call(&"get_attack").call(&"get_special").call(&"takes_every_press"):  # a swing would call the pickaxe home
 		_input.call(&"tap", &"attack")
 		_attack_wait = ATTACK_EVERY
 	if _skill_wait <= 0.0 and not armour_round:

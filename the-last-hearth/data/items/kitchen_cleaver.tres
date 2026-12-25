@@ -128,6 +128,56 @@ crack = 14.0
 always_crit = true
 sfx = &"swing"
 
+[sub_resource type="Resource" id="Fin_1"]
+script = ExtResource("8_step")
+name_key = &"FIN_CLEAVER_1"
+startup = 0.03
+active = 0.14
+recovery = 0.16
+reach = 0.0
+hit_radius = 15.0
+damage_bonus = 1
+knockback = 20.0
+arc_degrees = 60.0
+lunge = 52.0
+pass_through = true
+crack = 6.0
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Fin_2"]
+script = ExtResource("8_step")
+name_key = &"FIN_CLEAVER_2"
+startup = 0.04
+active = 0.06
+recovery = 0.26
+reach = 0.0
+hit_radius = 23.0
+damage_bonus = 0
+knockback = 40.0
+arc_degrees = 360.0
+repeats = 3
+crack = 4.0
+trace = &"wind"
+sfx = &"swing"
+
+[sub_resource type="Resource" id="Fin_3"]
+script = ExtResource("8_step")
+name_key = &"FIN_CLEAVER_3"
+startup = 0.05
+active = 0.04
+recovery = 0.34
+reach = 12.0
+hit_radius = 9.0
+damage_bonus = 0
+knockback = 5.0
+arc_degrees = 60.0
+repeats = 5
+last_crit = true
+crack = 5.0
+armored_flinch = 0.1
+sfx = &"swing"
+finisher = true
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_cleaver"
@@ -142,7 +192,7 @@ backstab_bonus = 2
 backstab_cone = 120.0
 special_id = &"knife_throw"
 warmth_per_hit = 2
-special_cooldown = 3.0
+special_cooldown = 0.0
 dodge_distance_factor = 0.8
 dodge_cooldown_factor = 0.75
 mining_damage = 1
@@ -160,3 +210,5 @@ upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResourc
 dodge_step = SubResource("Open_Dodge")
 parry_step = SubResource("Open_Parry")
 swap_step = SubResource("Open_Swap")
+finishers = Array[ExtResource("8_step")]([SubResource("Fin_1"), SubResource("Fin_2"), SubResource("Fin_3")])
+branches = Array[StringName]([&"five_blades", &"shadow_blade"])

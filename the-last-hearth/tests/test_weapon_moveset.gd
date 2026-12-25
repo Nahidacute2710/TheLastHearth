@@ -170,29 +170,6 @@ func test_hit_while_charging_loses_the_charge_but_level_three_stands() -> void:
 	check_eq(body.state, Player.State.NORMAL, "at level 3 she does not stagger")
 
 
-func test_armor_break_special_breaks_armor_and_stuns() -> void:
-	await _room(Vector2(120, 140), PICKAXE)
-	var beetle: Enemy = _spawn(BEETLE_SCENE, player().global_position + Vector2(24, -8))
-	beetle.set_target(null)
-	await wait_physics(2)
-	var special: WeaponSpecial = _attack().get_special()
-	check(special != null, "the pickaxe has its special")
-	check((player() as Player).use_special(Vector2.RIGHT), "special starts")
-	check(_played().has(&"armor_break_windup"), "wind-up rasp")
-	check_eq(_hp(beetle), 12, "no damage during the wind-up")
-	await wait(0.45)
-	check_eq(_hp(beetle), 9, "3 damage")
-	check(beetle.is_armor_broken(), "armor broken")
-	check(beetle.is_stunned(), "stunned")
-	check(_played().has(&"armor_break"), "armor crack sound")
-	check(not (player() as Player).use_special(Vector2.RIGHT), "on cooldown")
-	check(special.cooldown_left > 5.0, "6 s cooldown")
-	check(special.get_cooldown_ratio() > 0.8, "cooldown ratio for the HUD")
-	await wait(1.4)
-	check(not beetle.is_stunned(), "stun over after 1.2 s")
-	check(beetle.is_armor_broken(), "armor still broken (4 s)")
-
-
 func test_armor_break_windup_interrupted_gives_a_short_cooldown() -> void:
 	await _room(Vector2(120, 140), PICKAXE)
 	var body: Player = player() as Player

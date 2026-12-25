@@ -159,8 +159,13 @@ func test_foreman_opens_a_phase_behind_a_ring_of_workers() -> void:
 	await wait(1.6)
 	check(boss.get_shift_miners().size() >= HollowForeman.RING_COUNT, "three workers")
 	var closed: int = 0
-	for i: int in 6:
-		closed += 1 if not boss.guards_toward(boss.global_position + Vector2.from_angle(TAU * i / 6.0) * 40.0).is_empty() else 0
+	for turn: int in 40:  # they walk to their places
+		closed = 0
+		for i: int in 6:
+			closed += 1 if not boss.guards_toward(boss.global_position + Vector2.from_angle(TAU * i / 6.0) * 40.0).is_empty() else 0
+		if closed >= 4:
+			break
+		await wait(0.1)
 	check(closed >= 4, "hardly a way round them (%d of 6 sides)" % closed)
 	(boss.get_shift_miners()[0] as Node).free()
 	await wait_physics(3)

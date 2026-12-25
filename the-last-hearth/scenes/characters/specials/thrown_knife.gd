@@ -1,12 +1,12 @@
 class_name ThrownKnife
 extends Node2D
-## The Kitchen Cleaver in flight (special "Ném Dao Rồi Gọi Về", C1). Flies straight, piercing every
-## creature once on the way out; stops on a wall or at max range, hangs for a moment, then flies back
-## to Maren cutting everything on the way back too. Knocks thrown rocks out of the air.
+## One of the small knives of the Kitchen Cleaver's special "Ba Lưỡi" (D2). Flies straight and stays in
+## the first creature, wall or bit of floor it reaches; called home it cuts everything on the way.
+## Knocks thrown rocks out of the air.
 
 signal caught
 
-enum Leg { OUT, HANG, BACK }
+enum Leg { OUT, STUCK, BACK }
 
 const WORLD_MASK: int = 1
 const HIT_RADIUS: float = 6.0
@@ -21,7 +21,10 @@ var leg: Leg = Leg.OUT
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 260.0
 var distance_left: float = 120.0
-var hang_time: float = 0.2
+## Seconds it waits where it is before coming home by itself.
+var life: float = 9.0
+## Five blades: what it is stuck in loses ash, a little every second.
+var bleeds: bool = false
 var damage: int = 1
 var backstab_bonus: int = 2
 var backstab_cone: float = 120.0
@@ -33,6 +36,9 @@ var total_backstabs: int = 0
 var _left: float = 0.0
 var _spin: float = 0.0
 var _area: Area2D = null
+var _body: Enemy = null
+var _offset: Vector2 = Vector2.ZERO
+var _bleed_left: float = 1.0
 
 
 func _ready() -> void:
@@ -53,27 +59,41 @@ func recall() -> void:
 		_start_back()
 
 
+## The creature it is stuck in, or null (freed ones included, BUG-002).
+func get_body() -> Enemy:
+	return _body if is_instance_valid(_body) and not _body.is_dead() else null
+
+
+func is_stuck() -> bool:
+	return leg == Leg.STUCK
+
+
 func _physics_process(delta: float) -> void:
-	_spin += delta * 20.0
+	if leg != Leg.STUCK:
+		_spin += delta * 24.0
 	queue_redraw()
-	special.shoot_down_projectiles(global_position, HIT_RADIUS + 3.0)
 	match leg:
 		Leg.OUT:
+			special.shoot_down_projectiles(global_position, HIT_RADIUS + 3.0)
 			_hit_overlaps(direction)
+			if not hit_this_leg.is_empty():
+				var body: Enemy = hit_this_leg[0].owner as Enemy
+				# A shell turns the point: the knife drops in front of it.
+				_stick(null if body != null and body.has_active_armor() else body)
+				return
 			var step: Vector2 = direction * minf(speed * delta, distance_left)
 			var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, global_position + step, WORLD_MASK)
 			if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
-				_start_hang()
+				_stick(null)
 				return
 			global_position += step
 			distance_left -= step.length()
 			if distance_left <= 0.0:
-				_start_hang()
-		Leg.HANG:
-			_left -= delta
-			if _left <= 0.0:
-				_start_back()
+				_stick(null)
+		Leg.STUCK:
+			_wait_stuck(delta)
 		Leg.BACK:
+			special.shoot_down_projectiles(global_position, HIT_RADIUS + 3.0)
 			_left += delta
 			if holder == null or not is_instance_valid(holder) or _left >= MAX_RETURN_TIME:
 				_catch()
@@ -83,12 +103,33 @@ func _physics_process(delta: float) -> void:
 			if to_holder.length() <= CATCH_DISTANCE + speed * delta:
 				_catch()
 				return
-			global_position += to_holder.normalized() * speed * delta
+			direction = to_holder.normalized()
+			global_position += direction * speed * delta
 
 
-func _start_hang() -> void:
-	leg = Leg.HANG
-	_left = hang_time
+func _stick(body: Enemy) -> void:
+	leg = Leg.STUCK
+	_left = 0.0
+	_body = body
+	if body != null:
+		_offset = global_position - body.global_position
+	else:
+		SkillFx.sparks(get_parent(), global_position, -direction, 4, 60.0)
+
+
+func _wait_stuck(delta: float) -> void:
+	_left += delta
+	var body: Enemy = get_body()
+	if body != null:
+		global_position = body.global_position + _offset
+		if bleeds:
+			_bleed_left -= delta
+			if _bleed_left <= 0.0:
+				_bleed_left += 1.0
+				special.hit_creature(body.get_hurtbox(), 1, global_position, 0.0)
+				SkillFx.ash_puff(get_parent(), global_position, 5.0, 5)
+	if _left >= life:
+		recall()
 
 
 func _start_back() -> void:
@@ -109,6 +150,10 @@ func _hit_overlaps(travel: Vector2) -> void:
 		if hit_this_leg.has(hurtbox):
 			continue
 		hit_this_leg.append(hurtbox)
+		if hurtbox.owner is Enemy and (hurtbox.owner as Enemy).has_active_armor():
+			EventBus.sfx_requested.emit(&"hit_cleaver_armored")
+			SkillFx.sparks(get_parent(), global_position, -travel, 5, 90.0)
+			continue
 		var backstab: bool = _is_backstab(hurtbox, travel)
 		if special.hit_creature(hurtbox, damage + (backstab_bonus if backstab else 0), global_position - travel * 4.0, 60.0, null, backstab):
 			total_hits += 1
@@ -125,6 +170,10 @@ func _is_backstab(hurtbox: HurtboxComponent, travel: Vector2) -> bool:
 
 
 func _draw() -> void:
-	var tip: Vector2 = Vector2.RIGHT.rotated(_spin) * 5.0
-	draw_line(-tip, tip, BLADE_COLOR, 2.0)
-	draw_circle(-tip, 1.5, Color(0.45, 0.3, 0.2))
+	draw_set_transform(Vector2.ZERO, _spin if leg != Leg.STUCK else direction.angle())
+	var blade: PackedVector2Array = [Vector2(7, 0), Vector2(1, -2.5), Vector2(-3, -2), Vector2(-3, 2), Vector2(1, 2)]
+	draw_colored_polygon(blade, WeaponBranchLook.tint(special.weapon.branch, BLADE_COLOR) if is_instance_valid(special) else BLADE_COLOR)
+	draw_line(Vector2(-3, 0), Vector2(-7, 0), Color(0.45, 0.3, 0.2), 2.0)
+	draw_set_transform(Vector2.ZERO)
+	if leg == Leg.BACK:
+		draw_line(Vector2.ZERO, -direction * 14.0, Color(BLADE_COLOR, 0.35), 2.0)

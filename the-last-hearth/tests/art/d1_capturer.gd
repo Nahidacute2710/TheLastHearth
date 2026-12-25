@@ -25,6 +25,12 @@ func _shots() -> Dictionary[String, Array]:
 			elif parts[0] == "boss":
 				# boss.<name>.<move>.<w = end of the wind-up | tenths of a second after the strike>
 				shots[shot] = [&"dungeon", 1, &"1-02", "mineboss %s %s %s" % [parts[1], parts[2], parts[3]]]
+			elif parts[0] == "blow":
+				# D2: blow.<weapon id>.<1-3 finisher | s special>.<branch | 0>.<tenths after the last press>
+				shots[shot] = [&"dungeon", 1, &"1-02", "blow %s %s %s %s" % [parts[1], parts[2], parts[3], parts[4]]]
+			elif parts[0] == "ending":
+				# D2: ending.<Mine boss>.<tenths after the last blow>
+				shots[shot] = [&"dungeon", 1, &"1-02", "ending %s %s" % [parts[1], parts[2]]]
 			elif parts[0] == "tavern":
 				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
 			elif parts[0] == "worker":
@@ -89,6 +95,10 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 			await _stage_fight(level, player as Player, entry[2], words[1])
 		"skill":
 			await _stage_skill(level, player as Player, entry[2], words)
+		"blow":
+			await _stage_blow(level, player as Player, entry[2], words)
+		"ending":
+			await _stage_ending(level, player as Player, entry[2], words)
 		"mineboss":
 			await _stage_boss(level, player as Player, entry[2], words)
 		"panel":
@@ -237,6 +247,84 @@ func _stage_skill(level: Node2D, player: Player, room: StringName, words: Packed
 	if words[1] == "gathered":
 		player.get_relight().start()
 	await _wait(float(words[3]) / 10.0)
+
+
+## D2: a finisher after its 1–3 blows, or the special with its second press, on three enemies.
+func _stage_blow(level: Node2D, player: Player, room: StringName, words: PackedStringArray) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.remove_from_group(&"enemies")
+		node.queue_free()
+	var weapon: WeaponData = load("res://data/items/%s.tres" % words[1])
+	_state.call(&"equip_weapon", weapon)
+	if words[3] != "0":
+		while int(_state.call(&"get_weapon_level", weapon.id)) < weapon.max_forge_level():
+			_state.call(&"upgrade_weapon", weapon, true)
+		_state.call(&"choose_forge_branch", weapon, StringName(words[3]))
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	_move(player, rect.get_center() + Vector2(-40, 16))
+	player.set_god_mode(true)
+	await _wait(0.5)
+	var near: float = 60.0 if words[2] == "s" else 28.0
+	for one: Array in [["hollow_miner", Vector2(near, -2)], ["coal_beetle", Vector2(near + 14.0, 26)], ["hollow_thrower", Vector2(near + 30.0, -20)]]:
+		var enemy: Enemy = _add(level, "res://scenes/enemies/%s.tscn" % one[0], player, one[1])
+		enemy.get_health().max_health = 80
+		enemy.get_health().current_health = 80
+		enemy.stun(20.0, true)
+	await _wait(0.2)
+	var attack: PlayerAttack = player.get_attack()
+	attack.aim_provider = func() -> Vector2: return attack.global_position + Vector2(100, 0)
+	if words[2] != "s":
+		attack.press_attack(Vector2.RIGHT)
+		attack.release_attack(Vector2.RIGHT)
+		for frame: int in 200:
+			if attack.get_step_index() == int(words[2]) - 1 and attack.get_phase() == PlayerAttack.Phase.RECOVERY:
+				break
+			if attack.get_phase() == PlayerAttack.Phase.RECOVERY:
+				attack.press_attack(Vector2.RIGHT)
+				attack.release_attack(Vector2.RIGHT)
+			await get_tree().physics_frame
+		attack.press_special(Vector2.RIGHT)
+		attack.release_special()
+	else:
+		attack.press_special(Vector2.RIGHT)
+		match weapon.special_id:
+			&"armor_break":
+				await _wait(0.6)
+				attack.press_special(Vector2.RIGHT)
+			&"knife_throw":
+				for i: int in 3:
+					attack.release_special()
+					await _wait(0.26)
+					attack.press_special(Vector2.RIGHT.rotated(0.25 * (i - 1)))
+				await _wait(0.3)
+			&"ground_slam":
+				await _wait(1.2)
+			&"axe_spin":
+				await _wait(0.7)
+		attack.release_special()
+	await _wait(float(words[4]) / 10.0)
+
+
+## D2: the last blow on a Mine boss and what follows (the kneeling ones are lit).
+func _stage_ending(level: Node2D, player: Player, room: StringName, words: PackedStringArray) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.remove_from_group(&"enemies")
+		node.queue_free()
+	var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", room))
+	_move(player, rect.get_center() + Vector2(-20, 16))
+	player.set_god_mode(true)
+	await _wait(0.4)
+	var boss: Enemy = (load("res://scenes/enemies/%s.tscn" % BOSSES[words[1]]) as PackedScene).instantiate() as Enemy
+	if boss is HollowForeman:
+		(boss as HollowForeman).arena = rect.grow(-17.0)
+	(level as Level).add_enemy(boss, player.global_position + Vector2(38, -6))
+	boss.set_target(player)
+	await _wait(0.4)
+	boss.get_health().take_damage(9999)
+	await _wait(1.4)
+	if boss.kneeling:
+		player.get_relight().start()
+	await _wait(float(words[2]) / 10.0)
 
 
 const BOSSES: Dictionary[String, String] = {

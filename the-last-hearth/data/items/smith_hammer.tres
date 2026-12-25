@@ -35,9 +35,9 @@ hit_radius = 2.0
 [sub_resource type="Resource" id="Step_1"]
 script = ExtResource("8_step")
 lunge = 8.0
-startup = 0.3
+startup = 0.22
 active = 0.12
-recovery = 0.4
+recovery = 0.3
 reach = 16.0
 hit_radius = 15.0
 damage_bonus = 0
@@ -132,15 +132,92 @@ lunge = 10.0
 crack = 14.0
 sfx = &"swing_heavy"
 
+[sub_resource type="Resource" id="Fin_1"]
+script = ExtResource("8_step")
+name_key = &"FIN_HAMMER_1"
+startup = 0.12
+active = 0.2
+recovery = 0.36
+reach = 12.0
+hit_radius = 16.0
+damage_bonus = -1
+knockback = 460.0
+arc_degrees = 60.0
+lunge = 44.0
+armored_flinch = 0.35
+crack = 14.0
+sfx = &"swing_heavy"
+
+[sub_resource type="Resource" id="Fin_2"]
+script = ExtResource("8_step")
+name_key = &"FIN_HAMMER_2"
+startup = 0.28
+active = 0.16
+recovery = 0.5
+reach = 0.0
+hit_radius = 33.0
+damage_bonus = 1
+knockback = 430.0
+arc_degrees = 360.0
+crack = 12.0
+trace = &"wind"
+sfx = &"swing_heavy"
+finisher = true
+
+[sub_resource type="Resource" id="Fin_3"]
+script = ExtResource("8_step")
+name_key = &"FIN_HAMMER_3"
+startup = 0.5
+active = 0.12
+recovery = 0.66
+reach = 18.0
+hit_radius = 14.0
+damage_bonus = 8
+knockback = 120.0
+arc_degrees = 60.0
+crack = 45.0
+armor_break = 3.0
+stun = 0.9
+trace = &"crack"
+sfx = &"swing_heavy"
+finisher = true
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("8_step")
+lunge = 8.0
+startup = 0.2
+active = 0.12
+recovery = 0.3
+reach = 16.0
+hit_radius = 15.0
+damage_bonus = 0
+knockback = 260.0
+arc_degrees = 140.0
+sfx = &"swing_heavy"
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("8_step")
+lunge = 11.0
+startup = 0.28
+active = 0.12
+recovery = 0.42
+reach = 16.0
+hit_radius = 17.0
+damage_bonus = 2
+knockback = 360.0
+arc_degrees = 140.0
+sfx = &"swing_heavy"
+finisher = true
+
 [resource]
 script = ExtResource("1_script")
 hit_sfx = &"hit_hammer"
 armored_hit_sfx = &"hit_hammer_armored"
 damage = 4
-hit_stop_time = 0.08
+hit_stop_time = 0.09
 swing_tint = Color(1, 0.7, 0.45, 1)
 swing_move_factor = 0.35
-chain_window = 0.0
+chain_window = 0.55
 charge_levels = PackedFloat32Array(0.5, 1, 1.6)
 charge_armor_break = PackedFloat32Array(0, 2, 3)
 charge_stun = PackedFloat32Array(0, 0, 1.5)
@@ -148,9 +225,9 @@ charge_steady_level = 3
 charge_move_factor = 0.35
 charge_auto_release = 2.4
 special_id = &"ground_slam"
-special_cooldown = 7.0
+special_cooldown = 5.0
 mining_damage = 3
-combo = Array[ExtResource("8_step")]([SubResource("Step_1")])
+combo = Array[ExtResource("8_step")]([SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
 charge_steps = Array[ExtResource("8_step")]([SubResource("Charge_1"), SubResource("Charge_2"), SubResource("Charge_3")])
 price = 150
 blueprint_flag = &"blueprint_smith_hammer"
@@ -165,3 +242,5 @@ upgrades = Array[ExtResource("9_upgrade")]([SubResource("Upgrade_1"), SubResourc
 dodge_step = SubResource("Open_Dodge")
 parry_step = SubResource("Open_Parry")
 swap_step = SubResource("Open_Swap")
+finishers = Array[ExtResource("8_step")]([SubResource("Fin_1"), SubResource("Fin_2"), SubResource("Fin_3")])
+branches = Array[StringName]([&"furnace_hammer", &"ringing_hammer"])

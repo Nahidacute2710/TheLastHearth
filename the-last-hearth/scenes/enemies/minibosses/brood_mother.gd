@@ -71,7 +71,7 @@ func _ready() -> void:
 		push_error("BroodMother needs MiniBossData.")
 		return
 	learned_to_brake = true
-	glint.position = Vector2(0.0, -26.0)
+	glint.position = Vector2(0.0, -17.0)
 	moves.breath = 0.85
 	_grow_legs()
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
@@ -465,7 +465,7 @@ func _draw() -> void:
 		return
 	# Four leg pips under her: full, cracked, broken.
 	for i: int in legs.size():
-		var at: Vector2 = Vector2(-13.0 + i * 7.0, 6.0)
+		var at: Vector2 = Vector2(-13.0 + i * 7.0, 14.0)
 		draw_rect(Rect2(at - Vector2.ONE, Vector2(7, 4)), Color(0.05, 0.05, 0.07, 0.8))
 		var part: float = float(legs[i]) / maxf(leg_health, 1.0)
 		draw_rect(Rect2(at, Vector2(5.0 * part, 2)), Color(0.95, 0.75, 0.4) if part > 0.5 else Color(0.95, 0.4, 0.2))

@@ -73,6 +73,9 @@ const SHATTER_GRACE: float = 0.3
 const OPENING_TIME: float = 2.0
 const OPENING_DAMAGE: float = 1.2
 ## D2 (§8.2): the farewell of a relit boss fades slowly.
+const DRAG_SPEED: float = 420.0
+const DRAG_TIME: float = 0.4
+const DRAG_STUN: float = 0.6
 const FAREWELL_FADE: float = 1.3
 const RELIT_WARMTH: int = 25
 const MEMORY_COLOR: Color = Color(1.0, 0.88, 0.62)
@@ -96,6 +99,8 @@ var _facing: Vector2 = Vector2.DOWN
 var _armor_broken_left: float = 0.0
 ## Seconds left of a forced STUNNED / flinch (HURT) pause from HitEffects.
 var _hold_left: float = 0.0
+var _drag_left: float = 0.0
+var _drag_point: Vector2 = Vector2.ZERO
 ## Stun of the hit being handled, applied after `hurt` so the stunning hit itself is not multiplied.
 var _pending_stun: float = 0.0
 var _pending_flinch: float = 0.0
@@ -404,6 +409,15 @@ func stun(seconds: float, force: bool = false) -> void:
 	_hold_left = seconds
 
 
+## D2 (anchor pickaxe): dragged along the floor to `point`, then off balance for a moment.
+func yank_to(point: Vector2) -> void:
+	if state == State.DEAD or is_big():
+		return
+	stun(DRAG_STUN, true)
+	_drag_point = point
+	_drag_left = DRAG_TIME
+
+
 ## D1: Maren turned its blow. The attack ends and it is off balance for `seconds`, armour or not
 ## (stun-immune bosses recover twice as fast). Sub-classes answer in their own way.
 func on_parried(_by: Player, crack_amount: float, seconds: float) -> void:
@@ -642,6 +656,13 @@ func _physics_process(delta: float) -> void:
 		_update_facing()
 		_update_tint()
 		return
+	if _drag_left > 0.0:
+		_drag_left -= delta
+		var gap: Vector2 = _drag_point - global_position
+		if gap.length() > 4.0:
+			move_and_collide(gap.limit_length(DRAG_SPEED * delta))
+		else:
+			_drag_left = 0.0
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		velocity = velocity.move_toward(Vector2.ZERO, data.knockback_friction * delta)

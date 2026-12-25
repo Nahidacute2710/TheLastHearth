@@ -1,50 +1,54 @@
 extends WeaponSpecial
-## Smith's Hammer special "Nện Đất" (C1): raise the hammer (red circle on the ground), slam: a
-## shockwave ring grows around Maren, damages and pushes every enemy out and knocks rocks out of
-## the air. Hits do not interrupt her during wind-up and slam (she still loses health). No armor break.
-## Values 🧪 (docs/redesign/WEAPONS.md §3.3).
+## Smith's Hammer special "Nện Đất" (D2, COMBAT_V2.md §8.5): hold to gather, release: the floor splits
+## and a crack runs straight ahead, coal bursting out of it; the longer the hold, the farther and the
+## hotter. Hits do not interrupt her. Branches: furnace_hammer leaves the crack burning, ringing_hammer
+## sends the crack a second time, weaker. Values 🧪.
 
-const WINDUP: float = 0.5
-const WAVE_TIME: float = 0.25
-const RECOVERY: float = 0.35
-const RADIUS: float = 48.0
-const DAMAGE: int = 3
-const KNOCKBACK: float = 320.0
-const WINDUP_MOVE_FACTOR: float = 0.2
-const ZONE_COLOR: Color = Color(0.9, 0.2, 0.15)
-const WAVE_COLOR: Color = Color(1.0, 0.75, 0.4)
-## VFX batch: screen shake (0..1) when the hammer hits the floor.
+const LEVEL_TIMES: PackedFloat32Array = [0.28, 0.7, 1.15]
+const AUTO_RELEASE: float = 1.8
+const LENGTHS: PackedFloat32Array = [70.0, 110.0, 150.0]
+const DAMAGES: PackedInt32Array = [4, 6, 8]
+const HALF_WIDTHS: PackedFloat32Array = [11.0, 13.0, 16.0]
+const BURNS: PackedFloat32Array = [0.0, 1.5, 3.0]
+const SLAM_TIME: float = 0.12
+const RECOVERY: float = 0.38
+const KNOCKBACK: float = 190.0
+const CHARGE_MOVE_FACTOR: float = 0.3
+const LINE_COLOR: Color = Color(1.0, 0.7, 0.4)
 const SHAKE: float = 1.0
 
-enum Stage { IDLE, WINDUP, WAVE, RECOVERY }
+enum Stage { IDLE, CHARGE, SLAM, RECOVERY }
 
 var stage: Stage = Stage.IDLE
-## Enemies hit by the current wave (tests).
-var hit_this_slam: Array[HurtboxComponent] = []
-var rocks_shot_down: int = 0
+## 0..2, what the last slam was.
+var last_level: int = 0
+var last_line: CrackLine = null
 
-var _left: float = 0.0
-var _area: Area2D = null
-var _shape: CircleShape2D = null
-
-
-func _ready() -> void:
-	_area = make_area(1.0)
-	_area.monitoring = false
-	_shape = (_area.get_child(0) as CollisionShape2D).shape as CircleShape2D
-	add_child(_area)
+var _time: float = 0.0
+var _released: bool = false
 
 
 func press(_direction: Vector2) -> bool:
 	if stage != Stage.IDLE or cooldown_left > 0.0:
 		return false
-	stage = Stage.WINDUP
-	_left = WINDUP
-	hit_this_slam.clear()
-	rocks_shot_down = 0
+	stage = Stage.CHARGE
+	_time = 0.0
+	_released = false
 	EventBus.sfx_requested.emit(&"ground_slam_windup")
 	queue_redraw()
 	return true
+
+
+func release() -> void:
+	_released = true
+
+
+func level() -> int:
+	var reached: int = 0
+	for i: int in LEVEL_TIMES.size():
+		if _time >= LEVEL_TIMES[i]:
+			reached = i
+	return reached
 
 
 func is_busy() -> bool:
@@ -52,73 +56,83 @@ func is_busy() -> bool:
 
 
 func is_uninterruptible() -> bool:
-	return stage == Stage.WINDUP or stage == Stage.WAVE
+	return stage == Stage.CHARGE or stage == Stage.SLAM
 
 
 func move_factor() -> float:
-	return WINDUP_MOVE_FACTOR if stage == Stage.WINDUP else (0.0 if stage == Stage.WAVE else 1.0)
-
-
-
-func get_wave_radius() -> float:
-	return _shape.radius if stage == Stage.WAVE else 0.0
+	return CHARGE_MOVE_FACTOR if stage == Stage.CHARGE else (0.0 if stage != Stage.IDLE else 1.0)
 
 
 func cancel() -> void:
 	stage = Stage.IDLE
-	_area.set_deferred(&"monitoring", false)
 	queue_redraw()
 
 
 func _tick(delta: float) -> void:
 	if stage == Stage.IDLE:
 		return
-	_left -= delta
+	var before: int = level()
+	_time += delta
 	queue_redraw()
-	if stage == Stage.WAVE:
-		var progress: float = clampf(1.0 - _left / WAVE_TIME, 0.0, 1.0)
-		_shape.radius = maxf(RADIUS * progress, 4.0)
-		_hit_wave()
-	if _left > 0.0:
-		return
 	match stage:
-		Stage.WINDUP:
-			stage = Stage.WAVE
-			_left = WAVE_TIME
-			_shape.radius = 4.0
-			_area.monitoring = true
-			cooldown_left = weapon.special_cooldown
-			EventBus.sfx_requested.emit(&"ground_slam")
-			EventBus.screen_shake_requested.emit(SHAKE)
-			Vfx.heavy_hit_sound()
-		Stage.WAVE:
-			_shape.radius = RADIUS
-			_hit_wave()
-			if GameState.blessings.leaves_hot_ring():
-				BlessingZone.spawn(_area.global_position, 32.0, 2.0, 1, 0.0, attack.owner as Node2D)
-			_area.set_deferred(&"monitoring", false)
-			stage = Stage.RECOVERY
-			_left = RECOVERY
+		Stage.CHARGE:
+			attack.rotation = attack._aim_direction().angle()
+			if level() > before:
+				EventBus.sfx_requested.emit(&"charge_up")
+			if (_released and _time >= LEVEL_TIMES[0]) or _time >= AUTO_RELEASE:
+				_slam()
+		Stage.SLAM:
+			if _time >= SLAM_TIME:
+				stage = Stage.RECOVERY
+				_time = 0.0
 		Stage.RECOVERY:
-			stage = Stage.IDLE
+			if _time >= RECOVERY:
+				stage = Stage.IDLE
 
 
-func _hit_wave() -> void:
-	var center: Vector2 = global_position
-	rocks_shot_down += shoot_down_projectiles(center, _shape.radius)
-	for hurtbox: HurtboxComponent in creatures_in(_area):
-		if hit_this_slam.has(hurtbox):
-			continue
-		hit_this_slam.append(hurtbox)
-		hit_creature(hurtbox, DAMAGE + GameState.get_food_damage_bonus(), center, KNOCKBACK)
+func _slam() -> void:
+	last_level = level()
+	stage = Stage.SLAM
+	_time = 0.0
+	cooldown_left = weapon.special_cooldown
+	EventBus.sfx_requested.emit(&"ground_slam")
+	EventBus.screen_shake_requested.emit(SHAKE * (0.5 + 0.25 * last_level))
+	Vfx.heavy_hit_sound()
+	shoot_down_projectiles(global_position, 30.0)
+	last_line = _run(1.0, 0.0)
+	if weapon.branch == &"ringing_hammer":
+		_run(0.5, PlayerAttack.AFTERSHOCK_DELAY)
+	if GameState.blessings.leaves_hot_ring():
+		BlessingZone.spawn(attack.global_position + Vector2.RIGHT.rotated(attack.rotation) * 20.0, 32.0, 2.0, 1, 0.0, attack.owner as Node2D)
 
 
-## Drawn in the pivot's space; circles need no rotation.
+func _run(share: float, delay: float) -> CrackLine:
+	var world: Node = SceneRouter.get_current_level()
+	if world == null:
+		return null
+	var line: CrackLine = CrackLine.new()
+	line.special = self
+	line.direction = Vector2.RIGHT.rotated(attack.rotation)
+	line.length = LENGTHS[last_level]
+	line.half_width = HALF_WIDTHS[last_level]
+	line.damage = maxi(roundi((DAMAGES[last_level] + weapon.damage - 4 + GameState.get_food_damage_bonus()) * share), 1)
+	line.burn = BURNS[last_level]
+	line.fires = weapon.branch == &"furnace_hammer"
+	line.delay = delay
+	world.add_child(line)
+	line.global_position = attack.global_position + Vector2(0, 6)
+	return line
+
+
+## The path the crack will take, longer as she gathers (in the pivot's turned space).
 func _draw() -> void:
-	match stage:
-		Stage.WINDUP:
-			var progress: float = clampf(1.0 - _left / WINDUP, 0.0, 1.0)
-			draw_circle(Vector2.ZERO, RADIUS, Color(ZONE_COLOR, 0.12 + 0.18 * progress))
-			draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 32, Color(ZONE_COLOR, 0.8), 1.0)
-		Stage.WAVE:
-			draw_arc(Vector2.ZERO, _shape.radius, 0.0, TAU, 32, WAVE_COLOR, 3.0)
+	if stage != Stage.CHARGE:
+		return
+	var now: int = level()
+	var reach: float = LENGTHS[now]
+	var wide: float = HALF_WIDTHS[now]
+	draw_rect(Rect2(0, -wide, reach, wide * 2.0), Color(LINE_COLOR, 0.1))
+	for i: int in int(reach / 12.0):
+		draw_line(Vector2(i * 12.0, 0), Vector2(i * 12.0 + 7.0, sin(i * 2.0 + _time * 14.0) * 2.0), Color(LINE_COLOR, 0.75), 1.0)
+	for i: int in now + 1:
+		draw_circle(Vector2(-6.0, -4.0 + i * 4.0), 1.5, Color(1.0, 0.85, 0.5))

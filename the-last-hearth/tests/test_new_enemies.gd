@@ -172,7 +172,7 @@ func test_beetle_charges_into_the_wall_and_is_stunned() -> void:
 	var stunned: bool = false
 	for i: int in 300:
 		await tree.physics_frame
-		saw_line = saw_line or (beetle.get_node("%ChargeLine") as Line2D).visible
+		saw_line = saw_line or (beetle as Enemy).moves.telegraph.is_showing()
 		if beetle.call("is_stunned"):
 			stunned = true
 			break

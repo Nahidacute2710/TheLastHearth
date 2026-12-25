@@ -44,6 +44,8 @@ var _cooldown_total: Dictionary[int, float] = {}
 var _flash_left: Dictionary[int, float] = {}
 ## Last drawn special cooldown (0..1), polled from the player's weapon special.
 var _special_ratio: float = 0.0
+## D2: which finisher the special button would give now (0 = the special).
+var finisher: int = 0
 var _has_special: bool = false
 var _special_id: StringName = &""
 var _frozen_left: float = 0.0
@@ -127,14 +129,17 @@ func get_special_state() -> Dictionary:
 
 func _poll_special() -> bool:
 	var special: WeaponSpecial = null
+	var ready_finisher: int = 0
 	if visible:
 		var level: Level = SceneRouter.get_current_level()
 		var player: Player = level.get_player() if level != null else null
 		special = player.get_attack().get_special() if player != null else null
+		ready_finisher = player.get_attack().finisher_ready() if player != null else 0
 	var ratio: float = special.get_cooldown_ratio() if special != null else 0.0
 	var weapon: WeaponData = GameState.get_active_weapon()
 	var id: StringName = weapon.special_id if special != null and weapon != null else &""
-	var changed: bool = (special != null) != _has_special or id != _special_id or not is_equal_approx(ratio, _special_ratio)
+	var changed: bool = (special != null) != _has_special or id != _special_id or not is_equal_approx(ratio, _special_ratio) or ready_finisher != finisher
+	finisher = ready_finisher
 	_special_id = id
 	_has_special = special != null
 	_special_ratio = ratio
@@ -189,7 +194,7 @@ func _draw() -> void:
 			_draw_slot(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), slot, skill)
 			index += 1
 	if GameState.second_weapon != null:
-		_draw_item_slot(index, GameState.second_weapon.icon, &"swap_weapon", "")
+		_draw_item_slot(index, WeaponBranchLook.icon(GameState.second_weapon), &"swap_weapon", "")
 		index += 1
 	if not GameState.lunchbox.is_empty():
 		_draw_item_slot(index, GameState.lunchbox[0].icon, &"lunch", "×%d" % GameState.lunchbox.size())
@@ -300,6 +305,10 @@ func _draw_special(at: Vector2) -> void:
 		draw_rect(Rect2(rect.get_center() - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), SPECIAL_COLOR)
 	if _special_ratio > 0.0:
 		draw_rect(Rect2(at, Vector2(SLOT_SIZE, SLOT_SIZE * _special_ratio)), COOLDOWN_SHADE)
+	# D2: mid-combo the button gives finisher 1, 2 or 3: as many bright pips on the slot.
+	for i: int in finisher:
+		draw_rect(Rect2(at + Vector2(2.0 + i * 6.0, 1.0), Vector2(5.0, 4.0)), OUTLINE_COLOR)
+		draw_rect(Rect2(at + Vector2(3.0 + i * 6.0, 2.0), Vector2(3.0, 2.0)), Color(1.0, 0.85, 0.4))
 	_draw_label(key_rect(at), InputGlyphs.short_label(&"special"))
 
 
