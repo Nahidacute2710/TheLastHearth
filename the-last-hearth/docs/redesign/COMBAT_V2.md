@@ -267,28 +267,7 @@ Bot kiểu thường, giây trung bình để hạ cả nhóm. Đậm là nhanh 
 | Búa | 7,4 | 6,4 | 6,8 | 6,2 | 9,3 | 5,1 | 7,1 | **12,0** |
 | Rìu | 5,1 | **3,1** | 4,3 | 7,1 | 5,1 | 4,6 | 5,0 | 16,9 |
 
-Không vũ khí nào nhanh nhất quá nửa số loại quái.
-
-### 8.8 Hình báo đòn
-1. Mọi hình báo thuộc về **một chiêu**; chiêu xong, bị ngắt, đổi pha, chết thì tắt. Việc tắt nằm ở một chỗ chung (`Enemy._clear_warnings()`), không phó cho từng chiêu.
-2. Tâm và tầm của hình báo lấy từ **đúng vùng gây sát thương**.
-3. Mỗi loại chiêu một hình: vệt đất chạy (đào hầm), bóng lớn dần (rơi), quạt (phun), làn (húc), vòng quanh thân (quét chân).
-4. `tests/test_warnings.gd` rà mọi quái và boss: không còn hình báo nào khi không có chiêu.
-
-### 8.9 Máu trùm sau khi đo 🧪
-Mỏ: Đốc Công Xích 255, Kẻ Phá Đá Rỗng 285, Bọ Mẹ Than 350, Quản Đốc Rỗng 820. Rừng: Sói Đầu Đàn 280, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 360, Mẹ Đốm Tro 260, Lão Gạc Tro 680.
-
-### 8.10 Vũ khí với từng nhóm quái
-Bot kiểu thường, giây trung bình để hạ cả nhóm. Đậm là nhanh nhất.
-
-| | Thợ mỏ | Dơi | Ném đá | Bọ giáp | Sói | Gốc rễ | Đốm tro | Hỗn hợp |
-|---|---|---|---|---|---|---|---|---|
-| Dao | **4,1** | 4,4 | **3,1** | 5,2 | **2,7** | 6,2 | 2,3 | 11,7 |
-| Cuốc | 4,3 | 3,7 | 5,9 | 4,3 | 3,2 | **4,0** | **2,1** | 11,9 |
-| Búa | 5,7 | 5,6 | 5,0 | **4,1** | 4,3 | 6,2 | 2,4 | **11,6** |
-| Rìu | 4,8 | **3,0** | 4,8 | 6,0 | 3,5 | 5,7 | 2,5 | 13,7 |
-
-Mỗi vũ khí nhanh nhất ở ít nhất một nhóm. Dao mạnh nhất với quái mềm và yếu nhất với Bọ giáp; Búa chậm khi đánh lẻ nhưng nhanh nhất với nhóm đông lẫn lộn. Đo trên bản gần cuối lô, 3 seed × 2 lượt.
+Dao nhanh nhất ở 4 nhóm và ngang Cuốc ở nhóm thợ mỏ, nhưng chậm nhất với Bọ giáp. Mỗi vũ khí nhanh nhất ở ít nhất một nhóm. Đo 3 seed × 2 lượt.
 
 ## Lịch sử thay đổi
 | Ngày | Phiên bản | Nội dung |
