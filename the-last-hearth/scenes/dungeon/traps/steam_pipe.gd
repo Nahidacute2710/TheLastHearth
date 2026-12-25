@@ -73,11 +73,35 @@ func _tick(delta: float) -> void:
 
 
 func _draw() -> void:
+	if look == &"bellows":
+		_draw_bellows()
+	else:
+		_draw_pipe()
+	_draw_jet()
+
+
+## D3: the mouth of a bellows in the floor: leather, an iron grate, fire far below.
+func _draw_bellows() -> void:
+	draw_circle(Vector2(0, 2), 13.0, Color("16121c"))
+	draw_circle(Vector2.ZERO, 12.0, Color("5a3626"))
+	draw_circle(Vector2.ZERO, 9.0, Color("20141a"))
+	draw_circle(Vector2.ZERO, 7.5, Color("ff7a3a") if is_ready() else Color("6a2a22"))
+	for i: int in 3:
+		draw_line(Vector2(-8, -4 + i * 4), Vector2(8, -4 + i * 4), Color("262a36"), 2.0)
+	draw_line(way * 11.0, way * 18.0 + way.orthogonal() * 4.0, Color("d8a24a"), 1.0)
+	draw_line(way * 18.0 + way.orthogonal() * 4.0, way * 18.0 - way.orthogonal() * 4.0, Color("d8a24a"), 1.0)
+	draw_line(way * 18.0 - way.orthogonal() * 4.0, way * 11.0, Color("d8a24a"), 1.0)
+
+
+func _draw_pipe() -> void:
 	draw_rect(Rect2(-5, -18, 10, 16), Color("5c6675"))
 	draw_rect(Rect2(-5, -18, 3, 16), Color("9aa3ad"))
 	draw_rect(Rect2(-7, -6, 14, 5), Color("6e4a30"))
 	draw_circle(Vector2(0, -20), 4.0, Color("c03a3a") if is_ready() else Color("5b3b26"))
 	draw_circle(Vector2(0, -20), 1.5, Color("20141a"))
+
+
+func _draw_jet() -> void:
 	var side: Vector2 = way.orthogonal() * HALF_WIDTH
 	if _warning_left >= 0.0:
 		draw_colored_polygon(PackedVector2Array([side * 0.4, way * LENGTH + side, way * LENGTH - side, -side * 0.4]), Color(1, 1, 1, 0.14))

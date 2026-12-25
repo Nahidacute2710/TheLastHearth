@@ -1,14 +1,18 @@
 class_name VaelRuins
 extends FixedDungeon
-## Vael Ruins (C6, docs/redesign/RUINS_DESIGN.md): the old capital in three fixed, hand-made floors
-## read from FloorData (rooms written by tools/gen_ruins_floors.py): the Procession Road, the Hall
-## of the Hearthkeepers and the Unfading Temple. Procession Lamps take the place of lifts. The
-## Hollow Celebrant waits in T3-11; behind him the Root Coal Road ends at a warm wall. Full build only.
+## Vael Ruins (D3, docs/redesign/RUINS_ROOMS.md): the old capital in five fixed floors of one-screen
+## rooms read from FloorData (tools/ruins/rooms.py, tools/gen_ruins_floors.py), painted by
+## tools/pixel_art/paint_ruins_rooms.py and built like the Mine and the Forest: the Procession Road,
+## Ash Street, the Hall of the Hearthkeepers, the Store of Names, the Unfading Temple. Procession Lamps
+## take the place of lifts. The Hollow Celebrant waits in V5-13; behind him the Root Coal Road ends at
+## a warm wall. Full build only.
 
 const FLOORS: Array[FloorData] = [
 	preload("res://data/floors/ruins_floor_1.tres"),
 	preload("res://data/floors/ruins_floor_2.tres"),
 	preload("res://data/floors/ruins_floor_3.tres"),
+	preload("res://data/floors/ruins_floor_4.tres"),
+	preload("res://data/floors/ruins_floor_5.tres"),
 ]
 const VARIANT_SCENES: Dictionary[String, String] = {
 	"procession": "res://scenes/enemies/ruins/hollow_procession.tscn",
@@ -17,12 +21,18 @@ const VARIANT_SCENES: Dictionary[String, String] = {
 }
 const ARRIVAL_FLAG: StringName = &"hint_ruins_arrival"
 const TEXT_TIME: float = 4.0
+## Where the road from the tavern comes in, in pixels of the entrance room of floor 1.
+const ROAD_SPOT: Vector2 = Vector2(64, 184)
+const SHUTTER_ART: String = "res://assets/environments/ruins/env_ruins_shutter_%d.png"
+const SHUTTER_ART_SIDE: String = "res://assets/environments/ruins/env_ruins_shutter_side_%d.png"
 
 ## Variant seed of the next Ruins (0 = from the day). Read and cleared when a floor is built.
 static var next_seed: int = 0
 static var last_seed: int = 0
-## Debug (Alt+3): the next Ruins are floor 3 with Maren before the boss door.
+## Debug (Alt+3): the next Ruins are the last floor with Maren before the boss door.
 static var start_at_boss_gate: bool = false
+
+var room_art: MineRoomArt = null
 
 
 func _init() -> void:
@@ -32,6 +42,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
+	_add_room_view()
+	var before: Array[int] = [-1]
+	room_view.room_changed.connect(func(index: int) -> void:
+		room_art.show_lights(index, before[0])
+		before[0] = index)
 	if floor_number == 1 and not GameState.has_flag(ARRIVAL_FLAG):
 		GameState.set_flag(ARRIVAL_FLAG)
 		get_tree().create_timer(1.0, false).timeout.connect(_say_arrival)
@@ -48,24 +63,31 @@ func _ambient_place() -> AmbientFx.Place:
 
 func _add_ambient() -> void:
 	super._add_ambient()
-	var busy: Array[Vector2] = []
-	for child: Node in _entities.get_children():
-		if child is Node2D:
-			busy.append((child as Node2D).position)
-	var dressing: RuinsDressing = RuinsDressing.new()
-	dressing.setup(_floor, get_walls(), rooms, busy, floor_number)
-	add_child(dressing)
-	# Over the floor tiles, under every entity.
-	move_child(dressing, get_walls().get_index() + 1)
+	room_art = MineRoomArt.new()
+	room_art.setup(self, floor_number, "ruins")
+	add_child(room_art)
 
 
-## C6.6 (bot): the Ruins' props stand in the middle of rooms and streets, so whoever walks here has
-## to go round them (guards got caught on an altar). Gates and obstacles come from the base.
+func _place_spawns() -> void:
+	super._place_spawns()
+	_place_screen_spawns(ROAD_SPOT)
+
+
+func _workers() -> Array[WorkerData]:
+	return WorkerDb.all()
+
+
+func shutter_art() -> PackedStringArray:
+	return [SHUTTER_ART % floor_number, SHUTTER_ART_SIDE % floor_number]
+
+
+## C6.6 (bot): what stands in the middle of rooms and streets is walked round. Gates and obstacles
+## come from the base, pits and traps from the rooms.
 func _nav_obstacles() -> Array[PackedVector2Array]:
-	var outlines: Array[PackedVector2Array] = super()
+	var outlines: Array[PackedVector2Array] = super() + _trap_outlines()
 	for shape: Node in _entities.find_children("*", "CollisionShape2D", true, false):
 		var body: StaticBody2D = shape.get_parent() as StaticBody2D
-		if body == null or body is FloorGate or body is SkillObstacle or not body.collision_layer & 1:
+		if body == null or body is FloorGate or body is SkillObstacle or body is RoomPit or not body.collision_layer & 1:
 			continue
 		var rect: RectangleShape2D = (shape as CollisionShape2D).shape as RectangleShape2D
 		if rect == null or (shape as CollisionShape2D).disabled:

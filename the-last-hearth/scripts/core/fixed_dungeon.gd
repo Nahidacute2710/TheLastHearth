@@ -202,6 +202,11 @@ func _add_room_view() -> void:
 	add_child(room_lock)
 
 
+## Pictures of what shuts its doorways: [front, side], empty = the usual ones.
+func shutter_art() -> PackedStringArray:
+	return []
+
+
 func has_room_view() -> bool:
 	return room_view != null
 
@@ -341,7 +346,7 @@ func _place_screen_spawns(door: Vector2) -> void:
 			continue
 		if child is MineStairs and not (child as MineStairs).going_down:
 			entrance = (child as Node2D).position + Vector2(28, 0)
-		elif (child is LiftStation or child is CampfireStation) and not _asked_station:
+		elif (child is LiftStation or child is CampfireStation or child is ProcessionLamp) and not _asked_station:
 			_set_spawn(SPAWN_LIFT, (child as Node2D).position + STATION_STEP)
 	_set_spawn(SPAWN_ENTRANCE, entrance)
 	_set_spawn(DEFAULT_SPAWN, entrance)

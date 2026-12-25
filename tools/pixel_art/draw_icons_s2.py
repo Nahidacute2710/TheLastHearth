@@ -209,7 +209,72 @@ def smoked_wolf_stew():
     return done(c)
 
 
+# --- Ruins (D3) -----------------------------------------------------------------------------------
+def ash_rye():
+    c = icon()
+    for x0, y0, x1, y1 in ((8, 14, 4, 3), (8, 14, 8, 2), (8, 14, 12, 4)):  # three grey-gold ears
+        c.line(x0, y0, x1, y1, P.WOOD_LIGHT)
+    for x, y in ((3, 3), (4, 5), (5, 7), (8, 2), (8, 4), (8, 6), (12, 4), (11, 6), (10, 8)):
+        c.rect(x, y, 2, 1, P.SKIN_LIGHT)
+        c.set(x, y + 1, P.ASH_LIGHT)
+    c.rect(6, 11, 5, 2, P.DANGER)                 # tied with a strip of festival cloth
+    return done(c)
+
+
+def temple_honey():
+    c = icon()
+    c.rect(4, 6, 9, 8, P.FIRE_ORANGE)                  # squat jar
+    c.rect(5, 6, 3, 8, P.FIRE_YELLOW)
+    c.rect(6, 7, 1, 4, P.ASH_WHITE)
+    c.rect(4, 12, 9, 2, P.WOOD_LIGHT)
+    c.rect(3, 4, 11, 2, P.ASH_LIGHT)                 # waxed cloth lid
+    c.rect(4, 3, 9, 1, P.ASH_WHITE)
+    c.set(12, 6, P.FIRE_YELLOW)
+    c.rect(12, 7, 1, 3, P.FIRE_YELLOW)               # one slow drop
+    return done(c)
+
+
+def lantern_bread():
+    c = icon()
+    c.ellipse(8, 9, 6, 5, P.WOOD_LIGHT)              # round loaf, a lantern cut into its crust
+    c.ellipse(7, 7.5, 4.5, 3, P.SKIN_LIGHT)
+    c.rect(6, 6, 5, 6, P.WOOD_DARK)
+    c.rect(7, 7, 3, 4, P.FIRE_YELLOW)
+    c.set(8, 8, P.ASH_WHITE)
+    c.set(8, 5, P.WOOD_DARK)
+    steam(c, (4, 11), 1)
+    return done(c)
+
+
+def honey_wine():
+    c = icon()
+    c.poly([(3, 4), (13, 4), (11, 12), (5, 12)], P.FIRE_ORANGE)  # wide temple cup, gold inside
+    c.rect(3, 4, 11, 2, P.FIRE_YELLOW)
+    c.rect(5, 4, 4, 1, P.ASH_WHITE)
+    c.line(4, 7, 6, 11, P.FIRE_YELLOW)
+    c.rect(7, 12, 3, 2, P.STONE_COLD)
+    c.rect(5, 14, 7, 1, P.ASH_LIGHT)
+    steam(c, (6, 10), 1)
+    return done(c)
+
+
+def name_soup():
+    c = icon()
+    bowl(c, P.FIRE_ORANGE, P.FIRE_YELLOW)
+    for x, y in ((4, 8), (6, 9), (8, 8), (10, 9), (11, 8)):  # little letters of dough
+        c.set(x, y, P.ASH_WHITE)
+    c.set(6, 8, P.ASH_WHITE)
+    c.set(9, 9, P.ASH_WHITE)
+    steam(c, (5, 10), 3)
+    return done(c)
+
+
 ICONS = {
+    "ash_rye": ash_rye,
+    "temple_honey": temple_honey,
+    "lantern_bread": lantern_bread,
+    "honey_wine": honey_wine,
+    "name_soup": name_soup,
     "mushroom_stew": mushroom_stew,
     "glow_moss_tea": glow_moss_tea,
     "moss_cake": moss_cake,

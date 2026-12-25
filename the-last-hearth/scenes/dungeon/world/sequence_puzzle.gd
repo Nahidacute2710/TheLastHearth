@@ -5,11 +5,13 @@ extends Node2D
 ## forest lanterns of R1-04 (C5.1: light them in the order of Ysolde's carved notches; the lantern
 ## with a scratched cross instead of her mark lets the wolves out).
 ## D2: COUNT plates of R2-04 carry one to four notches (the child counting lamps along the road).
+## D3: WINDOWS, the door lamps of four homes in V2-04 (in the order the street went dark that night),
+## and BOOKS, the four chronicles of V4-04 (in the order things happened).
 ## Parts are built in code at `part_offsets`, each showing `part_symbols[i]`; using them in the
 ## order of `solution` (symbols) solves it for good: `flag_id` set, `reward_flag` (a key) given.
 ## A wrong part resets every part; a `trap_symbol` part also lets `trap_scene` out (×trap_count).
 
-enum Mode { LAMPS, PLATES, LANTERNS, COUNT }
+enum Mode { LAMPS, PLATES, LANTERNS, COUNT, WINDOWS, BOOKS }
 
 signal solved
 
@@ -44,7 +46,9 @@ func _ready() -> void:
 	for i: int in part_offsets.size():
 		_lit.append(false)
 		if mode != Mode.PLATES and mode != Mode.COUNT:
-			var area: Interactable = WorldProp.make_interactable(self, 14.0, &"PROMPT_LIGHT_LAMP")
+			# Whose lamp, which book: the prompt itself says it.
+			var named: bool = mode >= Mode.WINDOWS and part_symbols[i] < symbol_keys.size()
+			var area: Interactable = WorldProp.make_interactable(self, 16.0, StringName(symbol_keys[part_symbols[i]]) if named else &"PROMPT_LIGHT_LAMP")
 			area.position = part_offsets[i]
 			area.interacted.connect(func(_actor: Node2D) -> void: use_part(i))
 		else:
@@ -125,6 +129,14 @@ func _reset(trap: bool) -> void:
 func _draw() -> void:
 	if mode == Mode.LANTERNS:
 		_draw_lanterns()
+		return
+	if mode >= Mode.WINDOWS:
+		for i: int in part_offsets.size():
+			var lit_now: bool = is_solved() or _lit[i]
+			if mode == Mode.WINDOWS:
+				_draw_door_lamp(part_offsets[i], part_symbols[i], lit_now)
+			else:
+				_draw_chronicle(part_offsets[i], part_symbols[i], lit_now)
 		return
 	for i: int in part_offsets.size():
 		var at: Vector2 = part_offsets[i]
@@ -208,6 +220,51 @@ func _draw_lanterns() -> void:
 		_draw_star(mark + Vector2(-5, 0), 2.5, ink)
 		for n: int in symbol:
 			draw_line(mark + Vector2(n * 3, -3), mark + Vector2(n * 3, 3), ink, 1.0)
+
+
+## A lamp on its post and the sign that hangs from it: a boot, two dots (twins), a cat, nothing.
+func _draw_door_lamp(at: Vector2, symbol: int, on: bool) -> void:
+	if not ArtStyle.draw(self, "res://assets/environments/ruins/env_ruins_street_lamp_%s.png" % ("lit" if on else "dark"), at + Vector2(-14, -62)):
+		_draw_plain_lantern(at, on)
+	if on:
+		draw_circle(at + Vector2(0, -50), 16.0, Color(1.0, 0.7, 0.3, 0.16))
+	var sign_at: Vector2 = at + Vector2(12, -30)
+	draw_line(sign_at + Vector2(-11, -8), sign_at + Vector2(6, -8), Color("262a36"), 2.0)
+	draw_rect(Rect2(sign_at + Vector2(-7, -7), Vector2(14, 13)), Color("1c1622"))
+	draw_rect(Rect2(sign_at + Vector2(-6, -6), Vector2(12, 11)), Color("8a5a3c"))
+	var ink: Color = Color("f3ead2")
+	match symbol:
+		0:
+			draw_rect(Rect2(sign_at + Vector2(-2, -5), Vector2(3, 6)), ink)
+			draw_rect(Rect2(sign_at + Vector2(-2, 1), Vector2(6, 2)), ink)
+		1:
+			draw_circle(sign_at + Vector2(-2.5, -1), 2.0, ink)
+			draw_circle(sign_at + Vector2(2.5, -1), 2.0, ink)
+		2:
+			draw_circle(sign_at, 3.0, ink)
+			draw_colored_polygon(PackedVector2Array([sign_at + Vector2(-3, -1), sign_at + Vector2(-3, -5), sign_at + Vector2(0, -2)]), ink)
+			draw_colored_polygon(PackedVector2Array([sign_at + Vector2(3, -1), sign_at + Vector2(3, -5), sign_at + Vector2(0, -2)]), ink)
+
+
+## A chronicle on its stand, shut or open; ribbons on its back are not its number.
+func _draw_chronicle(at: Vector2, symbol: int, open_now: bool) -> void:
+	var cover: Color = [Color("7a2f36"), Color("3d5a80"), Color("4f6b3a"), Color("2a2433")][symbol % 4]
+	draw_circle(at + Vector2(0, 2), 11.0, Color(0, 0, 0, 0.35))
+	draw_rect(Rect2(at + Vector2(-4, -14), Vector2(8, 17)), Color("20141a"))
+	draw_rect(Rect2(at + Vector2(-3, -13), Vector2(6, 15)), Color("5a3626"))
+	draw_rect(Rect2(at + Vector2(-9, 0), Vector2(18, 4)), Color("5a3626"))
+	if open_now:
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-14, -22), at + Vector2(14, -22), at + Vector2(12, -12), at + Vector2(-12, -12)]), Color("20141a"))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-13, -21), at + Vector2(13, -21), at + Vector2(11, -13), at + Vector2(-11, -13)]), Color("f3ead2"))
+		draw_line(at + Vector2(0, -21), at + Vector2(0, -13), Color("9a8f7e"), 1.0)
+		for row: int in 3:
+			draw_line(at + Vector2(-9, -19 + row * 2), at + Vector2(-3, -19 + row * 2), Color("8fe8ff"), 1.0)
+			draw_line(at + Vector2(3, -19 + row * 2), at + Vector2(9, -19 + row * 2), Color("8fe8ff"), 1.0)
+		return
+	draw_rect(Rect2(at + Vector2(-10, -23), Vector2(20, 11)), Color("20141a"))
+	draw_rect(Rect2(at + Vector2(-9, -22), Vector2(18, 9)), cover)
+	draw_rect(Rect2(at + Vector2(-9, -14), Vector2(18, 1)), Color("f3ead2"))
+	draw_rect(Rect2(at + Vector2(-3, -19), Vector2(6, 3)), Color("d8a24a"))
 
 
 func _draw_plain_lantern(at: Vector2, on: bool) -> void:

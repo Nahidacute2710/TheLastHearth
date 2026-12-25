@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.15
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"hollow_watchman"
+name_key = &"ENEMY_HOLLOW_WATCHMAN_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 11
+move_speed = 32.0
+detection_radius = 150.0
+attack_range = 30.0
+windup_time = 0.6
+attack_recover_time = 0.7
+attack_damage = 1
+attack_knockback = 150.0
+warmth_on_kill = 5
+crack_capacity = 66.0
+shatter_time = 4.0
+body_height = 40.0
+hollow = true
+memory_lines = Array[StringName]([&"WATCHMAN_LINE_1", &"WATCHMAN_LINE_2", &"WATCHMAN_LINE_3", &"WATCHMAN_LINE_4"])
+lose_interest_radius = 240.0
+keep_distance = 0.0
+weak_to = Array[StringName]([&"woodcutter_axe"])

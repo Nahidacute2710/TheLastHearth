@@ -5,13 +5,16 @@ extends WorldProp
 ## lit; any other is lit by its first use (`flag_id`, kept for good) and then takes her home.
 
 ## Every lamp of the Ruins by depth: [flag, floor, room]. Kept here so the gate lamp knows where the
-## others stand without loading their floors (a test checks it against the floor data).
+## others stand without loading their floors (a test checks it against the floor data). D3: flags with a
+## t in them are lamps of the three old floors; whoever lit one finds it burning at the same place.
 const ROAD: Array[Array] = [
-	[&"", 1, &"T1-01"],
-	[&"lamp_t1_11", 1, &"T1-11"],
-	[&"lamp_t2_01", 2, &"T2-01"],
-	[&"lamp_t3_01", 3, &"T3-01"],
-	[&"lamp_t3_10", 3, &"T3-10"],
+	[&"", 1, &"V1-01"],
+	[&"lamp_t1_11", 1, &"V1-14"],
+	[&"lamp_v2_01", 2, &"V2-01"],
+	[&"lamp_t2_01", 3, &"V3-01"],
+	[&"lamp_v4_01", 4, &"V4-01"],
+	[&"lamp_t3_01", 5, &"V5-01"],
+	[&"lamp_t3_10", 5, &"V5-12"],
 ]
 const ART: String = "res://assets/environments/ruins/env_ruins_lamp_%s.png"
 

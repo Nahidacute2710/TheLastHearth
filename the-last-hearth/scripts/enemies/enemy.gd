@@ -207,6 +207,7 @@ func begin_move(move: EnemyMove) -> void:
 	_feint = move.feint
 	face(moves.aim)
 	_change_state(State.WINDUP)
+	_glint_done = move.harmless
 	# A feint keeps quiet; a move with its own sound (MoveRunner plays it) does not need this one.
 	if not move.feint and move.sfx == &"":
 		EventBus.sfx_requested.emit(data.windup_sfx)

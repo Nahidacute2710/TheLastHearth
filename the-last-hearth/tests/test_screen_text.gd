@@ -34,9 +34,9 @@ func _screen(node: Node2D, rect: Rect2) -> Rect2:
 
 
 func test_marens_line_is_on_the_bottom_band_clear_of_the_hud_and_of_everyone() -> void:
-	var room: Rect2 = await _hall(&"T1-12", 1)
-	# At the south wall: the place where a band at the bottom could cover her.
-	_put(player(), Vector2(room.get_center().x, room.end.y - 20.0))
+	var room: Rect2 = await _hall(&"V1-12", 1)
+	# At the south wall (three tiles thick since D3): the place where a band at the bottom could cover her.
+	_put(player(), Vector2(room.get_center().x, room.end.y - 52.0))
 	await wait_physics(10)
 	_band().clear()
 	EventBus.maren_spoke.emit(TranslationServer.translate(&"MAREN_HINT_NAMES"), 4.0)
@@ -65,7 +65,7 @@ func test_marens_line_is_on_the_bottom_band_clear_of_the_hud_and_of_everyone() -
 
 
 func test_prompts_stay_over_the_target_and_off_maren() -> void:
-	var room: Rect2 = await _hall(&"T1-12", 1)
+	var room: Rect2 = await _hall(&"V1-12", 1)
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()
@@ -108,7 +108,7 @@ func tr_vi(key: StringName) -> String:
 
 
 func test_the_celebrant_is_never_under_his_bar() -> void:
-	await _hall(&"T3-11", 3)
+	await _hall(&"V5-13", 5)
 	var boss: HollowCelebrant = null
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		if enemy is HollowCelebrant:
@@ -142,7 +142,7 @@ func test_the_celebrant_is_never_under_his_bar() -> void:
 
 ## D2: a freed creature's last words lay over the ones still standing next to it.
 func test_last_words_cover_nobody() -> void:
-	var room: Rect2 = await _hall(&"T1-12", 1)
+	var room: Rect2 = await _hall(&"V1-12", 1)
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.remove_from_group(&"enemies")
 		enemy.queue_free()

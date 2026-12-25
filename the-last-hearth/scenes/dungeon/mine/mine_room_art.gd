@@ -23,7 +23,7 @@ const ENERGY: Dictionary[String, float] = {"warm": 0.85, "cold": 0.6, "ember": 0
 ## Dust in the light, drops, embers: how the air of each kind of light moves.
 const MOTES: Dictionary[String, int] = {"day": 10, "ember": 9, "moss": 9, "soul": 8, "warm": 0, "cold": 5, "amber": 7, "moon": 10}
 
-## "mine" or "forest": the folder and the prefix of its pictures.
+## "mine", "forest" or "ruins": the folder and the prefix of its pictures.
 var area: String = "mine"
 
 var _level: RoomDungeon = null

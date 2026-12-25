@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MiniBossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mini_boss_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blind_librarian"
+name_key = &"MINIBOSS_BLIND_LIBRARIAN"
+max_health = 580
+move_speed = 44.0
+detection_radius = 190.0
+lose_interest_radius = 300.0
+windup_time = 0.6
+attack_recover_time = 0.7
+attack_damage = 1
+attack_knockback = 170.0
+hurt_stun_time = 0.2
+super_armor = true
+stun_immune = true
+max_armor_break = 1.0
+warmth_on_kill = 25
+phase2_ratio = 0.6
+phase3_ratio = 0.25
+special_damage = 2
+summon_count = 2
+summon_interval = 18.0
+summon_max = 4
+crack_capacity = 290.0
+shatter_time = 3.5
+body_height = 54.0
+hollow = true
+weak_to = Array[StringName]([&"rusty_pickaxe"])
+memory_lines = Array[StringName]([&"MEMORY_LIBRARIAN_1", &"MEMORY_LIBRARIAN_2"])

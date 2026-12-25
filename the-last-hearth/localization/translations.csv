@@ -743,10 +743,10 @@ MAREN_HINT_SHIELD,"Nothing gets through from the front. He turns slowly, though.
 CAPTAIN_STUCK_PROMPT,THE SHIELD IS STUCK!,KHIÊN KẸT RỒI!
 SCRIBE_BOOK_PROMPT,THE BOOK!,CUỐN SỔ!
 TORCH_POLE_PROMPT,KNOCK IT OVER!,XÔ ĐỔ CỘT ĐUỐC!
-MAREN_HINT_CAPTAIN,"He can't turn while that shield is stuck. Behind him, quick...","Khiên kẹt thì hắn không quay được. Vòng ra sau lưng, nhanh…"
-MAREN_HINT_SCRIBE,"He reads from that book. Without it...","Hắn đọc từ cuốn sổ đó. Không còn sổ thì…"
+MAREN_HINT_CAPTAIN,"That is a whole gate he is carrying. If I turn his blow aside, it swings open...",Ông ấy vác cả một cánh cổng. Gạt được đòn của ông ấy thì cổng sẽ mở toang…
+MAREN_HINT_SCRIBE,He needs that book to finish the word. Hit the book!,Ông ấy cần cuốn sổ để đọc hết chữ. Đánh vào cuốn sổ!
 MAREN_HINT_SHADOW,"Three of him... but only one casts a shadow.","Ba tên giống nhau… nhưng chỉ một tên có bóng."
-MAREN_HINT_TORCH,"He's leaning on it to breathe. One good heavy blow on that pole...","Hắn dựa vào cột đuốc mà thở. Một cú thật nặng vào cột…"
+MAREN_HINT_TORCH,"He burns the floor, never his own hands. He is keeping that torch away from something.",Ông ấy đốt mặt sàn mà không để lửa chạm tay. Ông ấy đang giữ ngọn đuốc tránh xa thứ gì đó.
 ENEMY_HOLLOW_CELEBRANT_NAME,The Hollow Celebrant,Chủ Lễ Rỗng
 ENEMY_HOLLOW_KEEPER_NAME,Hollow Hearthkeeper,Người Giữ Lửa Rỗng
 BOSS_LOOP_FURNACES,Break the reading,Ngắt lời lễ
@@ -1090,3 +1090,107 @@ DOC_LINNET_MAP,Linnet's Map,Bản Đồ Của Linnet
 DOC_LINNET_MAP_BODY,"A map drawn on bark, with notes. ""Good water. Bad water. Osk fell in here. Runa says do not laugh."" One path is only dots, with a small antler at the end. ""Not mine to draw.""","Bản đồ vẽ trên vỏ cây, có ghi chú. ""Nước uống được. Nước không uống được. Anh Osk ngã ở đây. Chị Runa bảo không được cười."" Có một lối chỉ chấm chấm, cuối lối vẽ một cái gạc nhỏ. ""Lối này không phải của mình."""
 DOC_CARVED_NAMES,Names on the Moon Tree,Những Cái Tên Trên Cây Trăng
 DOC_CARVED_NAMES_BODY,"Every warden cut their name here on their first night. The oldest are only soft lines. The last three are Runa, Osk, Linnet. Low on the trunk, at a child's height, there is one letter and nothing after it. An ""M"".","Người giữ rừng nào cũng khắc tên ở đây trong đêm đầu tiên. Tên cũ nhất chỉ còn vệt mờ. Ba tên cuối là Runa, Osk, Linnet. Sát gốc, ngang tầm một đứa trẻ, có một chữ cái và không gì thêm. Chữ ""M""."
+PROMPT_LIGHT_STREET_LAMP,Light the lamp,Thắp đèn đường
+TOAST_STREET_LAMP_LIT,The street remembers its light.,Con phố nhớ ra ánh đèn của mình.
+ENEMY_HOLLOW_WATCHMAN_NAME,Hollow Watchman,Phu Canh Rỗng
+ENEMY_LIVING_PAGES_NAME,Living Pages,Trang Sống
+WATCHMAN_LINE_1,"""All is well. All is well. Is all well?""","""Mọi sự bình an. Mọi sự bình an. Có bình an không?"""
+WATCHMAN_LINE_2,"""I rang it. Nobody came to their windows.""","""Tôi có rung chuông. Không ai ra cửa sổ cả."""
+WATCHMAN_LINE_3,"""One more round, then home.""","""Đi thêm một vòng nữa rồi về."""
+WATCHMAN_LINE_4,"""You are up late, miss. Mind the step.""","""Khuya rồi cô chưa ngủ à. Coi chừng bậc thềm."""
+PROCESSION_LOOKS_BACK,…who was walking beside me?,…ai vừa đi cạnh mình ấy nhỉ?
+BELL_CUT,The bell falls silent,Tiếng chuông tắt ngang
+ITEM_ASH_RYE_NAME,Ash Rye,Lúa Mạch Tro
+ITEM_TEMPLE_HONEY_NAME,Temple Honey,Mật Ong Đền
+ITEM_KEY_LANTERN_SHOP,Lantern-Shop Key,Chìa Tiệm Đèn
+ITEM_KEY_STREET_GATE,Street Gate Key,Chìa Cổng Phố
+ITEM_KEY_NAME_DRAWER,Drawer Key,Chìa Ngăn Tên
+ITEM_KEY_NAME_VAULT,Vault Key,Chìa Hầm Tên
+ITEM_RECIPE_LANTERN_BREAD,Recipe scroll: Lantern Bread,Cuộn công thức: Bánh Đèn Lồng
+ITEM_RECIPE_HONEY_WINE,Recipe scroll: Warm Honey Wine,Cuộn công thức: Rượu Mật Ấm
+ITEM_RECIPE_NAME_SOUP,Recipe scroll: Soup of Names,Cuộn công thức: Súp Gọi Tên
+MINIBOSS_BAKER_COUPLE,"Dorrin and Maeve, the Bakers","Dorrin và Maeve, Vợ Chồng Thợ Bánh"
+MINIBOSS_BLIND_LIBRARIAN,The Blind Librarian,Thủ Thư Mù
+RUINS_READ_FOUNTAIN,"Coins still lie in the dry fountain, and folded wishes. One is not eaten yet: ""Let the fire hold until spring. That is all.""","Đồng xu còn nằm trong đài phun cạn, cả những mảnh giấy ước gấp nhỏ. Một mảnh chưa bị ăn hết: ""Xin cho lửa cầm cự tới mùa xuân. Vậy thôi."""
+RUINS_READ_WATCHLOG,"The night watch's book. ""Lamps out, Ash Street. First the cobbler with the boot sign. Then the twins' house. Then the old woman with the cat. Last, the house where nobody lives. Somebody lights that one every night.""","Sổ của phu canh. ""Giờ tắt đèn, Phố Tro. Trước hết là nhà thợ giày, biển chiếc ủng. Rồi nhà cặp song sinh. Rồi bà cụ nuôi mèo. Cuối cùng là căn nhà không ai ở. Đêm nào cũng có người thắp đèn cho nó."""
+RUINS_READ_STATUE_RULE,"A brass plate: ""For each member struck from the rolls, one statue. So that we remember whom we forgot."" The faces were never carved.","Tấm biển đồng: ""Mỗi thành viên bị gạch tên, dựng một pho tượng. Để ta nhớ là đã quên ai."" Không pho nào được khắc mặt."
+RUINS_READ_DRAWER_Y,"One drawer stands open and empty. The label was not scratched out like the others. It was cut away, neatly, with a small knife. Only the first letter is left: Y.","Một ngăn kéo mở, trống không. Nhãn không bị cào nát như những ngăn khác. Nó được rạch ra gọn gàng, bằng một con dao nhỏ. Chỉ còn chữ đầu: Y."
+RUINS_HOUSE_BOOT,The house with the boot sign,Nhà có biển chiếc ủng
+RUINS_HOUSE_TWINS,The house with two small beds,Nhà có hai chiếc giường nhỏ
+RUINS_HOUSE_CAT,The house with a cat's bowl,Nhà có bát ăn của mèo
+RUINS_HOUSE_NOBODY,The house where nobody lives,Nhà không ai ở
+CHRONICLE_1,"""The great hearth burns lower than last year.""","""Lò lớn cháy thấp hơn năm ngoái."""
+CHRONICLE_2,"""Lower again. We send for Root Coal from the deep mine.""","""Lại thấp hơn. Ta cho người lấy Than Gốc dưới mỏ sâu."""
+CHRONICLE_3,"""The coal is not enough. A fire that eats one name burns a whole night.""","""Than không đủ. Ngọn lửa ăn một cái tên thì cháy được cả đêm."""
+CHRONICLE_4,"""One flame, then. One that never goes out. Prepare the rite.""","""Vậy thì một ngọn duy nhất. Một ngọn không bao giờ tắt. Chuẩn bị nghi lễ."""
+DOC_CHRONICLE,The Four Chronicles,Bốn Cuốn Biên Niên
+DOC_CHRONICLE_BODY,"Four winters, four books. The city's fires were going out, slowly, all of them. The Order tried wood, then coal, then Root Coal. In the third winter a clerk burned an old roll of names to keep warm, and the flame stood tall until morning.
+They wrote that down as good news.","Bốn mùa đông, bốn cuốn sổ. Lửa trong thành yếu dần, từ từ, tất cả các bếp. Hội thử củi, rồi than, rồi Than Gốc. Mùa đông thứ ba, một người chép sổ đốt cuộn danh sách tên cũ để sưởi, và ngọn lửa đứng cao tới sáng.
+Họ ghi việc ấy lại như một tin vui."
+DOC_STREET_SUPPER,A Note Under a Plate,Mảnh Giấy Dưới Đĩa
+DOC_STREET_SUPPER_BODY,"""Gone to see the big fire. Soup is on the shelf. Don't wait up, we will be back before it gets cold.""
+The soup is still on the shelf.","""Cả nhà đi xem ngọn lửa lớn. Súp để trên kệ. Đừng thức chờ, nhà mình về trước khi súp nguội.""
+Bát súp vẫn còn trên kệ."
+DOC_STREET_NAMES,The Street's Slate,Tấm Bảng Của Con Phố
+DOC_STREET_NAMES_BODY,"A slate by the well, where the street chalked whose turn it was to draw water.
+""Dorrin. Maeve. Joss, if awake. The twins together count as one.""
+Someone has gone over every name again and again so the ash would not take them. The chalk lies underneath, worn to a crumb.","Tấm bảng cạnh giếng, nơi cả phố ghi phấn xem tới phiên ai múc nước.
+""Dorrin. Maeve. Joss, nếu còn thức. Hai đứa song sinh tính là một.""
+Có người đã tô đi tô lại từng cái tên để tro đừng lấy mất. Mẩu phấn nằm bên dưới, mòn chỉ còn vụn."
+DOC_HIDDEN_CELLAR,Written on a Cellar Wall,Chữ Trên Vách Hầm
+DOC_HIDDEN_CELLAR_BODY,"""Someone from the Order knocked at our back door. Not in the white robe, just a brown coat. Told us: do not go to the square tonight. Keep your own fire, however small. Say each other's names until morning.
+There were nine of us down here. In the morning there were still nine.""
+Underneath, a child has drawn a lantern.","""Có người của Hội gõ cửa sau nhà mình. Không mặc áo trắng, chỉ khoác áo nâu. Dặn: đêm nay đừng ra quảng trường. Giữ lửa của nhà mình, nhỏ mấy cũng được. Gọi tên nhau cho tới sáng.
+Dưới này có chín người. Sáng ra vẫn đủ chín.""
+Bên dưới, một đứa trẻ vẽ một chiếc đèn lồng."
+DOC_DEBATE_MINUTES,Minutes of the Last Debate,Biên Bản Buổi Bàn Cuối
+DOC_DEBATE_MINUTES_BODY,"""The High Keeper: one flame that never goes out, fed by every name in the city.
+Y.: A fire that is never allowed to go out is not a hearth. It is only hungry. You do not know what it will breathe out when the names are gone.
+The High Keeper: Then what would you do?
+Y.: Go home, and light my own.
+Votes for: twelve. Against: one.""","""Chủ Lễ: một ngọn lửa không bao giờ tắt, nuôi bằng tên của mọi người trong thành.
+Y.: Ngọn lửa không được phép tắt thì không phải bếp lửa. Nó chỉ là cơn đói. Các vị không biết nó sẽ thở ra thứ gì khi hết tên để ăn.
+Chủ Lễ: Vậy cô sẽ làm gì?
+Y.: Về nhà, nhóm bếp của mình.
+Thuận: mười hai. Chống: một."""
+DOC_MANY_HEARTHS,Draft: Many Hearths,Bản Nháp: Nhiều Bếp Lửa
+DOC_MANY_HEARTHS_BODY,"Pages in a quick, slanting hand.
+""A fire does not keep a name by eating it. It keeps a name when someone sits beside it and says it aloud. So: small fires. Many of them. A table near each one, and something hot, so that people stay long enough to talk.""
+In the margin another hand wrote: ""This is an inn. Not a rite."" And under it, the first hand: ""Yes.""","Mấy trang chữ viết nhanh, nghiêng.
+""Lửa không giữ được cái tên bằng cách ăn nó. Lửa giữ được cái tên khi có người ngồi cạnh và gọi nó lên. Vậy thì: lửa nhỏ. Thật nhiều. Mỗi bếp có một cái bàn, và thứ gì nóng, để người ta ở lại đủ lâu mà nói chuyện.""
+Bên lề, một nét chữ khác: ""Đây là quán trọ. Đâu phải nghi lễ."" Và bên dưới, nét chữ đầu tiên: ""Đúng vậy."""
+DOC_NIGHT_OF_ASH,The Night of the Rite,Đêm Nghi Lễ
+DOC_NIGHT_OF_ASH_BODY,"""It took the names one by one and it was beautiful. Then it took them all at once. When the last one was gone it leaned over the city, still hungry, and there was nothing left to give it.
+It did not go out. It breathed. What came out was grey and soft and made no sound at all.
+We wanted a fire that would never let anyone be forgotten. We made the Silent Ash.""","""Nó lấy từng cái tên một, và đẹp lắm. Rồi nó lấy tất cả cùng lúc. Khi cái tên cuối cùng hết, nó cúi xuống thành phố, vẫn đói, mà chẳng còn gì để cho.
+Nó không tắt. Nó thở ra. Thứ thở ra màu xám, mềm, không có một tiếng động.
+Chúng tôi muốn một ngọn lửa không để ai bị quên. Chúng tôi đã làm ra Tro Lặng."""
+DOC_LIBRARIAN_CARD,The Librarian's Card,Tấm Thẻ Của Thủ Thư
+DOC_LIBRARIAN_CARD_BODY,"A borrowing card, pricked with small holes to be read by fingertip.
+""One name, borrowed by its owner. Not returned. Good.""
+The date is the day before the rite.","Tấm thẻ mượn, chọc những lỗ nhỏ để đọc bằng đầu ngón tay.
+""Một cái tên, chính chủ mượn ra. Không trả lại. Tốt.""
+Ngày ghi trên thẻ là hôm trước đêm lễ."
+MEM_RUINS_4,Memory: The Reading Hour,Ký Ức: Giờ Đọc Sách
+MEM_RUINS_4_BODY,"Little Maren follows a finger along a page. The finger stops under a word. ""That one is yours. Nobody else may read it for you."" She sounds it out. It takes a long time. The fire waits for her.","Maren nhỏ dò theo một ngón tay trên trang giấy. Ngón tay dừng dưới một chữ. ""Chữ này là của con. Không ai đọc hộ được đâu."" Cô bé đánh vần. Lâu lắm. Ngọn lửa đợi cô."
+RELIC_LAST_TORCH,The Last Hand-Held Fire,Ngọn Lửa Cầm Tay Cuối Cùng
+RELIC_LAST_TORCH_BODY,"The torch that led the procession. The Torchbearer kept it apart from the great flame all this time, at arm's length, so it would never be fed a name. It burns by the inn door now, like any other fire.","Ngọn đuốc dẫn đầu đoàn rước. Bao lâu nay người rước giữ nó cách xa ngọn lửa lớn, thẳng cánh tay, để không ai cho nó ăn một cái tên nào. Giờ nó cháy cạnh cửa quán, như mọi ngọn lửa bình thường."
+BAKERS_FLOUR,Their own flour!,Bột của chính họ!
+CAPTAIN_OPEN,The gate is open!,Cánh cổng mở rồi!
+LIBRARIAN_LISTENS,...who is there?,...ai đó?
+LIBRARIAN_WARY,...only the bell.,...chỉ là chuông thôi.
+SCRIBE_BLOTTED,The page is wrong!,Trang chép sai rồi!
+MAREN_HINT_BAKERS,"Flour in the air, and he is carrying live coals. If he stands in it...","Bột bay khắp nơi, mà ông ấy thì xúc than hồng. Nếu ông ấy đứng ngay trong đó…"
+MAREN_HINT_LIBRARIAN,She cannot see me. If I walk with my guard up I make no sound. The bells do.,Bà ấy không thấy mình. Đi chậm trong thế thủ thì không có tiếng động. Còn chuông thì có.
+MAREN_HINT_SCRIBE_PAGE,"That is my weapon on his page. If I change it, what he wrote is wrong.",Vũ khí của mình đang nằm trên trang sách ông ấy. Mình đổi thì trang ấy sai.
+ENEMY_BAKER_MAEVE_NAME,Maeve,Maeve
+MEMORY_CAPTAIN_1,"""They told me to hold the gate. No one told me which side.""","""Họ bảo tôi giữ cổng. Không ai bảo giữ phía nào."""
+MEMORY_CAPTAIN_2,"""People were running out. I closed it.""","""Người ta đang chạy ra. Tôi đã đóng cổng lại."""
+MEMORY_BAKERS_1,"""The bread is for the festival. It must not burn.""","""Bánh này cho ngày lễ. Đừng để cháy."""
+MEMORY_BAKERS_2,"""Maeve. Is the oven still warm?""","""Maeve ơi. Lò còn ấm không?"""
+MEMORY_SCRIBE_1,"""One name, one minute more. It seemed cheap.""","""Một cái tên đổi một phút lửa. Lúc ấy tôi thấy rẻ."""
+MEMORY_SCRIBE_2,"""I crossed out my own last. I could not read it any more.""","""Tên tôi, tôi gạch sau cùng. Gạch xong thì không đọc ra nữa."""
+MEMORY_LIBRARIAN_1,"""I knew every drawer by its sound.""","""Ngăn kéo nào tôi cũng nhận ra bằng tiếng."""
+MEMORY_LIBRARIAN_2,"""I did not want to see the empty ones. So I stopped looking.""","""Tôi không muốn thấy những ngăn trống. Nên tôi thôi nhìn."""
+MEMORY_TORCH_1,"""Hold it high. As long as they can see it, they are not lost.""","""Giơ cao lên. Còn thấy nó thì họ chưa lạc."""
+MEMORY_TORCH_2,"""It asked for this one too. I said no.""","""Nó đòi cả ngọn này. Tôi nói không."""

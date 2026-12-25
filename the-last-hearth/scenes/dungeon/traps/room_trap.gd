@@ -8,7 +8,8 @@ const GROUP: StringName = &"room_traps"
 ## A charge or a blast must not set the same trap off twice in one go.
 const REARM: float = 0.5
 
-## D2: what it is made of here: &"" = the Mine, else &"tree", &"spore", &"sap", &"water".
+## D2: what it is made of here: &"" = the Mine, else &"tree", &"spore", &"sap", &"water";
+## D3: &"column", &"shelf", &"flour", &"incense", &"wax", &"bellows".
 @export var look: StringName = &""
 
 var _hurtbox: HurtboxComponent = null

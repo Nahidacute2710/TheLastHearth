@@ -12,6 +12,8 @@ static func goal_for(bot: Node, node: Node) -> Dictionary:
 	if node is ProcessionLamp:
 		var lamp: ProcessionLamp = node as ProcessionLamp
 		return bot.call(&"_use_goal_at", lamp, lamp.interactable) if not lamp.is_lit() else {}
+	if node is StreetLamp:
+		return bot.call(&"_use_goal_at", node, (node as StreetLamp).get_node(^"Interactable")) if not (node as StreetLamp).is_lit else {}
 	if node is StatuePuzzle:
 		return _statue_goal(bot, node as StatuePuzzle)
 	if node is MirrorPuzzle:
@@ -57,9 +59,9 @@ static func _name_goal(bot: Node, puzzle: NameStelePuzzle) -> Dictionary:
 	return {}
 
 
-## Wake the fight with the Celebrant from floor 3 (his lamp stands before the door).
+## Wake the fight with the Celebrant from floor 5 (his lamp stands before the door).
 static func boss_room_ready(level: VaelRuins, runs: int) -> bool:
-	return level.floor_number == 3 and runs > RUNS_BEFORE_BOSS and not GameState.world.has(GameState.CELEBRANT_FLAG) \
+	return level.floor_number == 5 and runs > RUNS_BEFORE_BOSS and not GameState.world.has(GameState.CELEBRANT_FLAG) \
 			and GameState.world.has(&"key_temple")
 
 
@@ -98,7 +100,7 @@ static func _bait_guard(bot: Node, level: Node, player: Player, guard: ShieldGua
 		return true
 	if guard.state in [Enemy.State.WINDUP, Enemy.State.ATTACK]:
 		var react: float = float((bot.get(&"_style") as Dictionary)["react"])
-		if guard.thrusts > 0 or float(guard.get(&"_state_time")) >= react:
+		if float(guard.get(&"_state_time")) >= react:
 			input.call(&"move", away.orthogonal() + away)
 		return true
 	if guard.state in [Enemy.State.IDLE, Enemy.State.SEARCH]:

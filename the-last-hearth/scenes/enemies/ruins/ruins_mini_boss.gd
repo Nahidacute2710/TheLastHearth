@@ -1,56 +1,50 @@
 class_name RuinsMiniBoss
 extends Enemy
-## C6.3: what the three Ruins mini-bosses share (RUINS_DESIGN.md §6): a loop every
-## `special_interval` seconds with one window, phase 2 at MiniBossData.phase2_ratio (MiniBossRage),
-## a glint before every real hit, feints without one, and the lines that teach the loop. Sub-classes
-## add their moves through the Enemy hooks. `_move` names the running move; art_action() lets the
-## drawn art show it (SpriteAnimator).
-
-signal window_ended(broken: bool)
+## What the five Ruins mini-bosses share (D3, docs/redesign/RUINS_ROOMS.md): moves chosen by
+## MoveRunner, phases by MiniBossRage, one jump with its landing drawn on the floor, and people they
+## call. All of them are people: they kneel, and Maren's lantern ends it.
 
 const PROMPT_COLOR: Color = Color(1.0, 0.85, 0.35)
-## Share of the interval before the first loop, so the first fight starts with plain attacks.
-const FIRST_LOOP: float = 0.45
 
 var rage: MiniBossRage = null
-## The move being wound up, struck or recovered from (sub-class ids), &"" = none.
-var _move: StringName = &""
+
 var _md: MiniBossData = null
-var _loop_left: float = 0.0
-var _windup_now: float = 0.6
-## Seconds left of the open window (the loop's weak moment), 0 = shut.
-var _window_left: float = 0.0
+var _leap_from: Vector2 = Vector2.ZERO
+var _leap_to: Vector2 = Vector2.ZERO
+var _zone: LandingZone = null
 
 
 func _ready() -> void:
-	super._ready()
 	_md = data as MiniBossData
+	super._ready()
 	if _md == null:
 		push_error("%s needs MiniBossData." % name)
 		return
-	glint = AttackGlint.new()
 	glint.position = Vector2(0.0, -30.0)
-	add_child(glint)
-	_loop_left = _md.special_interval * FIRST_LOOP
-	_windup_now = data.windup_time
-	rage = MiniBossRage.new(self, _md.phase2_ratio)
-	rage.started.connect(_on_rage)
+	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
+	rage.started.connect(_on_phase)
+
+
+## A new phase has begun (rage.phase).
+func _on_phase() -> void:
+	pass
+
+
+## The name of the move being made (bot, reports).
+func get_move() -> StringName:
+	return moves.current.id if moves != null and moves.current != null else &""
 
 
 func is_feinting() -> bool:
 	return _feint
 
 
-func get_move() -> StringName:
-	return _move
-
-
-func is_window_open() -> bool:
-	return _window_left > 0.0
-
-
 func is_raging() -> bool:
 	return rage != null and rage.is_raging()
+
+
+func phase() -> int:
+	return rage.phase if rage != null else 1
 
 
 ## Animation the art should play for a move the states cannot tell apart (&"" = by state).
@@ -58,91 +52,93 @@ func art_action() -> StringName:
 	return &""
 
 
-func _physics_process(delta: float) -> void:
-	if _md == null:
+func _alive(node: Variant) -> bool:
+	return is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
+
+
+func _has_target() -> bool:
+	return target != null and is_instance_valid(target)
+
+
+# --- one jump -----------------------------------------------------------------------------------------
+
+## A jump onto the place where she stands: the circle follows her for `fix` of the wind-up.
+func _leap_move(id: StringName, windup: float, air: float, recover: float, radius: float) -> EnemyMove:
+	return EnemyMove.make(id, windup, air, recover).begins(_leap_begin.bind(radius)).winds(_leap_wind) \
+			.strikes(_leap_off).runs(_leap_fly.bind(air)).finishes(_leap_end.bind(radius))
+
+
+func _leap_begin(radius: float) -> void:
+	_drop_zone()
+	_zone = LandingZone.make(self, radius)
+	_leap_to = target.global_position if _has_target() else global_position
+
+
+func _leap_wind(ratio: float) -> void:
+	if ratio < 0.7 and _has_target():
+		_leap_to = target.global_position
+	if _alive(_zone):
+		_zone.track(_leap_to, ratio * 0.6, ratio >= 0.7)
+
+
+func _leap_off() -> void:
+	_leap_from = global_position
+	_body_shape.set_deferred(&"disabled", true)
+	SkillFx.smoke(get_parent(), global_position, 12.0)
+
+
+func _leap_fly(_delta: float, air: float) -> void:
+	var t: float = clampf(_state_time / air, 0.0, 1.0)
+	global_position = _leap_from.lerp(_leap_to, t)
+	_sprite.position.y = -34.0 * sin(PI * t)
+	if _alive(_zone):
+		_zone.track(_leap_to, 0.6 + 0.4 * t, true)
+
+
+func _leap_end(radius: float) -> void:
+	_sprite.position.y = 0.0
+	_body_shape.set_deferred(&"disabled", state == State.DEAD)
+	_drop_zone()
+	if state != State.ATTACK or global_position.distance_to(_leap_to) > 8.0:
 		return
-	if state != State.IDLE and state != State.DEAD and state != State.STUNNED and _window_left <= 0.0:
-		_loop_left = maxf(_loop_left - delta, 0.0)
-	super._physics_process(delta)
-	queue_redraw()
+	for victim: Node2D in moves.victims():
+		if victim.global_position.distance_to(global_position) <= radius + 5.0:
+			moves.strike(victim, moves.current.damage, moves.current.knockback)
+	EventBus.sfx_requested.emit(&"boss_slam")
+	EventBus.screen_shake_requested.emit(0.45)
+	GroundMark.spawn(get_parent(), global_position, GroundMark.Kind.CRACK, radius * 0.8, 3.0)
+	if Vfx.enabled():
+		SkillFx.shockwave(get_parent(), global_position, radius * 1.2)
 
 
-## Winds up `move`: `seconds` long; a feint stays silent and never glints.
-func _wind_up(move: StringName, seconds: float, feint: bool = false) -> void:
-	_move = move
-	_windup_now = seconds
-	_feint = feint
-	velocity = Vector2.ZERO
-	_change_state(State.WINDUP)
-	if not feint:
-		EventBus.sfx_requested.emit(data.windup_sfx)
+func _drop_zone() -> void:
+	if _alive(_zone):
+		_zone.done()
+	_zone = null
 
 
-func _current_windup() -> float:
-	return _windup_now
+func clear_warnings() -> void:
+	super.clear_warnings()
+	if state != State.ATTACK and state != State.WINDUP:
+		_drop_zone()
 
 
-func _wants_feint() -> bool:
-	return is_raging() and randf() < _md.feint_chance
+func _cancel_attack() -> void:
+	super._cancel_attack()
+	_drop_zone()
+	if _sprite != null:
+		_sprite.position.y = 0.0
+	if _body_shape != null and state != State.DEAD:
+		_body_shape.set_deferred(&"disabled", false)
 
 
-func _aim() -> Vector2:
-	if target == null or not is_instance_valid(target):
-		return _facing
-	var aim: Vector2 = global_position.direction_to(target.global_position)
-	return aim if aim != Vector2.ZERO else Vector2.RIGHT
+# --- people it calls ----------------------------------------------------------------------------------
 
-
-func _distance() -> float:
-	return global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else INF
-
-
-## Hurts Maren once if `inside` is true for where she stands; pushes her away from the boss.
-func _strike_if(inside: bool, damage: int) -> bool:
-	if not inside or target == null or not is_instance_valid(target) or not target.has_method(&"get_hurtbox"):
-		return false
-	var hurtbox: HurtboxComponent = target.call(&"get_hurtbox") as HurtboxComponent
-	return hurtbox != null and hurtbox.receive_hit(damage, _aim() * data.attack_knockback, self)
-
-
-## Opens the loop's window: a blinking prompt over the boss and Maren's one-time line.
-func _open_window(seconds: float, prompt: StringName, hint_flag: StringName, hint: StringName) -> void:
-	_window_left = seconds
-	WorldText.over(self, tr(prompt), PROMPT_COLOR, seconds, true)
-	MarenHint.once(target, hint_flag, hint)
-
-
-## Ends the window. Broken: stunned, no armour. Sub-classes add the miss.
-func _close_window(broken: bool) -> void:
-	if _window_left <= 0.0:
-		return
-	_window_left = 0.0
-	_loop_left = _md.special_interval
-	if broken and state != State.DEAD:
-		stun(_md.success_stun, true)
-		_armor_broken_left = maxf(_armor_broken_left, _md.success_stun)
-		EventBus.sfx_requested.emit(&"armor_break")
-		_spawn_armor_shards()
-	window_ended.emit(broken)
-
-
-## Phase 2 began: everything under way is dropped (sub-classes add their new moves).
-func _on_rage() -> void:
-	_window_left = 0.0
-	_loop_left = minf(_loop_left, 3.0)
-
-
-## Clock of the open window over the boss.
-func _draw_clock(at: Vector2, full: float) -> void:
-	if _window_left <= 0.0:
-		return
-	draw_arc(at, 6.0, 0.0, TAU, 20, Color(0.1, 0.08, 0.12, 0.8), 4.0)
-	draw_arc(at, 6.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(_window_left / maxf(full, 0.01), 0.0, 1.0), 20, PROMPT_COLOR, 2.0)
-
-
-## Calls `scene` enemies near Maren, never more than `cap` alive; no loot (nothing to farm).
+## Calls `count` of `scene` near Maren, never more than `cap` alive; no loot (nothing to farm).
 func _summon(scene: PackedScene, count: int, cap: int, group: StringName) -> Array[Enemy]:
 	var called: Array[Enemy] = []
+	if not _has_target():
+		return called
 	var alive: int = 0
 	for node: Node in get_tree().get_nodes_in_group(group):
 		if not (node as Enemy).is_dead():
@@ -153,9 +149,9 @@ func _summon(scene: PackedScene, count: int, cap: int, group: StringName) -> Arr
 		var minion: Enemy = scene.instantiate() as Enemy
 		var own: EnemyData = minion.data.duplicate() as EnemyData
 		own.loot = []
+		own.max_health = maxi(roundi(own.max_health * 0.5), 1)
 		minion.data = own
 		minion.add_to_group(group)
-		var at: Vector2 = SummonSpot.find(self, target.global_position, rng)
-		SummonSpot.place(self, minion, at, target)
+		SummonSpot.place(self, minion, SummonSpot.find(self, target.global_position, rng, court), target)
 		called.append(minion)
 	return called

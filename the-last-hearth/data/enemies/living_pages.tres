@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.15
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"living_pages"
+name_key = &"ENEMY_LIVING_PAGES_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 8
+move_speed = 46.0
+detection_radius = 150.0
+attack_range = 22.0
+windup_time = 0.58
+attack_recover_time = 0.7
+attack_damage = 1
+attack_knockback = 110.0
+warmth_on_kill = 5
+crack_capacity = 0.0
+shatter_time = 4.0
+body_height = 34.0
+lose_interest_radius = 240.0
+windup_sfx = &"name_whisper"

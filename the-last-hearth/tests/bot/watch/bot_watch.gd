@@ -21,7 +21,7 @@ const PLACES: Array = [
 	["demo", "Bản demo, từ Chơi mới"], ["forest", "Rừng Tro, từ lúc mở khu"], ["ruins", "Tàn Tích, từ lúc mở khu"],
 	["boss:overseer", "Mỏ 1: Đốc Công Xích"], ["boss:demolisher", "Mỏ 2: Kẻ Phá Đá Rỗng"], ["boss:brood", "Mỏ 3: Bọ Mẹ Than"], ["boss:foreman", "Mỏ: Quản Đốc Rỗng"],
 	["boss:alpha", "Rừng 1: Sói Đầu Đàn"], ["boss:snuffer", "Rừng 2: Kẻ Tắt Đèn"], ["boss:elder", "Rừng 3: Gốc Rễ Cổ Thụ"], ["boss:mother", "Rừng 4: Mẹ Đốm Tro"], ["boss:antler", "Rừng: Lão Gạc Tro"],
-	["boss:captain", "Tàn Tích: Đội Trưởng Cấm Vệ"], ["boss:scribe", "Tàn Tích: Kẻ Chép Tên"], ["boss:torchbearer", "Tàn Tích: Người Rước Đuốc"], ["boss:celebrant", "Tàn Tích: Chủ Lễ Rỗng"],
+	["boss:captain", "Tàn Tích 1: Đội Trưởng Cấm Vệ"], ["boss:bakers", "Tàn Tích 2: Vợ Chồng Thợ Bánh"], ["boss:scribe", "Tàn Tích 3: Kẻ Chép Tên"], ["boss:librarian", "Tàn Tích 4: Thủ Thư Mù"], ["boss:torchbearer", "Tàn Tích 5: Người Rước Đuốc"], ["boss:celebrant", "Tàn Tích: Chủ Lễ Rỗng"],
 ]
 const WEAPONS: Array = [["rusty_pickaxe", "Cuốc Chim"], ["kitchen_cleaver", "Dao Phay Bếp"], ["smith_hammer", "Búa Thợ Rèn"], ["woodcutter_axe", "Rìu Tiều Phu"]]
 const SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]

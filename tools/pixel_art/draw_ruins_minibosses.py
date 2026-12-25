@@ -84,6 +84,16 @@ def crest(c, cx, y, d, sway=0):
             c.poly([(cx + dx // 3 - 2, y + 3), (cx + dx // 3 + 2, y + 3), (cx + dx + sway, tip)], pal.WINE if k % 2 else pal.DANGER)
 
 
+def swing_arc(c, cx, y, front):
+    """The whole spear going round him: a cold crescent under (or over) the shaft."""
+    for k in range(30):
+        a = math.pi * (0.04 + 0.92 * k / 29.0)
+        x, yy = cx + math.cos(a) * 37, y + math.sin(a) * 13 * front
+        c.set(round(x), round(yy), GLOW)
+        if k % 2:
+            c.set(round(x), round(yy) - front, GLOW_D)
+
+
 def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=False, shield=True, wave=0):
     c = Canvas(80, 80)
     cx, top = 40 + sway, 19 + bob
@@ -163,6 +173,9 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             arm(hx - 2, top + 19, hx + 12, top + 25)
             c.line(cx - 6, top + 22, 70, top + 22, GLOW)
             c.line(cx + 4, top + 28, 74, top + 28, GLOW_D)
+        elif pose == "swing":
+            swing_arc(c, cx, top + 30, 1)
+            spear(c, cx - 6, top + 31, 76, top + 33)
         elif not kneel:
             spear(c, cx - 13, FOOT - 2, cx - 13, 6)
             c.poly([(cx - 14, 14), (cx - 25 - wave, 17), (cx - 21, 21), (cx - 25 - wave, 25), (cx - 14, 25)], pal.WINE)
@@ -177,6 +190,9 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             if pose == "charge":             # speed smears
                 for k, yy in enumerate((22, 32, 42)):
                     c.line(2 + k * 4, top + yy, hx - 14, top + yy, GLOW if k == 1 else pal.ASH_LIGHT)
+        if not shield and not kneel:         # D3: both hands on the spear
+            tx, ty = {"back": (cx + 2, top + 25), "thrust": (hx + 22, top + 26), "swing": (hx + 14, top + 31)}.get(pose, (cx - 11, top + 36))
+            arm(hx + 6, top + 20, tx, ty)
         if kneel:
             thick(c, hx + 6, top + 19, cx + 15, FOOT - 3, 5, pal.STONE_COLD, pal.STONE_LIGHT)
             c.rect(cx + 13, FOOT - 5, 6, 5, BODY)
@@ -188,6 +204,10 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             spear(c, cx + 16, top + 18, cx + 16, FOOT - 5)
             arm(hx + 14, top + 19, cx + 16, top + 32)
             c.line(cx + 20, top + 16, cx + 20, FOOT - 3, GLOW)
+        elif pose == "swing":
+            swing_arc(c, cx, top + 32, 1)
+            spear(c, cx + 14, top + 32, 3, top + 38)
+            arm(hx + 14, top + 19, cx + 8, top + 33)
         elif not kneel:
             spear(c, cx + 20, FOOT - 2, cx + 20, 8)
             c.poly([(cx + 21, 14), (cx + 32 + wave, 17), (cx + 28, 21), (cx + 32 + wave, 25), (cx + 21, 25)], pal.WINE)
@@ -196,12 +216,18 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             off = {"charge": 6, "brace": 3, "stuck": 9}.get(pose, 0)
             wide = pose in ("charge", "brace", "stuck")
             gate_shield(c, cx - (12 if wide else 22), top + 15 + off, 24, 42 - off, lit=pose == "stuck")
+        if not shield and not kneel:
+            tx, ty = {"back": (cx + 15, top + 22), "thrust": (cx + 13, top + 26), "swing": (cx - 7, top + 35)}.get(pose, (cx - 14, top + 33))
+            arm(hx - 14, top + 19, tx, ty)
         if kneel:
             thick(c, hx - 14, top + 19, cx - 16, FOOT - 3, 5, pal.STONE_COLD, pal.STONE_LIGHT)
             thick(c, hx + 14, top + 19, cx + 16, FOOT - 3, 5, pal.STONE_COLD, pal.SLATE)
     else:
         if pose == "thrust":
             spear(c, cx + 16, top + 20, cx + 16, 3)
+        elif pose == "swing":
+            swing_arc(c, cx, top + 20, -1)
+            spear(c, cx - 14, top + 24, 77, top + 18)
         elif not kneel:
             spear(c, cx + 20, FOOT - 2, cx + 20, 8 + (8 if pose == "back" else 0))
         arm(hx + 14, top + 19, cx + 19, top + 27)
@@ -223,6 +249,16 @@ def captain_anims():
         out[("stuck", d)] = [f(d, bob=3, pose="stuck"), f(d, bob=4, sway=-1, pose="stuck", dim=True), f(d, bob=3, sway=-2, pose="stuck"), f(d, bob=4, sway=-1, pose="stuck", dim=True)]
         out[("hurt", d)] = [f(d, sway=-3, bob=2, flash=True), f(d, sway=-1, bob=1)]
         out[("stunned", d)] = [f(d, pose="kneel", shield=False, dim=True), f(d, bob=1, pose="kneel", shield=False, dim=True, wave=1)]
+        # D3: phase 2, the gate thrown away, the spear in both hands.
+        b = lambda **kw: f(d, shield=False, **kw)  # noqa: E731
+        out[("idle_p2", d)] = [b(sway=1), b(sway=1, wave=2), b(bob=1, wave=2), b(bob=1)]
+        out[("walk_p2", d)] = [b(legs=(0, 4), wave=2), b(bob=1, legs=(0, 1), wave=3), b(wave=1), b(legs=(4, 0), wave=2), b(bob=1, legs=(1, 0), wave=3), b(wave=1)]
+        out[("windup_p2", d)] = [b(bob=1, pose="back"), b(bob=2, sway=-2, pose="back"), b(bob=3, sway=-3, pose="back", flash=True)]
+        out[("attack_p2", d)] = [b(bob=1, sway=3, pose="thrust", flash=True), b(bob=1, sway=4, pose="thrust"), b(bob=1, sway=1, pose="thrust")]
+        out[("hurt_p2", d)] = [b(sway=-3, bob=2, flash=True), b(sway=-1, bob=1)]
+        out[("swing", d)] = [b(bob=2, sway=2, pose="swing", flash=True), b(bob=2, sway=3, pose="swing"), b(bob=1, pose="swing", dim=True)]
+        out[("leap", d)] = [b(bob=-3, pose="charge", legs=(6, 3), wave=5, flash=True), b(bob=-4, pose="charge", legs=(3, 6), wave=6, flash=True)]
+    out[("kneel", "-")] = [f("down", pose="kneel", shield=False)]
     out[("death", "-")] = base.crumble_death(f("side", pose="kneel", shield=False, flash=True), FOOT, 30)
     return out
 
@@ -371,6 +407,7 @@ def name_scribe_anims():
         out[("read", d)] = [f(d, pose="read", bob=b, phase=i, flash=i % 2 == 0) for i, b in enumerate((0, 1, 1, 0))]
         out[("hurt", d)] = [f(d, sway=-4, bob=2, flash=True), f(d, sway=-2, bob=1, phase=1)]
         out[("stunned", d)] = [f(d, pose="blind", bob=3, phase=i, sway=s, dim=True) for i, s in enumerate((-1, 0, 1, 0))]
+    out[("kneel", "-")] = [f("down", pose="blind", bob=6, phase=i) for i in (0, 1)]
     out[("death", "-")] = base.crumble_death(f("side", pose="blind", flash=True), FOOT, 22)
     return out
 
@@ -519,6 +556,7 @@ def torchbearer_anims():
         out[("plant", d)] = [f(d, bob=b, pose="lean", phase=i, dim=i % 2 == 1) for i, b in enumerate((2, 3, 4, 3))]
         out[("hurt", d)] = [f(d, sway=-4, bob=2, flash=True), f(d, sway=-2, bob=1, phase=1)]
         out[("stunned", d)] = [f(d, pose="kneel", dim=True), f(d, pose="kneel", bob=1, dim=True, phase=1)]
+    out[("kneel", "-")] = [f("down", pose="kneel"), f("down", pose="kneel", bob=1, phase=1)]
     out[("death", "-")] = base.crumble_death(f("side", pose="kneel", flash=True), FOOT, 34)
     return out
 
@@ -526,11 +564,11 @@ def torchbearer_anims():
 base.DARK.update({pal.HOLLOW_LIGHT: pal.STONE_COLD, pal.BRICK: pal.WOOD_DARK, pal.FIRE_YELLOW: pal.EMBER_RED, pal.FIRE_ORANGE: pal.WINE})
 
 MINIBOSSES = {
-    "guard_captain": ("MB-07", captain_anims, ["brace=5", "charge=10"]),
+    "guard_captain": ("MB-07", captain_anims, ["brace=5", "charge=10", "leap=10", "swing=12"]),
     "name_scribe": ("MB-08", name_scribe_anims, []),
     "torchbearer": ("MB-09", torchbearer_anims, []),
 }
-base.ORDER = tuple(base.ORDER) + ("brace", "charge", "stuck", "read", "plant", "rite", "slash", "spin")
+base.ORDER = tuple(base.ORDER) + ("brace", "charge", "stuck", "read", "plant", "rite", "slash", "spin", "idle_p2", "walk_p2", "windup_p2", "attack_p2", "hurt_p2", "swing", "leap", "kneel")
 
 if __name__ == "__main__":
     write_all(MINIBOSSES, 80, "Phong cách v2 / C6.3")

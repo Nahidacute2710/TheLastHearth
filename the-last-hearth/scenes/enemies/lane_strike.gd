@@ -2,7 +2,7 @@ class_name LaneStrike
 extends Node2D
 ## D2: a straight strip across the floor that is announced, fills up and then hits once (taut chains,
 ## roots, falling trunks). Lives on the floor, not on the attacker: it lands even if they turn round.
-## `picture` draws what lands: &"chain" (default), &"root", &"trunk", &"shade", &"fire", &"none".
+## `picture` draws what lands: &"chain" (default), &"root", &"trunk", &"shade", &"paper", &"fire", &"none".
 
 const REACH_BODY: float = 5.0
 const LINGER: float = 0.32
@@ -112,12 +112,24 @@ func _draw() -> void:
 		&"shade":
 			draw_rect(Rect2(0, -5 * fade, length, 10 * fade), Color(0.08, 0.1, 0.18, fade))
 			draw_line(Vector2.ZERO, Vector2(length, 0), Color(Vfx.HOLLOW_GLOW, fade), 2.0)
+		&"paper":
+			for i: int in int(length / 9.0):
+				draw_set_transform_matrix(Transform2D(direction.angle(), Vector2.ZERO) * Transform2D(sin(i * 2.7 + _age * 30.0), Vector2(5.0 + i * 9.0, sin(i * 1.9) * half_width * 0.5)))
+				draw_rect(Rect2(-4, -3, 8, 6), Color(0.2, 0.16, 0.2, fade))
+				draw_rect(Rect2(-3, -2, 6, 4), Color(0.89, 0.88, 0.85, fade))
 		&"trunk":
 			draw_rect(Rect2(0, -7, length, 14), Color(0.12, 0.09, 0.1, fade))
 			draw_rect(Rect2(0, -5, length, 6), Color(0.36, 0.25, 0.2, fade))
 			draw_rect(Rect2(0, -5, length, 2), Color(0.52, 0.38, 0.28, fade))
 		_:
-			SkillFx.draw_flames(self, Vector2(length * 0.5, 0), length * 0.5, int(length / 12.0), _age, 9.0, fade)
+			for i: int in int(length / 13.0):
+				var foot: Vector2 = Vector2(6.5 + i * 13.0, (3.0 if i % 2 == 0 else -3.0))
+				# Flames stand up on the screen whichever way the strip runs.
+				draw_set_transform(foot.rotated(direction.angle()))
+				var tall: float = (13.0 + 5.0 * sin(_age * 40.0 + i * 1.7)) * fade
+				draw_colored_polygon(PackedVector2Array([Vector2(-5, 2), Vector2(0, -tall), Vector2(5, 2)]), Vfx.glow(Vfx.FIRE_ORANGE, 1.5))
+				if tall > 5.0:
+					draw_colored_polygon(PackedVector2Array([Vector2(-2.5, 2), Vector2(0, -tall * 0.6), Vector2(2.5, 2)]), Vfx.glow(Vfx.FIRE_YELLOW, 1.7))
 
 
 func _links(fade: float) -> void:

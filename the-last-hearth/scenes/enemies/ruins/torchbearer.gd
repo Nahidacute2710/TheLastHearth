@@ -1,220 +1,174 @@
 class_name Torchbearer
 extends RuinsMiniBoss
-## Mini-boss of the Vael Ruins floor 3, room T3-06 (RUINS_DESIGN.md §6): the Torchbearer. Sweeps the
-## great processional torch in an arc that leaves a burning lane for `burn_time`. Loop: he plants the
-## torch for `window_time` and leans on it, out of breath, a ring of fire round the pole. Knock the
-## POLE over (Ground Slam or Axe Spin at once; other blows need `hits_needed`, heavy weapons count
-## double) → it falls on him: stunned, no armor. Missed: he pulls it out and sweeps the whole circle.
-## Phase 2: the torch burns at both ends: two sweeps in a row, and planting it sends three lanes of
-## fire out like a fan. Feint: the torch goes up on one side, no glint, he freezes, and the sweep
-## comes from the other side.
+## Mini-boss of the Temple, room V5-06, optional (C6, rebuilt in D3): the Torchbearer. He led the
+## procession, and kept his torch at arm's length from the great flame so that it would never be fed a
+## name. He burns the floor, never himself: his fire decides where one can stand.
+## torch round · torch down (a line of fire) · walks forward behind the flame · shakes embers · plants
+## the torch and the floor answers in a ring · snatches at her light (violet) · fake round.
+## Phase 2: the torch burns at both ends. Phase 3: the procession: rows of flame march through the room.
+## The end: he holds the torch out to Maren, and she takes it.
 
-const SWEEP: StringName = &"sweep"
-const PLANT: StringName = &"plant"
-const CIRCLE: StringName = &"circle"
-const SWEEP_ANGLE: float = deg_to_rad(150.0)
 const FIRE_RADIUS: float = 10.0
-const POLE_FIRE: float = 7.0
-const FAN_ANGLES: Array[float] = [-0.5, 0.0, 0.5]
-const FAN_LENGTH: float = 128.0
-const FAN_WIDTH: float = 18.0
-const FAN_WARNING: float = 0.9
+const MARCH_SPEED: float = 92.0
+const MARCH_TIME: float = 1.7
+const PLANT_TIME: float = 1.5
+const ROWS: int = 4
+const ROW_EVERY: float = 0.62
+const ROW_LENGTH: float = 118.0
 
-var pole: TorchPole = null
-
-var _marker: GroundMarker = null
-var _sweeps_left: int = 0
-## Which side the sweep is shown and swung on (+1 / -1).
-var _side: float = 1.0
-var _sweep_direction: Vector2 = Vector2.RIGHT
-var _fan_lanes: Array[DangerLane] = []
-var _fan_left: float = 0.0
+var _march_wait: float = 0.0
+var _plant_wait: float = 0.0
+var _rings: int = 0
+var _rows_left: int = 0
+var _row_wait: float = 0.0
+var _row_way: Vector2 = Vector2.RIGHT
 
 
 func _ready() -> void:
 	super._ready()
-	_marker = GroundMarker.new()
-	add_child(_marker)
-	_marker.clear()
-	for i: int in FAN_ANGLES.size():
-		var lane: DangerLane = DangerLane.new()
-		add_child(lane)
-		_fan_lanes.append(lane)
+	glint.position = Vector2(12.0, -46.0)
+	moves.stand_at = 64.0
+	moves.breath = 0.6
 
 
-func is_planted() -> bool:
-	return _window_left > 0.0
+func _make_moves() -> Array[EnemyMove]:
+	return [
+		EnemyMove.make(&"round", 0.68, 0.16, 0.7).near(0.0, 62.0).arc(64.0, 80.0).hurts(1, 210.0).weighs(3.0, 0.6).sounds(&"boss_sweep_windup").strikes(_round) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase() < 2 else 0.0),
+		EnemyMove.make(&"both_ends", 0.64, 0.16, 0.05).near(0.0, 62.0).arc(64.0, 80.0).hurts(1, 120.0).weighs(3.2, 0.8).sounds(&"boss_sweep_windup").strikes(_round) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase() >= 2 else 0.0).then(&"both_ends_back"),
+		EnemyMove.make(&"both_ends_back", 0.46, 0.16, 0.8).near(INF, INF).circle(68.0).hurts(1, 230.0).sounds(&"boss_sweep_windup").strikes(_full_round),
+		EnemyMove.make(&"down", 0.82, 0.14, 0.85).near(30.0, 120.0).lane(116.0, 10.0).hurts(2, 170.0).weighs(2.3, 2.0, 1).aims(0.62).strikes(_down),
+		EnemyMove.make(&"march", 0.7, MARCH_TIME, 0.8).near(60.0, 260.0).hurts(1, 200.0).weighs(2.0, 6.0, 1).sounds(&"antler_stomp").runs(_march) \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.eating or read.distance > 130.0 else 1.0),
+		EnemyMove.make(&"embers", 0.6, 0.1, 0.6).near(40.0, 260.0).weighs(1.9, 3.6, 1).blind().sounds(&"wisp_spit").strikes(_embers),
+		EnemyMove.make(&"plant", 0.8, PLANT_TIME, 0.9).near(0.0, 150.0).weighs(1.7, 8.0, 1).sounds(&"boss_slam_windup").strikes(_plant).runs(_plant_rings),
+		EnemyMove.make(&"snatch", 0.95, 0.14, 0.9).near(0.0, 46.0).arc(48.0, 55.0).hurts(1, 90.0).weighs(0.8, 6.0, 1).unblockable().aims(0.6).strikes(_snatch) \
+				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.6 else 0.7),
+		EnemyMove.make(&"fake_round", 0.5, 0.0, 0.1).near(0.0, 64.0).arc(64.0, 80.0).weighs(0.7, 7.0, 1).fake() \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 0.6).then(&"down"),
+		EnemyMove.make(&"procession", 1.0, ROWS * ROW_EVERY + 0.5, 1.5).near(0.0, 400.0).weighs(1.7, 17.0, 1).blind().sounds(&"boss_warning") \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase() >= 3 else 0.0).strikes(_begin_rows).runs(_send_rows),
+	]
 
 
 func art_action() -> StringName:
-	if is_planted():
-		return &"plant"
-	return &"spin" if _move == CIRCLE and state == State.ATTACK else &""
+	match get_move():
+		&"plant", &"procession":
+			return &"plant" if state in [State.WINDUP, State.ATTACK] else &""
+		&"both_ends_back":
+			return &"spin" if state == State.ATTACK else &""
+	return &""
 
 
-func _process_chase(_delta: float) -> void:
-	if _loop_left <= 0.0 and _distance() < 110.0 and can_see_target(data.lose_interest_radius):
-		_plant()
-	elif _distance() <= data.attack_range:
-		_sweeps_left = 2 if is_raging() else 1
-		_side = 1.0 if randf() < 0.5 else -1.0
-		_begin_sweep(data.windup_time, _wants_feint())
-	else:
-		_walk_to(last_seen_position, data.move_speed)
+func _on_phase() -> void:
+	moves.tempo = 0.93 if rage.phase == 2 else 0.87
+	moves.queue(&"both_ends" if rage.phase == 2 else &"procession")
 
 
-func _begin_sweep(windup: float, feint: bool = false) -> void:
-	_sweep_direction = _aim()
-	# A feint shows the arc turned well to one side; the real one always covers Maren.
-	var middle: float = _sweep_direction.angle() + (_side * 0.9 if feint else _side * 0.25)
-	_marker.show_sector(Vector2.ZERO, _md.special_range, middle - SWEEP_ANGLE * 0.5, middle + SWEEP_ANGLE * 0.5)
-	_wind_up(SWEEP, windup, feint)
+func _burn(at: Vector2, seconds: float = -1.0) -> void:
+	RiteFire.light(get_parent(), at, FIRE_RADIUS, seconds if seconds > 0.0 else _md.burn_time, 1, target)
+	Reactions.touch_with_fire(get_tree(), at, FIRE_RADIUS)
 
 
-func _begin_circle() -> void:
-	_marker.show_circles([Vector3(0, 0, _md.spin_radius)] as Array[Vector3])
-	_wind_up(CIRCLE, _md.spin_windup)
+func _round() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	for i: int in 4:
+		_burn(global_position + moves.aim.rotated(-1.1 + i * 0.73) * 52.0)
 
 
-func _process_attack(delta: float) -> void:
-	velocity = Vector2.ZERO
-	match state:
-		State.WINDUP:
-			_marker.progress = _state_time / _windup_now
-			if _state_time < _windup_now:
-				return
-			if _feint:
-				_feint = false
-				_side = -_side
-				_marker.clear()
-				_move = &"feint"
-				_change_state(State.RECOVER)
-				return
-			if _move == CIRCLE:
-				_strike_if(_distance() <= _md.spin_radius + 4.0, _md.special_damage)
-				_burn_arc(0.0, TAU, _md.spin_radius * 0.8, 8)
-			else:
-				_strike_sweep()
-			_marker.clear()
-			EventBus.sfx_requested.emit(&"boss_sweep")
-			_change_state(State.ATTACK)
-		State.ATTACK:
-			if _state_time >= data.attack_active_time:
-				_sweeps_left -= 1
-				if _sweeps_left > 0 and _move == SWEEP:
-					_side = -_side
-					_begin_sweep(_md.follow_windup + 0.1)
-				else:
-					_change_state(State.RECOVER)
-		State.RECOVER:
-			if is_planted():
-				_tick_plant(delta)
-			elif _move == &"feint":
-				if _state_time >= _md.feint_pause:
-					_begin_sweep(_md.follow_windup)
-			elif _state_time >= data.attack_recover_time:
-				_move = &""
-				_change_state(State.CHASE)
-		_:
-			super._process_attack(delta)
+func _full_round() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	for i: int in 8:
+		_burn(global_position + Vector2.from_angle(TAU * i / 8.0) * 56.0, 1.6)
 
 
-func _strike_sweep() -> void:
-	var sector: PackedFloat32Array = _marker.get_sector()
-	if sector.size() != 5:
-		return
-	if target != null and is_instance_valid(target):
-		var middle: float = (sector[3] + sector[4]) * 0.5
-		var off: float = absf(angle_difference(middle, global_position.angle_to_point(target.global_position)))
-		_strike_if(off <= SWEEP_ANGLE * 0.5 and _distance() <= _md.special_range + 4.0, data.attack_damage)
-	_burn_arc(sector[3], sector[4], _md.special_range * 0.8, 4)
-
-
-## The lane the torch leaves burning.
-func _burn_arc(from: float, to: float, distance: float, pieces: int) -> void:
-	var full: bool = to - from >= TAU - 0.01
-	for i: int in pieces:
-		var share: float = float(i) / float(pieces) if full else float(i) / float(pieces - 1)
-		RiteFire.light(get_parent(), global_position + Vector2.from_angle(lerpf(from, to, share)) * distance, FIRE_RADIUS, _md.burn_time, 1, target)
-
-
-# --- planting the torch --------------------------------------------------------------------------------
-
-func _plant() -> void:
-	_move = PLANT
-	_change_state(State.RECOVER)
-	var side: Vector2 = _aim()
-	pole = TorchPole.new()
-	pole.hits_needed = _md.hits_needed
-	pole.maren = target
-	get_parent().add_child(pole)
-	pole.global_position = global_position + side * 16.0
-	pole.broken.connect(func() -> void: _pole_down.call_deferred())
+func _down() -> void:
+	moves.land_shape()
 	EventBus.sfx_requested.emit(&"boss_slam")
-	RiteFire.light(get_parent(), pole.global_position, POLE_FIRE, _md.window_time, 1, target).add_to_group(&"torch_pole_fire")
-	_open_window(_md.window_time, &"TORCH_POLE_PROMPT", &"hint_torch_pole", &"MAREN_HINT_TORCH")
-	if is_raging():
-		_fan_left = FAN_WARNING
-		for i: int in _fan_lanes.size():
-			_fan_lanes[i].show_lane(side.rotated(FAN_ANGLES[i]), FAN_LENGTH, FAN_WIDTH)
+	EventBus.screen_shake_requested.emit(0.35)
+	for i: int in range(1, 6):
+		_burn(global_position + moves.aim * (22.0 * i))
 
 
-func _tick_plant(delta: float) -> void:
-	if _fan_left > 0.0:
-		_fan_left -= delta
-		for lane: DangerLane in _fan_lanes:
-			lane.progress = 1.0 - _fan_left / FAN_WARNING
-		if _fan_left <= 0.0:
-			_fire_fan()
-	_window_left -= delta
-	if _window_left <= 0.0:
-		_window_left = 0.01
-		_remove_pole()
-		_close_window(false)
-		_begin_circle()
+## The pace of the procession, the flame held out in front of him.
+func _march(delta: float) -> void:
+	if _has_target():
+		moves.aim = Vector2.from_angle(rotate_toward(moves.aim.angle(), global_position.angle_to_point(target.global_position), 1.3 * delta))
+	face(moves.aim)
+	velocity = moves.aim * MARCH_SPEED
+	moves.hit_touching(17.0)
+	_march_wait -= delta
+	if _march_wait <= 0.0:
+		_march_wait = 0.24
+		_burn(global_position + moves.aim * 8.0, 2.2)
 
 
-func _fire_fan() -> void:
-	for lane: DangerLane in _fan_lanes:
-		for k: int in range(2, 7):
-			RiteFire.light(get_parent(), global_position + lane.direction * (FAN_LENGTH * float(k) / 6.0), FIRE_RADIUS, _md.burn_time, 1, target)
-		lane.clear()
-	EventBus.sfx_requested.emit(&"wisp_burst")
-
-
-func _pole_down() -> void:
-	if not is_planted():
+func _embers() -> void:
+	if not _has_target():
 		return
-	EventBus.sfx_requested.emit(&"tree_fall")
-	if Vfx.enabled():
-		SkillFx.sparks(get_parent(), global_position + Vector2(0, -10), Vector2.UP, 18, 80.0)
-		Vfx.flash_light(get_parent(), global_position, Vfx.FIRE_ORANGE, 80.0, 1.2, 0.5)
-	_remove_pole()
-	_close_window(true)
+	for i: int in 3 if phase() == 1 else 5:
+		var at: Vector2 = target.global_position + (Vector2.ZERO if i == 0 else Vector2.from_angle(randf() * TAU) * randf_range(30.0, 62.0))
+		LobbedEmber.throw_at(self, global_position + Vector2(0, -48), at, 14.0, 0.75 + 0.13 * i, 1.2)
 
 
-func _remove_pole() -> void:
-	if pole != null and is_instance_valid(pole):
-		pole.queue_free()
-	pole = null
-	for node: Node in get_tree().get_nodes_in_group(&"torch_pole_fire"):
+## Rings run outward from the pole: be close when the first goes, or step over it by dodging.
+func _plant() -> void:
+	EventBus.sfx_requested.emit(&"boss_slam")
+	EventBus.screen_shake_requested.emit(0.4)
+	_rings = 2 if phase() == 1 else 3
+	_plant_wait = 0.0
+
+
+func _plant_rings(delta: float) -> void:
+	_plant_wait -= delta
+	if _plant_wait > 0.0 or _rings <= 0:
+		return
+	_rings -= 1
+	_plant_wait = 0.5
+	FlameRing.go(self, 150.0, 1)
+
+
+func _snatch() -> void:
+	if moves.land_shape():
+		GameState.spend_warmth(mini(GameState.get_warmth(), 25))
+		SkillFx.sparks(get_parent(), global_position + moves.aim * 30.0, -moves.aim, 12, 90.0)
+
+
+## Everyone who walked behind him walks once more: rows of flame with room for one between them.
+func _begin_rows() -> void:
+	_rows_left = ROWS
+	_row_wait = 0.0
+	_row_way = [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN].pick_random()
+
+
+func _send_rows(delta: float) -> void:
+	_row_wait -= delta
+	if _row_wait > 0.0 or _rows_left <= 0 or not _has_target():
+		return
+	_rows_left -= 1
+	_row_wait = ROW_EVERY
+	var side: Vector2 = _row_way.orthogonal()
+	var gap: float = 46.0
+	for i: int in 3:
+		var middle: Vector2 = target.global_position + side * ((i - 1) * gap + (0.0 if _rows_left % 2 == 1 else gap * 0.5))
+		var lane: LaneStrike = LaneStrike.across(self, middle, _row_way, ROW_LENGTH * 2.0, 0.85, &"fire")
+		lane.half_width = 8.0
+		lane.sound = &"wisp_burst"
+
+
+# --- the end --------------------------------------------------------------------------------------------
+
+func _quiet_field() -> void:
+	super._quiet_field()
+	for node: Node in get_tree().get_nodes_in_group(&"rite_fires"):
 		node.queue_free()
-	_fan_left = 0.0
-	for lane: DangerLane in _fan_lanes:
-		lane.clear()
 
 
-func _cancel_attack() -> void:
-	if _marker != null:
-		_marker.clear()
-	if is_inside_tree():
-		_remove_pole()
-	_window_left = 0.0
-	_feint = false
-	_sweeps_left = 0
-	_move = &""
-
-
-func _draw() -> void:
-	if is_planted():
-		_draw_clock(Vector2(0, -60), _md.window_time)
+func _farewell() -> void:
+	var maren: Node2D = get_tree().get_first_node_in_group(Player.GROUP) as Node2D
+	if maren != null:
+		GivenTorch.pass_on(self, maren)
+	super._farewell()

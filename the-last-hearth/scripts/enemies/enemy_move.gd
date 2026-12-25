@@ -26,6 +26,8 @@ var violet: bool = false
 var next: StringName = &""
 ## Same pose, no glint, no hit.
 var feint: bool = false
+## D3: harms nobody by itself (calls, writes, steps away): no glint, so nobody braces for nothing.
+var harmless: bool = false
 ## Trick of Maren's this move answers (HabitMemory): picked first once the enemy is wary of it.
 var answers: StringName = &""
 ## `func(read: MarenRead) -> float`: weight factor for the situation; 0 = not now.
@@ -115,6 +117,11 @@ func unblockable() -> EnemyMove:
 
 func fake() -> EnemyMove:
 	feint = true
+	return self
+
+
+func quiet() -> EnemyMove:
+	harmless = true
 	return self
 
 

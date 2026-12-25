@@ -11,6 +11,12 @@ const ART: String = "res://assets/environments/mine/env_roof_prop.png"
 ## D2: a dead tree that comes down instead.
 const TREE_ART: String = "res://assets/environments/forest/env_forest_dead_tree.png"
 
+## D3: a cracked column, a bookcase that leans.
+const RUINS_ART: Dictionary[StringName, String] = {
+	&"column": "res://assets/environments/ruins/env_ruins_cracked_column.png",
+	&"shelf": "res://assets/environments/ruins/env_ruins_leaning_shelf.png",
+}
+
 var hits_left: int = 2
 var fallen: bool = false
 
@@ -77,6 +83,13 @@ func _draw() -> void:
 			draw_line(-way * 0.5, way, Color("20141a"), 6.0)
 			draw_line(-way * 0.5 + Vector2(0, -1), way + Vector2(0, -1), Color("5a3626"), 3.0)
 		return
+	if fallen and look == &"shelf":
+		var covers: Array[Color] = [Color("7a2f36"), Color("3d5a80"), Color("4f6b3a"), Color("5a3626"), Color("8a5a3c")]
+		for i: int in 13:
+			var spot: Vector2 = Vector2.from_angle(i * 2.4) * (3.0 + 2.2 * i) * Vector2(1.0, 0.55)
+			draw_rect(Rect2(spot - Vector2(5, 3), Vector2(10, 5)), Color("20141a"))
+			draw_rect(Rect2(spot - Vector2(4, 2), Vector2(8, 3)), covers[i % 5])
+		return
 	if fallen:
 		for i: int in 7:
 			var at: Vector2 = Vector2.from_angle(i * 2.4) * (4.0 + 3.0 * i)
@@ -90,7 +103,7 @@ func _draw() -> void:
 	elif hits_left == 1:
 		lean = 0.06
 	draw_set_transform(Vector2.ZERO, lean)
-	var art: Texture2D = ArtStyle.texture(TREE_ART if look == &"tree" else ART)
+	var art: Texture2D = ArtStyle.texture(TREE_ART if look == &"tree" else RUINS_ART.get(look, ART))
 	if art != null:
 		draw_texture(art, Vector2(-art.get_width() * 0.5, 2.0 - art.get_height()))
 	else:

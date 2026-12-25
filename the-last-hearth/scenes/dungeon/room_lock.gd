@@ -76,6 +76,10 @@ func _shut(index: int, player: Player) -> void:
 		var door: DoorShutter = DoorShutter.new()
 		door.along = spot[1]
 		door.roots = _level.has_method(&"get_fog")
+		var art: PackedStringArray = _level.shutter_art()
+		if art.size() == 2:
+			door.own_art = art[0]
+			door.own_art_side = art[1]
 		# On this side of the border line, so the whole grate is on the screen.
 		door.position = (spot[0] as Vector2) - Vector2(door.along) * (26.0 if door.along.y < 0 else 10.0)
 		_level.get_node("%Entities").add_child(door)

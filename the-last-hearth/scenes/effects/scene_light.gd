@@ -16,7 +16,7 @@ const AMBIENT: Dictionary = {
 	# D2.1: a wood at dusk, not a cellar: trails and edges read before a lantern burns 🧪.
 	Place.FOREST: [Color(0.64, 0.65, 0.72), Color(0.82, 0.83, 0.9)],
 	# White stone under a dead sky: a little lighter than the Mine, colder than the Forest 🧪.
-	Place.RUINS: [Color(0.47, 0.51, 0.63), Color(0.7, 0.74, 0.84)],
+	Place.RUINS: [Color(0.68, 0.7, 0.79), Color(0.85, 0.85, 0.92)],
 	Place.TAVERN: [Color(0.86, 0.74, 0.62), Color(0.96, 0.88, 0.8)],
 }
 ## Maren's hip lantern: warm light of at least 96 px around her (owner's spec: ≥ 96 px).

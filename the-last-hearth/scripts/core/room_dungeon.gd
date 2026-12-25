@@ -16,7 +16,7 @@ const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
 const WALL_ATLAS: Vector2i = Vector2i(1, 0)
 const DOOR_WIDTH: int = 4
 ## Deepest rock a doorway is cut through on each side (tiles).
-const MAX_DOOR_DEPTH: int = 8
+const MAX_DOOR_DEPTH: int = 10
 const BOSS_GATE: PackedScene = preload("res://scenes/dungeon/boss_gate.tscn")
 ## The boss room minus its 1-tile border wall: every floor tile of the room counts (BUG-003).
 const ARENA_MARGIN: float = 16.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"baker_maeve"
+name_key = &"ENEMY_BAKER_MAEVE_NAME"
+max_health = 9999
+move_speed = 62.0
+detection_radius = 190.0
+lose_interest_radius = 300.0
+windup_time = 0.5
+attack_recover_time = 0.6
+attack_damage = 1
+attack_knockback = 140.0
+hurt_stun_time = 0.2
+super_armor = true
+stun_immune = true
+warmth_on_kill = 0
+body_height = 50.0
+hollow = true

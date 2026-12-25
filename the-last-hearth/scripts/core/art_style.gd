@@ -46,6 +46,11 @@ const SPRITE_FRAMES_V2: Dictionary[String, String] = {
 	"res://assets/enemies/lamp_snuffer/enm_lamp_snuffer_placeholder.png": "res://assets/enemies/lamp_snuffer/enm_lamp_snuffer_v2_frames.tres",
 	"res://assets/enemies/torchbearer/enm_torchbearer_placeholder.png": "res://assets/enemies/torchbearer/enm_torchbearer_v2_frames.tres",
 	"res://assets/enemies/hollow_keeper/enm_hollow_keeper_placeholder.png": "res://assets/enemies/hollow_keeper/enm_hollow_keeper_v2_frames.tres",
+	"res://assets/enemies/hollow_watchman/enm_hollow_watchman_placeholder.png": "res://assets/enemies/hollow_watchman/enm_hollow_watchman_v2_frames.tres",
+	"res://assets/enemies/living_pages/enm_living_pages_placeholder.png": "res://assets/enemies/living_pages/enm_living_pages_v2_frames.tres",
+	"res://assets/enemies/baker_dorrin/enm_baker_dorrin_placeholder.png": "res://assets/enemies/baker_dorrin/enm_baker_dorrin_v2_frames.tres",
+	"res://assets/enemies/baker_maeve/enm_baker_maeve_placeholder.png": "res://assets/enemies/baker_maeve/enm_baker_maeve_v2_frames.tres",
+	"res://assets/enemies/blind_librarian/enm_blind_librarian_placeholder.png": "res://assets/enemies/blind_librarian/enm_blind_librarian_v2_frames.tres",
 	"res://assets/enemies/hollow_celebrant/enm_hollow_celebrant_placeholder.png": "res://assets/enemies/hollow_celebrant/enm_hollow_celebrant_v2_frames.tres",
 }
 ## Phong cách v2 S2: scenes that borrow a common enemy's placeholder but have their own, bigger art
@@ -74,6 +79,10 @@ const BODY_FLAKES: Dictionary[String, int] = {
 	"res://assets/enemies/hollow_burner/enm_hollow_burner_placeholder.png": 1,
 	"res://assets/enemies/lamp_snuffer/enm_lamp_snuffer_placeholder.png": 0,
 	"res://assets/enemies/hollow_keeper/enm_hollow_keeper_placeholder.png": 0,
+	"res://assets/enemies/hollow_watchman/enm_hollow_watchman_placeholder.png": 0,
+	"res://assets/enemies/baker_dorrin/enm_baker_dorrin_placeholder.png": 0,
+	"res://assets/enemies/baker_maeve/enm_baker_maeve_placeholder.png": 0,
+	"res://assets/enemies/blind_librarian/enm_blind_librarian_placeholder.png": 0,
 	"res://assets/enemies/hollow_celebrant/enm_hollow_celebrant_placeholder.png": 1,
 	"res://assets/enemies/hollow_foreman/enm_hollow_foreman_placeholder.png": 0,
 }

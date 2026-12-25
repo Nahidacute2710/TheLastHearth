@@ -47,6 +47,7 @@ var _last_pos: Vector2 = Vector2.INF
 var _still: float = 0.0
 var _unstick: float = 0.0
 var _unstick_dir: Vector2 = Vector2.ZERO
+var _page_seen: float = 0.0
 
 
 func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Dictionary, style_name: StringName) -> void:
@@ -114,11 +115,8 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 		return _captain_loop(level, player, boss as GuardCaptain, delta)
 	elif boss is NameScribe:
 		return _scribe_loop(level, player, boss as NameScribe, delta)
-	elif boss is Torchbearer:
-		var bearer: Torchbearer = boss as Torchbearer
-		if bearer.is_planted() and bearer.pole != null and is_instance_valid(bearer.pole):
-			hit(level, player, bearer.pole, delta, boss)
-			return true
+	elif boss is BlindLibrarian:
+		return _librarian_loop(level, player, boss as BlindLibrarian, delta)
 	elif boss is HollowCelebrant:
 		return _celebrant_loop(level, player, boss as HollowCelebrant, delta)
 	elif boss is AshAntler:
@@ -135,15 +133,29 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 	return false
 
 
-## C6.3 Guard-Captain: his shield covers the front, so get behind him while he recovers or is stuck.
+## D3 Guard-Captain: while the gate is up, a turned blow opens it (bot_reflex) or a walk round him.
 func _captain_loop(level: Node, player: Player, boss: GuardCaptain, delta: float) -> bool:
-	if not boss.is_shield_up() or boss.state == Enemy.State.WINDUP:
+	if not boss.is_shield_up() or boss.state in [Enemy.State.WINDUP, Enemy.State.ATTACK]:
 		return false
-	var guard: Node2D = nearest_other(player, boss)
-	if guard is ShieldGuard and not boss.is_stuck() and guard.global_position.distance_to(player.global_position) < 60.0:
-		return false  # the called guards first
 	if not _flank(level, player, boss, delta):
 		hit(level, player, boss, delta, boss)
+	return true
+
+
+## D3 Blind Librarian: with her at a distance, a bell nearby rings her away from Maren; twice.
+func _librarian_loop(level: Node, player: Player, boss: BlindLibrarian, delta: float) -> bool:
+	if boss.is_open() or boss.get_move() == &"to_bell" or boss.crack.habits.is_wary(&"bell"):
+		return false
+	if boss.global_position.distance_to(player.global_position) < 60.0:
+		return false
+	var ready: Array[Node2D] = []
+	for bell: LibraryBell in boss.get_bells():
+		if bell.can_ring() and bell.global_position.distance_to(player.global_position) < 110.0:
+			ready.append(bell)
+	var bell: Node2D = _nearest(player, ready)
+	if bell == null:
+		return false
+	hit(level, player, bell, delta, boss)
 	return true
 
 
@@ -203,11 +215,22 @@ func _flank(level: Node, player: Player, holder: Enemy, delta: float) -> bool:
 	return true
 
 
-## C6.3 Name-Scribe: the book while he reads; a marked round when it is too late for that.
+## Name-Scribe: the book while he reads, a marked round when it is too late for that. D3: the weapon in
+## her hand is on his page: change it.
 func _scribe_loop(level: Node, player: Player, boss: NameScribe, delta: float) -> bool:
+	var held: WeaponData = GameState.get_active_weapon()
+	if boss.page != &"" and held != null and boss.page == held.id and GameState.second_weapon != null and not player.get_attack().is_swinging():
+		_page_seen += delta
+		if _page_seen > 1.0 + float(_style["react"]) and not boss.crack.habits.is_wary(&"swap"):
+			_page_seen = 0.0
+			_input.call(&"tap", &"swap_weapon")
+			return true
+	else:
+		_page_seen = 0.0
 	if not boss.is_reading() or boss.book == null or not is_instance_valid(boss.book):
 		return false
-	if float(boss.get(&"_window_left")) < 0.9 and boss.book.hits < boss.book.hits_needed - 1 and boss.blast != null and is_instance_valid(boss.blast):
+	var left: float = NameScribe.READ_TIME - float(boss.get(&"_state_time")) if boss.state == Enemy.State.ATTACK else NameScribe.READ_TIME
+	if left < 0.9 and boss.book.hits < boss.book.hits_needed - 1 and boss.blast != null and is_instance_valid(boss.blast):
 		var spot: Vector2 = boss.blast.safe_spots[0]
 		for safe: Vector2 in boss.blast.safe_spots:
 			if safe.distance_to(player.global_position) < spot.distance_to(player.global_position):
@@ -410,10 +433,6 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	if w.is_empty() or w["done"] or not w["will"]:
 		return false
 	var danger: float = 200.0 if boss is BroodMother else 120.0
-	if boss is GuardCaptain and (boss as GuardCaptain).get_move() == GuardCaptain.CHARGE:
-		danger = 230.0
-	if boss is NameScribe:
-		return false  # his letters are walked off, not rolled through
 	if boss.global_position.distance_to(player.global_position) > danger:
 		return false
 	var glint_seen: bool = boss.glint != null and boss.glint.is_showing()
@@ -428,7 +447,7 @@ func dodge(player: Player, boss: Enemy) -> bool:
 		feints_dodged += 1
 	var to_player: Vector2 = player.global_position - boss.global_position
 	var side: Vector2 = to_player.orthogonal().normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
-	var dir: Vector2 = side if boss is BroodMother or boss is GuardCaptain else (side + to_player.normalized()).normalized()
+	var dir: Vector2 = side if boss is BroodMother else (side + to_player.normalized()).normalized()
 	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.SMASH, HollowCelebrant.STEP]:
 		dir = side  # off the lane, not along it
 	_input.call(&"move", dir)

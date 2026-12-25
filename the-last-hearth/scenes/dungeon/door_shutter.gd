@@ -21,6 +21,9 @@ const WOOD_LIGHT: Color = Color("8a5a3c")
 
 ## Roots instead of a grate (the Ash Forest).
 var roots: bool = false
+## D3: pictures an area gives instead ("" = the Mine's grate): seen from the front, from the side.
+var own_art: String = ""
+var own_art_side: String = ""
 ## Direction through the doorway.
 var along: Vector2i = Vector2i.RIGHT
 
@@ -66,7 +69,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var drop: float = (1.0 - _down) * TALL
 	var side: bool = along.x != 0
-	var art: Texture2D = ArtStyle.texture((ROOT_ART_SIDE if side else ROOT_ART) if roots else (ART_SIDE if side else ART))
+	var art: Texture2D = ArtStyle.texture((ROOT_ART_SIDE if side else ROOT_ART) if roots else ((ART_SIDE if side else ART) if own_art == "" else (own_art_side if side else own_art)))
 	if art != null and roots:
 		_draw_roots(art, side)
 		return

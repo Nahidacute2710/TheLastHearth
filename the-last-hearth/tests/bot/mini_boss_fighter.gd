@@ -2,7 +2,7 @@ extends Node
 ## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
 ## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|snuffer|elder|mother|antler|captain|scribe|torchbearer|celebrant`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|snuffer|elder|mother|antler|captain|bakers|scribe|librarian|torchbearer|celebrant`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -22,11 +22,13 @@ const TARGETS: Dictionary = {
 	"elder": {"forest": true, "floor": 3, "room": &"R3-10", "hearth": 5, "forge": 2},
 	"mother": {"forest": true, "floor": 4, "room": &"R4-06", "hearth": 5, "forge": 2},
 	"antler": {"forest": true, "floor": 4, "room": &"R4-12", "hearth": 5, "forge": 2, "boss": true},
-	# C6: the Ruins open after the Antler at hearth 7.
-	"captain": {"ruins": true, "floor": 1, "room": &"T1-12", "hearth": 7, "forge": 2},
-	"scribe": {"ruins": true, "floor": 2, "room": &"T2-12", "hearth": 7, "forge": 2},
-	"torchbearer": {"ruins": true, "floor": 3, "room": &"T3-06", "hearth": 7, "forge": 2},
-	"celebrant": {"ruins": true, "floor": 3, "room": &"T3-11", "hearth": 7, "forge": 2, "boss": true},
+	# C6, D3: the Ruins open after the Antler at hearth 7. By then she carries two weapons.
+	"captain": {"ruins": true, "floor": 1, "room": &"V1-12", "hearth": 7, "forge": 3},
+	"bakers": {"ruins": true, "floor": 2, "room": &"V2-12", "hearth": 7, "forge": 3},
+	"scribe": {"ruins": true, "floor": 3, "room": &"V3-14", "hearth": 7, "forge": 3},
+	"librarian": {"ruins": true, "floor": 4, "room": &"V4-12", "hearth": 7, "forge": 3},
+	"torchbearer": {"ruins": true, "floor": 5, "room": &"V5-06", "hearth": 7, "forge": 3},
+	"celebrant": {"ruins": true, "floor": 5, "room": &"V5-13", "hearth": 7, "forge": 3, "boss": true},
 }
 
 var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer", "weapon": "rusty_pickaxe"}
@@ -89,6 +91,11 @@ func setup(given: Dictionary, errors: Object) -> void:
 	GameState.equip_weapon(weapon)
 	for i: int in int(_target["forge"]):
 		GameState.upgrade_weapon(weapon, true)
+	if _target.get("ruins", false):
+		var other: WeaponData = load("res://data/items/%s.tres" % ("kitchen_cleaver" if args["weapon"] != "kitchen_cleaver" else "rusty_pickaxe"))
+		if not GameState.owned_weapons.has(other.id):
+			GameState.owned_weapons.append(other.id)
+		GameState.second_weapon = other
 
 
 func _process(delta: float) -> void:
@@ -252,8 +259,6 @@ func _connect_windows(boss: Enemy) -> void:
 		(boss as LampSnuffer).exposed.connect(func() -> void: record.call(true))
 	elif boss is AshAntler:
 		(boss as AshAntler).faltered.connect(func(worth: float) -> void: record.call(worth >= 0.3))
-	elif boss is RuinsMiniBoss:
-		(boss as RuinsMiniBoss).window_ended.connect(record)
 	elif boss is HollowCelebrant:
 		_antler_loop_watch = true
 

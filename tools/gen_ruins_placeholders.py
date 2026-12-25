@@ -53,6 +53,11 @@ ENEMIES = [
     lambda: person("guard_captain", 48, 38, 16, 12, lambda c, x, f: c.rect(x - 15, f - 28, x - 5, f - 3, rgba(12))),
     lambda: person("name_scribe", 48, 36, 18, 11, lambda c, x, f: c.rect(x + 5, f - 22, x + 15, f - 14, rgba(10))),
     lambda: person("torchbearer", 48, 40, 6, 11, lambda c, x, f: c.rect(x + 10, f - 42, x + 13, f, rgba(3))),
+    lambda: person("hollow_watchman", 32, 26, 13, 11, lambda c, x, f: c.rect(x + 7, f - 28, x + 8, f, rgba(3))),
+    lambda: person("living_pages", 32, 16, 10, 10),
+    lambda: person("baker_dorrin", 48, 38, 10, 11, lambda c, x, f: c.rect(x + 9, f - 34, x + 11, f, rgba(3))),
+    lambda: person("baker_maeve", 48, 32, 13, 11),
+    lambda: person("blind_librarian", 48, 40, 18, 11),
     lambda: person("hollow_celebrant", 64, 52, 10, 12, lambda c, x, f: c.rect(x + 14, f - 54, x + 16, f, rgba(31))),
 ]
 

@@ -174,8 +174,8 @@ func current_action() -> StringName:
 ## The art variant of `action`: a boss's phase art, the player's combo step art (COMBO_ART), else `action`.
 func action_variant(action: StringName) -> StringName:
 	# A9: a boss whose body changes with its phase has "<action>_p2", "<action>_p3".
-	if _body is BossEnemy:
-		var look: int = (_body as BossEnemy).art_phase()
+	if _body is Enemy and _body.has_method(&"art_phase"):
+		var look: int = int(_body.call(&"art_phase"))
 		return StringName("%s_p%d" % [action, look]) if look > 1 else action
 	if action != &"attack" or not _body is Player:
 		return action

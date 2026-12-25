@@ -16,8 +16,8 @@ func _shots() -> Dictionary[String, Array]:
 		for shot: String in arg.trim_prefix("only=").split(","):
 			var parts: PackedStringArray = shot.split(".")
 			if parts[0] == "room":
-				var area: StringName = {"R": &"forest", "T": &"ruins"}.get(parts[1].left(1), &"dungeon")
-				shots[shot] = [area, int(parts[1].trim_prefix("R").trim_prefix("T").left(1)), StringName(parts[1]), "d1room"]
+				var area: StringName = {"R": &"forest", "V": &"ruins"}.get(parts[1].left(1), &"dungeon")
+				shots[shot] = [area, int(parts[1].trim_prefix("R").trim_prefix("V").left(1)), StringName(parts[1]), "d1room"]
 			elif parts[0] == "light":
 				# D2.1: light.<forest room>.<0|1 lantern lit>: with and without its creatures, for the contrast table.
 				shots[shot] = [&"forest", int(parts[1].substr(1, 1)), StringName(parts[1]), "light " + parts[2]]
@@ -351,11 +351,15 @@ const BOSSES: Dictionary[String, String] = {
 	"alpha": "minibosses/ash_alpha", "snuffer": "minibosses/lamp_snuffer", "elder": "minibosses/elder_root",
 	"mother": "minibosses/mother_wisp", "antler": "ash_antler", "wolf": "ash_wolf", "root": "hollow_root",
 	"wisp": "ash_wisp", "burner": "hollow_burner",
+	"captain": "ruins/guard_captain", "bakers": "ruins/baker_couple", "scribe": "ruins/name_scribe",
+	"librarian": "ruins/blind_librarian", "torchbearer": "ruins/torchbearer", "celebrant": "celebrant/hollow_celebrant",
 }
 const FOREST_HOMES: Dictionary[String, Array] = {
 	"alpha": [&"forest", 1, &"R1-10"], "snuffer": [&"forest", 2, &"R2-10"], "elder": [&"forest", 3, &"R3-10"],
 	"mother": [&"forest", 4, &"R4-06"], "antler": [&"forest", 4, &"R4-12"], "wolf": [&"forest", 1, &"R1-10"],
 	"root": [&"forest", 3, &"R3-10"], "wisp": [&"forest", 4, &"R4-06"], "burner": [&"forest", 1, &"R1-10"],
+	"captain": [&"ruins", 1, &"V1-12"], "bakers": [&"ruins", 2, &"V2-12"], "scribe": [&"ruins", 3, &"V3-14"],
+	"librarian": [&"ruins", 4, &"V4-12"], "torchbearer": [&"ruins", 5, &"V5-06"], "celebrant": [&"ruins", 5, &"V5-13"],
 }
 
 
@@ -384,6 +388,8 @@ func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedS
 		boss.moves.cancel()
 		if words[2] in ["sweep", "two_sweeps", "stomp", "toss", "back_kick", "smother", "snuff", "whip", "grab", "jaws", "swell", "orbit", "ash_kick", "shove"]:
 			boss.global_position = player.global_position + Vector2(38, -4)
+	if boss is RuinsMiniBoss:
+		_dress_ruins_boss(boss as RuinsMiniBoss, player, words[2])
 	if words[1] == "demolisher" and words[2] in ["kick_keg", "light_chain", "fake_light"]:
 		for at: Vector2 in [Vector2(-24, 6), Vector2(-52, 40), Vector2(-60, -36)]:
 			var keg: PowderKeg = PowderKeg.new()
@@ -433,6 +439,23 @@ func _stage_foreman(level: Node2D, player: Player, rect: Rect2, words: PackedStr
 	boss.moves.cancel()
 	boss.moves.start(boss.moves.get_move(StringName(words[2])))
 	await _wait(boss.moves.windup_time() * (0.85 if words[3] == "w" else 1.0) + (0.0 if words[3] == "w" else float(words[3]) / 10.0))
+
+
+## What a move of a Ruins mini-boss needs to look like itself (D3): distance, phase, his page.
+func _dress_ruins_boss(boss: RuinsMiniBoss, player: Player, id: String) -> void:
+	var move: EnemyMove = boss.moves.get_move(StringName(id))
+	if move == null:
+		return
+	if move.reach_max < 90.0:
+		boss.global_position = player.global_position + Vector2(maxf(move.reach_max * 0.7, 34.0), -4)
+	if boss is GuardCaptain and id in ["long_thrust", "whirl", "flurry_1", "leap", "shove", "call"]:
+		(boss as GuardCaptain).shield_gone = true
+	if boss is NameScribe and id.begins_with("ink_"):
+		var by: Dictionary = {"ink_pick": "rusty_pickaxe", "ink_knives": "kitchen_cleaver", "ink_cut": "kitchen_cleaver", "ink_slam": "smith_hammer", "ink_spin": "woodcutter_axe"}
+		GameState.equip_weapon(load("res://data/items/%s.tres" % by.get(id, "rusty_pickaxe")))
+		boss.call(&"_write_page")
+	if id in ["procession", "oven_night", "hand_in_hand", "rush_storm", "both_ends"]:
+		boss.rage.phase = 3
 
 
 ## Maren by the west side, everybody still. Saves <room>_<lit>_with.png and _without.png.
