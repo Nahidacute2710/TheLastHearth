@@ -24,6 +24,8 @@ func test_hatch_and_ladder_switch_levels() -> void:
 
 func test_round_trips_do_not_leak_nodes() -> void:
 	await start_main()
+	# Something to cook, so that no morning adds the Thin Soup toast to the count.
+	(tree.root.get_node("GameState").get("stash") as Inventory).add(load("res://data/items/cave_mushroom.tres"), 20)
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	router().call("go_to", &"tavern", &"cellar_door")

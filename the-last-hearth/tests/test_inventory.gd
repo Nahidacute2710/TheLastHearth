@@ -63,7 +63,8 @@ func test_safe_return_stores_bag_advances_day_and_shows_toast() -> void:
 	check_eq(state.get("day"), 2, "returning to the tavern starts a new day")
 	var toast: Node = main.find_child("Toast", true, false)
 	var messages: PackedStringArray = toast.call("get_messages")
-	check(messages.size() == 1 and messages[0] == "Stored 3 Pickaxe", "toast shows the stored items (%s)" % str(messages))
+	check(messages.size() == 2 and messages[0] == "Stored 3 Pickaxe", "toast shows the stored items first (%s)" % str(messages))
+	check(messages.size() == 2 and messages[1] == tr(&"TOAST_THIN_SOUP"), "then the free bowl: nothing here can be cooked")
 
 
 func test_death_return_advances_day_and_stores_nothing() -> void:
