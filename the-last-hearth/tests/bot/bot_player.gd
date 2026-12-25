@@ -546,6 +546,8 @@ func _wants_hire() -> bool:
 
 ## After the demo: the forest, unless the next Hearth level only lacks Ember Coal (then the mine).
 func _wants_forest() -> bool:
+	if _larder_low() and _last_expedition == SceneRouter.FOREST:
+		return false  # mushrooms grow in the Mine only
 	if not GameState.is_area_id_unlocked(GameState.FOREST_AREA):
 		return false
 	var next: HearthLevelData = GameState.get_next_hearth_level()
@@ -932,7 +934,7 @@ func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
 ## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
 ## end), or from floor 1 the cage lift to the deepest station switched on.
 func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dictionary:
-	if level.floor_number == 1 and (_death_streak >= CAUTION_AFTER or _larder_low()):
+	if level.floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine)):
 		return {}
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
@@ -1016,7 +1018,7 @@ func _ready_for_mini_boss(player: Player) -> bool:
 ## none): the bot goes in rested, like a careful player.
 func _waiting_mini_boss_room(level: Node, player: Player) -> int:
 	# On a careful trip (gathering on floor 1 after deaths) nobody walks in for a rematch.
-	var careful: bool = level is FixedDungeon and (level as FixedDungeon).floor_number == 1 and (_death_streak >= CAUTION_AFTER or _larder_low())
+	var careful: bool = level is FixedDungeon and (level as FixedDungeon).floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine))
 	if not level is FixedDungeon or (_ready_for_mini_boss(player) and not careful):
 		return -1
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):

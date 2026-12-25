@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 		_menu_seen = true
 	var level: Node = SceneRouter.get_current_level()
 	if level == null or SceneRouter.is_transitioning():
-		_skip_frames = 3  # building a level happens behind the fade; not a gameplay hitch
+		_skip_frames = 12  # building a level happens behind the fade; not a gameplay hitch
 		return
 	if level.get_instance_id() != _level_instance:
 		_on_level_entered(level)
