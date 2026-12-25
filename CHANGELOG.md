@@ -9,8 +9,8 @@ Không thêm nội dung mới. Save cũ mở được.
 - Cảnh kết 9 trùm: chữ E, thanh máu và đồ rơi không che trùm nữa. Lão Gạc cúi đầu trọn vẹn.
 - Súp Loãng miễn phí vào sáng kho không nấu nổi món nào (BUG-022).
 - Bốn vũ khí khác nhau rõ hơn: Búa rung sàn, Dao một con một nhát, Cuốc phá giáp, Rìu bổ gỗ và đánh bầy.
-- Rừng có thêm gỗ, than, nấm; Bánh Quả Mọng Đêm chỉ cần quả mọng.
-- Sửa: Đốm Tro chớp xuyên tường (BUG-023).
+- Rừng có thêm gỗ, than, nấm; Bánh Quả Mọng Đêm chỉ cần quả mọng và thêm +2 máu tối đa.
+- Sửa: Đốm Tro chớp xuyên tường (BUG-023); đồ rơi nằm sau vật cản, không nhặt được (BUG-024).
 
 ## [Chưa phát hành] — D2: sửa lõi theo chơi thử D1, Rừng Tro 4 tầng (2026-12-25)
 

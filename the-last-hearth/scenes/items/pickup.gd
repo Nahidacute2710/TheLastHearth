@@ -33,11 +33,15 @@ static func clear_spot(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vect
 	query.shape = circle
 	query.collision_mask = WORLD_MASK
 	query.exclude = exclude
+	# From the inside out, so that a free pocket behind a wall is never chosen (BUG-024).
+	var best: Vector2 = Vector2.INF
 	for i: int in 9:
-		query.transform = Transform2D(0.0, to.lerp(from, i / 8.0))
+		query.transform = Transform2D(0.0, from.lerp(to, i / 8.0))
 		if space.intersect_shape(query, 1).is_empty():
-			return query.transform.origin
-	return from
+			best = query.transform.origin
+		elif best != Vector2.INF:
+			break
+	return best if best != Vector2.INF else from
 
 
 func _ready() -> void:

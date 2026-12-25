@@ -122,6 +122,25 @@ func test_leaving_before_the_end_loses_nothing() -> void:
 	check(_bag().count_of(load("res://data/items/ember_coal.tres") as ItemData) >= 2, "it is in the bag")
 
 
+## Dying while the ending plays costs what it left behind, like the rest of the bag.
+func test_dying_during_the_ending_costs_the_loot() -> void:
+	await start_main()
+	router().call("go_to", &"test_room")
+	await wait(0.4)
+	_bag().clear()
+	var room: Level = level() as Level
+	var boss: Enemy = (load("res://scenes/enemies/minibosses/brood_mother.tscn") as PackedScene).instantiate() as Enemy
+	room.add_enemy(boss, player().global_position + Vector2(60, 0))
+	await wait_physics(2)
+	boss.get_health().take_damage(99999)
+	await wait_physics(3)
+	var coal: ItemData = load("res://data/items/ember_coal.tres") as ItemData
+	room.spawn_pickup(coal, 2, Vector2.ZERO)
+	(player() as Player).get_health().take_damage(99999)
+	room.collect_held()
+	check_eq(_bag().count_of(coal), 0, "nothing of it in the bag")
+
+
 ## The stag's head goes down while she holds the light, stays down, and then he walks off.
 func test_the_antler_bows_whole() -> void:
 	await start_main()

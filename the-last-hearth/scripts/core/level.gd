@@ -159,7 +159,9 @@ func after_ending(then: Callable) -> void:
 ## Maren leaves before the end of the scene: what was hers is in her bag, not lost.
 func collect_held() -> void:
 	for pickup: Pickup in _held:
-		GameState.bag.add(pickup.item, pickup.count)
+		# Dying during the ending costs it like the rest of the bag.
+		if _player == null or not _player.get_health().is_dead() or pickup.item.is_quest_item:
+			GameState.bag.add(pickup.item, pickup.count)
 		pickup.free()
 	_held.clear()
 	_say_waiting()

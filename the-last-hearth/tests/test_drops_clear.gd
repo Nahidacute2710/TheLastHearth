@@ -67,3 +67,22 @@ func test_clear_spot_steps_back_toward_the_source() -> void:
 	check(not _in_wall(spot), "moved out of the wall")
 	check(spot.distance_to(from) < inside.distance_to(from), "toward the source")
 	check_eq(Pickup.clear_spot(space, from, from), from, "a free spot is kept")
+
+
+## BUG-024: a free pocket on the far side of a wall is no drop point: nobody can walk there.
+func test_clear_spot_never_jumps_a_wall() -> void:
+	await start_main()
+	router().call("go_to", &"test_room")
+	await wait(0.4)
+	var from: Vector2 = player().global_position
+	var wall: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(8, 60)
+	shape.shape = box
+	wall.add_child(shape)
+	level().add_child(wall)
+	wall.global_position = from + Vector2(24, 0)
+	await wait_physics(2)
+	var spot: Vector2 = Pickup.clear_spot(level().get_world_2d().direct_space_state, from, from + Vector2(48, 0), [player().get_rid()])
+	check(spot.x < from.x + 20.0, "stays on this side (%.0f px out)" % (spot.x - from.x))
