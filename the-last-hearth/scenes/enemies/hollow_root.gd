@@ -70,6 +70,7 @@ func _burst() -> void:
 
 func _send_line() -> void:
 	var lane: LaneStrike = LaneStrike.across(self, global_position + moves.aim * (LINE_LENGTH * 0.5 + 10.0), moves.aim, LINE_LENGTH, moves.windup_time(), &"root")
+	lane.tied_to = moves.current
 	lane.damage = data.attack_damage
 	lane.sound = &"root_burst"
 

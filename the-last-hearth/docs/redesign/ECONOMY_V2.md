@@ -39,6 +39,8 @@ Bot demo, 3 ván kiểu giỏi + 3 ván kiểu thường, cùng seed trước v�
 
 Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu giỏi mắc kẹt nhiều ngày ở lửa 3 vì hết nấm và thiếu than. Vì thế sau lần đo này than của lửa 4 hạ tiếp từ 18 xuống 15; đo lại ở cuối lô.
 
+**Đo lại ở cuối lô** (12 ván demo, 3 kiểu bot; trung vị / lớn nhất, tính theo giá nâng kế tiếp): than ở lửa 2 / 3 / 4 là 1,7 / 0,7 / 1,2 (lớn nhất 2,2 / 2,6 / 2,7); vàng là 1,0 / 1,0 / 0,7 (lớn nhất 1,4 / 2,3 / 1,6). Chuyến về an toàn cho lửa 2 / 3 / 4 / 5: 1 / 1 / 2 / 1, lớn nhất 4. Trung vị than ở lửa 2 còn hơi trên mức 1,5. Các số lớn nhất đến từ những ván chết liên tiếp. Rừng (4 ván): lửa 6 đạt ở ngày 4–5, một ván không đạt vì chết khi đang mang gỗ.
+
 **Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 560/34/34. Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
 
 ## Lịch sử thay đổi

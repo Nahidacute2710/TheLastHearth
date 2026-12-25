@@ -182,11 +182,11 @@ func test_he_varies_his_moves_and_leaves_an_opening() -> void:
 	var made: Array[StringName] = []
 	boss.moves.started.connect(func(move: EnemyMove) -> void: made.append(move.id))
 	var open_frames: int = 0
-	for i: int in 900:
+	for i: int in 1200:  # D2: he rests longer between blows
 		await tree.physics_frame
 		_teleport(boss.global_position + Vector2(-30, 0))
 		open_frames += int(boss.state in [Enemy.State.RECOVER, Enemy.State.CHASE])
 	check(made.size() >= 5, "he fights (%s)" % [made])
-	check(open_frames > 200, "with openings (%d frames of 900)" % open_frames)
+	check(open_frames > 200, "with openings (%d frames of 1200)" % open_frames)
 	for i: int in made.size() - 2:
 		check(made[i] != made[i + 1] or made[i] != made[i + 2], "never three times the same: %s" % [made.slice(i, i + 3)])

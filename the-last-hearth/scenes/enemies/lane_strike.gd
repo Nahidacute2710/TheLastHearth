@@ -16,6 +16,8 @@ var push: float = 170.0
 var picture: StringName = &"chain"
 var sound: StringName = &"whip_snap"
 var attacker: Enemy = null
+## Set for a strip announced by the wind-up itself: it goes out when that move is broken off.
+var tied_to: EnemyMove = null
 
 var _age: float = 0.0
 var _landed: bool = false
@@ -61,12 +63,16 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	queue_redraw()
 	if not _landed:
-		if attacker != null and (not is_instance_valid(attacker) or attacker.is_dead() or attacker.kneeling):
+		if attacker != null and (not is_instance_valid(attacker) or attacker.is_dead() or attacker.kneeling or _broken_off()):
 			queue_free()
 		elif _age >= fuse:
 			_land()
 	elif _age >= fuse + LINGER:
 		queue_free()
+
+
+func _broken_off() -> bool:
+	return tied_to != null and (attacker.moves == null or attacker.moves.current != tied_to)
 
 
 func _land() -> void:

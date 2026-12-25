@@ -155,6 +155,7 @@ func _cross_lines() -> void:
 	var her: Vector2 = _her()
 	for turn: float in ([-0.55, 0.55] if not rage.is_raging() else [-0.8, 0.0, 0.8]):
 		var lane: LaneStrike = LaneStrike.across(self, her, moves.aim.rotated(turn), 300.0, moves.windup_time() + 0.12 * absf(turn), &"root")
+		lane.tied_to = moves.current
 		lane.sound = &"root_burst"
 
 

@@ -34,8 +34,11 @@ Bắt đầu 2026-12-25 09:00 (giờ VN) từ `d52cda6`. Thiết kế: `redesign
 | C | Hình báo đòn: tắt đúng lúc, đúng tâm; Bọ Mẹ Than; các boss Mỏ | ✅ 2906fd2 |
 | D | Đo và chỉnh kinh tế (`redesign/ECONOMY_V2.md` mục 5) | ✅ 15af31a |
 | E1–E3 | 60 phòng, 4 mini-boss, quái mới, 3 người giữ rừng, Lão Gạc | ✅ 15af31a, bc45345 |
-| E4 | Bot chơi trọn rừng, sửa chỗ kẹt và quá khó | ✅ 5b8154c … |
+| E4 | Bot chơi trọn rừng, sửa chỗ kẹt và quá khó | ✅ 5b8154c … d4b577a |
 | F | Quán vẽ lại, chữ nút, Giá Vũ Khí, lời thoại, 2-02/2-03, TECH-012 | ✅ c6ef53e, 65b0e67 |
-| Cuối | Trọn bộ test, bot, báo cáo, exe | đang làm |
+| Cuối | Trọn bộ test, bot, báo cáo, exe | ✅ báo cáo `2026-12-25_d2-rung-tro.md` |
 
 Phòng quá khó, đo bằng bot kiểu thường (máu mất mỗi lần qua phòng): 2-02 từ 1,22 xuống 0,65; 2-03 từ khoảng 2 (bản D1) xuống 0,94.
+
+Thời lượng trận với bot kiểu thường (chỉ tính ván thắng): Đốc Công Xích 57–73 s, Kẻ Phá Đá 59–72 s, Bọ Mẹ Than 56–66 s, Sói Đầu Đàn 56–68 s, Kẻ Tắt Đèn 57–78 s, Gốc Rễ Cổ Thụ 56–64 s, Mẹ Đốm Tro 55–69 s, Quản Đốc 139–154 s, Lão Gạc 126–152 s (chưa tính các đoạn chuyển pha, khoảng 25 s nữa).
+Bot demo: hết demo ở 27–49 phút (giỏi), 34–48 (thường, 1 ván kẹt vì chết 10 lần liền), 32–80 (kém).

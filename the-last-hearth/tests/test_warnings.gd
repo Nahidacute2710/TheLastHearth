@@ -49,6 +49,12 @@ func _shown(enemy: Enemy) -> PackedStringArray:
 	for zone: Node in tree.root.find_children("*", "LandingZone", true, false):
 		if not zone.is_queued_for_deletion() and zone.get("owner_enemy") == enemy:
 			out.append("LandingZone")
+	# Strips drawn by the wind-up itself (a finished move may leave one that still lands).
+	for node: Node in tree.root.find_children("*", "LaneStrike", true, false):
+		var lane: LaneStrike = node as LaneStrike
+		if not lane.is_queued_for_deletion() and lane.attacker == enemy and enemy.state != Enemy.State.ATTACK and enemy.state != Enemy.State.RECOVER \
+				and lane.tied_to != null and not lane.has_landed():
+			out.append("LaneStrike")
 	return out
 
 
