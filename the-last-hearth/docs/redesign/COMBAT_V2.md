@@ -1,5 +1,6 @@
 # COMBAT V2 — Cải tổ 2 (Lô D1)
 
+> Phiên bản 2.0 · 2026-12-25 (mục 8 của Lô D2 **thắng** các mục trước khi khác nhau)
 > Phiên bản 1.0 · 2026-12-24 · Viết trước khi code theo yêu cầu của chủ dự án, làm luôn không chờ duyệt.
 > Khu Mỏ là **chuẩn mẫu**. Rừng Tro và Tàn Tích chỉ cần chạy được với hệ mới; làm lại ở D2.
 > Mọi con số là 🧪 trừ khi ghi khác. Tiến độ: `docs/COMBAT_V2_PROGRESS.md`. Ý đồ từng phòng Mỏ: `MINE_ROOMS.md`.
@@ -181,8 +182,81 @@ Lần đầu gặp: tên hiện lên, ghi vào Sổ Ký Ức mục "Kết hợp"
 - Save giữ `save_version` 2 với khóa mới có mặc định; save cũ mở được ngay: 3 ô lấy theo thứ tự chiến đấu, phép, di chuyển; Đỡ Lửa rút khỏi ô. Trước khi ghi đè save cũ lần đầu, `SaveManager` chép một bản `…_before_d1.json`.
 - Chỗ để trong mã: `scenes/characters/player_guard.gd`, `player_lunch.gd`, `player_relight.gd`; `scripts/combat/crack_meter.gd`, `habit_memory.gd`, `move_picker.gd`, `attack_director.gd`, `reactions.gd`; `scenes/dungeon/room_camera.gd`, `room_lock.gd`; `scenes/ui/minimap.gd`.
 
+## 8. Lô D2 — sửa lõi theo chơi thử D1 (2026-12-25)
+
+Chủ dự án đã chơi D1. Kiểu phòng Mỏ giữ nguyên và áp dụng cho mọi khu. Mục này thay các đoạn cùng chủ đề ở trên.
+
+### 8.1 Nứt của boss: khoảng hở, không phải nút E
+
+| | Quái thường | Boss và mini-boss |
+|---|---|---|
+| Nứt vỡ | đứng yên 4 s, +50 % sát thương, hiện E | **khoảng hở 2 s, +20 %, không có E, không mất máu** |
+| E | Thắp Lại 0,5 s (trước là 0,7) | chỉ một lần, lúc boss **người** hết máu |
+| Sau đó | hết choáng | **Bung Tro**: vòng báo 0,6 s có tia lóe rồi đẩy bật quanh thân. Đỡ được, né được, không vô hiệu được bằng đứng im đánh tiếp |
+| Sức chứa Nứt | như cũ | đo để vỡ khoảng một lần mỗi pha; vỡ xong miễn Nứt tới khi Bung Tro xong |
+
+### 8.2 Kết trận
+**Boss người** (Đốc Công Xích, Kẻ Phá Đá Rỗng, Quản Đốc Rỗng, Kẻ Tắt Đèn, các boss người ở Tàn Tích): hết máu thì **quỳ xuống**. Trận dừng hẳn: lính gọi ra tan thành tro, bẫy và đạn biến mất, Maren không thể mất máu. Phím E hiện không giới hạn thời gian. Bấm E: Maren giơ đèn, ánh ấm lan ra, tro bay ngược khỏi người họ, một câu ký ức, rồi phần thưởng. Khoảng 3 giây, chỉ xảy ra một lần mỗi trận.
+
+**Thú, bọ, rễ, đốm:** không có E, mỗi con một cảnh gục.
+| Con | Cảnh gục |
+|---|---|
+| Bọ Mẹ Than | lật ngửa, chân co dần, than trong bụng nguội từ đỏ sang đen, mai nứt làm đôi |
+| Sói Đầu Đàn Mắt Tro | loạng choạng, nằm xuống như đi ngủ, cả đàn ngồi lại quanh nó rồi tan |
+| Gốc Rễ Cổ Thụ | rễ khô từ ngọn về gốc, mở ra, người giữ rừng bên trong ngã xuống và tỉnh |
+| Mẹ Đốm Tro | vỡ thành nhiều đốm nhỏ bay về các đèn |
+| Lão Gạc Tro | **kết bằng đèn**, xem `FOREST_ROOMS.md` |
+
+### 8.3 Thời lượng
+Mục tiêu với bot kiểu thường: mini-boss 60–90 s, boss khu 150–240 s. Nguồn thời gian, theo thứ tự ưu tiên: (1) nhịp chuyển pha đổi sân đấu, (2) nhiều lượt chiêu hơn và hơi nghỉ rõ giữa các chuỗi, (3) máu tăng vừa phải. Không có giai đoạn miễn sát thương dài quá 4 s mà không có việc để làm.
+
+### 8.4 Đòn kết: chuột phải giữa combo
+Bấm chuột phải trong lúc combo đang chạy. Đòn kết tùy theo vừa ra **mấy nhát**. Không có hồi chiêu, nhưng kết thúc combo và thu đòn dài hơn. Đứng riêng thì chuột phải vẫn là đòn đặc biệt.
+
+| | Sau nhát 1: di chuyển | Sau nhát 2: diện rộng | Sau nhát 3: một mục tiêu |
+|---|---|---|---|
+| **Cuốc** | **Móc Lui**: móc một nhát rồi bật lùi | **Quạt Than**: quạt nửa vòng, tàn lửa gây cháy | **Đóng Cọc**: bổ thẳng, phá giáp, Nứt lớn |
+| **Dao** | **Lướt Cắt**: lao xuyên qua, ra sau lưng | **Xoáy Lá**: xoay cắt quanh mình 3 lần | **Lóc Xương**: 5 nhát cực nhanh, nhát cuối chí mạng |
+| **Búa** | **Húc Vai**: lao vai, ủi quái theo | **Quay Búa**: quay trọn vòng, hất tung | **Giáng Đỉnh**: nhấc cao, giáng một điểm |
+| **Rìu** | **Bổ Nhào**: nhảy bổ về phía trước | **Gặt Vòng**: quét vòng kéo quái vào | **Đốn Gốc**: bổ hai nhịp, nhịp hai nặng |
+
+Búa gõ nhanh giờ có combo 3 nhát chậm (tụ lực vẫn chỉ Búa có).
+
+### 8.5 Đòn đặc biệt làm lại
+- **Cuốc — Cắm Mỏ:** phóng cuốc, cắm vào quái, vách hoặc đất. Bấm lại trong 3 s: Maren bay tới bổ xuống, phá giáp và khựng. Không bấm thì cuốc tự về. Trong lúc cuốc đi vắng cô vẫn né, đỡ, dùng kỹ năng, đổi vũ khí được.
+- **Dao — Ba Lưỡi:** mỗi lần bấm ném một dao con, tối đa 3, cắm lại ở quái hoặc đất. **Bấm giữ** thì gọi tất cả về, cắt mọi thứ trên đường về. Dao chính vẫn trong tay.
+- **Búa — Nện Đất:** giữ để tụ, thả ra một **vết nứt chạy thẳng** 70 / 110 / 150 px, phun than dọc đường, tụ càng lâu càng nhiều.
+- **Rìu — Xoay Rìu:** giữ để xoay và đi được (70 % tốc độ), thả ra thì **ném rìu bay vòng** rồi về tay. Bấm đánh đúng lúc rìu chạm tay (cửa sổ 0,25 s): **bắt nhịp**, đánh tiếp ngay từ nhát 2 và mạnh hơn.
+
+### 8.6 Rèn cấp 3: hai nhánh
+Chọn một, có hình riêng, đổi lại ở Lò Rèn với 40 vàng. Save cũ đã rèn cấp 3 được chọn miễn phí lần đầu.
+
+| Vũ khí | Nhánh A | Nhánh B |
+|---|---|---|
+| Cuốc | **Mũi Than**: bay tới nơi cuốc cắm thì nổ, đòn kết để lại lửa | **Móc Neo**: bấm lại thì kéo quái về phía mình (quái nặng thì mình bay tới), mở nhát chí mạng |
+| Dao | **Năm Lưỡi**: 5 dao con, dao đang cắm làm quái chảy tro mỗi giây | **Lưỡi Bóng**: né xong ném tự động 1 dao con, đánh lén hồi 1 dao |
+| Búa | **Búa Lò**: vết nứt và đòn tụ để lại lửa | **Búa Vang**: mọi cú nện có dư chấn thứ hai sau 0,45 s |
+| Rìu | **Rìu Gió**: rìu bay đứng xoáy ở điểm xa 1 s, hút quái | **Rìu Nhịp**: mỗi lần bắt nhịp tăng tốc đánh 12 %, tối đa 3 bậc, trúng đòn thì mất |
+
+### 8.7 Mỗi vũ khí một cảm giác
+| | Nhịp | Khựng khi trúng | Âm | Vệt chém | Giỏi với | Kém với |
+|---|---|---|---|---|---|---|
+| Cuốc | đều, trung bình | 0,05 s | kim loại trên đá | cung cam, tia lửa | bọ giáp, boss | bầy nhỏ |
+| Dao | rất nhanh | 0,03 s | xoẹt mảnh | 3 vệt bạc mỏng | ném đá, đốm, một con lẻ | bọ giáp |
+| Búa | chậm, nặng | 0,09 s | trầm, đất rung | mảng đá, bụi, nứt sàn | bọ giáp, nhóm đứng sát | dơi, sói |
+| Rìu | quét, lấy đà dài | 0,06 s | gió | vòng tro | bầy, sói | một mục tiêu nhanh |
+
+Đo bằng bot: 4 vũ khí × từng loại quái. Không vũ khí nào nhanh nhất quá nửa số loại quái.
+
+### 8.8 Hình báo đòn
+1. Mọi hình báo thuộc về **một chiêu**; chiêu xong, bị ngắt, đổi pha, chết thì tắt. Việc tắt nằm ở một chỗ chung (`Enemy._clear_warnings()`), không phó cho từng chiêu.
+2. Tâm và tầm của hình báo lấy từ **đúng vùng gây sát thương**.
+3. Mỗi loại chiêu một hình: vệt đất chạy (đào hầm), bóng lớn dần (rơi), quạt (phun), làn (húc), vòng quanh thân (quét chân).
+4. `tests/test_warnings.gd` rà mọi quái và boss: không còn hình báo nào khi không có chiêu.
+
 ## Lịch sử thay đổi
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-24 | 1.0 | Bản đầu cho Lô D1 |
 | 2026-12-25 | 1.1 | Khớp với bản đã code: chiêu Quản Đốc, máu trùm 96 / 120 / 145 / 380, nguồn đủ 16 kỹ năng (`SkillSources`) |
+| 2026-12-25 | 2.0 | Lô D2: mục 8 (boss không có E giữa trận, đòn kết, đặc biệt mới, nhánh rèn, hình báo) |

@@ -21,3 +21,18 @@
 | F3 | Tranh nền 44 phòng, 38 điểm nhấn, đèn, tiền cảnh | ✅ |
 | G | Tên gọi, Quản Đốc ra Kẻ Rỗng, tổ Bọ Mẹ, nguồn đủ 16 kỹ năng, bảng rà `redesign/STORY_AUDIT_D1.md` | ✅ |
 | H | Bot, cân bằng, demo 45–70 phút, phòng thử nghiệm, trọn bộ test | ✅ 97e3d5a … f284736; demo thường 48–54 phút |
+
+# Lô D2 — Sửa lõi theo chơi thử D1 + Rừng Tro 4 tầng
+
+Bắt đầu 2026-12-25 09:00 (giờ VN) từ `d52cda6`. Thiết kế: `redesign/COMBAT_V2.md` mục 8, `redesign/FOREST_ROOMS.md`, `redesign/ECONOMY_V2.md`.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| 0 | Tài liệu thiết kế | ✅ |
+| A | Khoảng hở của boss, Bung Tro, quỳ + Thắp Lại một lần, cảnh gục, thời lượng | đang làm |
+| B | 12 đòn kết, 4 đặc biệt mới, nhánh rèn, danh sách chiêu | |
+| C | Hình báo đòn: tắt đúng lúc, đúng tâm; Bọ Mẹ Than; các boss Mỏ | |
+| D | Đo và chỉnh kinh tế | |
+| E | Rừng Tro 4 tầng | |
+| F | Quán, chữ nút, Giá Vũ Khí, lời thoại, 2-02/2-03, TECH-012 | |
+| Cuối | Trọn bộ test, bot, báo cáo, exe | |

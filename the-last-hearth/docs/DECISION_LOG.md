@@ -489,3 +489,11 @@
 | 2026-12-25 | D1.H | Phòng thử nghiệm chia trang bằng X, gọi bằng 2–9. | Phím 1 là hộp cơm, Q/F/R là kỹ năng. |
 | 2026-12-25 | D1.H 🧪 | Cầu thang xuống tầng dưới bị cái lạnh chặn: cần lửa quán cấp 3 (xuống tầng 2) và cấp 5 (cầu thang hết demo). Save đã từng xuống dưới thì không bị chặn. | Hệ đánh mới mạnh hơn nên bot lao thẳng xuống, xong demo ở phút 13–15 mà chưa cần tới quán. Hai nửa game phải cần nhau. |
 | 2026-12-25 | D1.H 🧪 | Giá lửa cấp 3–7: 120+10, 250+18, 430+24, 460+30, cấp 7 vàng 490 (trước: 80+10, 150+18, 250+25, 300+30, 450). | Với giá cũ bot thường xong ở phút 32–46, dưới mục tiêu 45–70. Chỉ tăng vàng, than giữ như cũ (cấp 5 bớt 1): thử tăng cả than thì bot giỏi có 600 vàng mà kẹt ở cấp 4 tới phút 70. |
+| 2026-12-25 | D2 | Boss và mini-boss: Nứt vỡ chỉ là khoảng hở 2 s (+20 %), không E, không mất 12 % máu; kết thúc bằng Bung Tro. E một lần khi boss người hết máu. Thú, bọ, rễ có cảnh gục riêng. | Chủ dự án chơi thử D1: E lên boss kỳ và làm trận quá ngắn. |
+| 2026-12-25 | D2 | Chuột phải giữa combo = đòn kết theo số nhát (1 di chuyển, 2 diện rộng, 3 một mục tiêu), không hồi chiêu. 4 đòn đặc biệt làm lại; rèn cấp 3 có 2 nhánh. | Yêu cầu D2 mục B; chi tiết COMBAT_V2 8.4–8.6. |
+| 2026-12-25 | D2 🧪 | Búa gõ nhanh có combo 3 nhát chậm. | Cần đủ 3 đòn kết cho Búa; tụ lực vẫn chỉ Búa có. |
+| 2026-12-25 | D2 🧪 | Dao ném dao con, dao chính vẫn trong tay. | Ném tối đa 3 dao mà tay không thì mất đòn đánh quá lâu. |
+| 2026-12-25 | D2 | Mini-boss mới tầng 2 rừng: Kẻ Tắt Đèn, người từng thắp hàng đèn Đường Tro. | Nối với Mảnh Ký Ức đếm đèn; dùng chính cơ chế đèn của rừng. |
+| 2026-12-25 | D2 | Quái mới: Người Đốt Rừng Rỗng (lính nhà Vael). | Khớp Lệnh Đốt Rừng; rừng cần thêm người để thắp lại. |
+| 2026-12-25 | D2 | Gốc Rễ Rỗng đổi tên thành Gốc Rễ Tro. | Không phải người thì không gọi là Rỗng (STORY_AUDIT_D1). |
+| 2026-12-25 | D2 | Ba người giữ rừng: Runa, Osk, Linnet. | Theo khuôn 5 thợ ở Mỏ. |
