@@ -7,3 +7,9 @@ extends Resource
 @export var who: Array[StringName] = []
 ## Text keys, first speaker first, then in turns.
 @export var lines: Array[StringName] = []
+## World flag that must be set first (&"" = always).
+@export var requires_flag: StringName = &""
+
+
+func is_ready() -> bool:
+	return requires_flag == &"" or GameState.world.has(requires_flag)

@@ -63,7 +63,7 @@ func arrange() -> void:
 	for fresh: bool in [true, false]:
 		for i: int in TALKS.talks.size():
 			var talk: TavernTalk = TALKS.talks[i if fresh else (i + GameState.day * 5) % TALKS.talks.size()]
-			if GameState.world.has(talk_flag(talk.id)) != fresh and people.has(talk.who[0]) and people.has(talk.who[1]):
+			if GameState.world.has(talk_flag(talk.id)) != fresh and talk.is_ready() and people.has(talk.who[0]) and people.has(talk.who[1]):
 				pairs.append([people[talk.who[0]], people[talk.who[1]]])
 				people.erase(talk.who[0])
 				people.erase(talk.who[1])
@@ -79,7 +79,7 @@ func arrange() -> void:
 func _visit_guests(people: Dictionary[StringName, WorkerData]) -> void:
 	var taken: Array[StringName] = []
 	for talk: TavernTalk in TALKS.talks:
-		if GameState.world.has(talk_flag(talk.id)):
+		if GameState.world.has(talk_flag(talk.id)) or not talk.is_ready():
 			continue
 		for i: int in 2:
 			var guest: StringName = talk.who[i]
@@ -135,7 +135,7 @@ func _next_talk() -> TavernTalk:
 	for fresh: bool in [true, false]:
 		for i: int in TALKS.talks.size():
 			var talk: TavernTalk = TALKS.talks[i if fresh else (i + GameState.day * 5) % TALKS.talks.size()]
-			if GameState.world.has(talk_flag(talk.id)) == fresh or _told_today.has(talk.id):
+			if GameState.world.has(talk_flag(talk.id)) == fresh or _told_today.has(talk.id) or not talk.is_ready():
 				continue
 			var one: Node2D = _figure(talk.who[0])
 			var other: Node2D = _figure(talk.who[1])

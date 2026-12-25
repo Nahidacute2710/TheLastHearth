@@ -4,6 +4,7 @@ extends Control
 ## Pauses the world; Esc or Close closes it. Built in code like StaffPanel.
 
 var _close_button: Button = null
+var _body: Label = null
 
 
 func _ready() -> void:
@@ -33,6 +34,8 @@ func _ready() -> void:
 		label.custom_minimum_size = Vector2(380, 0)
 		if key != "CELLAR_BODY":
 			label.modulate = Color(1.0, 0.8, 0.4)
+		else:
+			_body = label
 		texts.add_child(label)
 	_close_button = Button.new()
 	_close_button.text = "HEARTH_CLOSE"
@@ -53,6 +56,7 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	if visible or get_tree().paused:
 		return
+	_body.text = "CELLAR_BODY_DOOR" if CellarCrack.look_now() == CellarCrack.Look.DOOR else "CELLAR_BODY"
 	show()
 	get_tree().paused = true
 	EventBus.sfx_requested.emit(&"name_whisper")

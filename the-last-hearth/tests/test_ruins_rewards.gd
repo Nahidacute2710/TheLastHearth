@@ -322,6 +322,40 @@ func test_hearth_eight_waits_for_the_root_coal_shard() -> void:
 		check_eq(int(_ui("HUD").get("max_health")), health + 1, "HUD shows one more health")
 
 
+## D3: the sign gets clearer: nothing, a glowing crack after the Celebrant (it wakes the first evening,
+## once), a whole door once the warm wall of Vael was read too.
+func test_the_cellar_wakes_after_the_celebrant_then_shows_its_door() -> void:
+	await start_main()
+	TranslationServer.set_locale("en")
+	var crack: CellarCrack = level().find_child("CellarCrack", true, false) as CellarCrack
+	check_eq(crack.look, CellarCrack.Look.NONE, "a plain stone at first")
+	_world().set_flag(GameState.CELEBRANT_FLAG)
+	router().call("go_to", &"tavern")
+	await wait(0.7)
+	crack = level().find_child("CellarCrack", true, false) as CellarCrack
+	check_eq(crack.look, CellarCrack.Look.CRACKED, "split after the Celebrant")
+	check(not _world().has(CellarCrack.WOKE), "not in the first second")
+	await wait(1.6)
+	check(_world().has(CellarCrack.WOKE), "it wakes with Maren in the room")
+	check(main.find_children("*", "ThoughtBand", true, false).any(func(band: ThoughtBand) -> bool: return band.visible), "and she hears it")
+	var panel: CellarPanel = _ui("CellarPanel") as CellarPanel
+	panel.open()
+	check(_shown(panel).contains("CELLAR_BODY") and not _shown(panel).contains("CELLAR_BODY_DOOR"), "the panel tells of a crack")
+	panel.close()
+	_world().set_flag(CellarCrack.SEEN_WALL)
+	check_eq(crack.look, CellarCrack.Look.DOOR, "a door once she knows the other side")
+	panel.open()
+	check(_shown(panel).contains("CELLAR_BODY_DOOR"), "the panel tells of a door")
+	panel.close()
+
+
+func _shown(panel: Control) -> String:
+	var texts: PackedStringArray = []
+	for label: Node in panel.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	return " ".join(texts)
+
+
 func test_cellar_crack_only_after_the_warm_wall_and_blocks_nothing() -> void:
 	await start_main()
 	TranslationServer.set_locale("en")

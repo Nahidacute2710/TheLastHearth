@@ -123,6 +123,13 @@ id = &"maeve_pell"
 who = Array[StringName]([&"maeve", &"pell"])
 lines = Array[StringName]([&"TALK_MAEVE_PELL_1", &"TALK_MAEVE_PELL_2", &"TALK_MAEVE_PELL_3"])
 
+[sub_resource type="Resource" id="joss_anselm"]
+script = ExtResource("2_talk")
+id = &"joss_anselm"
+who = Array[StringName]([&"joss", &"anselm"])
+lines = Array[StringName]([&"TALK_JOSS_ANSELM_1", &"TALK_JOSS_ANSELM_2", &"TALK_JOSS_ANSELM_3", &"TALK_JOSS_ANSELM_4"])
+requires_flag = &"celebrant_down"
+
 [resource]
 script = ExtResource("1_table")
-talks = Array[ExtResource("2_talk")]([SubResource("harl_wenna"), SubResource("tam_ilse"), SubResource("corr_harl"), SubResource("wenna_tam"), SubResource("runa_osk"), SubResource("corr_osk"), SubResource("ilse_linnet"), SubResource("tam_linnet"), SubResource("runa_edda"), SubResource("harl_anselm"), SubResource("joss_harl"), SubResource("pell_tam"), SubResource("pell_linnet"), SubResource("wenna_edda"), SubResource("corr_anselm"), SubResource("osk_joss"), SubResource("dorrin_osk"), SubResource("halden_edda"), SubResource("halden_anselm"), SubResource("maeve_pell")])
+talks = Array[ExtResource("2_talk")]([SubResource("joss_anselm"), SubResource("harl_wenna"), SubResource("tam_ilse"), SubResource("corr_harl"), SubResource("wenna_tam"), SubResource("runa_osk"), SubResource("corr_osk"), SubResource("ilse_linnet"), SubResource("tam_linnet"), SubResource("runa_edda"), SubResource("harl_anselm"), SubResource("joss_harl"), SubResource("pell_tam"), SubResource("pell_linnet"), SubResource("wenna_edda"), SubResource("corr_anselm"), SubResource("osk_joss"), SubResource("dorrin_osk"), SubResource("halden_edda"), SubResource("halden_anselm"), SubResource("maeve_pell")])

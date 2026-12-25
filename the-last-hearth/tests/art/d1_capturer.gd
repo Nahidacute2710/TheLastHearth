@@ -98,6 +98,9 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 				for flag: StringName in [NameWall.SCRIBE_FLAG, NameWall.LIBRARIAN_FLAG, LastTorch.FLAG, &"miniboss_v2_12", &"miniboss_t3_06"]:
 					world.call(&"set_flag", flag)
 				world.call(&"set_flag", NameWall.PAGES_SEEN, 2)
+				world.call(&"set_flag", GameState.CELEBRANT_FLAG)
+				if int(_state.get(&"day")) > 2:
+					world.call(&"set_flag", CellarCrack.SEEN_WALL)
 				_state.call(&"unlock_area", GameState.RUINS_AREA, false)
 				_state.set(&"hearth_level", 7)
 			_state.call(&"advance_day")

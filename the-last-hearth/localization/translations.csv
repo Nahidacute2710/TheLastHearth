@@ -799,8 +799,8 @@ GUILD_CARVING_DIM,"Letters glow in the stone, but Maren cannot read them.
 ""Cùng nét chữ trên những bức tường kinh đô. Chưa đọc được."""
 PROMPT_CELLAR_CRACK,Look at the crack,Xem vết nứt
 CELLAR_TITLE,Under the cellar stairs,Dưới chân cầu thang hầm
-CELLAR_BODY,"The stone at the foot of the stairs has split, and the crack glows orange. Warm air comes up. Far below, a fire is burning.
-""It was here all along. Under the inn.""","Phiến đá dưới chân cầu thang đã nứt, vết nứt sáng màu cam. Hơi ấm bốc lên. Dưới rất sâu có tiếng lửa cháy.
+CELLAR_BODY,"The stone at the foot of the stairs has split, and the crack glows orange. Warm air comes up. Far below, a fire is burning. A small one.
+""It was here all along. Under the inn.""","Phiến đá dưới chân cầu thang đã nứt, vết nứt sáng màu cam. Hơi ấm bốc lên. Dưới rất sâu có tiếng lửa cháy. Một ngọn nhỏ thôi.
 ""Nó vẫn ở đây suốt. Ngay dưới quán."""
 CELLAR_CLOSED,The way down is not open yet. To be continued in the next part of the story.,Đường xuống chưa mở. Câu chuyện sẽ tiếp tục ở phần sau.
 SKILL_CALLING,Calling,Tiếng Gọi
@@ -1198,8 +1198,8 @@ CELEBRANT_LET_GO_3,"""Cold... why is it cold?""",“Lạnh… sao lại lạnh?�
 CELEBRANT_LET_GO_4,"""Come back. Please.""",“Quay lại. Làm ơn.”
 CELEBRANT_LET_GO_5,"""Then I will hold it alone.""",“Vậy ta giữ một mình.”
 CELEBRANT_LET_GO_6,"""She left like that, too.""",“Cô ấy cũng đi như thế.”
-MEMORY_CELEBRANT_1,"""One name each. So that nobody would ever be cold again.""",“Mỗi người một cái tên. Để không ai phải lạnh nữa.”
-MEMORY_CELEBRANT_2,"""When the names ran out, it breathed out. That was the ash.""","“Khi hết tên, nó thở ra. Thứ nó thở ra là tro.”"
+MEMORY_CELEBRANT_1,"""A fire that never goes out. One name each. So that nobody would ever be cold again.""",“Một ngọn lửa không bao giờ tắt. Mỗi người một cái tên. Để không ai phải lạnh nữa.”
+MEMORY_CELEBRANT_2,"""When the names ran out, it breathed out. That was the Silent Ash.""","“Khi hết tên, nó thở ra. Thứ nó thở ra là Tro Lặng.”"
 MEMORY_CELEBRANT_3,"""One of us said no. I told her to sit down.""",“Có một người nói không. Tôi đã bảo cô ấy ngồi xuống.”
 DIALOGUE_ASK_VAEL,What happened in Vael?,Ở Vael đã xảy ra chuyện gì?
 WORKER_EDDA_NAME,Edda,Edda
@@ -1339,3 +1339,12 @@ TALK_HALDEN_ANSELM_3,I think it was this door she came to.,Tôi nghĩ cô ấy �
 TALK_MAEVE_PELL_1,You're too thin to be a writer.,Gầy vậy sao làm người viết chữ được.
 TALK_MAEVE_PELL_2,"Writers are always thin, ma'am.",Người viết chữ ai cũng gầy mà bà.
 TALK_MAEVE_PELL_3,Not in my street.,Ở phố tôi thì không.
+CELLAR_BODY_DOOR,"The ash has fallen off the stone. It was never a floor. It is a door, laid flat, with a lamp hook carved in it and a lock shaped like a flame. The other side of the warm wall in Vael.
+Somebody has been keeping the lock warm.","Tro bong khỏi mặt đá. Đây chưa bao giờ là nền nhà. Nó là một cánh cửa đặt nằm, khắc dấu móc đèn, ở giữa có ổ khóa hình ngọn lửa. Mặt bên kia của bức tường ấm ở Vael.
+Có ai đó vẫn giữ cho ổ khóa này ấm."
+CELLAR_WOKE,"""The stairs... something under there just moved. No. Something breathed.""","""Chân cầu thang... dưới đó vừa có gì động đậy. Không. Có gì vừa thở."""
+CELLAR_WOKE_NIGHT,Every flame in the room leans towards the cellar stairs.,Mọi ngọn lửa trong quán đều ngả về phía cầu thang hầm.
+TALK_JOSS_ANSELM_1,There's a light under the cellar stairs.,Dưới cầu thang hầm có ánh sáng.
+TALK_JOSS_ANSELM_2,Leave it be. That is somebody's hearth.,Để yên đó. Bếp lửa của người ta đấy.
+TALK_JOSS_ANSELM_3,Whose?,Của ai?
+TALK_JOSS_ANSELM_4,I'd know that small a fire anywhere.,Lửa nhỏ cỡ đó thì ở đâu tôi cũng nhận ra.
