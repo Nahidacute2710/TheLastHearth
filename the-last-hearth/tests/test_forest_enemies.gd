@@ -236,7 +236,7 @@ func test_fog_shows_telegraphs_and_survives_freed_enemies() -> void:
 	await wait_physics(3)
 	(wisp as AshWisp).moves.rest(60.0)
 	await wait(0.5)
-	check(not wisp.visible, "a wisp in the dark is hidden")
+	check(not wisp.visible or wisp.modulate.a < 0.6, "a wisp in the dark is hidden, or a dim shape while the room is shut")
 	wisp.queue_free()
 	await wait_physics(2)
 	_start(wolf, &"pounce")

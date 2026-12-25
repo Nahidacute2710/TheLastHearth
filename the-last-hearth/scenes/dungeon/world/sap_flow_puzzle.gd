@@ -111,7 +111,7 @@ func _spill_into_fire() -> void:
 	var wisp: Node2D = WISP_SCENE.instantiate() as Node2D
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
-		level.add_enemy(wisp, global_position + FIRE + Vector2(0, -16))
+		level.add_enemy.call_deferred(wisp, global_position + FIRE + Vector2(0, -16))
 	else:
 		get_parent().add_child(wisp)
 		wisp.global_position = global_position + FIRE

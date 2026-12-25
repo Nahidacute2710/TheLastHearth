@@ -48,6 +48,7 @@ func _add_ambient() -> void:
 func _ready() -> void:
 	super._ready()
 	_add_room_view()
+	_fog.room_lock = room_lock
 	var before: Array[int] = [-1]
 	room_view.room_changed.connect(func(index: int) -> void:
 		room_art.show_lights(index, before[0])

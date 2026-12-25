@@ -32,7 +32,8 @@ func _ready() -> void:
 	_area = CombatArea.make_area(RADIUS)
 	_area.monitoring = false
 	_area.position = Vector2(0, -8)
-	add_child(_area)
+	# Deferred: the skill may be learnt inside a hit's own area signal (TECH-012).
+	add_child.call_deferred(_area)
 	Vfx.make_emissive(self)
 
 
@@ -49,7 +50,7 @@ func activate(_direction: Vector2) -> bool:
 	_set_area(radius)
 	_tick_left = TICK
 	ticks = 0
-	_area.monitoring = true
+	_area.set_deferred(&"monitoring", true)
 	EventBus.sfx_requested.emit(&"fire_ring")
 	if Vfx.enabled():
 		SkillFx.flame_burst(player.get_parent(), player.global_position, RADIUS)

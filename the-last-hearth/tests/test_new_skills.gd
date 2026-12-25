@@ -261,3 +261,29 @@ func test_orbit_lanterns_circle_fly_and_come_back() -> void:
 	_use(Vector2(70, 0))
 	await wait_physics(2)
 	check_eq(action.call("count_in", 0), 5, "five")
+
+
+## TECH-012: the Antler's last hit unlocks Fire Ring, and that hit is an area signal: building the
+## skill's own area inside it made the engine complain.
+func test_skills_learnt_in_the_middle_of_a_hit_build_quietly() -> void:
+	await start_main()
+	var state: Node = tree.root.get_node("GameState")
+	var a: Area2D = CombatArea.make_area(20.0)
+	a.collision_mask = 32
+	var b: Area2D = CombatArea.make_area(20.0)
+	b.collision_layer = 32
+	b.monitorable = true
+	level().add_child(a)
+	a.position = Vector2(100, 200)
+	b.position = Vector2(400, 200)
+	level().add_child(b)
+	await wait_physics(3)
+	var learnt: Array[bool] = [false]
+	a.area_entered.connect(func(_other: Area2D) -> void:
+		for id: StringName in [&"fire_ring", &"root_torch", &"coal_leap"]:
+			state.call("unlock_skill", id)
+			state.call("equip_skill", 0, id)
+		learnt[0] = true)
+	b.position = a.position
+	await wait_physics(6)
+	check(learnt[0], "learnt during the hit")

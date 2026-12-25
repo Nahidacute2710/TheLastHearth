@@ -51,6 +51,11 @@ func _physics_process(delta: float) -> void:
 	_shut(index, player)
 
 
+## True for a place inside the room that is shut now.
+func holds(at: Vector2) -> bool:
+	return locked_room >= 0 and _level.get_room_rect_global(locked_room).has_point(at)
+
+
 ## Everyone still standing in room `index`.
 func foes_in(index: int) -> Array[Enemy]:
 	var found: Array[Enemy] = []

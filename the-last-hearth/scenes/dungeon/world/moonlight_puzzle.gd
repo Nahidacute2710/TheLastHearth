@@ -78,7 +78,7 @@ func _wake_wisp(i: int) -> void:
 	var at: Vector2 = global_position + Vector2(BRANCH_XS[i], BRANCH_Y + 16.0)
 	var level: Level = SceneRouter.get_current_level()
 	if level != null and level.is_ancestor_of(self):
-		level.add_enemy(wisp, at)
+		level.add_enemy.call_deferred(wisp, at)
 	else:
 		get_parent().add_child(wisp)
 		wisp.global_position = at

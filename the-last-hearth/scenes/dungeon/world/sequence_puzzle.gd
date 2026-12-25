@@ -117,7 +117,7 @@ func _reset(trap: bool) -> void:
 		for i: int in trap_count:
 			var enemy: Node2D = trap_scene.instantiate() as Node2D
 			if level != null:
-				level.add_enemy(enemy, global_position + Vector2(-24 + 48 * i, -36))
+				level.add_enemy.call_deferred(enemy, global_position + Vector2(-24 + 48 * i, -36))
 			else:
 				get_parent().add_child(enemy)
 

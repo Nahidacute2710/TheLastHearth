@@ -12,7 +12,7 @@ signal logged(kind: StringName, data: Dictionary)
 const BotLogger: GDScript = preload("res://tests/bot/bot_logger.gd")
 const STUCK_PLAYER_TIME: float = 20.0
 const DAY_STALLED_TIME: float = 600.0
-## The Ruins are walked in one long trip (three floors, puzzles, two mini-bosses).
+## The Ruins and (D2) the four forest floors are walked in one long trip.
 const DAY_STALLED_TIME_RUINS: float = 1200.0
 const UI_OPEN_TIME: float = 90.0
 const ENEMY_STUCK_TIME: float = 8.0
@@ -200,7 +200,7 @@ func _check_stuck(level: Node) -> void:
 	if GameState.day != _day or rewound:
 		_day = GameState.day
 		_day_since = _time
-	elif _time - _day_since > (DAY_STALLED_TIME_RUINS if _level_id == "ruins" else DAY_STALLED_TIME):
+	elif _time - _day_since > (DAY_STALLED_TIME_RUINS if _level_id in ["ruins", "forest"] else DAY_STALLED_TIME):
 		_problem(&"day_stalled", {"day": _day, "seconds": int(_time - _day_since)}, "day_stalled %d" % _day)
 	var player: Node2D = level.call(&"get_player")
 	if player == null or get_tree().paused or _any_ui_open():

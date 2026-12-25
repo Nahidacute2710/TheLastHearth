@@ -304,3 +304,31 @@ func test_old_saves_keep_their_campfires() -> void:
 	var fresh: WorldFlags = WorldFlags.new()
 	fresh.from_save({})
 	check(not fresh.has(&"camp_2"), "a new game starts with nothing")
+
+
+## D2: bots (and players) were shut in with a root they could not see in a dark corner.
+func test_whoever_is_shut_in_with_maren_is_dimly_seen() -> void:
+	var forest: AshForest = await _enter(2, false)
+	var index: int = forest.room_index_of(&"R2-05")
+	var rect: Rect2 = forest.get_room_rect_global(index)
+	player().call("set_god_mode", true)
+	player().global_position = rect.position + Vector2(200, 200)
+	player().reset_physics_interpolation()
+	await wait(0.6)
+	check(forest.room_lock.is_locked(), "the room shuts")
+	var foes: Array[Enemy] = forest.room_lock.foes_in(index)
+	check(foes.size() >= 2, "somebody is in here (%d)" % foes.size())
+	for foe: Enemy in foes:
+		foe.set_physics_process(false)
+		foe.moves.cancel()
+		foe.call("_change_state", Enemy.State.CHASE)
+	foes[0].global_position = rect.position + Vector2(560, 180)
+	await wait_physics(3)
+	await tree.process_frame
+	await tree.process_frame
+	check(not forest.get_fog().is_point_lit(foes[0].global_position), "it stands in the dark")
+	check(foes[0].visible and foes[0].modulate.a < 0.6, "yet its shape shows")
+	for foe: Enemy in foes:
+		foe.global_position = forest.get_room_rect_global(0).get_center() + Vector2(0, 2000)
+	await wait(0.8)
+	check(not foes[0].visible, "outside a shut room the fog hides as before")

@@ -16,6 +16,7 @@ const TALL_HEAD: float = 56.0
 const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 10
 ## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
+const SHUT_IN_OUTLINE: Color = Color(0.62, 0.78, 1.0, 0.4)
 const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
 ## D2: the rooms are painted and one screen big: the haze lets the place through (never the creatures
 ## in it), so a dark room still reads as a wood with something moving in it.
@@ -43,6 +44,9 @@ const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 ## Width of the soft edge of the clear circle (px) 🧪.
 @export var softness: float = 44.0
 ## Phase 2 of the boss (R4) multiplies the player's clear radius by this (thicker fog).
+## Set by the forest: the doors that shut during a fight (RoomLock; typed loosely, naming it here
+## closes a load cycle through the Chest's pickup scene).
+var room_lock: Node2D = null
 var thickness_factor: float = 1.0
 ## C1: "Mắt Lửa" is on: enemies in the dark show as faint outlines above the fog.
 var fire_eye: bool = false
@@ -145,14 +149,17 @@ func is_point_lit(point: Vector2) -> bool:
 func _update_enemy(enemy: Enemy) -> void:
 	var lit: bool = is_point_lit(enemy.global_position)
 	var telegraphing: bool = enemy.is_telegraphing()
-	var outlined: bool = fire_eye and not lit and not telegraphing
+	# D2: roots shut the room until everybody in it is down, so whoever is left is dimly there: one
+	# rooted in a dark corner must not keep Maren searching.
+	var shut_in: bool = room_lock != null and bool(room_lock.call(&"holds", enemy.global_position))
+	var outlined: bool = (fire_eye or shut_in) and not lit and not telegraphing
 	enemy.visible = lit or telegraphing or outlined or enemy.is_dead()
 	# A9: a boss is taller than the edge of the light: when its feet show, so does its head.
 	var tall: bool = lit and enemy.is_in_group(FightCamera.BOSS_GROUP) and not is_point_lit(enemy.global_position - Vector2(0.0, TALL_HEAD))
 	# D2: the end of a boss is for seeing, wherever it happens.
 	var ending: bool = enemy.is_dead() and enemy.is_big()
 	enemy.z_index = ABOVE_FOG_Z if tall or ending or ((telegraphing or outlined) and not lit) else 0
-	enemy.modulate = FIRE_EYE_OUTLINE if outlined else Color.WHITE
+	enemy.modulate = (FIRE_EYE_OUTLINE if fire_eye else SHUT_IN_OUTLINE) if outlined else Color.WHITE
 
 
 func _update_material() -> void:
