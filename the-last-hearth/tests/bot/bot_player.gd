@@ -1589,13 +1589,15 @@ func _find(node_name: StringName) -> Node:
 ## A button in a scrolled list that is out of view: scroll to it (as with the mouse wheel) and
 ## return false; the click comes on a later frame, once the list has moved.
 func _scrolled_into_view(control: Control) -> bool:
-	if control.get_viewport_rect().encloses(control.get_global_rect()):
-		return true
 	var parent: Node = control.get_parent()
 	while parent != null and not parent is ScrollContainer:
 		parent = parent.get_parent()
-	if parent != null:
-		(parent as ScrollContainer).ensure_control_visible(control)
+	if parent == null:
+		return true
+	# The middle is what gets clicked; the list may be cut well inside the window.
+	if (parent as ScrollContainer).get_global_rect().has_point(control.get_global_rect().get_center()):
+		return true
+	(parent as ScrollContainer).ensure_control_visible(control)
 	return false
 
 
