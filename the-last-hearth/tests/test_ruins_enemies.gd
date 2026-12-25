@@ -262,7 +262,7 @@ func test_scribe_writes_under_maren_and_can_be_outrun() -> void:
 func test_scribes_do_not_stack_their_letters() -> void:
 	await _ready_room()
 	for offset: Vector2 in [Vector2(90, 0), Vector2(-90, 0)]:
-		_spawn("lesser_scribe", offset)
+		_spawn("lesser_scribe", offset).moves.queue(&"letter")
 	for i: int in 120:
 		await tree.physics_frame
 		if tree.get_nodes_in_group(&"ash_glyphs").size() >= 2:

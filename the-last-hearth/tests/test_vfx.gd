@@ -353,14 +353,15 @@ func test_big_attack_zone_spreads_with_the_windup_and_stays_on_top() -> void:
 	marker.show_circles([Vector3(0, 0, 30)] as Array[Vector3])
 	check_eq(marker.progress, -1.0, "a new telegraph starts empty")
 	(player() as Player).set_god_mode(true)
-	# The Antler and the Foreman draw their moves with MoveTelegraph since D1; this one still uses zones.
+	# Every boss draws its moves with MoveTelegraph (the Celebrant since D3).
 	var boss: BossEnemy = (load("res://scenes/enemies/celebrant/hollow_celebrant.tscn") as PackedScene).instantiate() as BossEnemy
 	level().call("add_enemy", boss, player().global_position + Vector2(90, 0))
 	boss.set_target(player())
 	var seen: Array[float] = []
 	for i: int in 900:
-		var zone: GroundMarker = boss.get_node("%GroundMarker") as GroundMarker
-		if zone != null and zone.visible and boss.state == Enemy.State.WINDUP and zone.progress >= 0.0:
+		var zone: MoveTelegraph = boss.get_node("MoveTelegraph") as MoveTelegraph
+		if zone.is_showing() and boss.state == Enemy.State.WINDUP and zone.progress > 0.0:
+			check_eq(zone.z_index, Vfx.Z_WARNING, "above every effect")
 			seen.append(zone.progress)
 			if seen.size() > 20:
 				break
