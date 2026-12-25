@@ -166,3 +166,24 @@ func test_last_words_cover_nobody() -> void:
 	check(is_instance_valid(words), "the words outlive the body")
 	await wait(1.7)
 	check(not is_instance_valid(words), "and go away by themselves")
+
+
+## D3: a whole sentence folds into rows on a dark band. The Celebrant's last words, the heart of the
+## story, ran under the minimap and over the burning ring.
+func test_a_long_line_folds_and_stays_whole() -> void:
+	await start_main()
+	router().call("go_to", &"tavern", &"entrance")
+	await wait(0.4)
+	for locale: String in ["en", "vi"]:
+		TranslationServer.set_locale(locale)
+		for key: StringName in [&"MEMORY_CELEBRANT_1", &"WORKER_ANSELM_THANKS_1"]:
+			var line: WorldText = WorldText.over(player(), TranslationServer.translate(key), Color.WHITE, 1.0)
+			await wait(0.1)
+			var rows: PackedStringArray = line.get("_rows")
+			check(rows.size() > 1, "%s %s folds" % [locale, key])
+			check_eq(" ".join(rows), " ".join(String(TranslationServer.translate(key)).split(" ", false)), "no word is lost")
+			check(line.get_text_rect().size.x <= WorldText.MAX_WIDTH + 14.0, "narrow enough to pass between the minimap and the other side")
+			line.queue_free()
+			await wait(0.05)
+	var small: WorldText = WorldText.over(player(), "Hm.", Color.WHITE, 0.5)
+	check_eq((small.get("_rows") as PackedStringArray).size(), 1 if small.get_text_rect().size.x < WorldText.MAX_WIDTH else 0, "a short one stays one row")

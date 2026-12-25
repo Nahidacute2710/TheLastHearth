@@ -24,8 +24,16 @@ const GAP: float = 3.0
 const EDGE: float = 4.0
 const STEP: float = 6.0
 const SEARCH_STEPS: int = 14
+## D3: a whole sentence folds into rows no wider than this, on a dark band: the last words of the
+## Celebrant ran under the minimap and over the burning ring.
+const MAX_WIDTH: float = 230.0
+const BAND_PAD: Vector2 = Vector2(5.0, 3.0)
+const BAND_ALPHA: float = 0.72
 
 var _left: float = 0.0
+var _rows: PackedStringArray = []
+var _rows_of: String = ""
+var _rows_width: float = 0.0
 var _target: Node2D = null
 var _has_target: bool = false
 var _clearance: float = 0.0
@@ -101,10 +109,37 @@ func _process(delta: float) -> void:
 
 
 func _rect_at(at: Vector2) -> Rect2:
+	_fold()
 	var font: Font = THEME.default_font
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var ascent: float = font.get_ascent(font_size)
-	return Rect2(at.x - width * 0.5 - 1.0, at.y - ascent, width + 2.0, ascent + font.get_descent(font_size))
+	var above: float = font.get_ascent(font_size) + font.get_height(font_size) * (_rows.size() - 1)
+	var rect: Rect2 = Rect2(at.x - _rows_width * 0.5 - 1.0, at.y - above, _rows_width + 2.0, above + font.get_descent(font_size))
+	return rect.grow_individual(BAND_PAD.x, BAND_PAD.y, BAND_PAD.x, BAND_PAD.y) if _rows.size() > 1 else rect
+
+
+## Rows of about equal length; the last one stands on the node's origin.
+func _fold() -> void:
+	if _rows_of == text and not _rows.is_empty():
+		return
+	_rows_of = text
+	_rows = [text]
+	_rows_width = _width_of(text)
+	if _rows_width > MAX_WIDTH:
+		var count: int = ceili(_rows_width / MAX_WIDTH)
+		var goal: float = _rows_width / count
+		_rows = [""]
+		for word: String in text.split(" ", false):
+			var longer: String = (_rows[_rows.size() - 1] + " " + word).strip_edges()
+			if not _rows[_rows.size() - 1].is_empty() and (_width_of(longer) > MAX_WIDTH or (_width_of(_rows[_rows.size() - 1]) >= goal and _rows.size() < count)):
+				_rows.append(word)
+			else:
+				_rows[_rows.size() - 1] = longer
+		_rows_width = 0.0
+		for row: String in _rows:
+			_rows_width = maxf(_rows_width, _width_of(row))
+
+
+func _width_of(row: String) -> float:
+	return THEME.default_font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
 func _follow() -> void:
@@ -170,7 +205,10 @@ func _draw() -> void:
 		return
 	var font: Font = THEME.default_font
 	var alpha: float = clampf(_left / 0.4, 0.0, 1.0)
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var at: Vector2 = Vector2(-width * 0.5, 0.0)
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, 3, Color(OUTLINE, alpha))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Color(color, alpha))
+	_fold()
+	if _rows.size() > 1:
+		draw_rect(_rect_at(Vector2.ZERO), Color(OUTLINE, alpha * BAND_ALPHA))
+	for i: int in _rows.size():
+		var at: Vector2 = Vector2(roundf(-_width_of(_rows[i]) * 0.5), -font.get_height(font_size) * (_rows.size() - 1 - i))
+		draw_string_outline(font, at, _rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, 3, Color(OUTLINE, alpha))
+		draw_string(font, at, _rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Color(color, alpha))

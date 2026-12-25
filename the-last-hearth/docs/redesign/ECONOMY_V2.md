@@ -51,7 +51,17 @@ Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu
 
 Trung vị không vượt mức 1,5. Các số lớn nhất đến từ ván kẹt lâu ở lửa 5 vì chết khi đang mang gỗ.
 
-**Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 560/34/34. Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
+**Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 560/40/18 (Lô D3, trước là 560/34/34). Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
+
+**Tàn Tích và lửa 8 (Lô D3)**, 4 ván bot thường từ lúc khu 3 vừa mở (lửa 7) tới khi hạ Chủ Lễ Rỗng, khoảng 43–55 phút chơi mỗi ván:
+
+| Tồn / giá lửa 8 (trung vị / lớn nhất) | Lửa 7 |
+|---|---|
+| Vàng | 1,5 / 2,5 |
+| Than Hồng | 1,3 / 3,0 |
+| Gỗ Tro | 0,2 / 0,8 |
+
+Lửa 8 chỉ thắp được sau Chủ Lễ (cần Than Gốc Vỡ), nên vàng và than dồn lại vài ngày cuối; trung vị vẫn không vượt mức 1,5. Gỗ chỉ có ở Rừng và là lý do quay lại đó một hai chuyến, vì thế giá gỗ hạ từ 34 xuống 18. Tàn Tích tự nuôi người đi: Lúa Mạch Tro thành Bánh Mì Đèn (chỉ 4 lúa mạch, công thức trong rương V1-08), nên không phải về Mỏ hái nấm. Mật Đền là nguyên liệu dư ra một ít (tồn 6–10), dành cho Rượu Mật và rèn.
 
 ## Lịch sử thay đổi
 | Ngày | Nội dung |
@@ -59,3 +69,4 @@ Trung vị không vượt mức 1,5. Các số lớn nhất đến từ ván k�
 | 2026-12-25 | Bản đầu, trước khi đo |
 | 2026-12-25 | Mục 5: bảng trước/sau và giá chốt |
 | 2026-12-25 | Mục 5: Rừng tự nuôi (Lô D2.1) |
+| 2026-12-25 | Mục 5: Tàn Tích và lửa 8 (Lô D3) |
