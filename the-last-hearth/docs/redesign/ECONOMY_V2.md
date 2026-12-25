@@ -41,6 +41,16 @@ Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu
 
 **Đo lại ở cuối lô** (12 ván demo, 3 kiểu bot; trung vị / lớn nhất, tính theo giá nâng kế tiếp): than ở lửa 2 / 3 / 4 là 1,7 / 0,7 / 1,2 (lớn nhất 2,2 / 2,6 / 2,7); vàng là 1,0 / 1,0 / 0,7 (lớn nhất 1,4 / 2,3 / 1,6). Chuyến về an toàn cho lửa 2 / 3 / 4 / 5: 1 / 1 / 2 / 1, lớn nhất 4. Trung vị than ở lửa 2 còn hơi trên mức 1,5. Các số lớn nhất đến từ những ván chết liên tiếp. Rừng (4 ván): lửa 6 đạt ở ngày 4–5, một ván không đạt vì chết khi đang mang gỗ.
 
+**Rừng tự nuôi (Lô D2.1)**, 9 ván bot từ lúc mở rừng, 60 phút mỗi ván. Trước: bot về Mỏ cách ngày vì gỗ chỉ bằng 0,2 giá nâng, nấm và than chỉ có ở Mỏ, trong khi quả mọng thừa 12–21. Đã thêm 8 thân cây đổ (mỗi thân còn 1–2 than đỏ), 21 cụm 2 nấm, gỗ từ Gốc Rễ Tro, than từ Người Đốt Rừng, Bánh Quả Mọng Đêm chỉ cần quả mọng và thành một bữa đủ (+2 máu tối đa). Sau: 48 chuyến Rừng / 24 chuyến Mỏ.
+
+| Tồn / giá kế tiếp (trung vị / lớn nhất) | Lửa 5 | Lửa 6 | Lửa 7 |
+|---|---|---|---|
+| Gỗ Tro | 0,2 / 3,1 | 0,6 / 1,8 | 0,0 / 0,3 |
+| Than Hồng | 1,5 / 3,7 | 0,8 / 1,6 | 0,0 / 0,7 |
+| Vàng | 1,4 / 3,1 | 1,0 / 2,1 | 0,6 / 1,0 |
+
+Trung vị không vượt mức 1,5. Các số lớn nhất đến từ ván kẹt lâu ở lửa 5 vì chết khi đang mang gỗ.
+
 **Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 560/34/34. Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
 
 ## Lịch sử thay đổi
@@ -48,3 +58,4 @@ Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu
 |---|---|
 | 2026-12-25 | Bản đầu, trước khi đo |
 | 2026-12-25 | Mục 5: bảng trước/sau và giá chốt |
+| 2026-12-25 | Mục 5: Rừng tự nuôi (Lô D2.1) |

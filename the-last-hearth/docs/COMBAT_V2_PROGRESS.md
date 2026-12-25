@@ -53,5 +53,5 @@ Bắt đầu 2026-12-25 14:39 (giờ VN) từ `6664ddd`. Không thêm nội dung
 | 2 | Cảnh kết của 9 trùm, Lão Gạc cúi đầu trọn vẹn | ✅ 171e402 |
 | 3 | BUG-022: Súp Loãng | ✅ abcd359 |
 | 4 | Chất của 4 vũ khí | ✅ c673444 |
-| 5 | Rừng tự nuôi, BUG-023 | ✅ c673444 |
-| Cuối | Trọn bộ test, bot, báo cáo, exe | ⏳ |
+| 5 | Rừng tự nuôi, BUG-023, BUG-024 | ✅ c673444, 0e670f8, 5b934d9, f027b26, 00d50c1 |
+| Cuối | Trọn bộ test, bot, báo cáo, exe | ✅ báo cáo `2026-12-25_d2-1.md` |
