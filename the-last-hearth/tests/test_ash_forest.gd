@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## R1 (Lô Rừng Tro), C5.1: the Ash Forest's four fixed floors are walkable, the same day gives the
-## same forest, Ash Fog hides what is far from Maren except in lit rooms and while an enemy
+## same forest, Ash Fog lies over what is far from Maren except in lit rooms and while an enemy
 ## telegraphs, and a lantern lit with 1 Ember Coal lights its room.
 
 const AshForestScript: GDScript = preload("res://scenes/dungeon/ash_forest.gd")
@@ -137,7 +137,7 @@ func test_death_in_the_forest_loses_the_bag() -> void:
 	check_eq((_state().get("stash") as Inventory).count_of(load(COAL)), 0, "the packed coal is gone")
 
 
-func test_fog_hides_far_enemies_but_not_telegraphs_or_lit_rooms() -> void:
+func test_fog_rims_far_enemies_and_telegraphs_stand_above_it() -> void:
 	await start_main()
 	await _go_to_forest(11)
 	var forest: Node2D = level()
@@ -154,7 +154,7 @@ func test_fog_hides_far_enemies_but_not_telegraphs_or_lit_rooms() -> void:
 	# The fog decides in _process, and a loaded machine can run several physics frames per drawn one.
 	await tree.process_frame
 	await tree.process_frame
-	check(not miner.visible, "an enemy in the dark is hidden")
+	check(miner.visible and miner.z_index == 0 and EnemyRim.of(miner).look == EnemyRim.Look.DARK, "an enemy in the dark shows by its rim")
 	miner.moves.start(miner.moves.moves[0])
 	await tree.process_frame
 	await tree.process_frame
@@ -166,7 +166,7 @@ func test_fog_hides_far_enemies_but_not_telegraphs_or_lit_rooms() -> void:
 	fog.light_room(forest.call("get_room_rect_global", far_room))
 	await tree.process_frame
 	await tree.process_frame
-	check(miner.visible and miner.z_index == 0, "in a lit room it is seen normally")
+	check(miner.visible and miner.z_index == 0 and EnemyRim.of(miner).look == EnemyRim.Look.LIT, "in a lit room it is seen normally")
 	check(fog.get_vision_radius() > 48.0 and fog.get_vision_radius() < 160.0, "vision radius in a sane range (%.0f)" % fog.get_vision_radius())
 
 

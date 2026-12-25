@@ -11,7 +11,7 @@ WOODS = {
     1: dict(trunk=(18, 8, 7, 6), leaves=None, deep=(18, 18, 18, 8), brush=(18, 8, 7), crack=(3, 2)),
     2: dict(trunk=(18, 17, 15, 33), leaves=None, deep=(18, 18, 17, 16), brush=(17, 16, 15), snow=(12, 10)),
     3: dict(trunk=(18, 8, 7, 6), leaves=(16, 22, 26), deep=(18, 18, 16, 16), brush=(18, 16, 22), moss=(22, 26)),
-    4: dict(trunk=(18, 17, 16, 23), leaves=(17, 16, 23), deep=(18, 18, 17, 17), brush=(17, 16, 14), rim=35),
+    4: dict(trunk=(18, 8, 7, 12), leaves=(16, 14, 22), deep=(18, 17, 16, 16), brush=(16, 14, 22), rim=28),
 }
 
 
@@ -48,7 +48,7 @@ def ground(kind, shape, seed, number):
     big, fine = fbm(shape, 46, seed), fbm(shape, 9, seed + 9)
     rng = np.random.default_rng(seed)
     if kind == "ash":
-        a = ramp_pick(0.2 + big * 0.5 + fine * 0.22, (17, 16, 15, 14, 33), 0.9)
+        a = ramp_pick(0.2 + big * 0.5 + fine * 0.22, (16, 15, 14, 33, 13), 0.9)
         streak = (fbm((h, w // 3 + 1), 12, seed + 2).repeat(3, axis=1)[:, :w] > 0.63) & (fine > 0.4)
         a[streak] = 13
         _speckle(a, rng, 260, (18, 17, 13), (1, 2))
@@ -56,10 +56,10 @@ def ground(kind, shape, seed, number):
         _tufts(a, rng, 26, (18, 8, 7), (3, 5))
         return a
     if kind == "char":
-        a = ramp_pick(0.14 + big * 0.55 + fine * 0.25, (18, 8, 8, 7, 7), 0.9)
+        a = ramp_pick(0.2 + big * 0.55 + fine * 0.25, (8, 7, 7, 6, 6), 0.9)
         cold = (big > 0.56) & (fine > 0.42)
-        a[cold] = ramp_pick(fine, (17, 16, 16, 15), 0.8)[cold]
-        _speckle(a, rng, 320, (18, 18, 6), (1, 3))
+        a[cold] = ramp_pick(fine, (16, 15, 15, 33), 0.8)[cold]
+        _speckle(a, rng, 320, (18, 8, 5), (1, 3))
         _speckle(a, rng, 60, (3, 2, 3), (1, 2))
         _tufts(a, rng, 40, (18, 18, 8), (3, 6))
         return a
@@ -94,14 +94,14 @@ def ground(kind, shape, seed, number):
         a[lost] = ground("ashsnow", shape, seed + 1, number)[lost]
         return a
     if kind == "moss":
-        a = ramp_pick(0.16 + big * 0.5 + fine * 0.35, (16, 16, 14, 22, 22, 26), 0.9)
-        wet = noise(shape, 60, seed + 3) > 0.7
-        a[wet] = ramp_pick(fine, (18, 16, 16, 14), 0.7)[wet]
+        a = ramp_pick(0.16 + big * 0.5 + fine * 0.35, (16, 14, 22, 22, 22, 26), 0.9)
+        wet = noise(shape, 60, seed + 3) > 0.76
+        a[wet] = ramp_pick(fine, (16, 16, 14, 14), 0.7)[wet]
         _speckle(a, rng, 110, (26, 27, 8), (1, 2))
         _tufts(a, rng, 130, (16, 22, 26), (3, 7), ~wet)
         return a
     if kind == "mud":
-        a = ramp_pick(0.16 + big * 0.5 + fine * 0.3, (18, 8, 8, 7, 7, 6), 0.9)
+        a = ramp_pick(0.16 + big * 0.5 + fine * 0.3, (8, 7, 7, 6, 6, 5), 0.9)
         moss = fbm(shape, 24, seed + 4) > 0.62
         a[moss] = ramp_pick(fine, (16, 22, 22, 26), 0.8)[moss]
         for _ in range(16):
@@ -112,16 +112,17 @@ def ground(kind, shape, seed, number):
         _tufts(a, rng, 60, (16, 22, 26), (3, 6))
         return a
     if kind == "moonmoss":
-        a = ramp_pick(0.15 + big * 0.5 + fine * 0.3, (17, 16, 16, 23, 14, 14), 0.9)
-        lit = big > 0.55
-        a[lit & (fine > 0.56)] = 23
-        _speckle(a, rng, 70, (35, 28, 14), (1, 1))
-        _tufts(a, rng, 150, (16, 14, 35), (3, 7))
+        # D2.1: real earth and moss; the moon only touches it (the lights and a few pale specks).
+        a = ramp_pick(0.15 + big * 0.5 + fine * 0.3, (16, 16, 14, 14, 22, 14, 33), 1.3)
+        bare = (fbm(shape, 34, seed + 4) - 0.5) * 6 + (fine - 0.5) * 3 > 0.9
+        a[bare] = ramp_pick(fine, (8, 7, 6, 16), 0.9)[bare]
+        _speckle(a, rng, 70, (28, 12, 26), (1, 1))
+        _tufts(a, rng, 150, (16, 22, 26), (3, 7))
         return a
     if kind == "grass":
-        ramp = {1: (16, 15, 22, 14), 4: (16, 23, 35, 14)}.get(number, (16, 22, 26, 14))
+        ramp = {1: (16, 15, 14, 14, 22), 4: (16, 14, 22, 14, 33)}.get(number, (16, 22, 26, 14))
         a = ramp_pick(0.2 + big * 0.35 + fine * 0.4, ramp, 0.9)
-        _tufts(a, rng, 420, (ramp[0], ramp[1], ramp[2] if number != 4 else 28), (3, 7))
+        _tufts(a, rng, 420, (ramp[0], ramp[1], ramp[2]), (3, 7))
         return a
     if kind == "boards":
         row = yy // 10

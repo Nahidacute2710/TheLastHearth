@@ -238,7 +238,7 @@ func test_fog_shows_telegraphs_and_survives_freed_enemies() -> void:
 	(wisp as AshWisp).call("_change_state", Enemy.State.CHASE)
 	(wisp as AshWisp).moves.rest(60.0)
 	await wait(0.5)
-	check(not wisp.visible or wisp.modulate.a < 0.6, "a wisp in the dark is hidden, or a dim shape while the room is shut")
+	check(EnemyRim.of(wisp as Enemy).look == EnemyRim.Look.DARK, "a wisp in the dark shows by its rim")
 	wisp.queue_free()
 	await wait_physics(2)
 	_start(wolf, &"pounce")

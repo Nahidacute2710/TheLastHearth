@@ -1,9 +1,10 @@
 class_name AshFog
 extends Node2D
-## Ash Fog (R1): the forest is dark except within `vision_radius` of the player, in rooms whose
+## Ash Fog (R1): the forest is hazy except within `vision_radius` of the player, in rooms whose
 ## lantern is lit (for the rest of the run) and around extra lights (R4: the boss's antlers).
-## Enemies in the dark are hidden. Telegraphs stay readable: an enemy winding up is shown above the
-## fog (its wind-up sound plays anyway), and telegraph lines, ground markers and projectiles of the
+## D2.1: the haze never hides a creature: everybody in it wears a pale rim (EnemyRim) drawn over the
+## fog, and the haze is thin enough to read trails and edges. Telegraphs stay above it as before: an
+## enemy winding up is raised over the fog, and telegraph lines, ground markers and projectiles of the
 ## forest enemies draw above FOG_Z.
 ## The look is one rectangle over the layout with resources/shaders/ash_fog.gdshader; what is lit is
 ## decided here (is_point_lit), so it can be tested without rendering.
@@ -15,20 +16,16 @@ const ABOVE_FOG_Z: int = FOG_Z + 1
 const TALL_HEAD: float = 56.0
 const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 10
-## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
-const SHUT_IN_OUTLINE: Color = Color(0.62, 0.78, 1.0, 0.4)
-const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
-## D2: the rooms are painted and one screen big: the haze lets the place through (never the creatures
-## in it), so a dark room still reads as a wood with something moving in it.
-## A10: the haze of each floor, so a floor is known before a lantern burns: ash grey, sap brown, moon
-## blue.
+## A10: the haze of each floor, so a floor is known before a lantern burns: ash brown, ash grey, sap,
+## moonlit slate. D2.1: a third as thick as it was, and lighter than the ground it lies on
+## (tests/test_forest_light.gd holds the contrast) 🧪.
 const HAZE: Dictionary[int, Color] = {
-	1: Color(0.27, 0.25, 0.24, 0.52),
-	2: Color(0.30, 0.33, 0.38, 0.56),
-	3: Color(0.22, 0.20, 0.10, 0.52),
-	4: Color(0.10, 0.17, 0.30, 0.52),
+	1: Color(0.40, 0.34, 0.32, 0.26),
+	2: Color(0.42, 0.46, 0.52, 0.26),
+	3: Color(0.30, 0.30, 0.20, 0.26),
+	4: Color(0.27, 0.32, 0.38, 0.26),
 }
-const HAZE_PLACEHOLDER: Color = Color(0.086, 0.078, 0.11, 0.9)
+const HAZE_PLACEHOLDER: Color = Color(0.086, 0.078, 0.11, 0.55)
 ## The tree shapes in it.
 const SHAPE: Dictionary[int, Color] = {
 	1: Color(0.06, 0.06, 0.08, 0.88),
@@ -40,15 +37,12 @@ const SHAPE_SHADER: Shader = preload("res://resources/shaders/ash_fog_trees.gdsh
 const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 
 ## Clear sight around the player (px) 🧪. A food buff can add to it (GameState.get_food_fog_vision_bonus).
-@export var vision_radius: float = 124.0
+@export var vision_radius: float = 150.0
 ## Width of the soft edge of the clear circle (px) 🧪.
-@export var softness: float = 44.0
+@export var softness: float = 100.0
 ## Phase 2 of the boss (R4) multiplies the player's clear radius by this (thicker fog).
-## Set by the forest: the doors that shut during a fight (RoomLock; typed loosely, naming it here
-## closes a load cycle through the Chest's pickup scene).
-var room_lock: Node2D = null
 var thickness_factor: float = 1.0
-## C1: "Mắt Lửa" is on: enemies in the dark show as faint outlines above the fog.
+## C1: "Mắt Lửa" is on: enemies in the dark burn gold instead of pale.
 var fire_eye: bool = false
 
 var _target: Node2D = null
@@ -145,21 +139,31 @@ func is_point_lit(point: Vector2) -> bool:
 	return false
 
 
-## Shown in the light, or while showing a telegraph (then drawn above the fog).
+## Always shown; in the dark with a rim, and above the fog while it announces something.
 func _update_enemy(enemy: Enemy) -> void:
 	var lit: bool = is_point_lit(enemy.global_position)
-	var telegraphing: bool = enemy.is_telegraphing()
-	# D2: roots shut the room until everybody in it is down, so whoever is left is dimly there: one
-	# rooted in a dark corner must not keep Maren searching.
-	var shut_in: bool = room_lock != null and bool(room_lock.call(&"holds", enemy.global_position))
-	var outlined: bool = (fire_eye or shut_in) and not lit and not telegraphing
-	enemy.visible = lit or telegraphing or outlined or enemy.is_dead()
+	enemy.visible = true
 	# A9: a boss is taller than the edge of the light: when its feet show, so does its head.
 	var tall: bool = lit and enemy.is_in_group(FightCamera.BOSS_GROUP) and not is_point_lit(enemy.global_position - Vector2(0.0, TALL_HEAD))
 	# D2: the end of a boss is for seeing, wherever it happens.
 	var ending: bool = enemy.is_dead() and enemy.is_big()
-	enemy.z_index = ABOVE_FOG_Z if tall or ending or ((telegraphing or outlined) and not lit) else 0
-	enemy.modulate = (FIRE_EYE_OUTLINE if fire_eye else SHUT_IN_OUTLINE) if outlined else Color.WHITE
+	enemy.z_index = ABOVE_FOG_Z if tall or ending or (enemy.is_telegraphing() and not lit) else 0
+	EnemyRim.show_on(enemy, _rim_for(enemy))
+
+
+func _rim_for(enemy: Enemy) -> EnemyRim.Look:
+	if enemy.is_dead() or enemy.kneeling:
+		return EnemyRim.Look.NONE
+	if _in_lit_room(enemy.global_position):
+		return EnemyRim.Look.LIT
+	return EnemyRim.Look.FIRE_EYE if fire_eye else EnemyRim.Look.DARK
+
+
+func _in_lit_room(point: Vector2) -> bool:
+	for rect: Rect2 in _lit_rooms:
+		if rect.has_point(point):
+			return true
+	return false
 
 
 func _update_material() -> void:

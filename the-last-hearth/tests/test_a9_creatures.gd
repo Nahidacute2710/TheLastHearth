@@ -158,7 +158,7 @@ func test_fog_does_not_cut_a_boss_in_half() -> void:
 	check_eq(elder.z_index, 0, "all of it in the light: drawn among the others")
 	elder.global_position = player().global_position + Vector2(0, -(fog.get_vision_radius() + 30.0))
 	await wait(0.1)
-	check(not elder.visible, "feet in the dark: still hidden, as before")
+	check(elder.visible and EnemyRim.of(elder).look == EnemyRim.Look.DARK, "feet in the dark: its rim shows (D2.1)")
 
 
 func test_staff_are_people_not_boxes() -> void:

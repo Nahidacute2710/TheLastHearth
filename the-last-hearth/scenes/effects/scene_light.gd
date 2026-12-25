@@ -13,7 +13,8 @@ enum Place { MINE, FOREST, TAVERN, RUINS }
 ## [normal, brighter] ambient per place 🧪.
 const AMBIENT: Dictionary = {
 	Place.MINE: [Color(0.44, 0.49, 0.64), Color(0.7, 0.74, 0.86)],  # +15 % after S1 review (🧪)
-	Place.FOREST: [Color(0.44, 0.46, 0.55), Color(0.66, 0.68, 0.76)],
+	# D2.1: a wood at dusk, not a cellar: trails and edges read before a lantern burns 🧪.
+	Place.FOREST: [Color(0.64, 0.65, 0.72), Color(0.82, 0.83, 0.9)],
 	# White stone under a dead sky: a little lighter than the Mine, colder than the Forest 🧪.
 	Place.RUINS: [Color(0.47, 0.51, 0.63), Color(0.7, 0.74, 0.84)],
 	Place.TAVERN: [Color(0.86, 0.74, 0.62), Color(0.96, 0.88, 0.8)],

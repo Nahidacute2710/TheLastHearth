@@ -28,7 +28,14 @@ static var last_seed: int = 0
 ## Debug (Alt+F3): the next forest is the last floor with Maren before the boss door.
 static var start_at_boss_gate: bool = false
 
+## The light of a lit lantern: colour, strength, and reach in room widths 🧪.
+const ROOM_GLOW: Color = Color(1.0, 0.84, 0.6)
+const ROOM_GLOW_ENERGY: float = 0.95
+const ROOM_GLOW_REACH: float = 0.95
+
 var room_art: MineRoomArt = null
+
+var _room_glows: Dictionary[int, PointLight2D] = {}
 
 @onready var _fog: AshFog = %Fog
 
@@ -48,10 +55,10 @@ func _add_ambient() -> void:
 func _ready() -> void:
 	super._ready()
 	_add_room_view()
-	_fog.room_lock = room_lock
 	var before: Array[int] = [-1]
 	room_view.room_changed.connect(func(index: int) -> void:
 		room_art.show_lights(index, before[0])
+		_show_room_glows(index, before[0])
 		before[0] = index)
 
 
@@ -181,7 +188,7 @@ func _after_build(seed_value: int) -> void:
 	# Over the ground, under the props on it and every entity.
 	move_child(trees, get_walls().get_index() + 1)
 	trees.add_shapes_to(_fog, _fog.get_shape_material())
-	_fog.light_room(get_room_rect_global(room_index_of(floor_data.entrance)))
+	_on_lantern_lit(room_index_of(floor_data.entrance))
 	for lantern: Lantern in get_lanterns():
 		lantern.lit.connect(_on_lantern_lit.bind(int(lantern.get_meta(&"room_index", -1))))
 	for child: Node in _entities.get_children():
@@ -197,6 +204,29 @@ func _after_build(seed_value: int) -> void:
 func _on_lantern_lit(room: int) -> void:
 	if room >= 0:
 		_fog.light_room(get_room_rect_global(room))
+		_add_room_glow(room)
+
+
+## D2.1: a lit lantern does more than clear the haze: the whole room is warm and bright.
+func _add_room_glow(room: int) -> void:
+	if _room_glows.has(room):
+		return
+	var rect: Rect2 = get_room_rect_global(room)
+	var glow: PointLight2D = PointLight2D.new()
+	glow.name = "RoomGlow%d" % room
+	glow.texture = Vfx.light_texture()
+	glow.texture_scale = rect.size.x * ROOM_GLOW_REACH / 32.0
+	glow.color = ROOM_GLOW
+	glow.energy = 0.0
+	add_child(glow)
+	glow.global_position = rect.get_center()
+	_room_glows[room] = glow
+	glow.create_tween().tween_property(glow, "energy", ROOM_GLOW_ENERGY, 0.6)
+
+
+func _show_room_glows(now: int, before: int) -> void:
+	for room: int in _room_glows:
+		_room_glows[room].visible = ArtStyle.is_v2() and (room == now or room == before)
 
 
 ## Every room scene of every floor (tests).

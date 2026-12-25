@@ -92,11 +92,11 @@ def paint(number, floor, room_id):
     down = np.zeros(shape[1], dtype=np.int32) + 99
     for y in range(shape[0]):
         down = np.where(wall[y], 0, down + 1)
-        field[y] -= np.clip(1.9 - down / 11.0, 0, 1.9)
+        field[y] -= np.clip(1.5 - down / 11.0, 0, 1.5)
     near = distance(~wall, 40)
     field -= np.clip(0.9 - near / 9.0, 0, 0.9)
     # Dapples: what is left of the canopy moves over the ground.
-    field -= np.clip((fbm(shape, 34, seed + 21) - 0.56) * {1: 3.0, 2: 2.0, 3: 6.0, 4: 5.0}[number], 0, 1.2)
+    field -= np.clip((fbm(shape, 34, seed + 21) - 0.56) * {1: 2.0, 2: 2.0, 3: 3.5, 4: 3.5}[number], 0, 0.9)
     field[wall] = 0
     c.shade_field(field)
     things.floor_decor(c, room, number)
@@ -143,6 +143,9 @@ def paint(number, floor, room_id):
             bush(c, x, y, 6 + rng.random() * 6, number, rng, dim=dim)
     # Tufts along the foot of the trees, so ground and thicket grow into each other.
     a = c.array()
+    if number >= 3:
+        # Leaves on moss: a dark line under the thicket keeps the trail's edge readable (D2.1).
+        a[wall & (deep <= 3)] = BLACK
     edge = ~wall & (near < 5)
     ys, xs = np.nonzero(edge)
     for i in rng.sample(range(len(ys)), min(len(ys) // 12, 420)):
@@ -156,7 +159,7 @@ def paint(number, floor, room_id):
         things.landmark(c, land, number)
     things.wall_decor(c, room, number)
     things.doors(c, number, gen.mine.doors_of(floor, room_id))
-    light_up(c, room, wall, 0.9 if number == 4 else 1.4)
+    light_up(c, room, wall, {1: 0.8, 2: 1.4, 3: 1.2, 4: 0.55}[number])
     return c, things.foreground(room, number, c.w, c.h, keep, wall)
 
 

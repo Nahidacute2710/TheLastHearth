@@ -17,9 +17,9 @@ const Z_FRONT: int = 3
 const LIGHTS: Dictionary[String, Color] = {
 	"warm": Color("ffb35c"), "cold": Color("8fb8d9"), "ember": Color("ff7a3a"),
 	"moss": Color("9fd67a"), "day": Color("dcecff"), "soul": Color("8fe8ff"),
-	"amber": Color("ff9a3c"), "moon": Color("9fc4ff"),
+	"amber": Color("ff9a3c"), "moon": Color("d9e4f2"),
 }
-const ENERGY: Dictionary[String, float] = {"warm": 0.85, "cold": 0.6, "ember": 0.95, "moss": 0.7, "day": 0.9, "soul": 0.75, "amber": 0.8, "moon": 0.7}
+const ENERGY: Dictionary[String, float] = {"warm": 0.85, "cold": 0.6, "ember": 0.95, "moss": 0.7, "day": 0.9, "soul": 0.75, "amber": 0.8, "moon": 0.42}
 ## Dust in the light, drops, embers: how the air of each kind of light moves.
 const MOTES: Dictionary[String, int] = {"day": 10, "ember": 9, "moss": 9, "soul": 8, "warm": 0, "cold": 5, "amber": 7, "moon": 10}
 

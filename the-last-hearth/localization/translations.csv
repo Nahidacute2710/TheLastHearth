@@ -399,7 +399,7 @@ SKILL_FIRE_PARRY_DESC,"Your guard burns. The moment to turn a blow is a little l
 SKILL_COAL_BLAST,Coal Blast,Nổ Than
 SKILL_COAL_BLAST_DESC,Throw a lump of coal that bursts on what it hits. Cracked walls give way.,Ném một cục than nổ tung khi chạm vật cản. Tường nứt sẽ sụp.
 SKILL_FIRE_EYE,Fire Eye,Mắt Lửa
-SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the ash fog show their outline.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro hiện viền."
+SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the ash fog burn gold.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro sáng viền vàng."
 SKILL_CHAIN_HOOK,Chain Hook,Móc Xích
 SKILL_CHAIN_HOOK_DESC,Throw a chain. An iron ring pulls you across gaps; a light enemy is dragged to you; a heavy one drags you to it.,Phóng xích. Vòng móc sắt kéo bạn qua vực; quái nhẹ bị kéo lại gần; quái nặng kéo bạn tới nó.
 SKILL_COAL_BRIDGE,Coal Bridge,Cầu Than

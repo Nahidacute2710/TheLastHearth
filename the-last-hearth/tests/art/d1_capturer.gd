@@ -18,6 +18,9 @@ func _shots() -> Dictionary[String, Array]:
 			if parts[0] == "room":
 				var area: StringName = {"R": &"forest", "T": &"ruins"}.get(parts[1].left(1), &"dungeon")
 				shots[shot] = [area, int(parts[1].trim_prefix("R").trim_prefix("T").left(1)), StringName(parts[1]), "d1room"]
+			elif parts[0] == "light":
+				# D2.1: light.<forest room>.<0|1 lantern lit>: with and without its creatures, for the contrast table.
+				shots[shot] = [&"forest", int(parts[1].substr(1, 1)), StringName(parts[1]), "light " + parts[2]]
 			elif parts[0] == "fight":
 				shots[shot] = [&"dungeon", 1, &"1-02", "fight " + parts[1]]
 			elif parts[0] == "skill":
@@ -81,6 +84,8 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 			var rect: Rect2 = level.call(&"get_room_rect_global", level.call(&"room_index_of", entry[2]))
 			_move(player, rect.get_center() + Vector2(0, 40))
 			await _wait(1.2)
+		"light":
+			await _stage_light(level, player, entry[2], words[1] == "1")
 		"tavern_now":
 			var world: Object = _state.get(&"world")
 			for id: StringName in WorkerDb.IDS:
@@ -428,3 +433,31 @@ func _stage_foreman(level: Node2D, player: Player, rect: Rect2, words: PackedStr
 	boss.moves.cancel()
 	boss.moves.start(boss.moves.get_move(StringName(words[2])))
 	await _wait(boss.moves.windup_time() * (0.85 if words[3] == "w" else 1.0) + (0.0 if words[3] == "w" else float(words[3]) / 10.0))
+
+
+## Maren by the west side, everybody still. Saves <room>_<lit>_with.png and _without.png.
+func _stage_light(level: Node2D, player: Node2D, room: StringName, lit: bool) -> void:
+	var index: int = level.call(&"room_index_of", room)
+	var rect: Rect2 = level.call(&"get_room_rect_global", index)
+	_move(player, rect.get_center() + Vector2(0, 40))
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		(node as Enemy).moves.rest(600.0) if (node as Enemy).moves != null else null
+		(node as Enemy).set_physics_process(false)
+	if lit:
+		level.call(&"_on_lantern_lit", index)
+		for lantern: Node in get_tree().get_nodes_in_group(&"lanterns"):
+			if rect.has_point((lantern as Node2D).global_position):
+				lantern.call(&"light", true)
+	await _wait(1.3)
+	var name_of: String = out_dir.path_join("%s_%d_" % [room, 1 if lit else 0])
+	RenderingServer.render_loop_enabled = true
+	get_tree().paused = true
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(name_of + "with.png")
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		(node as Enemy).hide()
+	level.call(&"get_fog").set_process(false)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(name_of + "without.png")
+	get_tree().paused = false

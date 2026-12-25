@@ -74,14 +74,14 @@ func test_trees_follow_the_walls_and_the_setting() -> void:
 	ArtStyle.set_version(ArtStyle.LATEST_VERSION)
 
 
-## D2: painted rooms may be guessed at through the haze; creatures in the dark still are not drawn.
-func test_the_fog_hides_what_it_hid_before() -> void:
+## D2.1: the haze is thin and hides nobody: whoever stands in the dark wears a rim.
+func test_the_haze_is_thin_and_everybody_in_it_wears_a_rim() -> void:
 	var seen: Array[Color] = []
 	for number: int in [1, 2, 3, 4]:
 		var forest: AshForest = await _enter(number)
 		var fog: AshFog = forest.get_fog()
 		var haze: Color = fog.get_haze()
-		check(haze.a >= 0.5 and haze.a < 0.8, "floor %d: thick, not a wall" % number)
+		check(haze.a >= 0.15 and haze.a <= 0.35, "floor %d: a haze, not a wall" % number)
 		check(haze.get_luminance() > AshFog.HAZE_PLACEHOLDER.get_luminance() * 1.5, "floor %d: lighter ground" % number)
 		for other: Color in seen:
 			check(Vector3(other.r - haze.r, other.g - haze.g, other.b - haze.b).length() > 0.1, "floor %d has its own colour" % number)
@@ -94,7 +94,8 @@ func test_the_fog_hides_what_it_hid_before() -> void:
 			var enemy: Enemy = node as Enemy
 			if enemy != null and not enemy.is_telegraphing() and not enemy.is_dead() and not fog.is_point_lit(enemy.global_position):
 				hidden += 1
-				check(not enemy.visible, "%s stays hidden in the dark" % enemy.name)
+				var rim: EnemyRim = EnemyRim.of(enemy)
+				check(enemy.visible and rim != null and rim.look == EnemyRim.Look.DARK, "%s wears its rim in the dark" % enemy.name)
 		check(hidden > 0, "floor %d: creatures wait in the dark" % number)
 
 

@@ -327,8 +327,8 @@ func test_whoever_is_shut_in_with_maren_is_dimly_seen() -> void:
 	await tree.process_frame
 	await tree.process_frame
 	check(not forest.get_fog().is_point_lit(foes[0].global_position), "it stands in the dark")
-	check(foes[0].visible and foes[0].modulate.a < 0.6, "yet its shape shows")
-	for foe: Enemy in foes:
-		foe.global_position = forest.get_room_rect_global(0).get_center() + Vector2(0, 2000)
-	await wait(0.8)
-	check(not foes[0].visible, "outside a shut room the fog hides as before")
+	check(foes[0].visible and EnemyRim.of(foes[0]).visible, "yet its shape shows")
+	forest.get_fog().fire_eye = true
+	await tree.process_frame
+	await tree.process_frame
+	check(EnemyRim.of(foes[0]).look == EnemyRim.Look.FIRE_EYE, "Fire Eye turns the rim gold")
