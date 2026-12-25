@@ -152,8 +152,9 @@ func _reach_out() -> void:
 
 
 func _fog() -> AshFog:
-	var forest: AshForest = SceneRouter.get_current_level() as AshForest
-	return forest.get_fog() if forest != null else null
+	# Not typed AshForest: the forest loads rooms whose lanterns load this script (TECH-014).
+	var level: Node = SceneRouter.get_current_level()
+	return level.call(&"get_fog") as AshFog if level != null and level.has_method(&"get_fog") else null
 
 
 func _draw() -> void:

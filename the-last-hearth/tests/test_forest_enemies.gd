@@ -336,3 +336,20 @@ func test_burner_sets_oil_alight() -> void:
 	puddles[0].queue_free()
 	await wait_physics(3)
 	check(is_instance_valid(burner), "a freed puddle is nobody's problem (BUG-002)")
+
+
+## TECH-014: a script the forest rooms load must not name AshForest, or the rooms wait for themselves
+## ("Parse Error: Busy") whenever a lantern is loaded before the forest, as the exporter does.
+func test_nothing_inside_the_forest_names_the_forest_class() -> void:
+	for folder: String in ["res://scenes/characters", "res://scenes/enemies", "res://scenes/dungeon", "res://scripts"]:
+		_check_folder(folder)
+
+
+func _check_folder(folder: String) -> void:
+	for sub: String in DirAccess.get_directories_at(folder):
+		_check_folder(folder.path_join(sub))
+	for file: String in DirAccess.get_files_at(folder):
+		if not file.ends_with(".gd") or file == "ash_forest.gd":
+			continue
+		for line: String in FileAccess.get_file_as_string(folder.path_join(file)).split("\n"):
+			check(not line.get_slice("#", 0).contains("AshForest"), "%s names AshForest: %s" % [file, line.strip_edges()])
