@@ -281,6 +281,22 @@ func test_maren_can_walk_to_the_way_home() -> void:
 		check(thing.overlaps_body(player()), "%s: the way home is within reach" % area)
 
 
+## D3: a gate that opened while the doors of the fight were down left those doors shut in the paths for
+## the rest of the visit: creatures (and the bot) could no longer find the way through.
+func test_a_gate_opening_during_a_fight_leaves_no_wall_in_the_paths() -> void:
+	var ruins: VaelRuins = await _enter(3, false)
+	player().call("set_god_mode", true)
+	var here: Vector2 = ruins.get_room_rect_global(ruins.room_index_of(&"V3-14")).get_center() + Vector2(0, 40)
+	var next: Vector2 = ruins.get_room_rect_global(ruins.room_index_of(&"V3-13")).get_center() + Vector2(0, 40)
+	player().global_position = here
+	await wait(0.6)
+	check(ruins.room_lock.is_locked(), "the doors are down")
+	_world().set_flag(&"miniboss_t2_12")
+	await wait(0.6)
+	var path: PackedVector2Array = NavigationServer2D.map_get_path(ruins.get_world_2d().navigation_map, here, next, true)
+	check(path.size() > 0 and path[path.size() - 1].distance_to(next) < 20.0, "the way back is still a way")
+
+
 func test_lamps_stairs_gate_and_boss_door() -> void:
 	var ruins: VaelRuins = await _enter(1)
 	(_entity(ruins, "ProcessionLamp", &"V1-01") as ProcessionLamp).call("_use", player())

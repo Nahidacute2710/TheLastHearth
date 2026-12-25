@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/drift_lantern.tscn" id="3_drift_lantern"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="4_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
-[ext_resource type="Resource" path="res://data/items/ash_rye.tres" id="6_ash_rye"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="6_ash_wood"]
+[ext_resource type="Resource" path="res://data/items/temple_honey.tres" id="7_temple_honey"]
 
 [node name="RuinsRoom_V2-09" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -33,7 +34,5 @@ position = Vector2(472, 124)
 script = ExtResource("4_chest")
 flag_id = &"chest_v2_09_1"
 key = &"key_lantern_shop"
-grants = PackedStringArray("recipe_lantern_bread")
-notes = PackedStringArray("ITEM_RECIPE_LANTERN_BREAD")
-items = [ExtResource("5_ember_coal"), ExtResource("6_ash_rye")]
-counts = PackedInt32Array(5, 3)
+items = [ExtResource("5_ember_coal"), ExtResource("6_ash_wood"), ExtResource("7_temple_honey")]
+counts = PackedInt32Array(5, 4, 2)

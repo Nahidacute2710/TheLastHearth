@@ -53,16 +53,16 @@ static func staff(bot: Node, hires: int) -> void:
 
 
 ## C6.6: the state a player has when the Ruins open: Hearth 7, both bosses down, the Mine and forest
-## chests and keys taken, the Pickaxe forged twice, some food in the stash.
+## chests and keys taken, the Pickaxe forged to the end, some food in the stash.
 static func ruins(bot: Node) -> void:
 	staff(bot, 0)
 	bot.set(&"ruins_mode", true)
 	# The Pickaxe breaks armor: what the first Shield Guard teaches her to bring.
 	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
 	GameState.equip_weapon(pickaxe)
-	for i: int in 2:
+	for i: int in 3:
 		GameState.upgrade_weapon(pickaxe, true)
-	_stock({&"cave_mushroom": 16})
+	_stock({&"cave_mushroom": 16, &"night_berry": 8, &"ash_wolf_meat": 4, &"tree_sap": 4})
 	GameState.open_ruins_if_ready(false)
 	SaveManager.save_game()
 

@@ -87,7 +87,7 @@ func _nav_obstacles() -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = super() + _trap_outlines()
 	for shape: Node in _entities.find_children("*", "CollisionShape2D", true, false):
 		var body: StaticBody2D = shape.get_parent() as StaticBody2D
-		if body == null or body is FloorGate or body is SkillObstacle or body is RoomPit or not body.collision_layer & 1:
+		if body == null or body is DoorShutter or body is FloorGate or body is SkillObstacle or body is RoomPit or not body.collision_layer & 1:
 			continue
 		var rect: RectangleShape2D = (shape as CollisionShape2D).shape as RectangleShape2D
 		if rect == null or (shape as CollisionShape2D).disabled:

@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="6_ore_vein"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="7_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="8_ember_coal"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="9_roof_prop"]
+[ext_resource type="Resource" path="res://data/items/ash_rye.tres" id="9_ash_rye"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="10_roof_prop"]
 
 [node name="RuinsRoom_V1-08" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -44,10 +45,12 @@ position = Vector2(552, 284)
 position = Vector2(568, 188)
 script = ExtResource("7_chest")
 flag_id = &"chest_v1_08_1"
-items = [ExtResource("8_ember_coal")]
-counts = PackedInt32Array(3)
+grants = PackedStringArray("recipe_lantern_bread")
+notes = PackedStringArray("ITEM_RECIPE_LANTERN_BREAD")
+items = [ExtResource("8_ember_coal"), ExtResource("9_ash_rye")]
+counts = PackedInt32Array(3, 4)
 
 [node name="Trap1_prop" type="Node2D" parent="Entities"]
 position = Vector2(344, 204)
-script = ExtResource("9_roof_prop")
+script = ExtResource("10_roof_prop")
 look = &"column"

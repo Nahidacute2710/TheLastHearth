@@ -13,6 +13,7 @@ extends Node
 
 signal logged(kind: StringName, data: Dictionary)
 
+const LOST_AFTER: int = 14
 const BotInput: GDScript = preload("res://tests/bot/bot_input.gd")
 
 const STYLES: Dictionary = {
@@ -821,7 +822,9 @@ func _wood_trip() -> bool:
 func _gate_lamp_helps(level: FixedDungeon, player: Player) -> bool:
 	if not level is VaelRuins or level.floor_number != 1 or ProcessionLamp.deepest_lit().is_empty():
 		return false
-	return _deepest_shortcut(level) > 1 or level.get_room_id(level.room_index_at(player.global_position)) == &"V1-01"
+	if _deepest_shortcut(level) > 1:
+		return true
+	return _visited.size() <= 1 and level.get_room_id(level.room_index_at(player.global_position)) == &"V1-01"  # fresh in, not strolling back
 
 
 func _deepest_shortcut(level: Node) -> int:
@@ -1253,7 +1256,7 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	var best_d: float = INF
 	var open_rooms: Dictionary = _open_rooms(level)
 	for node: Node in level.find_children("*", "", true, false):
-		if not (node is Pickup or node is OreVein) or node.is_queued_for_deletion():
+		if not (node is Pickup or node is OreVein) or node.is_queued_for_deletion() or node.has_meta(&"bot_gave_up"):
 			continue
 		var at: Vector2 = (node as Node2D).global_position
 		if _in_room(level, at, boss_room):
@@ -1559,7 +1562,13 @@ func _steer(player: Node2D, to: Vector2, delta: float) -> void:
 			_unstick_left = rng.randf_range(0.4, 1.2)
 			_unstick_dir = Vector2.from_angle(rng.randf() * TAU)
 		_path = PackedVector2Array()
-		logged.emit(&"unstick", {"at": player.global_position})
+		var after: Variant = _goal.get("node", _goal.get("interactable"))
+		var toward_what: String = "%s %s %s" % [_goal.get("kind", ""), (after as Node).name if is_instance_valid(after) else "", to]
+		logged.emit(&"unstick", {"at": player.global_position, "goal": toward_what})
+		if _unstick_again == LOST_AFTER:  # walks off and comes back to the same corner: something is out of reach
+			logged.emit(&"problem", {"kind": "lost_player", "at": player.global_position, "goal": toward_what})
+			if is_instance_valid(after):
+				(after as Node).set_meta(&"bot_gave_up", true)
 		return
 	input.move(to - player.global_position)
 

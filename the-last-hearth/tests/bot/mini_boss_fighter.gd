@@ -200,7 +200,7 @@ func _enter_fight(level: Node) -> void:
 		return
 	var boss: Enemy = _boss
 	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
-		if enemy != boss:
+		if enemy != boss and not (enemy is BakerMaeve or enemy is RiteKeeper):  # they are part of the fight
 			enemy.remove_from_group(&"enemies")
 			enemy.queue_free()
 	var mine: FixedDungeon = level as FixedDungeon
@@ -331,6 +331,8 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 	if source != null and is_instance_valid(source):
 		who = source.get_script().resource_path.get_file().get_basename() if source.get_script() != null else source.name
 		var boss: Enemy = _boss if is_instance_valid(_boss) else null
+		if source is Enemy and source != boss and (source as Enemy).moves != null and (source as Enemy).moves.current != null:
+			who += ":%s" % (source as Enemy).moves.current.id
 		if boss != null and source == boss:
 			who = "boss:%s" % (boss.moves.current.id if boss.moves != null and boss.moves.current != null else &"?")
 			if boss is RuinsMiniBoss:

@@ -34,7 +34,7 @@ func _ready() -> void:
 	super._ready()
 	_hurtbox.guard = _tray
 	moves.stand_at = 62.0
-	moves.breath = 1.15
+	moves.breath = 1.4
 	_bring_wife.call_deferred()
 
 

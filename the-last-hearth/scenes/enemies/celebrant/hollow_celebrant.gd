@@ -62,7 +62,7 @@ func _ready() -> void:
 		return
 	glint.position = Vector2(14.0, -56.0)
 	moves.stand_at = 62.0
-	moves.breath = 0.9
+	moves.breath = 1.1
 	_hurtbox.guard = _count_hit
 	_over = Node2D.new()
 	_over.z_index = 7  # above his own body and the effects
