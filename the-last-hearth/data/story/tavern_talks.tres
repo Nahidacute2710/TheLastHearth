@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="TavernTalkTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tavern_talk_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/tavern_talk.gd" id="2_talk"]
+
+[sub_resource type="Resource" id="harl_wenna"]
+script = ExtResource("2_talk")
+id = &"harl_wenna"
+who = Array[StringName]([&"harl", &"wenna"])
+lines = Array[StringName]([&"TALK_HARL_WENNA_1", &"TALK_HARL_WENNA_2", &"TALK_HARL_WENNA_3"])
+
+[sub_resource type="Resource" id="tam_ilse"]
+script = ExtResource("2_talk")
+id = &"tam_ilse"
+who = Array[StringName]([&"tam", &"ilse"])
+lines = Array[StringName]([&"TALK_TAM_ILSE_1", &"TALK_TAM_ILSE_2"])
+
+[sub_resource type="Resource" id="corr_harl"]
+script = ExtResource("2_talk")
+id = &"corr_harl"
+who = Array[StringName]([&"corr", &"harl"])
+lines = Array[StringName]([&"TALK_CORR_HARL_1", &"TALK_CORR_HARL_2", &"TALK_CORR_HARL_3"])
+
+[sub_resource type="Resource" id="wenna_tam"]
+script = ExtResource("2_talk")
+id = &"wenna_tam"
+who = Array[StringName]([&"wenna", &"tam"])
+lines = Array[StringName]([&"TALK_WENNA_TAM_1", &"TALK_WENNA_TAM_2", &"TALK_WENNA_TAM_3"])
+
+[sub_resource type="Resource" id="runa_osk"]
+script = ExtResource("2_talk")
+id = &"runa_osk"
+who = Array[StringName]([&"runa", &"osk"])
+lines = Array[StringName]([&"TALK_RUNA_OSK_1", &"TALK_RUNA_OSK_2", &"TALK_RUNA_OSK_3", &"TALK_RUNA_OSK_4"])
+
+[sub_resource type="Resource" id="corr_osk"]
+script = ExtResource("2_talk")
+id = &"corr_osk"
+who = Array[StringName]([&"corr", &"osk"])
+lines = Array[StringName]([&"TALK_CORR_OSK_1", &"TALK_CORR_OSK_2", &"TALK_CORR_OSK_3"])
+
+[sub_resource type="Resource" id="ilse_linnet"]
+script = ExtResource("2_talk")
+id = &"ilse_linnet"
+who = Array[StringName]([&"ilse", &"linnet"])
+lines = Array[StringName]([&"TALK_ILSE_LINNET_1", &"TALK_ILSE_LINNET_2", &"TALK_ILSE_LINNET_3"])
+
+[sub_resource type="Resource" id="tam_linnet"]
+script = ExtResource("2_talk")
+id = &"tam_linnet"
+who = Array[StringName]([&"tam", &"linnet"])
+lines = Array[StringName]([&"TALK_TAM_LINNET_1", &"TALK_TAM_LINNET_2"])
+
+[sub_resource type="Resource" id="runa_edda"]
+script = ExtResource("2_talk")
+id = &"runa_edda"
+who = Array[StringName]([&"runa", &"edda"])
+lines = Array[StringName]([&"TALK_RUNA_EDDA_1", &"TALK_RUNA_EDDA_2", &"TALK_RUNA_EDDA_3"])
+
+[sub_resource type="Resource" id="harl_anselm"]
+script = ExtResource("2_talk")
+id = &"harl_anselm"
+who = Array[StringName]([&"anselm", &"harl"])
+lines = Array[StringName]([&"TALK_HARL_ANSELM_1", &"TALK_HARL_ANSELM_2", &"TALK_HARL_ANSELM_3", &"TALK_HARL_ANSELM_4"])
+
+[sub_resource type="Resource" id="joss_harl"]
+script = ExtResource("2_talk")
+id = &"joss_harl"
+who = Array[StringName]([&"joss", &"harl"])
+lines = Array[StringName]([&"TALK_JOSS_HARL_1", &"TALK_JOSS_HARL_2", &"TALK_JOSS_HARL_3"])
+
+[sub_resource type="Resource" id="pell_tam"]
+script = ExtResource("2_talk")
+id = &"pell_tam"
+who = Array[StringName]([&"tam", &"pell"])
+lines = Array[StringName]([&"TALK_PELL_TAM_1", &"TALK_PELL_TAM_2", &"TALK_PELL_TAM_3"])
+
+[sub_resource type="Resource" id="pell_linnet"]
+script = ExtResource("2_talk")
+id = &"pell_linnet"
+who = Array[StringName]([&"pell", &"linnet"])
+lines = Array[StringName]([&"TALK_PELL_LINNET_1", &"TALK_PELL_LINNET_2", &"TALK_PELL_LINNET_3", &"TALK_PELL_LINNET_4"])
+
+[sub_resource type="Resource" id="wenna_edda"]
+script = ExtResource("2_talk")
+id = &"wenna_edda"
+who = Array[StringName]([&"wenna", &"edda"])
+lines = Array[StringName]([&"TALK_WENNA_EDDA_1", &"TALK_WENNA_EDDA_2", &"TALK_WENNA_EDDA_3"])
+
+[sub_resource type="Resource" id="corr_anselm"]
+script = ExtResource("2_talk")
+id = &"corr_anselm"
+who = Array[StringName]([&"corr", &"anselm"])
+lines = Array[StringName]([&"TALK_CORR_ANSELM_1", &"TALK_CORR_ANSELM_2", &"TALK_CORR_ANSELM_3", &"TALK_CORR_ANSELM_4"])
+
+[sub_resource type="Resource" id="osk_joss"]
+script = ExtResource("2_talk")
+id = &"osk_joss"
+who = Array[StringName]([&"osk", &"joss"])
+lines = Array[StringName]([&"TALK_OSK_JOSS_1", &"TALK_OSK_JOSS_2", &"TALK_OSK_JOSS_3"])
+
+[sub_resource type="Resource" id="dorrin_osk"]
+script = ExtResource("2_talk")
+id = &"dorrin_osk"
+who = Array[StringName]([&"dorrin", &"osk"])
+lines = Array[StringName]([&"TALK_DORRIN_OSK_1", &"TALK_DORRIN_OSK_2", &"TALK_DORRIN_OSK_3"])
+
+[sub_resource type="Resource" id="halden_edda"]
+script = ExtResource("2_talk")
+id = &"halden_edda"
+who = Array[StringName]([&"halden", &"edda"])
+lines = Array[StringName]([&"TALK_HALDEN_EDDA_1", &"TALK_HALDEN_EDDA_2", &"TALK_HALDEN_EDDA_3", &"TALK_HALDEN_EDDA_4"])
+
+[sub_resource type="Resource" id="halden_anselm"]
+script = ExtResource("2_talk")
+id = &"halden_anselm"
+who = Array[StringName]([&"halden", &"anselm"])
+lines = Array[StringName]([&"TALK_HALDEN_ANSELM_1", &"TALK_HALDEN_ANSELM_2", &"TALK_HALDEN_ANSELM_3"])
+
+[sub_resource type="Resource" id="maeve_pell"]
+script = ExtResource("2_talk")
+id = &"maeve_pell"
+who = Array[StringName]([&"maeve", &"pell"])
+lines = Array[StringName]([&"TALK_MAEVE_PELL_1", &"TALK_MAEVE_PELL_2", &"TALK_MAEVE_PELL_3"])
+
+[resource]
+script = ExtResource("1_table")
+talks = Array[ExtResource("2_talk")]([SubResource("harl_wenna"), SubResource("tam_ilse"), SubResource("corr_harl"), SubResource("wenna_tam"), SubResource("runa_osk"), SubResource("corr_osk"), SubResource("ilse_linnet"), SubResource("tam_linnet"), SubResource("runa_edda"), SubResource("harl_anselm"), SubResource("joss_harl"), SubResource("pell_tam"), SubResource("pell_linnet"), SubResource("wenna_edda"), SubResource("corr_anselm"), SubResource("osk_joss"), SubResource("dorrin_osk"), SubResource("halden_edda"), SubResource("halden_anselm"), SubResource("maeve_pell")])

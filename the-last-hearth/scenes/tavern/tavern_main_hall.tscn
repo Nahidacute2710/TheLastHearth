@@ -27,6 +27,12 @@
 [ext_resource type="Script" path="res://scenes/interactions/name_wall.gd" id="34_name_wall"]
 [ext_resource type="Script" path="res://scenes/tavern/tavern_hall_art.gd" id="35_hall_art"]
 [ext_resource type="Script" path="res://scenes/tavern/last_torch.gd" id="36_last_torch"]
+[ext_resource type="Resource" path="res://data/customers/maeve.tres" id="37_maeve"]
+[ext_resource type="Resource" path="res://data/customers/halden.tres" id="38_halden"]
+[ext_resource type="Script" path="res://scenes/tavern/dorrin.gd" id="39_dorrin"]
+[ext_resource type="Script" path="res://scenes/tavern/tavern_folk.gd" id="40_folk"]
+[ext_resource type="Texture2D" path="res://assets/characters/customers/chr_old_miner_placeholder.png" id="41_plain"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/customers/chr_dorrin_v2_frames.tres" id="42_dorrin"]
 
 [node name="TavernMainHall" type="Node2D"]
 script = ExtResource("1_script")
@@ -106,6 +112,28 @@ data = ExtResource("25_hunter")
 [node name="WorkerGuest" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(256, 136)
 script = ExtResource("33_worker_guest")
+
+[node name="Maeve" parent="Entities" instance=ExtResource("9_customer")]
+position = Vector2(560, 270)
+data = ExtResource("37_maeve")
+
+[node name="Dorrin" type="Node2D" parent="Entities"]
+position = Vector2(588, 272)
+script = ExtResource("39_dorrin")
+wife_path = NodePath("../Maeve")
+
+[node name="Sprite" type="Sprite2D" parent="Entities/Dorrin"]
+texture = ExtResource("41_plain")
+offset = Vector2(0, -16)
+metadata/art_own_frames = ExtResource("42_dorrin")
+
+[node name="Halden" parent="Entities" instance=ExtResource("9_customer")]
+position = Vector2(672, 262)
+data = ExtResource("38_halden")
+
+[node name="TavernFolk" type="Node2D" parent="Entities"]
+y_sort_enabled = true
+script = ExtResource("40_folk")
 
 [node name="InnLedger" parent="Entities" instance=ExtResource("24_inn_ledger")]
 position = Vector2(64, 248)

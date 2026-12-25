@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="4_ore_vein"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="5_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="6_ember_coal"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="7_ash_wood"]
 
 [node name="RuinsRoom_V3-08" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -38,5 +39,5 @@ flag_id = &"chest_t2_08_1"
 key = &"key_storeroom"
 grants = PackedStringArray("blueprint3_smith_hammer")
 notes = PackedStringArray("ITEM_BLUEPRINT3_HAMMER")
-items = [ExtResource("6_ember_coal")]
-counts = PackedInt32Array(6)
+items = [ExtResource("6_ember_coal"), ExtResource("7_ash_wood")]
+counts = PackedInt32Array(4, 4)

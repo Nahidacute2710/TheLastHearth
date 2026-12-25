@@ -34,13 +34,15 @@ extends Resource
 @export var buff_blast_resist: int = 0
 ## Heals 1 health for every this many enemies killed during the next run (R4; 0 = none).
 @export var buff_heal_on_kill: int = 0
+## Everything Maren does cracks the Hollow this many percent more during the next run (D3).
+@export var buff_crack_percent: int = 0
 
 
 ## True when eating it gives a buff.
 func is_food() -> bool:
 	return buff_max_health > 0 or buff_damage > 0 or buff_speed_percent > 0 \
 		or buff_dodge_cooldown_percent > 0 or buff_regen_interval > 0.0 or buff_fog_vision > 0.0 \
-		or buff_blast_resist > 0 or buff_heal_on_kill > 0
+		or buff_blast_resist > 0 or buff_heal_on_kill > 0 or buff_crack_percent > 0
 
 
 ## The buff in words, for example "+2 max health" (translated, parts joined by ", ").
@@ -62,6 +64,8 @@ func get_buff_text() -> String:
 		parts.append(TranslationServer.translate(&"BUFF_BLAST_RESIST") % buff_blast_resist)
 	if buff_heal_on_kill > 0:
 		parts.append(TranslationServer.translate(&"BUFF_HEAL_ON_KILL") % buff_heal_on_kill)
+	if buff_crack_percent > 0:
+		parts.append(TranslationServer.translate(&"BUFF_CRACK") % buff_crack_percent)
 	return ", ".join(parts)
 
 

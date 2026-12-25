@@ -94,16 +94,17 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 					break
 				world.call(&"set_flag", StringName("worker_%s_thanked" % id))
 			world.call(&"set_flag", GameState.RELIT_COUNT, 17)
-			if words[1] == "full":
+			if words[1] == "full" or words[1].contains("_"):
 				for flag: StringName in [NameWall.SCRIBE_FLAG, NameWall.LIBRARIAN_FLAG, LastTorch.FLAG, &"miniboss_v2_12", &"miniboss_t3_06"]:
 					world.call(&"set_flag", flag)
 				world.call(&"set_flag", NameWall.PAGES_SEEN, 2)
+				_state.call(&"unlock_area", GameState.RUINS_AREA, false)
 				_state.set(&"hearth_level", 7)
 			_state.call(&"advance_day")
 			# tavern.<x>_<y>: from another corner of the hall.
 			var spot: PackedStringArray = words[1].split("_")
 			_move(player, Vector2(330, 90) if spot.size() != 2 else Vector2(float(spot[0]), float(spot[1])))
-			await _wait(0.8)
+			await _wait(4.0 if words[1] == "full" or spot.size() == 2 else 0.8)
 		"worker":
 			for tag: Node in get_tree().get_nodes_in_group(&"named_workers"):
 				if (tag as NamedWorker).worker.id == StringName(words[1]):

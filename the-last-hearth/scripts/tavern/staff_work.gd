@@ -53,8 +53,7 @@ static func wanted_dishes(gs: Node) -> Array[ItemData]:
 				demand.append(lodger.breakfast_item)
 	for id: StringName in CustomerDB.CUSTOMER_PATHS:
 		var customer: CustomerData = CustomerDB.get_customer(id)
-		if customer == null or customer.wanted_item == null or gs.hearth_level < customer.min_hearth_level \
-				or not gs.is_area_id_unlocked(customer.requires_area):
+		if customer == null or customer.wanted_item == null or not CustomerDB.comes_today(customer):
 			continue
 		demand.append(customer.wanted_item)
 		if id == &"weary_traveler" and gs.get_customer_slots() >= 2:

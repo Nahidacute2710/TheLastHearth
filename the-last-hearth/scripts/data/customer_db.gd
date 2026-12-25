@@ -8,6 +8,8 @@ const CUSTOMER_PATHS: Dictionary[StringName, String] = {
 	&"old_miner": "res://data/customers/old_miner.tres",
 	&"ash_courier": "res://data/customers/ash_courier.tres",
 	&"hunter": "res://data/customers/hunter.tres",
+	&"maeve": "res://data/customers/maeve.tres",
+	&"halden": "res://data/customers/halden.tres",
 	&"worker_harl": "res://data/customers/worker_harl.tres",
 	&"worker_wenna": "res://data/customers/worker_wenna.tres",
 	&"worker_tam": "res://data/customers/worker_tam.tres",
@@ -27,3 +29,16 @@ static func get_customer(id: StringName) -> CustomerData:
 	if not CUSTOMER_PATHS.has(id):
 		return null
 	return load(CUSTOMER_PATHS[id]) as CustomerData
+
+
+## True when this customer comes to the tavern today (served already or not). The relit people take
+## turns: only today's guest counts.
+static func comes_today(customer: CustomerData) -> bool:
+	if customer == null or GameState.hearth_level < customer.min_hearth_level or not GameState.is_area_id_unlocked(customer.requires_area):
+		return false
+	if customer.requires_flag != &"" and not GameState.world.has(customer.requires_flag):
+		return false
+	if String(customer.id).begins_with("worker_"):
+		var guest: WorkerData = WorkerDb.guest_of(GameState.day)
+		return guest != null and guest.guest == customer
+	return true

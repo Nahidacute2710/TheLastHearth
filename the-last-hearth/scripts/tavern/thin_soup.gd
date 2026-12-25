@@ -11,6 +11,8 @@ const RECIPES: Array[RecipeData] = [
 	preload("res://data/recipes/glow_moss_tea.tres"), preload("res://data/recipes/moss_cake.tres"),
 	preload("res://data/recipes/ember_hotpot.tres"), preload("res://data/recipes/night_berry_tart.tres"),
 	preload("res://data/recipes/sap_glazed_meat.tres"), preload("res://data/recipes/smoked_wolf_stew.tres"),
+	preload("res://data/recipes/lantern_bread.tres"), preload("res://data/recipes/honey_wine.tres"),
+	preload("res://data/recipes/name_soup.tres"),
 ]
 
 

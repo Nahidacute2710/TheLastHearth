@@ -23,6 +23,9 @@ var _bond_after_dialogue: bool = false
 func _ready() -> void:
 	add_to_group(&"tavern_customers")
 	_sprite.texture = data.sprite
+	if data.frames != null:
+		_sprite.set_meta(ArtSwapper.META_FRAMES, data.frames)
+		ArtSwapper.apply(_sprite)
 	_interactable.prompt_key = data.prompt_key
 	_interactable.interacted.connect(_on_interacted)
 	EventBus.day_changed.connect(_on_day_changed)
@@ -221,7 +224,6 @@ func _on_area_unlocked(_area_id: StringName) -> void:
 
 
 func _refresh() -> void:
-	var present: bool = seat <= GameState.get_customer_slots() and GameState.hearth_level >= data.min_hearth_level \
-			and GameState.is_area_id_unlocked(data.requires_area) and not GameState.is_customer_served_today(get_visit_id())
+	var present: bool = seat <= GameState.get_customer_slots() and CustomerDB.comes_today(data) and not GameState.is_customer_served_today(get_visit_id())
 	visible = present
 	_interactable.enabled = present

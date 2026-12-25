@@ -1237,3 +1237,105 @@ NAME_WALL_ANSELM,"home. Puts one log on, and no more.","đã về. Chỉ bỏ m�
 NAME_WALL_PAGES_1,"Pages from the Scribe's book are pinned around the board. Each has one name, in its owner's own hand.","Những trang từ cuốn sổ của Kẻ Chép Tên được ghim quanh bảng. Mỗi trang một cái tên, do chính người đó viết."
 NAME_WALL_PAGES_2,Pages from the Scribe's book and cards from the Vault are pinned around the board. Nobody keeps them in a drawer any more.,Những trang từ sổ của Kẻ Chép Tên và thẻ từ Kho Tên được ghim quanh bảng. Không ai nhốt chúng trong ngăn kéo nữa.
 TOAST_PAGES_HOME,The freed names have found the Name Wall.,Những cái tên được thả đã tìm về Tường Tên.
+ITEM_LANTERN_BREAD_NAME,Lantern Bread,Bánh Đèn Lồng
+ITEM_HONEY_WINE_NAME,Warm Honey Wine,Rượu Mật Ấm
+ITEM_NAME_SOUP_NAME,Soup of Names,Súp Gọi Tên
+BUFF_CRACK,+%d%% Crack from everything you do,+%d%% Nứt từ mọi đòn
+PROMPT_SERVE_LANTERN_BREAD,Serve Lantern Bread,Mang Bánh Đèn Lồng ra
+PROMPT_SERVE_HONEY_WINE,Serve Warm Honey Wine,Mang Rượu Mật Ấm ra
+CUSTOMER_MAEVE_NAME,Maeve,Maeve
+CUSTOMER_DORRIN_NAME,Dorrin,Dorrin
+CUSTOMER_HALDEN_NAME,Halden,Halden
+DIALOGUE_MAEVE_GREET,"Thirty years of baking, and nobody ever baked for us. Could I have {dish}?",Ba mươi năm nướng bánh mà chưa ai nướng cho tụi tôi ăn. Cho tôi {dish} nhé?
+DIALOGUE_MAEVE_FED,"Crust's a bit thick. No, don't change it. I like that someone else decided.","Vỏ hơi dày. Không, đừng sửa. Tôi thích cái chuyện có người khác quyết định."
+DIALOGUE_MAEVE_VAEL,They ordered four hundred loaves for the festival. Four hundred! We thought it was the best day of our lives.,Người ta đặt bốn trăm ổ cho ngày lễ. Bốn trăm! Tụi tôi tưởng đó là ngày vui nhất đời.
+BOND_MAEVE_1_1,Dorrin still wakes before dawn. He goes and stands by your stove.,Dorrin vẫn dậy trước khi trời sáng. Dậy rồi ra đứng cạnh bếp của cô.
+BOND_MAEVE_1_2,I'm only checking on it.,Tôi chỉ ngó chừng thôi.
+BOND_MAEVE_1_3,"Take this rye. If he has something to knead, he'll let you sleep.",Cô cầm chỗ lúa này đi. Có bột mà nhào thì ổng mới để cô ngủ.
+BOND_MAEVE_2_1,"I went over the order book in my head. Who took white, who took rye, who paid on Friday.","Tôi nhẩm lại cuốn sổ đặt bánh trong đầu. Ai ăn bánh trắng, ai ăn bánh đen, ai tới thứ Sáu mới trả tiền."
+BOND_MAEVE_2_2,"The big fire ate all their names, and I still know who liked the burnt corner.","Ngọn lửa lớn ăn hết tên họ rồi, vậy mà tôi vẫn nhớ ai thích ăn góc bánh cháy."
+BOND_MAEVE_2_C1,Then they aren't gone.,Vậy thì họ chưa mất đâu.
+BOND_MAEVE_2_C2,Tell me about them.,Kể tôi nghe về họ đi.
+BOND_MAEVE_2_3,No. Not while somebody remembers what to put aside for them.,Ừ. Chừng nào còn người nhớ phải để phần gì cho họ.
+BOND_MAEVE_2_4,"The girl at number nine. Two rolls, and one she thought we didn't see.","Con bé nhà số chín. Mua hai ổ, và một ổ nó tưởng tụi tôi không thấy."
+BOND_MAEVE_2_5,"Here, honey. For the girl at number nine, if she ever comes by.","Đây, mật ong. Phần của con bé nhà số chín, lỡ có ngày nó ghé."
+BOND_MAEVE_3_1,We made a small batch. Twelve. Not four hundred.,Tụi tôi nướng một mẻ nhỏ. Mười hai ổ. Không phải bốn trăm.
+BOND_MAEVE_3_2,"It'll all be eaten by night, and tomorrow the oven will be cold, and we'll light it again. That's how it should be. I'd forgotten.","Tới tối là ăn hết, mai lò lại nguội, rồi tụi tôi lại nhóm. Vốn phải là như vậy. Vậy mà tôi quên."
+BOND_MAEVE_3_3,This is what was left in the festival box. Buy flour with it. Ordinary flour.,Đây là tiền còn lại của cái ngày lễ đó. Cô mua bột đi. Bột thường thôi.
+DIALOGUE_HALDEN_GREET,"I'll sit away from the door, if that's all right. {dish}. My hands still think they're holding something.",Tôi ngồi xa cửa một chút nhé. Cho tôi {dish}. Tay tôi cứ tưởng mình còn đang cầm thứ gì.
+DIALOGUE_HALDEN_FED,It's sweet. We poured this on the steps that night. Nobody drank any.,Ngọt. Đêm đó chúng tôi rưới thứ này lên bậc thềm. Chẳng ai được uống.
+DIALOGUE_HALDEN_VAEL,"I walked in front with the torch, and four hundred people followed the light. That's all I was asked to do. It's a small job until you turn round.","Tôi cầm đuốc đi đầu, bốn trăm người đi theo ánh lửa. Người ta chỉ nhờ tôi có vậy. Việc nhỏ thôi, cho tới lúc quay đầu nhìn lại."
+BOND_HALDEN_1_1,"I counted them once, on the way. For the bread. I never counted again.","Tôi có đếm họ một lần, lúc đang đi. Để chia bánh. Sau đó tôi không đếm nữa."
+BOND_HALDEN_1_2,Coals from my pouch. I carried them to relight the torch if the wind took it. The wind never did. I wish it had.,Than trong túi tôi. Để gió có thổi tắt đuốc thì còn mồi lại. Gió chẳng thổi. Giá mà nó thổi.
+BOND_HALDEN_2_1,"You asked why I kept the torch out of the great fire. Someone passed me on the steps, going the other way.","Cô hỏi sao tôi giữ cây đuốc khỏi ngọn lửa lớn. Trên bậc thềm có một người đi ngang qua tôi, đi ngược lại."
+BOND_HALDEN_2_2,"She had a grey shawl and a hand lamp. She lit my torch again from her own flame. ""This one belongs in a kitchen,"" she said.","Cô ấy quàng khăn xám, cầm một cây đèn nhỏ. Cô ấy mồi lại đuốc của tôi bằng lửa của mình. ""Ngọn này là để trong bếp,"" cô ấy nói."
+BOND_HALDEN_2_C1,Where did she go?,Rồi cô ấy đi đâu?
+BOND_HALDEN_2_C2,Did you know her?,Anh có quen cô ấy không?
+BOND_HALDEN_2_3,"Up the road. Towards the mountains, where nobody lived. There was one light up there the next year. Then it was always there.","Đi ngược lên đường. Về phía núi, chỗ chẳng ai ở. Năm sau trên đó có một đốm sáng. Rồi từ đó lúc nào cũng có."
+BOND_HALDEN_2_4,Everyone in the Order knew her. The Master had her name cut out of every book. He couldn't burn it. She'd taken it with her.,Cả Hội ai cũng biết cô ấy. Thầy cả cho cắt tên cô ấy khỏi mọi cuốn sổ. Ông ta không đốt được. Cô ấy đã mang nó theo rồi.
+BOND_HALDEN_2_5,I should have turned round and walked behind her. I'd like to have carried wood for that light.,Đáng lẽ tôi phải quay lại đi theo cô ấy. Tôi cũng muốn được vác củi cho đốm sáng đó.
+BOND_HALDEN_3_1,I've been going out to the crossroads after dark. People lose their way there. I hold up a light and bring them here.,Tối tối tôi ra chỗ ngã ba. Người ta hay lạc ở đó. Tôi giơ đèn lên rồi dẫn họ về đây.
+BOND_HALDEN_3_2,"It's a much shorter walk. And I look back the whole way. Here, the road pays a little.","Đường này ngắn hơn nhiều. Và đi bước nào tôi cũng ngoái lại nhìn. Đây, đi đường cũng kiếm được chút tiền."
+TALK_HARL_WENNA_1,Who's got the candle tonight?,Tối nay ai cầm nến?
+TALK_HARL_WENNA_2,"Nobody. There's a ceiling lamp, Harl.","Không ai cả. Có đèn treo mà, Harl."
+TALK_HARL_WENNA_3,...So there is.,...Ừ nhỉ.
+TALK_TAM_ILSE_1,I bet I'm at the bar in ten steps!,Cá là mười bước tôi tới quầy!
+TALK_TAM_ILSE_2,Fourteen. You take small steps when you're hungry.,Mười bốn. Đói là cậu bước ngắn lắm.
+TALK_CORR_HARL_1,What are we doing tomorrow?,Mai mình làm gì?
+TALK_CORR_HARL_2,Nothing. We could do nothing.,Không làm gì. Mình được phép không làm gì.
+TALK_CORR_HARL_3,Hm. I'd need practice.,Hừm. Vậy tôi phải tập đã.
+TALK_WENNA_TAM_1,"La, la, down the... how does it go?","La, la, xuống tới... gì nữa nhỉ?"
+TALK_WENNA_TAM_2,"Down the ladder, up the pay!","Xuống thang sâu, lương lên cao!"
+TALK_WENNA_TAM_3,"That's it! Oh, it's a terrible song.","Đúng rồi! Trời, bài gì mà dở tệ."
+TALK_RUNA_OSK_1,The step doesn't creak any more.,Bậc cửa hết kêu rồi.
+TALK_RUNA_OSK_2,Fixed it.,Tôi sửa đấy.
+TALK_RUNA_OSK_3,I used that creak to hear who came in.,Tôi nghe tiếng kêu đó để biết ai vào.
+TALK_RUNA_OSK_4,...I'll unfix it.,...Để tôi làm nó kêu lại.
+TALK_CORR_OSK_1,Oak lasts forty years down there.,Gỗ sồi dưới đó chịu được bốn mươi năm.
+TALK_CORR_OSK_2,"Thirty, on a road. Carts.",Trên đường thì ba mươi. Tại xe.
+TALK_CORR_OSK_3,"Carts, yes. People never think of the carts.","Ừ, tại xe. Chẳng ai chịu nghĩ tới xe."
+TALK_ILSE_LINNET_1,Your map stops at the mine gate.,Bản đồ của em dừng ở cổng mỏ.
+TALK_ILSE_LINNET_2,Yours starts there!,Của chị thì bắt đầu từ đó!
+TALK_ILSE_LINNET_3,Then bring glue.,Vậy lấy hồ dán ra đây.
+TALK_TAM_LINNET_1,Is it true you licked a pencil blue?,Nghe nói em mút bút chì tới xanh lưỡi?
+TALK_TAM_LINNET_2,"Once! It was the good blue, too.",Có một lần! Mà là loại xanh đắt tiền.
+TALK_RUNA_EDDA_1,"There used to be a row of lights, far south.","Hồi trước có một hàng đèn, xa tít phía nam."
+TALK_RUNA_EDDA_2,"That was me, dear. Forty-two lamps.","Tôi đấy, cô bé. Bốn mươi hai ngọn."
+TALK_RUNA_EDDA_3,I said good night to them. Every watch.,Đêm nào gác tôi cũng chúc chúng ngủ ngon.
+TALK_HARL_ANSELM_1,The ash that fell on your mine was ours.,Tro rơi xuống mỏ các anh là của chúng tôi.
+TALK_HARL_ANSELM_2,I know. Pell told us.,Tôi biết. Pell kể rồi.
+TALK_HARL_ANSELM_3,I don't know how to say sorry for that.,Tôi không biết xin lỗi làm sao cho đủ.
+TALK_HARL_ANSELM_4,Start by passing the bread.,Đưa tôi ổ bánh trước đã.
+TALK_JOSS_HARL_1,One bell. All's well.,Một hồi chuông. Bình yên.
+TALK_JOSS_HARL_2,Who are you telling?,Anh báo cho ai vậy?
+TALK_JOSS_HARL_3,"Me, mostly.",Chủ yếu là báo cho tôi.
+TALK_PELL_TAM_1,"Write mine! T, A, M!","Viết tên tôi đi! T, A, M!"
+TALK_PELL_TAM_2,That's the whole name? It fits on a crumb.,Có vậy thôi hả? Viết lên vụn bánh cũng vừa.
+TALK_PELL_TAM_3,"Then I'll eat it, and it'll never get lost.","Vậy tôi ăn luôn, khỏi bao giờ mất."
+TALK_PELL_LINNET_1,One drawer was empty. Only a Y on it.,Có một ngăn kéo trống. Chỉ có chữ Y.
+TALK_PELL_LINNET_2,One path I never drew. It ends at a stag.,Có một lối em không vẽ. Cuối lối là con nai.
+TALK_PELL_LINNET_3,Do you think they're the same story?,Hay là cùng một câu chuyện nhỉ?
+TALK_PELL_LINNET_4,Shh. Maren's listening.,Suỵt. Cô Maren đang nghe kìa.
+TALK_WENNA_EDDA_1,Did you sing on the lamp road?,Hồi đi thắp đèn bà có hát không?
+TALK_WENNA_EDDA_2,Only so the dark knew I was coming.,"Có, để bóng tối biết tôi đang tới."
+TALK_WENNA_EDDA_3,Teach me that one.,Dạy tôi bài đó đi.
+TALK_CORR_ANSELM_1,"What was it for, all that fire?",Đốt bao nhiêu lửa thế để làm gì?
+TALK_CORR_ANSELM_2,So nobody would have to be cold again.,Để không ai phải chịu lạnh nữa.
+TALK_CORR_ANSELM_3,That's a good reason.,Lý do vậy là tốt.
+TALK_CORR_ANSELM_4,That is the worst part.,Cái đó mới là điều tệ nhất.
+TALK_OSK_JOSS_1,You locked it twice again.,Anh lại khóa hai lần rồi.
+TALK_OSK_JOSS_2,Three times.,Ba lần.
+TALK_OSK_JOSS_3,Good.,Tốt.
+TALK_DORRIN_OSK_1,You carry flour?,Anh vác bột được không?
+TALK_DORRIN_OSK_2,I carry anything.,Cái gì tôi cũng vác.
+TALK_DORRIN_OSK_3,Four sacks. Before dawn.,Bốn bao. Trước khi trời sáng.
+TALK_HALDEN_EDDA_1,I walked under your lamps that night.,Đêm đó tôi đi dưới hàng đèn của bà.
+TALK_HALDEN_EDDA_2,I know. You had your cap on crooked.,Tôi biết. Mũ cậu đội lệch.
+TALK_HALDEN_EDDA_3,You could have told me.,Sao bà không nói.
+TALK_HALDEN_EDDA_4,"You looked so proud, dear.",Trông cậu tự hào quá mà.
+TALK_HALDEN_ANSELM_1,"You heard the door too, that night.",Đêm đó ông cũng nghe tiếng cửa.
+TALK_HALDEN_ANSELM_2,I hear it still.,Giờ tôi vẫn nghe.
+TALK_HALDEN_ANSELM_3,I think it was this door she came to.,Tôi nghĩ cô ấy đã đi tới cánh cửa này.
+TALK_MAEVE_PELL_1,You're too thin to be a writer.,Gầy vậy sao làm người viết chữ được.
+TALK_MAEVE_PELL_2,"Writers are always thin, ma'am.",Người viết chữ ai cũng gầy mà bà.
+TALK_MAEVE_PELL_3,Not in my street.,Ở phố tôi thì không.

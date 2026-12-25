@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CustomerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/customer_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/customers/chr_old_miner_placeholder.png" id="2_sprite"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/customers/chr_halden_v2_frames.tres" id="30_frames"]
+[ext_resource type="Resource" path="res://data/items/honey_wine.tres" id="3_dish"]
+[ext_resource type="Resource" path="res://data/items/mushroom_stew.tres" id="4_breakfast"]
+[ext_resource type="Resource" path="res://data/dialogue/customer_halden.tres" id="9_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/affinity_milestone.gd" id="10_milestone"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_halden_1.tres" id="11_bond"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="20_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_halden_2.tres" id="12_bond"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="21_reward"]
+[ext_resource type="Resource" path="res://data/dialogue/bond_halden_3.tres" id="13_bond"]
+
+[sub_resource type="Resource" id="Milestone_1"]
+script = ExtResource("10_milestone")
+points = 3
+dialogue = ExtResource("11_bond")
+reward_item = ExtResource("20_reward")
+reward_count = 6
+
+[sub_resource type="Resource" id="Milestone_2"]
+script = ExtResource("10_milestone")
+points = 9
+dialogue = ExtResource("12_bond")
+reward_item = ExtResource("21_reward")
+reward_count = 6
+
+[sub_resource type="Resource" id="Milestone_3"]
+script = ExtResource("10_milestone")
+points = 18
+dialogue = ExtResource("13_bond")
+reward_gold = 90
+
+[resource]
+script = ExtResource("1_script")
+id = &"halden"
+name_key = &"CUSTOMER_HALDEN_NAME"
+sprite = ExtResource("2_sprite")
+frames = ExtResource("30_frames")
+wanted_item = ExtResource("3_dish")
+payment = 60
+prompt_key = &"PROMPT_SERVE_HONEY_WINE"
+min_hearth_level = 1
+requires_area = &"ashen_ruins"
+requires_flag = &"miniboss_t3_06"
+breakfast_item = ExtResource("4_breakfast")
+dialogue = ExtResource("9_dialogue")
+milestones = Array[ExtResource("10_milestone")]([SubResource("Milestone_1"), SubResource("Milestone_2"), SubResource("Milestone_3")])

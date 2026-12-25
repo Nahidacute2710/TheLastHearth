@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/recipe_ingredient.gd" id="2_ingredient"]
+[ext_resource type="Resource" path="res://data/items/honey_wine.tres" id="3_result"]
+[ext_resource type="Resource" path="res://data/items/temple_honey.tres" id="4_temple_honey"]
+[ext_resource type="Resource" path="res://data/items/night_berry.tres" id="5_night_berry"]
+
+[sub_resource type="Resource" id="Resource_temple_honey"]
+script = ExtResource("2_ingredient")
+item = ExtResource("4_temple_honey")
+count = 2
+
+[sub_resource type="Resource" id="Resource_night_berry"]
+script = ExtResource("2_ingredient")
+item = ExtResource("5_night_berry")
+count = 2
+
+[resource]
+script = ExtResource("1_script")
+id = &"honey_wine"
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("Resource_temple_honey"), SubResource("Resource_night_berry")])
+result = ExtResource("3_result")
+result_count = 1
+cook_time = 2.5
+requires_area = &"ashen_ruins"
+unlock_flag = &"recipe_honey_wine"

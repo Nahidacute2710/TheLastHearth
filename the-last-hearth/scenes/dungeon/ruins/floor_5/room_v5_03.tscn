@@ -8,8 +8,9 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="6_ore_vein"]
 [ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="7_chest"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="8_ember_coal"]
-[ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="9_tree_sap"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/steam_pipe.gd" id="10_steam_pipe"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="9_ash_wood"]
+[ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="10_tree_sap"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/steam_pipe.gd" id="11_steam_pipe"]
 
 [node name="RuinsRoom_V5-03" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -45,15 +46,15 @@ position = Vector2(568, 284)
 position = Vector2(200, 108)
 script = ExtResource("7_chest")
 flag_id = &"chest_t3_03_1"
-items = [ExtResource("8_ember_coal"), ExtResource("9_tree_sap")]
-counts = PackedInt32Array(6, 2)
+items = [ExtResource("8_ember_coal"), ExtResource("9_ash_wood"), ExtResource("10_tree_sap")]
+counts = PackedInt32Array(4, 4, 2)
 
 [node name="Trap1_steam" type="Node2D" parent="Entities"]
 position = Vector2(392, 156)
-script = ExtResource("10_steam_pipe")
+script = ExtResource("11_steam_pipe")
 look = &"bellows"
 
 [node name="Trap2_steam" type="Node2D" parent="Entities"]
 position = Vector2(520, 236)
-script = ExtResource("10_steam_pipe")
+script = ExtResource("11_steam_pipe")
 look = &"bellows"

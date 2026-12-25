@@ -360,6 +360,11 @@ func get_food_heal_on_kill() -> int:
 	return food_buff.buff_heal_on_kill if food_buff != null else 0
 
 
+## D3: how much more everything cracks the Hollow this run.
+func get_food_crack_factor() -> float:
+	return 1.0 + food_buff.buff_crack_percent / 100.0 if food_buff != null else 1.0
+
+
 ## Damage less taken from blasts this run (R3).
 func get_food_blast_resist() -> int:
 	return food_buff.buff_blast_resist if food_buff != null else 0

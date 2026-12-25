@@ -559,7 +559,7 @@ func _weigh_blow(damage: int, _knockback: Vector2, source: Node2D, effects: HitE
 
 func add_crack(amount: float, trick: StringName = &"") -> void:
 	if crack != null and state != State.DEAD:
-		crack.add(amount, trick)
+		crack.add(amount * GameState.get_food_crack_factor(), trick)
 
 
 func _on_shattered() -> void:

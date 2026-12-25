@@ -5,6 +5,8 @@ extends Resource
 @export var id: StringName = &""
 @export var name_key: StringName = &""
 @export var sprite: Texture2D
+## D3: the drawn figure for "Đồ họa: Mới" (null = looked up from `sprite` in ArtStyle).
+@export var frames: SpriteFrames
 ## Dish the customer orders.
 @export var wanted_item: ItemData
 ## Gold paid when served.
@@ -15,6 +17,8 @@ extends Resource
 @export_range(1, 7) var min_hearth_level: int = 1
 ## R5: visits only once this map board area is unlocked (&"" = always).
 @export var requires_area: StringName = &""
+## D3: visits only once this world flag is set (someone Maren relit in the dungeon; &"" = always).
+@export var requires_flag: StringName = &""
 ## R5: dish this customer asks for at breakfast when staying at the inn (null = never stays).
 @export var breakfast_item: ItemData
 ## S1: dialogue opened with E. Choices with the action &"serve" hand over the dish,
