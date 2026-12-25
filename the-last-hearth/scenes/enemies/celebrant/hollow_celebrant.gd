@@ -1,59 +1,57 @@
 class_name HollowCelebrant
 extends BossEnemy
-## Final boss of the Vael Ruins, room T3-11 (C6.4, redesign/RUINS_DESIGN.md §5): the head of the Order
-## on the night of the rite. Three phases, each one loop that teaches itself:
-## 1 Four furnaces (100–70 %): he walks to each furnace and reads for `rite_time` to light it; each
-##   lit one gives him more (fire trail, speed, a 4th blow, then the Devouring Flame). Hit him while
-##   he reads and he loses his place; twice in one round → he kneels. Lit ones can be put out.
-## 2 Ash eats names (70–35 %): waves of ash leave Ash Marks (AshMarks: three = one skill forgotten);
-##   firelight wipes them. He relights one furnace and warms himself: hit him there → his own fire
-##   burns him. Missed: he heals a little (never above the phase mark).
-## 3 The unquenched flame (35–0 %): he is the flame, slow, pulling Maren in. He reads the rite on the
-##   four name pillars (RiteChant); call it back in the same order → long stun, no armour. Wrong or
-##   late → the Wave of Oblivion.
-## Moves are queued by name: sweep, smash, whirl, step, ash, blow. Real ones glint, feints do not.
+## Boss of the Vael Ruins, room V5-13 (D3, docs/redesign/RUINS_ROOMS.md): the head of the Order, still
+## in the middle of the rite that was to keep one fire burning for ever.
+## Six keepers hold the ring round the altar (RiteCircle). Each thread of their fire covers him: every
+## blow is worth a little less. Two of them wake in each phase. Call one back with the lantern and he
+## lets go: the cover thins, the Celebrant slows and falters, an arc of the ring goes out and a small
+## flame stays there. Nobody has to be called back to win: it is only longer and harder.
+## 1 The reading: staff, steps, ash letters. He reads a name into the fire: hit him while he does.
+## 2 Ash eats names: waves of ash leave marks (AshMarks: three = one skill forgotten for a moment); the
+##   small flames of the freed keep them off. He drinks from those who still hold: hit him then.
+## 3 The unquenched flame: he is the fire and draws her in; rows of names burn across the floor. He
+##   calls four names on the pillars (RiteChant): called back in order, he breaks.
+## He does not die of a blow: he kneels, and asks whether it kept them warm.
 
-const SWEEP: StringName = &"sweep"
-const SMASH: StringName = &"smash"
-const WHIRL: StringName = &"whirl"
-const STEP: StringName = &"step"
-const ASH: StringName = &"ash"
-const BLOW: StringName = &"blow"
-const RITE: StringName = &"rite"
-const WARM: StringName = &"warm"
+signal broken(worth: float)
+
 const PROMPT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const HEAD: Vector2 = Vector2(0.0, -86.0)
-## Kept free over the mitre for the furnace lights and the bar.
+## Kept free over the mitre for the threads and the bar.
 const OVER_CLEARANCE: float = 12.0
-const STRIKE_TIME: float = 0.18
-const DASH_SPEED: float = 300.0
+const PHASE_TEMPO: Array[float] = [1.02, 0.95, 0.9]
 const HINTS: Array[Array] = [
 	[&"hint_celebrant_rite", &"MAREN_HINT_RITE"], [&"hint_celebrant_ash", &"MAREN_HINT_ASH"], [&"hint_celebrant_names", &"MAREN_HINT_NAMES"]]
+const STEP_SPEED: float = 300.0
+const LETTER_RADIUS: float = 20.0
+const ROWS: int = 3
+const ROW_EVERY: float = 0.7
+const ROW_GAP: float = 54.0
+const HUD_EVERY: float = 0.1
+## The painted circle lies a tile below the middle of the room.
+const CIRCLE_SHIFT: Vector2 = Vector2(0, 16)
+## How far from the middle he walks (share of the ring).
+const STAY: float = 0.6
+## Seconds each of his last words stays.
+const LINE_TIME: float = 2.8
+## What is left of the first one once the lantern is down.
+const FIRST_LINE: float = 1.6
 
-var move: StringName = &""
-var rite: RiteArena = null
+var rite: RiteCircle = null
 var marks: AshMarks = null
 var chant: RiteChant = null
-var target_furnace: RiteFurnace = null
-## Interrupted readings in this round (phase 1).
-var interrupts: int = 0
 
 var _cd: CelebrantData = null
-var _queue: Array[Dictionary] = []
-var _windup_now: float = 0.7
-var _recover_now: float = 1.0
-var _lane: DangerLane = null
 var _over: Node2D = null
-var _side: float = 1.0
-var _aim_at: Vector2 = Vector2.RIGHT
-var _dash_left: float = 0.0
-var _dash_hit: bool = false
-var _round: Array[RiteFurnace] = []
-var _in_round: bool = false
-var _hits_now: int = 0
-var _wave_left: float = 4.0
-var _trail_left: float = 0.0
 var _ready_room: bool = false
+var _hits_now: int = 0
+var _drinking: bool = false
+var _chant_wait: float = 6.0
+var _late: float = 0.0
+var _hud_left: float = 0.0
+var _rows_left: int = 0
+var _row_wait: float = 0.0
+var _row_way: Vector2 = Vector2.RIGHT
 
 
 func _ready() -> void:
@@ -63,9 +61,9 @@ func _ready() -> void:
 		push_error("HollowCelebrant needs CelebrantData.")
 		return
 	glint.position = Vector2(14.0, -56.0)
+	moves.stand_at = 62.0
+	moves.breath = 0.9
 	_hurtbox.guard = _count_hit
-	_lane = DangerLane.new()
-	add_child(_lane)
 	_over = Node2D.new()
 	_over.z_index = 7  # above his own body and the effects
 	Vfx.make_unshaded(_over)
@@ -73,29 +71,63 @@ func _ready() -> void:
 	add_child(_over)
 
 
+func _make_moves() -> Array[EnemyMove]:
+	var from_two: Callable = func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0
+	return [
+		EnemyMove.make(&"sweep", 0.7, 0.16, 0.1).near(0.0, 62.0).arc(64.0, 66.0).hurts(1, 130.0).weighs(2.6, 0.6, 2).sounds(&"boss_sweep_windup").strikes(_sweep).then(&"sweep_back"),
+		EnemyMove.make(&"sweep_back", 0.5, 0.16, 0.7).near(INF, INF).arc(66.0, 70.0).hurts(1, 200.0).sounds(&"boss_sweep_windup").strikes(_sweep),
+		EnemyMove.make(&"litany", 0.66, 0.16, 0.05).near(0.0, 62.0).arc(64.0, 66.0).hurts(1, 90.0).weighs(2.2, 5.0, 1).when(from_two).sounds(&"boss_sweep_windup").strikes(_sweep).then(&"litany_two"),
+		EnemyMove.make(&"litany_two", 0.46, 0.16, 0.05).near(INF, INF).arc(66.0, 70.0).hurts(1, 90.0).strikes(_sweep).then(&"smash"),
+		EnemyMove.make(&"smash", 0.85, 0.16, 1.0).near(24.0, 84.0).lane(82.0, 12.0).hurts(2, 260.0).weighs(1.7, 2.6, 1).aims(0.66).sounds(&"boss_slam_windup").strikes(_smash),
+		EnemyMove.make(&"whirl", 0.7, 0.16, 0.95).near(0.0, 50.0).circle(58.0).hurts(1, 230.0).weighs(1.6, 3.5, 1).answering(&"backstab").sounds(&"boss_sweep_windup").strikes(_whirl),
+		EnemyMove.make(&"step", 0.7, 0.34, 0.1).near(76.0, 260.0).lane(108.0, 12.0).hurts(1, 170.0).weighs(2.3, 2.4, 1).aims(0.7).sounds(&"boss_charge_windup").runs(_step) \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.eating else 1.0).then(&"sweep_back"),
+		EnemyMove.make(&"letters", 0.6, 0.12, 0.6).near(44.0, 300.0).weighs(2.0, 3.4, 1).blind().sounds(&"name_whisper").strikes(_letters),
+		EnemyMove.make(&"blessing", 0.95, 0.14, 1.0).near(0.0, 44.0).circle(24.0, 28.0).hurts(1, 60.0).weighs(0.9, 6.0, 1).unblockable().aims(0.6).strikes(_bless) \
+				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.6 else 0.8),
+		EnemyMove.make(&"fake_smash", 0.6, 0.0, 0.1).near(0.0, 84.0).lane(82.0, 12.0).weighs(0.7, 7.0, 1).fake().then(&"whirl") \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 0.6),
+		EnemyMove.make(&"read", 0.5, 2.6, 0.5).near(40.0, 500.0).weighs(3.4, 15.0, 1).blind().quiet().strikes(_begin_reading).finishes(_end_reading) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase == 1 else 0.0),
+		EnemyMove.make(&"drink", 0.5, 2.6, 0.5).near(40.0, 500.0).weighs(3.0, 17.0, 1).blind().quiet().strikes(_begin_drinking).finishes(_end_reading) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 and rite != null and not rite.holding().is_empty() else 0.0),
+		EnemyMove.make(&"wave", 0.95, 0.2, 0.7).near(0.0, 500.0).weighs(2.4, 8.0, 1).blind().quiet().sounds(&"boss_roar").strikes(_ash_wave) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase == 2 else 0.0),
+		EnemyMove.make(&"rows", 0.9, ROWS * ROW_EVERY + 0.4, 1.0).near(0.0, 500.0).weighs(2.2, 11.0, 1).blind().quiet().sounds(&"boss_warning").strikes(_begin_rows).runs(_send_rows) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 3 else 0.0),
+		EnemyMove.make(&"ring_of_names", 0.8, 0.5, 0.9).near(0.0, 120.0).weighs(1.6, 9.0, 1).when(from_two).sounds(&"boss_slam_windup").strikes(_flame_ring),
+	]
+
+
+## The name of the move being made (bot, reports).
+func get_move() -> StringName:
+	return moves.current.id if moves != null and moves.current != null else &""
+
+
 func is_feinting() -> bool:
 	return _feint
 
 
+## Open to being broken off: reading a name into the fire, or drinking from a keeper.
 func is_reading() -> bool:
-	return state == State.RECOVER and move == RITE
-
-
-func is_warming() -> bool:
-	return state == State.RECOVER and move == WARM
+	return state == State.ATTACK and get_move() in [&"read", &"drink"]
 
 
 func is_answer_time() -> bool:
 	return chant != null and chant.is_answering()
 
 
+func art_phase() -> int:
+	return 1
+
+
 ## Animation for what the states cannot tell apart (SpriteAnimator).
 func art_action() -> StringName:
-	if state == State.STUNNED or state == State.DEAD:
+	if state == State.STUNNED or state == State.DEAD or kneeling:
 		return &""
-	if is_reading() or is_warming() or (chant != null and chant.is_showing()):
+	if get_move() in [&"read", &"drink", &"rows"] or (chant != null and chant.is_showing()):
 		return &"rite"
-	return &"blow" if move == BLOW and state in [State.WINDUP, State.ATTACK] else &""
+	return &"blow" if get_move() in [&"wave", &"ring_of_names", &"letters"] and state in [State.WINDUP, State.ATTACK] else &""
 
 
 # --- every frame ----------------------------------------------------------------------------------
@@ -106,36 +138,89 @@ func _physics_process(delta: float) -> void:
 	if not _ready_room and arena.size != Vector2.ZERO and is_inside_tree():
 		_setup_room()
 	super._physics_process(delta)
-	if is_engaged() and not is_transitioning() and not is_dead():
+	if rite != null and rite.player == null and target != null and is_instance_valid(target):
+		rite.player = target
+	if is_engaged() and not is_transitioning() and not is_dead() and not kneeling:
+		moves.tempo = PHASE_TEMPO[clampi(phase - 1, 0, 2)] * (1.0 + _cd.freed_slow * _freed())
 		_tick_phase(delta)
 	_over.queue_redraw()
 
 
 func _tick_phase(delta: float) -> void:
-	match phase:
-		1:
-			# One furnace lit: his steps leave fire.
-			_trail_left -= delta
-			if rite != null and not rite.lit().is_empty() and velocity.length() > 20.0 and _trail_left <= 0.0:
-				_trail_left = 0.4
-				RiteFire.light(get_parent(), global_position, 8.0, _cd.trail_time, 1, target)
-		2:
-			_wave_left -= delta
-		3:
-			if target != null and is_instance_valid(target) and not is_stunned() and not target.call(&"is_dead"):
-				var toward: Vector2 = target.global_position.direction_to(global_position)
-				if target.global_position.distance_to(global_position) > 30.0:
-					(target as CharacterBody2D).move_and_collide(toward * _cd.pull_speed * delta)
+	_hud_left -= delta
+	if _hud_left <= 0.0 and rite != null:
+		_hud_left = HUD_EVERY
+		EventBus.boss_loop_changed.emit(&"BOSS_LOOP_KEEPERS", float(rite.threads()) / RiteCircle.COUNT, is_reading() or is_answer_time())
+	if phase < 3 or rite == null:
+		return
+	if rite.awake().is_empty() and not rite.holding().is_empty():
+		_late += delta
+		if _late >= _cd.late_wake:
+			_late = 0.0
+			rite.wake(1)
+	if state != State.STUNNED and not chant.is_showing() and not chant.is_answering():
+		_chant_wait -= delta
+		if _chant_wait <= 0.0 and state == State.CHASE:
+			_chant_wait = _cd.chant_every
+			_hint(2)
+			chant.start(_rng)
+	if target != null and is_instance_valid(target) and not is_stunned() and not target.call(&"is_dead") \
+			and target.global_position.distance_to(global_position) > 36.0:
+		(target as CharacterBody2D).move_and_collide(target.global_position.direction_to(global_position) * _cd.pull_speed * delta)
 
 
-## The furnaces and pillars are not in the walk map: he goes round the one in his way.
+func _freed() -> int:
+	return rite.freed_count() if rite != null else 0
+
+
+func _process_chase(delta: float) -> void:
+	if not can_see_target(data.detection_radius):
+		_walk_to(last_seen_position, _speed())
+		return
+	# While four names shine and are called back he only keeps his distance and writes: she has to look.
+	if chant != null and (chant.is_showing() or chant.is_answering()) and moves.forced == &"":
+		moves.queue(&"letters" if _rng.randf() < 0.55 else &"step")
+		moves.rest(1.0)
+		moves.circle(MarenRead.of(self))
+		if _state_time < 1.1:
+			moves.forced = &""
+			return
+	moves.chase(delta)
+
+
+func _process_attack(delta: float) -> void:
+	if state == State.STUNNED:
+		super._process_attack(delta)
+		return
+	moves.tick(delta, _state_time)
+
+
+func _after_move(_delta: float) -> void:
+	pass
+
+
+func _windup_time() -> float:
+	return moves.windup_time() if moves != null else 0.7
+
+
+## He never leaves the altar floor: nobody is pinned between him and the ring.
+func walk_to(point: Vector2, speed: float) -> bool:
+	if rite != null:
+		var floor_radii: Vector2 = RiteCircle.RADII * STAY
+		var share: Vector2 = (point - rite.global_position) / floor_radii
+		if share.length() > 1.0:
+			point = rite.global_position + share.normalized() * floor_radii
+	return _walk_to(point, speed * _speed_factor())
+
+
+## The pillars are not in the walk map: he goes round the one in his way.
 func _walk_to(point: Vector2, speed: float) -> bool:
 	var arrived: bool = super._walk_to(point, speed)
 	if arrived or rite == null or velocity == Vector2.ZERO:
 		return arrived
-	for block: Node2D in (rite.furnaces as Array) + (rite.pillars as Array):
+	for block: NamePillar in rite.pillars:
 		var to_block: Vector2 = block.global_position - global_position
-		if block == target_furnace or to_block.length() > 30.0 or velocity.normalized().dot(to_block.normalized()) < 0.5:
+		if to_block.length() > 30.0 or velocity.normalized().dot(to_block.normalized()) < 0.5:
 			continue
 		var side: Vector2 = to_block.orthogonal().normalized()
 		velocity = (side if side.dot(velocity) >= 0.0 else -side) * speed
@@ -144,222 +229,184 @@ func _walk_to(point: Vector2, speed: float) -> bool:
 
 
 func _speed_factor() -> float:
-	var factor: float = _cd.phase3_speed_factor if phase == 3 else 1.0
-	if phase == 1 and rite != null and rite.lit().size() >= 2:
-		factor *= _cd.lit_speed_factor
-	return factor
+	return super._speed_factor() * maxf(1.0 - _cd.freed_slow * _freed(), 0.6)
 
 
-func _time_factor() -> float:
-	return 1.0 if phase == 1 else _cd.phase2_time_factor
+## Every thread of the ring takes a little out of a blow.
+func _damage_factor() -> float:
+	return 1.0 - _cd.thread_cover * (rite.threads() if rite != null and not rite.over else 0)
 
 
-func _update_facing() -> void:
-	if target_furnace != null and (is_reading() or is_warming()):
-		_facing = global_position.direction_to(target_furnace.global_position)
-	else:
-		super._update_facing()
+## No phase clock: the threads over him are the clock (shown on the boss bar).
+func _make_loop(_phase_data: BossPhase) -> void:
+	pass
 
 
-# --- choosing moves -------------------------------------------------------------------------------
+func _cancel_attack() -> void:
+	super._cancel_attack()
+	if moves != null:
+		moves.cancel()
 
-func _process_chase(_delta: float) -> void:
-	if target_furnace != null:
-		_walk_to_furnace()
+
+# --- staff -------------------------------------------------------------------------------------------
+
+func _sweep() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	if phase >= 3:
+		for i: int in 4:
+			RiteFire.light(get_parent(), global_position + moves.aim.rotated(-0.9 + i * 0.6) * 54.0, 9.0, 1.4, 1, target)
+
+
+func _smash() -> void:
+	var tip: Vector2 = global_position + moves.aim * 62.0
+	moves.land_shape()
+	EventBus.sfx_requested.emit(_boss.slam_sfx)
+	EventBus.screen_shake_requested.emit(SHAKE_SLAM * 0.7)
+	Vfx.heavy_hit_sound()
+	GroundMark.spawn(get_parent(), tip, GroundMark.Kind.CRACK, 16.0, MARK_TIME)
+
+
+func _whirl() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	if Vfx.enabled():
+		SkillFx.shockwave(get_parent(), global_position, 58.0)
+
+
+func _step(_delta: float) -> void:
+	velocity = moves.aim * STEP_SPEED
+	moves.hit_touching(17.0)
+	if is_on_wall():
+		moves.finish()
+
+
+## Letters where she stands and to both sides of the way she runs.
+func _letters() -> void:
+	if target == null or not is_instance_valid(target):
 		return
-	if not can_see_target(data.detection_radius):
-		_walk_to(last_seen_position, _speed())
-		return
-	if not _queue.is_empty():
-		_next_move()
-		return
-	if _in_round:
-		_next_furnace()
-		return
-	var distance: float = global_position.distance_to(target.global_position)
-	if phase == 2 and _summon_cooldown_left <= 0.0 and get_alive_minions() < _boss.max_minions:
-		_start_summon()
-	elif phase == 2 and _wave_left <= 0.0:
-		_wave_left = _cd.wave_interval
-		if _rng.randf() < _cd.feint_chance:
-			_add(BLOW, _cd.wave_windup * 0.8, true)
-			_add_combo()
-		else:
-			_add(BLOW, _cd.wave_windup)
-	elif phase == 3 and chant != null and (chant.is_showing() or chant.is_answering()):
-		# While the names are read and called back he only throws ash and steps: she has to look and run.
-		if _state_time < 0.8:
-			_walk_to(last_seen_position, _speed())
-		elif _rng.randf() < 0.6:
-			_add(ASH, 0.6)
-		else:
-			_add(STEP, _cd.step_windup)
-	elif distance <= _cd.sweep_radius * 0.85:
-		if _rng.randf() < _cd.feint_chance:
-			_add(SWEEP, _cd.combo_windups[0] * 0.8, true)
-			if _rng.randf() < 0.5:
-				_add_steps()
-			else:
-				_add_combo()
-		else:
-			_add_combo()
-	elif distance >= 96.0 and _state_time > 0.5:
-		if _rng.randf() < 0.5:
-			_add_steps()
-		else:
-			_add(ASH, 0.5)
-	else:
-		_walk_to(last_seen_position, _speed())
-
-
-func _add(what: StringName, windup: float, feint: bool = false) -> void:
-	_queue.append({"move": what, "windup": windup, "feint": feint})
-
-
-## The staff combo: sweep, sweep back, smash; one blow more with three furnaces lit or in phase 2.
-func _add_combo() -> void:
-	_add(SWEEP, _cd.combo_windups[0] * _time_factor())
-	_add(SWEEP, _cd.combo_windups[1])
-	_add(SMASH, _cd.combo_windups[2] * _time_factor())
-	if phase == 2 or (phase == 1 and rite != null and rite.lit().size() >= 3):
-		_add(WHIRL, _cd.combo_windups[3])
-
-
-func _add_steps() -> void:
-	_add(STEP, _cd.step_windup)
+	var at: Vector2 = target.global_position
+	var run: Vector2 = (target as CharacterBody2D).velocity.normalized() if target is CharacterBody2D else Vector2.ZERO
+	var spots: Array[Vector2] = [at, at + moves.aim.orthogonal() * 42.0, at - moves.aim.orthogonal() * 42.0]
 	if phase >= 2:
-		_add(STEP, _cd.step_windup * 0.8)
+		spots.append(at + (run if run != Vector2.ZERO else moves.aim) * 46.0)
+	for i: int in spots.size():
+		var letter: AshGlyph = AshGlyph.new()
+		letter.radius = LETTER_RADIUS
+		letter.delay = 0.9 + 0.1 * i
+		letter.player = target
+		get_parent().add_child(letter)
+		letter.global_position = spots[i]
 
 
-func _next_move() -> void:
-	var next: Dictionary = _queue.pop_front()
-	move = next["move"]
-	_windup_now = float(next["windup"])
-	_feint = bool(next["feint"])
-	velocity = Vector2.ZERO
-	_aim_at = global_position.direction_to(target.global_position)
-	if _aim_at == Vector2.ZERO:
-		_aim_at = Vector2.DOWN
-	_facing = _aim_at
-	match move:
-		SWEEP:
-			_side = -_side
-			var half: float = deg_to_rad(_cd.sweep_arc_degrees) * 0.5
-			var middle: float = _aim_at.angle() + _side * 0.2
-			_marker.show_sector(Vector2.ZERO, _cd.sweep_radius, middle - half, middle + half)
-		SMASH:
-			_lane.show_lane(_aim_at, _cd.smash_length, _cd.smash_width)
-		WHIRL:
-			_marker.show_circles([Vector3(0, 0, _cd.whirl_radius)] as Array[Vector3])
-		STEP:
-			_lane.show_lane(_aim_at, _cd.step_length, 20.0)
-	_change_state(State.WINDUP)
-	if not _feint:
-		EventBus.sfx_requested.emit(_boss.roar_sfx if move == BLOW else data.windup_sfx)
+## He lays his hand on her brow. It is meant kindly; it takes a name with it.
+func _bless() -> void:
+	if moves.land_shape():
+		GameState.spend_warmth(mini(GameState.get_warmth(), 20))
+		if marks != null and is_instance_valid(marks):
+			marks.add_mark()
+	EventBus.sfx_requested.emit(&"name_whisper")
 
 
-# --- moves ----------------------------------------------------------------------------------------
-
-func _windup_time() -> float:
-	return _windup_now if current_attack == Attack.NONE else super._windup_time()
-
-
-## Glints only before real blows (the call and the scattered ash show on the floor instead).
-func _current_windup() -> float:
-	return INF if current_attack == Attack.SUMMON or move == ASH else _windup_time()
-
-
-func _process_attack(delta: float) -> void:
-	match state:
-		State.WINDUP:
-			if current_attack == Attack.SUMMON:
-				super._process_attack(delta)
-				return
-			# Rite Step: a small step back first.
-			velocity = -_aim_at * 30.0 if move == STEP and _state_time < 0.25 else Vector2.ZERO
-			_lane.progress = _state_time / _windup_now
-			if _state_time >= _windup_now:
-				if _feint:
-					_stop_move(_cd.feint_hold)
-				else:
-					_strike()
-		State.ATTACK:
-			if move == STEP and _dash_left > 0.0:
-				velocity = _aim_at * DASH_SPEED
-				_dash_left -= DASH_SPEED * delta
-				if not _dash_hit:
-					_dash_hit = _hurt_if(global_position.distance_to(target.global_position) <= 18.0, _cd.step_damage)
-				return
-			velocity = Vector2.ZERO
-			if _state_time >= STRIKE_TIME:
-				_marker.clear()
-				_stop_move(0.12 if not _queue.is_empty() else _boss.attack_recover_time * _time_factor())
-		State.RECOVER:
-			velocity = Vector2.ZERO
-			if move == RITE:
-				_tick_reading(delta)
-			elif move == WARM:
-				_tick_warming()
-			elif _state_time >= _recover_now:
-				current_attack = Attack.NONE
-				_change_state(State.CHASE)
-		_:
-			super._process_attack(delta)
+func _flame_ring() -> void:
+	EventBus.sfx_requested.emit(_boss.slam_sfx)
+	EventBus.screen_shake_requested.emit(SHAKE_SLAM * 0.7)
+	FlameRing.go(self, 170.0, _cd.ring_damage)
+	if phase >= 3:
+		get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
+			if is_inside_tree() and not kneeling and not is_dead() and not is_stunned():
+				FlameRing.go(self, 170.0, _cd.ring_damage))
 
 
-func _stop_move(recover: float) -> void:
-	_marker.clear()
-	_lane.clear()
-	_feint = false
-	move = &""
-	_recover_now = recover
-	_change_state(State.RECOVER)
+# --- reading and drinking ----------------------------------------------------------------------------
+
+func _begin_reading() -> void:
+	_hits_now = 0
+	_drinking = false
+	EventBus.sfx_requested.emit(&"name_whisper")
+	_say(&"CELEBRANT_RITE_PROMPT", moves.current.active)
+	_hint(0)
 
 
-func _strike() -> void:
-	var at: Vector2 = target.global_position if target != null and is_instance_valid(target) else global_position
-	var distance: float = global_position.distance_to(at)
-	match move:
-		SWEEP:
-			var middle: float = _aim_at.angle() + _side * 0.2
-			var off: float = absf(angle_difference(middle, global_position.angle_to_point(at)))
-			_hurt_if(distance <= _cd.sweep_radius + 3.0 and off <= deg_to_rad(_cd.sweep_arc_degrees) * 0.5, _cd.sweep_damage)
-			EventBus.sfx_requested.emit(&"boss_sweep")
-		SMASH:
-			_hurt_if(_lane.covers(at, 3.0), _cd.smash_damage)
-			EventBus.sfx_requested.emit(_boss.slam_sfx)
-			EventBus.screen_shake_requested.emit(SHAKE_SLAM * 0.7)
-			Vfx.heavy_hit_sound()
-			GroundMark.spawn(get_parent(), global_position + _aim_at * _cd.smash_length * 0.75, GroundMark.Kind.CRACK, 16.0, MARK_TIME)
-		WHIRL:
-			_hurt_if(distance <= _cd.whirl_radius + 3.0, _cd.whirl_damage)
-			EventBus.sfx_requested.emit(&"boss_sweep")
-			if phase == 1:
-				for i: int in 7:
-					RiteFire.light(get_parent(), global_position + Vector2.from_angle(TAU * i / 7.0) * _cd.whirl_radius * 0.85, 9.0, _cd.trail_time, 1, target)
-		STEP:
-			_dash_left = _cd.step_length
-			_dash_hit = false
-			EventBus.sfx_requested.emit(&"boss_sweep")
-		ASH:
-			for i: int in 3:
-				var letter: AshGlyph = AshGlyph.new()
-				letter.radius = _cd.ash_radius
-				letter.delay = _cd.ash_delay
-				letter.player = target
-				get_parent().add_child(letter)
-				letter.global_position = at + _aim_at.orthogonal() * float(i - 1) * _cd.ash_radius * 2.1
-		BLOW:
-			_send_wave(0, _cd.wave_speed)
-	_lane.clear()
-	_change_state(State.ATTACK)
+func _begin_drinking() -> void:
+	_hits_now = 0
+	_drinking = true
+	var held: Array[int] = rite.holding() if rite != null else [] as Array[int]
+	if held.is_empty():
+		moves.finish()
+		return
+	rite.drawn_post = held[_rng.randi_range(0, held.size() - 1)]
+	EventBus.sfx_requested.emit(&"furnace_load")
+	_say(&"CELEBRANT_DRINK_PROMPT", moves.current.active)
 
 
-func _hurt_if(inside: bool, damage: int) -> bool:
-	if not inside or target == null or not is_instance_valid(target):
-		return false
-	var hurtbox: HurtboxComponent = target.call(&"get_hurtbox") as HurtboxComponent
-	return hurtbox != null and hurtbox.receive_hit(damage, global_position.direction_to(target.global_position) * data.attack_knockback, self)
+## The reading ran its course: the fire answers. Broken off (shattered, a phase): nothing.
+func _end_reading() -> void:
+	if rite != null:
+		rite.drawn_post = -1
+	if state != State.ATTACK or _state_time < moves.current.active - 0.05:
+		return
+	if _drinking:
+		# Never back over the mark of his phase.
+		var cap: int = int(_health.max_health * _boss.phases[phase - 1].from_ratio)
+		_health.heal(maxi(mini(int(_health.max_health * _cd.drink_share), cap - _health.current_health), 0))
+		EventBus.sfx_requested.emit(&"furnace_fed")
+	else:
+		_say(&"CELEBRANT_DEVOUR_PROMPT", 1.4)
+	_flame_ring()
+
+
+## Never stops a hit; counts the ones that land while he reads or drinks.
+func _count_hit(_damage: int, _knockback: Vector2, _source: Node2D, hit: HitEffects) -> bool:
+	if is_reading():
+		var strong: bool = hit != null and (hit.armor_break > 0.0 or hit.stun > 0.0 or hit.armored_flinch > 0.0)
+		_hits_now += 2 if strong else 1
+		if _hits_now >= _cd.read_hits:
+			_break_off.call_deferred()
+	return false
+
+
+func _break_off() -> void:
+	if not is_reading():
+		return
+	if rite != null:
+		rite.drawn_post = -1
+	if Vfx.enabled():
+		SkillFx.sparks(get_parent(), global_position + Vector2(0, -30), Vector2.UP, 20, 90.0)
+	_falter(&"reading", _cd.broken_crack, _cd.broken_pause)
+
+
+## Something of the rite went wrong: a crack and a short opening, worth less each time.
+func _falter(trick: StringName, amount: float, pause: float) -> void:
+	if is_dead() or kneeling or is_transitioning():
+		return
+	var worth: float = crack.habits.factor(trick) if crack != null else 1.0
+	broken.emit(worth)
+	if crack != null and crack.add(amount, trick):
+		return
+	if worth <= 0.0:
+		crack.show_wary()
+		return
+	if not is_shattered():
+		boss_stun(pause * worth)
+
+
+# --- the keepers ---------------------------------------------------------------------------------------
+
+func _on_let_go(_post: int) -> void:
+	var maren: Player = target as Player
+	if maren != null and is_instance_valid(maren) and not maren.is_dead():
+		maren.get_health().heal(_cd.freed_heal)
+	_late = 0.0
+	WorldText.over(self, tr(&"CELEBRANT_LET_GO_%d" % clampi(_freed(), 1, 6)), PROMPT_COLOR, 2.4, false, OVER_CLEARANCE)
+	_falter(&"let_go", _cd.let_go_crack, _cd.let_go_pause)
+
+
+# --- ash and names -----------------------------------------------------------------------------------
+
+func _ash_wave() -> void:
+	_hint(1)
+	_send_wave(0, _cd.wave_speed)
 
 
 func _send_wave(damage: int, speed: float) -> AshWave:
@@ -368,8 +415,10 @@ func _send_wave(damage: int, speed: float) -> AshWave:
 	wave.attacker = self
 	wave.damage = damage
 	wave.speed = speed
+	wave.max_radius = 330.0
+	if rite != null:
+		wave.is_safe = rite.is_safe
 	if damage == 0:
-		wave.is_safe = rite.in_firelight if rite != null else Callable()
 		wave.touched.connect(func() -> void:
 			if marks != null and is_instance_valid(marks):
 				marks.add_mark())
@@ -378,197 +427,68 @@ func _send_wave(damage: int, speed: float) -> AshWave:
 	return wave
 
 
-func _cancel_attack() -> void:
-	super._cancel_attack()
-	if _lane != null:
-		_lane.clear()
-	_queue.clear()
-	move = &""
-	current_attack = Attack.NONE
-	_feint = false
-	_leave_furnace()
+## The names go by in rows, burning, the way the procession walked.
+func _begin_rows() -> void:
+	_rows_left = ROWS
+	_row_wait = 0.0
+	_row_way = [Vector2.RIGHT, Vector2.DOWN].pick_random()
 
 
-# --- furnaces (phases 1 and 2) ----------------------------------------------------------------------
-
-func _on_loop_window_due() -> void:
-	match phase:
-		1:
-			_round = rite.furnaces.duplicate() if rite != null else ([] as Array[RiteFurnace])
-			_in_round = true
-			interrupts = 0
-			loop.window_length = 60.0  # the round ends itself
-			loop.open_window()
-		2:
-			var dark: Array[RiteFurnace] = rite.furnaces.filter(func(f: RiteFurnace) -> bool: return not f.is_lit)
-			_set_furnace(dark[_rng.randi_range(0, dark.size() - 1)] if not dark.is_empty() else rite.furnaces[0])
-		3:
-			if _rng.randf() < _cd.feint_chance:
-				chant.feint(_rng)
-				_queue.clear()
-				_add_steps()
-			chant.start(_rng)
-			_hint(2)
-
-
-func _next_furnace() -> void:
-	if not _round.is_empty():
-		_set_furnace(_round.pop_front())
+func _send_rows(delta: float) -> void:
+	_row_wait -= delta
+	if _row_wait > 0.0 or _rows_left <= 0 or target == null or not is_instance_valid(target):
 		return
-	_in_round = false
-	var all_lit: bool = rite.lit().size() == rite.furnaces.size()
-	if all_lit:
-		_say(&"CELEBRANT_DEVOUR_PROMPT", 1.6)
-		_send_wave(_cd.devour_damage, _cd.devour_speed)
-	rite.put_out_all()
-	loop.fail_now()
+	_rows_left -= 1
+	_row_wait = ROW_EVERY
+	var side: Vector2 = _row_way.orthogonal()
+	for i: int in 3:
+		var middle: Vector2 = target.global_position + side * ((i - 1) * ROW_GAP + (0.0 if _rows_left % 2 == 1 else ROW_GAP * 0.5))
+		var lane: LaneStrike = LaneStrike.across(self, middle, _row_way, 250.0, 0.9, &"fire")
+		lane.half_width = 9.0
+		lane.sound = &"wisp_burst"
 
-
-func _set_furnace(furnace: RiteFurnace) -> void:
-	target_furnace = furnace
-	rite.guide(self, furnace)
-	_hint(phase - 1)
-
-
-func _leave_furnace() -> void:
-	if target_furnace != null and is_instance_valid(target_furnace):
-		target_furnace.reading = 0.0
-	target_furnace = null
-	if rite != null:
-		rite.guide(null, null)
-
-
-func _walk_to_furnace() -> void:
-	var toward_middle: Vector2 = target_furnace.global_position.direction_to(arena.get_center())
-	var spot: Vector2 = target_furnace.global_position + toward_middle * 26.0
-	if global_position.distance_to(spot) > 9.0 and _state_time < 6.0:
-		_walk_to(spot, _speed() * _cd.walk_factor)
-		return
-	velocity = Vector2.ZERO
-	_hits_now = 0
-	move = RITE if phase == 1 else WARM
-	if phase == 2:
-		target_furnace.light(true)
-		loop.window_length = _cd.warm_time
-		loop.open_window()
-		_say(&"CELEBRANT_WARM_PROMPT", _cd.warm_time)
-	else:
-		EventBus.sfx_requested.emit(&"name_whisper")
-		_say(&"CELEBRANT_RITE_PROMPT", _cd.rite_time)
-	_change_state(State.RECOVER)
-
-
-func _tick_reading(_delta: float) -> void:
-	target_furnace.reading = clampf(_state_time / _cd.rite_time, 0.0, 1.0)
-	if _state_time >= _cd.rite_time:
-		target_furnace.light(true)
-		_leave_furnace()
-		if global_position.distance_to(target.global_position) < _cd.sweep_radius:
-			_add(SWEEP, _cd.combo_windups[0])
-		_stop_move(0.2)
-
-
-func _tick_warming() -> void:
-	if _state_time >= _cd.warm_time:
-		loop.fail_now()
-		# He heals, never back over the phase mark.
-		var cap: int = int(_health.max_health * _boss.phases[1].from_ratio)
-		_health.heal(maxi(mini(int(_health.max_health * _cd.heal_share), cap - _health.current_health), 0))
-		_leave_furnace()
-		_stop_move(0.5)
-
-
-## Never stops a hit; counts the ones that land while he reads or warms himself.
-func _count_hit(_damage: int, _knockback: Vector2, _source: Node2D, effects: HitEffects) -> bool:
-	if is_reading() or is_warming():
-		var strong: bool = effects != null and (effects.armor_break > 0.0 or effects.stun > 0.0 or effects.armored_flinch > 0.0)
-		_hits_now += 99 if strong else 1
-		if _hits_now >= (_cd.rite_hits if is_reading() else _cd.warm_hits):
-			_break_reading.call_deferred()
-	return false
-
-
-func _break_reading() -> void:
-	if is_reading():
-		interrupts += 1
-		EventBus.sfx_requested.emit(&"armor_break")
-		_leave_furnace()
-		if interrupts >= _cd.interrupts_needed:
-			_in_round = false
-			_round.clear()
-			rite.put_out_all()
-			loop.succeed()
-			drop_armor(_cd.kneel_time)
-			boss_stun(_cd.kneel_time)
-		else:
-			_stop_move(_cd.interrupt_stagger)
-	elif is_warming():
-		var furnace: RiteFurnace = target_furnace
-		_leave_furnace()
-		loop.succeed()
-		if Vfx.enabled():
-			SkillFx.sparks(get_parent(), global_position + Vector2(0, -20), Vector2.UP, 20, 90.0)
-		drop_armor(_cd.burn_stun)
-		boss_stun(_cd.burn_stun)
-		# Always one fire left to stand by.
-		if rite.lit().size() > 1:
-			furnace.light(false)
-
-
-# --- the name pillars (phase 3) ----------------------------------------------------------------------
 
 func _on_answer_time() -> void:
-	loop.window_length = _cd.answer_time + 0.2
-	loop.open_window()
 	_say(&"CELEBRANT_NAMES_PROMPT", _cd.answer_time)
 
 
 func _on_answered(right: bool) -> void:
-	if is_dead() or phase != 3:
+	if is_dead() or kneeling or phase != 3:
 		return
 	if right:
-		loop.succeed()
 		if Vfx.enabled():
 			SkillFx.sparks(get_parent(), global_position + Vector2(0, -20), Vector2.UP, 26, 110.0)
 			Vfx.flash_light(get_parent(), global_position, WhiteFlame.CORE, 140.0, 1.5, 0.6)
-		drop_armor(_cd.broken_stun)
-		boss_stun(_cd.broken_stun)
+		_falter(&"names", _cd.names_crack, _cd.names_pause)
 	else:
-		loop.fail_now()
 		_say(&"CELEBRANT_OBLIVION_PROMPT", 1.5)
-		_send_wave(_cd.oblivion_damage, _cd.devour_speed)
+		_send_wave(_cd.oblivion_damage, _cd.oblivion_speed)
 
 
 # --- phases, room, end --------------------------------------------------------------------------------
 
 func _enter_phase(number: int) -> void:
-	_in_round = false
-	_round.clear()
 	if rite == null:
 		return
-	rite.put_out_all()
-	for furnace: RiteFurnace in rite.furnaces:
-		furnace.can_douse = false
-		furnace.shows_light = number == 2
+	rite.drawn_post = -1
+	rite.call_back()
+	rite.wake(_cd.keepers_per_phase)
 	match number:
 		2:
-			_wave_left = 3.0
-			_summon_cooldown_left = _boss.first_summon_delay
-			# One fire stays: there is always light to remember by.
-			rite.furnaces[_rng.randi_range(0, 3)].light(true)
 			marks = AshMarks.new()
 			marks.warning = _cd.forget_warning
 			marks.forget_time = _cd.forget_time
-			marks.in_light = rite.in_firelight
+			marks.in_light = rite.is_safe
 			target.add_child(marks)
+			moves.queue(&"wave")
 		3:
 			var flame: WhiteFlame = WhiteFlame.new()
-			flame.burning = func() -> bool: return not is_stunned() and not is_dead()
+			flame.burning = func() -> bool: return not is_stunned() and not is_dead() and not kneeling
 			add_child(flame)
 			move_child(flame, 0)
 			_drop_marks()
-			for wave: Node in get_tree().get_nodes_in_group(&"ash_waves"):
-				wave.queue_free()
+			_drop_waves()
+			moves.queue(&"rows")
 
 
 func _drop_marks() -> void:
@@ -578,15 +498,22 @@ func _drop_marks() -> void:
 	marks = null
 
 
+func _drop_waves() -> void:
+	for wave: Node in get_tree().get_nodes_in_group(&"ash_waves"):
+		wave.queue_free()
+
+
 func _setup_room() -> void:
 	_ready_room = true
-	rite = RiteArena.new()
+	rite = RiteCircle.new()
+	rite.name = "RiteCircle"
 	get_parent().add_child(rite)
-	rite.build(arena)
-	for furnace: RiteFurnace in rite.furnaces:
-		furnace.doused.connect(func() -> void:
-			EventBus.sfx_requested.emit(&"ore_hit")
-			GameState.set_warmth(GameState.skills.warmth + _cd.douse_warmth))
+	rite.build(arena.get_center() + CIRCLE_SHIFT, self)
+	rite.let_go.connect(_on_let_go)
+	for i: int in RiteCircle.COUNT:
+		var keeper: RiteKeeper = rite.keeper_at(i)
+		keeper.data.max_health = _cd.keeper_health
+		keeper.get_health().reset(_cd.keeper_health)
 	chant = RiteChant.new()
 	chant.glow_time = _cd.glow_time
 	chant.gap = _cd.glow_gap
@@ -597,12 +524,54 @@ func _setup_room() -> void:
 	chant.finished.connect(_on_answered)
 
 
+func _update_engaged() -> void:
+	var before: bool = is_engaged()
+	super._update_engaged()
+	if is_engaged() and not before and rite != null and rite.awake().is_empty() and phase == 1:
+		rite.player = target
+		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			if is_inside_tree() and is_engaged() and phase == 1 and not kneeling and rite.awake().is_empty():
+				rite.wake(_cd.keepers_per_phase))
+
+
 func _say(key: StringName, seconds: float) -> void:
 	WorldText.over(self, tr(key), PROMPT_COLOR, seconds, true, OVER_CLEARANCE)
 
 
 func _hint(index: int) -> void:
 	MarenHint.once(target, HINTS[index][0], HINTS[index][1])
+
+
+func _quiet_field() -> void:
+	super._quiet_field()
+	_drop_marks()
+	_drop_waves()
+	if chant != null:
+		chant.stop()
+	for group: StringName in [&"rite_fires", &"flame_rings", &"ash_glyphs"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			node.queue_free()
+
+
+## He asks, the ones who still held may go, and for the first time since that night the fire is out.
+func _farewell() -> void:
+	if rite != null:
+		rite.release_all()
+	for i: int in range(1, data.memory_lines.size()):
+		get_tree().create_timer(FIRST_LINE + LINE_TIME * (i - 1), false).timeout.connect(func() -> void:
+			if is_inside_tree():
+				WorldText.farewell(self, tr(data.memory_lines[i]), MEMORY_COLOR, LINE_TIME))
+	# He stays on his knees until it is all said, then goes like the others.
+	create_tween().tween_callback(_go).set_delay(FIRST_LINE + LINE_TIME * (data.memory_lines.size() - 1))
+
+
+func _go() -> void:
+	super._farewell()
+
+
+## In order, not one of them at random: this is what happened here.
+func _say_memory(seconds: float) -> void:
+	WorldText.farewell(self, tr(data.memory_lines[0]), MEMORY_COLOR, seconds)
 
 
 func _record_kill() -> bool:
@@ -614,11 +583,6 @@ func _record_kill() -> bool:
 
 func _on_died() -> void:
 	_drop_marks()
-	_leave_furnace()
-	if chant != null:
-		chant.stop()
-	for wave: Node in get_tree().get_nodes_in_group(&"ash_waves"):
-		wave.queue_free()
 	super._on_died()
 	if _cd.death_line_key != &"":
 		EventBus.toast_requested.emit(tr(_cd.death_line_key))
@@ -634,21 +598,18 @@ func _update_tint() -> void:
 		_sprite.modulate = Color.WHITE
 
 
-## The bar and the four furnace lights over his head.
+## The threads that cover him and what there is of his reading, over his head.
 func _draw_over() -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or kneeling or rite == null or not is_engaged():
 		return
 	var head: float = HEAD.y
-	if phase == 1 and rite != null and is_engaged():
-		for i: int in 4:
-			var at: Vector2 = Vector2(-12.0 + i * 8.0, head + 6.0)
-			_over.draw_circle(at, 3.0, Color(0.1, 0.08, 0.12, 0.9))
-			_over.draw_circle(at, 2.0, Vfx.FIRE_ORANGE if rite.furnaces[i].is_lit else Color(0.3, 0.3, 0.36))
+	for i: int in RiteCircle.COUNT:
+		var at: Vector2 = Vector2(-20.0 + i * 8.0, head + 6.0)
+		_over.draw_circle(at, 3.0, Color(0.1, 0.08, 0.12, 0.9))
+		_over.draw_circle(at, 2.0, Vfx.FIRE_ORANGE if rite.posts[i] == RiteCircle.Post.HELD else (Vfx.HOLLOW_GLOW if rite.posts[i] == RiteCircle.Post.TAKEN else Color(0.3, 0.3, 0.36)))
 	var share: float = 0.0
 	if is_reading():
-		share = _state_time / _cd.rite_time
-	elif is_warming():
-		share = 1.0 - _state_time / _cd.warm_time
+		share = _state_time / moves.current.active
 	elif is_answer_time():
 		share = chant.answer_left() / _cd.answer_time
 	if share > 0.0:

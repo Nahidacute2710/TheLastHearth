@@ -4,7 +4,7 @@ extends Node2D
 ## Pick up a letter stone (E), put it before the name it belongs to (E). The right letters are told
 ## elsewhere on the floor (portraits, roll call, school slate): remembering, not guessing. Five names
 ## solve it (`flag_id`, `reward_flag` with a toast); the sixth starts with a letter no stone has and
-## only lights when Maren carries the badge of T2-S. A wrong stone just drops back. Lit names are
+## only lights when Maren carries the badge of V3-S. A wrong stone just drops back. Lit names are
 ## saved as bits in `<flag_id>_rows`.
 
 signal solved

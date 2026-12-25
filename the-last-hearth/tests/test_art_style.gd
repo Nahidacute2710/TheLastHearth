@@ -24,6 +24,10 @@ const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
 	"enm_name_scribe_v2": Vector2i(80, 80),
 	"enm_torchbearer_v2": Vector2i(80, 80),
 	"enm_hollow_celebrant_v2": Vector2i(96, 96),
+	"enm_guard_captain_gate": Vector2i(28, 48),
+	"enm_baker_dorrin_v2": Vector2i(64, 64),
+	"enm_baker_maeve_v2": Vector2i(64, 64),
+	"enm_blind_librarian_v2": Vector2i(80, 80),
 	# A9: Mine floor 3 and the Ash Forest.
 	"enm_brood_mother_v2": Vector2i(80, 80),
 	"enm_hollow_foreman_v2": Vector2i(96, 96),

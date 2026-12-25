@@ -1,6 +1,6 @@
 class_name CellarCrack
 extends Node2D
-## C6.5 (RUINS_DESIGN.md §9): after Maren read the warm wall of T3-12, the stone at the foot of the
+## C6.5 (RUINS_DESIGN.md §9): after Maren read the warm wall of V5-14, the stone at the foot of the
 ## tavern's cellar stairs has split and glows orange. The door to area 4: for now it only opens the
 ## "not open yet" screen (CellarPanel). Hidden in every game that has not come that far.
 

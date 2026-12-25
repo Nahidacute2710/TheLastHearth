@@ -20,6 +20,7 @@ func test_demolisher_moves() -> void:
 	await _run(boss, &"hammer")
 	check_eq(_lost(), 1, "hammer up close")
 	_ready_maren(boss, Vector2(-40, 0))
+	boss.crack.mend(true)  # his own dynamite may just have opened him
 	await _run(boss, &"blow_wall")
 	check(_lost() >= 1, "the wall goes")
 	check(level().find_children("*", "Rubble", true, false).size() >= 1, "and the room is another")

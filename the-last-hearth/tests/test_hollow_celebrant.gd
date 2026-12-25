@@ -1,10 +1,11 @@
 extends "res://tests/test_case.gd"
-## C6.4: the Hollow Celebrant (RUINS_DESIGN.md §5): 340 health, three looping phases (interrupt the
-## rite, ash marks and firelight, call the names back), each taught on screen; results are temporary;
-## the forgotten skill shows on the HUD (BUG-001) and things freed midway break nothing (BUG-002).
+## D3: the Hollow Celebrant (docs/redesign/RUINS_ROOMS.md): six keepers hold the ring and cover him;
+## each one called back thins the cover, slows him, opens the floor and leaves a light. He can be won
+## without them. Three phases; three marks forget a skill (HUD, BUG-001); keepers freed midway break
+## nothing (BUG-002); the lantern ends it, never a blow.
 
 
-## Floor 3's ritual hall, Maren in god mode, the fight engaged.
+## The altar of floor 5, Maren in god mode, the fight engaged.
 func _fight() -> HollowCelebrant:
 	await start_main()
 	TranslationServer.set_locale("en")
@@ -19,10 +20,10 @@ func _fight() -> HollowCelebrant:
 	player().call("set_god_mode", true)
 	var boss: HollowCelebrant = level().get("boss") as HollowCelebrant
 	if boss == null:
-		check(false, "the Celebrant waits in T3-11")
+		check(false, "the Celebrant waits in V5-13")
 		return null
 	_put(boss.arena.get_center() + Vector2(-60, 40))
-	await _until(func() -> bool: return boss.is_engaged() and boss.loop != null and boss.rite != null, 90)
+	await _until(func() -> bool: return boss.is_engaged() and boss.rite != null, 90)
 	return boss
 
 
@@ -43,10 +44,6 @@ func _hit(boss: Enemy, damage: int = 1, effects: HitEffects = null) -> void:
 	boss.get_hurtbox().receive_hit(damage, Vector2.ZERO, player(), effects)
 
 
-func _due(boss: HollowCelebrant) -> void:
-	boss.loop.time = boss.loop.window_at
-
-
 func _phase(boss: HollowCelebrant, number: int) -> void:
 	var health: HealthComponent = boss.get_health()
 	for next: int in range(boss.phase + 1, number + 1):
@@ -61,81 +58,131 @@ func _texts() -> Array[String]:
 	return lines
 
 
-func test_he_waits_in_the_ritual_hall_with_three_phases() -> void:
+func _run(boss: HollowCelebrant, id: StringName) -> void:
+	boss.moves.cancel()
+	boss._change_state(Enemy.State.CHASE)
+	boss.moves.start(boss.moves.get_move(id))
+
+
+## Wakes the keeper of a post, breaks him open and calls him back.
+func _call_back(boss: HollowCelebrant, post: int) -> void:
+	var keeper: RiteKeeper = boss.rite.keeper_at(post)
+	keeper.let_loose(player())
+	await wait_physics(2)
+	keeper.add_crack(999.0)
+	await wait_physics(2)
+	keeper.relit(player() as Player)
+	await wait_physics(2)
+
+
+func test_six_keepers_hold_the_ring_round_him() -> void:
 	var boss: HollowCelebrant = await _fight()
-	check_eq(boss.get_health().max_health, 340, "340 health 🧪")
-	check_eq(boss.rite.furnaces.size(), 4, "four furnaces")
+	check_eq(boss.rite.keepers.size(), 6, "six keepers")
+	check_eq(boss.rite.holding().size() + boss.rite.awake().size(), 6, "all of them alive")
 	check_eq(boss.rite.pillars.size(), 4, "four name pillars")
+	check(boss.moves.moves.size() >= 12, "at least 12 moves (%d)" % boss.moves.moves.size())
 	var bar: Node = main.find_child("BossBar", true, false)
 	check(bar.visible and bar.call("get_name_text") == "The Hollow Celebrant", "boss bar with his name")
-	for furnace: RiteFurnace in boss.rite.furnaces:
-		check(boss.arena.has_point(furnace.global_position), "furnace inside the hall")
+	for i: int in 6:
+		check(boss.arena.has_point(boss.rite.post_spot(i)), "post %d inside the hall" % i)
+		check(boss.rite.keeper_at(i) != null and not boss.rite.keeper_at(i).get_hurtbox().monitorable, "a holding keeper cannot be struck")
+	check(await _until(func() -> bool: return boss.rite.awake().size() == 2, 260), "two wake after a moment")
 	await _phase(boss, 2)
-	check_eq(boss.phase, 2, "phase 2 at 70 %")
+	check_eq(boss.phase, 2, "phase 2")
+	check_eq(boss.rite.awake().size(), 2, "two again, the first ones went back to the fire")
 	await _phase(boss, 3)
-	check_eq(boss.phase, 3, "phase 3 at 35 %")
+	check_eq(boss.phase, 3, "phase 3")
 
 
-# --- phase 1 ----------------------------------------------------------------------------------------
-
-func test_interrupting_two_readings_makes_him_kneel() -> void:
+func test_calling_a_keeper_back_weakens_him() -> void:
 	var boss: HollowCelebrant = await _fight()
-	_due(boss)
-	check(await _until(func() -> bool: return boss.is_reading(), 500), "he reads at a furnace")
+	var cover: float = boss._damage_factor()
+	var speed: float = boss._speed_factor()
+	check(cover <= 0.7, "six threads take a good part of every blow (%.2f)" % cover)
+	(player() as Player).get_health().take_damage(3)
+	var hurt: int = (player() as Player).get_health().current_health
+	await _call_back(boss, 3)
+	check_eq(boss.rite.freed_count(), 1, "one let go")
+	check(boss._damage_factor() > cover, "less cover")
+	check(boss._speed_factor() < speed, "slower")
+	check(boss.is_stunned() or boss.crack.value > 0.0, "and he falters")
+	check((player() as Player).get_health().current_health > hurt, "a little warmth for Maren")
+	check(_texts().has(tr_en("CELEBRANT_LET_GO_1")), "he calls after them")
+	var inside: Vector2 = boss.rite.post_spot(3)
+	boss.rite.risen = 1.0
+	check(not boss.rite.burns_at(inside), "that arc of the ring is out")
+	check(boss.rite.burns_at(boss.rite.post_spot(0)), "the others burn on")
+	check(boss.rite.is_safe(inside), "a light stays where he stood")
+
+
+func tr_en(key: String) -> String:
+	return TranslationServer.translate(key)
+
+
+func test_a_keeper_struck_down_helps_nobody() -> void:
+	var boss: HollowCelebrant = await _fight()
+	var cover: float = boss._damage_factor()
+	var keeper: RiteKeeper = boss.rite.keeper_at(1)
+	keeper.let_loose(player())
+	await wait_physics(2)
+	keeper.crumble()
+	await wait(0.6)
+	check(boss.rite.keeper_at(1) == null, "gone")
+	check_eq(boss._damage_factor(), cover, "the Celebrant took his thread himself")
+	check(not boss.rite.is_safe(boss.rite.post_spot(1)), "and no light stays")
+
+
+func test_the_ring_burns_once_and_pushes_inward() -> void:
+	var boss: HollowCelebrant = await _fight()
+	check(await _until(func() -> bool: return boss.rite.risen >= 1.0, 200), "it rises with Maren inside")
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	player().call("set_god_mode", false)
+	var before: int = (player() as Player).get_health().current_health
+	_put(boss.rite.global_position + RiteCircle.post_offset(4))
+	await wait(0.5)
+	check_eq((player() as Player).get_health().current_health, before - 1, "one burn")
+	check(RiteCircle.depth(player().global_position - boss.rite.global_position) < 0.0, "back inside")
+
+
+func test_hitting_him_while_he_reads_breaks_it_off() -> void:
+	var boss: HollowCelebrant = await _fight()
+	_run(boss, &"read")
+	check(await _until(func() -> bool: return boss.is_reading(), 120), "he reads")
 	check(_texts().has("INTERRUPT HIS READING!"), "said on screen")
-	for node: Node in tree.root.find_children("*", "WorldText", true, false):
-		if (node as WorldText).text == "INTERRUPT HIS READING!":
-			check(not (node as WorldText).get_text_rect().intersects(FigureBounds.of(boss)), "over his head, not on him")
-	check(GameState.has_flag(&"hint_celebrant_rite"), "Maren's hint, once")
 	for i: int in 3:
-		_hit(boss)
+		boss.get_hurtbox().receive_hit(1, Vector2.ZERO, player())
 	await wait_physics(3)
-	check(not boss.is_reading() and not boss.is_stunned(), "three hits: he loses his place")
-	check_eq(boss.rite.lit().size(), 0, "that furnace stays dark")
-	check(await _until(func() -> bool: return boss.is_reading(), 700), "he goes on to the next one")
-	var crack: HitEffects = HitEffects.new()
-	crack.armor_break = 2.0
-	_hit(boss, 1, crack)
-	await wait_physics(3)
-	check(boss.is_stunned() and boss.is_armor_broken(), "one Armor Piercer, the second time: he kneels")
-	check(await _until(func() -> bool: return not boss.is_stunned(), 300), "only for a while")
+	check(not boss.is_reading() and boss.is_stunned(), "three hits: he loses his place")
+	check(tree.get_nodes_in_group(&"flame_rings").is_empty(), "no fire answers")
+	await _until(func() -> bool: return not boss.is_stunned(), 300)
+	_run(boss, &"read")
+	check(await _until(func() -> bool: return not tree.get_nodes_in_group(&"flame_rings").is_empty(), 400), "left alone: a ring of fire")
 
 
-func test_four_lit_furnaces_release_the_devouring_flame() -> void:
+func test_he_drinks_only_from_those_who_hold() -> void:
 	var boss: HollowCelebrant = await _fight()
-	_due(boss)
-	check(await _until(func() -> bool: return boss.rite.lit().size() == 1, 700), "the first burns")
-	check(await _until(func() -> bool: return not tree.get_nodes_in_group(&"ash_waves").is_empty(), 1800), "all four: a ring of fire")
-	check_eq((tree.get_nodes_in_group(&"ash_waves")[0] as AshWave).damage, 2, "that hurts")
-	check_eq(boss.rite.lit().size(), 0, "then the furnaces go out: nothing is kept")
+	await _phase(boss, 2)
+	boss.get_health().take_damage(100)
+	var before: int = boss.get_health().current_health
+	_run(boss, &"drink")
+	await _until(func() -> bool: return boss.is_reading(), 120)
+	check(boss.rite.drawn_post >= 0, "from one of them")
+	await _until(func() -> bool: return not boss.is_reading(), 300)
+	check(boss.get_health().current_health > before, "left alone he heals a little")
+	check(boss.get_health().current_health <= int(boss.get_health().max_health * boss._boss.phases[1].from_ratio), "never over the mark")
+	for i: int in 6:
+		if boss.rite.keeper_at(i) != null:
+			await _call_back(boss, i)
+	check_eq(boss._damage_factor(), 1.0, "nobody holds: no cover left")
+	check_eq(boss.moves.get_move(&"drink").liking.call(MarenRead.of(boss)), 0.0, "and nothing to drink")
 
-
-func test_a_lit_furnace_can_be_put_out() -> void:
-	var boss: HollowCelebrant = await _fight()
-	var furnace: RiteFurnace = boss.rite.furnaces[1]
-	GameState.unlock_skill(&"ash_step")
-	GameState.set_warmth(0)
-	furnace.light(true)
-	furnace.get_hurtbox().receive_hit(1, Vector2.ZERO, player())
-	check(furnace.is_lit, "one blow is not enough")
-	furnace.get_hurtbox().receive_hit(1, Vector2.ZERO, player())
-	check(not furnace.is_lit, "two are")
-	check_eq(GameState.get_warmth(), 10, "+10 Warmth")
-	check_eq(main.find_child("SkillHud", true, false).call("get_shown_warmth"), 10, "on the HUD too")
-	furnace.light(true)
-	furnace.get_hurtbox().receive_hit(3, Vector2.ZERO, player())
-	check(not furnace.is_lit, "or one Coal Blast")
-
-
-# --- phase 2 ----------------------------------------------------------------------------------------
 
 func test_three_ash_marks_forget_one_skill_with_a_warning() -> void:
 	var boss: HollowCelebrant = await _fight()
 	GameState.unlock_skill(&"ash_step")
 	GameState.set_warmth(100)
 	await _phase(boss, 2)
-	check_eq(boss.rite.lit().size(), 1, "one fire always burns")
-	_put(boss.arena.get_center() + Vector2(50, 40))
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
 	var hud: Node = main.find_child("SkillHud", true, false)
 	var slot: int = -1
 	for each: int in SkillLoadout.SLOT_COUNT:
@@ -152,126 +199,75 @@ func test_three_ash_marks_forget_one_skill_with_a_warning() -> void:
 	check(not skills.is_forgotten(slot) and not hud.call("get_slot_state", slot)["forgotten"], "only for 3 s, HUD too")
 
 
-func test_firelight_wipes_the_marks() -> void:
+func test_the_light_of_a_freed_keeper_keeps_the_ash_off() -> void:
 	var boss: HollowCelebrant = await _fight()
-	GameState.unlock_skill(&"ash_step")
 	await _phase(boss, 2)
-	for i: int in 3:
-		boss.marks.add_mark()
-	_put(boss.rite.lit()[0].global_position + Vector2(0, 24))
-	boss.marks.warning = 5.0
-	boss.marks.set("_warn_left", 5.0)
-	await wait(1.2)
-	check_eq(boss.marks.marks, 0, "one second by the fire: remembered")
-
-
-func test_ash_wave_marks_unless_in_firelight() -> void:
-	var boss: HollowCelebrant = await _fight()
-	player().call("set_god_mode", false)
-	await _phase(boss, 2)
+	await _call_back(boss, 2)
+	boss.rite.call_back()
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
-	_put(boss.global_position + Vector2(50, 50))
-	var health: Node = player().call("get_health")
-	var before: int = int(health.get("current_health"))
-	var wave: AshWave = boss._send_wave(0, 200.0)
-	wave.is_safe = Callable()
-	await _until(func() -> bool: return wave == null or not is_instance_valid(wave) or wave.has_met(), 120)
-	check_eq(boss.marks.marks, 1, "one mark")
-	check_eq(int(health.get("current_health")), before, "no damage")
-	var second: AshWave = boss._send_wave(0, 200.0)
-	second.is_safe = func(_at: Vector2) -> bool: return true
-	await wait(1.4)
-	check_eq(boss.marks.marks, 1, "firelight lets it pass")
+	for i: int in 2:
+		boss.marks.add_mark()
+	_put(boss.rite.post_spot(2) + Vector2(0, -10))
+	await wait(1.3)
+	check_eq(boss.marks.marks, 0, "a second in the light: remembered")
+	player().call("set_god_mode", false)
+	boss._send_wave(0, 400.0)
+	await wait(1.0)
+	check_eq(boss.marks.marks, 0, "the wave passes her by")
+	_put(boss.rite.global_position + Vector2(40, 20))
+	boss._send_wave(0, 200.0)
+	await wait(1.0)
+	check_eq(boss.marks.marks, 1, "anywhere else it leaves a mark")
 
 
-func test_hitting_him_by_the_fire_burns_him_and_missing_heals_him() -> void:
-	var boss: HollowCelebrant = await _fight()
-	await _phase(boss, 2)
-	_due(boss)
-	check(await _until(func() -> bool: return boss.is_warming(), 700), "he warms himself at a furnace")
-	check(_texts().has("HIT HIM BY THE FIRE!"), "said on screen")
-	_hit(boss)
-	_hit(boss)
-	await wait_physics(3)
-	check(boss.is_stunned(), "his own fire burns him")
-	check(boss.rite.lit().size() >= 1, "a fire always stays")
-	await _until(func() -> bool: return not boss.is_stunned(), 300)
-	boss.get_health().take_damage(40)
-	boss.loop.restart()
-	_due(boss)
-	await _until(func() -> bool: return boss.is_warming(), 700)
-	var before: int = boss.get_health().current_health
-	await _until(func() -> bool: return not boss.is_warming(), 300)
-	var after: int = boss.get_health().current_health
-	check(after > before and after <= int(340 * 0.7), "missed: heals a little, never over the mark (%d -> %d)" % [before, after])
-
-
-# --- phase 3 ----------------------------------------------------------------------------------------
-
-func test_calling_the_names_back_in_order_stuns_him() -> void:
+func test_calling_the_names_back_in_order_breaks_him() -> void:
 	var boss: HollowCelebrant = await _fight()
 	await _phase(boss, 3)
-	_due(boss)
+	boss.moves.cancel()
+	boss._change_state(Enemy.State.CHASE)
+	boss.chant.start(RandomNumberGenerator.new())
 	check(await _until(func() -> bool: return boss.is_answer_time(), 500), "four pillars shine, then it is her turn")
 	check(_texts().has("STRIKE THE PILLARS IN ORDER!"), "said on screen")
-	check(boss.rite.pillars.all(func(p: NamePillar) -> bool: return p.waiting), "all four pillars wait, outlined")
 	for i: int in 4:
 		boss.chant.next_pillar().get_hurtbox().receive_hit(1, Vector2.ZERO, player())
 	await wait_physics(3)
-	check(boss.is_stunned() and boss.is_armor_broken(), "right: stunned, no armour")
-
-
-func test_a_wrong_pillar_sends_the_wave_of_oblivion() -> void:
-	var boss: HollowCelebrant = await _fight()
-	await _phase(boss, 3)
-	_due(boss)
+	check(boss.is_stunned() and boss.crack.value > 0.0, "right: he breaks")
+	await _until(func() -> bool: return not boss.is_stunned(), 300)
+	boss.chant.start(RandomNumberGenerator.new())
 	await _until(func() -> bool: return boss.is_answer_time(), 500)
 	boss.rite.pillars[boss.chant.order[2]].get_hurtbox().receive_hit(1, Vector2.ZERO, player())
 	await wait_physics(3)
-	check(not boss.is_stunned(), "wrong: no stun")
 	var waves: Array[Node] = tree.get_nodes_in_group(&"ash_waves")
-	check(waves.size() == 1 and (waves[0] as AshWave).damage == 2, "a wave of 2 damage")
-	check(not boss.chant.is_answering(), "the pillars go dark")
+	check(waves.size() == 1 and (waves[0] as AshWave).damage == 2, "wrong: a wave of 2 damage")
 
 
-func test_feint_pillar_is_dim_and_silent() -> void:
+func test_every_move_runs_and_cleans_up() -> void:
 	var boss: HollowCelebrant = await _fight()
-	var audio: Node = main.find_child("Audio", true, false)
-	boss.process_mode = Node.PROCESS_MODE_DISABLED
-	(audio.get("played") as Array).clear()
-	boss.chant.feint(RandomNumberGenerator.new())
-	for id: StringName in audio.get("played"):
-		check(not String(id).begins_with("rite_note"), "no note on a feint")
+	await _phase(boss, 3)
+	for move: EnemyMove in boss.moves.moves:
+		_put(boss.global_position + Vector2(46, 0))
+		_run(boss, move.id)
+		await wait_physics(4)
+		check_eq(boss.get_move(), move.id, "%s starts" % move.id)
+		boss.moves.cancel()
+	check_eq(boss.rite.drawn_post, -1, "nothing left hanging")
 
 
-# --- moves and end ----------------------------------------------------------------------------------
-
-func test_real_blows_glint_and_feints_do_not() -> void:
-	var boss: HollowCelebrant = await _fight()
-	boss._cd = boss._cd.duplicate() as CelebrantData
-	boss._cd.feint_chance = 0.0
-	boss.loop.running = false
-	_put(boss.global_position + Vector2(30, 0))
-	check(await _until(func() -> bool: return boss.state == Enemy.State.ATTACK, 400), "he strikes")
-	check(boss.glint.flashes >= 1, "with a glint before")
-	boss._cd.feint_chance = 1.0
-	check(await _until(func() -> bool: return boss.is_feinting(), 900), "he feints")
-	var before: int = boss.glint.flashes
-	await _until(func() -> bool: return not boss.is_feinting(), 120)
-	check_eq(boss.glint.flashes, before, "no glint")
-
-
-func test_furnace_freed_midway_and_death_clean_up() -> void:
+func test_he_kneels_and_the_lantern_ends_it() -> void:
 	var boss: HollowCelebrant = await _fight()
 	await _phase(boss, 2)
-	var marks_node: AshMarks = boss.marks
-	marks_node.queue_free()
-	await wait_physics(2)
+	boss.rite.keeper_at(boss.rite.holding()[0]).free()  # BUG-002: one is gone midway
+	boss.marks.free()
 	boss._send_wave(0, 300.0)
-	await wait(0.6)
+	await wait(0.4)
 	await finish(boss)
 	await wait(0.5)
 	check(GameState.world.has(GameState.CELEBRANT_FLAG), "the kill is remembered")
 	check(GameState.world.has(&"mem_ruins_3") and GameState.world.has(&"root_coal_shard"), "Memory Fragment and Root Coal shard")
 	check_eq(tree.get_nodes_in_group(&"ash_waves").size(), 0, "no wave left behind")
 	check(not main.find_child("BossBar", true, false).visible, "boss bar gone")
+	check(boss.rite.over and boss.rite.holding().is_empty(), "whoever still held may go")
+	check(is_instance_valid(boss), "he has more to say")
+	var id: int = boss.get_instance_id()
+	boss = null
+	check(await _until(func() -> bool: return not is_instance_id_valid(id), 700), "then he goes")

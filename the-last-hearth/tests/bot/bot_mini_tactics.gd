@@ -159,26 +159,34 @@ func _librarian_loop(level: Node, player: Player, boss: BlindLibrarian, delta: f
 	return true
 
 
-## C6.4 Hollow Celebrant: hit him while he reads or warms himself; stand by a lit furnace with two
-## marks; strike the pillars in the order they shone; roll through the rings.
+## D3 Hollow Celebrant: a keeper who is awake first (freed, he takes cover away from him); hit him while
+## he reads or drinks; stand in a freed flame with two marks; strike the pillars in the order they shone.
 func _celebrant_loop(level: Node, player: Player, boss: HollowCelebrant, delta: float) -> bool:
-	if boss.is_reading() or boss.is_warming():
-		hit(level, player, boss, delta, boss)
+	if boss.rite == null:
+		return false
+	# Never with the ring at her back: two steps toward the middle.
+	if RiteCircle.depth(player.global_position - boss.rite.global_position) > -24.0 and boss.rite.is_arc_held(RiteCircle.arc_at(player.global_position - boss.rite.global_position)):
+		walk(level, player, boss.rite.global_position, delta)
 		return true
 	if boss.is_answer_time():
 		var pillar: NamePillar = boss.chant.next_pillar()
 		if pillar != null:
 			hit(level, player, pillar, delta, boss)
 			return true
-	if boss.target_furnace != null and boss.state == Enemy.State.CHASE:
-		walk(level, player, boss.target_furnace.global_position + Vector2(0, 26), delta)
+	if boss.is_reading() and boss.global_position.distance_to(player.global_position) < 150.0:
+		hit(level, player, boss, delta, boss)
 		return true
-	if boss.marks != null and is_instance_valid(boss.marks) and boss.marks.marks >= 2 and not boss.rite.lit().is_empty():
-		var fire: RiteFurnace = boss.rite.lit()[0]
-		if player.global_position.distance_to(fire.global_position) > RiteFurnace.LIGHT_RADIUS - 8.0:
-			walk(level, player, fire.global_position + fire.global_position.direction_to(boss.arena.get_center()) * 24.0, delta)
-		else:
-			_input.call(&"stop")
+	if boss.marks != null and is_instance_valid(boss.marks) and boss.marks.marks >= 2:
+		var light: Vector2 = boss.rite.nearest_light(player.global_position)
+		if light != Vector2.INF:
+			if light.distance_to(player.global_position) > RiteCircle.LIGHT_RADIUS - 10.0:
+				walk(level, player, light + light.direction_to(boss.rite.global_position) * 14.0, delta)
+			else:
+				_input.call(&"stop")
+			return true
+	var keeper: Node2D = _nearest(player, boss.rite.awake())
+	if keeper != null and boss.state != Enemy.State.STUNNED and keeper.global_position.distance_to(player.global_position) < 170.0:
+		hit(level, player, keeper, delta, boss)
 		return true
 	return false
 
@@ -386,11 +394,6 @@ func hit(level: Node, player: Player, target: Node2D, delta: float, boss: Enemy,
 	var spot: Vector2 = target.global_position if at == Vector2.INF else at
 	var reach: float = GameState.get_active_weapon().get_reach() * 0.85
 	var d: float = player.global_position.distance_to(spot)
-	if boss is HollowCelebrant and boss.state == Enemy.State.WINDUP and d < 90.0 and (boss as HollowCelebrant).move in [HollowCelebrant.SMASH, HollowCelebrant.STEP]:
-		var off: Vector2 = player.global_position - boss.global_position
-		var across: Vector2 = boss.get_facing().orthogonal()
-		_input.call(&"move", across if off.dot(across) >= 0.0 else -across)
-		return
 	if target == boss and boss.moves == null and boss.state == Enemy.State.WINDUP and d < 70.0:
 		_input.call(&"move", player.global_position - boss.global_position)
 		return
@@ -417,8 +420,6 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 func dodge(player: Player, boss: Enemy) -> bool:
 	# The Demolisher's throws are dodged as rocks; only its kick is dodged here.
 	var winding: bool = boss.state == Enemy.State.WINDUP and (not boss is HollowDemolisher or bool(boss.get(&"_kicking")))
-	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.ASH, HollowCelebrant.BLOW]:
-		winding = false  # shown on the floor: walked off / rolled through later
 	if winding and not _was_winding:
 		_windup_serial += 1
 		var feint: bool = boss.has_method(&"is_feinting") and bool(boss.call(&"is_feinting"))
@@ -448,8 +449,6 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	var to_player: Vector2 = player.global_position - boss.global_position
 	var side: Vector2 = to_player.orthogonal().normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
 	var dir: Vector2 = side if boss is BroodMother else (side + to_player.normalized()).normalized()
-	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.SMASH, HollowCelebrant.STEP]:
-		dir = side  # off the lane, not along it
 	_input.call(&"move", dir)
 	_input.call(&"tap", &"dodge")
 	return true

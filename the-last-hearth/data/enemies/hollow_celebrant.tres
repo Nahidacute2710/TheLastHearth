@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/data/celebrant_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="3_item"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ruins/hollow_keeper.tscn" id="4_minion"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase.gd" id="5_phase"]
 
 [sub_resource type="Resource" id="Resource_drop"]
@@ -16,39 +15,27 @@ max_count = 8
 [sub_resource type="Resource" id="Resource_phase1"]
 script = ExtResource("5_phase")
 from_ratio = 1.0
-loop_cycle = 22.0
-loop_window_at = 5.0
-loop_window = 15.0
-loop_holds = true
-loop_label_key = &"BOSS_LOOP_FURNACES"
+loop_label_key = &"BOSS_LOOP_KEEPERS"
 
 [sub_resource type="Resource" id="Resource_phase2"]
 script = ExtResource("5_phase")
-from_ratio = 0.7
-loop_cycle = 18.0
-loop_window_at = 6.0
-loop_window = 3.0
-loop_holds = true
+from_ratio = 0.68
 line_key = &"CELEBRANT_LINE_PHASE2"
-loop_label_key = &"BOSS_LOOP_ASH"
+loop_label_key = &"BOSS_LOOP_KEEPERS"
 
 [sub_resource type="Resource" id="Resource_phase3"]
 script = ExtResource("5_phase")
 from_ratio = 0.35
-loop_cycle = 21.0
-loop_window_at = 3.0
-loop_window = 8.0
-loop_holds = true
 line_key = &"CELEBRANT_LINE_PHASE3"
-loop_label_key = &"BOSS_LOOP_NAMES"
+loop_label_key = &"BOSS_LOOP_KEEPERS"
 
 [resource]
 script = ExtResource("1_script")
 id = &"hollow_celebrant"
 name_key = &"ENEMY_HOLLOW_CELEBRANT_NAME"
 loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
-max_health = 340
-move_speed = 34.0
+max_health = 1400
+move_speed = 46.0
 detection_radius = 400.0
 lose_interest_radius = 400.0
 attack_range = 50.0
@@ -61,19 +48,12 @@ lose_sight_time = 0.4
 search_time = 0.5
 windup_sfx = &"boss_sweep_windup"
 stunned_damage_factor = 2
+phase2_speed_factor = 1.15
 super_armor = true
 stun_immune = true
 max_armor_break = 1.5
 warmth_on_kill = 25
 slam_trigger_range = 58.0
-summon_windup = 0.9
-summon_count = 2
-summon_cooldown = 16.0
-first_summon_delay = 8.0
-max_minions = 2
-minion_scene = ExtResource("4_minion")
-phase2_time_factor = 0.85
-summon_sfx = &"boss_summon"
 roar_sfx = &"boss_roar"
 stun_sfx = &"armor_break"
 first_kill_coal = 10
@@ -81,12 +61,10 @@ first_kill_letter_key = &""
 first_kill_toast_key = &"CELEBRANT_FIRST_KILL"
 kill_toast_key = &"CELEBRANT_KILL"
 phases = Array[ExtResource("5_phase")]([SubResource("Resource_phase1"), SubResource("Resource_phase2"), SubResource("Resource_phase3")])
-combo_windups = PackedFloat32Array(0.75, 0.62, 0.9, 0.7)
-smash_width = 20.0
 first_kill_grants = PackedStringArray("mem_ruins_3", "root_coal_shard", "awakening_4")
 death_line_key = &"CELEBRANT_LINE_DEATH"
 crack_capacity = 360.0
 shatter_time = 3.0
 body_height = 78.0
 hollow = true
-memory_lines = Array[StringName]([&"HOLLOW_LINE_R1", &"HOLLOW_LINE_R2", &"HOLLOW_LINE_R3", &"HOLLOW_LINE_R4"])
+memory_lines = Array[StringName]([&"MEMORY_CELEBRANT_1", &"MEMORY_CELEBRANT_2", &"MEMORY_CELEBRANT_3"])

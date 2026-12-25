@@ -749,21 +749,17 @@ MAREN_HINT_SHADOW,"Three of him... but only one casts a shadow.","Ba tên giốn
 MAREN_HINT_TORCH,"He burns the floor, never his own hands. He is keeping that torch away from something.",Ông ấy đốt mặt sàn mà không để lửa chạm tay. Ông ấy đang giữ ngọn đuốc tránh xa thứ gì đó.
 ENEMY_HOLLOW_CELEBRANT_NAME,The Hollow Celebrant,Chủ Lễ Rỗng
 ENEMY_HOLLOW_KEEPER_NAME,Hollow Hearthkeeper,Người Giữ Lửa Rỗng
-BOSS_LOOP_FURNACES,Break the reading,Ngắt lời lễ
-BOSS_LOOP_ASH,Stand by the fire,Đứng gần lửa
-BOSS_LOOP_NAMES,Call the names back,Gọi lại tên
 CELEBRANT_LINE_PHASE2,"""All fires... go out. All names... with them.""","“Lửa nào… cũng tắt. Tên nào… cũng theo.”"
 CELEBRANT_LINE_PHASE3,"""I lit it. I am still lit.""","“Ta đã thắp nó. Ta vẫn còn đang cháy.”"
 CELEBRANT_LINE_DEATH,"""Did it... keep them warm?""","“Nó có… sưởi ấm được họ không?”"
 CELEBRANT_FIRST_KILL,"The flame goes out. Behind him, a road leads down, and it is warm.","Ngọn lửa tắt. Sau lưng ông có một con đường dẫn xuống, và nó ấm."
 CELEBRANT_KILL,"The Celebrant rests, until the ash remembers him again.","Chủ Lễ nằm yên, cho tới khi tro lại nhớ ra ông."
 CELEBRANT_RITE_PROMPT,INTERRUPT HIS READING!,NGẮT LỜI LỄ!
-CELEBRANT_WARM_PROMPT,HIT HIM BY THE FIRE!,ĐÁNH LÚC ÔNG SƯỞI!
 CELEBRANT_NAMES_PROMPT,STRIKE THE PILLARS IN ORDER!,ĐÁNH CỘT ĐÚNG THỨ TỰ!
 CELEBRANT_DEVOUR_PROMPT,ROLL THROUGH THE FIRE!,LĂN QUA VÒNG LỬA!
 CELEBRANT_OBLIVION_PROMPT,ROLL THROUGH THE ASH!,LĂN QUA SÓNG TRO!
-MAREN_HINT_RITE,"He needs all four fires. Don't let him finish reading.","Ông ta cần cả bốn ngọn lửa. Đừng để ông đọc xong."
-MAREN_HINT_ASH,"The ash makes me forget. Near the fire, I remember.","Tro làm mình quên. Đứng gần lửa thì nhớ lại."
+MAREN_HINT_RITE,"Six of them still hold the fire for him. If they let go, he has less to hide behind.","Sáu người vẫn giữ lửa cho ông ta. Họ buông tay thì ông ta hết chỗ nấp."
+MAREN_HINT_ASH,"The ash makes me forget. By a flame somebody gave back, I remember.","Tro làm mình quên. Đứng cạnh ngọn lửa có người trả lại thì mình nhớ."
 MAREN_HINT_NAMES,"That counting rhyme... coal, leaf, sap, flame. I have to call them back in the order he reads.","Bài đồng dao… than, lá, nhựa, lửa. Mình phải gọi lại theo đúng thứ tự ông ta đọc."
 TOAST_GATE_NEED_SEAL,A flame inside a circle is carved into the door. It wants a seal of the same shape.,Trên cửa khắc ngọn lửa trong vòng tròn. Nó cần một chiếc ấn cùng hình.
 TOAST_CART_TOO_HEAVY,"The chain holds, but the cart is too heavy to drag.","Xích móc được rồi, nhưng xe nặng quá, kéo không nổi."
@@ -1194,3 +1190,14 @@ MEMORY_LIBRARIAN_1,"""I knew every drawer by its sound.""","""Ngăn kéo nào t�
 MEMORY_LIBRARIAN_2,"""I did not want to see the empty ones. So I stopped looking.""","""Tôi không muốn thấy những ngăn trống. Nên tôi thôi nhìn."""
 MEMORY_TORCH_1,"""Hold it high. As long as they can see it, they are not lost.""","""Giơ cao lên. Còn thấy nó thì họ chưa lạc."""
 MEMORY_TORCH_2,"""It asked for this one too. I said no.""","""Nó đòi cả ngọn này. Tôi nói không."""
+BOSS_LOOP_KEEPERS,Keepers,Người giữ
+CELEBRANT_DRINK_PROMPT,HE DRINKS FROM THEM: HIT HIM!,ÔNG ĐANG RÚT LỬA: ĐÁNH!
+CELEBRANT_LET_GO_1,"""Hold the ring!""",“Giữ lấy vòng!”
+CELEBRANT_LET_GO_2,"""Somebody let go.""",“Có ai buông tay rồi.”
+CELEBRANT_LET_GO_3,"""Cold... why is it cold?""",“Lạnh… sao lại lạnh?”
+CELEBRANT_LET_GO_4,"""Come back. Please.""",“Quay lại. Làm ơn.”
+CELEBRANT_LET_GO_5,"""Then I will hold it alone.""",“Vậy ta giữ một mình.”
+CELEBRANT_LET_GO_6,"""She left like that, too.""",“Cô ấy cũng đi như thế.”
+MEMORY_CELEBRANT_1,"""One name each. So that nobody would ever be cold again.""",“Mỗi người một cái tên. Để không ai phải lạnh nữa.”
+MEMORY_CELEBRANT_2,"""When the names ran out, it breathed out. That was the ash.""","“Khi hết tên, nó thở ra. Thứ nó thở ra là tro.”"
+MEMORY_CELEBRANT_3,"""One of us said no. I told her to sit down.""",“Có một người nói không. Tôi đã bảo cô ấy ngồi xuống.”

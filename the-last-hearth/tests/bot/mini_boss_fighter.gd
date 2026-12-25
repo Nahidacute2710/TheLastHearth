@@ -260,7 +260,7 @@ func _connect_windows(boss: Enemy) -> void:
 	elif boss is AshAntler:
 		(boss as AshAntler).faltered.connect(func(worth: float) -> void: record.call(worth >= 0.3))
 	elif boss is HollowCelebrant:
-		_antler_loop_watch = true
+		(boss as HollowCelebrant).broken.connect(func(worth: float) -> void: record.call(worth >= 0.3))
 
 
 ## A boss's loops change with its phase: follow the current BossLoop's results.
@@ -317,7 +317,7 @@ func _play(level: Node, delta: float) -> void:
 	if boss_hp != _stall_hp:
 		_stall_hp = boss_hp
 		_stall_since = _time
-	elif not boss.kneeling and _time - _stall_since > (90.0 if boss is HollowCelebrant else 45.0):  # his rites run 20 s without an opening
+	elif not boss.kneeling and _time - _stall_since > 45.0:
 		_error_lines.append("mini-boss fight stalled without damage (state %s, boss at %s, Maren at %s)" % [Enemy.State.keys()[boss.state], boss.global_position.round(), player.global_position.round()])
 		_end_try("stalled")
 		_finish()
@@ -335,9 +335,7 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 			who = "boss:%s" % (boss.moves.current.id if boss.moves != null and boss.moves.current != null else &"?")
 			if boss is RuinsMiniBoss:
 				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
-			if boss is HollowCelebrant:
-				who = "boss:%s" % (boss as HollowCelebrant).move
-			elif boss is BossEnemy and boss.moves == null:
+			if boss is BossEnemy and boss.moves == null:
 				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage
 

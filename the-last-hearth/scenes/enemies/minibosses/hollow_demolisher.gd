@@ -226,20 +226,23 @@ func _blow_wall() -> void:
 	moves.land_shape()
 	KegBlast.go(self, global_position, WALL_RADIUS * 0.6, 0, self)
 	for i: int in RUBBLE_COUNT:
-		var at: Vector2 = global_position + Vector2.from_angle(TAU * i / RUBBLE_COUNT + randf() * 0.6) * randf_range(46.0, 74.0)
-		_pile_rubble(at)
+		# A taken spot is tried again a little further round: the wall always leaves something behind.
+		for turn: int in 4:
+			if _pile_rubble(global_position + Vector2.from_angle(TAU * i / RUBBLE_COUNT + randf() * 0.6 + turn * 0.5) * randf_range(46.0, 74.0)):
+				break
 
 
-func _pile_rubble(at: Vector2) -> void:
+func _pile_rubble(at: Vector2) -> bool:
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = 9.0
 	var maren: Node2D = get_tree().get_first_node_in_group(Player.GROUP) as Node2D
 	if not SummonSpot.is_free(get_world_2d().direct_space_state, at, circle) or (maren != null and maren.global_position.distance_to(at) < 20.0):
-		return
+		return false
 	var rubble: Rubble = Rubble.new()
 	rubble.life = RUBBLE_LIFE
 	get_parent().add_child(rubble)
 	rubble.global_position = at
+	return true
 
 
 ## KegBlast calls it when he stands in a blast.

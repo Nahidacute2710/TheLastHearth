@@ -1,7 +1,7 @@
 class_name NamePillar
 extends StaticBody2D
 ## A stone pillar of the rite (C6): one of the four symbols (coal, leaf, sap, flame) and its own note.
-## Maren strikes it to answer. Used by the counting rhyme of T3-04 and by phase 3 of the Hollow
+## Maren strikes it to answer. Used by the counting rhyme of the Temple and by phase 3 of the Hollow
 ## Celebrant, so the puzzle teaches the boss (RUINS_DESIGN.md §4.1, §5.4).
 ## A real light always comes with its note; `glow(false)` is the feint (dim, silent).
 

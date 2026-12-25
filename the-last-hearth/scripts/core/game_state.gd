@@ -25,7 +25,7 @@ const RUINS_AREA: StringName = &"ashen_ruins"
 const RUINS_HEARTH_LEVEL: int = 7
 ## The unsigned letter that falls out of the hearth when they open.
 const RUINS_LETTER: StringName = &"LETTER_RUINS_OPEN"
-## World flag set by the first Hollow Celebrant kill (opens the Root Coal Road, T3-12).
+## World flag set by the first Hollow Celebrant kill (opens the Root Coal Road, V5-14).
 const CELEBRANT_FLAG: StringName = &"celebrant_down"
 ## C6.5 (RUINS_DESIGN.md §7.2): skills the Ruins can awaken: one more way to use them on the road.
 ## D1: Ember Coal for the first branch of a skill, and for changing it later 🧪.

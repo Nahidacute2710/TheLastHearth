@@ -194,6 +194,7 @@ def pages_anims():
     out = {("idle", "-"): [flock("cloud", i) for i in range(6)], ("walk", "-"): [flock("cloud", i * 1.2) for i in range(6)]}
     out[("windup", "-")] = [flock("cloud", i * 2, flash=i % 2 == 0) for i in range(4)]
     out[("ring", "-")] = [flock("ring", i, flash=i % 2 == 0) for i in range(6)]
+    out[("attack", "-")] = [flock("cloud", 8 + i * 2, flash=i == 1) for i in range(3)]
     for d in ("down", "up", "side"):
         out[("bird", d)] = [flock("bird", i, ang=d, flash=i == 1) for i in range(4)]
     out[("scatter", "-")] = [flock("scatter", i) for i in range(4)]

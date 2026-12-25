@@ -390,6 +390,8 @@ func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedS
 			boss.global_position = player.global_position + Vector2(38, -4)
 	if boss is RuinsMiniBoss:
 		_dress_ruins_boss(boss as RuinsMiniBoss, player, words[2])
+	if boss is HollowCelebrant:
+		await _dress_celebrant(boss as HollowCelebrant, player, words[2])
 	if words[1] == "demolisher" and words[2] in ["kick_keg", "light_chain", "fake_light"]:
 		for at: Vector2 in [Vector2(-24, 6), Vector2(-52, 40), Vector2(-60, -36)]:
 			var keg: PowderKeg = PowderKeg.new()
@@ -456,6 +458,30 @@ func _dress_ruins_boss(boss: RuinsMiniBoss, player: Player, id: String) -> void:
 		boss.call(&"_write_page")
 	if id in ["procession", "oven_night", "hand_in_hand", "rush_storm", "both_ends"]:
 		boss.rage.phase = 3
+
+
+## The altar with the ring up. `keepers<n>`: that many already called back.
+func _dress_celebrant(boss: HollowCelebrant, player: Player, id: String) -> void:
+	await _wait(0.2)
+	boss.global_position = boss.rite.global_position + Vector2(30, -20)
+	_move(player, boss.global_position + Vector2(-60, 26))
+	boss.set_target(player)
+	boss.rite.player = player
+	boss.rite.risen = 1.0
+	var gone: int = 3 if id in ["rows", "ring_of_names"] else (1 if id in ["wave", "drink", "litany"] else 0)
+	if id in ["wave", "drink", "litany"]:
+		boss.phase = 2
+	elif id in ["rows", "ring_of_names"]:
+		boss.phase = 3
+		var flame: WhiteFlame = WhiteFlame.new()
+		boss.add_child(flame)
+		boss.move_child(flame, 0)
+	for i: int in gone:
+		boss.rite.posts[i * 2] = RiteCircle.Post.FREED
+		boss.rite.keeper_at(i * 2).queue_free()
+	var move: EnemyMove = boss.moves.get_move(StringName(id))
+	if move != null and move.reach_max < 90.0:
+		boss.global_position = player.global_position + Vector2(maxf(move.reach_max * 0.7, 34.0), -4)
 
 
 ## Maren by the west side, everybody still. Saves <room>_<lit>_with.png and _without.png.

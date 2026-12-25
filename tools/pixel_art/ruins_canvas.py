@@ -189,11 +189,12 @@ def lay(c, base, desc, seed, number):
         base[spokes] = light
         if kind == "rite":
             star = (np.abs((ang * 6 / math.tau) % 1.0 - 0.5) < 0.02 / np.maximum(r, 0.15)) & (r > 0.12) & (r < 0.55)
-            base[star] = gold
-            core = r < 0.12
-            base[core] = 3
-            base[r < 0.09] = 2
-            base[r < 0.05] = 1
+            # The inner figure is burnt into the stone, not glowing: he fights on it, and a red warning
+            # has to read on top.
+            base[(np.abs(r - 0.55) < 0.012) | (star & (fine > 0.35))] = 17
+            base[r < 0.12] = 17
+            base[r < 0.10] = 16
+            base[(r < 0.10) & (fine > 0.86)] = 7
     elif kind == "flourdust":
         m = inside & (r + (fine - 0.5) * 0.5 < 0.85)
         base[m & (bayer(base.shape) > 0.2 + r * 0.9)] = 12

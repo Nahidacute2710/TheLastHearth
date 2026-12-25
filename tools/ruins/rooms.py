@@ -404,7 +404,7 @@ F5 = {
         mats=[("channel", "rect", 18, 5, 18, 21), ("channel", "rect", 21, 5, 21, 21)], props=[lamp(5, "V5-12", 7, "lamp_t3_10", (13, 8)), note((30, 9), "doc_night_of_ash"), ("altar", (8, 12), {})], lights=[(13, 8, WARM, 120), (25, 8, WARM, 120), (20, 17, EMBER, 120)], decor=[("candles", 30, 6)]),
     "V5-13": room((1, 4), "Lễ đài Không Tắt", FIGHT, [rect(4, 4, 51, 28)], "blackstone", ("unfading_altar", 34, 4, 12, 4), [("B", 28, 12)],
         "Vòng lễ. Sáu người giữ lửa vẫn đứng quanh, giữ một ngọn lửa không còn ai cần. Gọi họ về từng người thì ông yếu đi.",
-        size=(56, 32), shift=(-8, 0), mats=[("rite", "ell", 27.5, 16.5, 15, 9.5)], lights=[(28, 16, EMBER, 260), (12, 9, EMBER, 130), (43, 9, EMBER, 150), (12, 25, EMBER, 120), (43, 25, EMBER, 120)], decor=[("cracks", 16, 25), ("cracks", 40, 24)], boss=True),
+        size=(56, 32), shift=(-8, 0), mats=[("rite", "ell", 27.5, 16.5, 15, 9.5)], lights=[(28, 17, EMBER, 200), (12, 9, EMBER, 130), (43, 9, EMBER, 150), (12, 25, EMBER, 120), (43, 25, EMBER, 120)], decor=[("cracks", 16, 25), ("cracks", 40, 24)], boss=True),
     "V5-14": room((1, 5), "Đường Than Gốc", STORY, SMALL, "rootrock", ("warm_wall", 22, 6, 6, 3), [],
         "Đường hầm xuyên qua rễ và than, chạy rất xa. Bức vách cuối đường ấm như lò sưởi ở quán.",
         shift=(0, 10), props=[hint((24, 11), "RUINS_READ_WARM_WALL", 4, grants=["seen_warm_wall"])], lights=[(25, 9, WARM, 150), (13, 9, EMBER, 80)], decor=[]),
