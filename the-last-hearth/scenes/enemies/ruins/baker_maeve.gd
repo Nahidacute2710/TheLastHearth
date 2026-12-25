@@ -17,7 +17,7 @@ var _slip_cloud: float = 0.0
 func _ready() -> void:
 	super._ready()
 	moves.stand_at = 88.0
-	moves.breath = 1.0
+	moves.breath = 2.2
 	_hurtbox.guard = _behind_the_tray
 	_health.health_changed.connect(_pass_on)
 
@@ -26,14 +26,19 @@ func _make_moves() -> Array[EnemyMove]:
 	return [
 		EnemyMove.make(&"flour", 0.5, 0.08, 0.5).near(30.0, 260.0).weighs(2.6, 4.2, 1).blind().quiet().sounds(&"wisp_puff").strikes(_throw_flour) \
 				.when(func(_read: MarenRead) -> float: return 0.0 if get_tree().get_nodes_in_group(RoomTrap.GROUP).filter(func(n: Node) -> bool: return n is FlourCloud).size() >= 5 else 1.0),
-		EnemyMove.make(&"pin", 0.48, 0.12, 0.06).near(0.0, 32.0).arc(33.0, 60.0).hurts(1, 110.0).weighs(2.6, 1.6).then(&"pin_back"),
+		EnemyMove.make(&"pin", 0.48, 0.12, 0.06).near(0.0, 32.0).arc(33.0, 60.0).hurts(1, 110.0).weighs(2.6, 1.6).when(_her_turn).then(&"pin_back"),
 		EnemyMove.make(&"pin_back", 0.36, 0.12, 0.8).near(INF, INF).arc(35.0, 60.0).hurts(1, 200.0),
 		EnemyMove.make(&"slip", 0.42, 0.42, 0.45).near(20.0, 110.0).lane(SLIP_SPEED * 0.42, 9.0).hurts(1, 120.0).weighs(1.7, 4.0, 1).aims(0.5) \
-				.when(func(read: MarenRead) -> float: return 2.4 if read.swinging or read.guarding > 0.4 else 1.0).strikes(func() -> void: _slip_cloud = 0.16).runs(_slip),
-		EnemyMove.make(&"dough", 0.62, 0.08, 0.6).near(60.0, 220.0).weighs(1.4, 6.0, 1).sounds(&"thrower_aim").strikes(_throw_dough),
+				.when(func(read: MarenRead) -> float: return _her_turn(read) * (2.4 if read.swinging or read.guarding > 0.4 else 1.0)).strikes(func() -> void: _slip_cloud = 0.16).runs(_slip),
+		EnemyMove.make(&"dough", 0.62, 0.08, 0.6).near(60.0, 220.0).weighs(1.4, 6.0, 1).sounds(&"thrower_aim").when(_her_turn).strikes(_throw_dough),
 		EnemyMove.make(&"fake_pin", 0.36, 0.0, 0.08).near(0.0, 34.0).arc(33.0, 60.0).weighs(0.7, 6.0, 1).fake() \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 0.6).then(&"slip"),
 	]
+
+
+## Two who have worked one oven for thirty years: while his peel is in the air she stays clear.
+func _her_turn(_read: MarenRead) -> float:
+	return 0.0 if husband != null and is_instance_valid(husband) and husband.state in [State.WINDUP, State.ATTACK] else 1.0
 
 
 func art_action() -> StringName:
@@ -162,7 +167,7 @@ func _physics_process(delta: float) -> void:
 	if _dancing and husband != null and is_instance_valid(husband):
 		var angle: float = husband.whirl_angle() if husband.state == State.ATTACK else 0.0
 		var place: Vector2 = husband.global_position + Vector2.from_angle(angle) * JOIN_DISTANCE
-		global_position = global_position.move_toward(place, 420.0 * delta)
+		move_and_collide(global_position.move_toward(place, 420.0 * delta) - global_position)  # never into a wall
 		_facing = global_position.direction_to(husband.global_position)
 		_update_tint()
 		return

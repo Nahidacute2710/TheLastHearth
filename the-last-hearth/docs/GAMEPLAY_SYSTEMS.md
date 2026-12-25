@@ -325,6 +325,20 @@ Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`
 - **Chất của vũ khí:** Búa rung sàn quanh con trúng đòn; Dao một con một nhát, kém với giáp và khi bị vây; Cuốc nứt giáp nhanh; Rìu bổ sâu vào quái bằng gỗ, mạnh hơn khi bị vây.
 - **Rừng tự nuôi:** thêm thân cây đổ (bên trong còn 1–2 than đỏ) và nấm gốc cây; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng Rỗng rơi than; Bánh Quả Mọng Đêm cần 4 quả mọng, không cần nấm, và cho +2 máu tối đa. Mỏ vẫn cần cho Cánh Dơi, rêu và khi kho cạn.
 
+### 5.24 Tàn Tích Vael 5 tầng và quán đông người (Lô D3, 🧪 2026-12-25)
+
+Từng phòng: `redesign/RUINS_ROOMS.md`. Mục này thắng 5.20 ở chỗ khác nhau.
+
+- **5 tầng, 78 phòng**, khuôn một màn hình như Mỏ và Rừng. Bốn câu đố ghi nhớ, mọi chìa và phần thưởng cũ còn nguyên. Lối về quán ở tầng 1 là cổng thành, các tầng dưới là đèn rước.
+- **Quái:** mỗi loại ít nhất 4 chiêu. Thắp lại một người trong đoàn rước thì cả hàng ngoái nhìn. Phu Canh Rỗng rung chuông gọi người (cắt được); Trang Sống là giấy, cháy lan cả bầy.
+- **Mini-boss:** Đội Trưởng Cấm Vệ (V1-12, khiên mở bằng phản đòn), Vợ Chồng Thợ Bánh (V2-12), Kẻ Chép Tên (V3-14, chép vũ khí và kỹ năng), Thủ Thư Mù (V4-12, chỉ nghe), Người Rước Đuốc (V5-06, không bắt buộc, trao đuốc).
+- **Chủ Lễ Rỗng** (V5-13): 3 pha. Sáu người giữ lửa quanh lễ đài tỉnh dậy từng cặp; thắp lại ai thì ông chậm đi và một phần vòng lửa tắt.
+- **Người cứu được:** Edda (V1-04), Joss, Pell, Anselm. Tường Tên có 12 người và chỗ cho những trang tên thả từ Kẻ Chép Tên và Thủ Thư Mù.
+- **Món:** Bánh Đèn Lồng (+2 máu tối đa, nhanh hơn 10 %), Rượu Mật Đêm (+1 máu tối đa, né hồi nhanh, tự hồi), Súp Tên (+2 máu tối đa, nứt nhanh hơn 25 %).
+- **Khách:** Maeve và Dorrin, Halden; chỉ tới sau khi được thắp lại, mỗi người 3 đoạn thoại thân thiết.
+- **Người trong quán nói chuyện với nhau** (`TavernFolk`, 21 đoạn): người của 3 khu gặp nhau, mỗi đoạn vài câu, không chặn người chơi.
+- **Cửa hầm:** vết nứt thức dậy sau Chủ Lễ, thành hình cánh cửa sau khi thấy vách ấm. Chưa mở; thiết kế ở `redesign/CELLAR_DESIGN.md`.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -368,3 +382,4 @@ Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`
 | 2026-12-24 | — | Mục 5.20: Tàn Tích (C6) |
 | 2026-12-25 | — | Mục 5.21 chiến đấu v2 và khu Mỏ v2 (Lô D1); thống nhất tên mini-boss |
 | 2026-12-25 | — | Mục 5.23: Lô D2.1 |
+| 2026-12-25 | — | Mục 5.24: Tàn Tích 5 tầng, quán đông người (Lô D3) |

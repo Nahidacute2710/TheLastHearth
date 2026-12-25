@@ -264,6 +264,41 @@ func test_dorrin_covers_maeve_with_the_tray() -> void:
 
 # --- Name-Scribe ----------------------------------------------------------------------------------------
 
+## D3: she once swung through the wall with him when they danced beside it.
+func test_the_dance_never_carries_maeve_into_a_wall() -> void:
+	await _arena()
+	var ruins: VaelRuins = level() as VaelRuins
+	var room: Rect2 = ruins.get_room_rect_global(ruins.room_index_of(&"V1-12"))
+	var boss: BakerCouple = await _add("baker_couple", Vector2(70, 0)) as BakerCouple
+	await wait_physics(4)
+	_still(boss)
+	boss.global_position = Vector2(room.position.x + 320.0, room.position.y + 78.0)
+	boss.wife.global_position = boss.global_position + Vector2(0, 30)
+	boss.state = Enemy.State.ATTACK
+	boss.wife.join(boss)
+	boss.set_physics_process(false)
+	var walls: TileMapLayer = ruins.get_node("%Walls") as TileMapLayer
+	var inside: int = 0
+	for i: int in 80:
+		boss.set("_state_time", i / 60.0)
+		await tree.physics_frame
+		if walls.get_cell_source_id(walls.local_to_map(walls.to_local(boss.wife.global_position + Vector2(0, -4)))) != -1:
+			inside += 1
+	check_eq(inside, 0, "always on the floor")
+
+
+## D3: two at once was more than the first floors had taught. While his peel is up she keeps clear.
+func test_maeve_does_not_strike_while_dorrin_does() -> void:
+	await _arena()
+	var boss: BakerCouple = await _add("baker_couple", Vector2(70, 0)) as BakerCouple
+	await wait_physics(4)
+	_still(boss)
+	boss.state = Enemy.State.WINDUP
+	check_eq(boss.wife.call("_her_turn", null), 0.0, "his turn")
+	boss.state = Enemy.State.CHASE
+	check_eq(boss.wife.call("_her_turn", null), 1.0, "her turn")
+
+
 func test_scribe_copies_her_weapon_and_a_change_spoils_the_page() -> void:
 	await _arena()
 	for id: StringName in [&"kitchen_cleaver", &"smith_hammer"]:

@@ -285,6 +285,19 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 - Có thêm các đoạn thư hiện có (`LETTER_*`) để mọi thứ đọc lại ở một chỗ; panel lò sưởi vẫn giữ phần thư như hiện nay.
 - Gợi ý mới cho bảng mục 0: `MEM_MINE_1–3` (người đàn bà ở bếp, đêm rời quán), `RELIC_YSOLDE_HOOK` (móc đèn giống cửa quán + chữ "Y."). Không mục nào dùng chữ "bà ngoại".
 
+### 5.7 Tàn Tích 5 tầng: điều người chơi phải hiểu (Lô D3, 2026-12-25, 🧪)
+
+1. Lửa trong thành yếu dần. Hội muốn **một ngọn lửa không bao giờ tắt**, nuôi bằng tên của mọi người.
+2. Một người trong Hội, chỉ ký **"Y."**, nói không: một phiếu chống mười hai, rút tên mình rồi bỏ đi.
+3. Đêm lễ, lửa ăn hết tên. Khi không còn tên nào, nó thở ra **Tro Lặng**. Chủ Lễ tự nói điều này lúc được thắp lại.
+4. Dưới quán có thứ giống vách ấm ở Vael. Vết nứt dưới cầu thang thở ra sau Chủ Lễ; thấy vách ấm rồi thì nhận ra đó là cánh cửa.
+
+Không ai nói Y. là gì của Maren; không ai dùng tên đầy đủ. Người biết nhiều nhất là **Anselm**, và ông cũng chỉ nói "người nói không".
+
+**Người của Vael ở quán:** Edda (thắp đèn cho đoàn rước), Joss (phu canh Phố Tro), Pell (học việc chép tên), Anselm (người giữ lửa già nhất); khách Maeve cùng Dorrin (vợ chồng thợ bánh) và Halden (người rước đuốc). Họ nói chuyện với thợ mỏ và người giữ rừng về việc cũ, không giải thích cốt truyện hộ người chơi.
+
+Kết cục ở Tầng Hầm: ba phương án và câu hỏi cần chốt ở `redesign/CELLAR_DESIGN.md`.
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -297,6 +310,7 @@ Mỗi mảnh là 3–4 dòng ngắn, hiện chậm từng dòng trên nền đen
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-25 | — | Mục 5.7: Tàn Tích 5 tầng, người của Vael ở quán (Lô D3) |
 | 2026-12-23 | 0.14 | Mục 5.2: dấu vết Ysolde ở Tàn Tích là huy hiệu chỉ khắc "Y." (chủ dự án chốt) |
 | 2026-12-17 | 0.13 | C5.3: 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng (bản nháp); mẩu thư ký "Y." dời sang 3-R |
 | 2026-12-12 | 0.12 | C4.3: Sổ Ký Ức, chữ mục 5.3–5.5 vào game |

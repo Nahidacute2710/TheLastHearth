@@ -37,7 +37,7 @@ func _ready() -> void:
 	super._ready()
 	glint.position = Vector2(0.0, -40.0)
 	moves.stand_at = 92.0
-	moves.breath = 0.4
+	moves.breath = 0.8
 	_sheet = InkPage.new()
 	_sheet.position = Vector2(0, -74)
 	add_child(_sheet)

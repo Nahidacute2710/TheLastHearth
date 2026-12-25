@@ -308,6 +308,20 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 7. Vật cản phải có lý do ghi trong `MINE_ROOMS.md`: che đạn, chia luồng hoặc bẫy.
 8. **Kẻ Rỗng** luôn có đủ: da tro, hốc mắt tối với mắt sáng lạnh, vết nứt lạnh, tro bong. Quản Đốc theo luật này từ D1.
 
+### 10.13 Năm tầng Tàn Tích (D3, 2026-12-25, 🧪)
+
+Theo luật 10.12, thêm: mọi thứ do người xây, không có đá thô hay cây. Mỗi tầng nhận ra bằng **chất liệu và màu**, không phải bằng độ tối.
+
+| Tầng | Sàn, tường | Màu nhận diện | Dấu hiệu luôn có |
+|---|---|---|---|
+| Đường Rước Lửa | đá cuội xếp vòng, tường thành | xanh đêm, đỏ cờ, vàng đèn | dây đèn lồng giăng ngang |
+| Phố Tro | đường lát, vữa tường nhà | vàng đất, gỗ nâu | đồ dùng dở: áo phơi, bữa tối |
+| Sảnh Hội | ca rô, thảm | đỏ rượu, vàng | cột, kệ, biểu tượng ngọn lửa |
+| Kho Tên | gỗ sẫm, tường ngăn kéo | giấy ngà, xanh mực | dải giấy treo từ trần |
+| Đền Không Tắt | đá đen | đen, cam nóng chảy | rãnh lửa chảy trên sàn |
+
+Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_light`).
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -326,3 +340,4 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-24 | 1.2 | Mục 10.11 A10: cây thay khối tường ở khu ngoài trời, Maren luôn thấy được, boss đứng yên |
 | 2026-12-25 | — | Mục 10.12 phòng Mỏ làm chuẩn mẫu (Lô D1) |
 | 2026-12-25 | — | Rừng (D2.1): nền sáng hơn, sương mỏng không giấu quái, viền sáng cho quái, ánh trăng chỉ còn là điểm nhấn; Lão Gạc có hoạt ảnh `bow` quỳ nghiêng |
+| 2026-12-25 | — | Mục 10.13: năm tầng Tàn Tích (Lô D3) |

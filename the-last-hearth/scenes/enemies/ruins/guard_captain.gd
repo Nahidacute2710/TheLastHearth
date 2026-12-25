@@ -32,12 +32,12 @@ func _ready() -> void:
 	super._ready()
 	_hurtbox.guard = _block
 	moves.stand_at = 58.0
-	moves.breath = 0.55
+	moves.breath = 1.2
 
 
 func _make_moves() -> Array[EnemyMove]:
 	return [
-		EnemyMove.make(&"thrust", 0.6, 0.12, 0.08).near(0.0, 66.0).lane(66.0, 8.0).hurts(1, 170.0).weighs(3.0, 0.4).aims(0.4).when(_with_gate).then(&"thrust_again"),
+		EnemyMove.make(&"thrust", 0.66, 0.12, 0.08).near(0.0, 66.0).lane(66.0, 8.0).hurts(1, 170.0).weighs(3.0, 0.4).aims(0.4).when(_with_gate).then(&"thrust_again"),
 		EnemyMove.make(&"thrust_again", 0.42, 0.12, 0.85).near(INF, INF).lane(74.0, 8.0).hurts(1, 190.0).aims(0.5),
 		EnemyMove.make(&"bash", 0.5, 0.12, 0.7).near(0.0, 38.0).arc(38.0, 60.0).hurts(1, 300.0).weighs(1.8, 2.5, 1).aims(0.4).sounds(&"boss_bash_windup") \
 				.when(func(read: MarenRead) -> float: return _with_gate(read) * (2.2 if read.swinging else 1.0)),

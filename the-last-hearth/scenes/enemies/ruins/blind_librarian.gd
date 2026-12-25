@@ -36,7 +36,7 @@ var _open_left: float = 0.0
 func _ready() -> void:
 	super._ready()
 	moves.stand_at = 60.0
-	moves.breath = 0.45
+	moves.breath = 0.85
 
 
 func _make_moves() -> Array[EnemyMove]:

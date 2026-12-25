@@ -357,6 +357,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `ThinSoup.morning()` chạy trong `GameState.advance_day()`, sau việc của nhân viên. `ItemData.for_guests = false` thì khách không gọi.
 - Chất của vũ khí là dữ liệu trong `WeaponData` (`quake_*`, `single_target`, `crowd_*`, `armor_crack_factor`, `wood_bonus`) và `EnemyData.wooden`; `PlayerAttack` chỉ đọc.
 
+## 6.24 Tàn Tích 5 tầng, người trong quán, xem bot (Lô D3, 2026-12-25)
+
+- **Phòng Tàn Tích:** nguồn duy nhất `tools/ruins/rooms.py` → `tools/gen_ruins_floors.py` (scene, `FloorData`, `redesign/RUINS_ROOMS.md`) và `tools/pixel_art/paint_ruins_rooms.py` (tranh). **Đừng sửa tay.** Dùng chung `MineRoomArt`, `RoomCamera`, `RoomLock`. `VaelRuins.FLOORS` có 5 tầng; `VaelRuins.ROAD_SPOT` và `ExitPath` nằm trước cổng thành của V1-01.
+- **`BakerCouple`** (Dorrin giữ thanh máu, `BakerMaeve` chuyển sát thương sang), **Kẻ Chép Tên** đọc `PlayerAttack` và kỹ năng vừa dùng, **Thủ Thư Mù** (`BlindLibrarian`) đánh vào chỗ cuối cùng bà nghe thấy Maren (`_echo`); `RiteCircle` và `RiteKeeper` quanh Chủ Lễ.
+- **`WorkerDb.AREAS`** xếp người được cứu theo khu; Tường Tên, khách và `TavernFolk` đọc chung. `CustomerData.requires_flag` cùng `CustomerDB.comes_today()` quyết định ai tới hôm nay (khách và Phụ Bếp dùng chung một hàm).
+- **`TavernFolk`** đặt người đã về vào chỗ cố định và phát `TavernTalk` (`data/story/tavern_talks.tres`); đoạn nào cần đủ người hoặc cờ thì mới được chọn.
+- **Xem bot** (`tests/bot/watch/`): chỉ đóng vào `windows_full_debug`. `SaveManager` và cài đặt trỏ sang `user://bot_watch/` trong lúc xem; `tests/test_bot_watch.gd` kiểm tra save người chơi không đổi một byte.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -562,3 +570,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-24 | — | Mục 10: `ForestTrees`, `PlayerGlow`, `FigurePixels` (A10) |
 | 2026-12-25 | — | Mục 6.21 chiến đấu v2 và phòng Mỏ v2; lớp va chạm 7 (Lô D1) |
 | 2026-12-25 | — | Mục 6.23: cảnh kết trận, ánh sáng rừng, chất vũ khí (Lô D2.1) |
+| 2026-12-25 | — | Mục 6.24: Tàn Tích 5 tầng, `TavernFolk`, xem bot (Lô D3) |

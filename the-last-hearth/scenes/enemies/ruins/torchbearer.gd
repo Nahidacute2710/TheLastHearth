@@ -28,7 +28,7 @@ func _ready() -> void:
 	super._ready()
 	glint.position = Vector2(12.0, -46.0)
 	moves.stand_at = 64.0
-	moves.breath = 0.6
+	moves.breath = 1.1
 
 
 func _make_moves() -> Array[EnemyMove]:

@@ -753,6 +753,10 @@ func _shunned_room(level: FixedDungeon) -> int:
 ## a mini-boss that waits for its first fight once Maren is rested.
 func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 	var open: Dictionary = _walkable_rooms(level)
+	if level is VaelRuins and _gate_lamp_helps(level, player):
+		var ride: Dictionary = _onward_goal(level, player, open)
+		if not ride.is_empty():
+			return ride  # D3: past the Captain's yard, who stands there again every day
 	if level.floor_number == 1 and _deepest_shortcut(level) > 1 and _floor_cleared(level):
 		var lift: Dictionary = _onward_goal(level, player, open)
 		if not lift.is_empty():
@@ -810,6 +814,14 @@ func _wood_trip() -> bool:
 	return next != null and next.wood_cost > 0 and GameState.gold >= next.gold_cost \
 			and GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) >= next.ember_cost \
 			and GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) + GameState.bag.count_of(ItemDB.get_item(ASH_WOOD)) < next.wood_cost
+
+
+## D3: the gate lamp of the Ruins carries her further in: to a floor below, or past the first
+## mini-boss when she still stands at the gate.
+func _gate_lamp_helps(level: FixedDungeon, player: Player) -> bool:
+	if not level is VaelRuins or level.floor_number != 1 or ProcessionLamp.deepest_lit().is_empty():
+		return false
+	return _deepest_shortcut(level) > 1 or level.get_room_id(level.room_index_at(player.global_position)) == &"V1-01"
 
 
 func _deepest_shortcut(level: Node) -> int:
@@ -975,7 +987,7 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
 			return _use_goal_at(node as Node2D, (node as LiftStation).interactable)
-		if node is ProcessionLamp and (node as ProcessionLamp).order == 1 and _deepest_shortcut(level) > 1:
+		if node is ProcessionLamp and (node as ProcessionLamp).order == 1 and _gate_lamp_helps(level, player):
 			return _use_goal_at(node as Node2D, (node as ProcessionLamp).interactable)
 		if node is CampfireStation and (node as CampfireStation).floor_number == 1 and CampfireStation.deepest_camp() > 1:
 			return _use_goal_at(node as Node2D, (node as CampfireStation).interactable)
@@ -1033,7 +1045,7 @@ func _engaged_mini_boss(level: Node, player: Player) -> Enemy:
 ## demo with the Iron Key in hand): a player goes down instead of combing every room again.
 func _wants_down(level: Node, player: Player) -> bool:
 	var mine: FixedDungeon = level as FixedDungeon
-	if mine == null or level is VaelRuins or _death_streak >= CAUTION_AFTER or (_wood_trip() and level is AshForest):
+	if mine == null or _death_streak >= CAUTION_AFTER or (_wood_trip() and level is AshForest):
 		return false
 	if player.get_health().current_health <= int(_style["retreat_hp"]) + 1:
 		return false

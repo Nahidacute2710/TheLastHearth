@@ -34,7 +34,7 @@ func _ready() -> void:
 	super._ready()
 	_hurtbox.guard = _tray
 	moves.stand_at = 62.0
-	moves.breath = 0.6
+	moves.breath = 1.15
 	_bring_wife.call_deferred()
 
 
@@ -246,7 +246,7 @@ func _whirl(delta: float) -> void:
 	if _has_target():
 		velocity = global_position.direction_to(target.global_position) * WHIRL_SPEED
 	if _whirl_wait <= 0.0:
-		_whirl_wait = 0.5
+		_whirl_wait = 0.7
 		moves.hit_shape(moves.current)
 		EventBus.sfx_requested.emit(&"boss_sweep")
 	queue_redraw()

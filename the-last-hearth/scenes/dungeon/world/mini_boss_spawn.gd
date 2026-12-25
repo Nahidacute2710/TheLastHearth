@@ -10,6 +10,8 @@ signal defeated(first_time: bool)
 
 const EMBER_COAL: ItemData = preload("res://data/items/ember_coal.tres")
 const REMATCH_HEALTH: float = 0.7
+## A guest at the door can still strike into the room.
+const DOORSTEP: float = 48.0
 const ELITE_TINT: Color = Color(1.0, 0.55, 0.5)
 
 @export var enemy_scene: PackedScene
@@ -100,9 +102,11 @@ func _physics_process(_delta: float) -> void:
 func _send_guests_home() -> void:
 	if not enemy.court.has_area():
 		return
+	var around: Rect2 = enemy.court.grow(DOORSTEP)
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var guest: Enemy = node as Enemy
-		if guest != null and guest != enemy and not guest.hunts and not enemy.court.has_point(guest.home_position) and enemy.court.has_point(guest.global_position):
+		if guest != null and guest != enemy and not guest.hunts and not enemy.court.has_point(guest.home_position) and around.has_point(guest.global_position) \
+				and not around.has_point(guest.home_position):
 			guest.slip_home()
 
 

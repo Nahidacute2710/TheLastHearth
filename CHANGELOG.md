@@ -6,6 +6,14 @@ Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định d
 
 - Chế độ xem bot chơi trong bản full debug: chọn kiểu bot, khu hoặc boss, vũ khí; tạm dừng, tốc độ 0,5× tới 4×, dòng chữ cho biết bot đang định làm gì. Dùng save riêng.
 - Rừng Tro: trận mini-boss không bị quái phòng khác chen vào; con của Mẹ Đốm Tro nhẹ tay hơn; đèn ở trảng Lão Gạc sưởi ấm Maren.
+- Tàn Tích Vael dựng lại thành 5 tầng, 78 phòng vẽ riêng: Đường Rước Lửa, Phố Tro, Sảnh Hội, Kho Tên, Đền Không Tắt. Save cũ mở được, giữ mọi chìa, rương, tài liệu và đèn rước.
+- 8 loại quái, mỗi loại ít nhất 4 chiêu; mới: Phu Canh Rỗng và Trang Sống. Đèn Rước Bay dỗ được bằng đèn đường; khiên lính gác mở bằng phản đòn.
+- 5 mini-boss: Đội Trưởng Cấm Vệ, Kẻ Chép Tên, Người Rước Đuốc làm lại; Vợ Chồng Thợ Bánh và Thủ Thư Mù mới. Chủ Lễ Rỗng 3 pha với sáu người giữ lửa thắp lại được.
+- 4 người cứu được: Edda, Joss, Pell, Anselm. Tên trong sổ bay về Tường Tên; ngọn đuốc cuối cháy ở quán.
+- Quán: 2 nguyên liệu, 3 món, 2 khách mới (Maeve cùng Dorrin, Halden); người đã cứu ở cả 3 khu ngồi lại và trò chuyện với nhau.
+- Cốt truyện: gốc của Tro Lặng, chữ ký Y., cửa hầm trong quán thức dậy sau Chủ Lễ.
+- Lửa cấp 8 cần ít gỗ hơn. Phụ Bếp không nấu cho người chưa về nữa.
+- Sửa: lối về quán ở tầng 1 Tàn Tích nằm sau tường (BUG-025, chỉ có trong bản đang làm).
 
 ## [Chưa phát hành] — D2.1: sửa trước khi chơi thử (2026-12-25)
 
