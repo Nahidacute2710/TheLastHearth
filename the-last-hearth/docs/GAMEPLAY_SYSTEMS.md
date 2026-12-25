@@ -303,6 +303,20 @@ Thiết kế và số: `redesign/COMBAT_V2.md`. Từng phòng: `redesign/MINE_RO
 - **Mỏ:** 44 phòng, mỗi phòng một màn hình; cửa sập khi có quái; phòng đã dọn trong ngày đi tự do; bản đồ nhỏ; bẫy dùng được cho cả hai bên.
 - **Nguồn kỹ năng ở quán:** lửa cấp 2 Nổ Than, cấp 5 Cầu Than, cấp 6 Hơi Ấm Lan; Thợ Mỏ Già mốc 2 Vết Than; nhiệm vụ Đường Tro Đuốc Gốc.
 
+### 5.22 Sửa lõi và Rừng Tro 4 tầng (Lô D2, 🧪 2026-12-25)
+
+Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`. Từng phòng rừng: `redesign/FOREST_ROOMS.md`. Mục này thắng 5.7–5.11, 5.19 và 5.21 ở chỗ khác nhau.
+
+- **Boss:** Nứt vỡ chỉ là khoảng hở 2 s (+20 %), không có E, kết thúc bằng Bung Tro. Boss người hết máu thì quỳ, E thắp lại một lần. Thú, bọ, rễ có cảnh gục riêng.
+- **Vũ khí:** chuột phải giữa combo là đòn kết theo số nhát (12 đòn). Bốn đòn đặc biệt làm lại. Rèn cấp 3 chọn 1 trong 2 nhánh, đổi lại 40 vàng.
+- **Rừng Tro:** 4 tầng × 15 phòng, mỗi phòng một màn hình: Bìa Rừng Cháy, Đường Tro, Đầm Nhựa, Lõi Rừng. Rễ khép cửa khi đánh; ai còn trong phòng khép thì hiện bóng mờ qua Sương Tro.
+- **Mini-boss rừng:** Sói Đầu Đàn (R1-10), Kẻ Tắt Đèn (R2-10, mới, người), Gốc Rễ Cổ Thụ (R3-10, bên trong là Linnet), Mẹ Đốm Tro (R4-06, đánh bại hoặc dẫn 6 đốm con về đèn).
+- **Quái mới:** Người Đốt Rừng Rỗng: phun lửa, ném bình dầu, đốt vệt dầu dưới chân. Đốm Tro bị đèn cháy gọi thì thôi đánh và ngủ trong đèn, để lại chút Hơi Ấm.
+- **Lão Gạc Tro** (R4-12): khựng lại trước đèn cháy đủ lâu; không còn choáng khi húc cây. Hết máu thì cúi đầu trước đèn, không giải thích.
+- **Người giữ rừng:** Runa (R1-11), Osk (R2-05), Linnet (R3-10); thắp lại thì về quán và lên Tường Tên.
+- **Kinh tế:** than bớt vỉa, giá lửa và rèn tăng dần, cấp cao cần nguyên liệu khu mới; khách no đủ bàn trả thêm, mini-boss rơi vàng lần đầu.
+- **Quán:** sảnh vẽ thành một tranh chia góc: quầy rượu, Tường Tên, bếp, lò sưởi, xưởng rèn; thêm 3 bàn.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |

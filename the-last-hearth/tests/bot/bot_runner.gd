@@ -199,9 +199,13 @@ func _setup_forest_trial() -> void:
 	for id: StringName in [&"smith_hammer", &"rusty_pickaxe"]:
 		if not GameState.owned_weapons.has(id):
 			GameState.owned_weapons.append(id)
-	GameState.equip_weapon(hammer)
+	# D2: the hammer is slow against wolves; most players come with the pickaxe they know.
+	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
+	(bot.get(&"weapon_order") as Array).push_front(&"rusty_pickaxe")
+	GameState.equip_weapon(pickaxe)
+	GameState.upgrade_weapon(hammer, true)
 	for i: int in 2:
-		GameState.upgrade_weapon(hammer, true)
+		GameState.upgrade_weapon(pickaxe, true)
 	GameState.add_gold(150)
 	# D2: whoever beat the Foreman has cooked for weeks: a larder, not only coal.
 	GameState.stash.add(load("res://data/items/ember_coal.tres"), 20)

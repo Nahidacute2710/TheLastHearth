@@ -340,6 +340,16 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Bẫy phòng** (`scenes/dungeon/traps/`): `RoomTrap` là lớp nền; giàn chống, xe goòng, vũng nước, túi khí, ống hơi, hố (`RoomPit`, lớp 7).
 - **Thứ tự z:** tranh nền và sàn −10 · dấu trên đất −1 · nhân vật 0 · tiền cảnh, sương, bóng tối 3 · hiệu ứng 4 · cảnh báo đòn 5 · tia lóe 6 · chữ 30.
 
+## 6.22 Rừng 4 tầng, kết trận, quán vẽ (Lô D2, 2026-12-25)
+
+- **Phòng rừng:** nguồn duy nhất `tools/forest/rooms.py` → `tools/gen_forest_floors.py` (scene, `FloorData`, `redesign/FOREST_ROOMS.md`) và `tools/pixel_art/paint_forest_rooms.py` (tranh). **Đừng sửa tay.** Rừng dùng chung `MineRoomArt` (tham số `area`), `RoomCamera`, `RoomLock` với Mỏ.
+- **`AshForest.FLOORS`** có 4 tầng; cờ lửa trại của save trước D2 được dời một lần khi mở save.
+- **Kết trận:** `Enemy.ending_pose` giữ một hoạt ảnh trong lúc trùm gục; `KneelMark` là dấu E của trùm người đang quỳ (`can_be_relit()`).
+- **Hình báo đòn:** mọi hình báo tắt ở `Enemy._clear_warnings()`; `tests/test_warnings.gd` rà mọi quái.
+- **`AshFog.room_lock`** cố ý không ghi kiểu `RoomLock`: ghi kiểu tạo vòng nạp làm `pickup.tscn` trong Rương thành scene rỗng. Tương tự, đừng `preload` `lamp_snuffer.tscn` ở đầu file test.
+- **Sinh quái trong lúc trúng đòn:** dùng `add_enemy.call_deferred()`; vùng va chạm mới cũng phải thêm bằng `call_deferred` (TECH-012).
+- **`TavernHallArt`** đặt tranh sảnh quán (`tools/pixel_art/paint_tavern.py`), đèn từng góc và va chạm của thứ được vẽ (ống khói, giá thùng, cầu thang). Ở "Đồ họa: Tạm" cả tranh lẫn va chạm đều tắt.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).

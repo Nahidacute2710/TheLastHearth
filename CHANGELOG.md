@@ -2,6 +2,17 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D2: sửa lõi theo chơi thử D1, Rừng Tro 4 tầng (2026-12-25)
+
+Đổi gameplay, số liệu và demo. Save cũ mở được; lửa trại trong rừng dời theo tầng mới.
+- Boss: Nứt vỡ chỉ còn là khoảng hở 2 giây. Phím E chỉ dùng một lần, khi boss người đã gục, và là cái kết của trận. Thú, bọ, rễ gục theo cách riêng.
+- Vũ khí: chuột phải giữa combo ra 1 trong 3 đòn kết; 4 đòn đặc biệt mới; rèn cấp 3 có 2 nhánh; Giá Vũ Khí có danh sách chiêu.
+- Bọ Mẹ Than: mọi hình báo đòn tắt đúng lúc và đúng tầm; đào hầm, bò trần, phun than, đẻ trứng có hoạt ảnh thật.
+- Kinh tế: ít than thừa hơn, giá tăng dần, thêm vàng cho người chơi giỏi.
+- Rừng Tro: 4 tầng, 60 phòng vẽ riêng, mini-boss Kẻ Tắt Đèn, quái Người Đốt Rừng Rỗng, 3 người giữ rừng cứu được, đèn dỗ được Đốm Tro, Lão Gạc kết bằng ánh đèn.
+- Quán: sảnh vẽ lại thành 5 góc, thêm bàn, ánh sáng từng góc.
+- Sửa: chữ nút chạm viền, lời quái đè lên quái khác, phòng 2-02 và 2-03 quá khó, quái đứng yên trong sương làm kẹt cửa, TECH-012.
+
 ## [Chưa phát hành] — D1: Cải tổ 2, chiến đấu và khu Mỏ làm chuẩn mẫu (2026-12-25)
 
 Đổi gameplay, số liệu, demo và phím. Save cũ mở được, có bản sao `_before_d1`.

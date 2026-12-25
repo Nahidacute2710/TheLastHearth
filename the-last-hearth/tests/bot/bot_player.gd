@@ -117,6 +117,8 @@ var _level_instance: int = 0
 ## C4: mini-boss fights use the mini-boss bot's tactics (tests/bot/bot_mini_tactics.gd).
 var _tactics: RefCounted = null
 const MINI_BOSS_HEALTH: float = 0.75
+## The forest's fight for 60–90 s: she goes in nearly whole (campfires and food mend her).
+const MINI_BOSS_HEALTH_FOREST: float = 0.85
 const MINI_BOSS_BAG_STACKS: int = 2
 ## Runs spent gathering after a lost first mini-boss fight before the next try, per style 🧪.
 const MINI_BOSS_RETRY_RUNS: Dictionary = {&"good": 0, &"normal": 1, &"poor": 2}
@@ -997,7 +999,7 @@ func _wants_down(level: Node, player: Player) -> bool:
 
 
 func _rested(player: Player) -> bool:
-	return player.get_health().current_health >= ceili(player.get_max_health() * MINI_BOSS_HEALTH)
+	return player.get_health().current_health >= ceili(player.get_max_health() * (MINI_BOSS_HEALTH_FOREST if SceneRouter.get_current_level() is AshForest else MINI_BOSS_HEALTH))
 
 
 ## A first mini-boss fight is tried rested and with little in the bag (a death empties it): early

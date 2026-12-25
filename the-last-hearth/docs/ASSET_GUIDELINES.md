@@ -353,6 +353,9 @@ Nguồn `source_art/pixel/**/*.pxl`, dựng bằng `tools/pixel_art/draw_ruins_*
 | ASSET-157 | `env_mine_room_<phòng>` và `_front` | 640×352 (3-12: 896×512) | Tranh nền và tiền cảnh 44 phòng; `tools/pixel_art/paint_mine_rooms.py`, không có nguồn `.pxl` |
 | ASSET-158 | `env_mine_solid_<loại>_<cỡ>_<tầng>`, `env_mine_waterwheel` | theo vật | Vật rắn xếp theo y; guồng nước 8 khung |
 | ASSET-159 | `env_push_cart`, `env_roof_prop`, `env_door_shutter`, `_side` | theo vật | Bẫy và cửa sập |
+| ASSET-160 | `env_forest_room_<phòng>` và `_front`, `env_forest_solid_*` | 640×352 (R4-12 lớn hơn) | Tranh 60 phòng Rừng Tro; `tools/pixel_art/paint_forest_rooms.py` |
+| ASSET-161 | `enm_lamp_snuffer`, `enm_hollow_burner`, tư thế quỳ của trùm người | 64×64, 48×48 | Kẻ Tắt Đèn, Người Đốt Rừng Rỗng, `knee`/`relit` của các trùm Mỏ |
+| ASSET-162 | `env_tavern_hall`, `env_tavern_hall_front` | 768×480 | Tranh sảnh quán 5 góc và lớp đèn chùm; `tools/pixel_art/paint_tavern.py` |
 
 BOSS-01 (`enm_hollow_foreman_v2`) vẽ lại ở D1: da tro, vết nứt lạnh rộng dần theo pha.
 

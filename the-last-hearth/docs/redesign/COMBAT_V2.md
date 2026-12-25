@@ -254,9 +254,25 @@ Chọn một, có hình riêng, đổi lại ở Lò Rèn với 40 vàng. Save c
 3. Mỗi loại chiêu một hình: vệt đất chạy (đào hầm), bóng lớn dần (rơi), quạt (phun), làn (húc), vòng quanh thân (quét chân).
 4. `tests/test_warnings.gd` rà mọi quái và boss: không còn hình báo nào khi không có chiêu.
 
+### 8.9 Máu trùm sau khi đo 🧪
+Mỏ: Đốc Công Xích 255, Kẻ Phá Đá Rỗng 285, Bọ Mẹ Than 350, Quản Đốc Rỗng 820. Rừng: Sói Đầu Đàn 260, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 340, Mẹ Đốm Tro 260, Lão Gạc Tro 740.
+
+### 8.10 Vũ khí với từng nhóm quái
+Bot kiểu thường, giây trung bình để hạ cả nhóm. Đậm là nhanh nhất.
+
+| | Thợ mỏ | Dơi | Ném đá | Bọ giáp | Sói | Gốc rễ | Đốm tro | Hỗn hợp |
+|---|---|---|---|---|---|---|---|---|
+| Dao | **4,1** | 4,4 | **3,1** | 5,2 | **2,7** | 6,2 | 2,3 | 11,7 |
+| Cuốc | 4,3 | 3,7 | 5,9 | 4,3 | 3,2 | **4,0** | **2,1** | 11,9 |
+| Búa | 5,7 | 5,6 | 5,0 | **4,1** | 4,3 | 6,2 | 2,4 | **11,6** |
+| Rìu | 4,8 | **3,0** | 4,8 | 6,0 | 3,5 | 5,7 | 2,5 | 13,7 |
+
+Không vũ khí nào nhanh nhất quá 3 trong 8 nhóm.
+
 ## Lịch sử thay đổi
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
 | 2026-12-24 | 1.0 | Bản đầu cho Lô D1 |
 | 2026-12-25 | 1.1 | Khớp với bản đã code: chiêu Quản Đốc, máu trùm 96 / 120 / 145 / 380, nguồn đủ 16 kỹ năng (`SkillSources`) |
 | 2026-12-25 | 2.0 | Lô D2: mục 8 (boss không có E giữa trận, đòn kết, đặc biệt mới, nhánh rèn, hình báo) |
+| 2026-12-25 | 2.1 | Mục 8.9–8.10: máu trùm và bảng vũ khí đo bằng bot |

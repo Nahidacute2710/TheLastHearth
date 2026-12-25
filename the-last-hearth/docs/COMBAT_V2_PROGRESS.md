@@ -29,10 +29,13 @@ Bắt đầu 2026-12-25 09:00 (giờ VN) từ `d52cda6`. Thiết kế: `redesign
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Tài liệu thiết kế | ✅ |
-| A | Khoảng hở của boss, Bung Tro, quỳ + Thắp Lại một lần, cảnh gục, thời lượng | đang làm |
-| B | 12 đòn kết, 4 đặc biệt mới, nhánh rèn, danh sách chiêu | |
-| C | Hình báo đòn: tắt đúng lúc, đúng tâm; Bọ Mẹ Than; các boss Mỏ | |
-| D | Đo và chỉnh kinh tế | |
-| E | Rừng Tro 4 tầng | |
-| F | Quán, chữ nút, Giá Vũ Khí, lời thoại, 2-02/2-03, TECH-012 | |
-| Cuối | Trọn bộ test, bot, báo cáo, exe | |
+| A | Khoảng hở của boss, Bung Tro, quỳ + Thắp Lại một lần, cảnh gục, thời lượng | ✅ b0cd3ad, 9d51357 |
+| B | 12 đòn kết, 4 đặc biệt mới, nhánh rèn, danh sách chiêu | ✅ 2906fd2 |
+| C | Hình báo đòn: tắt đúng lúc, đúng tâm; Bọ Mẹ Than; các boss Mỏ | ✅ 2906fd2 |
+| D | Đo và chỉnh kinh tế (`redesign/ECONOMY_V2.md` mục 5) | ✅ 15af31a |
+| E1–E3 | 60 phòng, 4 mini-boss, quái mới, 3 người giữ rừng, Lão Gạc | ✅ 15af31a, bc45345 |
+| E4 | Bot chơi trọn rừng, sửa chỗ kẹt và quá khó | ✅ 5b8154c … |
+| F | Quán vẽ lại, chữ nút, Giá Vũ Khí, lời thoại, 2-02/2-03, TECH-012 | ✅ c6ef53e, 65b0e67 |
+| Cuối | Trọn bộ test, bot, báo cáo, exe | đang làm |
+
+Phòng quá khó, đo bằng bot kiểu thường (máu mất mỗi lần qua phòng): 2-02 từ 1,22 xuống 0,65; 2-03 từ khoảng 2 (bản D1) xuống 0,94.

@@ -107,6 +107,8 @@ Chạy từ thư mục `the-last-hearth/`:
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/run_all.gd
 ```
 
+Thêm `--fixed-fps 60` trước `--path` thì test chạy nhanh hơn nhiều lần với cùng kết quả; riêng `test_vfx` đo giờ thật nên chạy lại không có cờ đó. Đo tài nguyên theo ngày từ log bot: `python3 ../tools/economy_table.py <thư mục log>`.
+
 PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/run_all.gd`
 
 **Bot chơi thử (lô bot, 2026-12-06):** bot ở `tests/bot/` chơi từ menu chính bằng input giả lập (`--fixed-fps 60`: phút trong log là phút chơi thật, chạy nhanh hơn ~50 lần).
@@ -124,11 +126,13 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=ruins
 # Kinh tế hậu demo: chơi tiếp tới lửa cấp 7 + 1 Đêm Lửa Lớn (tới 120 phút) → docs/BOT_REPORT_FOREST_ECON.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=forest_econ
+# Từng vũ khí với từng nhóm quái (D2): in bảng giây hạ và máu mất
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=bench weapon=rusty_pickaxe seed=1
 # Phòng thử nghiệm (C1.6, ~10 giây): 4 vũ khí × 7 loại quái + hình nộm, chạy cùng preset=quick trước merge trong đợt cải tổ
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/test_room_bot.gd
 # Bot boss (C3.4, vài phút mỗi ván): Ctrl+F3 rồi đánh Quản Đốc theo vòng lặp, tối đa 5 lượt; in dòng BOSS_BOT {json}
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1
-# Bot mini-boss (sau chơi thử C3; C5 thêm rừng, C6 thêm Tàn Tích): target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer|celebrant, mặc định tối đa 3 lượt (antler: tries=5)
+# Bot mini-boss (sau chơi thử C3; C5 thêm rừng, C6 thêm Tàn Tích): target=overseer|demolisher|brood|foreman|alpha|snuffer|elder|mother|antler|captain|scribe|torchbearer|celebrant, mặc định tối đa 3 lượt (antler: tries=5)
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1
 # Nhân viên (Lô Nhân Viên, 2026-12-18): bản đầy đủ từ lửa cấp 7 sau 2 boss, staff=0 (không thuê) hoặc staff=3 (thuê đủ), đo vàng mỗi ngày trong log
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal trial=staff staff=3 minutes=40
@@ -231,6 +235,8 @@ Trước mọi thay đổi lớn (nhiều file, kiến trúc mới): **trình b�
 **Lô A10 ✅ (2026-12-24, ĐÃ DUYỆT; chỉ hình):** Rừng Tro có cây thật (`ForestTrees`, `tools/pixel_art/draw_forest_trees.py`) và sương theo tầng; `PlayerGlow` cho thấy Maren xuyên qua vật che ở mọi level (đồ tự vẽ dùng `ArtStyle.draw()`/`record()` để được tính); icon đòn đặc biệt `ui_special_<id>`; Quản Đốc / Lão Gạc đứng yên 8 khung. Chụp: `tests/art/capture_a10.gd -- out=DIR only=<cảnh>`.
 
 **Lô D1 — Cải tổ 2: chiến đấu + khu Mỏ làm chuẩn mẫu ✅ (2026-12-25, chờ chủ dự án chơi thử):** thiết kế `docs/redesign/COMBAT_V2.md`, từng phòng `docs/redesign/MINE_ROOMS.md`, rà cốt truyện cho D2 `docs/redesign/STORY_AUDIT_D1.md`, tiến độ `docs/COMBAT_V2_PROGRESS.md`. Đỡ/phản đòn (Shift), 2 vũ khí (con lăn), hộp cơm (1), 3 ô kỹ năng Q/F/R, Nứt + Thắp Lại (E), 5 thợ có tên + Tường Tên, 16 kỹ năng × 2 nhánh, 7 kết hợp, quái chọn chiêu theo tình huống, 44 phòng Mỏ một màn hình có tranh nền. **Mục này thắng mọi mô tả cũ ở trên khi khác nhau** (phím, máu boss, "húc tường choáng", demo). Quy tắc: phòng Mỏ chỉ sửa ở `tools/mine/rooms.py` rồi chạy `gen_mine_floors.py` + `paint_mine_rooms.py`; kỹ năng mới phải có nguồn trong `SkillSources`; test vào Mỏ gọi `no_room_lock()` nếu không thử cửa sập. Phòng thử nghiệm đổi phím: X đổi trang (quái / trùm Mỏ + thợ có tên / bẫy), 2–9 gọi, 0 dọn, - hình nộm, G vũ khí, T kỹ năng, L hộp cơm. Chụp: `tests/art/capture_d1.gd -- out=DIR only=<cảnh>`. Rừng và Tàn Tích chỉ mới chạy được với hệ mới, làm lại ở D2.
+
+**Lô D2 — Sửa lõi theo chơi thử D1 + Rừng Tro 4 tầng ✅ (2026-12-25, chờ chủ dự án chơi thử):** `docs/redesign/COMBAT_V2.md` mục 8, `ECONOMY_V2.md`, `FOREST_ROOMS.md`, tiến độ `docs/COMBAT_V2_PROGRESS.md`. **Mục này thắng D1 khi khác nhau.** Boss không có E giữa trận: Nứt vỡ chỉ là khoảng hở 2 s, E dùng một lần khi boss người đã gục. Chuột phải giữa combo = đòn kết theo số nhát; rèn cấp 3 có 2 nhánh. Rừng 4 tầng × 15 phòng: chỉ sửa ở `tools/forest/rooms.py` rồi chạy `gen_forest_floors.py` + `paint_forest_rooms.py`. Mini-boss mới Kẻ Tắt Đèn, quái mới Người Đốt Rừng Rỗng, 3 người giữ rừng (Runa, Osk, Linnet). Quán là một tranh: sửa ở `tools/pixel_art/paint_tavern.py`. Quái gọi ra trong lúc trúng đòn phải dùng `call_deferred`. Phòng thử nghiệm có trang 4 = mini-boss rừng. Tàn Tích chỉ mới chạy được với hệ mới, D3 dựng lại thành 5 tầng.
 
 **Ghi chú kiến trúc VS-A:** cài đặt (ngôn ngữ, âm lượng, phím, toàn màn hình) nằm trong `GameSettings` (`scripts/save/game_settings.gd`), do `SaveManager` đọc/ghi ở `user://settings.cfg`, tách khỏi save ván chơi. Âm thanh: node `Audio` (`AudioDirector`) trong `Main`, phát theo id qua `EventBus.sfx_requested`; id → file ở `data/audio/sfx_library.tres`. Mọi UI lấy font/màu từ `resources/ui/main_theme.tres` (gán qua `gui/theme/custom`), dùng `theme_type_variation` thay vì LabelSettings. Test cố ý gây ERROR của engine phải khai báo `allowed_errors`. Dịch chuyển tức thời phải gọi `reset_physics_interpolation()`.
 

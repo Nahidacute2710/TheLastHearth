@@ -502,3 +502,6 @@
 | 2026-12-25 | D2.E | Rừng 4 tầng: phòng và đồ của tầng 2–3 cũ chuyển sang tầng 3–4; cờ lửa trại trong save cũ được dời theo, chạy một lần. | Không khóa cứng save cũ. |
 | 2026-12-25 | D2.E 🧪 | Máu trùm rừng: Sói Đầu Đàn 260, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 340, Mẹ Đốm Tro 260, Lão Gạc 740. | Bot kiểu thường để đạt 60–90 giây và 2,5–4 phút. |
 | 2026-12-25 | D2.E | Mẹ Đốm Tro dịu lại khi 6 đốm con ngủ trong đèn; phần thưởng như khi đánh bại. | STORY_AUDIT_D1: đèn dỗ được Đốm Tro; hai lối giải phải đáng như nhau. |
+| 2026-12-25 | D2.E 🧪 | Trong phòng rễ đã khép, quái còn sống hiện bóng mờ qua Sương Tro. | Bot mắc 35 giây vì một Gốc Rễ đứng trong góc tối; người chơi cũng sẽ phải đi mò. |
+| 2026-12-25 | D2.E 🧪 | Sói Đầu Đàn nghỉ 1,35 s sau đòn (trước 1,1). | Bot giỏi mất 7 máu mỗi trận với nó, nhiều hơn các mini-boss sau. |
+| 2026-12-25 | D2.F | Quán giữ nguyên chỗ mọi vật dùng được, chỉ thêm 3 bàn và va chạm cho ống khói, giá thùng, cầu thang. | Người chơi đã quen chỗ; có test đi tới được mọi nơi. |
