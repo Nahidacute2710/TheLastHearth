@@ -27,8 +27,8 @@ cook_time_factor = 0.6
 [sub_resource type="Resource" id="Resource_level_3"]
 script = ExtResource("2_level")
 level = 3
-gold_cost = 120
-ember_cost = 10
+gold_cost = 100
+ember_cost = 16
 unlock_key = &"HEARTH_UNLOCK_3"
 letter_key = &"LETTER_HEARTH_3"
 customer_slot_bonus = 1
@@ -36,8 +36,8 @@ customer_slot_bonus = 1
 [sub_resource type="Resource" id="Resource_level_4"]
 script = ExtResource("2_level")
 level = 4
-gold_cost = 250
-ember_cost = 18
+gold_cost = 220
+ember_cost = 15
 unlock_key = &"HEARTH_UNLOCK_4"
 letter_key = &"LETTER_HEARTH_4"
 max_health_bonus = 1
@@ -45,8 +45,8 @@ max_health_bonus = 1
 [sub_resource type="Resource" id="Resource_level_5"]
 script = ExtResource("2_level")
 level = 5
-gold_cost = 430
-ember_cost = 24
+gold_cost = 320
+ember_cost = 23
 unlock_key = &"HEARTH_UNLOCK_5"
 letter_key = &"LETTER_HEARTH_5"
 dodge_distance_factor = 1.45
@@ -54,7 +54,7 @@ dodge_distance_factor = 1.45
 [sub_resource type="Resource" id="Resource_level_6"]
 script = ExtResource("2_level")
 level = 6
-gold_cost = 460
+gold_cost = 400
 ember_cost = 30
 wood_cost = 20
 requires_area = &"ash_forest"
@@ -65,8 +65,8 @@ inn_rooms = 2
 [sub_resource type="Resource" id="Resource_level_7"]
 script = ExtResource("2_level")
 level = 7
-gold_cost = 490
-ember_cost = 40
+gold_cost = 460
+ember_cost = 36
 wood_cost = 35
 requires_area = &"ash_forest"
 unlock_key = &"HEARTH_UNLOCK_7"
@@ -77,8 +77,8 @@ warm_rooms = true
 [sub_resource type="Resource" id="Resource_level_8"]
 script = ExtResource("2_level")
 level = 8
-gold_cost = 600
-ember_cost = 50
+gold_cost = 560
+ember_cost = 46
 wood_cost = 45
 requires_area = &"ashen_ruins"
 requires_flag = &"root_coal_shard"

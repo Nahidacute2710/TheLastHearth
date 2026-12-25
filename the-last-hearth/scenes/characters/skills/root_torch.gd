@@ -43,6 +43,7 @@ var _light: PointLight2D = null
 var _spark_left: float = 0.0
 
 func _ready() -> void:
+	add_to_group(AshWisp.CALLING_LIGHTS)
 	add_to_group(&"root_torches")
 	z_index = AshFog.ABOVE_FOG_Z
 	Vfx.make_emissive(self)
@@ -122,6 +123,8 @@ func _keep_fearful_out() -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
 		if enemy == null or enemy.is_dead() or not (enemy is AshBat or enemy is AshWisp or enemy is DriftLantern):
+			continue
+		if enemy is AshWisp and (enemy as AshWisp).is_lulled():
 			continue
 		if enemy.global_position.distance_to(global_position) <= fire_radius:
 			enemy.avoid_fire(global_position, fire_radius)

@@ -24,7 +24,7 @@ unique_name_in_owner = true
 [node name="FloorProps" type="Node2D" parent="."]
 
 [node name="ExitPath" parent="FloorProps" instance=ExtResource("4_door")]
-position = Vector2(64, 32)
+position = Vector2(26, 170)
 texture = ExtResource("5_exit")
 target_level = &"tavern"
 target_spawn = &"front_door"

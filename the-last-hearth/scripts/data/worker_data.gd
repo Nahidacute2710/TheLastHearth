@@ -6,6 +6,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var name_key: StringName = &""
+## Where they were lost: &"mine" or &"forest" (D2).
+@export var area: StringName = &"mine"
 ## Mine floor (1-based) and room where they are found.
 @export var floor_number: int = 1
 @export var room_id: StringName = &""

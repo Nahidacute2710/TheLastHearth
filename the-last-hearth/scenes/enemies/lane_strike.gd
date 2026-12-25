@@ -2,7 +2,7 @@ class_name LaneStrike
 extends Node2D
 ## D2: a straight strip across the floor that is announced, fills up and then hits once (taut chains,
 ## roots, falling trunks). Lives on the floor, not on the attacker: it lands even if they turn round.
-## `picture` draws what lands: &"chain" (default), &"root", &"trunk", &"fire".
+## `picture` draws what lands: &"chain" (default), &"root", &"trunk", &"shade", &"fire", &"none".
 
 const REACH_BODY: float = 5.0
 const LINGER: float = 0.32
@@ -101,6 +101,11 @@ func _draw() -> void:
 			_links(fade)
 		&"root":
 			_root(fade)
+		&"none":
+			pass
+		&"shade":
+			draw_rect(Rect2(0, -5 * fade, length, 10 * fade), Color(0.08, 0.1, 0.18, fade))
+			draw_line(Vector2.ZERO, Vector2(length, 0), Color(Vfx.HOLLOW_GLOW, fade), 2.0)
 		&"trunk":
 			draw_rect(Rect2(0, -7, length, 14), Color(0.12, 0.09, 0.1, fade))
 			draw_rect(Rect2(0, -5, length, 6), Color(0.36, 0.25, 0.2, fade))

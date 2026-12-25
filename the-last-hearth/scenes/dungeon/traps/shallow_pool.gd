@@ -5,6 +5,8 @@ extends RoomTrap
 
 const SLOW: float = 0.72
 const ENEMY_CRACK: float = 22.0
+## D2: warm sap holds harder than water.
+const SAP_SLOW: float = 0.58
 const STEAM_COOLDOWN: float = 4.0
 
 ## Half width and half height of the pool (px).
@@ -32,14 +34,18 @@ func _tick(delta: float) -> void:
 	_steam_left = maxf(_steam_left - delta, 0.0)
 	var maren: Player = _maren()
 	if maren != null and contains(maren.global_position):
-		maren.wade(SLOW)
+		maren.wade(_slow())
 	for enemy: Enemy in _enemies():
 		if not enemy.flies() and contains(enemy.global_position):
-			enemy.wade(SLOW)
+			enemy.wade(_slow())
 			if enemy.burn.is_burning():
 				enemy.burn.put_out()
 				_on_fire()
 	queue_redraw()
+
+
+func _slow() -> float:
+	return SAP_SLOW if look == &"sap" else SLOW
 
 
 func _on_fire() -> void:
@@ -56,15 +62,16 @@ func _on_fire() -> void:
 
 
 func _draw() -> void:
+	var sap: bool = look == &"sap"
 	var points: PackedVector2Array = PackedVector2Array()
 	for i: int in 28:
 		var angle: float = TAU * i / 28.0
 		points.append(Vector2.from_angle(angle) * extent * (0.94 + 0.06 * sin(angle * 3.0 + 1.0)))
-	draw_colored_polygon(points, Color(0.13, 0.24, 0.34, 0.72))
+	draw_colored_polygon(points, Color(0.55, 0.22, 0.07, 0.86) if sap else Color(0.13, 0.24, 0.34, 0.72))
 	points.append(points[0])
-	draw_polyline(points, Color(0.45, 0.62, 0.7, 0.45), 1.0)
+	draw_polyline(points, Color(0.2, 0.08, 0.04, 0.9) if sap else Color(0.45, 0.62, 0.7, 0.45), 1.0)
 	for i: int in 4:
 		var y: float = extent.y * (-0.55 + 0.35 * i)
 		var wide: float = extent.x * sqrt(1.0 - pow(y / extent.y, 2.0)) * 0.55
 		var x: float = sin(_time * 0.7 + i * 2.1) * extent.x * 0.18
-		draw_line(Vector2(x - wide * 0.5, y), Vector2(x + wide * 0.35, y), Color(0.65, 0.82, 0.9, 0.28), 1.0)
+		draw_line(Vector2(x - wide * 0.5, y), Vector2(x + wide * 0.35, y), Color(1.0, 0.72, 0.3, 0.45) if sap else Color(0.65, 0.82, 0.9, 0.28), 1.0)

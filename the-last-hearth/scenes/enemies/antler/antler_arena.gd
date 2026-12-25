@@ -1,26 +1,27 @@
 class_name AntlerArena
 extends Node2D
-## C5.2: the props of the Ash Antler's clearing and what they teach. Six lanterns (Ysolde's marks)
-## stand around the edge, each a light in the Ash Fog while lit; four dry trees stand inside.
-## It also draws the guide lines the loops need: in phase 1 a dotted trail from Maren to the
-## nearest dark lantern, in phase 2 dotted lines from the Antler through each standing tree (stand
-## behind one), in phase 3 the lit lanterns' islands. Built by the Antler on its first frame.
+## The clearing of the Ash Antler: four old lamps in its corners, each a light in the Ash Fog while it
+## burns, and four dry trees. D2: a ring of light closes round a burning lamp; full, the lamp is
+## `ripe` and the Antler falters when he comes near it. A dotted trail leads to the nearest dark lamp.
+## Built by the Antler on its first frame.
 
 const LANTERN_SCENE: PackedScene = preload("res://scenes/dungeon/lantern.tscn")
 const TRAIL: Color = Color(1.0, 0.85, 0.45, 0.75)
-const TREE_TRAIL: Color = Color(1.0, 0.5, 0.2, 0.6)
+const RIPE: Color = Color(1.0, 0.92, 0.6)
+## The lamps stand well inside the clearing.
+const SPREAD: float = 0.92
 const LIGHT_PREFIX: String = "antler_lantern_%d"
-
-enum Guide { NONE, LANTERNS, TREES, ISLANDS }
 
 var boss: Node2D = null
 var player: Node2D = null
 var fog: AshFog = null
 var light_radius: float = 56.0
-var guide: Guide = Guide.NONE
 
 var _lanterns: Array = []
 var _trees: Array = []
+## Seconds each lamp has burned without a break, by instance id.
+var _burned: Dictionary = {}
+var _ripe_after: float = 8.0
 
 
 func _ready() -> void:
@@ -31,13 +32,14 @@ func build(rect: Rect2, lantern_count: int, tree_count: int) -> void:
 	var center: Vector2 = rect.get_center()
 	var half: Vector2 = rect.size * 0.5 - Vector2(14.0, 14.0)
 	for i: int in lantern_count:
-		var angle: float = -PI * 0.5 + TAU * float(i) / float(lantern_count)
+		var angle: float = -PI * 0.75 + TAU * float(i) / float(lantern_count)
 		var lantern: Lantern = LANTERN_SCENE.instantiate() as Lantern
 		lantern.name = "ArenaLantern%d" % i
 		lantern.coal_cost = 0
 		get_parent().add_child(lantern)
-		lantern.global_position = center + Vector2(cos(angle) * half.x, sin(angle) * half.y)
-		lantern.light(true)
+		lantern.global_position = center + Vector2(cos(angle) * half.x, sin(angle) * half.y) * SPREAD
+		if i % 2 == 0:  # some still burn, some do not
+			lantern.light(true)
 		_lanterns.append(lantern)
 	var tree_spots: Array[Vector2] = [Vector2(-0.3, -0.25), Vector2(0.3, -0.25), Vector2(-0.3, 0.3), Vector2(0.3, 0.3)]
 	for i: int in mini(tree_count, tree_spots.size()):
@@ -63,6 +65,32 @@ func lit_lanterns() -> Array[Lantern]:
 
 func dark_lanterns() -> Array[Lantern]:
 	return get_lanterns().filter(func(l: Lantern) -> bool: return not l.is_lit)
+
+
+## Adds `delta` to every burning lamp; the longest burn so far.
+func burn_lamps(delta: float, ripe_after: float) -> float:
+	_ripe_after = ripe_after
+	var best: float = 0.0
+	for lamp: Lantern in get_lanterns():
+		var id: int = lamp.get_instance_id()
+		_burned[id] = float(_burned.get(id, 0.0)) + delta if lamp.is_lit else 0.0
+		best = maxf(best, _burned[id])
+	return best
+
+
+func ripe_lamp(near: Vector2, reach: float, ripe_after: float) -> Lantern:
+	for lamp: Lantern in lit_lanterns():
+		if float(_burned.get(lamp.get_instance_id(), 0.0)) >= ripe_after and lamp.global_position.distance_to(near) <= reach:
+			return lamp
+	return null
+
+
+func restart_lamp(lamp: Lantern) -> void:
+	_burned[lamp.get_instance_id()] = 0.0
+
+
+func burned_for(lamp: Lantern) -> float:
+	return float(_burned.get(lamp.get_instance_id(), 0.0))
 
 
 func lit_spots() -> Array[Vector2]:
@@ -137,21 +165,18 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if player == null or not is_instance_valid(player):
+	for lamp: Lantern in lit_lanterns():
+		var share: float = clampf(burned_for(lamp) / _ripe_after, 0.0, 1.0)
+		var at: Vector2 = to_local(lamp.global_position)
+		draw_arc(at, 15.0, -PI * 0.5, -PI * 0.5 + TAU * share, 28, Color(RIPE if share >= 1.0 else TRAIL, 0.9), 2.0 if share >= 1.0 else 1.0)
+	if player == null or not is_instance_valid(player) or boss == null or not is_instance_valid(boss) or not boss.call(&"is_engaged"):
 		return
-	match guide:
-		Guide.LANTERNS:
-			var nearest: Lantern = null
-			for lantern: Lantern in dark_lanterns():
-				if nearest == null or lantern.global_position.distance_to(player.global_position) < nearest.global_position.distance_to(player.global_position):
-					nearest = lantern
-			if nearest != null:
-				_dotted(player.global_position, nearest.global_position, TRAIL)
-		Guide.TREES:
-			if boss != null and is_instance_valid(boss):
-				for tree: DeadTree in standing_trees():
-					var beyond: Vector2 = tree.global_position + boss.global_position.direction_to(tree.global_position) * 28.0
-					_dotted(boss.global_position, beyond, TREE_TRAIL)
+	var nearest: Lantern = null
+	for lantern: Lantern in dark_lanterns():
+		if nearest == null or lantern.global_position.distance_to(player.global_position) < nearest.global_position.distance_to(player.global_position):
+			nearest = lantern
+	if nearest != null and lit_lanterns().size() < 2:
+		_dotted(player.global_position, nearest.global_position, TRAIL)
 
 
 func _dotted(from: Vector2, to: Vector2, color: Color) -> void:

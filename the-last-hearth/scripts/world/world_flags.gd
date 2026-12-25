@@ -8,6 +8,9 @@ extends RefCounted
 
 signal changed(id: StringName, value: int)
 
+## In every save written since D2: the forest flags in it are about four floors.
+const FOREST_V2: StringName = &"forest_v2"
+
 var _values: Dictionary[StringName, int] = {}
 
 
@@ -44,7 +47,7 @@ func ids() -> Array[StringName]:
 
 
 func to_save() -> Dictionary:
-	var result: Dictionary = {}
+	var result: Dictionary = {String(FOREST_V2): 1}
 	for id: StringName in _values:
 		result[String(id)] = _values[id]
 	return result
@@ -57,5 +60,18 @@ func from_save(data: Variant) -> void:
 		return
 	for key: Variant in data as Dictionary:
 		var value: int = int((data as Dictionary)[key])
-		if value != 0 and str(key) != "":
+		if value != 0 and str(key) != "" and str(key) != String(FOREST_V2):
 			_values[StringName(str(key))] = value
+	if not (data as Dictionary).has(String(FOREST_V2)):
+		_move_old_forest()
+
+
+## D2: the Ash Forest got a new second floor (the Ash Road): the sap marsh is floor 3 now and the
+## heart of the forest floor 4. Campfires lit in an older save burn on the floor they were lit on, and
+## whoever had come past the Alpha finds the new floor's fire burning too.
+func _move_old_forest() -> void:
+	var marsh: int = get_value(&"camp_2")
+	var heart: int = get_value(&"camp_3")
+	set_flag(&"camp_4", heart)
+	set_flag(&"camp_3", marsh)
+	set_flag(&"camp_2", 1 if marsh != 0 or heart != 0 or has(&"miniboss_r1_10") else 0)

@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 const FOLDERS: Array[String] = ["res://scenes/enemies", "res://scenes/enemies/minibosses", "res://scenes/enemies/ruins", "res://scenes/enemies/celebrant"]
 ## Scenes that are not one drawn creature: packs, thrown things and the practice dummy.
-const NOT_CREATURES: PackedStringArray = ["ash_bat_flock.tscn", "ash_wolf_pack.tscn", "hollow_procession.tscn", "thrown_rock.tscn", "training_dummy.tscn"]
+const NOT_CREATURES: PackedStringArray = ["ash_bat_flock.tscn", "ash_wolf_pack.tscn", "hollow_procession.tscn", "lamp_post.tscn", "thrown_rock.tscn", "training_dummy.tscn"]
 const TILES: Dictionary[String, String] = {
 	"res://scenes/dungeon/mine/floor_3/x.tscn": "tls_mine_f3.tres",
 	"res://scenes/dungeon/forest/floor_1/x.tscn": "tls_forest_f1.tres",

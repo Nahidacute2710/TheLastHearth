@@ -22,6 +22,8 @@ const ELITE_TINT: Color = Color(1.0, 0.55, 0.5)
 @export var items: Array[ItemData] = []
 @export var counts: PackedInt32Array = []
 @export var rematch_coal: int = 3
+## D2 (ECONOMY_V2): what the first win is worth, so that gold also comes from fighting well.
+@export var first_gold: int = 60
 
 var enemy: Enemy = null
 var _first: bool = true
@@ -112,6 +114,10 @@ func _on_died() -> void:
 	if _first:
 		GameState.world.set_flag(flag_id)
 		WorldProp.give_grants(grants)
+		if first_gold > 0:
+			GameState.add_gold(first_gold)
+			EventBus.sfx_requested.emit(&"coin")
+			EventBus.toast_requested.emit(tr(&"TOAST_FIRST_WIN_GOLD") % first_gold)
 		for note: String in notes:
 			EventBus.toast_requested.emit(tr(&"TOAST_CHEST_FOUND") % tr(StringName(note)))
 		for i: int in items.size():

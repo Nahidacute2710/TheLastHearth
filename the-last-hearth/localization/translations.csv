@@ -312,7 +312,7 @@ PROMPT_LEAVE_FOREST,Go back to the tavern,Về quán
 ITEM_ASH_WOLF_MEAT_NAME,Ash Wolf Meat,Thịt Sói Tro
 ITEM_TREE_SAP_NAME,Tree Sap,Nhựa Cây
 ENEMY_ASH_WOLF_NAME,Ash Wolf,Sói Tro
-ENEMY_HOLLOW_ROOT_NAME,Hollow Root,Gốc Rễ Rỗng
+ENEMY_HOLLOW_ROOT_NAME,Ash Root,Gốc Rễ Tro
 ENEMY_ASH_WISP_NAME,Ash Wisp,Đốm Tro
 ITEM_ASH_WOOD_NAME,Ash Wood,Gỗ Tro
 ITEM_NIGHT_BERRY_NAME,Night Berry,Quả Mọng Đêm
@@ -959,8 +959,8 @@ GIFT_GOLD,%d gold,%d vàng
 GIFT_ILSE_MAP,Ilse's map (hidden rooms now show on your map),Bản đồ của Ilse (bản đồ nhỏ hiện cả phòng bí mật)
 PROMPT_NAME_WALL,Read the names,Đọc những cái tên
 NAME_WALL_TITLE,The Name Wall,Tường Tên
-NAME_WALL_BODY,"Names from the Shift Log, cut into the wood. Each one lights when its owner comes home.","Những cái tên trong Sổ Ca, khắc vào gỗ. Mỗi cái tên sáng lên khi chủ của nó về nhà."
-NAME_WALL_MISSING,still down there,vẫn còn dưới đó
+NAME_WALL_BODY,Names cut into the wood. Each one lights when its owner comes home.,Những cái tên khắc vào gỗ. Mỗi cái tên sáng lên khi chủ của nó về nhà.
+NAME_WALL_MISSING,still out there,vẫn còn ngoài đó
 NAME_WALL_HARL,home. Sits nearest the fire.,đã về. Ngồi gần lửa nhất.
 NAME_WALL_WENNA,home. Humming the first verse.,đã về. Đang ngân nga khúc một.
 NAME_WALL_TAM,home. Learning everyone's name.,đã về. Đang học lại tên mọi người.
@@ -1035,3 +1035,55 @@ BRANCH_BEAT_AXE,Beat Axe,Rìu Nhịp
 BRANCH_BEAT_AXE_DESC,"Each caught beat makes you faster, up to 3; a wound ends it","Mỗi lần bắt nhịp đánh nhanh hơn, tối đa 3 bậc; trúng đòn thì mất"
 WEAPON_RACK_HINT,"You carry two weapons into the dark, one in hand and one on your back.","Mỗi chuyến mang hai vũ khí: một cầm tay, một đeo lưng."
 FORGE_BRANCH_PRICE,%d gold,%d vàng
+FORGE_NEED_MATERIAL,Missing material,Thiếu nguyên liệu
+TOAST_FULL_TABLE,Everyone got the dish they asked for: +%d gold,Ai cũng được đúng món mình gọi: +%d vàng
+TOAST_FIRST_WIN_GOLD,"Their purse, never claimed: +%d gold",Túi tiền công chưa ai nhận: +%d vàng
+ENEMY_HOLLOW_BURNER_NAME,Hollow Burner,Người Đốt Rừng Rỗng
+MINIBOSS_LAMP_SNUFFER,The Lamp Snuffer,Kẻ Tắt Đèn
+ITEM_KEY_LAMP_HOOK,Lamplighter's Hook,Móc Thắp Đèn
+BURNER_LINE_1,"""...it was only meant to reach the river.""","""...lửa chỉ định cháy tới bờ sông thôi mà."""
+BURNER_LINE_2,"""They told us the houses were empty.""","""Người ta bảo mấy căn nhà đó không còn ai."""
+BURNER_LINE_3,"""My hands still smell of oil.""","""Tay tôi vẫn còn mùi dầu."""
+BURNER_LINE_4,"""I used to light the baker's oven.""","""Trước kia tôi nhóm lò cho hàng bánh."""
+MEMORY_SNUFFER_1,"""One lamp every hundred steps. I put up every one of them.""","""Cứ trăm bước một ngọn đèn. Ngọn nào cũng tay tôi dựng."""
+MEMORY_SNUFFER_2,"""They followed the light and never came home. So I put it out.""","""Họ đi theo ánh đèn rồi không về nữa. Nên tôi tắt nó đi."""
+SNUFFER_LAMP_PROMPT,LIGHT THE LAMPS!,THẮP ĐÈN LÊN!
+SNUFFER_EXPOSED,HE CAN'T LOOK AT IT,HẮN KHÔNG DÁM NHÌN
+PROMPT_LIGHT_POST,Light the lamp,Thắp đèn
+MAREN_HINT_LAMPS,He only comes out of the dark corners. If all four were burning...,Hắn chỉ bước ra từ góc tối. Nếu cả bốn ngọn cùng cháy…
+MAREN_HINT_CHILDREN,The little ones go to the lamps when they burn. Maybe that is all she wants.,Mấy đốm nhỏ thấy đèn cháy là bay tới. Có lẽ nó chỉ mong vậy.
+MOTHER_CALM,SHE IS NOT ANGRY ANYMORE,NÓ THÔI GIẬN RỒI
+TOAST_WISP_HOME,%d of %d little lights are home,%d trên %d đốm nhỏ đã về đèn
+WORKER_RUNA_NAME,Runa,Runa
+WORKER_OSK_NAME,Osk,Osk
+WORKER_LINNET_NAME,Linnet,Linnet
+WORKER_RUNA_MEMORY,"""Runa. First watch. The wolves used to come when I whistled.""","""Runa. Phiên gác đầu. Ngày trước tôi huýt sáo là bầy sói chạy tới."""
+WORKER_OSK_MEMORY,"""Osk... I was mending the road. It never stayed mended.""","""Osk... Tôi đang vá con đường. Vá mãi không lành."""
+WORKER_LINNET_MEMORY,"""I could hear you. All that time, I could hear you.""","""Tôi nghe thấy cô. Suốt từ đó tới giờ, tôi vẫn nghe thấy."""
+WORKER_RUNA_THANKS_1,You're the one who walks with a lamp. Good. The road was getting tired of the dark.,Cô là người cầm đèn đi đường phải không. Tốt. Con đường cũng chán bóng tối lắm rồi.
+WORKER_RUNA_THANKS_2,"Dry wood, from the trees that fell on their own. I never cut a standing one.","Gỗ khô, của những cây tự đổ. Tôi chưa từng chặt cây đang đứng."
+WORKER_RUNA_GREET,"{name}, off watch. {dish}, please. And leave the door open a crack, I like to hear the trees.","{name}, hết phiên gác. Cho tôi {dish}. Cửa cứ hé một chút, tôi thích nghe tiếng cây."
+WORKER_RUNA_FED,Good. I'll last until dawn on that.,Ngon. Chừng này là đủ thức tới sáng.
+WORKER_RUNA_TALK,There were three of us left to keep forty miles of road. When the fires came we split up to save more of it. I still don't know if that was right.,Còn ba chúng tôi giữ cả con đường dài. Lửa tới thì chia nhau ra để cứu được nhiều hơn. Tới giờ tôi vẫn không biết vậy là đúng hay sai.
+WORKER_OSK_THANKS_1,You filled a hole on your way here. I saw. Nobody fills holes anymore.,Trên đường tới đây cô có lấp một cái hố. Tôi thấy. Giờ đâu còn ai lấp hố nữa.
+WORKER_OSK_THANKS_2,Road wages. I never found anywhere to spend them.,Tiền công sửa đường. Tôi chẳng tìm được chỗ nào để tiêu.
+WORKER_OSK_GREET,"{name}. Heavy boots, sorry about the floor. Is there any {dish}?","{name} đây. Giày nặng, xin lỗi sàn nhà. Còn {dish} không?"
+WORKER_OSK_FED,That's a proper load. Thank you.,Chắc bụng rồi. Cảm ơn.
+WORKER_OSK_TALK,"A road is a promise. Somebody on one end says: come, you can get here. So you keep it flat.","Con đường là một lời hứa. Người ở đầu kia nói: cứ đi đi, tới được mà. Nên phải giữ cho nó phẳng."
+WORKER_LINNET_THANKS_1,"The root was cold, but it held me up. I think it was as lost as I was.","Rễ cây lạnh lắm, nhưng nó đỡ lấy tôi. Tôi nghĩ nó cũng lạc như tôi thôi."
+WORKER_LINNET_THANKS_2,I still had this on my sleeves. Amber keeps things. Maybe it kept me.,Cái này còn dính trên tay áo tôi. Nhựa cây giữ được mọi thứ. Có khi nó đã giữ cả tôi.
+WORKER_LINNET_GREET,"Hello! {name}, the youngest one. Could I have {dish}? I'm drawing a map and I keep licking the pencil.","Chào cô! {name}, em út của đội. Cho em {dish} nhé? Em đang vẽ bản đồ mà cứ mút đầu bút chì hoài."
+WORKER_LINNET_FED,I can feel my fingers again!,Tay em lại có cảm giác rồi!
+WORKER_LINNET_TALK,"I drew every path in the forest except one. Runa said some paths belong to the stag, and he would show them if he wanted to.","Đường nào trong rừng em cũng vẽ, trừ một đường. Chị Runa bảo có những lối là của con nai già, nó muốn thì nó sẽ dẫn đi."
+DIALOGUE_ASK_FOREST_ROAD,"What was it like, keeping the road?",Hồi giữ đường thì thế nào?
+NAME_WALL_RUNA,home. Sleeps with the window open.,đã về. Ngủ mà vẫn mở cửa sổ.
+NAME_WALL_OSK,home. Fixed the front step.,đã về. Đã sửa bậc cửa trước.
+NAME_WALL_LINNET,home. Drawing the way back for the others.,đã về. Đang vẽ đường về cho người khác.
+DOC_BURNT_DOORSTEP,The Burnt Doorstep,Bậc Cửa Cháy
+DOC_BURNT_DOORSTEP_BODY,"Words scratched on the stone step with a nail. ""We went down to the river. If you come home first, wait. Don't put the lamp out."" Under it, two small shoes, placed side by side, full of ash.","Chữ vạch bằng đinh trên bậc đá. ""Cả nhà xuống bờ sông rồi. Ai về trước thì đợi nhé. Đừng tắt đèn."" Bên dưới là đôi giày nhỏ xếp ngay ngắn, đầy tro."
+DOC_LAMPLIGHTER_LOG,The Lamplighter's Log,Sổ Của Người Thắp Đèn
+DOC_LAMPLIGHTER_LOG_BODY,"""Lamp 7, new wick. Lamp 8, new glass. Lamp 9: found it lit already. Someone goes ahead of me with a hand lantern. I never see who."" The later pages repeat one line. ""They walk toward the light and are not seen again. They walk toward the light and are not seen again.""","""Đèn số 7, thay bấc. Đèn số 8, thay kính. Đèn số 9: tới nơi đã thấy cháy. Có ai đó xách đèn đi trước tôi. Tôi chưa từng thấy mặt."" Các trang sau lặp đúng một câu. ""Họ đi về phía ánh đèn rồi không ai thấy nữa. Họ đi về phía ánh đèn rồi không ai thấy nữa."""
+DOC_LINNET_MAP,Linnet's Map,Bản Đồ Của Linnet
+DOC_LINNET_MAP_BODY,"A map drawn on bark, with notes. ""Good water. Bad water. Osk fell in here. Runa says do not laugh."" One path is only dots, with a small antler at the end. ""Not mine to draw.""","Bản đồ vẽ trên vỏ cây, có ghi chú. ""Nước uống được. Nước không uống được. Anh Osk ngã ở đây. Chị Runa bảo không được cười."" Có một lối chỉ chấm chấm, cuối lối vẽ một cái gạc nhỏ. ""Lối này không phải của mình."""
+DOC_CARVED_NAMES,Names on the Moon Tree,Những Cái Tên Trên Cây Trăng
+DOC_CARVED_NAMES_BODY,"Every warden cut their name here on their first night. The oldest are only soft lines. The last three are Runa, Osk, Linnet. Low on the trunk, at a child's height, there is one letter and nothing after it. An ""M"".","Người giữ rừng nào cũng khắc tên ở đây trong đêm đầu tiên. Tên cũ nhất chỉ còn vệt mờ. Ba tên cuối là Runa, Osk, Linnet. Sát gốc, ngang tầm một đứa trẻ, có một chữ cái và không gì thêm. Chữ ""M""."

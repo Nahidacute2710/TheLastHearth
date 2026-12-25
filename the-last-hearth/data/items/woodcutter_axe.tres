@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/data/weapon_upgrade.gd" id="9_upgrade"]
 [ext_resource type="Script" path="res://scripts/data/attack_step.gd" id="8_step"]
 
+[ext_resource type="Resource" path="res://data/items/glow_moss.tres" id="m2_forge"]
+[ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="m3_forge"]
+
 [sub_resource type="Resource" id="Upgrade_1"]
 script = ExtResource("9_upgrade")
 gold_cost = 60
@@ -18,6 +21,8 @@ combo_damage = 1
 script = ExtResource("9_upgrade")
 gold_cost = 120
 coal_cost = 22
+material = ExtResource("m2_forge")
+material_count = 3
 min_hearth_level = 5
 description_key = &"FORGE_WOODCUTTER_AXE_2"
 damage = 1
@@ -27,6 +32,8 @@ cooldown_factor = 0.9
 script = ExtResource("9_upgrade")
 gold_cost = 180
 coal_cost = 32
+material = ExtResource("m3_forge")
+material_count = 2
 min_hearth_level = 5
 description_key = &"FORGE_WOODCUTTER_AXE_3"
 charged_damage = 2

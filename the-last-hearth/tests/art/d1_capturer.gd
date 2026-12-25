@@ -16,7 +16,8 @@ func _shots() -> Dictionary[String, Array]:
 		for shot: String in arg.trim_prefix("only=").split(","):
 			var parts: PackedStringArray = shot.split(".")
 			if parts[0] == "room":
-				shots[shot] = [&"dungeon", int(parts[1].left(1)), StringName(parts[1]), "d1room"]
+				var area: StringName = {"R": &"forest", "T": &"ruins"}.get(parts[1].left(1), &"dungeon")
+				shots[shot] = [area, int(parts[1].trim_prefix("R").trim_prefix("T").left(1)), StringName(parts[1]), "d1room"]
 			elif parts[0] == "fight":
 				shots[shot] = [&"dungeon", 1, &"1-02", "fight " + parts[1]]
 			elif parts[0] == "skill":
@@ -24,13 +25,13 @@ func _shots() -> Dictionary[String, Array]:
 				shots[shot] = [&"dungeon", 1, &"1-02", "skill %s %s %s" % [parts[1], parts[2], parts[3]]]
 			elif parts[0] == "boss":
 				# boss.<name>.<move>.<w = end of the wind-up | tenths of a second after the strike>
-				shots[shot] = [&"dungeon", 1, &"1-02", "mineboss %s %s %s" % [parts[1], parts[2], parts[3]]]
+				shots[shot] = _home_of(parts[1]) + ["mineboss %s %s %s" % [parts[1], parts[2], parts[3]]]
 			elif parts[0] == "blow":
 				# D2: blow.<weapon id>.<1-3 finisher | s special>.<branch | 0>.<tenths after the last press>
 				shots[shot] = [&"dungeon", 1, &"1-02", "blow %s %s %s %s" % [parts[1], parts[2], parts[3], parts[4]]]
 			elif parts[0] == "ending":
 				# D2: ending.<Mine boss>.<tenths after the last blow>
-				shots[shot] = [&"dungeon", 1, &"1-02", "ending %s %s" % [parts[1], parts[2]]]
+				shots[shot] = _home_of(parts[1]) + ["ending %s %s" % [parts[1], parts[2]]]
 			elif parts[0] == "tavern":
 				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
 			elif parts[0] == "worker":
@@ -39,6 +40,11 @@ func _shots() -> Dictionary[String, Array]:
 			elif parts[0] == "panel":
 				shots[shot] = [&"tavern", 0, &"", "panel %s %s" % [parts[1], parts[2]]]
 	return shots
+
+
+## Level, floor and room a boss is staged in: the forest's own rooms for the forest's own (D2).
+func _home_of(who: String) -> Array:
+	return FOREST_HOMES.get(who, [&"dungeon", 1, &"1-02"])
 
 
 ## film=<seconds> (one shot per run): also keeps a frame every FILM_STEP frames, from the staging until
@@ -317,6 +323,8 @@ func _stage_ending(level: Node2D, player: Player, room: StringName, words: Packe
 	var boss: Enemy = (load("res://scenes/enemies/%s.tscn" % BOSSES[words[1]]) as PackedScene).instantiate() as Enemy
 	if boss is HollowForeman:
 		(boss as HollowForeman).arena = rect.grow(-17.0)
+	elif boss is BossEnemy:
+		(boss as BossEnemy).arena = rect.grow(-40.0)
 	(level as Level).add_enemy(boss, player.global_position + Vector2(38, -6))
 	boss.set_target(player)
 	await _wait(0.4)
@@ -330,6 +338,14 @@ func _stage_ending(level: Node2D, player: Player, room: StringName, words: Packe
 const BOSSES: Dictionary[String, String] = {
 	"overseer": "minibosses/chain_overseer", "demolisher": "minibosses/hollow_demolisher",
 	"brood": "minibosses/brood_mother", "foreman": "hollow_foreman",
+	"alpha": "minibosses/ash_alpha", "snuffer": "minibosses/lamp_snuffer", "elder": "minibosses/elder_root",
+	"mother": "minibosses/mother_wisp", "antler": "ash_antler", "wolf": "ash_wolf", "root": "hollow_root",
+	"wisp": "ash_wisp", "burner": "hollow_burner",
+}
+const FOREST_HOMES: Dictionary[String, Array] = {
+	"alpha": [&"forest", 1, &"R1-10"], "snuffer": [&"forest", 2, &"R2-10"], "elder": [&"forest", 3, &"R3-10"],
+	"mother": [&"forest", 4, &"R4-06"], "antler": [&"forest", 4, &"R4-12"], "wolf": [&"forest", 1, &"R1-10"],
+	"root": [&"forest", 3, &"R3-10"], "wisp": [&"forest", 4, &"R4-06"], "burner": [&"forest", 1, &"R1-10"],
 }
 
 
@@ -345,8 +361,19 @@ func _stage_boss(level: Node2D, player: Player, room: StringName, words: PackedS
 	if words[1] == "foreman":
 		await _stage_foreman(level, player, rect, words)
 		return
-	var boss: Enemy = _add(level, "res://scenes/enemies/%s.tscn" % BOSSES[words[1]], player, Vector2(76, -6))
+	var boss: Enemy = (load("res://scenes/enemies/%s.tscn" % BOSSES[words[1]]) as PackedScene).instantiate() as Enemy
+	if boss is BossEnemy:
+		(boss as BossEnemy).arena = rect.grow(-40.0)
+	(level as Level).add_enemy(boss, player.global_position + Vector2(76, -6))
 	await _wait(0.3)
+	if words[3] != "w":
+		boss.set_target(player)
+	if words.size() > 1 and words[1] in FOREST_HOMES:
+		boss.set_target(player)
+		await _wait(0.4)
+		boss.moves.cancel()
+		if words[2] in ["sweep", "two_sweeps", "stomp", "toss", "back_kick", "smother", "snuff", "whip", "grab", "jaws", "swell", "orbit", "ash_kick", "shove"]:
+			boss.global_position = player.global_position + Vector2(38, -4)
 	if words[1] == "demolisher" and words[2] in ["kick_keg", "light_chain", "fake_light"]:
 		for at: Vector2 in [Vector2(-24, 6), Vector2(-52, 40), Vector2(-60, -36)]:
 			var keg: PowderKeg = PowderKeg.new()

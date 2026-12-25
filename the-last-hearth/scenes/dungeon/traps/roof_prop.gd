@@ -8,6 +8,8 @@ const WARNING: float = 0.7
 const ENEMY_DAMAGE: int = 3
 const ENEMY_CRACK: float = 50.0
 const ART: String = "res://assets/environments/mine/env_roof_prop.png"
+## D2: a dead tree that comes down instead.
+const TREE_ART: String = "res://assets/environments/forest/env_forest_dead_tree.png"
 
 var hits_left: int = 2
 var fallen: bool = false
@@ -69,6 +71,12 @@ func _tick(delta: float) -> void:
 
 
 func _draw() -> void:
+	if fallen and look == &"tree":
+		for i: int in 5:
+			var way: Vector2 = Vector2.from_angle(0.4 + i * 1.9) * Vector2(24, 12)
+			draw_line(-way * 0.5, way, Color("20141a"), 6.0)
+			draw_line(-way * 0.5 + Vector2(0, -1), way + Vector2(0, -1), Color("5a3626"), 3.0)
+		return
 	if fallen:
 		for i: int in 7:
 			var at: Vector2 = Vector2.from_angle(i * 2.4) * (4.0 + 3.0 * i)
@@ -82,7 +90,7 @@ func _draw() -> void:
 	elif hits_left == 1:
 		lean = 0.06
 	draw_set_transform(Vector2.ZERO, lean)
-	var art: Texture2D = ArtStyle.texture(ART) if ResourceLoader.exists(ART) else null
+	var art: Texture2D = ArtStyle.texture(TREE_ART if look == &"tree" else ART)
 	if art != null:
 		draw_texture(art, Vector2(-art.get_width() * 0.5, 2.0 - art.get_height()))
 	else:

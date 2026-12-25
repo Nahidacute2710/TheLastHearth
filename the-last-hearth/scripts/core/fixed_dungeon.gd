@@ -45,6 +45,8 @@ var _to_boss_gate: bool = false
 ## D1 (floors made of one-screen rooms): camera on the room, doors that shut during a fight.
 var room_view: RoomCamera = null
 var room_lock: RoomLock = null
+## The "lift" spawn was asked for beside another station than the entrance's.
+var _asked_station: bool = false
 var _tracked: Dictionary[String, Node] = {}
 
 
@@ -320,6 +322,7 @@ func _place_spawns() -> void:
 ## C6: beside the station of the room asked for (MineTravel.next_room), else `fallback`.
 func _station_spot(fallback: Vector2) -> Vector2:
 	var index: int = room_index_of(MineTravel.next_room) if MineTravel.next_room != &"" else -1
+	_asked_station = index >= 0
 	MineTravel.next_room = &""
 	if index < 0:
 		return fallback
@@ -327,6 +330,32 @@ func _station_spot(fallback: Vector2) -> Vector2:
 		if (child is ProcessionLamp or child is CampfireStation) and int(child.get_meta(&"room_index", -1)) == index:
 			return (child as Node2D).position + STATION_STEP
 	return fallback
+
+
+## D1, one-screen rooms: at `door` (px of the entrance room), beside the stairs up, or beside the station.
+func _place_screen_spawns(door: Vector2) -> void:
+	var home: int = room_index_of(floor_data.entrance)
+	var entrance: Vector2 = (rooms[home]["rect"] as Rect2).position + door
+	for child: Node in _entities.get_children():
+		if int(child.get_meta(&"room_index", -1)) != home:
+			continue
+		if child is MineStairs and not (child as MineStairs).going_down:
+			entrance = (child as Node2D).position + Vector2(28, 0)
+		elif (child is LiftStation or child is CampfireStation) and not _asked_station:
+			_set_spawn(SPAWN_LIFT, (child as Node2D).position + STATION_STEP)
+	_set_spawn(SPAWN_ENTRANCE, entrance)
+	_set_spawn(DEFAULT_SPAWN, entrance)
+
+
+## Pits and room traps stand in the way of enemy paths.
+func _trap_outlines() -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	for child: Node in _entities.get_children():
+		var outline: PackedVector2Array = (child as RoomPit).outline() if child is RoomPit \
+				else ((child as RoomTrap).nav_outline() if child is RoomTrap else PackedVector2Array())
+		if not outline.is_empty():
+			outlines.append(outline)
+	return outlines
 
 
 func _set_spawn(id: StringName, at: Vector2) -> void:
@@ -338,7 +367,7 @@ func _set_spawn(id: StringName, at: Vector2) -> void:
 	marker.position = at
 
 
-## Named workers whose room is on this floor (the Mine only).
+## Named workers whose room is on this floor.
 func _workers() -> Array[WorkerData]:
 	return []
 
@@ -348,7 +377,7 @@ func _workers() -> Array[WorkerData]:
 func _place_workers() -> void:
 	for worker: WorkerData in _workers():
 		var index: int = room_index_of(worker.room_id)
-		if index < 0 or WorkerDb.is_saved(worker.id):
+		if index < 0 or worker.scene == null or WorkerDb.is_saved(worker.id):
 			continue
 		var key: String = "%d:%s:worker" % [floor_number, worker.room_id]
 		var rect: Rect2 = rooms[index]["rect"]

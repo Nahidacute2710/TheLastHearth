@@ -17,3 +17,6 @@ attack_damage = 2
 attack_knockback = 220.0
 hurt_stun_time = 0.25
 windup_sfx = &"wisp_hiss"
+projectile_speed = 105.0
+projectile_range = 170.0
+body_height = 26.0

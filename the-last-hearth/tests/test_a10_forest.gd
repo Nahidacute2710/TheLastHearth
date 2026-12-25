@@ -70,14 +70,14 @@ func test_trees_follow_the_walls_and_the_setting() -> void:
 	check(trees.visible and shapes.visible, "Mới: trees again")
 
 
-## The haze is lighter in colour, never thinner: items lie under it, unlit creatures are not drawn.
+## D2: painted rooms may be guessed at through the haze; creatures in the dark still are not drawn.
 func test_the_fog_hides_what_it_hid_before() -> void:
 	var seen: Array[Color] = []
-	for number: int in [1, 2, 3]:
+	for number: int in [1, 2, 3, 4]:
 		var forest: AshForest = await _enter(number)
 		var fog: AshFog = forest.get_fog()
 		var haze: Color = fog.get_haze()
-		check(haze.a >= AshFog.HAZE_PLACEHOLDER.a, "floor %d: as thick as before" % number)
+		check(haze.a >= 0.68 and haze.a < 1.0, "floor %d: thick, not a wall" % number)
 		check(haze.get_luminance() > AshFog.HAZE_PLACEHOLDER.get_luminance() * 1.5, "floor %d: lighter ground" % number)
 		for other: Color in seen:
 			check(Vector3(other.r - haze.r, other.g - haze.g, other.b - haze.b).length() > 0.1, "floor %d has its own colour" % number)

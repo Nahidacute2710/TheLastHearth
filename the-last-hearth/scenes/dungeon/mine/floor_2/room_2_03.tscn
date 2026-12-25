@@ -3,10 +3,9 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_mine_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="3_hollow_miner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_thrower.tscn" id="4_hollow_thrower"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ash_bat_flock.tscn" id="5_ash_bat_flock"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="6_chest"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="7_roof_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ash_bat_flock.tscn" id="4_ash_bat_flock"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="5_chest"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/roof_prop.gd" id="6_roof_prop"]
 
 [node name="MineRoom_2-03" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -32,27 +31,24 @@ position = Vector2(200, 188)
 [node name="Miner2" parent="Entities" instance=ExtResource("3_hollow_miner")]
 position = Vector2(424, 252)
 
-[node name="Thrower1" parent="Entities" instance=ExtResource("4_hollow_thrower")]
-position = Vector2(536, 172)
-
-[node name="Bats1" parent="Entities" instance=ExtResource("5_ash_bat_flock")]
-position = Vector2(360, 140)
+[node name="Bats1" parent="Entities" instance=ExtResource("4_ash_bat_flock")]
+position = Vector2(392, 156)
 
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(88, 140)
-script = ExtResource("6_chest")
+script = ExtResource("5_chest")
 grants = PackedStringArray("recipe_moss_tea")
 notes = PackedStringArray("ITEM_RECIPE_MOSS_TEA")
 flag_id = &"chest_2_03_1"
 
 [node name="Trap1_prop" type="Node2D" parent="Entities"]
 position = Vector2(216, 140)
-script = ExtResource("7_roof_prop")
+script = ExtResource("6_roof_prop")
 
 [node name="Trap2_prop" type="Node2D" parent="Entities"]
 position = Vector2(328, 204)
-script = ExtResource("7_roof_prop")
+script = ExtResource("6_roof_prop")
 
 [node name="Trap3_prop" type="Node2D" parent="Entities"]
 position = Vector2(456, 156)
-script = ExtResource("7_roof_prop")
+script = ExtResource("6_roof_prop")

@@ -26,6 +26,8 @@ var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
 var _log: FileAccess = null
+## D2: tests/bot/bot_ledger.gd, loaded at run time because it names the autoloads.
+var _ledger: RefCounted = null
 var _frames: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _limit_frames: int = 0
@@ -105,6 +107,8 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _done:
 		return true
+	if _ledger != null:
+		_ledger.call(&"tick")
 	if args["trial"] == "boss" and (GameState.foreman_defeated or int(bot.get(&"boss_attempts")) >= 8) and SceneRouter.current_level_id == &"tavern":
 		_finish(GameState.foreman_defeated)
 	elif args["forest"] == "1" and args["long"] != "1" and GameState.antler_defeated and SceneRouter.current_level_id == &"tavern":
@@ -123,6 +127,14 @@ func _process(_delta: float) -> bool:
 ## Loading a save (the monitor's daily check, chaos Continue) re-announces the same day: log it once.
 func _on_day_changed(day: int) -> void:
 	if day != _last_day:
+		if _ledger == null:
+			_ledger = (load("res://tests/bot/bot_ledger.gd") as GDScript).new()
+			_ledger.call(&"start")
+		elif _last_day > 0:
+			_ledger.call(&"tick")
+			var closed: Dictionary = _ledger.call(&"close_day")
+			closed["closed"] = _last_day
+			_on_logged(&"ledger", closed)
 		_last_day = day
 		_on_logged(&"day", {"day": day})
 
@@ -237,6 +249,11 @@ func _setup_ruins_trial() -> void:
 func _on_logged(kind: StringName, data: Dictionary) -> void:
 	if kind == &"bonfire":
 		_bonfires += 1
+	if _ledger != null and kind == &"run" and not data["died"] and data["seconds"] > 60.0:
+		_ledger.set(&"trips", int(_ledger.get(&"trips")) + 1)
+	elif _ledger != null and kind == &"hearth":
+		data["trips"] = _ledger.get(&"trips")
+		_ledger.set(&"trips", 0)
 	var entry: Dictionary = {"t": snappedf(_frames / 60.0, 0.01), "play": snappedf(GameState.play_time, 0.1),
 		"day": GameState.day, "gold": GameState.gold, "hearth": GameState.hearth_level, "ev": kind}
 	for key: Variant in data:

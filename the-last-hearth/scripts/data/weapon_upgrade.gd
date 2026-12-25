@@ -8,6 +8,9 @@ extends Resource
 
 @export var gold_cost: int = 50
 @export var coal_cost: int = 10
+## D2 (ECONOMY_V2): the later levels also need something of the area it is meant for.
+@export var material: ItemData = null
+@export var material_count: int = 0
 ## Lowest Hearth Flame level that allows this upgrade.
 @export var min_hearth_level: int = 3
 ## Short text of what this level gives (forge panel).

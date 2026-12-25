@@ -1,54 +1,93 @@
 class_name ElderRoot
 extends HollowRoot
-## Mini-boss of Ash Forest floor 2, room R2-10 (C5.2, redesign/BOSSES.md §4.2): the Elder Root, a
-## rooted giant. Like a Hollow Root it marks a circle under Maren and bursts there; its own move is
-## the chasing root line (RootLine: bursts that run along the ground after her, every spot marked
-## first; the Elder glints before it). Loop: `child_count` heart roots stand around the room; every
-## `special_interval` one of them lights up for `window_time`, joined to the Elder by a beam of light
-## ("STRIKE THE HEART!"). A hit on the lit heart pulls every root back: stunned `success_stun`,
-## no armor, roots gone. Missed → the heart flares and two root lines come at once.
-## Phase 2 at MiniBossData.phase2_ratio: roars, its lines come in pairs (fanned), hearts glow for a
-## shorter time, and some lines are feints (it creaks and rears, no glint, no line; then a real one).
+## Mini-boss of the Sap Marsh, room R3-10 (D2, COMBAT_V2.md §8.6): the Elder Root, rooted, with
+## somebody inside. Linnet the forest warden sat down here; the roots took the hollow place she left.
+## Three heart roots stand round the room and feed it. One glows at a time: strike it and every root
+## lets go for a breath, worth less each time (HabitMemory "heart"); miss it and two lines come.
+## Moves: three bursts under her feet · two crossing root lines · the chasing line · whip · cage ·
+## wall of roots with one gap · sap · grab (violet) · fake creak. Phase 2: the floor is a chessboard,
+## then the other squares. Phase 3: the walls close in, one door left open.
+## It falls: the roots open, Linnet is free and her name goes on the wall.
 
 signal heart_struck
 ## Every lit heart ends struck (true) or missed (false).
 signal heart_ended(struck: bool)
 
-const LINE_FAN: float = 0.35
-const HEART_OFFSETS: Array[Vector2] = [Vector2(-112, -44), Vector2(112, -44), Vector2(0, 76)]
-const PHASE2_WINDOW: float = 0.8
+const HEART_OFFSETS: Array[Vector2] = [Vector2(-132, -30), Vector2(132, -30), Vector2(0, 84)]
+const HEART_CRACK: float = 85.0
+const HEART_STUN: float = 1.5
+const PHASE2_WINDOW: float = 0.85
 const PROMPT_COLOR: Color = Color(1.0, 0.8, 0.35)
 const HINT_FLAG: StringName = &"hint_elder_heart"
-enum Move { ERUPT, LINE }
+const PRISONER: StringName = &"linnet"
+const PRISONER_ART: String = "res://assets/characters/workers/chr_worker_linnet_v2_frames.tres"
+const PRISONER_AT: Vector2 = Vector2(0, -50)
+const FAR: float = 280.0
+const COURT: Vector2 = Vector2(176, 82)
+const FAST: float = 0.86
+const SQUARE: float = 44.0
+const WALL_STEP: float = 38.0
 
 var rage: MiniBossRage = null
 var hearts: Array = []
-var move: Move = Move.ERUPT
 
 var _md: MiniBossData = null
 var _lines: Array = []
 var _heart_left: float = 0.0
 var _heart_index: int = -1
 var _window_left: float = 0.0
-var _line_left: float = 0.0
-var _feint_follow: bool = false
 var _room_ready: bool = false
-var _windup_now: float = 1.0
 var _prompt: WorldText = null
+var _beat: float = 0.0
+var _beats: int = 0
+var _freed_now: bool = false
 
 
 func _ready() -> void:
-	super._ready()
 	_md = data as MiniBossData
+	super._ready()
 	if _md == null:
 		push_error("ElderRoot needs MiniBossData.")
 		return
-	glint = AttackGlint.new()
-	glint.position = Vector2(0.0, -26.0)
-	add_child(glint)
+	glint.position = Vector2(0.0, -40.0)
+	moves.breath = 0.55
 	_heart_left = _md.special_interval * 0.5
-	_line_left = 1.5
-	rage = MiniBossRage.new(self, _md.phase2_ratio)
+	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
+	rage.started.connect(_on_phase)
+
+
+func _on_phase() -> void:
+	moves.tempo = FAST
+	moves.queue(&"chessboard" if rage.phase == 2 else &"squeeze")
+
+
+func _has_moves() -> bool:
+	return true
+
+
+func _make_moves() -> Array[EnemyMove]:
+	return [
+		EnemyMove.make(&"burst", 0.45, 1.5, 0.7).near(0.0, FAR).weighs(2.6, 1.5, 1).strikes(_first_beat).runs(_bursts.bind(0.42, 3)),
+		EnemyMove.make(&"root_line", 0.7, 0.1, 1.2).near(40.0, FAR).weighs(2.2, 2.5, 1).aims(0.0).begins(_cross_lines),
+		EnemyMove.make(&"chase_line", 0.7, 0.1, 1.2).near(60.0, FAR).weighs(1.8, 4.0, 1).blind().strikes(func() -> void: _send_lines(2 if rage.is_raging() else 1)),
+		EnemyMove.make(&"whip", 0.68, 0.16, 0.85).near(0.0, 70.0).arc(72.0, 80.0).hurts(1, 260.0).weighs(4.0, 1.4).sounds(&"whip_windup").strikes(_whip),
+		EnemyMove.make(&"cage", 0.5, 0.1, 1.2).near(34.0, FAR).weighs(1.5, 6.0, 1) \
+				.when(func(read: MarenRead) -> float: return 2.5 if read.eating or read.just_dodged else 1.0).strikes(_cage),
+		EnemyMove.make(&"wall", 0.6, 1.0, 1.0).near(40.0, FAR).weighs(1.8, 7.0, 1).blind().strikes(_wall),
+		EnemyMove.make(&"spit_sap", 0.55, 0.05, 0.7).near(50.0, FAR).weighs(1.3, 6.0, 1).blind().sounds(&"wisp_spit").strikes(_spit_two),
+		EnemyMove.make(&"grab", 0.95, 0.16, 1.1).near(0.0, 62.0).circle(56.0).hurts(1, 300.0).weighs(1.0, 6.0, 1).unblockable() \
+				.when(func(read: MarenRead) -> float: return 5.0 if read.guarding > 0.6 else 1.0).strikes(_grab),
+		EnemyMove.make(&"fake_creak", 0.5, 0.0, 0.3).near(0.0, 80.0).arc(72.0, 80.0).weighs(0.7, 7.0, 1).fake() \
+				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 0.7),
+		EnemyMove.make(&"chessboard", 0.7, 3.2, 1.5).near(0.0, FAR).weighs(1.8, 14.0, 1).blind().sounds(&"boss_warning") \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 2 else 0.0).strikes(_first_beat).runs(_chessboard),
+		EnemyMove.make(&"squeeze", 0.8, 4.2, 1.6).near(0.0, FAR).weighs(1.8, 18.0, 1).blind().sounds(&"boss_warning") \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0).strikes(_first_beat).runs(_squeeze),
+	]
+
+
+func get_move() -> StringName:
+	return moves.current.id if moves.current != null else &""
 
 
 func is_feinting() -> bool:
@@ -85,68 +124,103 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _room_ready and state != State.IDLE and is_inside_tree():
 		_setup_hearts()
-	if _room_ready and state != State.DEAD and state != State.IDLE:
+	if _room_ready and state != State.DEAD and state != State.IDLE and not is_shattered():
 		_tick_hearts(delta)
-		_line_left = maxf(_line_left - delta, 0.0)
 	super._physics_process(delta)
+	queue_redraw()
 
 
-func _process_chase(_delta: float) -> void:
-	velocity = Vector2.ZERO
-	if target == null or not is_instance_valid(target):
+# --- moves -----------------------------------------------------------------------------------------
+
+func _first_beat() -> void:
+	_beat = 0.0
+	_beats = 0
+
+
+func _her() -> Vector2:
+	return target.global_position if target != null and is_instance_valid(target) else global_position
+
+
+## `count` bursts, each where she stands then: keep walking.
+func _bursts(delta: float, every: float, count: int) -> void:
+	_beat -= delta
+	if _beat > 0.0 or _beats >= count:
 		return
-	var distance: float = global_position.distance_to(target.global_position)
-	if _line_left <= 0.0 and can_see_target(data.detection_radius):
-		_start_line()
-	elif distance <= data.attack_range and can_see_target(data.attack_range):
-		move = Move.ERUPT
-		_feint = false
-		_windup_now = data.windup_time
-		_start_attack_from_chase()
+	_beat = every
+	_beats += 1
+	RootBurst.at(self, _her(), 24.0, 0.72, 1)
 
 
-func _start_line() -> void:
-	move = Move.LINE
-	_line_left = _md.special_interval * 0.55
-	_feint = not _feint_follow and rage.is_raging() and randf() < _md.feint_chance
-	_windup_now = _md.follow_windup if _feint_follow else _md.special_windup
-	_feint_follow = false
-	_change_state(State.WINDUP)
-	if not _feint:
-		EventBus.sfx_requested.emit(data.windup_sfx)
+func _cross_lines() -> void:
+	var her: Vector2 = _her()
+	for turn: float in ([-0.55, 0.55] if not rage.is_raging() else [-0.8, 0.0, 0.8]):
+		var lane: LaneStrike = LaneStrike.across(self, her, moves.aim.rotated(turn), 300.0, moves.windup_time() + 0.12 * absf(turn), &"root")
+		lane.sound = &"root_burst"
 
 
-func _current_windup() -> float:
-	return _windup_now
+func _whip() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"whip_snap")
 
 
-func _process_attack(delta: float) -> void:
-	if move == Move.LINE and state == State.WINDUP:
-		velocity = Vector2.ZERO
-		if _state_time < _windup_now:
-			return
-		if _feint:
-			_feint = false
-			_feint_follow = true
-			_line_left = _md.feint_pause
-			_change_state(State.RECOVER)
-			return
-		_send_lines(2 if rage.is_raging() else 1)
-		_change_state(State.RECOVER)
+func _spit_two() -> void:
+	for i: int in 2:
+		SapGlob.spit(self, global_position + Vector2(0, -40), _her() + Vector2.from_angle(randf() * TAU) * 34.0 * i, SAP_RADIUS)
+
+
+## A fence of roots across the clearing, one gap in it, then the same fence one step further.
+func _wall() -> void:
+	var upright: bool = randf() < 0.5
+	var along: Vector2 = Vector2.DOWN if upright else Vector2.RIGHT
+	var step: Vector2 = Vector2.RIGHT if upright else Vector2.DOWN
+	var her: Vector2 = _her()
+	var side: float = 1.0 if randf() < 0.5 else -1.0
+	for i: int in 3:
+		var middle: Vector2 = her + step * side * WALL_STEP * (i - 1)
+		var lane: LaneStrike = LaneStrike.across(self, middle, along, 190.0 if upright else 340.0, 0.8 + 0.4 * i, &"root")
+		lane.half_width = 10.0
+		lane.sound = &"root_burst"
+
+
+func _grab() -> void:
+	moves.land_shape()
+	EventBus.sfx_requested.emit(&"root_burst")
+	for i: int in 8:
+		SkillFx.rocks(get_parent(), global_position + Vector2.from_angle(TAU * i / 8.0) * 44.0, 1)
+
+
+## Black squares, then white ones, then black again.
+func _chessboard(delta: float) -> void:
+	_beat -= delta
+	if _beat > 0.0 or _beats >= 3:
 		return
-	if move == Move.LINE and state == State.RECOVER:
-		velocity = Vector2.ZERO
-		if _state_time >= data.attack_recover_time * 0.6:
-			move = Move.ERUPT
-			_change_state(State.CHASE)
+	_beat = 1.05
+	var odd: int = _beats % 2
+	_beats += 1
+	for x: int in range(-4, 5):
+		for y: int in range(-2, 3):
+			if absi(x + y) % 2 == odd and not (x == 0 and y == 0):
+				RootBurst.at(self, home_position + Vector2(x, y) * SQUARE, 21.0, 0.85, 1)
+
+
+## Rings of roots, outside in; the open door moves on by one each time.
+func _squeeze(delta: float) -> void:
+	_beat -= delta
+	if _beat > 0.0 or _beats >= 4:
 		return
-	super._process_attack(delta)
+	_beat = 0.95
+	var door: float = _her().angle_to_point(global_position) + PI
+	var reach: Vector2 = COURT * (1.0 - 0.2 * _beats)
+	_beats += 1
+	var count: int = 18 - 3 * _beats
+	for i: int in count:
+		var angle: float = TAU * i / count
+		if absf(angle_difference(angle, door + 0.8)) > 0.42:
+			RootBurst.at(self, home_position + Vector2.from_angle(angle) * reach, 22.0, 0.95, 1)
 
 
 func _send_lines(count: int) -> void:
-	if target == null or not is_instance_valid(target):
-		return
-	var toward: Vector2 = global_position.direction_to(target.global_position)
+	var toward: Vector2 = global_position.direction_to(_her())
 	if toward == Vector2.ZERO:
 		toward = Vector2.DOWN
 	for i: int in count:
@@ -154,19 +228,13 @@ func _send_lines(count: int) -> void:
 		line.target = target
 		line.attacker = self
 		line.damage = _md.special_damage
-		line.direction = toward.rotated((float(i) - float(count - 1) * 0.5) * LINE_FAN * 2.0)
+		line.direction = toward.rotated((float(i) - float(count - 1) * 0.5) * 0.7)
 		get_parent().add_child(line)
 		line.global_position = global_position + line.direction * 16.0
 		_lines.append(line)
 
 
-func _cancel_attack() -> void:
-	super._cancel_attack()
-	if move == Move.LINE:
-		move = Move.ERUPT
-
-
-# --- heart loop ------------------------------------------------------------------------------------
+# --- the hearts ------------------------------------------------------------------------------------
 
 func _setup_hearts() -> void:
 	_room_ready = true
@@ -200,7 +268,7 @@ func _light_next_heart() -> void:
 	_window_left = _md.window_time * (PHASE2_WINDOW if rage.is_raging() else 1.0)
 	EventBus.sfx_requested.emit(&"heart_glow")
 	_prompt = WorldText.over(list[_heart_index], tr(&"ELDER_HEART_PROMPT"), PROMPT_COLOR, _window_left, true)
-	_hint_once()
+	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_HEART")
 
 
 func _on_heart_struck() -> void:
@@ -211,9 +279,14 @@ func _on_heart_struck() -> void:
 	EventBus.sfx_requested.emit(&"root_retreat")
 	for line: RootLine in get_lines():
 		line.stop()
+	if state == State.DEAD or is_shattered():
+		return
 	_cancel_attack()
-	stun(_md.success_stun, true)
-	_armor_broken_left = maxf(_armor_broken_left, _md.success_stun)
+	var worth: float = crack.habits.factor(&"heart") if crack != null else 1.0
+	if crack != null and crack.add(HEART_CRACK, &"heart"):
+		return
+	if worth > 0.0 and not is_shattered():
+		stun(HEART_STUN * worth, true)
 
 
 func _heart_missed() -> void:
@@ -233,8 +306,57 @@ func _clear_prompt() -> void:
 	_prompt = null
 
 
-func _hint_once() -> void:
-	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_HEART")
+# --- the one inside --------------------------------------------------------------------------------
+
+func _is_prisoner_saved() -> bool:
+	return WorkerDb.is_saved(PRISONER)
+
+
+func _prisoner_picture() -> Texture2D:
+	var frames: SpriteFrames = load(PRISONER_ART) as SpriteFrames
+	var pose: StringName = &"idle_down" if frames.has_animation(&"idle_down") else frames.get_animation_names()[0]
+	return frames.get_frame_texture(pose, 0)
+
+
+## Held up in the roots, breathing when they let go. Only until she is free.
+func _draw() -> void:
+	if state == State.DEAD or not ArtStyle.is_v2() or _is_prisoner_saved():
+		return
+	var picture: Texture2D = _prisoner_picture()
+	var easy: float = 1.0 if state == State.STUNNED or is_shattered() else 0.35 + 0.15 * sin(Time.get_ticks_msec() * 0.0016)
+	var tone: Color = Color(0.45, 0.55, 0.72).lerp(Color(1.1, 0.95, 0.75), easy)
+	draw_texture(picture, PRISONER_AT - Vector2(picture.get_width() * 0.5, picture.get_height() * 0.5 - 6.0), Color(tone, 0.92))
+
+
+## Its end: the roots let go one after another and sink; she is left standing where they were.
+func _fall() -> void:
+	var parent: Node = get_parent()
+	var at: Vector2 = global_position
+	_sprite.modulate = Color.WHITE
+	EventBus.sfx_requested.emit(&"root_retreat")
+	var tween: Tween = create_tween()
+	for i: int in 5:
+		tween.tween_callback(func() -> void:
+			EventBus.sfx_requested.emit(&"root_creak")
+			SkillFx.rocks(parent, at + Vector2(-32 + i * 16, 2), 4)
+			SkillFx.smoke(parent, at + Vector2(-32 + i * 16, 0), 9.0))
+		tween.tween_property(_sprite, "scale:y", _sprite.scale.y * (0.84 - i * 0.16), 0.34)
+	tween.tween_callback(func() -> void:
+		if _freed_now:
+			_let_her_go(parent, at)
+		_death_fx())
+	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), 0.6)
+	tween.tween_callback(queue_free)
+
+
+func _let_her_go(parent: Node, at: Vector2) -> void:
+	var soul: FreedSoul = FreedSoul.stand(parent, _prisoner_picture(), at + Vector2(0, 4))
+	soul.z_index = Vfx.Z_WARNING
+	var who: WorkerData = WorkerDb.get_worker(PRISONER)
+	EventBus.toast_requested.emit(tr(&"TOAST_WORKER_SAVED") % tr(who.name_key))
+	WorldText.over(soul, tr(who.memory_key), Color(1.0, 0.93, 0.78), 2.6)
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.autosave_requested.emit()
 
 
 func _on_died() -> void:
@@ -244,4 +366,8 @@ func _on_died() -> void:
 	for heart: HeartRoot in get_hearts():
 		heart.queue_free()
 	hearts.clear()
+	# Saved at once, whatever Maren does while the roots are still sinking.
+	_freed_now = not _is_prisoner_saved()
+	if _freed_now:
+		GameState.world.set_flag(WorkerDb.get_worker(PRISONER).saved_flag())
 	super._on_died()

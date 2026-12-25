@@ -1,7 +1,8 @@
 class_name DoorShutter
 extends StaticBody2D
 ## D1: the grate that falls into a doorway while a fight goes on (RoomLock). Iron bars on a timber
-## head; drops from above with dust, goes back up when the room is quiet.
+## head; drops from above with dust, goes back up when the room is quiet. D2: in the forest it is
+## roots that grow out of the ground instead.
 
 const WIDTH: float = 64.0
 const DEPTH: float = 14.0
@@ -13,9 +14,13 @@ const IRON_LIGHT: Color = Color("9aa3ad")
 const IRON_DARK: Color = Color("262a36")
 const ART: String = "res://assets/environments/mine/env_door_shutter.png"
 const ART_SIDE: String = "res://assets/environments/mine/env_door_shutter_side.png"
+const ROOT_ART: String = "res://assets/environments/forest/env_root_shutter.png"
+const ROOT_ART_SIDE: String = "res://assets/environments/forest/env_root_shutter_side.png"
 const WOOD: Color = Color("5a3626")
 const WOOD_LIGHT: Color = Color("8a5a3c")
 
+## Roots instead of a grate (the Ash Forest).
+var roots: bool = false
 ## Direction through the doorway.
 var along: Vector2i = Vector2i.RIGHT
 
@@ -48,7 +53,7 @@ func _process(delta: float) -> void:
 	_down = move_toward(_down, 0.0 if _opening else 1.0, delta / (RISE_TIME if _opening else FALL_TIME))
 	if not _opening and _down >= 1.0 and not _landed:
 		_landed = true
-		EventBus.sfx_requested.emit(&"beetle_crash")
+		EventBus.sfx_requested.emit(&"wood_break" if roots else &"beetle_crash")
 		if Vfx.enabled():
 			for i: int in 4:
 				var side: float = (i - 1.5) * WIDTH / 4.0
@@ -61,7 +66,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var drop: float = (1.0 - _down) * TALL
 	var side: bool = along.x != 0
-	var art: Texture2D = ArtStyle.texture(ART_SIDE if side else ART)
+	var art: Texture2D = ArtStyle.texture((ROOT_ART_SIDE if side else ROOT_ART) if roots else (ART_SIDE if side else ART))
+	if art != null and roots:
+		_draw_roots(art, side)
+		return
 	if art != null:
 		# Coming down it shows its lower part first, as out of a slot in the lintel.
 		var shown: float = art.get_height() * clampf(_down, 0.05, 1.0)
@@ -84,6 +92,13 @@ func _draw() -> void:
 				draw_rect(Rect2(-WIDTH * 0.5, y + 2.0 - drop, WIDTH, 1), IRON_DARK)
 		draw_rect(Rect2(-WIDTH * 0.5 - 2.0, -TALL - 2.0, WIDTH + 4.0, 7), WOOD)
 		draw_rect(Rect2(-WIDTH * 0.5 - 2.0, -TALL - 2.0, WIDTH + 4.0, 1), WOOD_LIGHT)
+
+
+## Roots come up out of the ground: their tips first.
+func _draw_roots(art: Texture2D, side: bool) -> void:
+	var shown: float = art.get_height() * clampf(_down, 0.05, 1.0)
+	var foot: float = WIDTH * 0.5 + 6.0 if side else 8.0
+	draw_texture_rect_region(art, Rect2(-art.get_width() * 0.5, foot - shown, art.get_width(), shown), Rect2(0, 0, art.get_width(), shown))
 
 
 ## One bar standing on `foot`, `tall` px, still `drop` px in the ceiling.

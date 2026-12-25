@@ -1,3 +1,4 @@
+class_name Customer
 extends Node2D
 ## A customer who visits once per day and waits (forever) for one dish from the tavern stash.
 ## Whether today's visit is done is stored in GameState, so it survives level reloads.
@@ -186,7 +187,7 @@ func _serve(dish: ItemData, price: int, points: int, quick: bool = false, staff:
 		return false
 	GameState.add_gold(price)
 	EventBus.sfx_requested.emit(&"coin")
-	GameState.mark_customer_served(get_visit_id())
+	GameState.mark_customer_served(get_visit_id(), dish == data.wanted_item)
 	if staff != null:
 		EventBus.toast_requested.emit(tr(&"TOAST_STAFF_SERVED") % [tr(staff.name_key), tr(dish.name_key), tr(data.name_key), price])
 	elif quick:
@@ -196,7 +197,19 @@ func _serve(dish: ItemData, price: int, points: int, quick: bool = false, staff:
 	GameState.add_affinity(data, points)
 	GameState.check_in_lodger(data)
 	_refresh()
+	_tip_full_table()
 	return true
+
+
+## D2: the room is empty again and nobody had to make do: the guests tip together.
+func _tip_full_table() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"tavern_customers"):
+		var customer: Customer = node as Customer
+		if customer.is_present():
+			return
+	var tip: int = GameState.pay_full_table()
+	if tip > 0:
+		EventBus.toast_requested.emit(tr(&"TOAST_FULL_TABLE") % tip)
 
 
 func _on_day_changed(_day: int) -> void:

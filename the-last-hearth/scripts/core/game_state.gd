@@ -81,6 +81,9 @@ const UPGRADE_MAX_LEVEL: StringName = &"max_level"
 const UPGRADE_NEED_HEARTH: StringName = &"need_hearth"
 const UPGRADE_NEED_GOLD: StringName = &"need_gold"
 const UPGRADE_NEED_EMBER: StringName = &"need_ember"
+const UPGRADE_NEED_MATERIAL: StringName = &"need_material"
+## D2 (ECONOMY_V2): gold per guest when everybody of the day got the very dish they asked for.
+const FULL_TABLE_GOLD: int = 6
 ## C4.1: forging a new weapon from its blueprint (get_craft_block).
 const CRAFT_OK: StringName = &""
 const CRAFT_OWNED: StringName = &"owned"
@@ -251,8 +254,14 @@ func is_customer_served_today(customer_id: StringName) -> bool:
 	return customer_served_day.get(customer_id, 0) >= day
 
 
-func mark_customer_served(customer_id: StringName) -> void:
+## Somebody had to take another dish today: no full-table tip (not saved; a reload forgives it).
+var _other_dish_day: int = 0
+
+
+func mark_customer_served(customer_id: StringName, right_dish: bool = true) -> void:
 	customer_served_day[customer_id] = day
+	if not right_dish:
+		_other_dish_day = day
 	EventBus.autosave_requested.emit()
 
 
@@ -446,6 +455,8 @@ func get_upgrade_block(weapon: WeaponData) -> StringName:
 		return UPGRADE_NEED_GOLD
 	if stash.count_of(HEARTH_TABLE.cost_item) < next.coal_cost:
 		return UPGRADE_NEED_EMBER
+	if next.material != null and stash.count_of(next.material) < next.material_count:
+		return UPGRADE_NEED_MATERIAL
 	return UPGRADE_OK
 
 
@@ -460,6 +471,8 @@ func upgrade_weapon(weapon: WeaponData, free: bool = false) -> bool:
 		if get_upgrade_block(weapon) != UPGRADE_OK:
 			return false
 		stash.remove(HEARTH_TABLE.cost_item, next.coal_cost)
+		if next.material != null:
+			stash.remove(next.material, next.material_count)
 		add_gold(-get_upgrade_gold_cost(next))
 	weapon_levels[weapon.id] = get_weapon_level(weapon.id) + 1
 	EventBus.weapon_upgraded.emit(weapon, weapon_levels[weapon.id])
@@ -910,6 +923,15 @@ func get_dodge_distance_factor() -> float:
 	return HEARTH_TABLE.dodge_distance_factor(hearth_level)
 
 
+## The last guest of the day is served: everybody got their own dish, so they leave a tip together.
+func pay_full_table() -> int:
+	var guests: int = customer_served_day.values().count(day)
+	if guests < 2 or _other_dish_day == day:
+		return 0
+	add_gold(guests * FULL_TABLE_GOLD)
+	return guests * FULL_TABLE_GOLD
+
+
 func add_gold(amount: int) -> void:
 	gold = maxi(gold + amount, 0)
 	EventBus.gold_changed.emit(gold)
@@ -1002,6 +1024,7 @@ func _clear_session() -> void:
 	day = 1
 	gold = 0
 	customer_served_day.clear()
+	_other_dish_day = 0
 	max_health_buff = 0
 	food_buff = null
 	bonfire_warmth = false

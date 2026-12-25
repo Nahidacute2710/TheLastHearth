@@ -191,7 +191,9 @@ func _refresh() -> void:
 		_cost_labels[i].visible = next != null
 		if next != null:
 			_cost_labels[i].text = tr(&"FORGE_COST") % [GameState.get_upgrade_gold_cost(next), next.coal_cost, tr(coal.name_key), coal_have]
-			var short: bool = block == GameState.UPGRADE_NEED_GOLD or block == GameState.UPGRADE_NEED_EMBER
+			if next.material != null:
+				_cost_labels[i].text += tr(&"FORGE_COST_WOOD") % [next.material_count, tr(next.material.name_key), GameState.stash.count_of(next.material)]
+			var short: bool = block in [GameState.UPGRADE_NEED_GOLD, GameState.UPGRADE_NEED_EMBER, GameState.UPGRADE_NEED_MATERIAL]
 			_cost_labels[i].modulate = SHORT_COLOR if short else Color.WHITE
 		var button: Button = _buttons[i]
 		button.disabled = block != GameState.UPGRADE_OK
@@ -286,6 +288,8 @@ func _button_text(block: StringName, next: WeaponUpgrade) -> String:
 			return tr(&"FORGE_NEED_HEARTH") % next.min_hearth_level
 		GameState.UPGRADE_NEED_GOLD:
 			return tr(&"FORGE_NEED_GOLD")
+		GameState.UPGRADE_NEED_MATERIAL:
+			return tr(&"FORGE_NEED_MATERIAL")
 		GameState.UPGRADE_NEED_EMBER:
 			return tr(&"FORGE_NEED_EMBER")
 	return tr(&"FORGE_BUTTON")

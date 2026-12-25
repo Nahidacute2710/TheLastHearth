@@ -82,7 +82,7 @@ func _fill() -> void:
 	for child: Node in _names.get_children():
 		_names.remove_child(child)
 		child.queue_free()
-	for worker: WorkerData in WorkerDb.all():
+	for worker: WorkerData in WorkerDb.on_the_wall():
 		var saved: bool = WorkerDb.is_saved(worker.id)
 		var state: String = tr(StringName("NAME_WALL_%s" % String(worker.id).to_upper())) if saved else tr(&"NAME_WALL_MISSING")
 		_names.add_child(_label("%s — %s" % [tr(worker.name_key), state], Color(1.0, 0.8, 0.42) if saved else Color(0.6, 0.66, 0.74)))

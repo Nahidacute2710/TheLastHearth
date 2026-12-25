@@ -29,22 +29,16 @@ tile_set = ExtResource("2_mine_placeholder_tileset")
 [node name="Vein1" parent="Entities" instance=ExtResource("3_ore_vein")]
 position = Vector2(280, 108)
 
-[node name="Vein2" parent="Entities" instance=ExtResource("3_ore_vein")]
-position = Vector2(568, 108)
-
 [node name="Beetle1" parent="Entities" instance=ExtResource("4_coal_beetle")]
 position = Vector2(424, 172)
 
 [node name="Miner1" parent="Entities" instance=ExtResource("5_hollow_miner")]
-position = Vector2(328, 252)
-
-[node name="Miner2" parent="Entities" instance=ExtResource("5_hollow_miner")]
-position = Vector2(488, 204)
+position = Vector2(344, 252)
 
 [node name="Trap1_pool" type="Node2D" parent="Entities"]
 position = Vector2(168, 220)
 script = ExtResource("6_shallow_pool")
-extent = Vector2(72, 28)
+extent = Vector2(56, 22)
 
 [node name="Trap2_prop" type="Node2D" parent="Entities"]
 position = Vector2(376, 124)

@@ -36,6 +36,8 @@ const UNSTICK_TIME: float = 0.4
 const REPATH_TIME: float = 0.5
 const ENGAGE_RANGE: float = 120.0
 
+## Mushrooms (bag and store together) under which floor 1 is worth a walk.
+const LARDER_LOW: int = 5
 const CAUTION_AFTER: int = 2
 
 var style_name: StringName = &"normal"
@@ -926,7 +928,7 @@ func _cart_goal(puzzle: CartPuzzle) -> Dictionary:
 ## When the floor is done: down the stairs (the demo stairs only with the Iron Key, until the demo
 ## end), or from floor 1 the cage lift to the deepest station switched on.
 func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dictionary:
-	if _death_streak >= CAUTION_AFTER and level.floor_number == 1:
+	if level.floor_number == 1 and (_death_streak >= CAUTION_AFTER or _larder_low()):
 		return {}
 	for node: Node in level.find_children("*", "", true, false):
 		if node is LiftStation and (node as LiftStation).floor_number == 1 and LiftStation.deepest_station() > 1:
@@ -951,6 +953,12 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 			goal["at"] = stairs.global_position + Vector2(0, 4)
 			return goal
 	return {}
+
+
+## D2: nothing left to cook with. Mushrooms grow on floor 1: pick those first, like anyone would.
+func _larder_low() -> bool:
+	var mushroom: ItemData = load("res://data/items/cave_mushroom.tres")
+	return GameState.bag.count_of(mushroom) + GameState.stash.count_of(mushroom) < LARDER_LOW
 
 
 ## A mini-boss fighting Maren close by (its room's spawn reports the fight).

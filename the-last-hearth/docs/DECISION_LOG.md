@@ -497,3 +497,8 @@
 | 2026-12-25 | D2 | Quái mới: Người Đốt Rừng Rỗng (lính nhà Vael). | Khớp Lệnh Đốt Rừng; rừng cần thêm người để thắp lại. |
 | 2026-12-25 | D2 | Gốc Rễ Rỗng đổi tên thành Gốc Rễ Tro. | Không phải người thì không gọi là Rỗng (STORY_AUDIT_D1). |
 | 2026-12-25 | D2 | Ba người giữ rừng: Runa, Osk, Linnet. | Theo khuôn 5 thợ ở Mỏ. |
+| 2026-12-25 | D2.D 🧪 | Giá lửa cấp 4–8: 220+15, 320+23, 400+30+20 gỗ, 460+36+35, 560+46+45. Bớt vỉa than, rèn cần nguyên liệu, khách no đủ bàn trả thêm, mini-boss rơi vàng lần đầu. | Đo được thứ thừa là than (gấp 3 lần giá ở lửa 2), thứ thiếu là vàng (24 sáng chỉ thiếu vàng). Bảng ở ECONOMY_V2 mục 5. |
+| 2026-12-25 | D2.D | Bot thiếu nấm thì xuống tầng 1 hái chứ không đi thang máy. | Kho cạn nấm thì quán không có khách, ván mắc kẹt; người chơi thật sẽ quay về tầng 1. |
+| 2026-12-25 | D2.E | Rừng 4 tầng: phòng và đồ của tầng 2–3 cũ chuyển sang tầng 3–4; cờ lửa trại trong save cũ được dời theo, chạy một lần. | Không khóa cứng save cũ. |
+| 2026-12-25 | D2.E 🧪 | Máu trùm rừng: Sói Đầu Đàn 260, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 340, Mẹ Đốm Tro 260, Lão Gạc 740. | Bot kiểu thường để đạt 60–90 giây và 2,5–4 phút. |
+| 2026-12-25 | D2.E | Mẹ Đốm Tro dịu lại khi 6 đốm con ngủ trong đèn; phần thưởng như khi đánh bại. | STORY_AUDIT_D1: đèn dỗ được Đốm Tro; hai lối giải phải đáng như nhau. |

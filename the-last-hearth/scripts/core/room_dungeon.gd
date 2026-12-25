@@ -167,6 +167,7 @@ func build(seed_value: int) -> void:
 			"lights": room.lights,
 			"solids": room.solids,
 			"landmark": room.landmark,
+			"bridges": room.bridges,
 		})
 		rooms[i]["inner"] = _inner_rect(room, rooms[i]["rect"] as Rect2)
 		_copy_tiles(room.get_floor(), _floor, origin)

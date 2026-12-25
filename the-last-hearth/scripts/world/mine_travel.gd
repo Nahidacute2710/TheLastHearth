@@ -5,6 +5,8 @@ extends RefCounted
 ## scenes (load cycle).
 
 const FLOOR_COUNT: int = 3
+## D2: the Ash Forest has four.
+const FOREST_FLOORS: int = 4
 
 ## Floor of the next mine built (0 = floor 1). Set by stairs, lifts, tests and debug keys.
 static var next_floor: int = 0

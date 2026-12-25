@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorkerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/customers/worker_linnet.tres" id="4_guest"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/workers/chr_worker_linnet_v2_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/dialogue/worker_linnet_thanks.tres" id="6_thanks"]
+[ext_resource type="Resource" path="res://data/items/tree_sap.tres" id="7_gift"]
+
+[resource]
+script = ExtResource("1_script")
+area = &"forest"
+id = &"linnet"
+name_key = &"WORKER_LINNET_NAME"
+floor_number = 3
+room_id = &"R3-10"
+guest = ExtResource("4_guest")
+guest_frames = ExtResource("5_frames")
+max_health = 10
+crack_capacity = 70.0
+speed_factor = 1.0
+memory_key = &"WORKER_LINNET_MEMORY"
+thanks = ExtResource("6_thanks")
+gift_item = ExtResource("7_gift")
+gift_count = 4

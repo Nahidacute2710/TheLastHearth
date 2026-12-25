@@ -7,6 +7,7 @@ const LIFE: float = 1.7
 const RISE: float = 20.0
 const WARM: Color = Color(1.35, 0.98, 0.62)
 
+var _life: float = LIFE
 var _age: float = 0.0
 var _from: Vector2 = Vector2.ZERO
 
@@ -20,6 +21,19 @@ static func spawn(parent: Node, enemy: Enemy) -> FreedSoul:
 	parent.add_child(soul)
 	soul.global_position = enemy.global_position
 	soul._from = soul.global_position
+	soul.reset_physics_interpolation()
+	return soul
+
+
+## Somebody who was held inside a creature: her own picture, not the creature's.
+static func stand(parent: Node, picture: Texture2D, at: Vector2) -> FreedSoul:
+	var soul: FreedSoul = FreedSoul.new()
+	soul.texture = picture
+	soul.offset = Vector2(0, -18)
+	parent.add_child(soul)
+	soul.global_position = at
+	soul._from = at
+	soul._life = LIFE * 1.7
 	soul.reset_physics_interpolation()
 	return soul
 
@@ -40,9 +54,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	if _age >= LIFE:
+	if _age >= _life:
 		queue_free()
 		return
-	var t: float = _age / LIFE
+	var t: float = _age / _life
 	global_position = _from + Vector2(sin(_age * 3.0) * 1.5, -RISE * ease(t, 0.6))
 	modulate.a = clampf(1.3 * (1.0 - t), 0.0, 0.9)

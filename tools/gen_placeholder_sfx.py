@@ -188,6 +188,17 @@ def thrower_aim(rng):
     return lowpass(out, 0.25)
 
 
+def burner_torch(rng):
+    # D2: a torch torn up through the air, flame flapping: the Hollow Burner swings.
+    length = 0.55
+    out = []
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        flap = 0.45 + 0.55 * abs(math.sin(2 * math.pi * (7 + 9 * t / length) * t))
+        out.append((noise(rng) * 0.7 + 0.3 * math.sin(2 * math.pi * 95 * t)) * flap * envelope(t, length, 0.12, 0.12) * 0.75)
+    return lowpass(out, 0.16)
+
+
 def rock_throw(rng):
     # L2: short low whoosh of a thrown stone.
     length = 0.18
@@ -1148,6 +1159,7 @@ SOUNDS = {
     "hearth_kindle": hearth_kindle,
     "bat_screech": bat_screech,
     "thrower_aim": thrower_aim,
+    "burner_torch": burner_torch,
     "rock_throw": rock_throw,
     "beetle_windup": beetle_windup,
     "beetle_crash": beetle_crash,

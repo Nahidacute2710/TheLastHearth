@@ -9,6 +9,8 @@ const DAMAGE: int = 1
 const REGROW: float = 18.0
 const EMPTY: Color = Color("3b3440")
 const GAS: Color = Color("b6c94f")
+## D2: a puffball full of spores.
+const SPORE: Color = Color("d8c08a")
 
 ## Read by the bot: the ring that is about to blow.
 var radius: float = 0.0
@@ -69,19 +71,20 @@ func _blow() -> void:
 
 
 func _draw() -> void:
+	var gas: Color = SPORE if look == &"spore" else GAS
 	draw_circle(Vector2(0, 1), 10.0, Color(0, 0, 0, 0.35))
 	draw_arc(Vector2(0, 0), 9.0, 0.0, TAU, 16, EMPTY, 2.0)
 	if not is_full():
 		draw_circle(Vector2.ZERO, 7.0, Color("0d0a12"))
-		draw_circle(Vector2.ZERO, 6.0 * (1.0 - _regrow_left / REGROW), Color(GAS, 0.25))
+		draw_circle(Vector2.ZERO, 6.0 * (1.0 - _regrow_left / REGROW), Color(gas, 0.25))
 		return
 	var swell: float = 1.0 + (0.35 * absf(sin(_time * 22.0)) if is_hissing() else 0.06 * sin(_time * 2.2))
-	draw_circle(Vector2(0, -2), 7.0 * swell, Color(GAS.darkened(0.45), 0.95))
-	draw_circle(Vector2(-1, -4), 4.6 * swell, Color(GAS, 0.95))
+	draw_circle(Vector2(0, -2), 7.0 * swell, Color(gas.darkened(0.45), 0.95))
+	draw_circle(Vector2(-1, -4), 4.6 * swell, Color(gas, 0.95))
 	draw_circle(Vector2(-2, -6), 1.6 * swell, Color(1, 1, 0.8, 0.9))
 	for i: int in 3:
 		var t: float = fposmod(_time * 0.4 + i / 3.0, 1.0)
-		draw_circle(Vector2(sin((t + i) * 6.0) * 5.0, -8.0 - t * 22.0), 2.5 + t * 3.0, Color(GAS, 0.22 * (1.0 - t)))
+		draw_circle(Vector2(sin((t + i) * 6.0) * 5.0, -8.0 - t * 22.0), 2.5 + t * 3.0, Color(gas, 0.22 * (1.0 - t)))
 	if is_hissing():
 		draw_circle(Vector2.ZERO, BLAST_RADIUS, Color(1.0, 0.45, 0.15, 0.16))
 		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 36, PowderKeg.RING, 1.0)

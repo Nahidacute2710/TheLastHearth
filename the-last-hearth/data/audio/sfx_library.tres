@@ -135,6 +135,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_leaf_placeholder.wav" id="133_rite_note_leaf"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_sap_placeholder.wav" id="134_rite_note_sap"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_rite_note_flame_placeholder.wav" id="135_rite_note_flame"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_burner_torch_placeholder.wav" id="136_burner_torch"]
 
 [resource]
 script = ExtResource("1_script")
@@ -272,7 +273,8 @@ sounds = Dictionary[StringName, AudioStream]({
 &"rite_note_coal": ExtResource("132_rite_note_coal"),
 &"rite_note_leaf": ExtResource("133_rite_note_leaf"),
 &"rite_note_sap": ExtResource("134_rite_note_sap"),
-&"rite_note_flame": ExtResource("135_rite_note_flame")
+&"rite_note_flame": ExtResource("135_rite_note_flame"),
+&"burner_torch": ExtResource("136_burner_torch")
 })
 volume_db = Dictionary[StringName, float]({
 &"memory_mote": -8.0

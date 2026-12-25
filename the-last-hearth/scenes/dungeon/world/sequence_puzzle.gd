@@ -4,11 +4,12 @@ extends Node2D
 ## the shift lamps of 1-04 (E on each lamp), the Vael badge plates of 3-08 (step on them) and the
 ## forest lanterns of R1-04 (C5.1: light them in the order of Ysolde's carved notches; the lantern
 ## with a scratched cross instead of her mark lets the wolves out).
+## D2: COUNT plates of R2-04 carry one to four notches (the child counting lamps along the road).
 ## Parts are built in code at `part_offsets`, each showing `part_symbols[i]`; using them in the
 ## order of `solution` (symbols) solves it for good: `flag_id` set, `reward_flag` (a key) given.
 ## A wrong part resets every part; a `trap_symbol` part also lets `trap_scene` out (×trap_count).
 
-enum Mode { LAMPS, PLATES, LANTERNS }
+enum Mode { LAMPS, PLATES, LANTERNS, COUNT }
 
 signal solved
 
@@ -38,11 +39,11 @@ var _lit: Array[bool] = []
 
 func _ready() -> void:
 	ArtStyle.watch(self)
-	if mode == Mode.LANTERNS:
+	if mode == Mode.LANTERNS or mode == Mode.COUNT:
 		z_index = AshFog.ABOVE_FOG_Z
 	for i: int in part_offsets.size():
 		_lit.append(false)
-		if mode != Mode.PLATES:
+		if mode != Mode.PLATES and mode != Mode.COUNT:
 			var area: Interactable = WorldProp.make_interactable(self, 14.0, &"PROMPT_LIGHT_LAMP")
 			area.position = part_offsets[i]
 			area.interacted.connect(func(_actor: Node2D) -> void: use_part(i))
@@ -140,7 +141,19 @@ func _draw() -> void:
 		else:
 			if not ArtStyle.draw(self, "res://assets/environments/world/env_floor_plate_%s.png" % ("on" if on else "off"), at + Vector2(-12, -12)):
 				draw_circle(at, PLATE_RADIUS, Color(0.5, 0.45, 0.35) if on else Color(0.3, 0.28, 0.25))
-			_draw_symbol(at, symbol)
+			if mode == Mode.COUNT:
+				_draw_notches(at, symbol, on)
+			else:
+				_draw_symbol(at, symbol)
+
+
+## 1–4 strokes, and that many tiny lamps lit once it was stepped on.
+func _draw_notches(at: Vector2, count: int, on: bool) -> void:
+	for n: int in count:
+		var x: float = (n - (count - 1) * 0.5) * 4.0
+		draw_line(at + Vector2(x, -4), at + Vector2(x, 3), Color(1.0, 0.85, 0.45) if on else Color(0.95, 0.9, 0.78), 1.5)
+		if on:
+			draw_circle(at + Vector2(x, -7), 1.5, Color(1.0, 0.75, 0.35))
 
 
 ## Shift / badge symbols drawn with simple shapes (placeholders, ART_BIBLE §10).

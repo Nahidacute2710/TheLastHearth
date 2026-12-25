@@ -72,7 +72,7 @@ func test_new_rooms_need_the_seal_or_an_awakened_skill() -> void:
 	var skills: Array[StringName] = [&"ash_step", &"coal_bridge", &"chain_hook", &"root_torch", &"coal_blast", &"fire_eye"]
 	var cases: Array = [
 		[MINE, 2, &"3-V", &"key_guild_seal"], [MINE, 2, &"3-C", &"awake_chain_hook"], [FOREST, 0, &"R1-G", &"awake_ash_step"],
-		[FOREST, 1, &"R2-V", &"key_guild_seal"], [FOREST, 1, &"R2-W", &"awake_coal_bridge"], [FOREST, 2, &"R3-V", &"key_guild_seal"],
+		[FOREST, 1, &"R2-V", &"key_guild_seal"], [FOREST, 2, &"R3-W", &"awake_coal_bridge"], [FOREST, 3, &"R4-V", &"key_guild_seal"],
 	]
 	for case: Array in cases:
 		var data: FloorData = ((load(case[0]) as GDScript).get("FLOORS") as Array)[case[1]]
@@ -119,8 +119,8 @@ func test_mine_three_seal_door_and_stuck_cart() -> void:
 
 
 func test_forest_seal_campfire_is_a_second_way_down() -> void:
-	var forest: FixedDungeon = await _enter(&"forest", 3)
-	var camp: CampfireStation = _in_room(forest, "CampfireStation", &"R3-V") as CampfireStation
+	var forest: FixedDungeon = await _enter(&"forest", 4)
+	var camp: CampfireStation = _in_room(forest, "CampfireStation", &"R4-V") as CampfireStation
 	check(camp != null, "a campfire behind the seal door")
 	camp.call("_use", player())
 	check(_world().has(&"camp_seal"), "lit")
@@ -128,8 +128,8 @@ func test_forest_seal_campfire_is_a_second_way_down() -> void:
 	(_in_room(forest, "CampfireStation", &"R1-01") as CampfireStation).call("_use", player())
 	await wait(1.0)
 	forest = level() as FixedDungeon
-	check_eq(forest.floor_data.number, 3, "the first campfire leads to floor 3")
-	check_eq(forest.room_index_at(player().global_position), forest.room_index_of(&"R3-V"), "right by the campfire behind the seal door")
+	check_eq(forest.floor_data.number, 4, "the first campfire leads to floor 4")
+	check_eq(forest.room_index_at(player().global_position), forest.room_index_of(&"R4-V"), "right by the campfire behind the seal door")
 
 
 # --- awakened skills --------------------------------------------------------------------------------
@@ -248,6 +248,8 @@ func test_temper_row_needs_level_three_and_the_old_plan() -> void:
 	_bus().hearth_level_changed.emit(5)
 	_state().call("add_gold", 5000)
 	(_state().get("stash") as Inventory).add(load(COAL), 200)
+	for item: String in ["bat_wing", "tree_sap"]:
+		(_state().get("stash") as Inventory).add(load("res://data/items/%s.tres" % item), 50)
 	_world().set_flag(&"blueprint3_rusty_pickaxe")
 	check(not bool(_state().call("can_temper", pickaxe)), "not before level 3")
 	for i: int in 3:

@@ -2,7 +2,7 @@ extends Node
 ## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
 ## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|elder|mother|antler|captain|scribe|torchbearer|celebrant`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|snuffer|elder|mother|antler|captain|scribe|torchbearer|celebrant`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -18,9 +18,10 @@ const TARGETS: Dictionary = {
 	"foreman": {"floor": 3, "room": &"3-12", "hearth": 4, "forge": 1, "boss": true},
 	# C5.2: the forest opens after the Foreman (hearth 4–5 by then).
 	"alpha": {"forest": true, "floor": 1, "room": &"R1-10", "hearth": 4, "forge": 1},
-	"elder": {"forest": true, "floor": 2, "room": &"R2-10", "hearth": 5, "forge": 2},
-	"mother": {"forest": true, "floor": 3, "room": &"R3-06", "hearth": 5, "forge": 2},
-	"antler": {"forest": true, "floor": 3, "room": &"R3-12", "hearth": 5, "forge": 2, "boss": true},
+	"snuffer": {"forest": true, "floor": 2, "room": &"R2-10", "hearth": 5, "forge": 1},
+	"elder": {"forest": true, "floor": 3, "room": &"R3-10", "hearth": 5, "forge": 2},
+	"mother": {"forest": true, "floor": 4, "room": &"R4-06", "hearth": 5, "forge": 2},
+	"antler": {"forest": true, "floor": 4, "room": &"R4-12", "hearth": 5, "forge": 2, "boss": true},
 	# C6: the Ruins open after the Antler at hearth 7.
 	"captain": {"ruins": true, "floor": 1, "room": &"T1-12", "hearth": 7, "forge": 2},
 	"scribe": {"ruins": true, "floor": 2, "room": &"T2-12", "hearth": 7, "forge": 2},
@@ -246,10 +247,14 @@ func _connect_windows(boss: Enemy) -> void:
 	elif boss is ElderRoot:
 		(boss as ElderRoot).heart_ended.connect(record)
 	elif boss is MotherWisp:
-		(boss as MotherWisp).merged.connect(record)
+		(boss as MotherWisp).child_home.connect(func(_count: int) -> void: record.call(true))
+	elif boss is LampSnuffer:
+		(boss as LampSnuffer).exposed.connect(func() -> void: record.call(true))
+	elif boss is AshAntler:
+		(boss as AshAntler).faltered.connect(func(worth: float) -> void: record.call(worth >= 0.3))
 	elif boss is RuinsMiniBoss:
 		(boss as RuinsMiniBoss).window_ended.connect(record)
-	elif boss is AshAntler or boss is HollowCelebrant:
+	elif boss is HollowCelebrant:
 		_antler_loop_watch = true
 
 

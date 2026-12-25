@@ -70,6 +70,7 @@ func _shut(index: int, player: Player) -> void:
 	for spot: Array in _level.open_doorways(index):
 		var door: DoorShutter = DoorShutter.new()
 		door.along = spot[1]
+		door.roots = _level is AshForest
 		# On this side of the border line, so the whole grate is on the screen.
 		door.position = (spot[0] as Vector2) - Vector2(door.along) * (26.0 if door.along.y < 0 else 10.0)
 		_level.get_node("%Entities").add_child(door)

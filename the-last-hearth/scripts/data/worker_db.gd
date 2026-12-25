@@ -1,8 +1,8 @@
 class_name WorkerDb
 extends RefCounted
-## The five named workers, in Shift Log order. Every file in data/workers/ must be listed here.
+## The named people to be relit: five miners in Shift Log order, then the three Forest keepers (D2). Every file in data/workers/ must be listed here.
 
-const IDS: Array[StringName] = [&"harl", &"wenna", &"tam", &"ilse", &"corr"]
+const IDS: Array[StringName] = [&"harl", &"wenna", &"tam", &"ilse", &"corr", &"runa", &"osk", &"linnet"]
 
 
 static func all() -> Array[WorkerData]:
@@ -10,6 +10,12 @@ static func all() -> Array[WorkerData]:
 	for id: StringName in IDS:
 		result.append(get_worker(id))
 	return result
+
+
+## Whose place on the Name Wall is shown: a keeper only once the road to the Forest is open.
+static func on_the_wall() -> Array[WorkerData]:
+	return all().filter(func(worker: WorkerData) -> bool:
+		return worker.area == &"mine" or is_saved(worker.id) or GameState.is_area_id_unlocked(&"ash_forest"))
 
 
 static func get_worker(id: StringName) -> WorkerData:

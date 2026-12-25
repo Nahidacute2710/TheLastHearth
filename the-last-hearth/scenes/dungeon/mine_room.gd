@@ -17,6 +17,8 @@ const ROOM_SIZE: Vector2i = Vector2i(24, 16)
 @export var lights: PackedStringArray = []
 @export var solids: PackedStringArray = []
 @export var landmark: String = ""
+## D2: "x y w h" of the bridges over a stream or ravine (painted; the pit leaves them free).
+@export var bridges: PackedStringArray = []
 
 
 func get_floor() -> TileMapLayer:

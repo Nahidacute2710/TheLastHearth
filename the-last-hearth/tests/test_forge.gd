@@ -161,7 +161,7 @@ func test_forge_panel_in_the_tavern() -> void:
 	check_eq(_panel().call("get_button_text", 0), "Upgrade", "can upgrade")
 	_panel().call("press_upgrade", 0)
 	check_eq(_panel().call("get_level_text", 0), "Pickaxe · level 1/3", "level shown")
-	check_eq(_panel().call("get_cost_text", 0), "90 gold + 18 Ember Coal (have 15)", "next cost")
+	check_eq(_panel().call("get_cost_text", 0), "90 gold + 18 Ember Coal (have 15) + 3 Bat Wing (have 0)", "next cost")
 	check_eq(_panel().call("get_button_text", 0), "Hearth level 4", "needs a hotter hearth")
 	check_eq(_panel().call("get_gold_text"), "You have 55 gold", "panel gold")
 	check_eq(_gold_text(), "55 gold", "HUD gold")

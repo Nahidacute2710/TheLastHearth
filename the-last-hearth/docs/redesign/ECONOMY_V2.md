@@ -22,9 +22,27 @@ Chủ dự án chơi D1 thấy **thừa tài nguyên**. Bot D1 lại báo thiế
 5. Vàng từ chơi giỏi: khách đúng món thích trả thêm, người được cứu gửi vàng một lần, mini-boss rơi vàng lần đầu.
 
 ## 5. Số đo
-*(điền ở mốc D)*
+Bot demo, 3 ván kiểu giỏi + 3 ván kiểu thường, cùng seed trước và sau. Số là **trung vị / lớn nhất**; "tồn" = kho mỗi sáng chia cho giá lửa kế tiếp.
+
+| | Trước (D1) | Sau (D2) |
+|---|---|---|
+| Than ở lửa 2 | 3,0 / 3,4 | 1,3 / 1,3 |
+| Than ở lửa 3 | 0,9 / 2,3 | 0,6 / 2,2 |
+| Than ở lửa 4 | 1,0 / 2,4 | 0,7 / 1,9 |
+| Vàng ở lửa 2 | 0,6 / 0,8 | 1,4 / 1,4 |
+| Vàng ở lửa 3 | 0,5 / 0,9 | 1,4 / 4,4 |
+| Vàng ở lửa 4 | 0,5 / 1,0 | 1,6 / 3,2 |
+| Số sáng chỉ còn thiếu vàng | 24 | 1 |
+| Chuyến về an toàn tới lửa 2 / 3 / 4 / 5 | 2 / 0 / 2 / 2 | 2 / 0 / 4 / 1 |
+
+**Thứ thừa là than**, không phải vàng: ở lửa 2 kho có sẵn gấp 3 lần giá, vì vỉa mọc lại mỗi ngày trong khi người chơi đợi vàng. Người nhặt kỹ hơn bot nên thấy thừa rõ hơn. Đã bớt vỉa và phần rơi than, hạ giá vàng, thêm vàng từ chơi giỏi (khách đúng món, mini-boss lần đầu, bàn đầy).
+
+Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu giỏi mắc kẹt nhiều ngày ở lửa 3 vì hết nấm và thiếu than. Vì thế sau lần đo này than của lửa 4 hạ tiếp từ 18 xuống 15; đo lại ở cuối lô.
+
+**Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/23 · lửa 6 400/30/20 · lửa 7 460/36/35 · lửa 8 560/46/45. Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
 
 ## Lịch sử thay đổi
 | Ngày | Nội dung |
 |---|---|
 | 2026-12-25 | Bản đầu, trước khi đo |
+| 2026-12-25 | Mục 5: bảng trước/sau và giá chốt |

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WorkerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hollow_miner.tscn" id="2_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/workers/enm_worker_runa_v2_frames.tres" id="3_hollow"]
+[ext_resource type="Resource" path="res://data/customers/worker_runa.tres" id="4_guest"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/workers/chr_worker_runa_v2_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/dialogue/worker_runa_thanks.tres" id="6_thanks"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="7_gift"]
+
+[resource]
+script = ExtResource("1_script")
+area = &"forest"
+id = &"runa"
+name_key = &"WORKER_RUNA_NAME"
+floor_number = 1
+room_id = &"R1-11"
+scene = ExtResource("2_scene")
+hollow_frames = ExtResource("3_hollow")
+guest = ExtResource("4_guest")
+guest_frames = ExtResource("5_frames")
+max_health = 14
+crack_capacity = 85.0
+speed_factor = 1.05
+memory_key = &"WORKER_RUNA_MEMORY"
+thanks = ExtResource("6_thanks")
+gift_item = ExtResource("7_gift")
+gift_count = 3

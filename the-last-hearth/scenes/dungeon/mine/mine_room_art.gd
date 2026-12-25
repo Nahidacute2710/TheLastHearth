@@ -1,11 +1,12 @@
 class_name MineRoomArt
 extends Node2D
-## D1 (F3): shows the painted Mine rooms (tools/pixel_art/paint_mine_rooms.py) instead of the tile
-## layers in "Đồ họa: Mới": one picture per room under everybody, solid things sorted with Maren, a
+## D1 (F3), D2 for the forest: shows the painted rooms of an area (tools/pixel_art/paint_mine_rooms.py,
+## paint_forest_rooms.py) instead of the tile layers in "Đồ họa: Mới": one picture per room under everybody, solid things sorted with Maren, a
 ## dark foreground above everybody, and the room's own lamps. The tile layers stay for collision.
 
-const DIR: String = "res://assets/environments/mine/rooms/env_mine_room_%s%s.png"
-const SOLID: String = "res://assets/environments/mine/solids/env_mine_solid_%s_%sx%s_%d.png"
+## Area name, room, "" or "_front".
+const DIR: String = "res://assets/environments/%s/rooms/env_%s_room_%s%s.png"
+const SOLID: String = "res://assets/environments/%s/solids/env_%s_solid_%s_%sx%s_%d.png"
 const WHEEL: String = "res://assets/environments/mine/solids/env_mine_waterwheel.png"
 const WHEEL_FRAMES: int = 8
 const WHEEL_FPS: float = 7.0
@@ -16,10 +17,14 @@ const Z_FRONT: int = 3
 const LIGHTS: Dictionary[String, Color] = {
 	"warm": Color("ffb35c"), "cold": Color("8fb8d9"), "ember": Color("ff7a3a"),
 	"moss": Color("9fd67a"), "day": Color("dcecff"), "soul": Color("8fe8ff"),
+	"amber": Color("ff9a3c"), "moon": Color("9fc4ff"),
 }
-const ENERGY: Dictionary[String, float] = {"warm": 0.85, "cold": 0.6, "ember": 0.95, "moss": 0.7, "day": 0.9, "soul": 0.75}
+const ENERGY: Dictionary[String, float] = {"warm": 0.85, "cold": 0.6, "ember": 0.95, "moss": 0.7, "day": 0.9, "soul": 0.75, "amber": 0.8, "moon": 0.7}
 ## Dust in the light, drops, embers: how the air of each kind of light moves.
-const MOTES: Dictionary[String, int] = {"day": 10, "ember": 9, "moss": 9, "soul": 8, "warm": 0, "cold": 5}
+const MOTES: Dictionary[String, int] = {"day": 10, "ember": 9, "moss": 9, "soul": 8, "warm": 0, "cold": 5, "amber": 7, "moon": 10}
+
+## "mine" or "forest": the folder and the prefix of its pictures.
+var area: String = "mine"
 
 var _level: RoomDungeon = null
 var _pictures: Array[CanvasItem] = []
@@ -29,15 +34,16 @@ var _wheel: Sprite2D = null
 var _time: float = 0.0
 
 
-static func has_picture(room_id: StringName) -> bool:
-	return ResourceLoader.exists(DIR % [_file_of(room_id), ""])
+static func has_picture(room_id: StringName, of_area: String = "mine") -> bool:
+	return ResourceLoader.exists(DIR % [of_area, of_area, _file_of(room_id), ""])
 
 
 static func _file_of(room_id: StringName) -> String:
 	return String(room_id).to_lower().replace("-", "_")
 
 
-func setup(level: RoomDungeon, floor_number: int) -> void:
+func setup(level: RoomDungeon, floor_number: int, of_area: String = "mine") -> void:
+	area = of_area
 	name = "MineRoomArt"
 	_level = level
 	for room: Dictionary in level.rooms:
@@ -52,12 +58,12 @@ func _ready() -> void:
 func _add_room(room: Dictionary, floor_number: int) -> void:
 	var file: String = _file_of(room["id"])
 	var at: Vector2 = (room["rect"] as Rect2).position
-	var back: Sprite2D = _sprite(DIR % [file, ""], at)
+	var back: Sprite2D = _sprite(DIR % [area, area, file, ""], at)
 	back.z_as_relative = false
 	back.z_index = Level.Z_FLOOR
 	add_child(back)
 	_pictures.append(back)
-	var front: Sprite2D = _sprite(DIR % [file, "_front"], at)
+	var front: Sprite2D = _sprite(DIR % [area, area, file, "_front"], at)
 	front.z_as_relative = false
 	front.z_index = Z_FRONT
 	front.modulate.a = 0.92
@@ -65,10 +71,12 @@ func _add_room(room: Dictionary, floor_number: int) -> void:
 	_pictures.append(front)
 	for text: String in room["solids"] as PackedStringArray:
 		var part: PackedStringArray = text.split(" ")
-		var solid: Sprite2D = _sprite(SOLID % [part[0], part[3], part[4], floor_number], Vector2.ZERO)
+		var solid: Sprite2D = _sprite(SOLID % [area, area, part[0], part[3], part[4], floor_number], Vector2.ZERO)
 		solid.name = "Solid_%s_%s_%s" % [part[0], part[1], part[2]]
 		# Its foot is the lower edge of its footprint: Maren behind it is behind it.
-		solid.position = at + Vector2(float(part[1]) * TILE - 2.0, (float(part[2]) + float(part[4])) * TILE)
+		# A tree is wider than its trunk.
+		var over: float = ((solid.texture.get_width() if solid.texture != null else 0) - float(part[3]) * TILE) * 0.5
+		solid.position = at + Vector2(float(part[1]) * TILE - over, (float(part[2]) + float(part[4])) * TILE)
 		solid.offset = Vector2(0, 4.0 - solid.texture.get_height()) if solid.texture != null else Vector2.ZERO
 		_level.get_node("%Entities").add_child(solid)
 		_pictures.append(solid)
@@ -98,7 +106,7 @@ func _sprite(path: String, at: Vector2) -> Sprite2D:
 	if ResourceLoader.exists(path):
 		sprite.texture = load(path) as Texture2D
 	else:
-		push_error("MineRoomArt: missing picture %s (run tools/pixel_art/paint_mine_rooms.py)." % path)
+		push_error("MineRoomArt: missing picture %s (run the area's tools/pixel_art/paint_*_rooms.py)." % path)
 	return sprite
 
 
@@ -126,7 +134,7 @@ func _motes(kind: String, at: Vector2, radius: float) -> CPUParticles2D:
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	motes.emission_rect_extents = Vector2(radius * 0.45, radius * 0.25)
 	motes.gravity = Vector2.ZERO
-	motes.direction = Vector2.DOWN if kind in ["day", "cold"] else Vector2.UP
+	motes.direction = Vector2.DOWN if kind in ["day", "cold", "moon"] else Vector2.UP
 	motes.spread = 30.0
 	motes.initial_velocity_min = 4.0
 	motes.initial_velocity_max = 13.0

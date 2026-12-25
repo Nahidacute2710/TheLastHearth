@@ -5,9 +5,9 @@ extends WorldProp
 ## floors the first use lights it (`flag_id` = "camp_<floor>", kept for good); after that it takes
 ## her home to the tavern.
 
-## C6.5: the campfire behind the Guild Seal door on floor 3, nearer the boss.
+## C6.5: the campfire behind the Guild Seal door on the last floor, nearer the boss.
 const SEAL_CAMP: StringName = &"camp_seal"
-const SEAL_ROOM: StringName = &"R3-V"
+const SEAL_ROOM: StringName = &"R4-V"
 
 @export var floor_number: int = 1
 @export var room_id: StringName = &""
@@ -28,7 +28,7 @@ func _ready() -> void:
 ## Deepest forest floor with a lit campfire (0 = none).
 static func deepest_camp() -> int:
 	var deepest: int = 0
-	for floor_index: int in range(2, MineTravel.FLOOR_COUNT + 1):
+	for floor_index: int in range(2, MineTravel.FOREST_FLOORS + 1):
 		if GameState.world.has(camp_flag(floor_index)):
 			deepest = floor_index
 	return deepest
@@ -51,7 +51,7 @@ func _use(_actor: Node2D) -> void:
 		EventBus.sfx_requested.emit(&"hearth_kindle")
 		MineTravel.next_forest_floor = target
 		if GameState.world.has(SEAL_CAMP):
-			MineTravel.next_forest_floor = 3
+			MineTravel.next_forest_floor = MineTravel.FOREST_FLOORS
 			MineTravel.next_room = SEAL_ROOM
 		SceneRouter.go_to(SceneRouter.FOREST, &"lift")
 		return

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## R4 (Lô Rừng Tro): the Ash Antler, boss of the Ash Forest. Fixed boss room at the end of the forest,
-## 64×64 sprite; antler sweep (sector), charge stopped by trees (stun), calls 2 Ash Wolves. Its
+## 64×64 sprite; antler sweep (sector), charge, calls 2 Ash Wolves. Its
 ## antlers light the fog. First kill: letter part, smoked stew recipe, lots of Ash Wood.
 ## C5.2: the three looping phases are in test_antler_loops.gd.
 
@@ -81,7 +81,7 @@ func test_boss_room_is_the_deepest_and_the_bar_shows_the_antler() -> void:
 	var boss: AshAntler = await _at_boss_gate()
 	check(boss != null, "the forest boss is the Ash Antler")
 	check(boss.arena.size != Vector2.ZERO, "it has an arena")
-	check_eq(level().get("floor_data").boss_room(), &"R3-12", "C5.1: the boss clearing is R3-12 on forest floor 3")
+	check_eq(level().get("floor_data").boss_room(), &"R4-12", "D2: the boss clearing is R4-12 on forest floor 4")
 	_teleport(boss.arena.get_center() + Vector2(-80, 0))
 	await wait(0.5)
 	var bar: Node = main.find_child("BossBar", true, false)
@@ -112,60 +112,35 @@ func test_antler_fire_lights_the_dark() -> void:
 
 func test_sweep_is_aimed_and_hurts_in_front_only() -> void:
 	var boss: AshAntler = await _at_boss_gate(false)
-	boss.set("_summon_cooldown_left", 99.0)
 	_played().clear()
-	_teleport(boss.global_position + Vector2(36, 0))
-	var marker: GroundMarker = boss.get_node("%GroundMarker")
-	var saw_sector: bool = false
-	for i: int in 180:
-		await tree.physics_frame
-		if boss.state == Enemy.State.WINDUP and boss.current_attack == BossEnemy.Attack.SLAM:
-			saw_sector = saw_sector or (marker.visible and marker.get_sector().size() == 5)
-		if _played().has(&"antler_sweep"):
-			break
-	check(saw_sector, "a sector on the ground shows the sweep")
-	check(absf(wrapf(boss.get_sweep_angle(), -PI, PI)) < 0.6, "aimed at Maren (to the right)")
-	check(marker.z_index > AshFog.FOG_Z and not marker.z_as_relative, "drawn above the fog")
-	check(_played().has(&"antler_sweep_windup"), "sweep wind-up sound")
-	await wait(0.2)
-	check(int(player().call("get_health").get("current_health")) < 5, "the sweep hurts in front")
-	# Behind the boss: the next sweep aims at Maren again, so test the shape directly.
-	var shape: ConvexPolygonShape2D = (boss.get_node("%SlamHitbox/CollisionShape2D") as CollisionShape2D).shape as ConvexPolygonShape2D
-	check(shape != null, "the sweep area is a sector, not a circle")
-	var behind: bool = Geometry2D.is_point_in_polygon(Vector2(-30, 0), shape.points)
-	var front: bool = Geometry2D.is_point_in_polygon(Vector2(30, 0), shape.points)
-	check(front and not behind, "only the front is hit")
-
-
-func test_charge_into_a_tree_stuns() -> void:
-	var boss: AshAntler = await _at_boss_gate()
-	boss.set("_summon_cooldown_left", 99.0)
-	_teleport(Vector2(boss.arena.position.x + 6.0, boss.global_position.y))
-	var line: Line2D = boss.get_node("%ChargeLine")
-	var saw_line: bool = false
-	var stunned: bool = false
-	_played().clear()
-	for i: int in 360:
-		await tree.physics_frame
-		saw_line = saw_line or line.visible
-		if boss.is_stunned():
-			stunned = true
-			break
-	check(saw_line, "the charge path is shown")
-	check(line.z_index > AshFog.FOG_Z, "the path draws above the fog")
-	check(_played().has(&"antler_charge_windup"), "charge wind-up sound")
-	check(stunned, "running into the trees stuns it")
-	check(_played().has(&"wood_break"), "crash sound")
-	var before: int = boss.get_health().current_health
-	boss.get_node("%Hurtbox").call("receive_hit", 2, Vector2(100, 0), player())
-	check_eq(boss.get_health().current_health, before - 4, "double damage while stunned")
+	for side: float in [1.0, -1.0]:
+		boss.moves.cancel()
+		boss.moves.rest(60.0)
+		_teleport(boss.global_position + Vector2(36, 0))
+		await wait_physics(2)
+		var before: int = int(player().call("get_health").get("current_health"))
+		boss.target = player()
+		boss.moves.start(boss.moves.get_move(&"sweep"))
+		await wait_physics(6)
+		check(boss.moves.telegraph.visible, "the sweep is shown on the ground")
+		check(absf(wrapf(boss.moves.aim.angle(), -PI, PI)) < 0.6, "aimed at Maren (to the right)")
+		check(_played().has(&"antler_sweep_windup"), "sweep wind-up sound")
+		await wait(0.45)
+		if side < 0.0:
+			_teleport(boss.global_position + Vector2(-36, 0))
+		await wait(0.5)
+		var health: int = int(player().call("get_health").get("current_health"))
+		check_eq(before - health, 1 if side > 0.0 else 0, "hurt in front, not behind (side %d)" % side)
+		await wait(1.0)
 
 
 func test_call_brings_two_wolves_on_different_flanks() -> void:
 	var boss: AshAntler = await _at_boss_gate()
-	boss.set("_summon_cooldown_left", 0.0)
 	_played().clear()
 	_teleport(boss.arena.get_center() + Vector2(-80, 0))
+	await wait(0.4)
+	boss.target = player()
+	boss.moves.start(boss.moves.get_move(&"call"))
 	for i: int in 180:
 		await tree.physics_frame
 		if boss.get_alive_minions() > 0:
@@ -182,7 +157,7 @@ func test_call_brings_two_wolves_on_different_flanks() -> void:
 
 func test_a_called_wolf_freed_mid_list_is_dropped() -> void:
 	var boss: AshAntler = await _at_boss_gate()
-	boss.set("_summon_cooldown_left", 99.0)
+	boss.moves.rest(60.0)
 	boss.call("_summon_minion", boss.global_position + Vector2(-30, -20))
 	boss.call("_summon_minion", boss.global_position + Vector2(-30, 20))
 	var wolves: Array[Node2D] = []
@@ -204,7 +179,7 @@ func test_first_kill_rewards_then_wood_only() -> void:
 	boss.get_health().take_damage(boss.get_health().max_health / 2)
 	await wait_physics(2)
 	var at: Vector2 = boss.global_position
-	boss.get_health().take_damage(999)
+	await finish(boss)
 	await wait(0.5)
 	var fog: AshFog = _fog()
 	check(_state().get("antler_defeated"), "defeat recorded")
@@ -219,13 +194,13 @@ func test_first_kill_rewards_then_wood_only() -> void:
 	AshForestScript.set("next_seed", SEED)
 	router().call("go_to", &"tavern", &"front_door")
 	await wait(0.8)
-	MineTravel.next_forest_floor = 3
+	MineTravel.next_forest_floor = 4
 	router().call("go_to", &"forest", &"entrance")
 	await wait(0.8)
 	var again: AshAntler = _boss()
 	var letters: int = (_state().get("hearth_letters") as Array).size()
 	at = again.global_position
-	again.get_health().take_damage(999)
+	await finish(again)
 	await wait(0.5)
 	var wood: int = _wood_near(at)
 	check(wood >= 4 and wood <= 6, "later kills: 4–6 wood (%d)" % wood)

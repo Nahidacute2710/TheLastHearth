@@ -1,8 +1,9 @@
 class_name AshForest
 extends FixedDungeon
-## Ash Forest (C5.1, docs/redesign/MINE_LEVEL_DESIGN.md §7): three fixed, hand-made floors read from
-## FloorData (rooms written by tools/gen_forest_floors.py), built like the mine (FixedDungeon).
-## Trees are the walls. Ash Fog hides everything far from Maren; a lantern lit with 1 Ember Coal
+## Ash Forest (D2, docs/redesign/FOREST_ROOMS.md): four fixed floors of one-screen rooms read from
+## FloorData (written by tools/gen_forest_floors.py), painted by tools/pixel_art/paint_forest_rooms.py
+## and built like the mine (FixedDungeon): the camera holds a room, roots close its trails in a fight.
+## Trees are the walls. Ash Fog hides the creatures far from Maren; a lantern lit with 1 Ember Coal
 ## keeps its room lit for the rest of the run. The entrance room is lit from the start; a solved
 ## lantern puzzle lights its room too. Campfires take the place of the mine's lifts.
 
@@ -10,19 +11,24 @@ const FLOORS: Array[FloorData] = [
 	preload("res://data/floors/forest_floor_1.tres"),
 	preload("res://data/floors/forest_floor_2.tres"),
 	preload("res://data/floors/forest_floor_3.tres"),
+	preload("res://data/floors/forest_floor_4.tres"),
 ]
 const WOLF_PACK_SCENE: PackedScene = preload("res://scenes/enemies/ash_wolf_pack.tscn")
 const TRUNK_SCENE: PackedScene = preload("res://scenes/dungeon/ash_trunk.tscn")
 const WISP_SCENE: PackedScene = preload("res://scenes/enemies/ash_wisp.tscn")
 ## Room holding the items of active forest quests (the courier's tin of the Ash Road).
 const QUEST_ROOM: StringName = &"R1-03"
+## Where the trail from the tavern comes in, in pixels of the entrance room of floor 1.
+const TRAIL_SPOT: Vector2 = Vector2(64, 172)
 
 ## Variant seed of the next forest (0 = from the day). Read and cleared when a forest is built.
 static var next_seed: int = 0
 ## Variant seed of the last forest built.
 static var last_seed: int = 0
-## Debug (Alt+F3): the next forest is floor 3 with Maren before the boss door.
+## Debug (Alt+F3): the next forest is the last floor with Maren before the boss door.
 static var start_at_boss_gate: bool = false
+
+var room_art: MineRoomArt = null
 
 @onready var _fog: AshFog = %Fog
 
@@ -30,6 +36,40 @@ static var start_at_boss_gate: bool = false
 func _init() -> void:
 	super()
 	area_level_id = SceneRouter.FOREST
+
+
+func _add_ambient() -> void:
+	super._add_ambient()
+	room_art = MineRoomArt.new()
+	room_art.setup(self, floor_number, "forest")
+	add_child(room_art)
+
+
+func _ready() -> void:
+	super._ready()
+	_add_room_view()
+	var before: Array[int] = [-1]
+	room_view.room_changed.connect(func(index: int) -> void:
+		room_art.show_lights(index, before[0])
+		before[0] = index)
+
+
+func _nav_obstacles() -> Array[PackedVector2Array]:
+	return super._nav_obstacles() + _trap_outlines()
+
+
+func _place_spawns() -> void:
+	super._place_spawns()
+	_place_screen_spawns(TRAIL_SPOT)
+
+
+## Linnet drew every trail she walked: saved, she marks the hidden clearings.
+func revealed_room() -> int:
+	return room_index_of(StringName("R%d-S" % floor_number)) if WorkerDb.is_saved(&"linnet") else -1
+
+
+func _workers() -> Array[WorkerData]:
+	return WorkerDb.all()
 
 
 func _ambient_place() -> AmbientFx.Place:

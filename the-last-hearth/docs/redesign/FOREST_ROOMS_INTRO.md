@@ -1,6 +1,6 @@
 # Rừng Tro — 4 tầng, 60 phòng (Lô D2)
 
-> Phần đầu viết tay (`docs/redesign/FOREST_ROOMS_INTRO.md`), phần bảng và bản đồ sinh từ `tools/forest/rooms.py`.
+> Phần đầu viết tay (`docs/redesign/FOREST_ROOMS_INTRO.md`); phần bảng và bản đồ sinh từ `tools/forest/rooms.py` bởi `tools/gen_forest_floors.py`, đừng sửa tay.
 
 ## Ý chung
 - Khuôn D1: một phòng một màn hình 40 × 22 ô, tối đa 4 cửa, camera khóa, bản đồ nhỏ, một ý đồ và một điểm nhấn.

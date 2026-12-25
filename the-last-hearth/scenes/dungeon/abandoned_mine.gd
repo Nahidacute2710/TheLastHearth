@@ -106,29 +106,12 @@ func _arrange_exit() -> void:
 
 
 func _nav_obstacles() -> Array[PackedVector2Array]:
-	var outlines: Array[PackedVector2Array] = super._nav_obstacles()
-	for child: Node in _entities.get_children():
-		var outline: PackedVector2Array = (child as RoomPit).outline() if child is RoomPit \
-				else ((child as RoomTrap).nav_outline() if child is RoomTrap else PackedVector2Array())
-		if not outline.is_empty():
-			outlines.append(outline)
-	return outlines
+	return super._nav_obstacles() + _trap_outlines()
 
 
-## D1: she arrives at the foot of the ladder, beside the stairs up, or beside the lift.
 func _place_spawns() -> void:
 	super._place_spawns()
-	var home: int = room_index_of(floor_data.entrance)
-	var entrance: Vector2 = (rooms[home]["rect"] as Rect2).position + LADDER_SPOT
-	for child: Node in _entities.get_children():
-		if int(child.get_meta(&"room_index", -1)) != home:
-			continue
-		if child is MineStairs and not (child as MineStairs).going_down:
-			entrance = (child as Node2D).position + Vector2(28, 0)
-		elif child is LiftStation:
-			_set_spawn(SPAWN_LIFT, (child as Node2D).position + STATION_STEP)
-	_set_spawn(SPAWN_ENTRANCE, entrance)
-	_set_spawn(DEFAULT_SPAWN, entrance)
+	_place_screen_spawns(LADDER_SPOT)
 
 
 func _workers() -> Array[WorkerData]:

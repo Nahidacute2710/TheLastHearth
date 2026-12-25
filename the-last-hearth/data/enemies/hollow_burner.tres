@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="3_item"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_loot")
+item = ExtResource("3_item")
+chance = 0.35
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1_script")
+id = &"hollow_burner"
+name_key = &"ENEMY_HOLLOW_BURNER_NAME"
+loot = Array[ExtResource("2_loot")]([SubResource("Resource_drop")])
+max_health = 9
+move_speed = 40.0
+detection_radius = 150.0
+lose_interest_radius = 220.0
+windup_time = 0.58
+attack_recover_time = 0.7
+attack_damage = 1
+attack_knockback = 110.0
+hurt_stun_time = 0.3
+windup_sfx = &"burner_torch"
+keep_distance = 70.0
+retreat_distance = 0.0
+projectile_speed = 0.0
+projectile_range = 160.0
+crack_capacity = 52.0
+shatter_time = 4.0
+body_height = 33.0
+hollow = true
+weak_to = Array[StringName]([&"rusty_pickaxe"])
+memory_lines = Array[StringName]([&"BURNER_LINE_1", &"BURNER_LINE_2", &"BURNER_LINE_3", &"BURNER_LINE_4"])

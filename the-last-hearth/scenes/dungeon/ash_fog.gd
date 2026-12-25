@@ -17,28 +17,31 @@ const MAX_LIT_ROOMS: int = 16
 const MAX_LIGHTS: int = 10
 ## Tint of an enemy seen through the fog with "Mắt Lửa" (placeholder for an outline shader).
 const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
+## D2: the rooms are painted and one screen big: the haze lets the place through (never the creatures
+## in it), so a dark room still reads as a wood with something moving in it.
 ## A10: the haze of each floor, so a floor is known before a lantern burns: ash grey, sap brown, moon
-## blue. As thick as before (or thicker): only its colour is lighter, the trees show as dark shapes
-## in it (ForestTrees), creatures and items do not.
+## blue.
 const HAZE: Dictionary[int, Color] = {
-	1: Color(0.34, 0.33, 0.32, 0.93),
-	2: Color(0.36, 0.23, 0.13, 0.93),
-	3: Color(0.17, 0.29, 0.45, 0.93),
+	1: Color(0.27, 0.25, 0.24, 0.72),
+	2: Color(0.30, 0.33, 0.38, 0.76),
+	3: Color(0.22, 0.20, 0.10, 0.72),
+	4: Color(0.10, 0.17, 0.30, 0.72),
 }
 const HAZE_PLACEHOLDER: Color = Color(0.086, 0.078, 0.11, 0.9)
 ## The tree shapes in it.
 const SHAPE: Dictionary[int, Color] = {
 	1: Color(0.06, 0.06, 0.08, 0.88),
 	2: Color(0.07, 0.04, 0.04, 0.88),
-	3: Color(0.04, 0.07, 0.14, 0.88),
+	3: Color(0.05, 0.06, 0.04, 0.88),
+	4: Color(0.04, 0.07, 0.14, 0.88),
 }
 const SHAPE_SHADER: Shader = preload("res://resources/shaders/ash_fog_trees.gdshader")
 const SHADER: Shader = preload("res://resources/shaders/ash_fog.gdshader")
 
 ## Clear sight around the player (px) 🧪. A food buff can add to it (GameState.get_food_fog_vision_bonus).
-@export var vision_radius: float = 88.0
+@export var vision_radius: float = 124.0
 ## Width of the soft edge of the clear circle (px) 🧪.
-@export var softness: float = 28.0
+@export var softness: float = 44.0
 ## Phase 2 of the boss (R4) multiplies the player's clear radius by this (thicker fog).
 var thickness_factor: float = 1.0
 ## C1: "Mắt Lửa" is on: enemies in the dark show as faint outlines above the fog.
@@ -69,7 +72,7 @@ func _ready() -> void:
 func setup(target: Node2D, bounds: Rect2, floor_number: int = 1) -> void:
 	_target = target
 	_bounds = bounds
-	_floor_number = clampi(floor_number, 1, 3)
+	_floor_number = clampi(floor_number, 1, HAZE.size())
 	_apply_haze()
 	queue_redraw()
 

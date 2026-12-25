@@ -40,7 +40,6 @@ var _hatch_dodged: Dictionary = {}
 var _lines_seen: Dictionary = {}
 var _marks_seen: Dictionary = {}
 var _marks_way: Dictionary = {}
-var _lure_rolled: bool = false
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_goal: Vector2 = Vector2.INF
 var _path_age: float = 0.0
@@ -103,14 +102,14 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 			hit(level, player, heart, delta, boss)
 			return true
 	elif boss is MotherWisp:
-		var mother: MotherWisp = boss as MotherWisp
-		if mother.split:
-			var core: WispSpark = mother.get_core()
-			if core != null:
-				hit(level, player, core, delta, boss)
-			else:
-				_input.call(&"stop")
-			return true
+		return _mother_loop(level, player, boss as MotherWisp, delta)
+	elif boss is LampSnuffer:
+		var snuffer: LampSnuffer = boss as LampSnuffer
+		if snuffer.state in [Enemy.State.STUNNED, Enemy.State.RECOVER] or snuffer.global_position.distance_to(player.global_position) < 44.0:
+			return false
+		var dark: Array[Lantern] = []
+		dark.assign(snuffer.get_posts().filter(func(post: LampPost) -> bool: return not post.is_lit and post.smoke_left <= 0.0))
+		return _light_nearest(level, player, dark, delta)
 	elif boss is GuardCaptain:
 		return _captain_loop(level, player, boss as GuardCaptain, delta)
 	elif boss is NameScribe:
@@ -260,12 +259,46 @@ func _way_out(player: Player, group: StringName, stride: float) -> Vector2:
 	return best
 
 
-## C5.2 Ash Antler: relight the dark lanterns in the window; stand behind a dry tree during the lure
-## charge; roll through the fire ring as it reaches Maren.
-func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) -> bool:
-	var props: AntlerArena = boss.arena_props
-	if props == null:
+## Walks to the nearest of these dark lamps and lights it. False when there is none.
+func _light_nearest(level: Node, player: Player, dark: Array[Lantern], delta: float) -> bool:
+	var lamp: Lantern = null
+	for one: Lantern in dark:
+		if lamp == null or one.global_position.distance_to(player.global_position) < lamp.global_position.distance_to(player.global_position):
+			lamp = one
+	if lamp == null:
 		return false
+	if player.global_position.distance_to(lamp.global_position) > 17.0:
+		walk(level, player, lamp.global_position + lamp.global_position.direction_to(player.global_position) * 11.0, delta)
+	else:
+		_input.call(&"stop")
+		_input.call(&"tap", &"interact")
+	return true
+
+
+## D2 Mother Wisp: a child near → wait beside a burning lamp until it sleeps; no lamp burns → light one.
+func _mother_loop(level: Node, player: Player, boss: MotherWisp, delta: float) -> bool:
+	if boss.get_children_near().is_empty() or boss.state == Enemy.State.STUNNED:
+		return false
+	var lit: Lantern = null
+	var dark: Array[Lantern] = []
+	for node: Node in player.get_tree().get_nodes_in_group(&"lanterns"):
+		var lamp: Lantern = node as Lantern
+		if lamp.coal_cost > 0:
+			continue
+		if not lamp.is_lit:
+			dark.append(lamp)
+		elif lit == null or lamp.global_position.distance_to(player.global_position) < lit.global_position.distance_to(player.global_position):
+			lit = lamp
+	if lit == null:
+		return _light_nearest(level, player, dark, delta)
+	if lit.global_position.distance_to(player.global_position) > 40.0:
+		walk(level, player, lit.global_position + lit.global_position.direction_to(player.global_position) * 30.0, delta)
+		return true
+	return false
+
+
+## D2 Ash Antler: roll through the fire ring; keep at least two lamps burning.
+func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) -> bool:
 	var ring: FireRing = boss.get_ring()
 	if ring != null:
 		var gap: float = ring.global_position.distance_to(player.global_position) - ring.radius
@@ -273,40 +306,9 @@ func _antler_loop(level: Node, player: Player, boss: AshAntler, delta: float) ->
 			_input.call(&"move", ring.global_position - player.global_position)
 			_input.call(&"tap", &"dodge")
 			return true
+	if boss.arena_props == null or boss.arena_props.lit_lanterns().size() >= 2 or boss.state == Enemy.State.STUNNED:
 		return false
-	if boss.phase == 1 and boss.loop != null and boss.loop.is_window_open():
-		var lantern: Lantern = null
-		for dark: Lantern in props.dark_lanterns():
-			if lantern == null or dark.global_position.distance_to(player.global_position) < lantern.global_position.distance_to(player.global_position):
-				lantern = dark
-		if lantern != null:
-			if player.global_position.distance_to(lantern.global_position) > 16.0:
-				walk(level, player, lantern.global_position + lantern.global_position.direction_to(boss.arena.get_center()) * 10.0, delta)
-			else:
-				_input.call(&"stop")
-				_input.call(&"tap", &"interact")
-			return true
-	if boss.is_luring() and boss.state == Enemy.State.WINDUP:
-		var best: DeadTree = null
-		for tree: DeadTree in props.standing_trees():
-			if best == null or tree.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
-				best = tree
-		if best != null:
-			var spot: Vector2 = best.global_position + boss.global_position.direction_to(best.global_position) * 22.0
-			if player.global_position.distance_to(spot) > 4.0:
-				if boss.glint != null and boss.glint.is_showing() and not _lure_rolled and player.global_position.distance_to(spot) > 10.0:
-					# Not behind the tree in time: the charge is locked in, roll off its line.
-					_lure_rolled = true
-					_input.call(&"move", (player.global_position - boss.global_position).orthogonal())
-					_input.call(&"tap", &"dodge")
-					dodges += 1
-					return true
-				walk(level, player, spot, delta)
-			else:
-				_input.call(&"stop")
-			return true
-	_lure_rolled = false
-	return false
+	return _light_nearest(level, player, boss.arena_props.dark_lanterns(), delta)
 
 
 ## D1 Hollow Foreman: the coal carriers first, then the furnace while it stands open, then the workers
@@ -380,9 +382,6 @@ func _swing_at(player: Player, at: Vector2, target: Node2D, boss: Enemy) -> void
 func dodge(player: Player, boss: Enemy) -> bool:
 	# The Demolisher's throws are dodged as rocks; only its kick is dodged here.
 	var winding: bool = boss.state == Enemy.State.WINDUP and (not boss is HollowDemolisher or bool(boss.get(&"_kicking")))
-	# The Antler's lure charge is met behind a tree, not dodged.
-	if boss is AshAntler and (boss as AshAntler).is_luring():
-		winding = false
 	if boss is HollowCelebrant and (boss as HollowCelebrant).move in [HollowCelebrant.ASH, HollowCelebrant.BLOW]:
 		winding = false  # shown on the floor: walked off / rolled through later
 	if winding and not _was_winding:
@@ -399,8 +398,6 @@ func dodge(player: Player, boss: Enemy) -> bool:
 	if w.is_empty() or w["done"] or not w["will"]:
 		return false
 	var danger: float = 200.0 if boss is BroodMother else 120.0
-	if boss is AshAntler and (boss as AshAntler).current_attack == BossEnemy.Attack.CHARGE:
-		danger = boss.data.dash_speed * boss.data.dash_time + 30.0  # the charge crosses the arena
 	if boss is GuardCaptain and (boss as GuardCaptain).get_move() == GuardCaptain.CHARGE:
 		danger = 230.0
 	if boss is NameScribe:

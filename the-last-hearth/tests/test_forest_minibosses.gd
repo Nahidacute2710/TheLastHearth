@@ -1,12 +1,13 @@
 extends "res://tests/test_case.gd"
-## C5.2: the three Ash Forest mini-bosses (redesign/BOSSES.md §4.2): the Ash-Eyed Alpha (R1-10), the
-## Elder Root (R2-10) and the Mother Wisp (R3-06). Each one teaches its loop with something to see
-## (a line between wolves, a glowing heart with a beam, a white core spark), gets a phase 2 at 50 %
-## with feints, glints before real hits, and is safe when the things it leaves are freed (BUG-002).
+## D2 (COMBAT_V2.md §8.6): the four mini-bosses of the forest: the Ash-Eyed Alpha (R1-10), the Lamp
+## Snuffer (R2-10), the Elder Root with Linnet inside (R3-10) and the Mother Wisp (R4-06). Each has
+## at least 8 moves, a trick of its room that is worth less every time, a set piece per phase, and is
+## safe when the things it leaves are freed (BUG-002).
 
-const ALPHA: PackedScene = preload("res://scenes/enemies/minibosses/ash_alpha.tscn")
-const ELDER: PackedScene = preload("res://scenes/enemies/minibosses/elder_root.tscn")
-const MOTHER: PackedScene = preload("res://scenes/enemies/minibosses/mother_wisp.tscn")
+var ALPHA: PackedScene = load("res://scenes/enemies/minibosses/ash_alpha.tscn")
+var ELDER: PackedScene = load("res://scenes/enemies/minibosses/elder_root.tscn")
+var SNUFFER: PackedScene = load("res://scenes/enemies/minibosses/lamp_snuffer.tscn")
+var MOTHER: PackedScene = load("res://scenes/enemies/minibosses/mother_wisp.tscn")
 
 
 ## Forest floor 1, no other enemies, Maren in god mode in the middle of a wide room.
@@ -52,16 +53,15 @@ func _texts() -> Array[String]:
 	return lines
 
 
-func _own_data(boss: Enemy) -> MiniBossData:
-	var md: MiniBossData = (boss.data as MiniBossData).duplicate()
-	boss.data = md
-	boss.set("_md", md)
-	return md
+func _begin(boss: Enemy, id: StringName) -> void:
+	boss.target = player()
+	boss.moves.start(boss.moves.get_move(id))
 
 
-func _to_phase_2(boss: Enemy) -> void:
-	var health: HealthComponent = boss.get_health()
-	health.take_damage(health.current_health - int(health.max_health * 0.5))
+## No move of its own for a while: the test decides.
+func _still(boss: Enemy) -> void:
+	boss.moves.cancel()
+	boss.moves.rest(60.0)
 
 
 func _wait_until(condition: Callable, frames: int) -> bool:
@@ -72,14 +72,15 @@ func _wait_until(condition: Callable, frames: int) -> bool:
 	return bool(condition.call())
 
 
-# --- rooms, health, boss bar, phase 2 -----------------------------------------------------------
+# --- rooms, health, boss bar, phases -------------------------------------------------------------
 
 func test_each_floor_holds_its_mini_boss_with_a_boss_bar() -> void:
 	await start_main()
+	no_room_lock()
 	TranslationServer.set_locale("en")
 	GameState.unlock_area(GameState.FOREST_AREA)
-	var wanted: Array = [["AshAlpha", 70, "Ash-Eyed Alpha"], ["ElderRoot", 100, "Elder Root"], ["MotherWisp", 84, "Mother Wisp"]]
-	for floor_number: int in [1, 2, 3]:
+	var wanted: Array = [[&"AshAlpha", "R1-10"], [&"LampSnuffer", "R2-10"], [&"ElderRoot", "R3-10"], [&"MotherWisp", "R4-06"]]
+	for floor_number: int in [1, 2, 3, 4]:
 		MineTravel.next_forest_floor = floor_number
 		router().call("go_to", &"forest", &"entrance")
 		await wait(0.8)
@@ -87,41 +88,69 @@ func test_each_floor_holds_its_mini_boss_with_a_boss_bar() -> void:
 		for node: Node in level().find_children("*", "MiniBossSpawn", true, false):
 			spawn = node as MiniBossSpawn
 		var row: Array = wanted[floor_number - 1]
-		check(spawn != null and spawn.enemy != null and spawn.enemy.get_script().get_global_name() == StringName(row[0]), "floor %d holds the %s" % [floor_number, row[0]])
+		check(spawn != null and spawn.enemy != null and spawn.enemy.get_script().get_global_name() == row[0], "floor %d holds the %s" % [floor_number, row[0]])
 		if spawn == null or spawn.enemy == null:
 			continue
-		check_eq(spawn.enemy.get_health().max_health, int(row[1]), "its own health 🧪")
+		var forest: AshForest = level() as AshForest
+		check_eq(forest.room_index_at(spawn.enemy.global_position), forest.room_index_of(StringName(row[1])), "in %s" % row[1])
 		for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 			if enemy != spawn.enemy:
 				enemy.remove_from_group(&"enemies")
 				enemy.queue_free()
 		player().call("set_god_mode", true)
-		player().global_position = spawn.enemy.global_position + Vector2(50, 0)
+		player().global_position = spawn.enemy.global_position + Vector2(50, 20)
 		player().reset_physics_interpolation()
 		await wait(0.8)
 		var bar: Node = main.find_child("BossBar", true, false)
 		check(bar.visible, "floor %d: the boss bar shows during the fight" % floor_number)
-		check_eq(bar.call("get_name_text"), String(row[2]), "with its name")
-		check_eq(bar.call("get_marks"), PackedFloat32Array([0.5]), "and a mark at phase 2")
-		spawn.enemy.get_health().take_damage(999)
-		await wait(0.4)
+		check_eq(bar.call("get_name_text"), tr(spawn.enemy.data.name_key), "with its name")
+		var marks: PackedFloat32Array = bar.call("get_marks")
+		check_eq(marks.size(), 2, "and a mark at each phase (%s)" % marks)
+		await finish(spawn.enemy)
+		await wait(0.6)
 		check(not bar.visible, "floor %d: the bar hides when it falls" % floor_number)
+		check(GameState.world.has(spawn.flag_id), "floor %d: remembered" % floor_number)
 
 
-func test_each_forest_mini_boss_roars_into_phase_2_at_half_health() -> void:
+func test_each_has_eight_moves_and_a_set_piece_per_phase() -> void:
 	await _forest()
-	for scene: PackedScene in [ALPHA, ELDER, MOTHER]:
+	var set_pieces: Dictionary = {ALPHA: [&"hunt", &"storm_1"], SNUFFER: [&"blackout", &"long_night"], ELDER: [&"chessboard", &"squeeze"], MOTHER: [&"come_apart", &"storm"]}
+	for scene: PackedScene in set_pieces:
 		var boss: Enemy = await _add(scene, Vector2(70, 0))
 		var rage: MiniBossRage = boss.get("rage")
-		boss.get_health().take_damage(boss.get_health().current_health - int(boss.get_health().max_health * 0.5) - 1)
-		check_eq(rage.phase, 1, "%s: phase 1 just above half" % boss.name)
-		_played().clear()
-		boss.get_health().take_damage(1)
-		check_eq(rage.phase, 2, "%s: phase 2 at 50 %%" % boss.name)
-		check(_played().has(&"boss_roar"), "%s: roars" % boss.name)
-		check(boss.get_hurtbox().is_invulnerable(), "%s: cannot be hurt while it roars" % boss.name)
-		await wait(MiniBossRage.ROAR_TIME + 0.1)
-		check(not boss.get_hurtbox().is_invulnerable(), "%s: then it can be hurt again" % boss.name)
+		check(boss.moves.moves.size() >= 8, "%s: %d moves" % [boss.name, boss.moves.moves.size()])
+		check(boss.moves.moves.any(func(m: EnemyMove) -> bool: return m.feint), "%s: one of them a lie" % boss.name)
+		var health: HealthComponent = boss.get_health()
+		for number: int in [2, 3]:
+			var at: float = rage.ratio if number == 2 else rage.last_ratio
+			await wait(MiniBossRage.ROAR_TIME + 0.2)
+			_played().clear()
+			health.take_damage(health.current_health - int(health.max_health * at) + 1)
+			check_eq(rage.phase, number, "%s: phase %d" % [boss.name, number])
+			check(_played().has(&"boss_roar"), "%s: roars" % boss.name)
+			check(boss.get_hurtbox().is_invulnerable(), "%s: cannot be hurt while it roars" % boss.name)
+			var piece: StringName = set_pieces[scene][number - 2]
+			check(await _wait_until(func() -> bool: return boss.call("get_move") == piece, 240), "%s: then %s" % [boss.name, piece])
+		boss.queue_free()
+		await wait_physics(2)
+
+
+## Every move of every one of them, from start to end, with Maren beside it: no errors, and nothing
+## drawn for it stays behind.
+func test_every_move_runs_and_cleans_up() -> void:
+	await _forest()
+	for scene: PackedScene in [ALPHA, SNUFFER, ELDER, MOTHER]:
+		var boss: Enemy = await _add(scene, Vector2(70, 0))
+		await wait_physics(20)
+		for move: EnemyMove in boss.moves.moves:
+			_still(boss)
+			boss.set("state", Enemy.State.CHASE)
+			_begin(boss, move.id)
+			await wait(move.windup + move.active + 0.25)
+			_still(boss)
+			boss.call("_cancel_attack")
+			await wait_physics(2)
+			check(not boss.moves.telegraph.visible or boss.moves.telegraph.move == null, "%s: %s leaves no warning behind" % [boss.name, move.id])
 		boss.queue_free()
 		await wait_physics(2)
 
@@ -129,53 +158,52 @@ func test_each_forest_mini_boss_roars_into_phase_2_at_half_health() -> void:
 # --- Ash-Eyed Alpha ------------------------------------------------------------------------------
 
 func _howl(boss: AshAlpha) -> void:
-	boss.set("_howl_left", 0.0)
+	_begin(boss, &"ring_howl")
 	await _wait_until(func() -> bool: return boss.is_ring_up(), 200)
 
 
 func test_alpha_howls_a_ring_of_wolves_around_maren() -> void:
 	var boss: AshAlpha = await _spawn(ALPHA, Vector2(90, 0)) as AshAlpha
 	_played().clear()
-	boss.set("_howl_left", 0.0)
-	check(await _wait_until(func() -> bool: return boss.is_howling(), 240), "it stops and howls")
-	var flashes: int = boss.glint.flashes
+	_begin(boss, &"ring_howl")
+	await wait_physics(3)
+	check(boss.is_howling(), "it stops and howls")
 	check(_played().has(&"alpha_howl"), "with its own howl")
 	check(await _wait_until(func() -> bool: return boss.is_ring_up(), 120), "then the ring rises")
-	check_eq(boss.glint.flashes, flashes, "a howl is not a hit: no glint")
 	var wolves: Array[Node2D] = boss.ring.get_wolves()
 	check_eq(wolves.size(), 3, "three wolves")
 	for wolf: Node2D in wolves:
 		var d: float = wolf.global_position.distance_to(player().global_position)
-		check(d >= 50.0 and d <= 130.0, "around Maren (%d px)" % d)
+		check(d >= 40.0 and d <= 130.0, "around Maren (%d px)" % d)
 		check((wolf as Enemy).hunts, "and hunting her at once")
-	check(_texts().has("BREAK THE RING!"), "a blinking prompt says what to do")
+	check(_texts().has(tr(&"ALPHA_RING_PROMPT")), "a prompt says what to do")
 	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_RING"), "and Maren's hint the first time, on the bottom band")
 	check(GameState.has_flag(&"hint_alpha_ring"), "only once per save")
 
 
-func test_alpha_ring_broken_stuns_it() -> void:
+func test_alpha_ring_broken_opens_it_less_each_time() -> void:
 	var boss: AshAlpha = await _spawn(ALPHA, Vector2(90, 0)) as AshAlpha
-	await _howl(boss)
-	var wolf: Enemy = boss.ring.get_wolves()[0] as Enemy
-	_played().clear()
-	wolf.get_health().take_damage(999)
-	await wait_physics(3)
-	check(not boss.is_ring_up(), "a dead wolf breaks the ring")
-	check(boss.is_stunned(), "the alpha loses heart: stunned")
-	check(boss.is_armor_broken(), "and no armor")
-	check(_played().has(&"alpha_whimper"), "whimper sound")
+	var gains: Array[float] = []
+	for i: int in 2:
+		await _howl(boss)
+		var before: float = boss.crack.value
+		(boss.ring.get_wolves()[0] as Enemy).get_health().take_damage(999)
+		await wait_physics(3)
+		check(not boss.is_ring_up(), "a dead wolf breaks the ring")
+		gains.append(boss.crack.value - before)
+		check(boss.is_stunned() or boss.is_shattered(), "it loses heart (%d)" % i)
+		await wait(2.2)
+		_still(boss)
+	check(gains[1] < gains[0], "the same trick is worth less the second time (%s)" % str(gains))
 
 
 func test_alpha_ring_holds_and_it_frenzies() -> void:
 	var boss: AshAlpha = await _spawn(ALPHA, Vector2(90, 0)) as AshAlpha
-	var md: MiniBossData = _own_data(boss)
-	md.window_time = 0.5
 	await _howl(boss)
-	_played().clear()
-	await wait(0.7)
+	boss.ring.set("_left", 0.1)
+	await wait(0.3)
 	check(not boss.is_ring_up(), "the window ends")
 	check(boss.is_frenzied(), "the ring held: frenzy")
-	check(_played().has(&"alpha_snarl"), "snarl sound")
 	check(not boss.is_stunned(), "no stun")
 
 
@@ -186,210 +214,173 @@ func test_freed_ring_wolf_breaks_the_ring_safely() -> void:
 	ring.get_wolves()[1].queue_free()
 	await wait_physics(3)
 	check(not is_instance_valid(ring) or ring.is_queued_for_deletion(), "a freed wolf ends the ring without errors (BUG-002)")
-	check(boss.is_stunned(), "and counts as broken")
 
 
-func test_alpha_triple_pounce_glints_every_pounce() -> void:
-	var boss: AshAlpha = await _spawn(ALPHA, Vector2(60, 0)) as AshAlpha
-	var md: MiniBossData = _own_data(boss)
-	md.feint_chance = 0.0
-	md.special_interval = 999.0
-	_to_phase_2(boss)
-	await wait(MiniBossRage.ROAR_TIME + 0.05)
-	boss.set("_howl_left", 999.0)
-	var flashes: int = boss.glint.flashes
-	var attacks: int = 0
-	var was_attacking: bool = false
-	for i: int in 240:
-		player().global_position = boss.global_position + Vector2(50, 0)
+func test_alpha_hunt_goes_into_the_trees_and_comes_back() -> void:
+	var boss: AshAlpha = await _spawn(ALPHA, Vector2(90, 0)) as AshAlpha
+	_begin(boss, &"hunt")
+	check(await _wait_until(func() -> bool: return boss.is_away(), 120), "gone among the trees")
+	var lanes: int = 0
+	var seen: Array[int] = []
+	for i: int in 200:
 		await tree.physics_frame
-		var attacking: bool = boss.state == Enemy.State.ATTACK
-		if attacking and not was_attacking:
-			attacks += 1
-		was_attacking = attacking
-		if attacks >= 3:
-			break
-	check(attacks >= 3, "phase 2: three pounces in a row (%d)" % attacks)
-	check(boss.glint.flashes - flashes >= 3, "each real pounce glints")
+		for lane: Node in level().find_children("*", "LaneStrike", true, false):
+			if not seen.has(lane.get_instance_id()):
+				seen.append(lane.get_instance_id())
+				lanes += 1
+	check(lanes >= 3, "each run is drawn first (%d)" % lanes)
+	check(await _wait_until(func() -> bool: return not boss.is_away(), 200), "then it stands in the clearing again")
+	check((boss.get_node("Sprite") as Sprite2D).visible, "to be seen")
 
 
-func test_alpha_feint_pounce_has_no_glint() -> void:
-	var boss: AshAlpha = await _spawn(ALPHA, Vector2(60, 0)) as AshAlpha
-	var md: MiniBossData = _own_data(boss)
-	md.feint_chance = 1.0
-	md.special_interval = 999.0
-	_to_phase_2(boss)
-	await wait(MiniBossRage.ROAR_TIME + 0.05)
-	boss.set("_howl_left", 999.0)
-	_played().clear()
-	check(await _wait_until(func() -> bool:
-		player().global_position = boss.global_position + Vector2(50, 0)
-		return boss.is_feinting(), 200), "phase 2: a feint pounce")
-	var flashes: int = boss.glint.flashes
-	await wait(boss.data.windup_time + 0.05)
-	check_eq(boss.glint.flashes, flashes, "a feint never glints")
-	check(not _played().has(&"wolf_growl"), "nor growls")
-	await wait(md.feint_pause + md.follow_windup + 0.1)
-	check(boss.glint.flashes > flashes, "then a real pounce comes, glinting")
+# --- Lamp Snuffer --------------------------------------------------------------------------------
+
+func test_snuffer_lamps_all_burning_open_him_and_dark_covers_him() -> void:
+	var boss: LampSnuffer = await _spawn(SNUFFER, Vector2(80, 0)) as LampSnuffer
+	await wait_physics(10)
+	_still(boss)
+	check_eq(boss.get_posts().size(), 4, "four lamps")
+	var opened: Array[int] = [0]
+	boss.exposed.connect(func() -> void: opened[0] += 1)
+	var dark: Array[LampPost] = boss.get_posts().filter(func(p: LampPost) -> bool: return not p.is_lit)
+	check_eq(dark.size(), 2, "two of them out at the start")
+	check(float(boss.call("_damage_factor")) < 1.0, "the dark takes a little off every blow")
+	for post: LampPost in dark:
+		post.call("_on_interacted", player())
+	await wait_physics(2)
+	check_eq(opened[0], 1, "all four burning: he covers his face")
+	check(boss.is_stunned() or boss.is_shattered(), "open for a moment")
+	check_eq(float(boss.call("_damage_factor")) >= 1.0, true, "no dark left to hide in")
+	await wait(3.0)
+	_still(boss)
+	_begin(boss, &"blackout")
+	check(await _wait_until(func() -> bool: return boss.get_posts().all(func(p: LampPost) -> bool: return not p.is_lit), 120), "blackout: every lamp goes out")
+	# BUG-002: one post is freed in the middle of the strikes.
+	boss.get_posts()[1].queue_free()
+	await wait(4.4)
+	check_eq(boss.get_posts().size(), 3, "a freed post leaves the list")
+
+
+func test_snuffer_kneels_and_the_lamps_come_back() -> void:
+	var boss: LampSnuffer = await _spawn(SNUFFER, Vector2(80, 0)) as LampSnuffer
+	await wait_physics(10)
+	boss.get_health().take_damage(999)
+	await wait_physics(3)
+	check(boss.kneeling, "he was a man: he kneels")
+	await wait(2.4)
+	check(boss.get_posts().all(func(p: LampPost) -> bool: return p.is_lit), "every lamp takes its flame back")
+	boss.relit(player() as Player)
+	await wait(0.5)
+	check(boss.is_dead(), "and the lantern lets him go")
 
 
 # --- Elder Root ----------------------------------------------------------------------------------
 
-func test_elder_heart_lights_and_a_hit_stuns_it() -> void:
+func test_elder_heart_lights_and_a_hit_opens_it() -> void:
 	var boss: ElderRoot = await _spawn(ELDER, Vector2(0, -20)) as ElderRoot
-	var md: MiniBossData = _own_data(boss)
-	md.window_time = 5.0
 	check(await _wait_until(func() -> bool: return boss.get_hearts().size() == 3, 120), "three heart roots in the room")
+	_still(boss)
 	var heart: HeartRoot = boss.get_hearts()[0]
 	heart.get_hurtbox().receive_hit(1, Vector2.ZERO, player())
 	await wait_physics(2)
-	check(not boss.is_stunned(), "a dark heart does nothing")
+	check(not boss.is_stunned() and not boss.is_shattered(), "a dark heart does nothing")
 	_played().clear()
 	boss.set("_heart_left", 0.0)
 	check(await _wait_until(func() -> bool: return boss.get_lit_heart() != null, 30), "a heart lights up")
 	check(_played().has(&"heart_glow"), "with a chime")
-	check(_texts().has("STRIKE THE GLOWING HEART!"), "and a prompt over it")
+	check(_texts().has(tr(&"ELDER_HEART_PROMPT")), "and a prompt over it")
 	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_HEART"), "Maren's hint the first time, on the bottom band")
-	boss.set("_line_left", 0.0)
-	await _wait_until(func() -> bool: return not boss.get_lines().is_empty(), 120)
+	boss.call("_send_lines", 2)
+	check_eq(boss.get_lines().size(), 2, "two lines are running")
+	boss.get_lines()[0].queue_free()
+	await wait_physics(1)
+	check_eq(boss.get_lines().size(), 1, "a freed line leaves the list (BUG-002)")
 	boss.get_lit_heart().get_hurtbox().receive_hit(1, Vector2.ZERO, player())
 	await wait_physics(2)
-	check(boss.is_stunned(), "a hit on the lit heart stuns the Elder")
-	check(boss.is_armor_broken(), "and takes its armor")
-	check(boss.get_lines().is_empty(), "its roots pull back")
+	check(boss.is_stunned() or boss.is_shattered(), "a hit on the lit heart opens the Elder")
 	check(boss.get_lit_heart() == null, "the heart goes dark")
 	check(_played().has(&"root_retreat"), "rustle sound")
 
 
 func test_elder_missed_heart_sends_two_lines() -> void:
 	var boss: ElderRoot = await _spawn(ELDER, Vector2(0, -60)) as ElderRoot
-	var md: MiniBossData = _own_data(boss)
-	md.window_time = 0.4
-	boss.set("_line_left", 999.0)
 	await _wait_until(func() -> bool: return boss.get_hearts().size() == 3, 120)
+	_still(boss)
 	boss.set("_heart_left", 0.0)
 	await _wait_until(func() -> bool: return boss.get_lit_heart() != null, 30)
+	boss.set("_window_left", 0.05)
 	check(await _wait_until(func() -> bool: return boss.get_lines().size() == 2, 60), "missed: two root lines at once")
 	check(boss.get_lit_heart() == null, "and the heart goes dark")
 
 
-func test_root_line_marks_before_bursting_and_follows_maren() -> void:
-	var boss: ElderRoot = await _spawn(ELDER, Vector2(-100, 0)) as ElderRoot
-	boss.set("_heart_left", 999.0)
-	boss.set("_line_left", 0.0)
-	var flashes: int = boss.glint.flashes
-	check(await _wait_until(func() -> bool: return not boss.get_lines().is_empty(), 400), "it sends a root line (state %d)" % boss.state)
-	if boss.get_lines().is_empty():
-		return
-	check(boss.glint.flashes > flashes, "the real line glints first")
-	var line: RootLine = boss.get_lines()[0]
-	var start: Vector2 = boss.global_position
-	player().global_position = start + Vector2(90, 60)
-	player().reset_physics_interpolation()
-	var marked_first: bool = false
-	var lowest: float = -INF
-	for i: int in 90:
-		await tree.physics_frame
-		if not is_instance_valid(line):
-			break
-		var spots: Array[Vector2] = line.pending_spots()
-		if not spots.is_empty():
-			marked_first = true
-			lowest = maxf(lowest, spots[-1].y)
-	check(marked_first, "spots are marked on the ground before they burst")
-	check(lowest > start.y + 8.0, "the line bends toward Maren (%.0f vs %.0f)" % [lowest, start.y])
-	# BUG-002: a freed line leaves the list.
-	boss.set("_line_left", 0.0)
-	await _wait_until(func() -> bool: return not boss.get_lines().is_empty(), 200)
-	if not boss.get_lines().is_empty():
-		boss.get_lines()[0].queue_free()
-		await wait_physics(2)
-		check(boss.get_lines().all(func(l: RootLine) -> bool: return is_instance_valid(l)), "a freed line leaves the list (BUG-002)")
+func test_elder_falls_and_linnet_is_free() -> void:
+	var boss: ElderRoot = await _spawn(ELDER, Vector2(0, -20)) as ElderRoot
+	check(not WorkerDb.is_saved(&"linnet"), "she is still in there")
+	boss.get_health().take_damage(999)
+	await wait_physics(2)
+	check(not boss.kneeling, "roots do not kneel")
+	check(WorkerDb.is_saved(&"linnet"), "saved at once, whatever happens next")
+	check(await _wait_until(func() -> bool: return not level().find_children("*", "FreedSoul", true, false).is_empty(), 240), "she stands where the roots were")
+	check(_texts().has(tr(WorkerDb.get_worker(&"linnet").memory_key)), "and says what she remembers")
+	var toasts: PackedStringArray = main.find_child("Toast", true, false).call("get_messages")
+	check("\n".join(toasts).contains(tr(WorkerDb.get_worker(&"linnet").name_key)), "her name on the screen")
 
 
 # --- Mother Wisp ---------------------------------------------------------------------------------
 
-func _split(boss: MotherWisp) -> void:
-	boss.set("_split_left", 0.0)
-	await _wait_until(func() -> bool: return boss.split, 200)
+func _mother_with_lamp() -> MotherWisp:
+	await _forest()
+	var lamp: Lantern = (load("res://scenes/dungeon/lantern.tscn") as PackedScene).instantiate() as Lantern
+	level().get_node("Entities").add_child(lamp)
+	lamp.global_position = player().global_position + Vector2(0, 40)
+	lamp.light(true)
+	var boss: MotherWisp = await _add(MOTHER, Vector2(60, 0)) as MotherWisp
+	await wait_physics(20)
+	_still(boss)
+	return boss
 
 
-func test_mother_splits_into_sparks_with_one_core() -> void:
-	var boss: MotherWisp = await _spawn(MOTHER, Vector2(80, 0)) as MotherWisp
-	_played().clear()
-	await _split(boss)
-	check(boss.split, "it splits")
-	check(_played().has(&"wisp_split"), "with a pop")
-	var sparks: Array[WispSpark] = boss.get_sparks()
-	check_eq(sparks.size(), 5, "five sparks")
-	check_eq(sparks.filter(func(s: WispSpark) -> bool: return s.core).size(), 1, "one carries the core")
-	check(_texts().has("PUT OUT THE WHITE SPARK!"), "a prompt over the core")
-	check_eq((main.get_node("UILayer/ThoughtBand") as ThoughtBand).get_text(), tr(&"MAREN_HINT_CORE"), "Maren's hint the first time, on the bottom band")
-	for spark: WispSpark in sparks:
-		check(spark.hunts, "sparks hunt Maren at once")
-
-
-func test_mother_core_lost_means_no_heal_and_a_stun() -> void:
-	var boss: MotherWisp = await _spawn(MOTHER, Vector2(80, 0)) as MotherWisp
-	var md: MiniBossData = _own_data(boss)
-	md.window_time = 2.0
-	boss.get_health().take_damage(30)
-	var hurt: int = boss.get_health().current_health
-	await _split(boss)
-	boss.get_core().get_health().take_damage(999)
-	await wait(2.2)
-	check(not boss.split, "the sparks merge back")
-	check_eq(boss.get_health().current_health, hurt, "core lost: no heal")
-	check(boss.is_stunned(), "dimmed: stunned")
-	check(boss.is_armor_broken(), "and no armor")
-
-
-func test_mother_core_alive_heals_it() -> void:
-	var boss: MotherWisp = await _spawn(MOTHER, Vector2(80, 0)) as MotherWisp
-	var md: MiniBossData = _own_data(boss)
-	md.window_time = 2.0
-	boss.get_health().take_damage(30)
-	var hurt: int = boss.get_health().current_health
-	await _split(boss)
-	await wait(1.0)
-	check(boss.get_sparks().all(func(s: WispSpark) -> bool: return s.recalled), "the sparks fly home along dotted lines")
-	# BUG-002: a freed plain spark leaves the list.
-	for spark: WispSpark in boss.get_sparks():
-		if not spark.core:
-			spark.queue_free()
+func test_mother_children_led_home_calm_her() -> void:
+	var boss: MotherWisp = await _mother_with_lamp()
+	var full: int = boss.get_health().current_health
+	boss.call("_call_children")
+	check(boss.get_children_near().size() >= 1, "children come")
+	check(await _wait_until(func() -> bool: return boss.home_count >= 1, 420), "a burning lamp takes them in")
+	check(boss.get_health().current_health < full, "she lets go of some of her anger")
+	var died: Array[int] = [0]
+	boss.get_health().died.connect(func() -> void: died[0] += 1)
+	for i: int in 12:
+		if not is_instance_valid(boss) or boss.calm:
 			break
-	await wait(1.2)
-	check(not boss.split, "merged")
-	check(boss.get_health().current_health > hurt, "core alive: it heals")
-	check(not boss.is_stunned(), "no stun")
+		_still(boss)
+		boss.call("_call_children")
+		await wait(3.6)
+	check(died[0] == 1, "the sixth child: she stops")
+	check(not is_instance_valid(boss) or boss.calm, "by herself")
 
 
-func test_mother_volley_aims_at_maren_and_feints_in_phase_2() -> void:
-	var boss: MotherWisp = await _spawn(MOTHER, Vector2(110, 0)) as MotherWisp
-	var md: MiniBossData = _own_data(boss)
-	md.feint_chance = 0.0
-	md.special_interval = 999.0
-	boss.set("_split_left", 999.0)
-	var flashes: int = boss.glint.flashes
-	check(await _wait_until(func() -> bool: return boss.find_parent("*") != null and level().find_children("*", "ThrownRock", true, false).size() > 0, 240), "it spits embers")
-	check(boss.glint.flashes > flashes, "a real volley glints")
-	var embers: Array[Node] = level().find_children("*", "ThrownRock", true, false)
-	check_eq(embers.size(), md.fan_count, "%d embers in phase 1" % md.fan_count)
-	var middle: Node2D = embers[embers.size() / 2] as Node2D
-	await wait_physics(4)
-	if is_instance_valid(middle):
-		var heading: Vector2 = (middle.get("velocity") as Vector2).normalized() if middle.get("velocity") != null else Vector2.ZERO
-		if heading != Vector2.ZERO:
-			check(heading.dot(middle.global_position.direction_to(player().global_position)) > 0.8, "the middle ember flies at Maren")
-	for ember: Node in embers:
-		ember.queue_free()
-	md.feint_chance = 1.0
-	_to_phase_2(boss)
-	await wait(MiniBossRage.ROAR_TIME + 0.05)
-	boss.set("_split_left", 999.0)
-	boss.set("_volley_left", 0.0)
-	check(await _wait_until(func() -> bool: return boss.is_feinting(), 200), "phase 2: a feint volley")
-	flashes = boss.glint.flashes
-	await wait(boss.data.windup_time + 0.05)
-	check_eq(boss.glint.flashes, flashes, "a feint never glints")
-	check(await _wait_until(func() -> bool: return level().find_children("*", "ThrownRock", true, false).size() >= md.chain_barrels, 120), "then a real, wider volley")
+func test_mother_child_killed_makes_her_angry() -> void:
+	var boss: MotherWisp = await _spawn(MOTHER, Vector2(80, 0)) as MotherWisp
+	await wait_physics(10)
+	_still(boss)
+	for light: Node in tree.get_nodes_in_group(AshWisp.CALLING_LIGHTS):
+		light.remove_from_group(AshWisp.CALLING_LIGHTS)
+	boss.call("_call_children")
+	var children: Array[AshWisp] = boss.get_children_near()
+	children[0].get_health().take_damage(99)
+	await wait(0.9)
+	check(boss.moves.tempo < 0.85, "she is faster for a while (%.2f)" % boss.moves.tempo)
+	check_eq(boss.home_count, 0, "a killed child did not go home")
+	for child: AshWisp in boss.get_children_near():
+		child.queue_free()
+	await wait_physics(2)
+	check(boss.get_children_near().is_empty(), "freed children leave the list (BUG-002)")
+
+
+func test_mother_drains_a_lamp() -> void:
+	var boss: MotherWisp = await _mother_with_lamp()
+	var lamps: Array = boss.call("_lit_lamps")
+	check(lamps.size() >= 1, "a lamp burns near her")
+	_begin(boss, &"drain")
+	await wait(1.4)
+	check((boss.call("_lit_lamps") as Array).size() < lamps.size(), "she drew the light out of one")

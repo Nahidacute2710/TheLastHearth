@@ -29,6 +29,7 @@ position = Vector2(328, 188)
 script = ExtResource("3_mini_boss_spawn")
 enemy_scene = ExtResource("4_brood_mother")
 flag_id = &"miniboss_3_06"
+first_gold = 80
 health_factor = 1.0
 size_factor = 1.25
 name_key = &"MINIBOSS_BROOD_MOTHER"

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## R1 (Lô Rừng Tro), C5.1: the Ash Forest's three fixed floors are walkable, the same day gives the
+## R1 (Lô Rừng Tro), C5.1: the Ash Forest's four fixed floors are walkable, the same day gives the
 ## same forest, Ash Fog hides what is far from Maren except in lit rooms and while an enemy
 ## telegraphs, and a lantern lit with 1 Ember Coal lights its room.
 
@@ -52,7 +52,7 @@ func _go_to_forest(seed_value: int) -> void:
 
 
 func test_every_forest_is_walkable_from_the_road_and_back() -> void:
-	for floor_index: int in [1, 2, 3]:
+	for floor_index: int in [1, 2, 3, 4]:
 		var seed_value: int = floor_index
 		var forest: Node2D = _build(seed_value, floor_index)
 		var spawn: Vector2i = _cell(forest, (forest.get_node("Spawns/entrance") as Node2D).position)
@@ -65,10 +65,10 @@ func test_every_forest_is_walkable_from_the_road_and_back() -> void:
 				unreachable += 1
 		check_eq(unreachable, 0, "seed %d: every ground tile can be reached from the road" % seed_value)
 		var layout: MineLayout = forest.get("layout")
-		check(layout.room_count() >= 12, "floor %d: 11–12 rooms + secret" % floor_index)
-		check((layout.boss_room >= 0) == (floor_index == 3), "floor %d: the boss clearing only on floor 3" % floor_index)
+		check(layout.room_count() == 15, "floor %d: 15 rooms" % floor_index)
+		check((layout.boss_room >= 0) == (floor_index == 4), "floor %d: the boss clearing only on floor 4" % floor_index)
 		for child: Node in forest.get_node("Entities").get_children():
-			if child is Node2D and child.name != "Player":
+			if child is Node2D and child.name != "Player" and not child.name.begins_with("Solid"):
 				check(from_road.has(_cell(forest, (child as Node2D).position)), "seed %d: %s can be reached" % [seed_value, child.name])
 		await _free(forest)
 
