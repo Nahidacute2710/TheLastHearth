@@ -5,7 +5,7 @@
 ## Ý chung
 - Khuôn D1: một phòng một màn hình 40 × 22 ô, tối đa 4 cửa, camera khóa, bản đồ nhỏ, một ý đồ và một điểm nhấn.
 - **Phải ra rừng:** không có tường thẳng. Rìa phòng là hàng cây với tán che lên phía trước, vách đất, bờ đầm. Lối đi là đường mòn. Trong phòng có tán cây che đầu, suối nhựa, gò cao, cầu gỗ, khoảng trống có ánh trăng.
-- **Rừng tự nuôi (D2.1):** mỗi tầng có thân cây đổ, nấm ở gốc cây, quả mọng; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng rơi than.
+- **Rừng tự nuôi (D2.1):** mỗi tầng có thân cây đổ (gỗ, và 1–2 than còn đỏ bên trong), nấm ở gốc cây, quả mọng; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng rơi than.
 - **Cửa là lối cây:** khi đánh, rễ từ hai bên khép lại; dọn xong rễ co về.
 - **Sương Tro và đèn:** phòng nhỏ nên sương không che cả màn hình nữa mà chỉ là một lớp mỏng ở rìa (D2.1: không giấu quái; quái có viền sáng mảnh). Mỗi phòng có quái có **một cột đèn**; thắp bằng 1 Than Hồng thì cả phòng ấm và sáng hẳn, Đốm Tro dịu lại, và đèn sáng tới hết chuyến. Không thắp vẫn chơi được.
 

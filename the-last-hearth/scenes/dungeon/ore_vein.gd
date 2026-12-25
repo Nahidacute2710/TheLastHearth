@@ -14,6 +14,8 @@ const DROP_SCATTER: float = 10.0
 
 ## What breaking the vein drops (Ember Coal 2–3).
 @export var loot: LootEntry
+## A second thing inside (D2.1: embers still alive in a burnt trunk), null = none.
+@export var extra_loot: LootEntry
 ## Room id (R1..R4) used to keep veins in different rooms.
 @export var room: StringName = &""
 ## Sounds of a hit and of breaking (R3: fallen trunks reuse this script with wood sounds).
@@ -68,13 +70,20 @@ func _on_broken() -> void:
 	# C4.2 Miner's Hands: sometimes one more coal (mine veins, not forest trunks).
 	if amount > 0 and hit_sound == &"ore_hit" and _rng.randf() < GameState.blessings.extra_coal_chance():
 		amount += 1
+	if amount > 0:
+		_drop(loot.item, amount)
+	if extra_loot != null:
+		_drop(extra_loot.item, extra_loot.roll(_rng))
+	queue_free()
+
+
+func _drop(item: ItemData, amount: int) -> void:
 	var parent: Node = get_parent()
 	for i: int in amount:
 		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup
-		pickup.item = loot.item
+		pickup.item = item
 		pickup.count = 1
 		var offset: Vector2 = Vector2(_rng.randf_range(-DROP_SCATTER, DROP_SCATTER), _rng.randf_range(2.0, DROP_SCATTER))
 		var spot: Vector2 = Pickup.clear_spot(get_world_2d().direct_space_state, global_position, global_position + offset, [get_rid()])
 		pickup.position = position + (spot - global_position)
 		parent.add_child.call_deferred(pickup)
-	queue_free()

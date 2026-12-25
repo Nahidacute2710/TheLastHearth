@@ -6,6 +6,14 @@
 [ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://scripts/data/loot_entry.gd" id="5_loot"]
 [ext_resource type="Resource" path="res://data/items/ash_wood.tres" id="6_wood"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="coal_in"]
+
+[sub_resource type="Resource" id="Resource_ember_drop"]
+script = ExtResource("5_loot")
+item = ExtResource("coal_in")
+chance = 1.0
+min_count = 1
+max_count = 2
 
 [sub_resource type="Resource" id="Resource_wood_drop"]
 script = ExtResource("5_loot")
@@ -25,6 +33,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1_script")
 loot = SubResource("Resource_wood_drop")
+extra_loot = SubResource("Resource_ember_drop")
 hit_sound = &"wood_chop"
 break_sound = &"wood_break"
 

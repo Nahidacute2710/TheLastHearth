@@ -38,6 +38,8 @@ const ENGAGE_RANGE: float = 120.0
 
 ## Mushrooms (bag and store together) under which floor 1 is worth a walk.
 const LARDER_LOW: int = 5
+## Ember Coal a forest trip brings home about (D2.1): short by less than this, the forest will do.
+const FOREST_COAL: int = 10
 const CAUTION_AFTER: int = 2
 
 var style_name: StringName = &"normal"
@@ -558,7 +560,7 @@ func _wants_forest() -> bool:
 		return false
 	var next: HearthLevelData = GameState.get_next_hearth_level()
 	return next == null or _last_expedition != SceneRouter.FOREST \
-			or GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) >= next.ember_cost \
+			or GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) >= next.ember_cost - FOREST_COAL \
 			or GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) < next.wood_cost
 
 

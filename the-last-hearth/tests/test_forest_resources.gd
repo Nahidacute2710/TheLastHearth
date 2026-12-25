@@ -104,6 +104,8 @@ func test_felling_a_trunk_drops_ash_wood_into_the_bag() -> void:
 			await wait_physics(3)
 	var wood: int = (_state().get("bag") as Inventory).count_of(_item("ash_wood"))
 	check(wood >= 2 and wood <= 3, "2–3 Ash Wood in the bag (%d)" % wood)
+	var coal: int = (_state().get("bag") as Inventory).count_of(_item("ember_coal"))
+	check(coal >= 1 and coal <= 2, "and 1–2 Ember Coal still alive inside (%d)" % coal)
 	check(_bag_texts().has(str(wood)), "the bag panel shows the wood (%s)" % str(_bag_texts()))
 
 
