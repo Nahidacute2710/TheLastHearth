@@ -545,3 +545,4 @@
 | 2026-12-25 | D3.Cuối 🧪 | Chủ Lễ 1250 máu, nghỉ giữa đòn 1,1 s (trước 1400 và 0,9). | Đo có đủ sáu người giữ lửa thì bot thường chỉ thắng 1 / 12 lượt, nhiều lượt gục khi ông còn 2–6 % máu. |
 | 2026-12-25 | D3.Cuối 🧪 | Bánh Đèn Lồng chỉ cần 4 Lúa Mạch Tro, học ở rương V1-08. Rương V2-09 đổi thành than, gỗ, mật ong. | Khu nào cũng phải tự nuôi được người chơi (luật D2.1). Bot để dành 40 lúa mạch mà hết nấm vì công thức cần rêu của Mỏ và nằm sau khóa ở tầng 2. |
 | 2026-12-25 | D3.Cuối 🧪 | Lửa cấp 8: 560 vàng, 40 than, 18 gỗ (trước 34 và 24). | Bot thừa 2–3 lần than mà kẹt vì gỗ, thứ Tàn Tích hầu như không có. |
+| 2026-12-25 | D3.Cuối 🧪 | Đội Trưởng Cấm Vệ: 330 máu (trước 350), bốn đòn khi còn khiên báo chậm hơn (đâm 0,72 s, đâm lại 0,52, húc khiên 0,64, đáp đòn 0,46), nghỉ giữa đòn 1,5 s. | Ông đứng trên đường chính ở tầng 1. Bot kiểu kém chết ở đúng phòng này 28 / 29 chuyến và không bao giờ thấy phần còn lại của khu. |

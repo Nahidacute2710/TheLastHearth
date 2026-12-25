@@ -32,20 +32,20 @@ func _ready() -> void:
 	super._ready()
 	_hurtbox.guard = _block
 	moves.stand_at = 58.0
-	moves.breath = 1.2
+	moves.breath = 1.5
 
 
 func _make_moves() -> Array[EnemyMove]:
 	return [
-		EnemyMove.make(&"thrust", 0.66, 0.12, 0.08).near(0.0, 66.0).lane(66.0, 8.0).hurts(1, 170.0).weighs(3.0, 0.4).aims(0.4).when(_with_gate).then(&"thrust_again"),
-		EnemyMove.make(&"thrust_again", 0.42, 0.12, 0.85).near(INF, INF).lane(74.0, 8.0).hurts(1, 190.0).aims(0.5),
-		EnemyMove.make(&"bash", 0.5, 0.12, 0.7).near(0.0, 38.0).arc(38.0, 60.0).hurts(1, 300.0).weighs(1.8, 2.5, 1).aims(0.4).sounds(&"boss_bash_windup") \
+		EnemyMove.make(&"thrust", 0.72, 0.12, 0.08).near(0.0, 66.0).lane(66.0, 8.0).hurts(1, 170.0).weighs(3.0, 0.4).aims(0.4).when(_with_gate).then(&"thrust_again"),
+		EnemyMove.make(&"thrust_again", 0.52, 0.12, 0.85).near(INF, INF).lane(74.0, 8.0).hurts(1, 190.0).aims(0.5),
+		EnemyMove.make(&"bash", 0.64, 0.12, 0.7).near(0.0, 38.0).arc(38.0, 60.0).hurts(1, 300.0).weighs(1.8, 2.5, 1).aims(0.4).sounds(&"boss_bash_windup") \
 				.when(func(read: MarenRead) -> float: return _with_gate(read) * (2.2 if read.swinging else 1.0)),
 		EnemyMove.make(&"run", 0.95, RUN_TIME, 1.05).near(76.0, 300.0).lane(RUN_SPEED * RUN_TIME, 13.0).hurts(2, 280.0).weighs(2.0, 5.5, 1).aims(0.6).sounds(&"boss_charge_windup") \
 				.when(func(read: MarenRead) -> float: return _with_gate(read) * (2.0 if read.eating else 1.0)).runs(_run),
 		EnemyMove.make(&"stand", 0.4, STAND_TIME, 0.35).near(0.0, 70.0).weighs(1.3, 6.0, 1).quiet() \
 				.when(func(read: MarenRead) -> float: return _with_gate(read) * (3.0 if read.swinging else 0.8)).strikes(func() -> void: _answer = false).runs(_stand),
-		EnemyMove.make(&"answer", 0.36, 0.12, 0.8).near(INF, INF).lane(82.0, 9.0).hurts(1, 240.0).aims(0.7),
+		EnemyMove.make(&"answer", 0.46, 0.12, 0.8).near(INF, INF).lane(82.0, 9.0).hurts(1, 240.0).aims(0.7),
 		EnemyMove.make(&"stamp", 0.95, 0.14, 0.9).near(0.0, 48.0).circle(46.0).hurts(1, 210.0).weighs(0.9, 5.0, 1).unblockable().answering(&"backstab").sounds(&"antler_stomp") \
 				.when(func(read: MarenRead) -> float: return _with_gate(read) * (4.0 if read.guarding > 0.6 or read.side > 90.0 else 0.6)).strikes(_stamp),
 		EnemyMove.make(&"fake_run", 0.6, 0.0, 0.12).near(60.0, 200.0).lane(RUN_SPEED * RUN_TIME, 13.0).weighs(0.7, 8.0, 1).fake().when(_with_gate).then(&"thrust"),

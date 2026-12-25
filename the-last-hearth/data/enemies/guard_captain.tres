@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"guard_captain"
 name_key = &"MINIBOSS_GUARD_CAPTAIN"
-max_health = 350
+max_health = 330
 move_speed = 40.0
 detection_radius = 190.0
 lose_interest_radius = 300.0
