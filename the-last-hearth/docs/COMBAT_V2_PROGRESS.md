@@ -42,3 +42,16 @@ Phòng quá khó, đo bằng bot kiểu thường (máu mất mỗi lần qua ph
 
 Thời lượng trận với bot kiểu thường (chỉ tính ván thắng): Đốc Công Xích 57–73 s, Kẻ Phá Đá 59–72 s, Bọ Mẹ Than 56–66 s, Sói Đầu Đàn 56–68 s, Kẻ Tắt Đèn 57–78 s, Gốc Rễ Cổ Thụ 56–64 s, Mẹ Đốm Tro 55–69 s, Quản Đốc 139–154 s, Lão Gạc 126–152 s (chưa tính các đoạn chuyển pha, khoảng 25 s nữa).
 Bot demo: hết demo ở 27–49 phút (giỏi), 34–48 (thường, 1 ván kẹt vì chết 10 lần liền), 32–80 (kém).
+
+# Lô D2.1 — Sửa trước khi chơi thử
+
+Bắt đầu 2026-12-25 14:39 (giờ VN) từ `6664ddd`. Không thêm nội dung mới.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | Ánh sáng 60 phòng rừng, test ngưỡng tương phản | ✅ 2a3883f |
+| 2 | Cảnh kết của 9 trùm, Lão Gạc cúi đầu trọn vẹn | ✅ 171e402 |
+| 3 | BUG-022: Súp Loãng | ✅ abcd359 |
+| 4 | Chất của 4 vũ khí | ✅ c673444 |
+| 5 | Rừng tự nuôi, BUG-023 | ✅ c673444 |
+| Cuối | Trọn bộ test, bot, báo cáo, exe | ⏳ |

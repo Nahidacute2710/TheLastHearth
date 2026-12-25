@@ -120,12 +120,11 @@ func test_a_ring_of_them_breaks_the_cleavers_rhythm() -> void:
 	var cleaver: WeaponData = load(CLEAVER) as WeaponData
 	attack.set(&"_step", cleaver.combo[0])
 	_spawn(MINER, Vector2(40, 0))
+	await wait_physics(2)
+	check_eq(attack.call(&"_crowd_factor", cleaver), 1.0, "one: she keeps up")
 	_spawn(MINER, Vector2(-40, 0))
 	await wait_physics(2)
-	check_eq(attack.call(&"_crowd_factor", cleaver), 1.0, "two: she keeps up")
-	_spawn(MINER, Vector2(0, 40))
-	await wait_physics(2)
-	check_eq(attack.call(&"_crowd_factor", cleaver), cleaver.crowd_factor, "three: slower")
+	check_eq(attack.call(&"_crowd_factor", cleaver), cleaver.crowd_factor, "two around her: slower")
 	var pickaxe: WeaponData = load(PICKAXE) as WeaponData
 	check_eq(attack.call(&"_crowd_factor", pickaxe), 1.0, "only the cleaver")
 

@@ -350,6 +350,13 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Sinh quái trong lúc trúng đòn:** dùng `add_enemy.call_deferred()`; vùng va chạm mới cũng phải thêm bằng `call_deferred` (TECH-012).
 - **`TavernHallArt`** đặt tranh sảnh quán (`tools/pixel_art/paint_tavern.py`), đèn từng góc và va chạm của thứ được vẽ (ống khói, giá thùng, cầu thang). Ở "Đồ họa: Tạm" cả tranh lẫn va chạm đều tắt.
 
+## 6.23 Cảnh kết trận và ánh sáng rừng (Lô D2.1, 2026-12-25)
+
+- `Level.begin_ending(boss)` / `in_ending()` / `after_ending(callable)`: `Enemy._on_died()` gọi khi trùm (`is_big()`) gục. Trong lúc đó `spawn_pickup()` giữ đồ lại, rồi xếp thành vòng cung cạnh chỗ trùm nằm. `SceneRouter._swap_level` gọi `collect_held()` nên rời đi sớm không mất gì. Thông báo, bảng nhắc phím, Sổ Ký Ức đều hỏi `in_ending()`.
+- `EnemyRim` vẽ viền sáng quanh quái theo hình đang hiện; `test_forest_light.gd` đo tương phản quái/nền trên cả 60 phòng.
+- `ThinSoup.morning()` chạy trong `GameState.advance_day()`, sau việc của nhân viên. `ItemData.for_guests = false` thì khách không gọi.
+- Chất của vũ khí là dữ liệu trong `WeaponData` (`quake_*`, `single_target`, `crowd_*`, `armor_crack_factor`, `wood_bonus`) và `EnemyData.wooden`; `PlayerAttack` chỉ đọc.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -554,3 +561,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-24 | — | Mục 10: `ThoughtBand`, `FightCamera`, `art_phase()` (A9) |
 | 2026-12-24 | — | Mục 10: `ForestTrees`, `PlayerGlow`, `FigurePixels` (A10) |
 | 2026-12-25 | — | Mục 6.21 chiến đấu v2 và phòng Mỏ v2; lớp va chạm 7 (Lô D1) |
+| 2026-12-25 | — | Mục 6.23: cảnh kết trận, ánh sáng rừng, chất vũ khí (Lô D2.1) |

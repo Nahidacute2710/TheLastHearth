@@ -258,16 +258,22 @@ Chọn một, có hình riêng, đổi lại ở Lò Rèn với 40 vàng. Save c
 Mỏ: Đốc Công Xích 255, Kẻ Phá Đá Rỗng 285, Bọ Mẹ Than 350, Quản Đốc Rỗng 820. Rừng: Sói Đầu Đàn 280, Kẻ Tắt Đèn 290, Gốc Rễ Cổ Thụ 360, Mẹ Đốm Tro 260, Lão Gạc Tro 680.
 
 ### 8.10 Vũ khí với từng nhóm quái
-Bot kiểu thường, giây trung bình để hạ cả nhóm. Đậm là nhanh nhất.
+Bot kiểu thường, giây trung bình để hạ cả nhóm, vũ khí chưa rèn. Đậm là nhanh nhất. Đo lại ở D2.1 với 16 seed × 2 lượt.
 
-| | Thợ mỏ | Dơi | Ném đá | Bọ giáp | Sói | Gốc rễ | Đốm tro | Hỗn hợp |
-|---|---|---|---|---|---|---|---|---|
-| Dao | **4,5** | 4,6 | **4,1** | 8,2 | **3,9** | 4,9 | **4,5** | 12,6 |
-| Cuốc | **4,5** | 4,1 | 6,3 | **4,3** | 7,0 | **3,8** | 6,1 | 14,7 |
-| Búa | 7,4 | 6,4 | 6,8 | 6,2 | 9,3 | 5,1 | 7,1 | **12,0** |
-| Rìu | 5,1 | **3,1** | 4,3 | 7,1 | 5,1 | 4,6 | 5,0 | 16,9 |
+| | Thợ mỏ | Dơi | Ném đá | Bọ giáp | Sói | Gốc rễ | Đốm tro | Đốt rừng | Hỗn hợp | Tổng |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Dao | 5,0 | 5,3 | **3,9** | 6,7 | **4,8** | 4,5 | **4,3** | **4,8** | 13,5 | 52,8 |
+| Cuốc | 6,9 | 5,0 | 5,9 | **3,6** | 8,4 | 3,7 | 6,5 | 6,3 | **12,8** | 59,1 |
+| Búa | **4,2** | 6,4 | 5,8 | 5,1 | 8,6 | 4,5 | 5,9 | 5,3 | 12,9 | 58,8 |
+| Rìu | 4,8 | **4,1** | 6,0 | 6,3 | 5,5 | **3,4** | 6,5 | 7,5 | 14,5 | 58,9 |
 
-Dao nhanh nhất ở 4 nhóm và ngang Cuốc ở nhóm thợ mỏ, nhưng chậm nhất với Bọ giáp. Mỗi vũ khí nhanh nhất ở ít nhất một nhóm. Đo 3 seed × 2 lượt.
+Chênh lệch tổng: 12 % (trước D2.1: 27 %). Sai số giữa hai lần đo khoảng 0,3–0,5 giây, nên Búa coi như ngang Cuốc ở nhóm hỗn hợp và gần ngang Dao với Người Đốt Rừng.
+
+**Chất của từng vũ khí (D2.1)** — số nằm trong `WeaponData`, 🧪:
+- **Búa:** nhát trúng làm rung sàn 40 px quanh con bị đánh: con đứng cạnh mất 2 máu, bị nứt và khựng, kể cả con có giáp.
+- **Dao:** mỗi nhát combo chỉ trúng một con; nứt trên giáp chỉ còn 40 %; có từ 2 con áp sát thì hồi đòn chậm gấp rưỡi.
+- **Cuốc:** nứt trên giáp gấp 2,4 lần (vỏ cây không tính là giáp).
+- **Rìu:** combo bổ thêm 4 vào quái bằng gỗ (trùm: 1), Xoay Rìu thêm 1; có từ 2 con quanh mình thì combo mạnh thêm 1.
 
 ## Lịch sử thay đổi
 | Ngày | Phiên bản | Nội dung |
@@ -276,3 +282,4 @@ Dao nhanh nhất ở 4 nhóm và ngang Cuốc ở nhóm thợ mỏ, nhưng chậ
 | 2026-12-25 | 1.1 | Khớp với bản đã code: chiêu Quản Đốc, máu trùm 96 / 120 / 145 / 380, nguồn đủ 16 kỹ năng (`SkillSources`) |
 | 2026-12-25 | 2.0 | Lô D2: mục 8 (boss không có E giữa trận, đòn kết, đặc biệt mới, nhánh rèn, hình báo) |
 | 2026-12-25 | 2.1 | Mục 8.9–8.10: máu trùm và bảng vũ khí đo bằng bot |
+| 2026-12-25 | 2.2 | Mục 8.10: chất của vũ khí và bảng đo lại (Lô D2.1) |

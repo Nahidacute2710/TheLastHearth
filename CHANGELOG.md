@@ -2,6 +2,16 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D2.1: sửa trước khi chơi thử (2026-12-25)
+
+Không thêm nội dung mới. Save cũ mở được.
+- Rừng Tro sáng và đọc được khi chưa thắp đèn: nền sáng hơn, sương mỏng, viền sáng cho quái; thắp đèn thì cả phòng ấm lên. Lõi Rừng trả lại màu thật.
+- Cảnh kết 9 trùm: chữ E, thanh máu và đồ rơi không che trùm nữa. Lão Gạc cúi đầu trọn vẹn.
+- Súp Loãng miễn phí vào sáng kho không nấu nổi món nào (BUG-022).
+- Bốn vũ khí khác nhau rõ hơn: Búa rung sàn, Dao một con một nhát, Cuốc phá giáp, Rìu bổ gỗ và đánh bầy.
+- Rừng có thêm gỗ, than, nấm; Bánh Quả Mọng Đêm chỉ cần quả mọng.
+- Sửa: Đốm Tro chớp xuyên tường (BUG-023).
+
 ## [Chưa phát hành] — D2: sửa lõi theo chơi thử D1, Rừng Tro 4 tầng (2026-12-25)
 
 Đổi gameplay, số liệu và demo. Save cũ mở được; lửa trại trong rừng dời theo tầng mới.

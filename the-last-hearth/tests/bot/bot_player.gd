@@ -557,18 +557,9 @@ func _wants_forest() -> bool:
 	if not GameState.is_area_id_unlocked(GameState.FOREST_AREA):
 		return false
 	var next: HearthLevelData = GameState.get_next_hearth_level()
-	if next != null and GameState.antler_defeated and GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) < next.ember_cost \
-			and GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) >= next.wood_cost:
-		return false
-	if not GameState.antler_defeated and _last_expedition == SceneRouter.FOREST:
-		# A player stuck on the Antler goes back to the mine for what the forest lacks: Ember Coal
-		# for the next forge level, or mushrooms for a meal before the fight.
-		var weapon: WeaponData = GameState.equipped_weapon
-		if weapon != null and GameState.get_upgrade_block(weapon) == GameState.UPGRADE_NEED_EMBER:
-			return false
-		if not GameState.has_food_buff():
-			return false
-	return true
+	return next == null or _last_expedition != SceneRouter.FOREST \
+			or GameState.stash.count_of(ItemDB.get_item(EMBER_COAL)) >= next.ember_cost \
+			or GameState.stash.count_of(ItemDB.get_item(ASH_WOOD)) < next.wood_cost
 
 
 ## C6: the Ruins, but back to the Mine for mushrooms when there is no meal before the boss.

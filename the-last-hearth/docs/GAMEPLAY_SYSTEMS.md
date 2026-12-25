@@ -317,6 +317,14 @@ Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`
 - **Kinh tế:** than bớt vỉa, giá lửa và rèn tăng dần, cấp cao cần nguyên liệu khu mới; khách no đủ bàn trả thêm, mini-boss rơi vàng lần đầu.
 - **Quán:** sảnh vẽ thành một tranh chia góc: quầy rượu, Tường Tên, bếp, lò sưởi, xưởng rèn; thêm 3 bàn.
 
+### 5.23 Sửa trước khi chơi thử (Lô D2.1, 🧪 2026-12-25)
+
+- **Sương Tro** không giấu quái nữa: quái, đòn báo, lối đi đọc được khi chưa thắp đèn. Đèn làm sáng cả phòng.
+- **Cảnh kết trận:** chữ E, thanh máu, thông báo và đồ rơi nhường chỗ cho trùm; đồ hiện sau, nằm cạnh.
+- **Súp Loãng:** kho không nấu nổi món nào thì sáng đó có 1 phần miễn phí (+1 máu tối đa, không bán được).
+- **Chất của vũ khí:** Búa rung sàn quanh con trúng đòn; Dao một con một nhát, kém với giáp và khi bị vây; Cuốc nứt giáp nhanh; Rìu bổ sâu vào quái bằng gỗ, mạnh hơn khi bị vây.
+- **Rừng tự nuôi:** thêm thân cây đổ và nấm gốc cây; Gốc Rễ Tro rơi gỗ, Người Đốt Rừng Rỗng rơi than; Bánh Quả Mọng Đêm cần 4 quả mọng, không cần nấm. Mỏ vẫn cần cho Cánh Dơi, rêu và khi kho cạn.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -359,3 +367,4 @@ Thiết kế và số: `redesign/COMBAT_V2.md` mục 8, `redesign/ECONOMY_V2.md`
 | 2026-12-18 | — | Mục 4.5: Lô Nhân Viên (Bảng Tuyển Người, 3 vai, lương mỗi sáng, nghỉ khi không được trả) |
 | 2026-12-24 | — | Mục 5.20: Tàn Tích (C6) |
 | 2026-12-25 | — | Mục 5.21 chiến đấu v2 và khu Mỏ v2 (Lô D1); thống nhất tên mini-boss |
+| 2026-12-25 | — | Mục 5.23: Lô D2.1 |

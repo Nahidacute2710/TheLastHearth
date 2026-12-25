@@ -325,3 +325,4 @@ Không đổi hitbox, số liệu, gameplay. Công tắc Đồ họa: Mới / T�
 | 2026-12-24 | 1.1 | Mục 10.11 A9: thân boss theo pha, nhận diện Mỏ tầng 3 và 3 tầng rừng, quy tắc tô đen |
 | 2026-12-24 | 1.2 | Mục 10.11 A10: cây thay khối tường ở khu ngoài trời, Maren luôn thấy được, boss đứng yên |
 | 2026-12-25 | — | Mục 10.12 phòng Mỏ làm chuẩn mẫu (Lô D1) |
+| 2026-12-25 | — | Rừng (D2.1): nền sáng hơn, sương mỏng không giấu quái, viền sáng cho quái, ánh trăng chỉ còn là điểm nhấn; Lão Gạc có hoạt ảnh `bow` quỳ nghiêng |

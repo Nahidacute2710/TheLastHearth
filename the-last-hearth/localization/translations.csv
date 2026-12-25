@@ -130,8 +130,8 @@ LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls wi
 LETTER_HEARTH_5,The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
 ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
 ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
-WEAPON_RUSTY_PICKAXE_DESC,Steady. Breaks shells and stone; slow against a swarm.,Đều tay. Phá mai giáp và đá; chậm khi bị bầy vây.
-WEAPON_KITCHEN_CLEAVER_DESC,"Very fast, very close. Deadly from behind, dull on armour.","Rất nhanh, rất gần. Đánh lén chí mạng, cùn với giáp."
+WEAPON_RUSTY_PICKAXE_DESC,Steady. Cracks shells and stone; slow against a swarm.,Đều tay. Phá mai giáp và đá; chậm khi bị bầy vây.
+WEAPON_KITCHEN_CLEAVER_DESC,"Very fast, one at a time. Deadly from behind, dull on armour.","Rất nhanh, từng con một. Đánh lén chí mạng, cùn với giáp."
 WEAPON_SMITH_HAMMER_DESC,Slow and heavy. Shakes the floor; small quick things slip away.,Chậm và nặng. Rung cả sàn; con nhỏ nhanh dễ lọt.
 WEAPON_RACK_TITLE,Weapon Rack,Giá Vũ Khí
 WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
@@ -321,7 +321,7 @@ ITEM_NIGHT_BERRY_NAME,Night Berry,Quả Mọng Đêm
 ITEM_NIGHT_BERRY_TART_NAME,Night Berry Tart,Bánh Quả Mọng Đêm
 ITEM_SAP_GLAZED_MEAT_NAME,Sap-Glazed Wolf Meat,Thịt Sói Nướng Nhựa
 ITEM_WOODCUTTER_AXE_NAME,Woodcutter Axe,Rìu Tiều Phu
-WEAPON_WOODCUTTER_AXE_DESC,Wide sweeps on a beat. Loves a pack; chops wood fast.,Quét rộng theo nhịp. Thích đánh bầy; chặt gỗ nhanh.
+WEAPON_WOODCUTTER_AXE_DESC,Wide sweeps on a beat. Better in a pack; bites deep into wood.,Quét rộng theo nhịp. Mạnh hơn khi bị vây; bổ sâu vào gỗ.
 FORGE_WOODCUTTER_AXE_1,"+1 chopping, third swing +1 damage","+1 chặt gỗ, nhát thứ ba +1 sát thương"
 FORGE_WOODCUTTER_AXE_2,"+1 damage, faster swings","+1 sát thương, vung nhanh hơn"
 FORGE_WOODCUTTER_AXE_3,"Third swing +1 damage, then choose one of two ways","Nhát thứ ba +1 sát thương, rồi chọn một trong hai hướng"
