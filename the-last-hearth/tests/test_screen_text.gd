@@ -138,3 +138,31 @@ func test_the_celebrant_is_never_under_his_bar() -> void:
 	await wait(1.5)
 	var camera: Camera2D = player().get_node("%Camera") as Camera2D
 	check_eq(camera.position, Vector2.ZERO, "after the fight the camera is back on Maren")
+
+
+## D2: a freed creature's last words lay over the ones still standing next to it.
+func test_last_words_cover_nobody() -> void:
+	var room: Rect2 = await _hall(&"T1-12", 1)
+	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
+		enemy.remove_from_group(&"enemies")
+		enemy.queue_free()
+	await wait_physics(2)
+	var crowd: Array[Enemy] = []
+	for offset: Vector2 in [Vector2.ZERO, Vector2(-26, -14), Vector2(24, -20), Vector2(0, -44)]:
+		var miner: Enemy = (load("res://scenes/enemies/hollow_miner.tscn") as PackedScene).instantiate() as Enemy
+		(level() as Level).add_enemy(miner, room.get_center() + offset)
+		miner.set_physics_process(false)
+		crowd.append(miner)
+	_put(player(), room.get_center() + Vector2(10, 40))
+	await wait_physics(3)
+	var words: WorldText = WorldText.farewell(crowd[0], tr_vi(&"CAPTAIN_STUCK_PROMPT"), Color.WHITE, 1.6)
+	var other: WorldText = WorldText.farewell(crowd[1], tr_vi(&"CAPTAIN_STUCK_PROMPT"), Color.WHITE, 1.6)
+	crowd[0].free()
+	await wait(0.4)
+	for i: int in range(1, crowd.size()):
+		check(not words.get_text_rect().intersects(FigureBounds.of(crowd[i])), "not over miner %d" % i)
+	check(not words.get_text_rect().intersects(FigureBounds.of(player())), "not over Maren")
+	check(not words.get_text_rect().intersects(other.get_text_rect()), "two farewells do not overlap")
+	check(is_instance_valid(words), "the words outlive the body")
+	await wait(1.7)
+	check(not is_instance_valid(words), "and go away by themselves")
