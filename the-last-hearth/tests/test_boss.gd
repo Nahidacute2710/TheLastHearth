@@ -161,7 +161,7 @@ func test_phases_start_at_70_and_35_percent() -> void:
 	await wait(0.2)
 	_played().clear()
 	var full: int = boss.get_health().max_health
-	check_eq(full, 380, "380 health 🧪 (D1: the new moves open him up more often)")
+	check_eq(full, 640, "640 health 🧪 (D2: three longer phases)")
 	check_eq(_bar().call("get_marks"), PackedFloat32Array([0.7, 0.35]), "the bar marks where phases start")
 	boss.get_health().take_damage(full - int(full * 0.7) - 1)
 	check_eq(boss.phase, 1, "phase 1 above 70 %")
@@ -189,7 +189,7 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	_teleport(_arena_point(boss, Vector2(-70, 0)))
 	await wait(0.3)
 	var at: Vector2 = boss.global_position
-	boss.get_health().take_damage(999)
+	await finish(boss)
 	await wait(0.5)
 	check(not _bar().visible, "bar hides when the boss dies")
 	check(_state().get("foreman_defeated"), "defeat recorded")
@@ -210,7 +210,7 @@ func test_first_kill_rewards_then_later_kills_coal_only() -> void:
 	var again: HollowForeman = _boss()
 	var letters: int = (_state().get("hearth_letters") as Array).size()
 	at = again.global_position
-	again.get_health().take_damage(999)
+	await finish(again)
 	await wait(0.5)
 	coal = _coal_near(at)
 	check(coal >= 4 and coal <= 5, "later kills: 4–5 coal (%d)" % coal)

@@ -8,6 +8,7 @@ extends Enemy
 
 const STUNNED_COLOR: Color = Color(0.55, 0.75, 1.0)
 const CHARGE_LINE_RANGE: float = 160.0
+const CHARGE_HALF_WIDTH: float = 13.0
 const BRAKE_DISTANCE: float = 26.0
 const SPIT_RADIUS: float = 18.0
 const SPIT_TIME: float = 0.7
@@ -40,7 +41,7 @@ func _make_moves() -> Array[EnemyMove]:
 	if not _has_moves():
 		return []
 	return [
-		EnemyMove.make(&"charge", data.windup_time, data.dash_time, data.attack_recover_time).near(28.0, data.attack_range).hurts(data.attack_damage, data.attack_knockback) \
+		EnemyMove.make(&"charge", data.windup_time, data.dash_time, data.attack_recover_time).near(28.0, data.attack_range).lane(CHARGE_LINE_RANGE, CHARGE_HALF_WIDTH).hurts(data.attack_damage, data.attack_knockback) \
 				.weighs(3.0, 0.0, 3).aims(0.7).winds(_show_path).runs(_charge),
 		EnemyMove.make(&"stamp", 0.65, 0.12, 0.8).near(0, 30.0).circle(33.0).hurts(1, 200.0).weighs(3.0, 1.5) \
 				.strikes(_stamp),
@@ -110,9 +111,12 @@ func _spit() -> void:
 	EventBus.sfx_requested.emit(&"rock_throw")
 
 
+## The warning strip ends where the wall does.
 func _show_path(_ratio: float) -> void:
 	_charge_direction = moves.aim
-	_draw_path()
+	var from: Vector2 = global_position + Vector2(0, -6)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + moves.aim * CHARGE_LINE_RANGE, WORLD_MASK, [get_rid()]))
+	moves.current.size = CHARGE_LINE_RANGE if hit.is_empty() else maxf(from.distance_to(hit["position"]), 16.0)
 
 
 func _charge(_delta: float) -> void:
@@ -157,7 +161,7 @@ func _draw_path() -> void:
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, WORLD_MASK, [get_rid()]))
 	if not hit.is_empty():
 		to = hit["position"]
-	_charge_line.points = PackedVector2Array([Vector2(0, -6), to - global_position])
+	_charge_line.points = PackedVector2Array([Vector2(0, -6), to_local(to)])
 	_charge_line.visible = true
 
 
@@ -213,7 +217,12 @@ func _cancel_attack() -> void:
 	super._cancel_attack()
 	_curled = false
 	_body_hitbox.deactivate()
-	_charge_line.visible = false
+
+
+func clear_warnings() -> void:
+	super.clear_warnings()
+	if _charge_line != null:
+		_charge_line.visible = false
 
 
 func _update_tint() -> void:

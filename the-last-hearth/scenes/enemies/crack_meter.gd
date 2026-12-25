@@ -20,7 +20,7 @@ const BOSS_DECAY: float = 6.0
 const SHATTERED_DAMAGE: float = 1.5
 ## After being relit (or mending) a boss cannot crack for a while, and each time takes more.
 const IMMUNE_TIME: float = 9.0
-const GROWTH: float = 1.2
+const GROWTH: float = 1.15
 const PROMPT_RANGE: float = 64.0
 
 const BAR_WIDTH: float = 20.0
@@ -167,7 +167,7 @@ func _draw() -> void:
 		draw_rect(Rect2(at, Vector2(BAR_WIDTH * ratio(), 2.0)), fill)
 	if _wary_flash > 0.0:
 		draw_arc(Vector2(0, top + 6.0), 6.0 + 6.0 * (0.6 - _wary_flash), 0.0, TAU, 18, Color(WARY_COLOR, _wary_flash / 0.6), 2.0)
-	if _shattered and not being_lit:
+	if _shattered and not being_lit and enemy.can_be_relit():
 		_draw_prompt(Vector2(0, top - 12.0))
 
 
@@ -199,10 +199,15 @@ func _draw_prompt(at: Vector2) -> void:
 	var who: Node2D = get_tree().get_first_node_in_group(Player.GROUP) as Node2D
 	if who == null or who.global_position.distance_to(enemy.global_position) > PROMPT_RANGE:
 		return
+	draw_key(self, at, _time, Color(1.0, 0.82, 0.45) if enemy.data.hollow else COLD)
+
+
+## The `interact` key in a little box, bobbing (KneelMark draws it too).
+static func draw_key(item: CanvasItem, at: Vector2, time: float, tint: Color) -> void:
 	var key: String = InputGlyphs.short_label(&"interact")
 	var width: float = LABEL_FONT.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10).x
-	var bob: float = roundf(sin(_time * 6.0))
+	var bob: float = roundf(sin(time * 6.0))
 	var box: Rect2 = Rect2(at + Vector2(-width * 0.5 - 4.0, -7.0 + bob), Vector2(width + 8.0, 13.0))
-	draw_rect(box.grow(1.0), Color(0.08, 0.06, 0.08, 0.95))
-	draw_rect(box, Color(1.0, 0.82, 0.45) if enemy.data.hollow else COLD)
-	draw_string(LABEL_FONT, box.position + Vector2(4.0, 10.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, Color(0.1, 0.07, 0.06))
+	item.draw_rect(box.grow(1.0), Color(0.08, 0.06, 0.08, 0.95))
+	item.draw_rect(box, tint)
+	item.draw_string(LABEL_FONT, box.position + Vector2(4.0, 10.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, Color(0.1, 0.07, 0.06))

@@ -136,7 +136,7 @@ func test_death_in_the_middle_of_everything_is_clean() -> void:
 	boss.call("_order_shield")
 	await wait(0.4)
 	(boss.get_hazards()[0] as Node).free()
-	boss.get_health().take_damage(9999)
+	await finish(boss)
 	await wait(1.0)
 	check(get_carts_and_rows().is_empty(), "nothing goes on without him")
 	check((main.find_child("Audio", true, false).get("played") as Array).size() > 0, "ok")
@@ -146,3 +146,22 @@ func get_carts_and_rows() -> Array:
 	var found: Array = level().find_children("*", "OreCartRun", true, false)
 	found.append_array(level().find_children("*", "DigRow", true, false))
 	return found
+
+
+## D2: phases 2 and 3 open behind a ring of workers.
+func test_foreman_opens_a_phase_behind_a_ring_of_workers() -> void:
+	var boss: HollowForeman = await _fight()
+	await _to_phase(boss, 2)
+	for i: int in 600:
+		await tree.physics_frame
+		if boss.get_move() == &"order_ring" and boss.state == Enemy.State.RECOVER:
+			break
+	await wait(1.6)
+	check(boss.get_shift_miners().size() >= HollowForeman.RING_COUNT, "three workers")
+	var closed: int = 0
+	for i: int in 6:
+		closed += 1 if not boss.guards_toward(boss.global_position + Vector2.from_angle(TAU * i / 6.0) * 40.0).is_empty() else 0
+	check(closed >= 4, "hardly a way round them (%d of 6 sides)" % closed)
+	(boss.get_shift_miners()[0] as Node).free()
+	await wait_physics(3)
+	check(boss.get_shift_miners().size() >= 2, "one gone: a gap, no trouble")

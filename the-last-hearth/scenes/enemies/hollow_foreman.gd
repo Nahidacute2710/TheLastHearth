@@ -9,6 +9,8 @@ extends BossEnemy
 ##   Midnight the roof falls, on him too.
 ## Phases keep their names: Furnace (noon, morning), Night Shift (evening, morning), Cave-in
 ## (midnight, evening). Orders: "Dig!" drives the workers on, "Shield!" stands them before him.
+## D2: phases 2 and 3 open with a ring of workers standing all round him (order_ring): break or free
+## them, or wait RING_TIME.
 ## His own moves: bell staff, shovel (single or a chain of three), coal fan, furnace breath (violet),
 ## shoulder charge, three lumps of coal (a parry returns them), a cart down the rails (violet), and
 ## he rings without meaning it. Walls do not stun him. Relighting one of his workers does: he stops,
@@ -45,6 +47,9 @@ const CART_STUN: float = 1.6
 const WAVER_CRACK: float = 60.0
 const WAVER_TIME: float = 1.8
 const GUARD_TIME: float = 5.0
+const RING_TIME: float = 14.0
+const RING_COUNT: int = 3
+const RING_RADIUS: float = 30.0
 const GUARD_REACH: float = 46.0
 const GUARD_ANGLE: float = 65.0
 const BREATH_REACH: float = 92.0
@@ -79,6 +84,7 @@ var _event_timer: float = 0.0
 var _row_left: bool = true
 var _last_order: StringName = &""
 var _guard_left: float = 0.0
+var _ring_due: bool = false
 var _lumps: int = 0
 var _burnt: bool = false
 var _hud_left: float = 0.0
@@ -92,7 +98,7 @@ func _ready() -> void:
 		push_error("HollowForeman needs ForemanData.")
 		return
 	moves.stand_at = 0.0
-	moves.breath = 0.45
+	moves.breath = 0.75
 
 
 func _make_moves() -> Array[EnemyMove]:
@@ -127,6 +133,7 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"order_shield", 0.5, 0.15, 0.4).near(0.0, 500.0).weighs(1.8, 11.0, 1).blind() \
 				.when(func(read: MarenRead) -> float: return 0.0 if forgotten == &"order_shield" or _workers().is_empty() else (2.0 if read.distance < 80.0 else 1.0)) \
 				.begins(func() -> void: _shout(&"FOREMAN_ORDER_SHIELD")).strikes(_order_shield),
+		EnemyMove.make(&"order_ring", 0.9, 0.2, 0.4).near(INF, INF).begins(func() -> void: _shout(&"FOREMAN_ORDER_SHIELD")).sounds(&"boss_summon").strikes(_order_ring),
 		EnemyMove.make(&"bell", 0.9, 0.2, 0.5).near(INF, INF).begins(func() -> void: _shout(&"FOREMAN_BELL")).sounds(&"boss_anvil").strikes(_ring_bell),
 		EnemyMove.make(&"fake_bell", 0.7, 0.0, 0.2).near(0.0, 240.0).weighs(0.6, 10.0, 1).fake() \
 				.when(func(_read: MarenRead) -> float: return 1.0 if phase >= 2 else 0.0).then(&"charge"),
@@ -200,7 +207,7 @@ func _physics_process(delta: float) -> void:
 		_setup_room()
 	_guard_left = maxf(_guard_left - delta, 0.0)
 	super._physics_process(delta)
-	if is_engaged() and not is_transitioning() and not is_dead():
+	if is_engaged() and not is_transitioning() and not is_dead() and not kneeling:
 		_set_tempo()
 		_tick_shift(delta)
 	if _guard_left > 0.0 or _drawn_guard:
@@ -249,6 +256,10 @@ func _process_chase(delta: float) -> void:
 		if _walk_to(furnace.front(), _speed() * _fd.return_speed_factor) or global_position.distance_to(furnace.front()) <= ARRIVE:
 			velocity = Vector2.ZERO
 			moves.start(moves.get_move(&"load"))
+		return
+	if _ring_due:
+		_ring_due = false
+		moves.start(moves.get_move(&"order_ring"))
 		return
 	if _bell_due:
 		moves.start(moves.get_move(&"bell"))
@@ -441,6 +452,16 @@ func _order_shield() -> void:
 	_guard_left = GUARD_TIME
 
 
+## All round him: no way in but through them.
+func _order_ring() -> void:
+	_last_order = &"order_shield"
+	_call_shift(RING_COUNT)
+	var circle: Array[Node2D] = get_shift_miners().slice(0, RING_COUNT)
+	for i: int in circle.size():
+		(circle[i] as Enemy).stand_guard(self, Vector2.from_angle(moves.aim.angle() + TAU * i / circle.size()) * RING_RADIUS, RING_TIME)
+	_guard_left = RING_TIME
+
+
 ## Workers standing before him on the side of `from`.
 func guards_toward(from: Vector2) -> Array[Node2D]:
 	var found: Array[Node2D] = []
@@ -475,7 +496,7 @@ func _on_worker_freed() -> void:
 	if worth < 0.3:
 		return
 	boss_stun(WAVER_TIME * worth)
-	_say_memory()
+	_say_memory(2.6)
 
 
 # --- the shift bell ------------------------------------------------------------------------------
@@ -609,6 +630,7 @@ func _enter_phase(number: int) -> void:
 	_returning = false
 	_bell_due = true
 	_shifts_rung = 0
+	_ring_due = number >= 2
 	_guard_left = 0.0
 	for carrier: Node2D in get_carriers():
 		carrier.queue_free()
@@ -739,7 +761,7 @@ func _draw() -> void:
 			draw_arc(to, 13.0, 0.0, TAU, 20, Color(Vfx.HOLLOW_GLOW, 0.7), 1.0)
 
 
-func _on_died() -> void:
+func _quiet_field() -> void:
 	_guard_left = 0.0
 	_returning = false
 	if _load_open:
@@ -747,9 +769,13 @@ func _on_died() -> void:
 	if board != null and is_instance_valid(board):
 		board.set_shift(-1)
 	for carrier: Node2D in get_carriers():
-		carrier.queue_free()
+		(carrier as Enemy).crumble()
 	for hazard: Node2D in get_hazards():
 		hazard.queue_free()
+	super._quiet_field()
+
+
+func _on_died() -> void:
 	super._on_died()
 	if _fd != null and _fd.death_line_key != &"":
 		EventBus.toast_requested.emit(tr(_fd.death_line_key))

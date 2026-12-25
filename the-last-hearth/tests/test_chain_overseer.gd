@@ -68,7 +68,7 @@ func test_overseer_yank_comes_from_behind_her() -> void:
 	check_eq(_lost(), 0, "a guard toward the end of the chain does")
 
 
-func test_overseer_calls_the_shift_in_phase_2_and_lets_go_when_relit() -> void:
+func test_overseer_calls_the_shift_in_phase_2_and_lets_go_when_he_kneels() -> void:
 	var boss: ChainOverseer = await _spawn(OVERSEER, Vector2(70, 0)) as ChainOverseer
 	_to_phase_2(boss)
 	await wait(MiniBossRage.ROAR_TIME + 0.2)
@@ -77,5 +77,5 @@ func test_overseer_calls_the_shift_in_phase_2_and_lets_go_when_relit() -> void:
 	check_eq(boss.get_minions().size(), 2, "two miners come")
 	(boss.get_minions()[0] as Node).free()
 	check_eq(boss.get_minions().size(), 1, "one gone: no trouble")
-	boss.call("_after_relight", player())
-	check((boss.get_minions()[0] as Enemy).is_stunned(), "reminded, he lets the others go")
+	await finish(boss)
+	check_eq(boss.get_minions().size(), 0, "on his knees he lets the others go")

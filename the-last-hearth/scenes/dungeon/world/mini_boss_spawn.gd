@@ -77,7 +77,12 @@ func _physics_process(_delta: float) -> void:
 		var health: HealthComponent = enemy.get_health()
 		EventBus.boss_fight_started.emit(name_key if name_key != &"" else enemy.data.name_key, health.current_health, health.max_health)
 		var md: MiniBossData = enemy.data as MiniBossData
-		EventBus.boss_phases_set.emit(PackedFloat32Array([md.phase2_ratio]) if md != null and md.phase2_ratio > 0.0 else PackedFloat32Array())
+		var marks: PackedFloat32Array = PackedFloat32Array()
+		if md != null:
+			for share: float in [md.phase2_ratio, md.phase3_ratio]:
+				if share > 0.0:
+					marks.append(share)
+		EventBus.boss_phases_set.emit(marks)
 	else:
 		enemy.remove_from_group(FightCamera.BOSS_GROUP)
 		EventBus.boss_fight_ended.emit(false)
@@ -89,7 +94,7 @@ func is_engaged() -> bool:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	if _engaged:
-		EventBus.boss_health_changed.emit(current, maximum)
+		EventBus.boss_health_changed.emit(0 if enemy.kneeling else current, maximum)
 
 
 func is_first_fight() -> bool:

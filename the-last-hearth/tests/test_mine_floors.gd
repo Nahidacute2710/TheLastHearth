@@ -266,7 +266,7 @@ func test_mini_boss_gives_key_and_skill_then_comes_back_weaker() -> void:
 	check(boss != null and boss.has_meta(&"mini_boss"), "an elite stands in 1-10")
 	var full: int = boss.get_health().max_health
 	check_eq(full, boss.data.max_health, "C3: its own health the first time")
-	boss.get_health().take_damage(full)
+	await finish(boss)
 	await wait_physics(3)
 	check(_world().has(&"key_copper"), "copper key")
 	check((_state().get("skills") as SkillLoadout).is_unlocked(&"ash_step"), "Ash Step unlocked")

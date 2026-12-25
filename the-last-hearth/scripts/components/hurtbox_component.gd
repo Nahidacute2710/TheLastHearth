@@ -31,6 +31,9 @@ var guard: Callable = Callable()
 ## the damage left, or -1 when the hit is stopped whole (PlayerGuard).
 var block: Callable = Callable()
 
+## D2: the fight is decided (a boss on his knees): nothing hurts her now.
+var sheltered: bool = false
+
 var _evading: bool = false
 
 var _invulnerable_time_left: float = 0.0
@@ -77,4 +80,4 @@ func start_invulnerability(duration: float, evading: bool = false) -> void:
 
 
 func is_invulnerable() -> bool:
-	return debug_invulnerable or _invulnerable_time_left > 0.0
+	return debug_invulnerable or sheltered or _invulnerable_time_left > 0.0

@@ -133,6 +133,10 @@ func _repeats(id: StringName) -> int:
 
 
 func start(move: EnemyMove) -> void:
+	# D2: whatever the last one still showed goes out first, however this one came to start.
+	if current != null and current != move:
+		cancel()
+	enemy.clear_warnings()
 	current = move
 	history.append(move.id)
 	if history.size() > 12:
@@ -214,7 +218,8 @@ func _land() -> void:
 	enemy.go_to_strike()
 	if current.on_strike.is_valid():
 		current.on_strike.call()
-	elif current.shape != EnemyMove.Shape.NONE:
+	elif current.shape != EnemyMove.Shape.NONE and not current.on_run.is_valid():
+		# D2: a move that travels hits what it touches, not its whole path at once.
 		land_shape()
 
 

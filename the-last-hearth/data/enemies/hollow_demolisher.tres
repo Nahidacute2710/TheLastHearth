@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"hollow_demolisher"
 name_key = &"MINIBOSS_DEMOLITION"
-max_health = 120
+max_health = 215
 move_speed = 32.0
 detection_radius = 170.0
 lose_interest_radius = 260.0
@@ -42,3 +42,5 @@ body_height = 50.0
 hollow = true
 weak_to = Array[StringName]([&"kitchen_cleaver"])
 memory_lines = Array[StringName]([&"MEMORY_DEMOLISHER_1", &"MEMORY_DEMOLISHER_2"])
+phase2_ratio = 0.66
+phase3_ratio = 0.33

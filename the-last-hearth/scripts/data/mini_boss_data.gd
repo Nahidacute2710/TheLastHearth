@@ -39,6 +39,8 @@ extends EnemyData
 @export_group("Phase 2 (C3 playtest)")
 ## Health share where phase 2 starts (roar, 1 s invulnerable). 0 = no phase 2.
 @export var phase2_ratio: float = 0.5
+## D2: health share where a third phase starts. 0 = none.
+@export var phase3_ratio: float = 0.0
 ## Chance that a phase-2 special is a feint (no glint, stops short, then a real move).
 @export var feint_chance: float = 0.3
 ## Pause after a feint before the real move.

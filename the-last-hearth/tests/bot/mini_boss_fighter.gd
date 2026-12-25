@@ -15,6 +15,7 @@ const TARGETS: Dictionary = {
 	"overseer": {"floor": 1, "room": &"1-10", "hearth": 1, "forge": 0},
 	"demolisher": {"floor": 2, "room": &"2-11", "hearth": 2, "forge": 0},
 	"brood": {"floor": 3, "room": &"3-06", "hearth": 3, "forge": 1},
+	"foreman": {"floor": 3, "room": &"3-12", "hearth": 4, "forge": 1, "boss": true},
 	# C5.2: the forest opens after the Foreman (hearth 4–5 by then).
 	"alpha": {"forest": true, "floor": 1, "room": &"R1-10", "hearth": 4, "forge": 1},
 	"elder": {"forest": true, "floor": 2, "room": &"R2-10", "hearth": 5, "forge": 2},
@@ -27,7 +28,7 @@ const TARGETS: Dictionary = {
 	"celebrant": {"ruins": true, "floor": 3, "room": &"T3-11", "hearth": 7, "forge": 2, "boss": true},
 }
 
-var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer"}
+var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer", "weapon": "rusty_pickaxe"}
 var result: Dictionary = {}
 var finished: bool = false
 var exit_code: int = 0
@@ -55,6 +56,9 @@ var _phase_max: int = 1
 var _tries_log: Array[Dictionary] = []
 var _windows: Dictionary = {}  # phase -> [success, fail]
 var _damage_taken: int = 0
+## D2: phase -> times the crack broke, and seconds each phase lasted.
+var _shatters: Dictionary = {}
+var _phase_time: Dictionary = {}
 var _last_health: int = -1
 var _hurt_by: Dictionary = {}
 var _tactics: RefCounted = null
@@ -80,7 +84,7 @@ func setup(given: Dictionary, errors: Object) -> void:
 	EventBus.player_died.connect(func() -> void: _player_died = true)
 	while GameState.hearth_level < int(_target["hearth"]) and GameState.kindle_hearth(true):
 		pass
-	var weapon: Resource = load("res://data/items/rusty_pickaxe.tres")
+	var weapon: Resource = load("res://data/items/%s.tres" % args["weapon"])
 	GameState.equip_weapon(weapon)
 	for i: int in int(_target["forge"]):
 		GameState.upgrade_weapon(weapon, true)
@@ -146,6 +150,8 @@ func _begin_try() -> void:
 	_input.call(&"release_all")
 	if _style_name == &"poor":
 		GameState.call(&"_set_food_buff", load("res://data/items/mushroom_stew.tres"))
+	# D2: what a player carries down by then.
+	GameState.lunchbox = [load("res://data/items/mushroom_stew.tres"), load("res://data/items/mushroom_stew.tres")] as Array[ItemData]
 	if bool(_target.get("ruins", false)):
 		GameState.unlock_area(GameState.RUINS_AREA, false)
 		MineTravel.next_ruins_floor = int(_target["floor"])
@@ -158,6 +164,7 @@ func _begin_try() -> void:
 		SceneRouter.call(&"go_to", &"forest", &"entrance")
 	else:
 		MineTravel.next_floor = int(_target["floor"])
+		(load("res://scenes/dungeon/abandoned_mine.gd") as GDScript).set(&"start_at_boss_gate", bool(_target.get("boss", false)))
 		SceneRouter.call(&"go_to", &"dungeon", &"entrance")
 	_entering = _time
 
@@ -200,9 +207,18 @@ func _enter_fight(level: Node) -> void:
 	if _spawn != null:
 		(_spawn as MiniBossSpawn).defeated.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	else:
-		(EventBus.celebrant_defeated if boss is HollowCelebrant else EventBus.antler_defeated).connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
+		var won: Signal = EventBus.antler_defeated
+		if boss is HollowCelebrant:
+			won = EventBus.celebrant_defeated
+		elif boss is HollowForeman:
+			won = EventBus.foreman_defeated
+		won.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	boss.get_health().health_changed.connect(_on_boss_health)
 	_connect_windows(boss)
+	_shatters.clear()
+	_phase_time.clear()
+	if boss.crack != null:
+		boss.crack.shattered.connect(func() -> void: _shatters[_phase_max] = int(_shatters.get(_phase_max, 0)) + 1)
 	_in_fight = true
 	_entering = -1.0
 	_fight_started = _time
@@ -280,6 +296,8 @@ func _play(level: Node, delta: float) -> void:
 	if _last_health >= 0 and hp < _last_health:
 		_damage_taken += _last_health - hp
 	_last_health = hp
+	if not boss.kneeling:
+		_phase_time[_phase_max] = snappedf(float(_phase_time.get(_phase_max, 0.0)) + delta, 0.01)
 	var rage: MiniBossRage = boss.get(&"rage")
 	if rage != null:
 		_phase_max = maxi(_phase_max, rage.phase)
@@ -289,7 +307,7 @@ func _play(level: Node, delta: float) -> void:
 	if boss_hp != _stall_hp:
 		_stall_hp = boss_hp
 		_stall_since = _time
-	elif _time - _stall_since > (90.0 if boss is HollowCelebrant else 45.0):  # his rites run 20 s without an opening
+	elif not boss.kneeling and _time - _stall_since > (90.0 if boss is HollowCelebrant else 45.0):  # his rites run 20 s without an opening
 		_error_lines.append("mini-boss fight stalled without damage (state %s, boss at %s, Maren at %s)" % [Enemy.State.keys()[boss.state], boss.global_position.round(), player.global_position.round()])
 		_end_try("stalled")
 		_finish()
@@ -309,7 +327,7 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
 			if boss is HollowCelebrant:
 				who = "boss:%s" % (boss as HollowCelebrant).move
-			elif boss is BossEnemy:
+			elif boss is BossEnemy and boss.moves == null:
 				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage
 
@@ -332,7 +350,7 @@ func _finish() -> void:
 		elif t["end"] == "won":
 			win_fight = t["fight_s"]
 	result = {"target": String(args["target"]), "style": String(_style_name), "seed": int(args["seed"]), "won": _won,
-		"tries": _tries_log.size(), "deaths": deaths, "win_fight_s": win_fight, "windows": _windows,
+		"tries": _tries_log.size(), "deaths": deaths, "win_fight_s": win_fight, "windows": _windows, "shatters": _shatters, "phase_s": _phase_time,
 		"damage_taken": _damage_taken, "hurt_by": _hurt_by, "dodges": _tactics.get(&"dodges"), "hands": (_tactics.get(&"reflex") as RefCounted).get(&"counts"), "errors": _error_lines.size()}
 	for line: String in _error_lines:
 		print("FAIL: %s" % line)

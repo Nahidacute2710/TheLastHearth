@@ -269,7 +269,7 @@ func test_furnace_freed_midway_and_death_clean_up() -> void:
 	await wait_physics(2)
 	boss._send_wave(0, 300.0)
 	await wait(0.6)
-	boss.get_health().take_damage(999)
+	await finish(boss)
 	await wait(0.5)
 	check(GameState.world.has(GameState.CELEBRANT_FLAG), "the kill is remembered")
 	check(GameState.world.has(&"mem_ruins_3") and GameState.world.has(&"root_coal_shard"), "Memory Fragment and Root Coal shard")

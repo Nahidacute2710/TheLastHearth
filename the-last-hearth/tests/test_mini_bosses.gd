@@ -26,7 +26,7 @@ func test_mini_bosses_stand_in_their_rooms_with_a_boss_bar() -> void:
 	for node: Node in level().find_children("*", "MiniBossSpawn", true, false):
 		spawn = node as MiniBossSpawn
 	check(spawn != null and spawn.enemy is ChainOverseer, "1-10 holds the Chain Overseer")
-	check_eq(spawn.enemy.get_health().max_health, 96, "its own health, not a multiple")
+	check_eq(spawn.enemy.get_health().max_health, spawn.enemy.data.max_health, "its own health, not a multiple")
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		if enemy != spawn.enemy:
 			enemy.remove_from_group(&"enemies")
@@ -38,8 +38,8 @@ func test_mini_bosses_stand_in_their_rooms_with_a_boss_bar() -> void:
 	var bar: Node = main.find_child("BossBar", true, false)
 	check(bar.visible, "the boss bar shows during the fight")
 	check_eq(bar.call("get_name_text"), "Chain Overseer", "with its name")
-	check_eq(bar.call("get_marks"), PackedFloat32Array([0.5]), "and a mark where phase 2 starts")
-	spawn.enemy.get_health().take_damage(999)
+	check_eq(bar.call("get_marks"), PackedFloat32Array([0.66, 0.33]), "and marks where phases 2 and 3 start")
+	await finish(spawn.enemy)
 	await wait(0.4)
 	check(not bar.visible, "and hides when it falls")
 
@@ -61,7 +61,7 @@ func _texts() -> Array[String]:
 	return lines
 
 
-func test_each_mini_boss_roars_into_phase_2_at_half_health() -> void:
+func test_each_mini_boss_roars_into_phase_2_at_two_thirds() -> void:
 	await _spawn(OVERSEER, Vector2(70, 0))
 	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
 		enemy.queue_free()
@@ -71,12 +71,12 @@ func test_each_mini_boss_roars_into_phase_2_at_half_health() -> void:
 		(level() as Level).add_enemy(boss, player().global_position + Vector2(70, 0))
 		await wait_physics(3)
 		var rage: MiniBossRage = boss.get("rage")
-		check_eq(rage.phase, 1, "%s: phase 1 above half" % boss.name)
-		boss.get_health().take_damage(boss.get_health().current_health - int(boss.get_health().max_health * 0.5) - 1)
-		check_eq(rage.phase, 1, "%s: still phase 1 just above half" % boss.name)
+		check_eq(rage.phase, 1, "%s: phase 1 above 66 %%" % boss.name)
+		boss.get_health().take_damage(boss.get_health().current_health - int(boss.get_health().max_health * 0.66) - 1)
+		check_eq(rage.phase, 1, "%s: still phase 1 just above 66 %%" % boss.name)
 		_played().clear()
 		boss.get_health().take_damage(1)
-		check_eq(rage.phase, 2, "%s: phase 2 at 50 %%" % boss.name)
+		check_eq(rage.phase, 2, "%s: phase 2 at 66 %%" % boss.name)
 		check(_played().has(&"boss_roar"), "%s: roars" % boss.name)
 		check(boss.get_hurtbox().is_invulnerable(), "%s: cannot be hurt while it roars" % boss.name)
 		await wait_physics(2)

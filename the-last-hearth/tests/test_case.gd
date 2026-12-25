@@ -182,3 +182,11 @@ func write_save_text(text: String) -> void:
 	var file: FileAccess = FileAccess.open(tree.root.get_node("SaveManager").call("get_save_path"), FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+## D2: the last blow. A boss who is a person falls to his knees first and has to be lit.
+func finish(enemy: Enemy) -> void:
+	enemy.get_health().take_damage(99999)
+	await wait_physics(2)
+	if is_instance_valid(enemy) and enemy.kneeling:
+		enemy.relit(player() as Player)

@@ -538,6 +538,11 @@ func set_god_mode(enabled: bool) -> void:
 	_hurtbox.debug_invulnerable = enabled
 
 
+## D2: safe while a beaten boss kneels.
+func shelter(on: bool) -> void:
+	_hurtbox.sheltered = on
+
+
 func is_god_mode() -> bool:
 	return _hurtbox.debug_invulnerable
 

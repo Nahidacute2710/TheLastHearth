@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"chain_overseer"
 name_key = &"MINIBOSS_CHAIN_OVERSEER"
-max_health = 96
+max_health = 180
 move_speed = 36.0
 detection_radius = 160.0
 lose_interest_radius = 260.0
@@ -39,3 +39,5 @@ body_height = 52.0
 hollow = true
 weak_to = Array[StringName]([&"smith_hammer"])
 memory_lines = Array[StringName]([&"MEMORY_OVERSEER_1", &"MEMORY_OVERSEER_2"])
+phase2_ratio = 0.66
+phase3_ratio = 0.33

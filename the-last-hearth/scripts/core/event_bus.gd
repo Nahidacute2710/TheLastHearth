@@ -61,6 +61,8 @@ signal reaction_happened(id: StringName)
 ## D1: Maren used Ash Step toward `direction`.
 signal ash_stepped(direction: Vector2)
 signal enemy_shattered(enemy: Enemy)
+## D2: a boss who is a person is out of strength and waits for the lantern.
+signal boss_knelt(boss: Enemy)
 signal enemy_relit(enemy_data: EnemyData, at: Vector2)
 signal heart_shard_changed(shards: int)
 signal boss_fight_ended(defeated: bool)

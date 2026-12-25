@@ -7,6 +7,7 @@ const AXE: String = "res://data/items/woodcutter_axe.tres"
 const MINER: String = "res://scenes/enemies/hollow_miner.tscn"
 const BAT: String = "res://scenes/enemies/ash_bat.tscn"
 const OVERSEER: String = "res://scenes/enemies/minibosses/chain_overseer.tscn"
+const BROOD: String = "res://scenes/enemies/minibosses/brood_mother.tscn"
 const AbandonedMineScript: GDScript = preload("res://scenes/dungeon/abandoned_mine.gd")
 
 
@@ -104,7 +105,7 @@ func test_shattered_person_is_relit_with_e() -> void:
 	check(_body().get_relight().is_active(), "the lantern goes up")
 	check(not _body().get_hurtbox().receive_hit(3, Vector2.ZERO, null), "nothing hurts her meanwhile")
 	await wait(0.8)
-	check(miner.is_dead(), "freed")
+	check(not is_instance_valid(miner) or miner.is_dead(), "freed")
 	check(tree.get_nodes_in_group(&"freed_souls").size() > souls, "the person's shape rises")
 	check_eq(_state().call("get_warmth"), 25, "+25 Warmth")
 	check_eq((_state().get("world") as WorldFlags).get_value(&"relit_count"), 1, "counted for the Name Wall")
@@ -144,26 +145,72 @@ func test_animal_goes_down_without_a_soul() -> void:
 	check_eq(_body().heart_shards, 0, "no half heart")
 
 
-func test_mini_boss_remembers_but_is_never_finished_by_it() -> void:
+func test_boss_crack_is_an_opening_without_the_key() -> void:
 	await _room(PICKAXE)
 	var boss: Enemy = _spawn(OVERSEER, Vector2(26, 0))
 	await wait_physics(1)
 	var full: int = boss.get_health().current_health
 	boss.add_crack(500.0)
-	check(_body().get_relight().start(), "relight")
-	await wait(0.8)
-	check(not boss.is_dead(), "still standing")
-	check_eq(boss.get_health().current_health, full - ceili(full * 0.12), "12 % of its health")
-	check(not boss.is_shattered(), "closed again")
+	check(boss.is_shattered(), "open")
+	check(not boss.can_be_relit() and not _body().get_relight().start(), "no E in the middle of a fight")
+	check_eq(boss.get_health().current_health, full, "no health lost by it")
+	boss.get_hurtbox().receive_hit(10, Vector2.ZERO, _body())
+	check(full - boss.get_health().current_health <= 12, "at most a fifth more (%d)" % (full - boss.get_health().current_health))
+	_body().call("set_god_mode", true)
+	await wait(Enemy.OPENING_TIME + 0.1)
+	check(not boss.is_shattered(), "about two seconds")
+	check_eq(level().find_children("*", "CrackBurst", true, false).size(), 1, "then the ash bursts off him, announced")
 	boss.add_crack(500.0)
 	check(not boss.is_shattered(), "cannot crack again at once")
-	check(tree.get_nodes_in_group(WorldText.GROUP).size() >= 1, "says what it remembered")
-	boss.get_health().current_health = 2
-	boss.crack.set("_immune_left", 0.0)
-	boss.add_crack(900.0)
-	await wait(0.4)
-	boss.relit(_body())
-	check_eq(boss.get_health().current_health, 1, "never the killing blow")
+
+
+func test_burst_after_an_opening_pushes_and_can_be_dodged() -> void:
+	await _room(PICKAXE)
+	var boss: Enemy = _spawn(OVERSEER, Vector2(26, 0))
+	await wait_physics(1)
+	boss.add_crack(500.0)
+	await wait(Enemy.OPENING_TIME + 0.1)
+	var burst: Node2D = level().find_children("*", "CrackBurst", true, false)[0] as Node2D
+	check(burst != null, "announced")
+	var hp: int = _body().get_health().current_health
+	_body().global_position = boss.global_position + Vector2(CrackBurst.RADIUS + 30.0, 0)
+	_body().reset_physics_interpolation()
+	boss.set_physics_process(false)
+	await wait(CrackBurst.WARN + 0.1)
+	check_eq(_body().get_health().current_health, hp, "out of the ring nothing happens")
+
+
+func test_a_person_kneels_and_is_lit_once_and_maren_is_safe() -> void:
+	await _room(PICKAXE)
+	var boss: Enemy = _spawn(OVERSEER, Vector2(26, 0))
+	var died: Array[bool] = [false]
+	(tree.root.get_node("EventBus") as Node).connect(&"enemy_died", func(_d: EnemyData, _at: Vector2) -> void: died[0] = true)
+	await wait_physics(1)
+	boss.get_health().take_damage(9999)
+	await wait_physics(3)
+	check(boss.kneeling and not boss.is_dead() and not died[0], "on his knees, not dead")
+	check(level().find_children("*", "KneelMark", true, false).size() == 1, "the key shows, without a clock")
+	check(not _body().get_hurtbox().receive_hit(3, Vector2.ZERO, null), "nothing hurts Maren any more")
+	await wait(1.0)
+	check(boss.kneeling, "he waits")
+	check(_body().get_relight().start(), "the lantern goes up")
+	await wait(PlayerRelight.ENDING_TIME + 0.1)
+	check(died[0], "that is the end of the fight")
+	check(tree.get_nodes_in_group(WorldText.GROUP).size() >= 1, "with what he remembered")
+	await wait(0.6)
+	check(_body().get_hurtbox().receive_hit(1, Vector2.ZERO, null), "the shelter is gone with him")
+
+
+func test_a_beast_has_no_key_at_the_end() -> void:
+	await _room(PICKAXE)
+	var beast: Enemy = _spawn(BROOD, Vector2(40, 0))
+	await wait_physics(1)
+	beast.get_health().take_damage(9999)
+	await wait_physics(2)
+	check(beast.is_dead() and not beast.kneeling, "she falls at once")
+	check(not _body().get_relight().start(), "and there is nothing to light")
+	await wait(2.6)
+	check(not is_instance_valid(beast), "her own death scene ends")
 
 
 func test_parry_cracks_and_burning_does_not_kill_the_shattered() -> void:

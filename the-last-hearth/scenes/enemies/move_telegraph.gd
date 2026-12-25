@@ -21,7 +21,9 @@ func _ready() -> void:
 	z_index = Vfx.Z_WARNING
 
 
+## The hit is measured in world pixels: an enemy drawn bigger (mini-bosses) must not stretch it.
 func show_move(what: EnemyMove, direction: Vector2) -> void:
+	scale = unscaled(get_parent() as Node2D)
 	move = what
 	aim = direction
 	progress = 0.0
@@ -44,6 +46,19 @@ func clear() -> void:
 	move = null
 	_land_left = 0.0
 	queue_redraw()
+
+
+## Out with the warning; the short flash of a blow that has just landed may finish.
+func clear_windup() -> void:
+	if _land_left <= 0.0:
+		clear()
+
+
+## The scale that cancels the one of `owner_node`, for warnings drawn as its children.
+static func unscaled(owner_node: Node2D) -> Vector2:
+	if owner_node == null or owner_node.global_scale.x == 0.0 or owner_node.global_scale.y == 0.0:
+		return Vector2.ONE
+	return Vector2.ONE / owner_node.global_scale
 
 
 func is_showing() -> bool:

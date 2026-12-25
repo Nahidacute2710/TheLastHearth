@@ -11,7 +11,7 @@ func test_brood_mother_moves() -> void:
 	for id: StringName in [&"burrow", &"drop"]:
 		_ready_maren(boss, Vector2(-70, 0))
 		await _run(boss, id)
-		check_eq(_lost(), 2, "%s finds one who stands still" % id)
+		check_eq(_lost(), 1, "%s finds one who stands still" % id)
 		check(not boss.is_hidden() and (boss.get("_sprite") as Sprite2D).visible, "%s: she is back" % id)
 	_ready_maren(boss, Vector2(-80, 0))
 	await _run(boss, &"spit_fan")
@@ -32,16 +32,16 @@ func test_brood_mother_loses_her_legs_and_tips_over() -> void:
 	var maren: Player = player() as Player
 	var at: Vector2 = boss.global_position
 	maren.global_position = at + Vector2(0, 30)
-	CombatArea.hit(boss.get_hurtbox(), 5, maren.global_position, 0.0, maren)
+	CombatArea.hit(boss.get_hurtbox(), 7, maren.global_position, 0.0, maren)
 	check_eq(boss.broken_legs(), 0, "from the front no leg gives")
 	maren.global_position = at + Vector2(-30, 0)
-	CombatArea.hit(boss.get_hurtbox(), 5, maren.global_position, 0.0, maren)
+	CombatArea.hit(boss.get_hurtbox(), 7, maren.global_position, 0.0, maren)
 	check_eq(boss.broken_legs(), 1, "from the side one does")
-	CombatArea.hit(boss.get_hurtbox(), 5, maren.global_position, 0.0, maren)
+	CombatArea.hit(boss.get_hurtbox(), 7, maren.global_position, 0.0, maren)
 	check(boss.flipped_over and boss.is_stunned(), "the second tips her over")
 	var hp: int = boss.get_health().current_health
-	CombatArea.hit(boss.get_hurtbox(), 3, maren.global_position, 0.0, maren)
-	check_eq(hp - boss.get_health().current_health, 6, "double on her belly")
+	CombatArea.hit(boss.get_hurtbox(), 4, maren.global_position, 0.0, maren)
+	check_eq(hp - boss.get_health().current_health, 6, "half again on her belly")
 	await wait(BroodMother.FLIP_TIME + 0.3)
 	check(not boss.flipped_over or boss.is_shattered(), "up again")
 	check(boss.leg_health > BroodMother.LEG_HEALTH, "with tougher legs")

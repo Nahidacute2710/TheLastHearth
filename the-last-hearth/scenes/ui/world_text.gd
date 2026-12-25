@@ -62,6 +62,19 @@ static func over(target: Node2D, line: String, tint: Color, seconds: float, blin
 	return label
 
 
+## D1/D2: the last words of someone who is leaving: they stay where that person stood, clear of
+## everyone else's head, also after the body is gone.
+static func farewell(who: Enemy, line: String, tint: Color, seconds: float) -> WorldText:
+	var place: Node2D = Node2D.new()
+	who.get_parent().add_child(place)
+	place.global_position = who.global_position
+	place.reset_physics_interpolation()
+	var tween: Tween = place.create_tween()
+	tween.tween_interval(seconds + 0.1)
+	tween.tween_callback(place.queue_free)
+	return over(place, line, tint, seconds, false, maxf(who.get_head_height() * who.global_scale.y - FigureBounds.FALLBACK_SIZE.y, 0.0))
+
+
 ## Global rect the letters cover.
 func get_text_rect() -> Rect2:
 	return _rect_at(global_position)

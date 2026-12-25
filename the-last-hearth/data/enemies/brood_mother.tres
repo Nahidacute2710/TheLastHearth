@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"brood_mother"
 name_key = &"MINIBOSS_BROOD_MOTHER"
-max_health = 145
+max_health = 225
 move_speed = 30.0
 detection_radius = 140.0
 lose_interest_radius = 240.0
@@ -35,3 +35,5 @@ crack_capacity = 300.0
 shatter_time = 3.5
 body_height = 40.0
 weak_to = Array[StringName]([&"rusty_pickaxe", &"smith_hammer"])
+phase2_ratio = 0.66
+phase3_ratio = 0.33

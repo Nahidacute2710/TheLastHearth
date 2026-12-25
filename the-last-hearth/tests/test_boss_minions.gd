@@ -120,6 +120,6 @@ func test_boss_dies_after_a_minion_was_freed() -> void:
 	boss.set("_summon_cooldown_left", 99.0)
 	var miners: Array[Node2D] = _summon(boss, 2)
 	miners[0].free()
-	boss.get_health().take_damage(999)
-	check(miners[1].call("is_dead"), "the living miner dies with the boss")
+	await finish(boss)
+	check(not is_instance_valid(miners[1]) or miners[1].call("is_dead"), "the living miner dies with the boss")
 	await wait_physics(10)

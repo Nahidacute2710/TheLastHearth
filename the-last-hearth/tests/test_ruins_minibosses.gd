@@ -90,7 +90,7 @@ func test_each_floor_holds_its_mini_boss_with_a_boss_bar() -> void:
 		var bar: Node = main.find_child("BossBar", true, false)
 		check(bar.visible, "the boss bar shows")
 		check_eq(bar.call("get_name_text"), String(row[2]), "with its name")
-		spawn.enemy.get_health().take_damage(999)
+		await finish(spawn.enemy)
 		await wait(0.4)
 		check(not bar.visible, "and hides when it falls")
 	check(GameState.world.has(&"key_guild_seal") and GameState.world.has(&"key_temple") and GameState.world.has(&"doc_rite_order"), "first kills give the Seal, the Temple Key and the Order of the Rite")
@@ -274,7 +274,7 @@ func test_scribe_copies_have_no_shadow_and_pop() -> void:
 	_hit((copies[0] as ScribeCopy).get_hurtbox(), player().global_position)
 	await wait_physics(3)
 	check_eq(boss.get_copies().size(), 1, "one hit and it is ash")
-	boss.get_health().take_damage(999)
+	await finish(boss)
 	await wait_physics(3)
 	check_eq(boss.get_copies().size(), 0, "the last one goes with him")
 

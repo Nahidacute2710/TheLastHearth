@@ -5,6 +5,8 @@ extends HollowMiner
 ## Moves: lash · two-beat lash (the second beat late) · ring sweep (safe hugging him) · hook that
 ## drags her in, then an elbow · leg bind (violet) · smashes a prop: rocks fall round her · throws the
 ## chain past her and jerks it back from behind · fake lash · calls the shift (phase 2).
+## Phase 2 (D2): he drags his chains taut across the room, one after another (drag_chains).
+## Phase 3: he whirls out, in, out: ring, circle, ring (whirl_out/in/last).
 ## A parried lash or hook wraps the chain round himself: deep crack, bound BOUND_TIME. The same
 ## answer again and again is worth less (HabitMemory) and he changes his beat.
 
@@ -20,6 +22,9 @@ const BOUND_TIME: float = 2.0
 const BIND_HOLD: float = 0.9
 const YANK_DELAY: float = 0.42
 const STEP_SPEED: float = 210.0
+const CHAIN_EVERY: float = 0.75
+const CHAIN_FUSE: float = 1.0
+const CHAIN_LENGTH: float = 300.0
 const FAST: float = 0.85
 const MINER_SCENE: PackedScene = preload("res://scenes/enemies/hollow_miner.tscn")
 
@@ -44,8 +49,14 @@ func _ready() -> void:
 	chain = ChainFx.new()
 	chain.name = "ChainFx"
 	add_child(chain)
-	rage = MiniBossRage.new(self, _md.phase2_ratio)
-	rage.started.connect(func() -> void: moves.tempo = FAST)
+	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
+	rage.started.connect(_on_phase)
+
+
+## Each phase opens with what is new in it.
+func _on_phase() -> void:
+	moves.tempo = FAST
+	moves.queue(&"drag_chains" if rage.phase == 2 else &"whirl_out")
 
 
 func _has_moves() -> bool:
@@ -77,6 +88,16 @@ func _make_moves() -> Array[EnemyMove]:
 		EnemyMove.make(&"fake_lash", 0.45, 0.0, 0.3).near(30.0, REACH).lane(REACH, 7.0).weighs(0.6, 6.0, 1).fake() \
 				.when(func(read: MarenRead) -> float: return 2.0 if rage != null and rage.is_raging() or read.guarding > 0.2 else 0.5),
 		EnemyMove.make(&"step_back", 0.14, 0.26, 0.05).near(0.0, 34.0).weighs(2.2, 3.0, 1).strikes(_kick_dust).runs(_step_back),
+		EnemyMove.make(&"drag_chains", 0.7, 2.4, 1.2).near(0.0, 260.0).weighs(1.6, 13.0, 1).blind() \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 2 else 0.0) \
+				.sounds(&"boss_warning").strikes(_drag_chains),
+		EnemyMove.make(&"whirl_out", 0.9, 0.3, 0.1).near(0.0, RING_OUT + 20.0).ring(RING_OUT + 8.0, RING_SAFE + 4.0).hurts(1, 200.0).weighs(1.6, 11.0, 1) \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0) \
+				.sounds(&"whip_windup").strikes(_ring).then(&"whirl_in"),
+		EnemyMove.make(&"whirl_in", 0.85, 0.3, 0.1).near(INF, INF).circle(40.0).hurts(1, 220.0) \
+				.sounds(&"whip_windup").strikes(_ring_in).then(&"whirl_last"),
+		EnemyMove.make(&"whirl_last", 0.8, 0.3, 1.5).near(INF, INF).ring(RING_OUT + 8.0, RING_SAFE + 4.0).hurts(1, 200.0) \
+				.sounds(&"whip_windup").strikes(_ring),
 		EnemyMove.make(&"shift_call", 0.6, 0.2, 0.6).near(0.0, 260.0).weighs(4.0, 16.0, 1).blind().sounds(&"boss_summon") \
 				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.is_raging() and get_minions().size() < _md.summon_max else 0.0) \
 				.strikes(_summon_miners),
@@ -107,6 +128,27 @@ func _ring() -> void:
 	chain.spin(RING_OUT, 0.35)
 	EventBus.sfx_requested.emit(&"boss_sweep")
 	moves.land_shape()
+
+
+func _ring_in() -> void:
+	chain.spin(40.0, 0.35)
+	EventBus.sfx_requested.emit(&"boss_sweep")
+	moves.land_shape()
+
+
+## Three (four in phase 3) chains snap tight across the room, each through where Maren stands then.
+func _drag_chains() -> void:
+	var count: int = 4 if rage.phase >= 3 else 3
+	var turn: float = randf() * PI
+	for i: int in count:
+		get_tree().create_timer(i * CHAIN_EVERY, false, true).timeout.connect(_one_chain.bind(turn + i * 1.1))
+
+
+func _one_chain(angle: float) -> void:
+	if is_dead() or kneeling or is_shattered() or target == null or not is_instance_valid(target):
+		return
+	EventBus.sfx_requested.emit(&"whip_windup")
+	LaneStrike.across(self, target.global_position, Vector2.from_angle(angle), CHAIN_LENGTH, CHAIN_FUSE)
 
 
 ## Caught: she is dragged to arm's length and the elbow comes next.
@@ -184,7 +226,8 @@ func _yank_back(delta: float) -> void:
 func _draw() -> void:
 	if _yank_left <= 0.0 or state != State.ATTACK:
 		return
-	var tip: Vector2 = to_local(_yank_from)
+	draw_set_transform(Vector2.ZERO, 0.0, MoveTelegraph.unscaled(self))
+	var tip: Vector2 = _yank_from - global_position
 	var grown: float = 1.0 - _yank_left / YANK_DELAY
 	var side: Vector2 = moves.aim.orthogonal() * 9.0
 	var back: Vector2 = tip.lerp(Vector2.ZERO, grown)
@@ -249,13 +292,6 @@ func _summon_miners() -> void:
 		_minions.append(miner)
 
 
-## Reminded of his name he lets go of the others: they stop, and crack.
-func _after_relight(_by: Player) -> void:
-	for miner: Node2D in get_minions():
-		(miner as Enemy).stun(2.0, true)
-		(miner as Enemy).add_crack(25.0)
-
-
 func _cancel_attack() -> void:
 	super._cancel_attack()
 	_yank_left = 0.0
@@ -264,7 +300,7 @@ func _cancel_attack() -> void:
 		chain.clear()
 
 
-func _on_died() -> void:
+func _quiet_field() -> void:
 	for miner: Node2D in get_minions():
-		(miner as Enemy).get_health().take_damage(999)
-	super._on_died()
+		(miner as Enemy).crumble()
+	super._quiet_field()

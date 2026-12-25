@@ -2,12 +2,16 @@ class_name PlayerRelight
 extends Node2D
 ## Raising the lantern to a shattered creature (D1, COMBAT_V2.md §3.2): `interact` close to one.
 ## Maren stands still and cannot be hurt for RELIGHT_TIME, light pours from the lantern into the
-## cracks, then Enemy.relit() answers: a person comes back, an animal goes down, a boss remembers.
+## cracks, then Enemy.relit() answers: a person comes back, an animal goes down. A boss on his knees takes
+## ENDING_TIME: it is how the fight ends (D2, §8.2).
 
 signal finished(enemy: Enemy)
 
 const RANGE: float = 38.0
-const RELIGHT_TIME: float = 0.7
+const RELIGHT_TIME: float = 0.5
+## D2: the end of a fight with a person: slow, once, and nothing can go wrong in it.
+const ENDING_TIME: float = 2.8
+const ENDING_RANGE: float = 60.0
 const AFTER: float = 0.35
 const LIGHT: Color = Color(1.0, 0.82, 0.5)
 
@@ -16,6 +20,7 @@ var player: Player = null
 var subject: Enemy = null
 
 var _left: float = 0.0
+var _total: float = RELIGHT_TIME
 
 
 func _ready() -> void:
@@ -29,9 +34,9 @@ func find_subject() -> Enemy:
 	var best: Enemy = null
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
-		if enemy == null or not enemy.is_shattered():
+		if enemy == null or not enemy.can_be_relit():
 			continue
-		var reach: float = RANGE + enemy.get_body_radius()
+		var reach: float = (ENDING_RANGE if enemy.kneeling else RANGE) + enemy.get_body_radius()
 		var distance: float = enemy.global_position.distance_to(player.global_position)
 		if distance <= reach and (best == null or distance < best.global_position.distance_to(player.global_position)):
 			best = enemy
@@ -44,13 +49,14 @@ func start() -> bool:
 	subject = find_subject()
 	if subject == null:
 		return false
-	_left = RELIGHT_TIME
-	player.hold_for_skill(RELIGHT_TIME + 0.05)
-	player.get_hurtbox().start_invulnerability(RELIGHT_TIME + AFTER)
-	subject.begin_relight(RELIGHT_TIME + 0.2)
+	_total = ENDING_TIME if subject.kneeling else RELIGHT_TIME
+	_left = _total
+	player.hold_for_skill(_total + 0.05)
+	player.get_hurtbox().start_invulnerability(_total + AFTER)
+	subject.begin_relight(_total + 0.2)
 	EventBus.sfx_requested.emit(&"hearth_kindle")
 	if Vfx.enabled():
-		Vfx.flash_light(player.get_parent(), subject.global_position + Vector2(0, -14), LIGHT, 130.0, 1.5, RELIGHT_TIME + 0.5)
+		Vfx.flash_light(player.get_parent(), subject.global_position + Vector2(0, -14), LIGHT, 130.0, 1.5, _total + 0.5)
 	queue_redraw()
 	return true
 
@@ -85,7 +91,7 @@ func _stop() -> void:
 func _draw() -> void:
 	if _left <= 0.0 or not is_instance_valid(subject):
 		return
-	var t: float = 1.0 - _left / RELIGHT_TIME
+	var t: float = 1.0 - _left / _total
 	var toward: Vector2 = subject.global_position - player.global_position
 	var lamp: Vector2 = Vector2(signf(toward.x) * 7.0 if absf(toward.x) > 1.0 else 5.0, -34.0 - 4.0 * ease(minf(t * 3.0, 1.0), 0.4))
 	var tall: float = subject.get_head_height()
@@ -101,7 +107,7 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([heart + side, heart - side, heart + Vector2.from_angle(angle) * far]),
 				PackedColorArray([Color(glow, 0.55 * t), Color(glow, 0.55 * t), Color(glow, 0.0)]))
 	for i: int in 18:
-		var along: float = fposmod(t * 1.6 + i / 18.0, 1.0)
+		var along: float = fposmod(t * 2.3 * _total + i / 18.0, 1.0)
 		var middle: Vector2 = lamp.lerp(heart, 0.5) + Vector2(0, -16)
 		var at: Vector2 = lamp.lerp(middle, along).lerp(middle.lerp(heart, along), along)
 		draw_rect(Rect2(at + Vector2(0, 3.0 * sin(i * 2.1 + t * 9.0)), Vector2(2, 2)), Color(glow, 1.0 - 0.4 * along))

@@ -16,6 +16,7 @@ var _total: float = 0.3
 var _bound_left: float = 0.0
 var _spin_radius: float = 0.0
 var _time: float = 0.0
+var _hand: Vector2 = HAND
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 
 ## Out to `to` (local) and back within `seconds`.
 func throw_to(to: Vector2, seconds: float) -> void:
+	_free_of_scale()
 	_to = to
 	_left = seconds
 	_total = seconds
@@ -32,14 +34,22 @@ func throw_to(to: Vector2, seconds: float) -> void:
 
 
 func spin(radius: float, seconds: float) -> void:
+	_free_of_scale()
 	_spin_radius = radius
 	_left = seconds
 	_total = seconds
 
 
 func bind(seconds: float) -> void:
+	scale = Vector2.ONE
 	_bound_left = seconds
 	_left = 0.0
+
+
+## The chain reaches where the move hits, in world pixels, whatever size its owner is drawn at.
+func _free_of_scale() -> void:
+	scale = MoveTelegraph.unscaled(get_parent() as Node2D)
+	_hand = HAND / scale
 
 
 func is_bound() -> bool:
@@ -89,11 +99,11 @@ func _draw() -> void:
 		return
 	# Snaps out in the first fifth, back in the last two.
 	var reach: float = clampf(t / 0.2, 0.0, 1.0) * clampf((1.0 - t) / 0.4, 0.0, 1.0)
-	var end: Vector2 = HAND.lerp(_to + Vector2(0, -8), reach)
-	var links: int = maxi(int(HAND.distance_to(end) / LINK), 1)
-	var side: Vector2 = (end - HAND).orthogonal().normalized()
+	var end: Vector2 = _hand.lerp(_to + Vector2(0, -8), reach)
+	var links: int = maxi(int(_hand.distance_to(end) / LINK), 1)
+	var side: Vector2 = (end - _hand).orthogonal().normalized()
 	for i: int in links + 1:
 		var part: float = float(i) / links
-		_link(HAND.lerp(end, part) + side * sin(part * PI * 2.0 + _time * 30.0) * 3.0 * (1.0 - reach), (end - HAND).angle(), i, 0.6 + 0.4 * part)
+		_link(_hand.lerp(end, part) + side * sin(part * PI * 2.0 + _time * 30.0) * 3.0 * (1.0 - reach), (end - _hand).angle(), i, 0.6 + 0.4 * part)
 	draw_circle(end, 4.5, DARK)
 	draw_circle(end, 3.0, STEEL)

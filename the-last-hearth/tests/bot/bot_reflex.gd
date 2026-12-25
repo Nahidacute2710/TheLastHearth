@@ -55,7 +55,7 @@ func think(player: Player, walk: Callable, delta: float) -> bool:
 		return true
 	if _answer_blows(player) or _answer_missiles(player):
 		return true
-	if _leave_spots(player):
+	if _leave_spots(player) or _leave_burst(player):
 		return true
 	if time < _guard_until:
 		_input.call(&"stop")
@@ -191,6 +191,12 @@ func _leave_spots(player: Player) -> bool:
 	for group: StringName in [&"danger_spots", PowderKeg.GROUP, TripMine.GROUP]:
 		for node: Node in player.get_tree().get_nodes_in_group(group):
 			var spot: Node2D = node as Node2D
+			if spot.has_method(&"gap_to"):
+				var off: float = float(spot.call(&"gap_to", player.global_position))
+				if off < worst_gap and _noticed(spot):
+					worst_gap = off
+					worst = spot
+				continue
 			var radius: float = _spot_radius(spot)
 			if radius <= 0.0 or not _noticed(spot):
 				continue
@@ -201,6 +207,8 @@ func _leave_spots(player: Player) -> bool:
 	if worst == null:
 		return false
 	var away: Vector2 = player.global_position - worst.global_position
+	if worst.has_method(&"way_out"):
+		away = worst.call(&"way_out", player.global_position)
 	if worst is OreCartRun:
 		away = Vector2(0, signf(player.global_position.y - (worst as OreCartRun).y + 0.01))
 	if player.is_on_wall():
@@ -271,16 +279,16 @@ func _relight(player: Player, walk: Callable) -> bool:
 	var best: Enemy = null
 	for node: Node in player.get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
-		if enemy == null or not enemy.is_shattered():
+		if enemy == null or not enemy.can_be_relit():
 			continue
 		var id: int = enemy.get_instance_id()
-		var serial: int = enemy.crack.times_shattered
+		var serial: int = enemy.crack.times_shattered if enemy.crack != null else 0
 		if (_relight_rolls.get(id, [0, false]) as Array)[0] != serial:
 			_relight_rolls[id] = [serial, _rng.randf() < float(_odds["relight"])]
-		if not bool((_relight_rolls[id] as Array)[1]):
+		if not enemy.kneeling and not bool((_relight_rolls[id] as Array)[1]):
 			continue
 		var distance: float = enemy.global_position.distance_to(player.global_position)
-		if distance < RELIGHT_SEEK and (best == null or distance < best.global_position.distance_to(player.global_position)):
+		if (distance < RELIGHT_SEEK or enemy.kneeling) and (best == null or distance < best.global_position.distance_to(player.global_position)):
 			best = enemy
 	if best == null:
 		return false
@@ -293,6 +301,26 @@ func _relight(player: Player, walk: Callable) -> bool:
 		_input.call(&"tap", &"interact")
 		counts["relight"] += 1
 	return true
+
+
+## D2: a boss about to throw its ash off: out of the ring, or roll as it lands.
+func _leave_burst(player: Player) -> bool:
+	for node: Node in player.get_tree().get_nodes_in_group(&"enemies"):
+		var burst: CrackBurst = node.get_node_or_null(^"CrackBurst") as CrackBurst
+		if burst == null:
+			continue
+		var id: int = burst.get_instance_id()
+		if not _spots_seen.has(id):
+			_spots_seen[id] = [time, _rng.randf() < float(_style["dodge"]) + float(_odds["guard"])]
+		var seen: Array = _spots_seen[id]
+		var away: Vector2 = player.global_position - (node as Node2D).global_position
+		if not bool(seen[1]) or time - float(seen[0]) < float(_style["react"]) or away.length() > CrackBurst.RADIUS + 8.0:
+			continue
+		_input.call(&"move", away)
+		if CrackBurst.WARN - (time - float(seen[0])) < DODGE_AT:
+			_input.call(&"tap", &"dodge")
+		return true
+	return false
 
 
 func _use_skills(player: Player) -> void:
@@ -319,11 +347,24 @@ func _eat(player: Player) -> bool:
 	if player.get_lunch() != null and player.get_lunch().is_eating():
 		_input.call(&"stop")
 		return true
-	if GameState.lunchbox.is_empty() or player.get_health().current_health > int(_odds["eat_hp"]) or _closest(player, 90.0) != null:
+	if GameState.lunchbox.is_empty() or player.get_health().current_health > int(_odds["eat_hp"]) or not _may_eat(player):
 		return false
 	_input.call(&"stop")
 	_input.call(&"tap", &"lunch")
 	counts["lunch"] += 1
+	return true
+
+
+## Nobody close, or the only one close is busy being down, stunned or underground.
+func _may_eat(player: Player) -> bool:
+	for node: Node in player.get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Enemy = node as Enemy
+		if enemy == null or enemy.is_dead():
+			continue
+		var gap: float = enemy.global_position.distance_to(player.global_position)
+		var down: bool = enemy.is_shattered() or enemy.state in [Enemy.State.STUNNED, Enemy.State.RECOVER]
+		if gap < (24.0 if down else 90.0) and not (enemy is BroodMother and (enemy as BroodMother).is_hidden()):
+			return false
 	return true
 
 

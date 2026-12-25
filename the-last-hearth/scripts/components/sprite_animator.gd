@@ -24,6 +24,8 @@ const FALLBACK: Dictionary = {
 }
 ## Below this speed (px/s) the body counts as standing.
 const MOVING_SPEED: float = 5.0
+const KNEEL_DROP: float = 0.24
+const KNEEL_HEAD: float = 0.34
 ## Lô Art Thử Nghiệm: a weapon with its own combo art plays "<prefix><step>" (pick1, pick2...) for
 ## each combo step, falling back to "attack" when that animation is missing.
 const COMBO_ART: Dictionary = {&"rusty_pickaxe": "pick"}
@@ -55,6 +57,9 @@ func refresh() -> void:
 		if still != &"" and (animation != still or not is_playing()):
 			play(still)
 		return
+	if _body is Enemy and (_body as Enemy).kneeling:
+		_kneel()
+		return
 	var action: StringName = current_action()
 	_facing = _facing_direction(action)
 	var dir: StringName = direction_name(_facing)
@@ -79,6 +84,45 @@ func refresh() -> void:
 		if restarted:
 			frame = 0
 			frame_progress = 0.0
+
+
+## D2: on his knees, facing us, head down. Drawn once from his standing picture when the art has no
+## "kneel" of its own: the coat comes down over the legs.
+func _kneel() -> void:
+	speed_scale = 1.0
+	flip_h = false
+	if not sprite_frames.has_animation(&"kneel"):
+		var standing: StringName = resolve(action_variant(&"idle"), &"down")
+		if standing == &"":
+			standing = resolve(&"idle", &"down")
+		if standing == &"":
+			return
+		var own: SpriteFrames = sprite_frames.duplicate() as SpriteFrames
+		own.add_animation(&"kneel")
+		own.add_frame(&"kneel", kneeling_picture(own.get_frame_texture(standing, 0)))
+		sprite_frames = own
+	if animation != &"kneel":
+		play(&"kneel")
+
+
+## `texture` with everything above the shins moved down by KNEEL_DROP of the figure's height.
+static func kneeling_picture(texture: Texture2D) -> Texture2D:
+	var image: Image = texture.get_image() if texture != null else null
+	if image == null or image.is_empty():
+		return texture
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	var used: Rect2i = image.get_used_rect()
+	var drop: int = roundi(used.size.y * KNEEL_DROP)
+	var head: int = roundi(used.size.y * KNEEL_HEAD)
+	var out: Image = Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	var feet: int = used.end.y
+	# The feet stay, tucked under him; then the body, lower; then the head, bowed a little more.
+	out.blit_rect(image, Rect2i(0, feet - drop / 2, image.get_width(), drop / 2), Vector2i(0, feet - drop / 2))
+	out.blend_rect(image, Rect2i(0, used.position.y + head, image.get_width(), used.size.y - head - drop), Vector2i(0, used.position.y + head + drop))
+	out.blend_rect(image, Rect2i(0, used.position.y, image.get_width(), head), Vector2i(0, used.position.y + drop + 2))
+	return ImageTexture.create_from_image(out)
 
 
 ## The gameplay action the body is doing now (before fallbacks).
@@ -174,7 +218,7 @@ func _facing_direction(action: StringName) -> Vector2:
 ## Seconds a one-shot action must last to match gameplay (0 = play at the art's own speed).
 func _action_duration(action: StringName) -> float:
 	if _body is Enemy and action == &"windup":
-		return (_body as Enemy).data.windup_time
+		return (_body as Enemy).get_windup_time()
 	if _body is Player and action == &"attack":
 		var attack: Node = _body.get_node_or_null(^"%WeaponPivot")
 		if attack != null and attack.has_method(&"get_step_duration"):

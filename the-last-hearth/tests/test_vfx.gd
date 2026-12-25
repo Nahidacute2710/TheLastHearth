@@ -293,7 +293,7 @@ func test_a_dying_hollow_lets_one_memory_mote_rise() -> void:
 
 func test_mini_boss_death_slows_time_briefly_and_frees_memories() -> void:
 	await _to_mine()
-	var boss: Enemy = (load("res://scenes/enemies/minibosses/chain_overseer.tscn") as PackedScene).instantiate() as Enemy
+	var boss: Enemy = (load("res://scenes/enemies/minibosses/ash_alpha.tscn") as PackedScene).instantiate() as Enemy
 	level().call("add_enemy", boss, player().global_position + Vector2(60, 0))
 	boss.set_target(null)
 	await wait_physics(2)
@@ -330,7 +330,7 @@ func test_boss_phase_change_slows_tints_and_names_the_phase() -> void:
 	await wait(1.0)
 	check(not Vfx.is_slow_motion(), "normal speed again")
 	check(SceneTint.current.color != Color.WHITE, "the tint stays for the fight")
-	health.take_damage(99999)
+	await finish(boss)
 	await wait(1.6)
 	check(SceneTint.current == null or not is_instance_valid(SceneTint.current), "tint gone after the fight")
 

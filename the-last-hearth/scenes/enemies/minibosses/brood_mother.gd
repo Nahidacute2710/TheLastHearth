@@ -4,8 +4,10 @@ extends CoalBeetle
 ## Moves: burrows and comes up under Maren · climbs and drops from the ceiling · spits a fan of
 ## burning coal · charges, and brakes before the wall · sweeps her legs all round · chews coal to
 ## mend herself (interrupt her) · lays eggs · stamps without meaning it.
+## Phase 2 (D2): the nest wakes: eggs at once, and what she spits leaves the floor burning longer.
+## Phase 3: she comes up three times in a row, charges three times in a row.
 ## LEGS: blows from the side land on her legs. LEGS_TO_FLIP broken legs and she tips over: belly up
-## for FLIP_TIME, double damage, deep crack. She grows them back tougher. Walls no longer flip her.
+## for FLIP_TIME, half again the damage, deep crack. She grows them back tougher. Walls no longer flip her.
 
 signal flipped
 signal flip_ended(hit: bool)
@@ -19,16 +21,22 @@ const EGG_SPREAD: float = 22.0
 const EGG_ROOM: float = 10.0
 const MAX_EGGS: int = 5
 const LEG_COUNT: int = 4
-const LEG_HEALTH: int = 5
+const LEG_HEALTH: int = 7
 const LEGS_TO_FLIP: int = 2
 const LEG_GROWTH: float = 1.35
 const LEG_CRACK: float = 18.0
 const FLIP_TIME: float = 3.4
 const FLIP_CRACK: float = 60.0
-const FLIP_DAMAGE: float = 2.0
+const FLIP_DAMAGE: float = 1.5
 const SIDE_FROM: float = 45.0
 const DIVE_TIME: float = 0.45
 const UNDER_TIME: float = 1.15
+const SURFACE_TIME: float = 0.6
+const FALL_TIME: float = 0.55
+const CHARGES: int = 3
+## Seconds between two of her steps on the ceiling.
+const STEP_EVERY: float = 0.24
+const HOT_PUDDLE: float = 5.0
 const UNDER_SPEED: float = 105.0
 const ERUPT_RADIUS: float = 32.0
 const CLIMB_TIME: float = 1.25
@@ -49,6 +57,11 @@ var _up: bool = false
 var _spot: Vector2 = Vector2.ZERO
 var _chew_hits: int = 0
 var _hinted: bool = false
+var _furrow: Furrow = null
+var _zone: LandingZone = null
+var _charges: int = 0
+var _step_left: float = 0.0
+var _shadow_time: float = 0.0
 
 
 func _ready() -> void:
@@ -59,10 +72,15 @@ func _ready() -> void:
 		return
 	learned_to_brake = true
 	glint.position = Vector2(0.0, -26.0)
-	moves.breath = 0.5
+	moves.breath = 0.85
 	_grow_legs()
-	rage = MiniBossRage.new(self, _md.phase2_ratio)
-	rage.started.connect(func() -> void: moves.tempo = FAST)
+	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
+	rage.started.connect(_on_phase)
+
+
+func _on_phase() -> void:
+	moves.tempo = FAST
+	moves.queue(&"lay" if rage.phase == 2 else &"burrow_one")
 
 
 func _has_moves() -> bool:
@@ -71,17 +89,24 @@ func _has_moves() -> bool:
 
 func _make_moves() -> Array[EnemyMove]:
 	return [
-		EnemyMove.make(&"burrow", 0.55, DIVE_TIME + UNDER_TIME + 0.55, 0.9).near(50.0, 240.0).hurts(2, 240.0).weighs(1.8, 6.0, 1).blind() \
+		EnemyMove.make(&"burrow", 0.55, DIVE_TIME + UNDER_TIME + SURFACE_TIME, 0.9).near(50.0, 240.0).hurts(1, 240.0).weighs(1.8, 6.0, 1).blind() \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.eating or read.distance > 110.0 else 1.0) \
 				.strikes(_dig).runs(_under_ground).finishes(_surface),
-		EnemyMove.make(&"drop", 0.5, CLIMB_TIME + 0.5, 1.1).near(0.0, 240.0).hurts(2, 260.0).weighs(1.4, 8.0, 1).blind() \
+		EnemyMove.make(&"burrow_one", 0.55, DIVE_TIME + UNDER_TIME + SURFACE_TIME, 0.1).near(40.0, 240.0).hurts(1, 240.0).weighs(1.6, 12.0, 1).blind() \
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0) \
+				.strikes(_dig).runs(_under_ground).finishes(_surface).then(&"burrow_two"),
+		EnemyMove.make(&"burrow_two", 0.25, DIVE_TIME + UNDER_TIME + SURFACE_TIME, 0.1).near(INF, INF).hurts(1, 240.0).blind() \
+				.strikes(_dig).runs(_under_ground).finishes(_surface).then(&"burrow_last"),
+		EnemyMove.make(&"burrow_last", 0.25, DIVE_TIME + UNDER_TIME + SURFACE_TIME, 1.9).near(INF, INF).hurts(1, 240.0).blind() \
+				.strikes(_dig).runs(_under_ground).finishes(_surface),
+		EnemyMove.make(&"drop", 0.5, CLIMB_TIME + FALL_TIME, 1.1).near(0.0, 240.0).hurts(1, 260.0).weighs(1.4, 8.0, 1).blind() \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.8 else 1.0) \
 				.strikes(_climb).runs(_on_ceiling).finishes(_land),
 		EnemyMove.make(&"spit_fan", 0.75, 0.1, 0.9).near(35.0, 130.0).arc(112.0, 38.0).hurts(1, 60.0).weighs(1.8, 4.0, 1) \
 				.when(func(read: MarenRead) -> float: return 1.8 if read.just_dodged else 1.0).strikes(_spit_fan),
-		EnemyMove.make(&"charge", data.windup_time, data.dash_time, 0.8).near(45.0, 170.0).hurts(2, data.attack_knockback) \
-				.weighs(2.2, 1.5, 2).aims(0.7).winds(_show_path).runs(_charge),
-		EnemyMove.make(&"sweep", 0.6, 0.16, 0.8).near(0.0, 42.0).circle(43.0).hurts(1, 260.0).weighs(3.2, 1.0, 2) \
+		EnemyMove.make(&"charge", data.windup_time, data.dash_time, 0.8).near(45.0, 170.0).lane(CHARGE_LINE_RANGE, 15.0).hurts(1, data.attack_knockback) \
+				.weighs(2.2, 1.5, 2).aims(0.7).winds(_show_path).runs(_charge).finishes(_charge_again),
+		EnemyMove.make(&"sweep", 0.75, 0.16, 0.9).near(0.0, 42.0).circle(43.0).hurts(1, 260.0).weighs(2.6, 2.2, 1) \
 				.answering(&"backstab").strikes(_stamp),
 		EnemyMove.make(&"chew", 0.4, 2.1, 0.4).near(40.0, 260.0).weighs(1.2, 11.0, 1).blind() \
 				.when(func(_read: MarenRead) -> float: return 2.5 if broken_legs() > 0 or _health.current_health < _health.max_health * 0.8 else 0.0) \
@@ -107,7 +132,18 @@ func get_move() -> StringName:
 
 ## Animation for what the states cannot tell apart (SpriteAnimator).
 func art_action() -> StringName:
-	return &"flipped" if flipped_over else &""
+	if flipped_over:
+		return &"flipped"
+	if state != State.WINDUP and state != State.ATTACK:
+		return &""
+	match get_move():
+		&"lay":
+			return &"lay"
+		&"chew":
+			return &"chew"
+		&"burrow", &"burrow_one", &"burrow_two", &"burrow_last":
+			return &"dig"
+	return &""
 
 
 func is_feinting() -> bool:
@@ -216,17 +252,27 @@ func _dig() -> void:
 func _under_ground(delta: float) -> void:
 	if _state_time < DIVE_TIME:
 		_sprite.scale = _sprite_base_scale * Vector2(1.0, maxf(1.0 - _state_time / DIVE_TIME, 0.05))
+		if int(_state_time * 60.0) % 5 == 0:
+			SkillFx.rocks(get_parent(), global_position + Vector2(randf_range(-16, 16), 0), 2)
 		return
 	if not _under:
 		_under = true
 		_sprite.scale = _sprite_base_scale
 		_hide_body(true)
+		_furrow = Furrow.new()
+		get_parent().add_child(_furrow)
+		_zone = LandingZone.make(self, ERUPT_RADIUS)
 	if _state_time < DIVE_TIME + UNDER_TIME:
 		if target != null and is_instance_valid(target):
 			var to: Vector2 = target.global_position - global_position
 			velocity = to.normalized() * minf(UNDER_SPEED, to.length() / maxf(delta, 0.001))
-		if int(_state_time * 60.0) % 5 == 0:
-			GroundMark.spawn(get_parent(), global_position, GroundMark.Kind.RUBBLE, 8.0, 1.2)
+		_furrow.follow(global_position)
+		_step_left -= delta
+		if _step_left <= 0.0:
+			_step_left = STEP_EVERY
+			EventBus.sfx_requested.emit(&"rock_fall")
+			SkillFx.rocks(get_parent(), global_position, 2)
+	_zone.track(global_position, (_state_time - DIVE_TIME - UNDER_TIME) / SURFACE_TIME, _state_time >= DIVE_TIME + UNDER_TIME)
 	queue_redraw()
 
 
@@ -235,13 +281,23 @@ func _surface() -> void:
 		_sprite.scale = _sprite_base_scale
 		return
 	_under = false
+	_end_furrow()
 	_hide_body(false)
 	_burst_at(ERUPT_RADIUS)
+	SkillFx.rocks(get_parent(), global_position, 12)
+	SkillFx.smoke(get_parent(), global_position, 30.0)
+
+
+func _end_furrow() -> void:
+	if _furrow != null and is_instance_valid(_furrow):
+		_furrow.stop()
+	_furrow = null
 
 
 func _climb() -> void:
 	_up = true
 	_spot = global_position
+	_zone = LandingZone.make(self, DROP_RADIUS)
 	_hide_body(true)
 	SkillFx.smoke(get_parent(), global_position, 22.0)
 	EventBus.sfx_requested.emit(&"beetle_crash")
@@ -252,8 +308,15 @@ func _on_ceiling(delta: float) -> void:
 	if _state_time < CLIMB_TIME and target != null and is_instance_valid(target):
 		_spot = _spot.lerp(target.global_position, minf(delta * 5.0, 1.0))
 		velocity = (_spot - global_position) / maxf(delta, 0.001)
-	if int(_state_time * 60.0) % 14 == 0:
-		SkillFx.rocks(get_parent(), global_position + Vector2(randf_range(-14, 14), randf_range(-8, 8)), 1)
+	_shadow_time += delta
+	_zone.track(global_position, (_state_time - CLIMB_TIME) / FALL_TIME, _state_time >= CLIMB_TIME)
+	_step_left -= delta
+	if _step_left <= 0.0 and _state_time < CLIMB_TIME:
+		# Claws on the rock above: a step, grit coming down. Faster as she gets ready.
+		_step_left = STEP_EVERY * lerpf(1.0, 0.5, _state_time / CLIMB_TIME)
+		EventBus.sfx_requested.emit(&"statue_scrape")
+		SkillFx.rocks(get_parent(), global_position + Vector2(randf_range(-20, 20), randf_range(-14, 10)), 2)
+		SkillFx.smoke(get_parent(), global_position + Vector2(randf_range(-16, 16), randf_range(-12, 8)), 7.0)
 	queue_redraw()
 
 
@@ -265,14 +328,21 @@ func _land() -> void:
 	_burst_at(DROP_RADIUS)
 
 
+func _end_zone() -> void:
+	if _zone != null and is_instance_valid(_zone):
+		_zone.done()
+	_zone = null
+
+
 func _burst_at(radius: float) -> void:
+	_end_zone()
 	queue_redraw()
 	EventBus.sfx_requested.emit(&"ground_slam")
 	if state == State.DEAD:
 		return
 	for victim: Node2D in moves.victims():
 		if victim.global_position.distance_to(global_position) <= radius + 4.0:
-			moves.strike(victim, 2, 240.0)
+			moves.strike(victim, moves.current.damage if moves.current != null else 1, 240.0)
 	SkillFx.shockwave(get_parent(), global_position, radius)
 	SkillFx.rocks(get_parent(), global_position, 10)
 	GroundMark.spawn(get_parent(), global_position, GroundMark.Kind.RUBBLE, radius * 0.7, 4.0)
@@ -285,9 +355,22 @@ func _spit_fan() -> void:
 		coal.radius = 17.0
 		coal.flight = 0.4 + 0.08 * absi(i - 2)
 		coal.thrower = self
+		if rage.phase >= 2:
+			coal.burn_life = HOT_PUDDLE
 		get_parent().add_child(coal)
 		var way: Vector2 = moves.aim.rotated(deg_to_rad(lerpf(-32.0, 32.0, float(i) / (FAN_COALS - 1))))
 		coal.launch(global_position + Vector2(0, -12), global_position + way * (84.0 if i % 2 == 0 else 56.0))
+
+
+## Phase 3: turns and comes again, three times; then she has to get her breath back.
+func _charge_again() -> void:
+	_charges += 1
+	if rage.phase >= 3 and _charges < CHARGES and state == State.ATTACK:
+		moves.queue(&"charge")
+		return
+	if _charges >= CHARGES:
+		moves.rest(1.6)
+	_charges = 0
 
 
 func _chew(_delta: float) -> void:
@@ -351,6 +434,8 @@ func _cancel_attack() -> void:
 	if _under or _up:
 		_under = false
 		_up = false
+		_end_furrow()
+		_end_zone()
 		_hide_body(false)
 	if _sprite != null:
 		_sprite.scale = _sprite_base_scale
@@ -367,17 +452,15 @@ func _update_tint() -> void:
 func _draw() -> void:
 	if _md == null or state == State.DEAD:
 		return
+	draw_set_transform(Vector2.ZERO, 0.0, MoveTelegraph.unscaled(self))
 	if _under and _state_time > DIVE_TIME:
-		var left: float = DIVE_TIME + UNDER_TIME + 0.55 - _state_time
-		_draw_landing(ERUPT_RADIUS, 1.0 - clampf(left / 0.55, 0.0, 1.0), left < 0.55)
 		for i: int in 5:
 			draw_rect(Rect2(Vector2.from_angle(i * 1.3 + _state_time * 9.0) * 7.0 - Vector2(2, 2), Vector2(5, 4)), Color(0.32, 0.27, 0.26))
 		return
 	if _up:
-		var falling: float = clampf((_state_time - CLIMB_TIME) / 0.5, 0.0, 1.0)
-		draw_circle(Vector2.ZERO, lerpf(12.0, 24.0, falling), Color(0, 0, 0, 0.45))
-		_draw_landing(DROP_RADIUS, falling, falling > 0.0)
+		_draw_shadow(clampf(_state_time / (CLIMB_TIME + FALL_TIME), 0.0, 1.0))
 		return
+	draw_set_transform(Vector2.ZERO)
 	if is_shattered():
 		return
 	# Four leg pips under her: full, cracked, broken.
@@ -388,10 +471,46 @@ func _draw() -> void:
 		draw_rect(Rect2(at, Vector2(5.0 * part, 2)), Color(0.95, 0.75, 0.4) if part > 0.5 else Color(0.95, 0.4, 0.2))
 
 
-func _draw_landing(radius: float, ratio: float, sure: bool) -> void:
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(MoveTelegraph.RED, 0.9 if sure else 0.35), 1.0)
-	if sure:
-		draw_circle(Vector2.ZERO, radius * ratio, Color(MoveTelegraph.RED, 0.28))
+## Her shadow on the floor: small and pale high up, wide and black as she comes, the legs moving.
+func _draw_shadow(near: float) -> void:
+	var wide: float = lerpf(10.0, DROP_RADIUS * 0.85, near * near)
+	var tone: Color = Color(0.0, 0.0, 0.0, lerpf(0.3, 0.62, near))
+	for i: int in 6:
+		var way: float = (-0.75 if i < 3 else PI - 0.75) + (i % 3) * 0.75
+		var knee: Vector2 = Vector2.from_angle(way + sin(_shadow_time * 16.0 + i * 2.1) * 0.16) * wide * 1.25
+		draw_line(Vector2.ZERO, Vector2(knee.x, knee.y * 0.75), tone, maxf(wide * 0.16, 2.0))
+	draw_set_transform(Vector2.ZERO, 0.0, MoveTelegraph.unscaled(self) * Vector2(1.0, 0.78))
+	draw_circle(Vector2.ZERO, wide, tone)
+	draw_set_transform(Vector2.ZERO, 0.0, MoveTelegraph.unscaled(self))
+
+
+## Her end: over on her back, the legs fold in one by one, the coals inside go dark, the shell splits.
+func _fall() -> void:
+	_sprite.visible = true
+	var parent: Node = get_parent()
+	var at: Vector2 = global_position
+	EventBus.sfx_requested.emit(&"beetle_flip")
+	SkillFx.rocks(parent, at, 8)
+	var tween: Tween = create_tween()
+	_sprite.modulate = FLIP_TINT
+	for i: int in LEG_COUNT:
+		tween.tween_interval(0.32)
+		tween.tween_callback(_fold_leg.bind(i))
+	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, 0.6)
+	tween.tween_callback(func() -> void:
+		EventBus.sfx_requested.emit(&"armor_break")
+		SkillFx.rocks(parent, at + Vector2(0, -8), 14)
+		CombatFx.ash_burst(parent, at, _body_radius())
+		_death_fx())
+	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), 0.5)
+	tween.tween_callback(queue_free)
+
+
+func _fold_leg(i: int) -> void:
+	EventBus.sfx_requested.emit(&"hit_pickaxe_armored")
+	_sprite.modulate = FLIP_TINT.lerp(Color(0.35, 0.35, 0.42), (i + 1.0) / LEG_COUNT)
+	SkillFx.sparks(get_parent(), global_position + Vector2(-18 + i * 12, -10), Vector2.UP, 5, 45.0)
+	_sprite.position.x += 1.0 if i % 2 == 0 else -1.0
 
 
 func _on_died() -> void:

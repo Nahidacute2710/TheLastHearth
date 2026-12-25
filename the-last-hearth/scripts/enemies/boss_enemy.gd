@@ -171,6 +171,9 @@ func is_transitioning() -> bool:
 func _physics_process(delta: float) -> void:
 	if _boss == null:
 		return
+	if kneeling:
+		super._physics_process(delta)
+		return
 	if _transition_left > 0.0 and state != State.DEAD:
 		_transition_left = maxf(_transition_left - delta, 0.0)
 		velocity = Vector2.ZERO
@@ -259,8 +262,30 @@ func _is_telegraphing() -> bool:
 func _cancel_attack() -> void:
 	_body_hitbox.deactivate()
 	_slam_hitbox.deactivate()
-	_charge_line.visible = false
-	_marker.clear()
+	clear_warnings()
+
+
+func clear_warnings() -> void:
+	super.clear_warnings()
+	if _charge_line != null:
+		_charge_line.visible = false
+		_marker.clear()
+
+
+func _kneel() -> void:
+	_transition_left = 0.0
+	current_attack = Attack.NONE
+	effects.clear()
+	if loop != null:
+		loop.running = false
+	super._kneel()
+
+
+func _quiet_field() -> void:
+	super._quiet_field()
+	for minion: Variant in _minions.duplicate():
+		if is_instance_valid(minion) and not (minion as Enemy).is_dead():
+			(minion as Enemy).crumble()
 
 
 func _start_slam(combo: bool) -> void:
@@ -556,7 +581,7 @@ func _art_shows_phase() -> bool:
 
 
 func _update_tint() -> void:
-	if state == State.STUNNED and _flash_time_left <= 0.0:
+	if state == State.STUNNED and _flash_time_left <= 0.0 and not kneeling:
 		_sprite.modulate = STUNNED_COLOR
 		return
 	super._update_tint()
@@ -566,7 +591,9 @@ func _update_tint() -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	if _engaged:
-		EventBus.boss_health_changed.emit(current, maximum)
+		EventBus.boss_health_changed.emit(0 if kneeling else current, maximum)
+	if kneeling:
+		return
 	if not _boss.phases.is_empty():
 		while phase < _boss.phases.size() and current > 0 and current <= int(maximum * _boss.phases[phase].from_ratio):
 			_start_phase(phase + 1)
@@ -596,9 +623,7 @@ func _on_died() -> void:
 		_engaged = false
 		remove_from_group(FightCamera.BOSS_GROUP)
 	EventBus.boss_fight_ended.emit(true)
-	for minion: Variant in _minions.duplicate():
-		if is_instance_valid(minion) and not (minion as Node2D).call(&"is_dead"):
-			((minion as Node2D).call(&"get_health") as HealthComponent).take_damage(999)
+	_quiet_field()
 	var first: bool = _record_kill()
 	var level: Level = SceneRouter.get_current_level()
 	if first and level != null and _boss.loot.size() > 0:

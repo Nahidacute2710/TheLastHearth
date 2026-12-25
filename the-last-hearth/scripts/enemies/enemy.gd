@@ -69,9 +69,12 @@ const HIT_LIGHT_ENERGY: float = 0.55
 const HIT_LIGHT_TIME: float = 0.14
 ## D1 (COMBAT_V2.md §3.2) 🧪.
 const SHATTER_GRACE: float = 0.3
-const BIG_RELIGHT_SHARE: float = 0.12
+## D2 (§8.1): a boss or mini-boss that shatters is only open for a moment, then throws her off.
+const OPENING_TIME: float = 2.0
+const OPENING_DAMAGE: float = 1.2
+## D2 (§8.2): the farewell of a relit boss fades slowly.
+const FAREWELL_FADE: float = 1.3
 const RELIT_WARMTH: int = 25
-const RELIGHT_DAZE: float = 0.9
 const MEMORY_COLOR: Color = Color(1.0, 0.88, 0.62)
 const SHATTER_TINT: Color = Color(0.72, 0.9, 1.15)
 
@@ -135,6 +138,10 @@ var _blow_crack: float = 0.0
 var _blow_trick: StringName = &""
 var _blow_shatters: bool = false
 var _relit: bool = false
+## D2: a person who ruled a room, out of strength: on his knees, waiting for the lantern (E). The
+## fight is over; nothing can hurt Maren until it is done.
+var kneeling: bool = false
+var _crumbling: bool = false
 ## D1: its moves (null = the sub-class runs its own attack).
 var moves: MoveRunner = null
 
@@ -165,13 +172,13 @@ func _ready() -> void:
 	burn = BurnStatus.new()
 	burn.setup(self)
 	add_child(burn)
+	_health.last_stand = _outlives_blow
 	if data.crack_capacity > 0.0:
 		crack = CrackMeter.new()
 		crack.setup(self)
 		add_child(crack)
 		crack.shattered.connect(_on_shattered)
 		_hurtbox.block = _weigh_blow
-		_health.last_stand = func() -> bool: return _blow_shatters
 
 
 ## D1: the moves MoveRunner picks from. Empty = the sub-class overrides the attack functions.
@@ -400,7 +407,7 @@ func stun(seconds: float, force: bool = false) -> void:
 ## D1: Maren turned its blow. The attack ends and it is off balance for `seconds`, armour or not
 ## (stun-immune bosses recover twice as fast). Sub-classes answer in their own way.
 func on_parried(_by: Player, crack_amount: float, seconds: float) -> void:
-	if state == State.DEAD or is_shattered():
+	if state == State.DEAD or is_shattered() or kneeling:
 		return
 	if crack != null:
 		seconds *= maxf(crack.habits.factor(&"parry"), 0.35)
@@ -416,6 +423,73 @@ func on_parried(_by: Player, crack_amount: float, seconds: float) -> void:
 ## D1: the ash around it is broken: it stands still and can be relit or finished.
 func is_shattered() -> bool:
 	return crack != null and crack.is_shattered() and state != State.DEAD
+
+
+## D2: a boss or a mini-boss.
+func is_big() -> bool:
+	return data is BossData or data is MiniBossData
+
+
+## D2: the lantern can do something for it now: a shattered ordinary creature, a kneeling boss.
+func can_be_relit() -> bool:
+	return state != State.DEAD and (kneeling or (is_shattered() and not is_big()))
+
+
+## D2: bosses who are people do not die of a blow: they fall to their knees.
+func kneels() -> bool:
+	return data.hollow and is_big()
+
+
+## HealthComponent asks when a blow would end it: true = it keeps its last breath.
+func _outlives_blow() -> bool:
+	if _relit or _crumbling:
+		return false
+	if kneels():
+		if not kneeling:
+			kneeling = true
+			_kneel.call_deferred()
+		return true
+	return _blow_shatters and not is_big()
+
+
+## The fight is over: he stops, what he called falls to ash, and Maren is safe.
+func _kneel() -> void:
+	_cancel_attack()
+	_feint = false
+	velocity = Vector2.ZERO
+	_flee_left = 0.0
+	_post_left = 0.0
+	_change_state(State.STUNNED)
+	_hold_left = INF
+	_hurtbox.start_invulnerability(INF)
+	if crack != null:
+		crack.visible = false
+	_quiet_field()
+	var maren: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+	if maren != null:
+		maren.shelter(true)
+	EventBus.sfx_requested.emit(&"enemy_ash")
+	add_child(KneelMark.new())
+	EventBus.boss_knelt.emit(self)
+
+
+## Everything this boss put into the room goes (sub-classes add their own things).
+func _quiet_field() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var other: Enemy = node as Enemy
+		if other != null and other != self and other.hunts and not other.is_dead():
+			other.crumble()
+
+
+## Falls to ash without leaving anything (called up by a boss that is beaten).
+func crumble() -> void:
+	if state == State.DEAD:
+		return
+	var bare: EnemyData = data.duplicate() as EnemyData
+	bare.loot = []
+	data = bare
+	_crumbling = true
+	_health.take_damage(maxi(_health.current_health, 1))
 
 
 ## Top of its picture over its feet (px): bars, cracks and flames are placed by it.
@@ -457,9 +531,10 @@ func _on_shattered() -> void:
 	_feint = false
 	velocity = Vector2.ZERO
 	_change_state(State.STUNNED)
-	_hold_left = data.shatter_time
+	_hold_left = OPENING_TIME if is_big() else data.shatter_time
 	# A flurry already on its way must not kill by accident what Maren just opened.
-	_hurtbox.start_invulnerability(SHATTER_GRACE)
+	if not is_big():
+		_hurtbox.start_invulnerability(SHATTER_GRACE)
 	EventBus.sfx_requested.emit(&"armor_break")
 	EventBus.enemy_shattered.emit(self)
 	if Vfx.enabled():
@@ -470,46 +545,36 @@ func _on_shattered() -> void:
 ## Maren raises her lantern to it: it waits, whatever its time.
 func begin_relight(seconds: float) -> void:
 	_hold_left = maxf(_hold_left, seconds)
-	crack.being_lit = true
+	if kneeling:
+		_say_memory(seconds + 1.6)
+	elif crack != null:
+		crack.being_lit = true
 
 
-## The lantern has done its work. A person is freed, an animal goes down; bosses and mini-bosses
-## lose part of their health, remember something, and stand up again.
+## The lantern has done its work. A person is freed, an animal goes down; for a kneeling boss it is
+## the end of the fight, and his rewards follow as for any other end.
 func relit(by: Player) -> void:
-	if not is_shattered():
+	if not can_be_relit():
 		return
-	var big: bool = data is BossData or data is MiniBossData
 	if data.hollow:
 		EventBus.enemy_relit.emit(data, global_position)
-		_say_memory()
-	if big:
-		var left: int = maxi(_health.current_health - 1, 0)
-		_hurtbox.start_invulnerability(0.0)
-		_health.take_damage(mini(ceili(_health.max_health * BIG_RELIGHT_SHARE), left))
-		_flash_time_left = HURT_FLASH_TIME * 3.0
-		crack.mend(true)
-		_after_relight(by)
-		if state != State.DEAD:
-			_hold_left = RELIGHT_DAZE
-		return
-	_relit = data.hollow
+		if not kneeling:
+			_say_memory(2.6)
+			by.on_soul_freed()
+			freed.emit()
+	_relit = true
 	if data.hollow:
-		by.on_soul_freed()
-		freed.emit()
 		FreedSoul.spawn(get_parent(), self)
+	if kneeling:
+		by.shelter(false)
 	_blow_shatters = false
 	_health.take_damage(maxi(_health.current_health, 1))
 
 
-## Bosses: what being reminded does to them (sub-classes).
-func _after_relight(_by: Player) -> void:
-	pass
-
-
-func _say_memory() -> void:
+func _say_memory(seconds: float) -> void:
 	if data.memory_lines.is_empty():
 		return
-	WorldText.show_at(get_parent(), global_position + Vector2(0, -get_head_height() - 6.0), tr(data.memory_lines.pick_random()), MEMORY_COLOR, 2.6)
+	WorldText.farewell(self, tr(data.memory_lines.pick_random()), MEMORY_COLOR, seconds)
 
 
 ## D1: effects of its current blow on Maren (null = an ordinary one a guard can hold).
@@ -584,8 +649,11 @@ func _physics_process(delta: float) -> void:
 			_hold_left = 0.0
 			_unseen_time = 0.0
 			if is_shattered():
-				crack.mend(false)
-			_change_state(State.CHASE)
+				crack.mend(is_big())
+				if is_big():
+					_throw_off()
+			if _hold_left <= 0.0:
+				_change_state(State.CHASE)
 		_move_slowed()
 		_update_tint()
 		return
@@ -625,6 +693,14 @@ func _physics_process(delta: float) -> void:
 	_update_tint()
 
 
+## D2 (§8.1): the ash closes over a boss again and bursts outward: a ring everyone can see coming,
+## then a shove. He stands still until it is out.
+func _throw_off() -> void:
+	_change_state(State.STUNNED)
+	_hold_left = CrackBurst.WARN + 0.1
+	CrackBurst.start(self)
+
+
 ## Default idle: stands until it sees the target. Sub-classes may override (C6: the procession).
 func _process_idle(_delta: float) -> void:
 	velocity = Vector2.ZERO
@@ -657,6 +733,13 @@ func _process_attack(delta: float) -> void:
 		_change_state(State.CHASE)
 
 
+## D2 (§8.8): every picture that warns of an attack goes out here, and only an attack in progress may
+## show one. Called on every way out of an attack; sub-classes add their own lines and circles.
+func clear_warnings() -> void:
+	if moves != null:
+		moves.telegraph.clear_windup()
+
+
 ## Hides attack visuals and hitboxes (hit or death). Sub-classes override.
 func _cancel_attack() -> void:
 	if moves != null:
@@ -684,6 +767,11 @@ func _current_windup() -> float:
 	if moves != null and moves.current != null:
 		return moves.windup_time()
 	return data.windup_time
+
+
+## Length of the wind-up it is in (the animation is stretched to it).
+func get_windup_time() -> float:
+	return _current_windup()
 
 
 ## Damage taken is multiplied by this (C3.1 temporary effects). 1 = normal.
@@ -774,6 +862,8 @@ func _change_state(new_state: State) -> void:
 		_hold_left = 0.0
 	state = new_state
 	_state_time = 0.0
+	if new_state != State.WINDUP and new_state != State.ATTACK:
+		clear_warnings()
 	if new_state == State.WINDUP:
 		_glint_done = false
 	_search_arrived_at = -1.0
@@ -786,6 +876,8 @@ func _update_tint() -> void:
 		_sprite.modulate = HURT_FLASH_SOFT_COLOR if calm else HURT_FLASH_COLOR
 	elif _is_telegraphing() and (calm or int(_state_time / WINDUP_BLINK_INTERVAL) % 2 == 0):
 		_sprite.modulate = WINDUP_COLOR_ART if ArtStyle.use_new and ArtStyle.version >= 2 else WINDUP_COLOR
+	elif kneeling:
+		_sprite.modulate = Color(0.82, 0.86, 0.95)
 	elif is_shattered():
 		_sprite.modulate = SHATTER_TINT if calm else SHATTER_TINT.lerp(Color(0.5, 0.62, 0.8), 0.5 + 0.5 * sin(_hold_left * 9.0))
 	elif state == State.STUNNED and _hold_left > 0.0:
@@ -823,7 +915,10 @@ func _on_hurt(damage: int, knockback: Vector2, source: Node2D) -> void:
 		return
 	_flash_time_left = HURT_FLASH_TIME
 	var shattered: bool = is_shattered()
-	var factor: float = maxf(_damage_factor(), CrackMeter.SHATTERED_DAMAGE if shattered else 1.0)
+	var open: float = 1.0
+	if shattered:
+		open = OPENING_DAMAGE if is_big() else CrackMeter.SHATTERED_DAMAGE
+	var factor: float = maxf(_damage_factor(), open)
 	if factor > 1.0:
 		_damage_carry += float(damage) * (factor - 1.0)
 		var extra: int = int(floor(_damage_carry + 0.0001))
@@ -873,7 +968,14 @@ func _on_died() -> void:
 	_body_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_deferred(&"monitorable", false)
 	_sprite.modulate = HURT_FLASH_SOFT_COLOR if GameSettings.flashes_reduced else HURT_FLASH_COLOR
-	EventBus.enemy_died.emit(_certain_loot() if _relit else data, global_position)
+	var freed_person: bool = _relit and data.hollow
+	EventBus.enemy_died.emit(_certain_loot() if freed_person else data, global_position)
+	if kneeling:
+		_farewell()
+		return
+	if is_big():
+		_fall()
+		return
 	# P1: the Hollow crumbles to ash (Ash = Forgetting): grey out, then fade, with drifting ash.
 	CombatFx.ash_burst(get_parent(), global_position, _body_radius())
 	_death_fx()
@@ -881,6 +983,31 @@ func _on_died() -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, DEATH_FADE_TIME * 0.4)
 	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), DEATH_FADE_TIME * 0.6)
+	tween.tween_callback(queue_free)
+
+
+## D2: the end of a relit boss: no blast, no slow motion. The ash leaves him upward, slowly.
+func _farewell() -> void:
+	kneeling = false
+	EventBus.sfx_requested.emit(&"hearth_kindle")
+	if Vfx.enabled():
+		SkillFx.ash_puff(get_parent(), global_position + Vector2(0, -14), _body_radius() * 2.0, 34)
+		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_CORE, 150.0, 1.3, 1.8)
+		for i: int in BOSS_MOTES + 3:
+			MemoryMote.spawn(get_parent(), global_position + Vector2(randf_range(-14.0, 14.0), randf_range(-30.0, -4.0)), i * 0.18)
+	var tween: Tween = create_tween()
+	tween.tween_property(_sprite, "modulate", Color(1.3, 1.05, 0.75, 0.0), FAREWELL_FADE)
+	tween.tween_callback(queue_free)
+
+
+## D2: how a beast, a bug or a root boss goes down (each has its own; this is the plain one).
+func _fall() -> void:
+	CombatFx.ash_burst(get_parent(), global_position, _body_radius())
+	_death_fx()
+	EventBus.sfx_requested.emit(&"enemy_ash")
+	var tween: Tween = create_tween()
+	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, DEATH_FADE_TIME)
+	tween.tween_property(_sprite, "modulate", Color(DEATH_ASH_TINT, 0.0), DEATH_FADE_TIME)
 	tween.tween_callback(queue_free)
 
 
