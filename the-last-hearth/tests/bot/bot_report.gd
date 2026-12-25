@@ -80,7 +80,7 @@ static func summarize(job: Dictionary) -> Dictionary:
 			"mini_boss_try":
 				game["mini_tries"][e["flag"]] = int(game["mini_tries"].get(e["flag"], 0)) + 1
 			"mini_boss_down":
-				if String(e["flag"]).begins_with("miniboss_t") and e.get("first", false):
+				if (String(e["flag"]).begins_with("miniboss_t") or String(e["flag"]).begins_with("miniboss_v")) and e.get("first", false):
 					game["ruins_minis"][e["flag"]] = minute
 			"celebrant_defeated":
 				if game["celebrant_minute"] < 0.0:
