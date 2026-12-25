@@ -9,7 +9,7 @@ signal exploded(at: Vector2)
 const GROUP: StringName = &"powder_kegs"
 const ART: String = "res://assets/environments/mine/env_powder_barrel.png"
 const RADIUS: float = 36.0
-const DAMAGE: int = 2
+const DAMAGE: int = 1
 const ENEMY_DAMAGE: int = 5
 const ENEMY_CRACK: float = 50.0
 const ROLL_SPEED: float = 230.0

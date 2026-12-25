@@ -45,7 +45,7 @@ func _ready() -> void:
 		return
 	glint.position = Vector2(10.0, -30.0)
 	moves.stand_at = STAND_AT
-	moves.breath = 0.5
+	moves.breath = 0.75
 	chain = ChainFx.new()
 	chain.name = "ChainFx"
 	add_child(chain)

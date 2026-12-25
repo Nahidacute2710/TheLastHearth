@@ -39,7 +39,7 @@ func _ready() -> void:
 		return
 	glint.position = HAND_OFFSET
 	moves.stand_at = 92.0
-	moves.breath = 1.0
+	moves.breath = 1.1
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
 	rage.started.connect(_on_phase)
 

@@ -511,5 +511,7 @@
 | 2026-12-25 | D2.E 🧪 | Sói Đầu Đàn và Gốc Rễ Cổ Thụ nghỉ lâu hơn giữa đòn, máu 280 và 360. | Hai trận này lấy nhiều máu nhất trong chuyến của bot; trận 56–68 giây. |
 | 2026-12-25 | D2.D 🧪 | Lửa cấp 6–8 bớt than và gỗ (24/14, 28/24, 34/34). | Bot mất hơn 3 chuyến để lên cấp 6 dù thừa vàng; sau chỉnh đạt ở ngày 4–5. |
 | 2026-12-25 | D2.E | Thêm bàn thờ sưởi ấm ở R4-13, ngay trước lối vào Lão Gạc. | Bot tới trảng với máu đã mòn qua 5 phòng. |
+| 2026-12-25 | D2.A 🧪 | Thùng thuốc nổ làm mất 1 máu (trước 2); Kẻ Phá Đá và Đốc Công nghỉ lâu hơn một chút giữa đòn. | Thùng nổ lấy 6–10 máu mỗi trận, bot thường thắng 1/8; sau chỉnh 5/8 và 6/8. |
+| 2026-12-25 | D2.D 🧪 | Lửa cấp 5 cần 20 than (trước 23). | Một ván bot giỏi kẹt 45 phút ở cấp 4 vì mỗi lần chết mất hết than trong túi. |
 | 2026-12-25 | D2.A | Maren an toàn ngay trong khung hình boss quỳ. | Đòn rơi đúng khung hình đó vẫn có thể làm thua, trái luật "không thua được ở đoạn này". |
 | 2026-12-25 | D2.F | Quán giữ nguyên chỗ mọi vật dùng được, chỉ thêm 3 bàn và va chạm cho ống khói, giá thùng, cầu thang. | Người chơi đã quen chỗ; có test đi tới được mọi nơi. |

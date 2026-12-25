@@ -368,6 +368,9 @@ func _use_task(level: Node) -> void:
 					var weapon: WeaponData = weapons[i]
 					if (want != &"" and weapon.id == want) or (want == &"" and not (buttons[i] as Button).disabled):
 						if not (buttons[i] as Button).disabled:
+							if not _scrolled_into_view(buttons[i] as Button):
+								_wait = 0.2
+								return
 							_click(buttons[i] as Button)
 						break
 				_task["step"] = &"close"
@@ -381,6 +384,9 @@ func _use_task(level: Node) -> void:
 				var buttons: Array = panel.get(&"_buttons")
 				for i: int in weapons.size():
 					if (weapons[i] as WeaponData).id == _task["weapon"] and not (buttons[i] as Button).disabled:
+						if not _scrolled_into_view(buttons[i] as Button):
+							_wait = 0.2
+							return
 						_click(buttons[i] as Button)
 				_task["step"] = &"close"
 				_wait = delay
