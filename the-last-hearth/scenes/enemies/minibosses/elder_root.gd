@@ -333,6 +333,7 @@ func _fall() -> void:
 	var parent: Node = get_parent()
 	var at: Vector2 = global_position
 	_sprite.modulate = Color.WHITE
+	ending_pose = &"stunned"
 	EventBus.sfx_requested.emit(&"root_retreat")
 	var tween: Tween = create_tween()
 	for i: int in 5:

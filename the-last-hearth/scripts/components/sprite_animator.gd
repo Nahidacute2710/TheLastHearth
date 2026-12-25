@@ -142,6 +142,8 @@ func current_action() -> StringName:
 		if attack != null and attack.has_method(&"is_charging") and attack.call(&"is_charging"):
 			return &"charge"
 	elif _body is Enemy:
+		if (_body as Enemy).state == Enemy.State.DEAD and (_body as Enemy).ending_pose != &"":
+			return (_body as Enemy).ending_pose
 		# C6: a creature with moves its states cannot tell apart names the animation itself.
 		if _body.has_method(&"art_action") and ((_body as Enemy).state != Enemy.State.DEAD or _body.get(&"leaving") == true):
 			var own: StringName = _body.call(&"art_action")

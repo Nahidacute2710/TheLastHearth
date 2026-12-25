@@ -67,7 +67,11 @@ func test_trees_follow_the_walls_and_the_setting() -> void:
 	check_eq(forest.get_fog().get_haze(), AshFog.HAZE_PLACEHOLDER, "Tạm: the old fog")
 	ArtStyle.set_use_new(true)
 	await tree.process_frame
-	check(trees.visible and shapes.visible, "Mới: trees again")
+	check(not trees.visible and not shapes.visible, "v2: every room is a painting with its own trees (D2)")
+	ArtStyle.set_version(1)
+	await tree.process_frame
+	check(trees.visible and shapes.visible, "v1: trees again")
+	ArtStyle.set_version(ArtStyle.LATEST_VERSION)
 
 
 ## D2: painted rooms may be guessed at through the haze; creatures in the dark still are not drawn.
@@ -77,7 +81,7 @@ func test_the_fog_hides_what_it_hid_before() -> void:
 		var forest: AshForest = await _enter(number)
 		var fog: AshFog = forest.get_fog()
 		var haze: Color = fog.get_haze()
-		check(haze.a >= 0.68 and haze.a < 1.0, "floor %d: thick, not a wall" % number)
+		check(haze.a >= 0.5 and haze.a < 0.8, "floor %d: thick, not a wall" % number)
 		check(haze.get_luminance() > AshFog.HAZE_PLACEHOLDER.get_luminance() * 1.5, "floor %d: lighter ground" % number)
 		for other: Color in seen:
 			check(Vector3(other.r - haze.r, other.g - haze.g, other.b - haze.b).length() > 0.1, "floor %d has its own colour" % number)

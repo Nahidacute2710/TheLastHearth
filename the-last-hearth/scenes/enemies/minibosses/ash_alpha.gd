@@ -341,8 +341,7 @@ func _draw() -> void:
 		draw_circle(Vector2(3, -16), 1.5, Color(1.0, 0.3, 0.2))
 
 
-## Its end: it walks three steps towards the howling rock, lies down and stops. The pack answers from
-## far away, once; then there is only ash with the shape of a wolf.
+## Its end: it walks three steps towards the howling rock, calls once, lies down and stops; then there is only ash with the shape of a wolf.
 func _fall() -> void:
 	_sprite.visible = true
 	_sprite.position.y = 0.0
@@ -351,13 +350,18 @@ func _fall() -> void:
 	var rock: Vector2 = Vector2(home_position.x, home_position.y - 50.0)
 	var way: Vector2 = global_position.direction_to(rock)
 	face(way)
+	ending_pose = &"walk"
 	var tween: Tween = create_tween()
 	for i: int in 3:
 		tween.tween_property(self, "global_position", global_position + way * 7.0 * (i + 1), 0.28)
 		tween.tween_callback(func() -> void: SkillFx.smoke(parent, global_position, 7.0))
 		tween.tween_interval(0.16)
-	tween.tween_property(_sprite, "scale:y", _sprite.scale.y * 0.72, 0.5)
-	tween.tween_callback(func() -> void: EventBus.sfx_requested.emit(&"alpha_howl"))
+	tween.tween_callback(func() -> void:
+		ending_pose = &"howl"
+		EventBus.sfx_requested.emit(&"alpha_howl"))
+	tween.tween_interval(0.9)
+	tween.tween_callback(func() -> void: ending_pose = &"stunned")
+	tween.tween_property(_sprite, "scale:y", _sprite.scale.y * 0.66, 0.5)
 	tween.tween_property(_sprite, "modulate", DEATH_ASH_TINT, 0.9)
 	tween.tween_callback(func() -> void:
 		CombatFx.ash_burst(parent, global_position, _body_radius())

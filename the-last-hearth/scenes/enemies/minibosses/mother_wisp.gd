@@ -380,6 +380,7 @@ func _fall() -> void:
 	var parent: Node = get_parent()
 	_sprite.modulate = Color.WHITE
 	_sprite.visible = true
+	ending_pose = &"idle" if calm else &"stunned"
 	var tween: Tween = create_tween()
 	if calm:
 		WorldText.over(self, tr(&"MOTHER_CALM"), HOME_COLOR, 3.0)

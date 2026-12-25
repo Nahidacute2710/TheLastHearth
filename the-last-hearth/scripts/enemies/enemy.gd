@@ -146,6 +146,8 @@ var _relit: bool = false
 ## D2: a person who ruled a room, out of strength: on his knees, waiting for the lantern (E). The
 ## fight is over; nothing can hurt Maren until it is done.
 var kneeling: bool = false
+## D2: animation it holds while it goes down in its own way ("" = its death animation).
+var ending_pose: StringName = &""
 var _crumbling: bool = false
 ## D1: its moves (null = the sub-class runs its own attack).
 var moves: MoveRunner = null

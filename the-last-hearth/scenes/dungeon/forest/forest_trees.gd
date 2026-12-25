@@ -183,7 +183,8 @@ func _patch_for(patches: Dictionary[Vector2i, Patch], cell: Vector2i) -> Patch:
 
 
 func _apply_style() -> void:
-	visible = ArtStyle.use_new
+	# D2: in style v2 every room is a painting with its own trees.
+	visible = ArtStyle.use_new and not ArtStyle.is_v2()
 	if _shapes != null:
 		_shapes.visible = visible
 

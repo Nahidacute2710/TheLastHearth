@@ -22,10 +22,10 @@ const FIRE_EYE_OUTLINE: Color = Color(1.0, 0.8, 0.35, 0.45)
 ## A10: the haze of each floor, so a floor is known before a lantern burns: ash grey, sap brown, moon
 ## blue.
 const HAZE: Dictionary[int, Color] = {
-	1: Color(0.27, 0.25, 0.24, 0.72),
-	2: Color(0.30, 0.33, 0.38, 0.76),
-	3: Color(0.22, 0.20, 0.10, 0.72),
-	4: Color(0.10, 0.17, 0.30, 0.72),
+	1: Color(0.27, 0.25, 0.24, 0.52),
+	2: Color(0.30, 0.33, 0.38, 0.56),
+	3: Color(0.22, 0.20, 0.10, 0.52),
+	4: Color(0.10, 0.17, 0.30, 0.52),
 }
 const HAZE_PLACEHOLDER: Color = Color(0.086, 0.078, 0.11, 0.9)
 ## The tree shapes in it.
@@ -149,7 +149,9 @@ func _update_enemy(enemy: Enemy) -> void:
 	enemy.visible = lit or telegraphing or outlined or enemy.is_dead()
 	# A9: a boss is taller than the edge of the light: when its feet show, so does its head.
 	var tall: bool = lit and enemy.is_in_group(FightCamera.BOSS_GROUP) and not is_point_lit(enemy.global_position - Vector2(0.0, TALL_HEAD))
-	enemy.z_index = ABOVE_FOG_Z if tall or ((telegraphing or outlined) and not lit) else 0
+	# D2: the end of a boss is for seeing, wherever it happens.
+	var ending: bool = enemy.is_dead() and enemy.is_big()
+	enemy.z_index = ABOVE_FOG_Z if tall or ending or ((telegraphing or outlined) and not lit) else 0
 	enemy.modulate = FIRE_EYE_OUTLINE if outlined else Color.WHITE
 
 
