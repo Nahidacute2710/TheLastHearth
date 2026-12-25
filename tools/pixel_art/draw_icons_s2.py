@@ -59,6 +59,15 @@ def mushroom_stew():
     return done(c)
 
 
+def thin_soup():
+    """D2.1: mostly water: a grey broth, one slice, a single thread of steam."""
+    c = icon()
+    bowl(c, P.STONE_COLD, P.ASH_LIGHT)
+    c.set(9, 8, P.ASH_WHITE)
+    steam(c, (8,), 1)
+    return done(c)
+
+
 def glow_moss_tea():
     c = icon()
     c.rect(4, 6, 8, 8, P.ASH_LIGHT)                 # clay cup
@@ -213,6 +222,7 @@ ICONS = {
     "night_berry_tart": night_berry_tart,
     "sap_glazed_meat": sap_glazed_meat,
     "smoked_wolf_stew": smoked_wolf_stew,
+    "thin_soup": thin_soup,
 }
 
 

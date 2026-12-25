@@ -14,6 +14,9 @@ extends Resource
 ## Pickup "ting" (P1). &"" = the default: pickup_quest for quest items, else pickup.
 @export var pickup_sfx: StringName = &""
 
+## D2.1: false = only Maren eats it; no customer is offered it and nobody pays for it.
+@export var for_guests: bool = true
+
 @export_group("Food buff (next dungeon run)")
 ## Eating it in the tavern gives this much extra max health for the next dungeon run.
 @export var buff_max_health: int = 0

@@ -941,6 +941,7 @@ func advance_day() -> void:
 	day += 1
 	_settle_inn()
 	StaffWork.start_day(self)
+	ThinSoup.morning(self)
 	EventBus.day_changed.emit(day)
 
 

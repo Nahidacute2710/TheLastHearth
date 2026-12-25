@@ -114,7 +114,7 @@ func get_other_dish() -> ItemData:
 	var best: ItemData = null
 	var totals: Dictionary[ItemData, int] = GameState.stash.get_totals()
 	for item: ItemData in totals:
-		if item != data.wanted_item and item.is_food() and (best == null or totals[item] > totals[best]):
+		if item != data.wanted_item and item.is_food() and item.for_guests and (best == null or totals[item] > totals[best]):
 			best = item
 	return best
 

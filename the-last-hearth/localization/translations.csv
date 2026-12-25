@@ -13,6 +13,8 @@ TOAST_ITEMS_STORED,Stored %d %s,Đã cất %d %s
 ITEM_CAVE_MUSHROOM_NAME,Cave Mushroom,Nấm Hang
 UI_INVENTORY_BAG,Bag (lost on death),Túi (mất khi chết)
 UI_INVENTORY_STASH,Tavern stash,Kho quán
+ITEM_THIN_SOUP_NAME,Thin Soup,Súp Loãng
+TOAST_THIN_SOUP,"Nothing left to cook. A bowl of Thin Soup is still warm on the hearth.","Không còn gì để nấu. Trên lò vẫn còn một bát Súp Loãng ấm."
 ITEM_MUSHROOM_STEW_NAME,Mushroom Stew,Súp Nấm
 PROMPT_COOK_STEW,Use the stove,Nấu ăn
 TOAST_MISSING_INGREDIENTS,Need %d %s in the stash,Cần %d %s trong kho
