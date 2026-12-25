@@ -297,7 +297,7 @@ F4 = {
         mats=[("grass", "ell", 27.5, 16, 14, 7)], lights=[(28, 9, MOON, 200), (12, 22, MOON, 110), (44, 22, MOON, 110)], decor=[("motes", 18, 12), ("motes", 38, 18)], boss=True),
     "R4-13": room((3, 2), "Cây khắc tên", STORY, NOOK, "moonmoss", ("name_tree", 14, 3, 8, 4), [("K", 28, 13)],
         "Tên khắc lên vỏ cây, từng cặp. Có một cặp còn mới hơn chữ xung quanh, và một chữ bị lửa liếm mất.", rough=1,
-        props=[("note", (19, 11), {"flag_id": "doc_carved_names", "title_key": "DOC_CARVED_NAMES"})], lights=[(18, 9, MOON, 130)], decor=[("moon_ferns", 25, 9), ("motes", 18, 12)]),
+        props=[("note", (19, 11), {"flag_id": "doc_carved_names", "title_key": "DOC_CARVED_NAMES"}), ("altar", (23, 8), {})], lights=[(18, 9, MOON, 130), (23, 9, WARM, 90)], decor=[("moon_ferns", 25, 9), ("motes", 18, 12)]),
     "R4-S": room((3, 0), "Lời thề", STORY, NOOK, "moonmoss", ("oath_stone", 16, 4, 7, 4), [],
         "Tảng đá nơi người giữ rừng đọc lời thề, bên kia vực móc.", rough=1, props=[("note", (19, 11), {"flag_id": "doc_ranger_oath", "title_key": "DOC_RANGER_OATH"}), ("chest", (26, 11), {"flag_id": "chest_r3_s_1", **items(("ember", 8))})],
         lights=[(19, 9, MOON, 140)], decor=[("candles", 16, 9), ("candles", 22, 9)], secret=True),

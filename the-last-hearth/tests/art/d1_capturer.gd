@@ -329,7 +329,10 @@ func _stage_ending(level: Node2D, player: Player, room: StringName, words: Packe
 		(boss as BossEnemy).arena = rect.grow(-40.0)
 	(level as Level).add_enemy(boss, player.global_position + Vector2(38, -6))
 	boss.set_target(player)
+	# Held still first: some of them blink away before the picture.
+	boss.set_physics_process(false)
 	await _wait(0.4)
+	boss.set_physics_process(true)
 	boss.get_health().take_damage(9999)
 	await _wait(1.4)
 	if boss.kneeling:
