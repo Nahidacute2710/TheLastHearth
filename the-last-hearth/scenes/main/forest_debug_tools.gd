@@ -49,7 +49,7 @@ func _handle_alt_key(keycode: Key) -> void:
 		KEY_F2:
 			GameState.unlock_area(GameState.FOREST_AREA)
 			var current: AshForest = SceneRouter.get_current_level() as AshForest
-			var target: int = current.floor_number % MineTravel.FLOOR_COUNT + 1 if current != null else 1
+			var target: int = current.floor_number % AshForest.FLOORS.size() + 1 if current != null else 1
 			MineTravel.next_forest_floor = target
 			SceneRouter.go_to(SceneRouter.FOREST, &"entrance")
 			print("Debug: forest floor %d" % target)

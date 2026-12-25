@@ -244,6 +244,9 @@ func _check_bounds(level: Node) -> void:
 	if player != null:
 		bodies.append(player)
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		# D2: the Alpha runs in and out of the trees on purpose.
+		if node is AshAlpha and (node as AshAlpha).is_away():
+			continue
 		if node is Enemy and not (node as Enemy).is_dead():
 			bodies.append(node as Node2D)
 	var used: Rect2i = floor_layer.get_used_rect()

@@ -621,13 +621,18 @@ def moon_branch(cut):
         c.rect(22, 20, 4, 1, P.SKIN_LIGHT)
         limb(c, 24, 32, 32, 27, 2, 1, DEAD, DEAD_L)
     else:
-        for i, (x, y, r) in enumerate(((24, 15, 12), (12, 20, 8), (36, 20, 8), (17, 9, 7), (31, 9, 7), (24, 24, 8))):
-            c.ellipse(x, y, r, r * 0.75, P.NIGHT if i % 2 else P.CLOTH_MOSS)
+        # D2: leaves of the Heart of the Forest: night-dark clumps, moonlight on their upper left.
+        clumps = ((24, 24, 9), (12, 20, 9), (36, 20, 9), (24, 15, 12), (17, 9, 8), (31, 9, 8))
         rng = random.Random(6)
-        for _ in range(60):
-            x, y = rng.randrange(6, 42), rng.randrange(4, 30)
-            if c.get(x, y) in (P.NIGHT, P.CLOTH_MOSS):
-                c.rect(x, y, 2, 1, P.MOSS_STONE if rng.random() < 0.6 else P.STONE_COLD)
+        for x, y, r in clumps:
+            c.ellipse(x, y, r, r * 0.75, P.ASH_BLACK)
+            c.ellipse(x - 1, y - 1, r - 1, r * 0.75 - 1, P.NIGHT)
+            for _ in range(r * 5):
+                a, d = rng.uniform(2.6, 5.4), rng.uniform(0.35, 0.95)
+                px, py = round(x + math.cos(a) * r * d), round(y + math.sin(a) * r * 0.75 * d)
+                c.rect(px, py, 2, 1, P.CLOTH_BLUE if d > 0.6 else P.STONE_COLD)
+                if d > 0.86 and rng.random() < 0.5:
+                    c.set(px, py, P.HUSH_MAGIC)
     return done(c)
 
 

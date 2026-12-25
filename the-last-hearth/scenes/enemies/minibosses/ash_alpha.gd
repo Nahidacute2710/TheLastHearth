@@ -265,7 +265,15 @@ func _come_back() -> void:
 	_run_time = -1.0
 	_sprite.visible = true
 	_body_shape.set_deferred(&"disabled", state == State.DEAD)
-	global_position = _inside(global_position)
+	# Back on open ground: from where its last run ended, towards the middle until nothing is in the way.
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = 12.0
+	var spot: Vector2 = _inside(global_position)
+	for i: int in 12:
+		if SummonSpot.is_free(get_world_2d().direct_space_state, spot, circle):
+			break
+		spot = spot.move_toward(home_position, 16.0)
+	global_position = spot
 	reset_physics_interpolation()
 	SkillFx.smoke(get_parent(), global_position + Vector2(0, -10), 20.0)
 

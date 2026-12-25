@@ -191,7 +191,8 @@ func _setup_forest_trial() -> void:
 	GameState.set_flag(GameState.DEMO_END_FLAG)
 	GameState.unlock_area(GameState.FOREST_AREA)
 	# C5: the forest opens after the Foreman, so the Mine's first mini-boss fights, keys and lift are done.
-	for flag: StringName in [&"miniboss_1_10", &"miniboss_2_11", &"miniboss_3_06", &"key_copper", &"key_iron", &"lift_2", &"lift_3"]:
+	for flag: StringName in [&"miniboss_1_10", &"miniboss_2_11", &"miniboss_3_06", &"key_copper", &"key_iron", &"lift_2", &"lift_3",
+			&"puzzle_1_04", &"chest_2_08_1", &"doc_vael_decree", &"chest_3_09_1"]:
 		GameState.world.set_flag(flag)
 	GameState.pay_owed_skills(false)
 	var hammer: WeaponData = load("res://data/items/smith_hammer.tres")
@@ -199,9 +200,14 @@ func _setup_forest_trial() -> void:
 		if not GameState.owned_weapons.has(id):
 			GameState.owned_weapons.append(id)
 	GameState.equip_weapon(hammer)
-	GameState.upgrade_weapon(hammer, true)
+	for i: int in 2:
+		GameState.upgrade_weapon(hammer, true)
 	GameState.add_gold(150)
+	# D2: whoever beat the Foreman has cooked for weeks: a larder, not only coal.
 	GameState.stash.add(load("res://data/items/ember_coal.tres"), 20)
+	GameState.stash.add(load("res://data/items/cave_mushroom.tres"), 14)
+	GameState.stash.add(load("res://data/items/bat_wing.tres"), 6)
+	GameState.stash.add(load("res://data/items/mushroom_stew.tres"), 3)
 	bot.set(&"forest_mode", true)
 	args["forest"] = "1"
 	SaveManager.save_game()
