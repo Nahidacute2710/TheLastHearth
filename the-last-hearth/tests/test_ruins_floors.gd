@@ -259,6 +259,28 @@ func test_rhyme_puzzle_order_and_reward() -> void:
 
 # --- travelling ------------------------------------------------------------------------------------
 
+## D3: the road home of the first floor was left behind the wall once, and nobody could walk out.
+func test_maren_can_walk_to_the_way_home() -> void:
+	await start_main()
+	for area: StringName in [&"dungeon", &"forest", &"ruins"]:
+		_state().call("unlock_area", {&"dungeon": &"abandoned_mine", &"forest": &"ash_forest", &"ruins": &"ashen_ruins"}[area], false)
+		router().call("go_to", area, &"entrance")
+		await wait(0.8)
+		var door: Node2D = level().find_child("ExitPath", true, false) as Node2D
+		if door == null:
+			door = level().find_child("ExitLadder", true, false) as Node2D
+		var thing: Interactable = door.find_child("Interactable", true, false) as Interactable
+		var map: RID = level().get_world_2d().navigation_map
+		var path: PackedVector2Array = NavigationServer2D.map_get_path(map, player().global_position, door.global_position, true)
+		check(path.size() > 0, "%s: a way to the door" % area)
+		if path.is_empty():
+			continue
+		player().global_position = path[path.size() - 1]
+		player().reset_physics_interpolation()
+		await wait_physics(8)
+		check(thing.overlaps_body(player()), "%s: the way home is within reach" % area)
+
+
 func test_lamps_stairs_gate_and_boss_door() -> void:
 	var ruins: VaelRuins = await _enter(1)
 	(_entity(ruins, "ProcessionLamp", &"V1-01") as ProcessionLamp).call("_use", player())

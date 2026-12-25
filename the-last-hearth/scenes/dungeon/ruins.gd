@@ -21,8 +21,8 @@ const VARIANT_SCENES: Dictionary[String, String] = {
 }
 const ARRIVAL_FLAG: StringName = &"hint_ruins_arrival"
 const TEXT_TIME: float = 4.0
-## Where the road from the tavern comes in, in pixels of the entrance room of floor 1.
-const ROAD_SPOT: Vector2 = Vector2(64, 184)
+## Before the city gate, the way in and home (the painting shows it), in pixels of the entrance room.
+const ROAD_SPOT: Vector2 = Vector2(456, 150)
 const SHUTTER_ART: String = "res://assets/environments/ruins/env_ruins_shutter_%d.png"
 const SHUTTER_ART_SIDE: String = "res://assets/environments/ruins/env_ruins_shutter_side_%d.png"
 

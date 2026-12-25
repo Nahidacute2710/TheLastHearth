@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2_player"]
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="3_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/interactions/level_door.tscn" id="4_door"]
-[ext_resource type="Texture2D" path="res://assets/environments/ruins/env_ruins_exit_placeholder.png" id="5_exit"]
 
 [node name="VaelRuins" type="Node2D"]
 script = ExtResource("1_script")
@@ -23,8 +22,7 @@ unique_name_in_owner = true
 [node name="FloorProps" type="Node2D" parent="."]
 
 [node name="ExitPath" parent="FloorProps" instance=ExtResource("4_door")]
-position = Vector2(64, 32)
-texture = ExtResource("5_exit")
+position = Vector2(456, 112)
 target_level = &"tavern"
 target_spawn = &"front_door"
 prompt_key = &"PROMPT_LEAVE_RUINS"
