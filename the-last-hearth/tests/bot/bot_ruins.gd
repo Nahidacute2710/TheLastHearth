@@ -70,7 +70,7 @@ static func handle(bot: Node, level: Node, player: Player, target: Node2D, delta
 	var input: RefCounted = bot.get(&"input")
 	if target is WatchingStatue and (target as WatchingStatue).state in [Enemy.State.IDLE, Enemy.State.CHASE, Enemy.State.SEARCH, Enemy.State.RETURN]:
 		var away: Vector2 = target.global_position.direction_to(player.global_position)
-		if player.global_position.distance_to(target.global_position) > 60.0 and (target as Enemy).state == Enemy.State.IDLE:
+		if player.global_position.distance_to(target.global_position) > 60.0 and (target as Enemy).state in [Enemy.State.IDLE, Enemy.State.SEARCH]:  # it lost her behind a table: no use waiting
 			bot.call(&"_walk_nav", level, player, target.global_position, delta)
 		else:
 			input.call(&"stop")
