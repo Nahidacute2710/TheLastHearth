@@ -15,7 +15,7 @@ const CHILD_SCENE: PackedScene = preload("res://scenes/enemies/ash_wisp.tscn")
 const FLAME_TINT: Color = Color(1.5, 0.75, 0.3)
 const HOME_GOAL: int = 6
 const HOME_SHARE: float = 0.09
-const MAX_CHILDREN: int = 3
+const MAX_CHILDREN: int = 2
 const GRIEF_TIME: float = 4.0
 const GRIEF: float = 0.85
 const FAST: float = 0.86
@@ -28,9 +28,13 @@ const LAMP_REACH: float = 260.0
 const HINT_FLAG: StringName = &"hint_mother_children"
 const HOME_COLOR: Color = Color(1.0, 0.9, 0.6)
 ## D5: her sparks were what killed (bot logs): announced longer, and one at a time.
-const APART_SPARKS: int = 5
-const APART_EVERY: float = 0.85
-const APART_WARN: float = 0.95
+const APART_SPARKS: int = 4
+const APART_EVERY: float = 1.05
+const APART_WARN: float = 1.05
+## D5: a hit on Maren is answered by a pause, hers and longer her children's: what killed was never one
+## blow but three of them from three sides within two seconds.
+const EASE: float = 0.9
+const EASE_CHILDREN: float = 2.2
 const COURT: Vector2 = Vector2(170, 76)
 
 var rage: MiniBossRage = null
@@ -250,7 +254,7 @@ func _come_apart() -> void:
 	SkillFx.sparks(get_parent(), global_position + HEART, Vector2.UP, 18, 180.0)
 
 
-## Five sparks from five sides, one after another; each one's way is drawn first.
+## Sparks from every side, one after another; each one's way is drawn first.
 func _rush_apart(delta: float) -> void:
 	velocity = Vector2.ZERO
 	_beat -= delta
@@ -283,6 +287,17 @@ func _find_lamps() -> void:
 			post.coal_cost = 0
 			_lamps.append(post)
 	MarenHint.once(target, HINT_FLAG, &"MAREN_HINT_CHILDREN")
+	if target is Player and not (target as Player).get_hurtbox().hurt.is_connected(_ease_off):
+		(target as Player).get_hurtbox().hurt.connect(_ease_off)
+
+
+func _ease_off(damage: int, _knockback: Vector2, _source: Node2D) -> void:
+	if damage <= 0 or state == State.DEAD:
+		return
+	moves.rest(EASE)
+	for child: AshWisp in get_children_near():
+		if child.moves != null:
+			child.moves.rest(EASE_CHILDREN)
 
 
 func _lit_lamps() -> Array[Lantern]:

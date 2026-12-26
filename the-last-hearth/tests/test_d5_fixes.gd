@@ -101,3 +101,29 @@ func test_bonfire_asks_twice_before_it_burns_the_next_level() -> void:
 	check_eq(stash.count_of(load(WOOD_PATH)), 9, "the second one burns it")
 	stash.add(load(WOOD_PATH), 20)
 	check_eq(int(_state().call("get_bonfire_shortfall")), -1, "with wood to spare there is nothing to ask")
+
+
+## A hit on Maren gives her a breath: the Mother pauses and her children pause longer.
+func test_the_mother_eases_off_after_a_hit() -> void:
+	await start_main()
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	no_room_lock()
+	for enemy: Node in tree.get_nodes_in_group(&"enemies"):
+		enemy.remove_from_group(&"enemies")
+		enemy.queue_free()
+	var maren: Player = player() as Player
+	var mother: MotherWisp = (load("res://scenes/enemies/minibosses/mother_wisp.tscn") as PackedScene).instantiate() as MotherWisp
+	(level() as Level).add_enemy(mother, maren.global_position + Vector2(90, 0))
+	await wait(1.2)
+	mother._call_children()
+	await wait(1.2)
+	check(not mother.get_children_near().is_empty(), "a child is there")
+	for child: AshWisp in mother.get_children_near():
+		child.moves._wait = 0.0
+	var before: int = maren.get_health().current_health
+	maren.get_hurtbox().receive_hit(1, Vector2.ZERO, mother)
+	check_eq(maren.get_health().current_health, before - 1, "she was hit")
+	for child: AshWisp in mother.get_children_near():
+		check(child.moves._wait >= MotherWisp.EASE_CHILDREN - 0.1, "the child waits (%.2f)" % child.moves._wait)
+	check(mother.moves._wait >= MotherWisp.EASE - 0.1, "and so does she")
