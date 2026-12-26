@@ -10,3 +10,7 @@
 | `fonts/fnt_galmuri9.ttf` (HUD, 10 px) | Lee Minseo (quiple) | Như trên | SIL OFL 1.1 (`fonts/LICENSE_galmuri.txt`) | 2026-11-28 | Subset như trên |
 
 Tiny5 và VT323 từng là ứng viên (2026-11-28), không được chọn và đã xóa khỏi repo.
+
+## Âm thanh
+
+Xem `docs/AUDIO_CREDITS.md`. Nhạc và tiếng động do Claude soạn và tổng hợp bằng code; tiếng nhạc cụ từ FluidR3 GM (Frank Wen, MIT), không kèm bộ tiếng trong repo.

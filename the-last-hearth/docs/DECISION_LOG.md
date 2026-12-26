@@ -570,3 +570,12 @@
 | 2026-12-26 | D4.E | Vật đặt theo ngày (biến thể, đồ nhiệm vụ) không bao giờ nằm trong hố hay hồ (BUG-029). | Luật chung ở `free_spot`, không sửa tay từng phòng, để phòng thêm sau này cũng đúng. |
 | 2026-12-26 | D4.E 🧪 | Mọi phòng mini-boss ở Tàn Tích có một chỗ lửa còn ấm (thêm V4-12, V5-06). | Người chơi học được một luật: phòng có trùm thì có một chỗ để lùi về. Bot thường gục nhiều lần ở Người Rước Đuốc với đồ của ván thật. |
 | 2026-12-26 | D4.E | Hạ Chủ Lễ rồi về quán ngay thì ông không trở lại cho tới khi Maren đọc bức vách ấm ở V5-14. | Bot thắng ông với 4 máu, về nghỉ, rồi phải đánh lại cả trận mới tới được cửa xuống Tầng Hầm. Người chơi cũng sẽ mắc. |
+| 2026-12-26 | D5 | LÔ D4 (`cc73ea9`) được duyệt, giữ cả 6 điều tự quyết. **Khóa nội dung từ D5:** không thêm khu, phòng, quái, vũ khí, kỹ năng, hệ mới. | Chủ dự án chốt trong lệnh D5. |
+| 2026-12-26 | D5.A1 🧪 | Sói Đầu Đàn: báo đường săn 0,72 → 0,95 s, giãn 1,0 → 1,35 s, bầy đứng chờ khi nó chạy, chuỗi cuối 5 → 4 đòn rồi nghỉ 2,1 s. Máu giữ nguyên. | Log bot: chết vì đường săn và chuỗi đòn lúc sói con cùng lao vào, không phải vì một đòn quá đau. |
+| 2026-12-26 | D5.A2 🧪 | Mẹ Đốm Tro: tia tách rời báo 0,72 → 0,95 s, cách 0,5 → 0,85 s, con của bà đứng yên lúc đó; 260 → 290 máu. | Bớt sát thương dồn mà trận vẫn dài hơn. |
+| 2026-12-26 | D5.A3 | Trước cửa Quản Đốc, nếu chưa rèn vũ khí nào đang mang, Maren tự nhắc. Máu ông giữ nguyên. | Rèn một bậc là trận còn 2–3 phút; chỉ sửa máu sẽ làm trận của người đã rèn quá ngắn. |
+| 2026-12-26 | D5.A4 🧪 | Lửa cấp 8: 560/40/18 → 520/32/14. Bốn xà cháy dở ở V1-10, V2-03, V3-11, V5-07. Cánh Dơi 25 → 35 %. Đốt Đêm Lửa Lớn phải bấm hai lần khi làm thiếu gỗ lửa kế. | Bot kém mất 21–62 phút cho cấp này. |
+| 2026-12-26 | D5.B | Tiếng nhạc cụ: FluidR3 GM (MIT). Khoảng lặng giữa hai lượt nhạc ở khu yên. Câu thứ tư của chủ đề chỉ có trong bản lên cầu thang. | Giấy phép rõ ràng; yêu cầu giữ khoảng lặng và chỉ vang đủ một lần. |
+| 2026-12-26 | D5.C | Tiếng báo đòn có bus riêng, nhạc và đòn đánh tự nhỏ lại khi có báo. | Phải nghe được giữa trận mà không phải vặn to. |
+| 2026-12-26 | D5.D1 🧪 | Hệ số độ khó: nhận 0,5 / 1 / 1,5; báo đòn 1,3 / 1 / 0,85; hồi phục 1,5 / 1 / 0,7. Đổi ở menu tạm dừng, không ở Cài đặt chung. | Độ khó thuộc về ván chơi, không thuộc về máy. |
+| 2026-12-26 | D5.D2 | Buổi tối = khách trong ngày đã về hết. Không thêm đồng hồ hay save. | Quán không có giờ; đây là mốc người chơi hiểu ngay và không làm vội. |

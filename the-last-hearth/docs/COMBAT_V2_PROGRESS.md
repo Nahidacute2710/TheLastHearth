@@ -86,3 +86,15 @@ Bắt đầu 2026-12-26 08:57 (giờ VN) từ `621d03c`. Bản vẽ: `docs/redes
 | D | 6 cảnh kết, quán sau kết, bảng manh mối "Y." | ✅ abfdadb, 4360e3a |
 | E | Bot trọn game, save ở mọi mốc, demo không lộ | ✅ Bot từ Chơi mới tới quán sau kết: 6/6 ván (197–336 phút), không phím cheat, thoát giữa cảnh kết rồi chơi tiếp được; demo 12/12; Tàn Tích 12/12. Sửa theo bot: than ấm trước mini-boss, BUG-028, BUG-029, Chủ Lễ chỉ xuất hiện sau khi đọc bức tường. Số liệu: `BOT_REPORT_STORY.md`, `BOT_REPORT_DEMO.md`, `BOT_REPORT_RUINS.md` |
 | Cuối | Trọn bộ test, bot, báo cáo, ba bản exe | ✅ Trọn bộ test trên bản cuối, bot nhanh, bot phòng thử nghiệm; báo cáo `2026-12-26_d4-tang-ham.md`; ba bản: demo, full_debug, full (không cheat) |
+
+# Lô D5 — Nhạc, âm thanh, đánh bóng
+
+Bắt đầu 2026-12-26 15:25 (giờ VN) từ `cc73ea9`. Khóa nội dung.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| A1–A5 | Sói Đầu Đàn, Mẹ Đốm Tro, nhắc rèn, lửa cấp 8, trùm và vật cản | ✅ 51e2c0d |
+| A6–A7 | Hàng bếp chia lửa, Maren ngồi, nền chữ HUD | ✅ 2162eec |
+| B, C | 26 bản nhạc, 79 tiếng động, 6 tiếng nền, trộn âm đo được | ✅ 852dac1, cb4cadb |
+| D | Độ khó, buổi tối, hai trang phòng thử nghiệm, danh sách người làm game | ✅ 91b9de7 |
+| Cuối | Trọn bộ test, bot dài, ba bản exe, báo cáo | ⏳ |

@@ -174,8 +174,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 
 ## 6.2 Âm thanh (✅ VS-A)
 
-- Bus: Master → Music, SFX (`default_bus_layout.tres`).
-- Node `Audio` (`AudioDirector`, `scenes/main/audio_director.gd`) trong `Main`, `PROCESS_MODE_ALWAYS`, 8 `AudioStreamPlayer` trên bus SFX.
+- Từ lô D5 xem mục 6.26 (bus, số luồng phát, nhạc, tiếng nền).
 - Hệ thống phát âm bằng `EventBus.sfx_requested.emit(&"<id>")`; mọi `BaseButton` tự phát `ui_click`.
 - Bảng id → file: `SfxLibrary` (`data/audio/sfx_library.tres`). Thay âm thật chỉ cần đổi file trong bảng, không sửa code. Id lạ chỉ cảnh báo một lần.
 
@@ -375,6 +374,20 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **`RoadAdvice`** (`scripts/world/road_advice.gd`): thuần dữ liệu trong cờ thế giới (`falls:<phòng>`, `lifeline:<phòng>`).
 - **Bot:** `tests/bot/bot_story.gd` là chuỗi chặng của cả game; `trial=story` (Chơi mới tới quán sau kết), `trial=cellar`, `preset=story` ghi `BOT_REPORT_STORY.md`.
 - **Test giữ cho trọn game:** `test_save_milestones` (9 mốc lưu rồi Chơi tiếp), `test_story_ending` (thoát giữa từng cảnh), `test_demo_leaks` (không panel nào nói tên thứ ở sau demo), `test_cellar_light`.
+
+## 6.26 Nhạc, tiếng nền, trộn âm, độ khó, buổi tối (Lô D5, 2026-12-26)
+
+- **Bus:** Master (HardLimiter −1 dB) ← `Music`, `SFX`, `UI`. `SFX` ← `Blows` (đòn đánh), `Warning` (báo đòn), `Ambience`. `Music` và `Blows` có compressor nghe theo `Warning`: khi có báo đòn thì tự nhỏ lại.
+- **`AudioDirector`** (`Main/Audio`): 14 luồng cho Blows, 4 cho Warning; cùng một tiếng cách nhau ít nhất 0,045 s và chồng tối đa 3. Tiếng nào là báo đòn khai trong `SfxLibrary.warnings`. Mỗi tiếng là `AudioStreamRandomizer` (3–4 biến thể, lệch cao độ nhẹ).
+- **Nhạc:** mỗi bản là một `MusicTrack` (id, `calm`, `fight`) trong bảng `data/audio/music/music_demo.tres` hoặc `music_story.tres`. Thay nhạc = đổi file trong bảng. `MusicDirector` (`Main/Music`) tự chọn bản: nghe thử → đoạn kết (`EventBus.music_requested`) → trùm → khu hoặc buổi trong quán. `MusicVoice` chạy lớp yên và lớp chiến đấu cùng nhịp (`AudioStreamSynchronized`). Thoại −7 dB, Maren nghĩ −4 dB, tạm dừng −9 dB; giữa hai lượt phát có khoảng lặng.
+- **Tiếng nền:** `AmbiencePlayer` (`Main/Ambience`), bảng `ambience_demo.tres` / `ambience_story.tres`. **Bước chân:** `FootSteps` là con của `Player`, chọn tiếng theo mặt sàn.
+- **Bản demo** loại hai thư mục `story/` và hai bảng `*_story.tres` trong `export_presets.cfg`; `MusicTable` chỉ nạp bảng có mặt.
+- **Dựng lại âm thanh:** `tools/audio/compose.py` (nhạc), `sounds.py` (tiếng động + bảng), `ambience.py`, `check_score.py` (soát nốt chỏi). Đo bản trộn thật: `boss_bot.gd` **không** `--fixed-fps`, thêm `record=<đường dẫn>`, rồi `measure_mix.py`.
+- **`Difficulty`** (`scripts/core/difficulty.gd`): 3 mức, chỉ là hệ số. `GameState.difficulty` là khóa tùy chọn `difficulty` trong save; thiếu khóa = Bình Thường, nên `save_version` giữ nguyên. Sát thương đổi ở `Player`, hồi máu ở `HealthComponent.heal_filter`, thời gian báo đòn ở `Enemy` và các vùng nguy hiểm. Đòn báo mới phải nhân `Difficulty` như các vùng hiện có.
+- **Buổi tối:** `TavernNight.is_night()` đúng khi khách trong ngày đã về hết; không lưu gì thêm. `TavernDayNight` chỉ đổi ánh sáng và kính cửa sổ.
+- **Trùm và vật cản:** `GroundKeeper` đẩy trùm ra khỏi vật cản, `FreeSpot.near()` cho mọi chỗ dịch chuyển trùm bằng tween.
+- **Phòng thử nghiệm:** trang 5 Tầng Hầm, trang 6 nhạc và âm thanh (`SoundPage`, nhóm `music_director` / `ambience_player`).
+- **Test:** `test_music`, `test_audio`, `test_difficulty` (hai save thật của bản D4 trong `tests/fixtures/saves/`), `test_tavern_evening`, `test_hud_text`, `test_boss_ground`, `test_d5_fixes`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -583,3 +596,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-25 | — | Mục 6.23: cảnh kết trận, ánh sáng rừng, chất vũ khí (Lô D2.1) |
 | 2026-12-25 | — | Mục 6.24: Tàn Tích 5 tầng, `TavernFolk`, xem bot (Lô D3) |
 | 2026-12-26 | — | Mục 6.25: Tầng Hầm, cảnh kết, `RoadAdvice`, bot trọn game (Lô D4) |
+| 2026-12-26 | — | Mục 6.26: nhạc, tiếng nền, trộn âm, độ khó, buổi tối (Lô D5) |

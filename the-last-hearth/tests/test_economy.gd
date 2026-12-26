@@ -53,12 +53,13 @@ func test_sim_reads_the_l5_customers_dishes_and_weapons() -> void:
 
 ## S0: the forge is the gold + coal sink after the last Hearth level: buying the missing weapons
 ## and forging all three to level 3 takes the normal player 8-10 days after level 5.
-func test_forging_everything_takes_8_to_10_days_after_level_5() -> void:
+## D5: 7 instead of 8 for the skilled player, Bat Wings are quicker to gather.
+func test_forging_everything_takes_7_to_10_days_after_level_5() -> void:
 	var sim: EconomySim = EconomySim.new()
 	for profile: StringName in [&"normal", &"skilled"]:
 		var result: Dictionary = sim.simulate(EconomySim.PROFILES[profile])
 		var after: int = int(result["forge_day"]) - int(result["level_day"].get(5, 999))
-		check(after >= 8 and after <= 10, "%s forges everything %d days after level 5" % [profile, after])
+		check(after >= 7 and after <= 10, "%s forges everything %d days after level 5" % [profile, after])
 	var slow: Dictionary = sim.simulate(EconomySim.PROFILES[&"slow"])
 	check(int(slow["forge_day"]) > 0, "the slow player also finishes (day %d)" % slow["forge_day"])
 	var plan: Array[Dictionary] = sim.forge_plan([&"smith_hammer"])

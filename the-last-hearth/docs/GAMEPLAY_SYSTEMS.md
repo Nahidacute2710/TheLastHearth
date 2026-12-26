@@ -354,6 +354,16 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 - **Gục 3 lần liên tiếp ở một phòng** (toàn game, `RoadAdvice`): sáng sau có người trong quán kể lại chuyện của họ ở phòng đó và cho mượn một dây bảo hộ cho chuyến kế: ở đúng phòng đó, lần gục đầu tiên dây giữ Maren lại với 4 máu.
 - **Bếp còn ấm** (`WarmSpot`): đứng 1 giây hồi 2 máu, mỗi pha một lần, chỉ ở vài trận dài.
 
+### 5.26 Nhạc, độ khó, buổi tối và các chỗ sửa (Lô D5) 🧪
+
+- **Độ khó** chọn lúc Chơi mới, đổi bất cứ lúc nào trong menu tạm dừng. Kể Chuyện: sát thương nhận ×0,5, báo đòn ×1,3, hồi phục ×1,5. Bình Thường: mức vốn có. Khắc Nghiệt: ×1,5, ×0,85, ×0,7. Phần lẻ cộng dồn sang đòn sau. Không khóa nội dung hay kết.
+- **Buổi tối trong quán** bắt đầu khi khách của ngày đã về hết, kéo tới lúc sang ngày: kính tối, đèn sáng hơn, nhạc buổi tối.
+- **Nhạc:** chủ đề "bếp lửa" có mặt từng mảnh ở mọi nơi; câu thứ tư và bản đầy đủ chỉ vang lên một lần, lúc lên cầu thang ở đoạn kết.
+- **Sói Đầu Đàn:** đường chạy săn báo 0,95 s, cách nhau 1,35 s, bầy đứng yên khi nó chạy; chuỗi cuối 4 đòn rồi nó đứng thở 2,1 s. **Mẹ Đốm Tro:** 290 máu, tia tách rời báo 0,95 s, từng tia một; chỗ ấm cháy lại mỗi pha.
+- **Quản Đốc:** nếu cả hai vũ khí đang mang chưa rèn lần nào, trước cửa Maren nghĩ rằng nên ghé Lò Rèn trước.
+- **Lửa cấp 8:** 520 vàng, 32 than, 14 gỗ. Bốn xà gỗ cháy dở ở Tàn Tích cho gỗ. Cánh Dơi rơi 35 %. Đêm Lửa Lớn hỏi lại khi đốt sẽ thiếu gỗ cho cấp lửa kế.
+- **Hơi Thở pha 3:** thanh máu nhường chỗ cho hàng bếp nhỏ; vòng sáng dưới chân chỉ chỗ đứng, chữ chỉ nút bấm.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -399,3 +409,4 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 | 2026-12-25 | — | Mục 5.23: Lô D2.1 |
 | 2026-12-25 | — | Mục 5.24: Tàn Tích 5 tầng, quán đông người (Lô D3) |
 | 2026-12-26 | — | Mục 5.25: Tầng Hầm, Hơi Thở, cái kết, luật gục 3 lần (Lô D4) |
+| 2026-12-26 | — | Mục 5.26: nhạc, độ khó, buổi tối, các trận sửa (Lô D5) |

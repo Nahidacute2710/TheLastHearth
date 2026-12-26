@@ -97,7 +97,7 @@ func test_interface_sounds_have_their_own_volume() -> void:
 	await start_main()
 	var audio: AudioDirector = main.find_child("Audio", true, false) as AudioDirector
 	check_eq(audio.get_bus_for(&"ui_click"), &"UI", "clicks on the UI bus")
-	check_eq(audio.get_bus_for(&"hit_pickaxe"), &"SFX", "hits on the SFX bus")
+	check_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(audio.get_bus_for(&"hit_pickaxe"))), &"SFX", "hits go through the SFX bus")
 	check(AudioServer.get_bus_index(&"UI") >= 0, "UI bus exists")
 	var menu: SettingsMenu = _menu()
 	menu.open()

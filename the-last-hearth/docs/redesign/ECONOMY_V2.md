@@ -51,7 +51,7 @@ Các con số lớn nhất của vàng (3,2–4,4) đến từ một ván kiểu
 
 Trung vị không vượt mức 1,5. Các số lớn nhất đến từ ván kẹt lâu ở lửa 5 vì chết khi đang mang gỗ.
 
-**Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 560/40/18 (Lô D3, trước là 560/34/34). Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
+**Giá chốt 🧪** (vàng / than / gỗ tro): lửa 2 30/5 · lửa 3 100/16 · lửa 4 220/15 · lửa 5 320/20 · lửa 6 400/24/14 · lửa 7 460/28/24 · lửa 8 520/32/14 (Lô D3, trước là 560/34/34). Rèn: thêm Cánh Dơi (cấp 2), Nhựa Cây (cấp 3), nên nguyên liệu khu cũ vẫn có chỗ dùng.
 
 **Tàn Tích và lửa 8 (Lô D3)**, 4 ván bot thường từ lúc khu 3 vừa mở (lửa 7) tới khi hạ Chủ Lễ Rỗng, khoảng 36–50 phút chơi mỗi ván:
 
@@ -70,3 +70,4 @@ Lửa 8 chỉ thắp được sau Chủ Lễ (cần Than Gốc Vỡ), nên vàng
 | 2026-12-25 | Mục 5: bảng trước/sau và giá chốt |
 | 2026-12-25 | Mục 5: Rừng tự nuôi (Lô D2.1) |
 | 2026-12-25 | Mục 5: Tàn Tích và lửa 8 (Lô D3) |
+| 2026-12-26 | Lửa 8: 520/32/14, bốn xà gỗ ở Tàn Tích, Cánh Dơi 35 % (Lô D5) |

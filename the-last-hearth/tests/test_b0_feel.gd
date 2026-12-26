@@ -84,9 +84,9 @@ func test_quick_serve_skipped_without_the_dish_and_with_a_quest_item() -> void:
 	check(courier.call("has_new_dialogue"), "has something new")
 
 
-func test_bat_wing_drops_a_quarter_of_the_time() -> void:
+func test_bat_wing_drops_about_a_third_of_the_time() -> void:
 	var bat: EnemyData = load("res://data/enemies/ash_bat.tres")
-	check(is_equal_approx(bat.loot[0].chance, 0.25), "Bat Wing 25%")
+	check(is_equal_approx(bat.loot[0].chance, 0.35), "Bat Wing 35% (D5)")
 
 
 func test_cleaver_crit_plays_its_sound_and_flashes_the_target() -> void:

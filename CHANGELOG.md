@@ -2,6 +2,18 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D5: Nhạc, âm thanh, đánh bóng (2026-12-26)
+
+Khóa nội dung từ lô này. Save của bản D4 mở được.
+- Nhạc: 26 bản quanh một chủ đề "bếp lửa", lớp yên và lớp chiến đấu cho mỗi khu, trùm mỗi người một màu, Hơi Thở 3 pha, đoạn kết.
+- Âm thanh: 79 tiếng làm lại, mỗi tiếng 3–4 biến thể; 6 tiếng nền; tiếng báo đòn có đường riêng và luôn nổi trên trận đánh.
+- Độ khó Kể Chuyện / Bình Thường / Khắc Nghiệt, đổi được bất cứ lúc nào.
+- Quán có buổi tối: kính tối, đèn sáng, nhạc riêng.
+- Sói Đầu Đàn và Mẹ Đốm Tro báo đòn rõ hơn; Maren nhắc rèn trước cửa Quản Đốc; lửa cấp 8 bớt cày.
+- Trùm không còn đứng trong vật cản. Hơi Thở pha 3 có hàng bếp chia lửa thay thanh máu.
+- Maren ngồi ăn ở hai cảnh kết. Chữ HUD có nền tối, chữ [E] không đè lên người.
+- Phòng thử nghiệm: trang Tầng Hầm và trang nghe thử. Danh sách người làm game thêm nhạc và âm thanh.
+
 ## [Chưa phát hành] — D4: Tầng Hầm và kết cục (2026-12-26)
 
 Game chơi được trọn vẹn từ Chơi mới tới hết. Save cũ mở được.
