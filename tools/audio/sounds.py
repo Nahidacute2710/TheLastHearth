@@ -472,7 +472,7 @@ SOUNDS = {
 }
 
 # Loudness by kind: the loudest tenth of a second, K-weighted (LUFS). Warnings lie over blows.
-GOALS = {"step": -36.0, "ui": -31.0, "house": -26.0, "pickup": -28.0, "swing": -28.0, "hit": -21.0, "maren": -20.0, "warning": -17.0, "heavy": -15.5, "fire": -23.0, "other": -23.0}
+GOALS = {"step": -36.0, "ui": -31.0, "house": -26.0, "pickup": -28.0, "swing": -28.0, "hit": -21.0, "maren": -20.0, "warning": -21.0, "heavy": -15.5, "fire": -23.0, "other": -23.0}
 KINDS = {
     "step": ["step_"], "ui": ["ui_", "rhythm_tick", "skill_fail"], "pickup": ["pickup", "berry_pick", "memory_mote", "warm_crackle"],
     "warning": ["_windup", "boss_ding", "boss_warning", "enemy_windup", "thrower_aim", "boss_summon", "furnace_alarm", "fuse_burn", "wolf_growl", "bat_screech", "root_creak", "wisp_hiss", "alpha_snarl", "antler_call"],

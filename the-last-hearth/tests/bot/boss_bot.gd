@@ -5,12 +5,14 @@ extends SceneTree
 ## Mini-bosses (C3 playtest): add target=overseer|demolisher|brood (tests/bot/mini_boss_fighter.gd).
 ## D2: target=bench weapon=<id> measures one weapon against every kind of enemy (weapon_bench.gd).
 ## D4: target=rooms area=mine floor=2 room=2-09 measures what a room costs (room_bench.gd).
+## D5: record=<path> (without --fixed-fps) writes what is heard, by bus (mix_recorder.gd).
 ## Prints one line "BOSS_BOT {json}". Exit code 1 on an engine/script error or when the boss was never reached.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const BotLogger: GDScript = preload("res://tests/bot/bot_logger.gd")
 
 var _fighter: Node = null
+var _recorder: RefCounted = null
 
 
 func _initialize() -> void:
@@ -45,10 +47,16 @@ func _start() -> void:
 	_fighter.name = &"BossFighter"
 	root.add_child(_fighter)
 	_fighter.call(&"setup", given, errors)
+	if given.has("record"):
+		_recorder = (load("res://tests/bot/mix_recorder.gd") as GDScript).new()
+		_recorder.call(&"start", given["record"])
 
 
 func _process(_delta: float) -> bool:
 	if _fighter != null and bool(_fighter.get(&"finished")):
+		if _recorder != null:
+			_recorder.call(&"stop")
+			_recorder = null
 		quit(int(_fighter.get(&"exit_code")))
 		return true
 	return false
