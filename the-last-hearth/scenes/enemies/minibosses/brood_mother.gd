@@ -79,6 +79,7 @@ func _ready() -> void:
 
 
 func _on_phase() -> void:
+	WarmSpot.renew_all(get_tree())
 	moves.tempo = FAST
 	moves.queue(&"lay" if rage.phase == 2 else &"burrow_one")
 

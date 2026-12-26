@@ -199,7 +199,7 @@ F3 = {
         why="Nấm bạc màu mọc trên tro: thứ duy nhất còn sống ở tầng này. Vũng nước cuối cùng trước lửa."),
     "3-06": dict(cell=(2, 1), name="Tổ Bọ Mẹ Than", intent=FIGHT, carve=[("ell", 19.5, 11.5, 18, 8.6), ("rect", 17, 2, 22, 20)], rough=2, floor="coal", mats=[("ash", "ell", 19.5, 12, 8, 4)], land=("nest", 5, 5, 7, 4), solid=[], marks=[],
         props=[("miniboss", (20, 11), {"enemy_scene": "res://scenes/enemies/minibosses/brood_mother.tscn", "flag_id": "miniboss_3_06", "first_gold": 80, "health_factor": 1.0, "size_factor": 1.25,
-            "name_key": "MINIBOSS_BROOD_MOTHER", "grants": ["mem_mine_2", "skill:fire_chain"], "notes": ["MEM_MINE_2", "SKILL_FIRE_CHAIN"], **items(("ember", 8))})], traps=[],
+            "name_key": "MINIBOSS_BROOD_MOTHER", "grants": ["mem_mine_2", "skill:fire_chain"], "notes": ["MEM_MINE_2", "SKILL_FIRE_CHAIN"], **items(("ember", 8))}), ("warmth", (32, 8), {"look": "coals"})], traps=[],
         lights=[(8, 8, SOUL, 110), (20, 11, EMBER, 120), (32, 7, EMBER, 90)], decor=[("keepsakes", 6, 10), ("eggs_old", 30, 16), ("cracks", 26, 9)],
         why="Trứng xếp quanh mũ, đèn và ủng của thợ: nó ăn than còn giữ ký ức. Hang tròn để thấy nó trồi lên từ đâu."),
     "3-07": dict(cell=(1, 1), name="Tượng người giữ lửa", intent=REST, carve=[("ell", 19.5, 11.5, 15, 7.6), ("rect", 2, 9, 37, 13), ("rect", 17, 3, 22, 19)], rough=0, floor="slab", mats=[("rug", "rect", 14, 9, 25, 13)], land=("keeper_statue", 9, 5, 5, 4), solid=[("bench", 26, 15, 3, 1)],
