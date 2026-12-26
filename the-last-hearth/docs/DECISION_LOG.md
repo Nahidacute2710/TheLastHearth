@@ -563,3 +563,5 @@
 | 2026-12-26 | D4.D | Sau kết: tro quanh quán chỉ còn khoảng một phần ba, trời có màu; Ysolde ngồi cạnh lửa, mỗi ngày một câu khác; mọi khu vẫn mở và vẫn cứu được người còn sót. | Yêu cầu D. |
 | 2026-12-26 | D4.D | Bản đồ và số phòng của Mỏ, Rừng, Tàn Tích không đổi sau kết; Hơi Thở không quay lại. | K9 (đánh lại trùm) để sau. |
 | 2026-12-26 | D4.E | Bản đầy đủ không cheat xuất bằng preset mới `windows_full` (release): không phím debug, không mã bot, không chế độ xem bot. | Yêu cầu cuối lô. Phím debug chỉ sống khi `OS.is_debug_build()`. |
+| 2026-12-26 | D4.E 🧪 | Thêm hai đống than còn ấm ở rìa sảnh Quản Đốc (3-12), cháy lại mỗi pha; máu và chiêu của ông giữ nguyên. | Bot chơi từ Chơi mới gục 2–4 lần ở đây với đồ của ván thật (đo riêng từng trận trước đây dùng đồ tốt hơn). Sau khi thêm, bot giỏi và thường thắng ngay lần đầu, bot kém vẫn phải thử lại vài lần. |
+| 2026-12-26 | D4.E | Trong lượt chơi trọn game, bot để dành nguyên liệu rèn trước khi nấu cho khách, và nấu thêm món cho hộp cơm. | Người chơi thật làm vậy; bot cũ để 1000 vàng nằm không vì hết cánh dơi. Chỉ đổi cách bot chơi trọn game, các bộ đo khác giữ nguyên. |

@@ -222,3 +222,16 @@ func test_midnight_rocks_fall_on_him_too_but_not_forever() -> void:
 	boss.start_shift(Shift.MIDNIGHT)
 	await wait(1.2)
 	check(not level().find_children("*", "FallingRock", true, false).is_empty(), "the roof comes down")
+
+
+## D4: two small coal heaps at the edge of the hall warm Maren once, and again in every phase.
+func test_the_coals_at_the_edge_burn_again_in_every_phase() -> void:
+	var boss: HollowForeman = await _fight()
+	var coals: Array[Node] = tree.get_nodes_in_group(WarmSpot.GROUP)
+	check_eq(coals.size(), 2, "two heaps")
+	for heap: Node in coals:
+		check(boss.arena.grow(20.0).has_point((heap as WarmSpot).global_position), "inside the hall")
+		(heap as WarmSpot).spent = true
+	await _to_phase(boss, 2)
+	for heap: Node in coals:
+		check(not (heap as WarmSpot).spent, "burning again")

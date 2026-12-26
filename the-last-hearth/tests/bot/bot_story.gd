@@ -50,6 +50,28 @@ func look() -> void:
 		_bot.emit_signal(&"logged", &"stage", {"stage": String(Stage.keys()[now]).to_lower()})
 
 
+## The next forge step of the weapon in hand can be paid but for its material: guests who want that
+## moss or those wings have to wait a day.
+func keeps_for_forge(recipe: RecipeData) -> bool:
+	var weapon: WeaponData = GameState.equipped_weapon
+	var next: WeaponUpgrade = GameState.get_next_upgrade(weapon)
+	if next == null or next.material == null or GameState.hearth_level < next.min_hearth_level:
+		return false
+	return recipe.ingredients.any(func(part: RecipeIngredient) -> bool: return part.item == next.material)
+
+
+## A dish to cook just for the lunch box (-1: the larder is needed for tomorrow).
+func lunch_recipe(stove: Node) -> int:
+	var recipes: Array = stove.call(&"get_offered_recipes")
+	for i: int in recipes.size():
+		var recipe: RecipeData = recipes[i]
+		if not recipe.is_unlocked() or int(stove.call(&"get_batch_size", recipe)) <= 0 or keeps_for_forge(recipe) or not recipe.result.is_food():
+			continue
+		if recipe.ingredients.all(func(part: RecipeIngredient) -> bool: return GameState.stash.count_of(part.item) >= part.count * 3):
+			return i
+	return -1
+
+
 ## True while the closing scenes have the screen.
 func ending_step(delta: float, screen: EndingStage, main: Node) -> bool:
 	if not screen.is_open():

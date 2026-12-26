@@ -78,6 +78,8 @@ var ruins_runs: int = 0
 var _ruins: GDScript = null
 ## D4 (trial=story): the whole game, New Game to the credits (tests/bot/bot_story.gd); null otherwise.
 var story: RefCounted = null
+## The menu's Continue instead of New Game (bot_runner.gd resume=1).
+var resume: bool = false
 var _story_script: GDScript = null
 
 var _style: Dictionary = {}
@@ -204,7 +206,7 @@ func _ui_step(delta: float) -> bool:
 			_click(yes)
 		elif not menu.call(&"is_confirm_open"):
 			var cont: Button = _find(&"ContinueButton") as Button
-			_click(cont if cont.is_visible_in_tree() and _level_id != &"" else _find(&"NewGameButton") as Button)
+			_click(cont if cont.is_visible_in_tree() and (_level_id != &"" or resume) else _find(&"NewGameButton") as Button)
 		return true
 	var demo_end: Control = _ui(&"DemoEndScreen")
 	if demo_end.visible:
@@ -541,7 +543,7 @@ func _next_task(level: Node) -> Dictionary:
 		for customer: Node2D in customers:
 			var data: CustomerData = customer.get(&"data")
 			var index: int = _recipe_for(recipes, data.wanted_item)
-			if index >= 0 and stove.call(&"get_batch_size", recipes[index]) > 0:
+			if index >= 0 and stove.call(&"get_batch_size", recipes[index]) > 0 and not (story != null and bool(story.call(&"keeps_for_forge", recipes[index]))):
 				return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": index})
 	elif not customers.is_empty():
 		return {"kind": &"wait_cook", "interactable": null}
@@ -553,6 +555,12 @@ func _next_task(level: Node) -> Dictionary:
 		var packed: ItemData = _spare_food(customers, true)
 		if packed != null:
 			return {"kind": &"pack", "item": packed, "interactable": null}
+		if story != null and not stove.call(&"is_cooking"):
+			var extra: int = int(story.call(&"lunch_recipe", stove))
+			if extra >= 0:
+				return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": extra})
+		elif story != null:
+			return {"kind": &"wait_cook", "interactable": null}
 	if not GameState.has_food_buff():
 		var food: ItemData = _spare_food(customers)
 		if food != null:
@@ -1043,7 +1051,7 @@ func _onward_goal(level: FixedDungeon, player: Player, open: Dictionary) -> Dict
 		if stairs.level_id != SceneRouter.DUNGEON:
 			pass  # the forest has no demo rules
 		elif stairs.ends_demo():
-			if GameState.has_flag(GameState.DEMO_GOAL_FLAG) or not GameState.world.has(GameState.DEMO_KEY_FLAG):
+			if (GameState.has_flag(GameState.DEMO_GOAL_FLAG) and story == null) or not GameState.world.has(GameState.DEMO_KEY_FLAG):
 				continue
 		elif stairs.target_floor > GameState.DEMO_LAST_FLOOR + 1:
 			continue

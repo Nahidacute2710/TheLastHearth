@@ -220,7 +220,7 @@ F3 = {
         props=[("note", (14, 8), {"flag_id": "mem_mine_1", "title_key": "MEM_MINE_1"})], traps=[], lights=[(11, 6, WARM, 100), (30, 7, WARM, 100)], decor=[("papers", 17, 14), ("papers", 23, 11), ("clock", 21, 4)],
         why="Bàn của Quản Đốc, sổ ca vương khắp sàn, đồng hồ dừng ở giờ đổi ca."),
     "3-12": dict(cell=(1, 3), size=(56, 32), name="Lò của Quản Đốc", intent=FIGHT, carve=[("rect", 2, 4, 53, 29)], rough=0, floor="slab", mats=[("metal", "rect", 14, 9, 41, 22), ("ash", "rect", 2, 23, 53, 29)], land=("great_furnace", 6, 2, 12, 3), solid=[], marks=[("F", 28, 14)],
-        props=[], traps=[], lights=[(12, 6, EMBER, 170), (28, 14, WARM, 120), (46, 7, EMBER, 120), (8, 26, EMBER, 80), (48, 26, EMBER, 80)], decor=[("chains", 38, 4), ("chains", 47, 4), ("banner", 33, 2)], boss=True,
+        props=[("warmth", (18, 26), {"look": "coals"}), ("warmth", (45, 26), {"look": "coals"})], traps=[], lights=[(12, 6, EMBER, 170), (28, 14, WARM, 120), (46, 7, EMBER, 120), (8, 26, EMBER, 80), (48, 26, EMBER, 80)], decor=[("chains", 38, 4), ("chains", 47, 4), ("banner", 33, 2)], boss=True,
         why="Đại sảnh rộng hơn một màn hình: lò, ray, cửa thợ và bảng ca do Quản Đốc điều khiển."),
     "3-S": dict(cell=(3, 1), name="Móc của Y.", intent=STORY, carve=[("ell", 19.5, 12, 11, 6)], rough=2, floor="ash", mats=[], land=("old_camp", 22, 7, 5, 3), solid=[], marks=[], props=[("note", (18, 12), {"flag_id": "relic_ysolde_hook", "title_key": "RELIC_YSOLDE_HOOK"})], traps=[],
         lights=[(18, 11, WARM, 100)], decor=[("bones", 13, 14)], secret=True, why="Một trại nhỏ cũ, tro bếp còn xếp vòng như ở quán."),

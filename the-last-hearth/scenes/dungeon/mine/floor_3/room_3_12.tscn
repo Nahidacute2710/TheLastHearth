@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/mine_room.gd" id="1_mine_room"]
 [ext_resource type="TileSet" path="res://resources/tilesets/mine_placeholder_tileset.tres" id="2_mine_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hollow_foreman.tscn" id="3_hollow_foreman"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/warm_spot.gd" id="4_warm_spot"]
 
 [node name="MineRoom_3-12" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -24,3 +25,13 @@ tile_set = ExtResource("2_mine_placeholder_tileset")
 
 [node name="Foreman1" parent="Entities" instance=ExtResource("3_hollow_foreman")]
 position = Vector2(456, 236)
+
+[node name="Warmth1" type="Node2D" parent="Entities"]
+position = Vector2(296, 428)
+script = ExtResource("4_warm_spot")
+look = &"coals"
+
+[node name="Warmth2" type="Node2D" parent="Entities"]
+position = Vector2(728, 428)
+script = ExtResource("4_warm_spot")
+look = &"coals"

@@ -659,6 +659,7 @@ func _make_loop(_phase_data: BossPhase) -> void:
 
 
 func _enter_phase(number: int) -> void:
+	WarmSpot.renew_all(get_tree())
 	_returning = false
 	_bell_due = true
 	_shifts_rung = 0

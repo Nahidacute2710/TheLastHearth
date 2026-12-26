@@ -17,13 +17,14 @@ extends SceneTree
 ## the Hollow Celebrant falls and Maren is back in the tavern.
 ## trial=story (D4): no shortcut at all: New Game to the credits and one more look at the tavern.
 ## trial=cellar: the same bot from the morning the Cellar opens.
+## resume=1: go on from the save this style and seed left behind (to look at a late stage again).
 ## trial=staff (Lô Nhân Viên economy): start at Hearth 7 with the whole Mine and the forest done,
 ## play Mine runs and the tavern for `minutes`, hiring `staff` (0–3) applicants at the Hiring Board
 ## when affordable. Exit code 0 = the time cap was reached without problems; gold per day is logged.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
-var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0", "staff": "0"}
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0", "staff": "0", "resume": "0"}
 var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
@@ -68,7 +69,8 @@ func _start() -> void:
 	var dir: String = "user://bot_saves/%s_%d%s/" % [style, seed_value, "_chaos" if chaos else ""]
 	DirAccess.make_dir_recursive_absolute(dir)
 	for file_name: String in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file_name))
+		if args["resume"] != "1":
+			DirAccess.remove_absolute(dir.path_join(file_name))
 	SaveManager.save_dir = dir
 	SaveManager.settings_dir = dir
 	var out: String = args["out"]
@@ -85,6 +87,7 @@ func _start() -> void:
 	bot.call(&"setup", main, style, seed_value, chaos)
 	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)
+	bot.set(&"resume", args["resume"] == "1")
 	if args["trial"] == "story":
 		bot.call(&"play_story")
 	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()
