@@ -430,8 +430,17 @@ func _use_task(level: Node) -> void:
 				var weapons: Array = panel.get(&"_weapons")
 				var buttons: Array = panel.get(&"_buttons")
 				for i: int in weapons.size():
-					if (weapons[i] as WeaponData).id == _task["weapon"] and not (buttons[i] as Button).disabled:
-						_click(buttons[i] as Button)
+					if (weapons[i] as WeaponData).id != _task["weapon"]:
+						continue
+					# D4: a fully forged weapon asks which way it goes (the first choice is free).
+					var button: Button = buttons[i] as Button
+					if _task.has("branch"):
+						button = ((panel.get(&"_branch_buttons") as Array)[i] as Array)[0] as Button
+					if not button.disabled:
+						if not _scrolled_into_view(button):
+							_wait = delay
+							return
+						_click(button)
 						logged.emit(&"forge", {"weapon": _task["weapon"]})
 				_task["step"] = &"close"
 				_wait = delay
@@ -657,6 +666,10 @@ func _weapon_task(level: Node) -> Dictionary:
 	if GameState.equipped_weapon != null and GameState.get_upgrade_block(GameState.equipped_weapon) == GameState.UPGRADE_OK:
 		if GameState.gold >= GameState.get_upgrade_gold_cost(GameState.get_next_upgrade(GameState.equipped_weapon)) + reserve:
 			return _at(level.find_child("Forge", true, false), &"forge", Vector2(0, 16), {"weapon": GameState.equipped_weapon.id})
+	var carried: WeaponData = GameState.equipped_weapon
+	if carried != null and GameState.get_weapon_branch(carried) == &"" and not carried.branches.is_empty() \
+			and GameState.can_choose_forge_branch(carried, carried.branches[0]):
+		return _at(level.find_child("Forge", true, false), &"forge", Vector2(0, 16), {"weapon": carried.id, "branch": true})
 	return {}
 
 
@@ -1397,6 +1410,8 @@ func _boss_ready(player: Player) -> bool:
 	var level: Node = SceneRouter.get_current_level()
 	if level is HearthCellar:
 		return (level as HearthCellar).floor_number == MineTravel.CELLAR_FLOORS and Ending.step() == 0
+	if story != null and _death_streak >= CAUTION_AFTER:
+		return false  # a gathering trip on floor 1 first
 	if level is VaelRuins:
 		if not bool(_ruins.call(&"boss_room_ready", level, ruins_runs)):
 			return false
