@@ -367,10 +367,10 @@ static func caller_line(id: StringName) -> String:
 
 func _eat_names() -> void:
 	taken = slots_to_take()
-	while taken.size() < CALLS_LEAST:
-		taken.push_front(&"")
 	var gone: Array[StringName] = taken.duplicate()
 	gone.append(&"special")
+	while taken.size() < CALLS_LEAST:
+		taken.push_front(&"")
 	EventBus.names_eaten.emit(gone)
 	_callers = callers_tonight()
 

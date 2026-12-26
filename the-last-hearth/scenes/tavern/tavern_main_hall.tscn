@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://data/customers/halden.tres" id="38_halden"]
 [ext_resource type="Script" path="res://scenes/tavern/dorrin.gd" id="39_dorrin"]
 [ext_resource type="Script" path="res://scenes/tavern/tavern_folk.gd" id="40_folk"]
+[ext_resource type="Script" path="res://scenes/tavern/tavern_after.gd" id="41_after"]
 [ext_resource type="Texture2D" path="res://assets/characters/customers/chr_old_miner_placeholder.png" id="41_plain"]
 [ext_resource type="SpriteFrames" path="res://assets/characters/customers/chr_dorrin_v2_frames.tres" id="42_dorrin"]
 
@@ -134,6 +135,9 @@ data = ExtResource("38_halden")
 [node name="TavernFolk" type="Node2D" parent="Entities"]
 y_sort_enabled = true
 script = ExtResource("40_folk")
+
+[node name="TavernAfter" type="Node2D" parent="Entities"]
+script = ExtResource("41_after")
 
 [node name="InnLedger" parent="Entities" instance=ExtResource("24_inn_ledger")]
 position = Vector2(64, 248)

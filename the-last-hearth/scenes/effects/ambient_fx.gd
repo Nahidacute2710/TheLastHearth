@@ -16,6 +16,8 @@ const DRIP_FALL: float = 22.0
 const DRIP_TIME: float = 0.35
 const SPLASH_TIME: float = 0.3
 
+const AFTER_SHARE: float = 0.35
+
 var place: Place = Place.MINE
 
 var _layers: Array[CPUParticles2D] = []
@@ -75,7 +77,8 @@ func _apply_style() -> void:
 ## A screen-wide layer of slowly drifting flakes (local_coords off: they stay in the world).
 func _layer(amount: int, color: Color, size: float, drift: Vector2, lifetime: float, z: int) -> CPUParticles2D:
 	var layer: CPUParticles2D = CPUParticles2D.new()
-	layer.amount = amount
+	# D4: once the fire is shared out, the ash is thinning.
+	layer.amount = maxi(roundi(amount * AFTER_SHARE), 1) if Ending.is_done() else amount
 	layer.lifetime = lifetime
 	layer.preprocess = lifetime
 	layer.local_coords = false

@@ -1487,3 +1487,74 @@ CELLAR_OPEN,The Foreman's key fits the lock shaped like a flame. The stone swing
 CELLAR_GO_DOWN,Go down,Đi xuống
 CELLAR_GO_TABLE,Straight to the table,Xuống thẳng chỗ bàn ăn
 CELLAR_BODY_AFTER,A door like any other. It smells of old wood and soup down there. The fire at the bottom is just the size of one hearth.,Một cánh cửa như mọi cánh cửa. Dưới đó có mùi gỗ cũ và mùi súp. Ngọn lửa dưới đáy giờ chỉ bằng một cái bếp.
+ENDING_SKIP,Hold Esc or E to skip this scene,Giữ Esc hoặc E để bỏ qua cảnh này
+ENDING_YSOLDE,Ysolde,Ysolde
+ENDING_MEET_1,Is the shift over?,Hết ca rồi à?
+ENDING_MEET_2,It is over.,Hết rồi ạ.
+ENDING_MEET_3,Good. My hands are so tired.,Ừ. Tay tôi mỏi quá rồi.
+ENDING_MEET_4,"And who are you, miss?",Mà cô là ai vậy?
+ENDING_MEET_5,Maren. I am... I am your granddaughter.,Maren ạ. Cháu là... cháu của bà.
+ENDING_MEET_6,Maren. That is a lovely name. Who gave it to you?,Maren. Tên đẹp. Ai đặt vậy?
+ENDING_MEET_7,...You did.,...Bà đặt ạ.
+ENDING_MEET_8,Did I. Well. You look cold. Are you hungry?,Vậy à. Trông cô lạnh lắm. Cô đói không?
+ENDING_SOUP_1,Too much salt.,Hơi mặn.
+ENDING_SOUP_2,You taught me to put it in last.,Bà dạy là muối cho sau cùng.
+ENDING_SOUP_3,"Last, yes. I never said all of it.",Sau cùng thì đúng. Nhưng đâu có bảo cho hết.
+ENDING_SOUP_4,It is noisy up there.,Trên kia ồn nhỉ.
+ENDING_SOUP_5,They are waiting for us.,Mọi người đang đợi đấy ạ.
+ENDING_SOUP_6,Then we had better wash the bowls quickly.,Vậy thì rửa bát nhanh lên thôi.
+ENDING_STAIRS_1,"Evening, Ysolde. Shift change.",Chào bà Ysolde. Đổi ca thôi.
+ENDING_STAIRS_2,Shift change... Nobody has said that to me in a very long time.,Đổi ca... Lâu lắm rồi chưa ai nói với tôi câu đó.
+ENDING_STAIRS_3,It is only a small fire now. We will take turns. You go on up.,Lửa giờ nhỏ thôi mà. Chúng tôi thay phiên nhau. Bà cứ lên đi.
+ENDING_MORNINGS,The mornings after,Những buổi sáng sau đó
+ENDING_DO_HARL,"Harl hangs a lamp over the mine shaft. He counts them down in the morning, and counts them up again at night.","Harl treo đèn trên miệng giếng mỏ. Sáng anh đếm người đi xuống, tối anh đếm người đi lên."
+ENDING_DO_WENNA,Wenna sings while the pots boil. The second verse has new words every day.,Wenna hát trong lúc chờ nồi sôi. Khúc hai mỗi ngày một lời mới.
+ENDING_DO_TAM,Tam carries the plates. Ten steps from stove to table. Ilse says fourteen.,Tam bưng món. Từ bếp ra bàn mười bước. Ilse bảo mười bốn.
+ENDING_DO_ILSE,"Ilse draws the mine again. This time she starts from the bottom, and every line goes up.","Ilse vẽ lại bản đồ mỏ. Lần này cô vẽ từ dưới đáy, nét nào cũng đi lên."
+ENDING_DO_CORR,Corr does nothing at all. He says he is still practising.,Corr không làm gì cả. Ông bảo ông vẫn đang tập.
+ENDING_DO_RUNA,"Runa whistles at the edge of the forest. This morning something whistled back. Well, howled.","Runa huýt sáo ở bìa rừng. Sáng nay có tiếng đáp lại. À, tiếng tru."
+ENDING_DO_OSK,"Osk fills in the last hole in the road. The next day a cart comes by, and there is a new one. He is delighted.","Osk lấp xong cái hố cuối cùng trên đường. Hôm sau có xe chạy qua, lại có hố mới. Anh mừng lắm."
+ENDING_DO_LINNET,"Linnet has one path left to draw. She follows the old stag, a long way behind, and leaves her pencil at home.","Linnet còn một lối chưa vẽ. Em đi theo con nai già, cách một quãng xa, và để bút chì ở nhà."
+ENDING_DO_EDDA,Edda lights her forty-two lamps again. She asks everyone who passes where they are going.,Edda lại thắp bốn mươi hai ngọn đèn. Ai đi qua bà cũng hỏi đi đâu đấy.
+ENDING_DO_JOSS,Joss rings one bell at midnight. Three windows open to tell him to be quiet. He writes down all three.,Nửa đêm Joss gõ một hồi chuông. Ba cánh cửa sổ mở ra mắng ồn. Anh ghi lại đủ cả ba.
+ENDING_DO_PELL,"Pell takes the names home, one drawer at a time. The empty drawer stays empty.","Pell mang những cái tên về từng nhà, mỗi ngày một ngăn. Ngăn trống thì em cứ để trống."
+ENDING_DO_ANSELM,"Anselm lights stoves for people who have none. When one goes out, he comes back and lights it again.",Anselm nhóm bếp cho những nhà chưa có. Bếp nào tắt thì ông quay lại nhóm.
+ENDING_DO_MINER,The Old Miner goes down to say good morning to the shaft. Then he goes home. The shift is over.,Thợ Mỏ Già xuống chào cái giếng mỏ một tiếng. Rồi về. Hết ca rồi.
+ENDING_DO_TRAVELER,"The Weary Traveler finds the road home. It takes him past the inn, so he stays for lunch.","Lữ Khách tìm ra đường về nhà. Đường ấy đi ngang quán, nên ông ghé ăn trưa."
+ENDING_DO_COURIER,"The Courier brings a letter from Vael. The address only says: ""To whoever keeps the fire.""","Người Đưa Thư mang tới một lá thư từ Vael. Ngoài bì chỉ ghi: ""Gửi người giữ lửa."""
+ENDING_DO_HUNTER,The Hunter leaves the bow at home and brings a bone. Someone at the edge of the trees comes to look.,"Thợ Săn để cung ở nhà, mang theo một khúc xương. Ở bìa rừng có ai đó ra ngó thử."
+ENDING_LAST_TASTE,"Just right, today.",Hôm nay vừa miệng rồi.
+ENDING_LAST_ASK,"And you, my girl? Have you eaten?",Cháu ăn gì chưa?
+ENDING_LAST_ANSWER,...Not yet.,...Chưa ạ.
+ENDING_LAST_SIT,Then sit down. It is getting cold.,Vậy ngồi xuống đây. Nguội mất.
+CREDITS_TITLE,THE LAST HEARTH,THE LAST HEARTH
+CREDITS_OWNER,"Idea and direction
+Thanh","Ý tưởng và chỉ đạo
+Thanh"
+CREDITS_CLAUDE,"Code, pictures, words and sounds
+Claude (Anthropic)","Viết mã, vẽ, viết chữ và làm âm thanh
+Claude (Anthropic)"
+CREDITS_TOOLS,"Made with Godot Engine
+godotengine.org/license","Làm bằng Godot Engine
+godotengine.org/license"
+CREDITS_FONT,"Typeface
+Galmuri by Lee Minseo (SIL Open Font License)","Phông chữ
+Galmuri của Lee Minseo (SIL Open Font License)"
+CREDITS_NAMES,"Names called by the fire
+{names}","Những cái tên được gọi bên bếp lửa
+{names}"
+CREDITS_THANKS,"And thank you, for sitting with us.",Và cảm ơn bạn đã ngồi lại bên lửa.
+CREDITS_LAST,The fire is still warm. Continue from the menu to come home.,Bếp vẫn còn ấm. Chọn Tiếp tục ở menu để về quán.
+SHARE_1,The miners' resting place,Chỗ nghỉ của ca Sáng
+SHARE_2,The head of the shaft,Miệng giếng mỏ
+SHARE_3,The keepers' shelter on the Ash Road,Trạm gác trên Đường Tro
+SHARE_4,A tent among the oldest trees,Chiếc lều giữa những cây già nhất
+SHARE_5,Maeve's oven,Lò bánh của Maeve
+SHARE_6,The reading room,Phòng đọc sách
+YSOLDE_TALK_1,This chair is kinder than the one downstairs.,Ghế này ngồi êm hơn ghế dưới kia.
+YSOLDE_TALK_2,There is a crib down there with notches in it. I count them in the evenings. There is still room for more.,Dưới hầm có cái cũi khắc vạch. Tối nào tôi cũng đếm lại. Vẫn còn chỗ cho mấy vạch nữa.
+YSOLDE_TALK_3,"That is a good red scarf. I think I knitted one like it, once.",Cái khăn đỏ đẹp đấy. Hình như tôi từng đan một cái giống vậy.
+YSOLDE_TALK_4,A small fire is enough. I never got to see it small before.,Lửa nhỏ thế là đủ. Giờ tôi mới được thấy nó nhỏ.
+YSOLDE_TALK_5,Stars tonight. People used to give every one of them a name. Nobody ate those.,Đêm nay có sao. Ngày xưa ngôi nào cũng được đặt tên. Tên ấy thì chẳng ai ăn mất.
+YSOLDE_TALK_6,"Someone hung the lamp on the hook over the door. Straight, too. Whoever taught them did it well.",Có ai treo đèn lên cái móc trên cửa rồi. Treo ngay ngắn lắm. Ai dạy mà khéo thế.
+PROMPT_TALK_YSOLDE,Sit with her,Ngồi với bà

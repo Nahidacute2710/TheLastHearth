@@ -1,0 +1,152 @@
+extends "res://tests/test_case.gd"
+## D4: the last fight (H2-08): borrowed blows, eaten names, the fire shared out.
+
+
+func _breath(saved: int = 0) -> TheBreath:
+	await start_main()
+	TranslationServer.set_locale("en")
+	for i: int in saved:
+		GameState.world.set_flag(StringName("worker_%s" % WorkerDb.IDS[i]))
+	for id: StringName in [&"ash_step", &"coal_blast", &"fire_eye"]:
+		GameState.unlock_skill(id)
+	MineTravel.next_cellar_floor = 2
+	router().call("go_to", &"cellar", &"entrance")
+	await wait(0.8)
+	var boss: TheBreath = (level() as HearthCellar).boss as TheBreath
+	player().global_position = boss.global_position + Vector2(0, 90)
+	player().reset_physics_interpolation()
+	(player() as Player).set_god_mode(true)
+	for i: int in 60:
+		if boss.is_engaged() and not boss.is_transitioning():
+			break
+		await wait(0.1)
+	check(boss.is_engaged(), "it has seen her")
+	return boss
+
+
+func _to_phase(boss: TheBreath, number: int) -> void:
+	var health: HealthComponent = boss.get_health()
+	var ratio: float = 0.5 if number == 2 else 0.04
+	for i: int in 80:
+		if boss.phase >= number and not boss.is_transitioning():
+			break
+		if not boss.is_transitioning() and health.current_health > health.max_health * ratio:
+			health.take_damage(maxi(int(health.current_health - health.max_health * ratio), 1))
+		await wait(0.1)
+	check_eq(boss.phase, number, "phase %d" % number)
+
+
+func _skill_hud() -> Control:
+	return main.find_child("SkillHud", true, false) as Control
+
+
+## Slots with a picture on the HUD (an empty name is only a name).
+func _still_grey(boss: TheBreath) -> int:
+	return boss.taken.filter(func(slot: StringName) -> bool: return slot != &"").size()
+
+
+func _calls() -> Array[Node]:
+	return tree.get_nodes_in_group(&"name_calls")
+
+
+func test_it_strikes_with_the_blows_of_the_old_bosses() -> void:
+	var boss: TheBreath = await _breath()
+	check(boss.memory in TheBreath.MEMORIES, "one of the three shows at its heart")
+	var known: Array[String] = ["hollow_foreman", "ash_antler", "hollow_celebrant"]
+	var seen: Array[StringName] = []
+	for i: int in known.size():
+		boss.call("_next_memory")
+		seen.append(boss.memory)
+		var ready: int = 0
+		for move: EnemyMove in boss.moves.moves:
+			if move.liking.is_valid() and float(move.liking.call(null)) > 0.0:
+				ready += 1
+		check(ready >= 3, "%s brings at least three blows (%d)" % [boss.memory, ready])
+	for who: String in known:
+		check(StringName(who) in seen, "%s is remembered" % who)
+
+
+func test_eaten_names_come_back_one_by_one_and_the_buttons_still_work() -> void:
+	var boss: TheBreath = await _breath(2)
+	await _to_phase(boss, 2)
+	await wait(0.2)
+	var hud: Control = _skill_hud()
+	check(&"special" in (hud.call("get_eaten_slots") as Array[StringName]), "the weapon's name is gone from the HUD")
+	check_eq((hud.call("get_eaten_slots") as Array[StringName]).size(), _still_grey(boss) + 1, "HUD and fight agree")
+	var before: int = boss.taken.size()
+	check(before >= TheBreath.CALLS_LEAST, "always enough names for the scene")
+	for i: int in 80:
+		if not _calls().is_empty():
+			break
+		await wait(0.1)
+	check_eq(_calls().size(), 1, "a name is called down the chimney")
+	var health: int = boss.get_health().current_health
+	player().global_position = (_calls()[0] as Node2D).global_position
+	player().reset_physics_interpolation()
+	await wait(0.8)
+	check_eq(boss.taken.size(), before - 1, "one name is back")
+	check_eq((hud.call("get_eaten_slots") as Array[StringName]).size(), _still_grey(boss) + 1, "on the HUD too")
+	check(boss.get_health().current_health < health, "and it hurt")
+
+
+func test_who_calls_with_nobody_saved_and_with_everybody() -> void:
+	await start_main()
+	check_eq(TheBreath.callers_tonight(), TheBreath.REGULARS, "the regulars alone")
+	GameState.world.set_flag(&"worker_harl")
+	check_eq(TheBreath.callers_tonight()[0], &"harl", "those brought home first")
+	for id: StringName in WorkerDb.IDS + TheBreath.REGULARS:
+		for lang: String in ["en", "vi"]:
+			TranslationServer.set_locale(lang)
+			check(not TheBreath.caller_line(id).begins_with("CALL_"), "%s has something to call (%s)" % [id, lang])
+	TranslationServer.set_locale("en")
+
+
+func test_the_third_phase_is_no_fight() -> void:
+	var boss: TheBreath = await _breath()
+	await _to_phase(boss, 2)
+	await _to_phase(boss, 3)
+	check(boss.is_hungry(), "only hungry now")
+	(player() as Player).set_god_mode(false)
+	var health: int = boss.get_health().current_health
+	var maren: int = int(player().call("get_health").get("current_health"))
+	for i: int in 120:
+		if boss.can_be_shared():
+			break
+		await wait(0.1)
+	check(boss.can_be_shared(), "after the last name it can be shared")
+	check((_skill_hud().call("get_eaten_slots") as Array[StringName]).is_empty(), "every name is back on the HUD")
+	check_eq(boss.moves.current, null, "no blow is coming")
+	var card: FirePostcard = main.find_child("FirePostcard", true, false) as FirePostcard
+	var over: Array[bool] = [false]
+	boss.shared_out.connect(func() -> void: over[0] = true)
+	var pieces: int = (boss.data as BreathData).pieces
+	check_eq(pieces, FirePostcard.PLACES.size(), "a picture for every piece")
+	for i: int in pieces:
+		player().global_position = boss.global_position + Vector2(0, 24)
+		player().reset_physics_interpolation()
+		await wait_physics(4)
+		await tap(&"interact")
+		for j: int in 60:
+			if boss.shared > i:
+				break
+			await wait(0.1)
+		check_eq(boss.shared, i + 1, "piece %d flies" % (i + 1))
+		await wait(FirePiece.TIME + 0.2)
+		check_eq(card.shown, i + 1, "and is seen coming down")
+	check_eq(boss.get_health().current_health, health, "nothing hurt it")
+	check_eq(int(player().call("get_health").get("current_health")), maren, "and it hurt nobody")
+	for i: int in 60:
+		if over[0]:
+			break
+		await wait(0.1)
+	check(over[0] and Ending.is_playing(), "the end begins")
+
+
+func test_leaving_while_it_eats_names() -> void:
+	var boss: TheBreath = await _breath()
+	await _to_phase(boss, 2)
+	await wait(3.0)
+	router().call("go_to", &"tavern")
+	await wait(2.5)
+	check((_skill_hud().call("get_eaten_slots") as Array[StringName]).is_empty(), "nothing stays grey at home")
+	check(_calls().is_empty(), "nobody is left calling")

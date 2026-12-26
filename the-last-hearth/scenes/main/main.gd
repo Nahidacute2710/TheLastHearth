@@ -14,6 +14,7 @@ const WATCH_ARGUMENT: String = "watch_bot"
 @onready var _main_menu: MainMenu = %MainMenu
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _settings_menu: SettingsMenu = %SettingsMenu
+@onready var _ending: EndingStage = %EndingStage
 
 ## Tests turn this off so a simulated close request does not end the test run.
 var quit_on_close: bool = true
@@ -29,6 +30,7 @@ func _ready() -> void:
 	add_child(GlowEnvironment.new())
 	_main_menu.continue_requested.connect(continue_game)
 	_main_menu.new_game_requested.connect(start_new_game.bind(true))
+	_ending.finished.connect(return_to_menu)  # D4: the credits end at the menu; Continue comes home
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
 	_main_menu.quit_requested.connect(_on_quit_requested)
 	_pause_menu.main_menu_requested.connect(return_to_menu)
@@ -89,10 +91,13 @@ func continue_game() -> void:
 		return
 	_main_menu.close()
 	SceneRouter.start(_level_root, SceneRouter.TAVERN)
+	if Ending.is_playing():
+		_ending.play()  # the game was left in the middle of it
 
 
 ## From the pause menu. Saves only in the tavern; leaving from the mine loses the run.
 func return_to_menu() -> void:
+	_ending.stop()
 	get_tree().paused = false
 	_leave_level_and_save_if_in_tavern()
 	_main_menu.open()
@@ -100,6 +105,7 @@ func return_to_menu() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_ending.stop()
 		_leave_level_and_save_if_in_tavern()
 		if quit_on_close:
 			get_tree().quit()

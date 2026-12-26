@@ -25,6 +25,8 @@
 [ext_resource type="Script" path="res://scenes/main/forest_debug_tools.gd" id="23_forest_debug"]
 [ext_resource type="Script" path="res://scenes/main/ruins_debug_tools.gd" id="24b_ruins_debug"]
 [ext_resource type="Script" path="res://scenes/main/cellar_debug_tools.gd" id="24c_cellar_debug"]
+[ext_resource type="Script" path="res://scenes/ui/ending/ending_stage.gd" id="34_ending"]
+[ext_resource type="Script" path="res://scenes/ui/fire_postcard.gd" id="35_postcard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inn_panel.tscn" id="24_inn_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_altar_panel.tscn" id="25_skill_altar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/blessing_panel.tscn" id="26_blessing_panel"]
@@ -129,6 +131,21 @@ script = ExtResource("29_cellar_panel")
 [node name="DialogueBox" parent="UILayer" instance=ExtResource("18_dialogue")]
 
 [node name="DemoEndScreen" parent="UILayer" instance=ExtResource("20_demo_end")]
+
+[node name="FirePostcard" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("35_postcard")
+
+[node name="EndingStage" type="Control" parent="UILayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("34_ending")
 
 [node name="PauseMenu" parent="UILayer" instance=ExtResource("8_pause")]
 unique_name_in_owner = true

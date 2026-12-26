@@ -80,6 +80,8 @@ static func part_now(tree: SceneTree) -> Part:
 ## other first, then others, a different few each day. With `walking`, those already here walk over,
 ## those who have had enough go up the stairs and new ones come down.
 func arrange(walking: bool = false) -> void:
+	if not is_inside_tree():  # the hall is being left (menu, then another game)
+		return
 	_stop()
 	_pause = FIRST_PAUSE
 	_part = part_now(get_tree())
