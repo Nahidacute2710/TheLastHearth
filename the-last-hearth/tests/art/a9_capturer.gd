@@ -71,6 +71,7 @@ func _take(router: Node, entry: Array, shot: String) -> void:
 	MineTravel.next_floor = entry[1]
 	MineTravel.next_forest_floor = entry[1]
 	MineTravel.next_ruins_floor = entry[1]
+	MineTravel.next_cellar_floor = entry[1]
 	if words[0] == "boss":
 		var script: String = "abandoned_mine" if entry[0] == &"dungeon" else "ash_forest"
 		(load("res://scenes/dungeon/%s.gd" % script) as GDScript).set(&"start_at_boss_gate", true)

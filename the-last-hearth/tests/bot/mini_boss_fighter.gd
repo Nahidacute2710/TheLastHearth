@@ -2,7 +2,7 @@ extends Node
 ## Mini-boss bot (C3 playtest, owner 2026-12-12): fights one mini-boss (Mine or, C5.2, Ash Forest)
 ## or the Ash Antler (target=antler) with simulated input
 ## (move / aim / attack / special / dodge), several tries, and reports wins, fight time and loop
-## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|snuffer|elder|mother|antler|captain|bakers|scribe|librarian|torchbearer|celebrant`. Run:
+## windows. Started by tests/bot/boss_bot.gd with `target=overseer|demolisher|brood|alpha|snuffer|elder|mother|antler|captain|bakers|scribe|librarian|torchbearer|celebrant|breath`. Run:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1 tries=3
 ## Setup shortcut per try (like Ctrl+F3 for the Foreman): enter the mini-boss's floor, stand in its
 ## room, other enemies of the floor removed. Loadout = what a player has by then (TARGETS).
@@ -29,6 +29,8 @@ const TARGETS: Dictionary = {
 	"librarian": {"ruins": true, "floor": 4, "room": &"V4-12", "hearth": 7, "forge": 3},
 	"torchbearer": {"ruins": true, "floor": 5, "room": &"V5-06", "hearth": 7, "forge": 3},
 	"celebrant": {"ruins": true, "floor": 5, "room": &"V5-13", "hearth": 7, "forge": 3, "boss": true},
+	# D4: the Cellar opens at hearth 8. saved=<0-12> sets how many people call from upstairs.
+	"breath": {"cellar": true, "floor": 2, "room": &"H2-08", "hearth": 8, "forge": 3, "boss": true},
 }
 
 var args: Dictionary = {"seed": "1", "style": "normal", "tries": "3", "minutes": "20", "verbose": "0", "target": "overseer", "weapon": "rusty_pickaxe"}
@@ -85,6 +87,10 @@ func setup(given: Dictionary, errors: Object) -> void:
 	_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(_input, _rng, _style, _style_name)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.player_died.connect(func() -> void: _player_died = true)
+	if int(_target["hearth"]) > 7:
+		GameState.unlock_area(GameState.FOREST_AREA, false)
+		GameState.unlock_area(GameState.RUINS_AREA, false)
+		GameState.world.set_flag(&"root_coal_shard")
 	while GameState.hearth_level < int(_target["hearth"]) and GameState.kindle_hearth(true):
 		pass
 	var weapon: Resource = load("res://data/items/%s.tres" % args["weapon"])
@@ -165,6 +171,12 @@ func _begin_try() -> void:
 		MineTravel.next_ruins_floor = int(_target["floor"])
 		(load("res://scenes/dungeon/ruins.gd") as GDScript).set(&"start_at_boss_gate", bool(_target.get("boss", false)))
 		SceneRouter.call(&"go_to", &"ruins", &"entrance")
+	elif bool(_target.get("cellar", false)):
+		for i: int in int(args.get("saved", "6")):
+			GameState.world.set_flag(StringName("worker_%s" % WorkerDb.IDS[i]))
+		MineTravel.next_cellar_floor = int(_target["floor"])
+		(load("res://scenes/dungeon/hearth_cellar.gd") as GDScript).set(&"start_at_boss_gate", true)
+		SceneRouter.call(&"go_to", &"cellar", &"entrance")
 	elif bool(_target.get("forest", false)):
 		GameState.unlock_area(GameState.FOREST_AREA, false)
 		MineTravel.next_forest_floor = int(_target["floor"])
@@ -180,6 +192,8 @@ func _begin_try() -> void:
 func _is_target_level(level: Node) -> bool:
 	if bool(_target.get("ruins", false)):
 		return level is VaelRuins
+	if bool(_target.get("cellar", false)):
+		return level is HearthCellar and not _player_died
 	return level is AshForest if bool(_target.get("forest", false)) else level is AbandonedMine
 
 
@@ -220,6 +234,8 @@ func _enter_fight(level: Node) -> void:
 			won = EventBus.celebrant_defeated
 		elif boss is HollowForeman:
 			won = EventBus.foreman_defeated
+		if boss is TheBreath:
+			(boss as TheBreath).shared_out.connect(func() -> void: _won = true, CONNECT_ONE_SHOT)
 		won.connect(func(_first: bool) -> void: _won = true, CONNECT_ONE_SHOT)
 	boss.get_health().health_changed.connect(_on_boss_health)
 	_connect_windows(boss)

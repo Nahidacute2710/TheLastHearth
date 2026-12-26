@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BreathData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/breath_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/boss_phase.gd" id="2_phase"]
+
+[sub_resource type="Resource" id="Resource_phase1"]
+script = ExtResource("2_phase")
+from_ratio = 1.0
+loop_label_key = &"BOSS_LOOP_MEMORY"
+
+[sub_resource type="Resource" id="Resource_phase2"]
+script = ExtResource("2_phase")
+from_ratio = 0.58
+line_key = &"BREATH_LINE_PHASE2"
+loop_label_key = &"BOSS_LOOP_CALL"
+
+[sub_resource type="Resource" id="Resource_phase3"]
+script = ExtResource("2_phase")
+from_ratio = 0.06
+
+[resource]
+script = ExtResource("1_script")
+id = &"the_breath"
+name_key = &"ENEMY_THE_BREATH_NAME"
+max_health = 2100
+move_speed = 40.0
+detection_radius = 500.0
+lose_interest_radius = 500.0
+attack_range = 56.0
+windup_time = 0.8
+attack_recover_time = 1.2
+attack_damage = 1
+attack_knockback = 220.0
+hurt_stun_time = 0.2
+lose_sight_time = 0.4
+search_time = 0.5
+stunned_damage_factor = 1
+super_armor = true
+stun_immune = true
+max_armor_break = 1.5
+warmth_on_kill = 0
+slam_trigger_range = 60.0
+roar_sfx = &"boss_roar"
+stun_sfx = &"wisp_burst"
+first_kill_coal = 0
+first_kill_letter_key = &""
+phases = Array[ExtResource("2_phase")]([SubResource("Resource_phase1"), SubResource("Resource_phase2"), SubResource("Resource_phase3")])
+crack_capacity = 340.0
+shatter_time = 2.0
+body_height = 118.0
+hollow = false

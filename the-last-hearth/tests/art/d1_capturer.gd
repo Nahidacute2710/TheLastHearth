@@ -16,8 +16,8 @@ func _shots() -> Dictionary[String, Array]:
 		for shot: String in arg.trim_prefix("only=").split(","):
 			var parts: PackedStringArray = shot.split(".")
 			if parts[0] == "room":
-				var area: StringName = {"R": &"forest", "V": &"ruins"}.get(parts[1].left(1), &"dungeon")
-				shots[shot] = [area, int(parts[1].trim_prefix("R").trim_prefix("V").left(1)), StringName(parts[1]), "d1room"]
+				var area: StringName = {"R": &"forest", "V": &"ruins", "H": &"cellar"}.get(parts[1].left(1), &"dungeon")
+				shots[shot] = [area, int(parts[1].lstrip("RVH").left(1)), StringName(parts[1]), "d1room"]
 			elif parts[0] == "light":
 				# D2.1: light.<forest room>.<0|1 lantern lit>: with and without its creatures, for the contrast table.
 				shots[shot] = [&"forest", int(parts[1].substr(1, 1)), StringName(parts[1]), "light " + parts[2]]
@@ -367,6 +367,7 @@ const BOSSES: Dictionary[String, String] = {
 	"wisp": "ash_wisp", "burner": "hollow_burner",
 	"captain": "ruins/guard_captain", "bakers": "ruins/baker_couple", "scribe": "ruins/name_scribe",
 	"librarian": "ruins/blind_librarian", "torchbearer": "ruins/torchbearer", "celebrant": "celebrant/hollow_celebrant",
+	"breath": "cellar/the_breath",
 }
 const FOREST_HOMES: Dictionary[String, Array] = {
 	"alpha": [&"forest", 1, &"R1-10"], "snuffer": [&"forest", 2, &"R2-10"], "elder": [&"forest", 3, &"R3-10"],
@@ -374,6 +375,7 @@ const FOREST_HOMES: Dictionary[String, Array] = {
 	"root": [&"forest", 3, &"R3-10"], "wisp": [&"forest", 4, &"R4-06"], "burner": [&"forest", 1, &"R1-10"],
 	"captain": [&"ruins", 1, &"V1-12"], "bakers": [&"ruins", 2, &"V2-12"], "scribe": [&"ruins", 3, &"V3-14"],
 	"librarian": [&"ruins", 4, &"V4-12"], "torchbearer": [&"ruins", 5, &"V5-06"], "celebrant": [&"ruins", 5, &"V5-13"],
+	"breath": [&"cellar", 2, &"H2-08"],
 }
 
 

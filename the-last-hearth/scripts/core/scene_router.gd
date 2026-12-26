@@ -8,6 +8,8 @@ const DUNGEON: StringName = &"dungeon"
 const FOREST: StringName = &"forest"
 ## C6: the Vael Ruins (full build only; opens after the Ash Antler and Hearth level 7).
 const RUINS: StringName = &"ruins"
+## D4: under the inn itself (full build only; opens with Hearth level 8 and the warm wall read).
+const CELLAR: StringName = &"cellar"
 ## C1.6: debug-only arena to try weapons and skills (` key). Counts as an expedition (Warmth, skills).
 const TEST_ROOM: StringName = &"test_room"
 const FADE_DURATION: float = 0.25
@@ -17,6 +19,7 @@ const _LEVEL_PATHS: Dictionary[StringName, String] = {
 	DUNGEON: "res://scenes/dungeon/abandoned_mine.tscn",
 	FOREST: "res://scenes/dungeon/ash_forest.tscn",
 	RUINS: "res://scenes/dungeon/ruins.tscn",
+	CELLAR: "res://scenes/dungeon/hearth_cellar.tscn",
 	TEST_ROOM: "res://scenes/dungeon/test_room.tscn",
 }
 const _FADE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804, 1.0)

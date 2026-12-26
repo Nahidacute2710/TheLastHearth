@@ -1,0 +1,69 @@
+class_name BreathFigure
+extends Sprite2D
+## Somebody the Breath has eaten or fought against, showing in the dark at the heart of it (D4): the old
+## boss whose blow it borrows, or one of the regulars. A flat cold shape from their own drawing.
+
+const FRAMES: String = "res://assets/enemies/%s/enm_%s_v2_frames.tres"
+const INK: Color = Color(0.36, 0.62, 0.78)
+const FADE: float = 0.45
+## Height (px) every figure is brought to, so it fits in the hollow of the flame.
+const TALL: float = 52.0
+const FEET: Vector2 = Vector2(0, -22)
+
+var who: StringName = &""
+
+var _shown: float = 0.0
+var _goal: float = 0.0
+var _time: float = 0.0
+var _next: StringName = &""
+
+
+func _ready() -> void:
+	var tint: ShaderMaterial = ShaderMaterial.new()
+	var shader: Shader = Shader.new()
+	shader.code = "shader_type canvas_item;\nrender_mode unshaded;\nuniform vec4 ink : source_color;\nvoid fragment() {\n\tfloat light = dot(texture(TEXTURE, UV).rgb, vec3(0.3, 0.59, 0.11));\n\tCOLOR = vec4(ink.rgb * (0.35 + 1.1 * light), texture(TEXTURE, UV).a * COLOR.a);\n}\n"
+	tint.shader = shader
+	tint.set_shader_parameter(&"ink", INK)
+	material = tint
+	modulate.a = 0.0
+
+
+## The next shape, once the present one is gone. &"" = nobody.
+func show_figure(id: StringName) -> void:
+	_next = id
+	if who == &"":
+		_change()
+	elif who != id:
+		_goal = 0.0
+
+
+func _change() -> void:
+	who = _next
+	_goal = 0.0
+	if who == &"":
+		return
+	var path: String = FRAMES % [who, who]
+	var frames: SpriteFrames = load(path) as SpriteFrames if ResourceLoader.exists(path) else null
+	if frames == null:
+		who = &""
+		return
+	for action: StringName in [&"idle_down", &"idle"]:
+		if frames.has_animation(action):
+			texture = frames.get_frame_texture(action, 0)
+			break
+	if texture == null:
+		return
+	var used: Rect2i = texture.get_image().get_used_rect()
+	var size: float = TALL / maxf(used.size.y, 1.0)
+	scale = Vector2(size, size)
+	offset = Vector2(texture.get_width() * 0.5 - used.get_center().x, texture.get_height() * 0.5 - used.end.y)
+	_goal = 1.0
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_shown = move_toward(_shown, _goal, delta / FADE)
+	if _shown <= 0.0 and _goal <= 0.0 and _next != who:
+		_change()
+	modulate.a = _shown * (0.62 + 0.14 * sin(_time * 3.1))
+	position = FEET + Vector2(sin(_time * 1.7) * 1.5, 0)

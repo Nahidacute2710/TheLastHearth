@@ -78,7 +78,10 @@ static func open_talk(speaker_key: StringName) -> void:
 	if not is_waiting():
 		return
 	var talk: DialogueData = DialogueData.new()
-	for key: StringName in [StringName("ADVICE_OPEN_%d" % (GameState.day % OPENINGS + 1)), tip_key(), &"ADVICE_LEND"]:
+	# In the Cellar the talk is shouted down the stairs.
+	var below: bool = SceneRouter.current_level_id == SceneRouter.CELLAR
+	var opening: StringName = &"ADVICE_CALL_OPEN" if below else StringName("ADVICE_OPEN_%d" % (GameState.day % OPENINGS + 1))
+	for key: StringName in [opening, tip_key(), &"ADVICE_CALL_LEND" if below else &"ADVICE_LEND"]:
 		var line: DialogueLine = DialogueLine.new()
 		line.speaker_key = speaker_key
 		line.text_key = key

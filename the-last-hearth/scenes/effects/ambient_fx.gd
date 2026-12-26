@@ -5,7 +5,7 @@ extends Node2D
 ## Forest. Visual only, a fixed small number of particles; "Mới" only (hidden with "Tạm").
 ## Added by AbandonedMine / AshForest (FixedDungeon._ready). In group "ambient_fx" (tests).
 
-enum Place { MINE, FOREST, RUINS }
+enum Place { MINE, FOREST, RUINS, CELLAR }
 
 const VIEW: Vector2 = Vector2(640, 360)
 ## Far layer under the ash fog (z 3), near layer above it.
@@ -41,6 +41,9 @@ func _ready() -> void:
 			# Ash falls straight and slow, like snow: no fire makes it (LETTER_HEARTH_4).
 			_layers.append(_layer(44, Color(Vfx.ASH_LIGHT, 0.45), 1.0, Vector2(2, 9), 14.0, FAR_Z))
 			_layers.append(_layer(22, Color(Vfx.ASH_LIGHT, 0.75), 2.0, Vector2(3, 14), 10.0, Vfx.Z_FX))
+		Place.CELLAR:
+			# Dust under a floor people walk on.
+			_layers.append(_layer(22, Color(Vfx.ASH_LIGHT, 0.4), 1.0, Vector2(2, 4), 14.0, FAR_Z))
 	_apply_style()
 	EventBus.art_style_changed.connect(func(_use_new: bool) -> void: _apply_style())
 

@@ -1112,6 +1112,11 @@ func _report_stored(moved: Dictionary[ItemData, int]) -> void:
 
 
 func _on_player_died() -> void:
+	# D4: the last fight of the Cellar: she wakes at the table beside it with all she carried.
+	var level: Level = SceneRouter.get_current_level()
+	if level != null and level.has_method(&"forgives_fall") and bool(level.call(&"forgives_fall")):
+		set_warmth(maxi(get_warmth(), get_run_start_warmth()))
+		return
 	_end_run_blessings()
 	set_warmth(0)
 	apply_death_penalty()

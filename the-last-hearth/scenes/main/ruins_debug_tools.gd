@@ -1,8 +1,8 @@
 extends Node
 ## Debug-only hotkeys of the Vael Ruins (C6): Alt + a digit, so no function key is taken from the
 ## editor. Freed immediately in release builds.
-## Alt+1: open the Ruins and go to floor 1 · Alt+2: next Ruins floor (1 → 2 → 3 → 1)
-## Alt+3: floor 3 before the boss door, opened (from anywhere)
+## Alt+1: open the Ruins and go to floor 1 · Alt+2: next Ruins floor (1 → … → 5 → 1)
+## Alt+3: floor 5 before the boss door, opened (from anywhere)
 ## Alt+4 … Alt+8: townsfolk procession, Shield Guard, Drifting Lantern, Lesser Scribe, Watching
 ## Statue (beside Maren, any level) · Alt+9: light every Procession Lamp, give the Seal and keys
 ## Alt+0: count the Hollow Celebrant as defeated and give every reward of the Ruins (4 awakenings,
@@ -38,10 +38,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_go(1)
 		KEY_2:
 			var current: VaelRuins = SceneRouter.get_current_level() as VaelRuins
-			_go(current.floor_number % MineTravel.FLOOR_COUNT + 1 if current != null else 1)
+			_go(current.floor_number % MineTravel.RUINS_FLOORS + 1 if current != null else 1)
 		KEY_3:
 			RuinsScript.set("start_at_boss_gate", true)
-			_go(MineTravel.FLOOR_COUNT)
+			_go(MineTravel.RUINS_FLOORS)
 		KEY_9:
 			for lamp: Array in ProcessionLamp.ROAD:
 				GameState.world.set_flag(lamp[0])

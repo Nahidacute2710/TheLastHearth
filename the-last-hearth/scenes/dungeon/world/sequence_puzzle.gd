@@ -7,11 +7,12 @@ extends Node2D
 ## D2: COUNT plates of R2-04 carry one to four notches (the child counting lamps along the road).
 ## D3: WINDOWS, the door lamps of four homes in V2-04 (in the order the street went dark that night),
 ## and BOOKS, the four chronicles of V4-04 (in the order things happened).
+## D4: INN, the four lamps of the tavern in H1-07 (in the order Ysolde lit them every evening).
 ## Parts are built in code at `part_offsets`, each showing `part_symbols[i]`; using them in the
 ## order of `solution` (symbols) solves it for good: `flag_id` set, `reward_flag` (a key) given.
 ## A wrong part resets every part; a `trap_symbol` part also lets `trap_scene` out (×trap_count).
 
-enum Mode { LAMPS, PLATES, LANTERNS, COUNT, WINDOWS, BOOKS }
+enum Mode { LAMPS, PLATES, LANTERNS, COUNT, WINDOWS, BOOKS, INN }
 
 signal solved
 
@@ -133,7 +134,9 @@ func _draw() -> void:
 	if mode >= Mode.WINDOWS:
 		for i: int in part_offsets.size():
 			var lit_now: bool = is_solved() or _lit[i]
-			if mode == Mode.WINDOWS:
+			if mode == Mode.INN:
+				_draw_inn_lamp(part_offsets[i], part_symbols[i], lit_now)
+			elif mode == Mode.WINDOWS:
 				_draw_door_lamp(part_offsets[i], part_symbols[i], lit_now)
 			else:
 				_draw_chronicle(part_offsets[i], part_symbols[i], lit_now)
@@ -244,6 +247,39 @@ func _draw_door_lamp(at: Vector2, symbol: int, on: bool) -> void:
 			draw_circle(sign_at, 3.0, ink)
 			draw_colored_polygon(PackedVector2Array([sign_at + Vector2(-3, -1), sign_at + Vector2(-3, -5), sign_at + Vector2(0, -2)]), ink)
 			draw_colored_polygon(PackedVector2Array([sign_at + Vector2(3, -1), sign_at + Vector2(3, -5), sign_at + Vector2(0, -2)]), ink)
+
+
+## A lamp of the inn on its hook, and under it the place it hangs at upstairs: the door, the counter
+## (a mug), the stove (a flame), the stairs.
+func _draw_inn_lamp(at: Vector2, symbol: int, on: bool) -> void:
+	draw_circle(at + Vector2(0, 2), 9.0, Color(0, 0, 0, 0.35))
+	draw_rect(Rect2(at + Vector2(-2, -44), Vector2(4, 46)), Color("20141a"))
+	draw_rect(Rect2(at + Vector2(-1, -43), Vector2(2, 44)), Color("5a3626"))
+	draw_line(at + Vector2(0, -43), at + Vector2(9, -43), Color("262a36"), 2.0)
+	var lamp: Vector2 = at + Vector2(9, -34)
+	draw_rect(Rect2(lamp + Vector2(-5, -7), Vector2(10, 14)), Color("20141a"))
+	draw_rect(Rect2(lamp + Vector2(-4, -6), Vector2(8, 2)), Color("8a5a3c"))
+	draw_rect(Rect2(lamp + Vector2(-4, 4), Vector2(8, 2)), Color("8a5a3c"))
+	draw_rect(Rect2(lamp + Vector2(-3, -4), Vector2(6, 8)), Color(1.0, 0.75, 0.35) if on else Color("3a3440"))
+	if on:
+		draw_circle(lamp, 3.0, Color(1.0, 0.95, 0.75))
+		draw_circle(lamp, 17.0, Color(1.0, 0.7, 0.3, 0.17))
+	var sign_at: Vector2 = at + Vector2(0, -16)
+	draw_rect(Rect2(sign_at + Vector2(-8, -8), Vector2(16, 15)), Color("1c1622"))
+	draw_rect(Rect2(sign_at + Vector2(-7, -7), Vector2(14, 13)), Color("8a5a3c"))
+	var ink: Color = Color("f3ead2")
+	match symbol:
+		0:
+			draw_rect(Rect2(sign_at + Vector2(-3, -5), Vector2(6, 9)), ink)
+			draw_rect(Rect2(sign_at + Vector2(1, -1), Vector2(1, 2)), Color("8a5a3c"))
+		1:
+			draw_rect(Rect2(sign_at + Vector2(-4, -4), Vector2(6, 8)), ink)
+			draw_rect(Rect2(sign_at + Vector2(2, -2), Vector2(3, 4)), ink, false, 1.0)
+		2:
+			draw_colored_polygon(PackedVector2Array([sign_at + Vector2(0, -6), sign_at + Vector2(4, 1), sign_at + Vector2(2, 4), sign_at + Vector2(-2, 4), sign_at + Vector2(-4, 1)]), ink)
+		_:
+			for i: int in 4:
+				draw_rect(Rect2(sign_at + Vector2(-5 + i * 2.5, 2 - i * 2), Vector2(3, 2 + i * 2)), ink)
 
 
 ## A chronicle on its stand, shut or open; ribbons on its back are not its number.

@@ -51,6 +51,10 @@ func setup(given: Dictionary, errors: Object) -> void:
 	_input = BotInput.new(get_tree())
 	_tactics = (load("res://tests/bot/bot_mini_tactics.gd") as GDScript).new(_input, _rng, styles.get(style_name, styles[&"normal"]), style_name)
 	var kit: Array = AREAS[args["area"]]
+	if int(kit[1]) > 7:
+		GameState.unlock_area(GameState.FOREST_AREA, false)
+		GameState.unlock_area(GameState.RUINS_AREA, false)
+		GameState.world.set_flag(&"root_coal_shard")
 	while GameState.hearth_level < int(kit[1]) and GameState.kindle_hearth(true):
 		pass
 	var weapon: WeaponData = load("res://data/items/%s.tres" % args["weapon"])
@@ -76,6 +80,8 @@ func _travel() -> void:
 		"ruins":
 			GameState.unlock_area(GameState.RUINS_AREA, false)
 			MineTravel.next_ruins_floor = floor_number
+		"cellar":
+			MineTravel.next_cellar_floor = floor_number
 		_:
 			MineTravel.next_floor = floor_number
 	SceneRouter.go_to.call_deferred(AREAS[args["area"]][0], &"entrance")

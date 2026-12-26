@@ -36,7 +36,7 @@ func _ready() -> void:
 
 ## Names burning on the board now.
 func lit_count() -> int:
-	return WorkerDb.saved().size()
+	return WorkerDb.saved_count()
 
 
 static func relit_count() -> int:

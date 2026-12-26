@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_guest"
+name_key = &"ENEMY_ASH_GUEST_NAME"
+max_health = 16
+move_speed = 34.0
+detection_radius = 170.0
+lose_interest_radius = 230.0
+attack_range = 24.0
+attack_damage = 0
+hurt_stun_time = 0.2
+warmth_on_kill = 8
+hollow = true
+body_height = 38.0
+crack_capacity = 60.0
+shatter_time = 6.0
+memory_lines = Array[StringName]([&"CELLAR_CLUE_TRAVELER"])

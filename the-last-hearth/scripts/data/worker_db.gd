@@ -5,6 +5,9 @@ extends RefCounted
 const IDS: Array[StringName] = [&"harl", &"wenna", &"tam", &"ilse", &"corr", &"runa", &"osk", &"linnet",
 	&"edda", &"joss", &"pell", &"anselm"]
 
+## Kept once read: some callers ask every frame, and a file nobody holds is read from disk again.
+static var _known: Dictionary[StringName, WorkerData] = {}
+
 
 static func all() -> Array[WorkerData]:
 	var result: Array[WorkerData] = []
@@ -24,7 +27,9 @@ static func on_the_wall() -> Array[WorkerData]:
 
 
 static func get_worker(id: StringName) -> WorkerData:
-	return load("res://data/workers/%s.tres" % id) as WorkerData
+	if not _known.has(id):
+		_known[id] = load("res://data/workers/%s.tres" % id) as WorkerData
+	return _known[id]
 
 
 static func is_saved(id: StringName) -> bool:
@@ -37,6 +42,10 @@ static func saved() -> Array[WorkerData]:
 		if is_saved(id):
 			result.append(get_worker(id))
 	return result
+
+
+static func saved_count() -> int:
+	return IDS.filter(is_saved).size()
 
 
 ## Who comes to the tavern today: someone who has not said thank you yet, else one after the other.

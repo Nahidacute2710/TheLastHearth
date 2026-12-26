@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/map_panel.tscn" id="22_map_panel"]
 [ext_resource type="Script" path="res://scenes/main/forest_debug_tools.gd" id="23_forest_debug"]
 [ext_resource type="Script" path="res://scenes/main/ruins_debug_tools.gd" id="24b_ruins_debug"]
+[ext_resource type="Script" path="res://scenes/main/cellar_debug_tools.gd" id="24c_cellar_debug"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inn_panel.tscn" id="24_inn_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_altar_panel.tscn" id="25_skill_altar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/blessing_panel.tscn" id="26_blessing_panel"]
@@ -151,6 +152,9 @@ script = ExtResource("23_forest_debug")
 
 [node name="RuinsDebugTools" type="Node" parent="."]
 script = ExtResource("24b_ruins_debug")
+
+[node name="CellarDebugTools" type="Node" parent="."]
+script = ExtResource("24c_cellar_debug")
 
 [node name="PlayClock" type="Node" parent="."]
 script = ExtResource("21_clock")

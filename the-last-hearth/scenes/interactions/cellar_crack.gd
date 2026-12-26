@@ -1,7 +1,7 @@
 class_name CellarCrack
 extends Node2D
-## The door to area 4, at the foot of the tavern's cellar stairs (CELLAR_DESIGN.md). It does not open
-## yet: E only shows CellarPanel. Three states: nothing; CRACKED once the Hollow Celebrant fell (the
+## The door to area 4, at the foot of the tavern's cellar stairs (CELLAR_DESIGN.md). E shows
+## CellarPanel, which opens it once Ending.is_cellar_open(). Three states: nothing; CRACKED once the Hollow Celebrant fell (the
 ## stone splits and glows); a DOOR once Maren also read the warm wall of V5-14, the other side of it:
 ## the lamp hook and the flame-shaped lock show. The first evening after the Celebrant it wakes.
 

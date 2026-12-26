@@ -39,6 +39,10 @@ DEFAULTS = {
     # D2: the Brood Mother eats the vein and kicks on her back for as long as it takes.
     "chew": (9, True),
     "flipped": (6, True),
+    # D4: the Breath once it is only hungry; Ysolde by the fire and at the table.
+    "small": (8, True),
+    "sit": (4, True),
+    "eat": (5, True),
     # C6: Ruins mini-boss and boss moves (SpriteAnimator.art_action).
     "brace": (5, False),
     "stuck": (6, True),

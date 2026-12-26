@@ -58,6 +58,8 @@ ENEMIES = [
     lambda: person("baker_dorrin", 48, 38, 10, 11, lambda c, x, f: c.rect(x + 9, f - 34, x + 11, f, rgba(3))),
     lambda: person("baker_maeve", 48, 32, 13, 11),
     lambda: person("blind_librarian", 48, 40, 18, 11),
+    lambda: person("grey_ember", 32, 14, 12, 10),
+    lambda: person("the_breath", 64, 58, 12, 10),
     lambda: person("hollow_celebrant", 64, 52, 10, 12, lambda c, x, f: c.rect(x + 14, f - 54, x + 16, f, rgba(31))),
 ]
 

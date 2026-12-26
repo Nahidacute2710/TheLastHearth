@@ -50,6 +50,9 @@ var _unstick_dir: Vector2 = Vector2.ZERO
 var _page_seen: float = 0.0
 
 
+var _share_tap: float = 0.0
+
+
 func _init(input_ref: RefCounted, rng_ref: RandomNumberGenerator, style: Dictionary, style_name: StringName) -> void:
 	_input = input_ref
 	_rng = rng_ref
@@ -66,6 +69,9 @@ func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 	if bool(reflex.call(&"think", player, func(to: Vector2) -> void: walk(level, player, to, delta), delta)):
 		return
 	if boss.moves == null and dodge(player, boss) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
+		return
+	if boss is TheBreath and (boss as TheBreath).is_hungry():
+		_share_fire(level, player, boss as TheBreath, delta)
 		return
 	if _warm_up(level, player, boss, delta):
 		return
@@ -140,6 +146,8 @@ func loop_move(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
 		return _librarian_loop(level, player, boss as BlindLibrarian, delta)
 	elif boss is HollowCelebrant:
 		return _celebrant_loop(level, player, boss as HollowCelebrant, delta)
+	elif boss is TheBreath:
+		return _breath_loop(level, player, boss as TheBreath, delta)
 	elif boss is AshAntler:
 		return _antler_loop(level, player, boss as AshAntler, delta)
 	elif boss is BroodMother:
@@ -210,6 +218,34 @@ func _celebrant_loop(level: Node, player: Player, boss: HollowCelebrant, delta: 
 		hit(level, player, keeper, delta, boss)
 		return true
 	return false
+
+
+## D4 the Breath: into the light where a name is being called; away from its mouth while it breathes in.
+func _breath_loop(level: Node, player: Player, boss: TheBreath, delta: float) -> bool:
+	var calls: Array[Node2D] = []
+	for node: Node in player.get_tree().get_nodes_in_group(&"name_calls"):
+		if (node as NameCall).is_waiting():
+			calls.append(node as Node2D)
+	var call_light: Node2D = _nearest(player, calls)
+	if call_light != null:
+		walk(level, player, call_light.global_position, delta)
+		return true
+	if boss.get_move() == &"inhale" and boss.global_position.distance_to(player.global_position) < 130.0:
+		_input.call(&"move", player.global_position - boss.global_position)
+		return true
+	return false
+
+
+## Its last phase: go to it and share it out, piece by piece.
+func _share_fire(level: Node, player: Player, boss: TheBreath, delta: float) -> void:
+	if boss.global_position.distance_to(player.global_position) > TheBreath.SHARE_REACH - 14.0:
+		walk(level, player, boss.global_position, delta)
+		return
+	_input.call(&"stop")
+	_share_tap -= delta
+	if boss.can_be_shared() and _share_tap <= 0.0:
+		_share_tap = 0.4
+		_input.call(&"tap", &"interact")
 
 
 ## A ring of ash or fire about to pass over Maren: roll through it (style's dodge chance per ring).

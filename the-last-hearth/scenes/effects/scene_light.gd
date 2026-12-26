@@ -8,7 +8,7 @@ extends CanvasModulate
 ## (Vfx.make_unshaded), so this modulate does not darken them. A boss SceneTint takes over the
 ## modulate while it lasts (its colour already includes this ambient).
 
-enum Place { MINE, FOREST, TAVERN, RUINS }
+enum Place { MINE, FOREST, TAVERN, RUINS, CELLAR }
 
 ## [normal, brighter] ambient per place 🧪.
 const AMBIENT: Dictionary = {
@@ -17,6 +17,8 @@ const AMBIENT: Dictionary = {
 	Place.FOREST: [Color(0.64, 0.65, 0.72), Color(0.82, 0.83, 0.9)],
 	# White stone under a dead sky: a little lighter than the Mine, colder than the Forest 🧪.
 	Place.RUINS: [Color(0.68, 0.7, 0.79), Color(0.85, 0.85, 0.92)],
+	# D4: starts like the inn above; HearthCellar lowers it room by room (room_ambient) 🧪.
+	Place.CELLAR: [Color(0.82, 0.72, 0.62), Color(0.94, 0.86, 0.78)],
 	Place.TAVERN: [Color(0.86, 0.74, 0.62), Color(0.96, 0.88, 0.8)],
 }
 ## Maren's hip lantern: warm light of at least 96 px around her (owner's spec: ≥ 96 px).
@@ -25,11 +27,25 @@ const LANTERN_ENERGY: float = 0.95
 const LANTERN_OFFSET: Vector2 = Vector2(5, -10)
 const LANTERN_NAME: StringName = &"HipLantern"
 
+## How long the lantern needs to come back after something drank from it (share per second).
+const RECOVERS: float = 0.7
+
 static var current: SceneLight = null
 
 var place: Place = Place.MINE
 
+## D4: ambient of the room Maren is in, instead of the place's (alpha 0 = none).
+var room_ambient: Color = Color(0, 0, 0, 0)
+
 var _time: float = 0.0
+## Share of the lantern drunk by grey embers (0..1).
+var _drained: float = 0.0
+
+
+## D4: something drinks from Maren's lantern: it dims, and comes back by itself.
+static func drain(share: float) -> void:
+	if current != null and is_instance_valid(current):
+		current._drained = minf(current._drained + share, 0.6)
 
 
 static func refresh_current() -> void:
@@ -50,6 +66,8 @@ static func place_of(level: Node) -> Place:
 	var path: String = level.scene_file_path if level != null else ""
 	if path.contains("forest"):
 		return Place.FOREST
+	if path.contains("cellar"):
+		return Place.CELLAR
 	if path.contains("ruins"):
 		return Place.RUINS
 	if path.contains("/tavern/"):
@@ -76,10 +94,24 @@ func _process(delta: float) -> void:
 	_time += delta
 	var lantern: PointLight2D = _lantern()
 	if lantern != null and lantern.visible:
-		lantern.energy = LANTERN_ENERGY * (0.9 + 0.06 * sin(_time * 9.0) + 0.04 * sin(_time * 23.0 + 1.1))
+		_drained = maxf(_drained - RECOVERS * delta, 0.0)
+		lantern.energy = LANTERN_ENERGY * (1.0 - _drained) * (0.9 + 0.06 * sin(_time * 9.0) + 0.04 * sin(_time * 23.0 + 1.1))
+
+
+## D4: glides to the light of another room.
+func go_to_ambient(goal: Color, seconds: float = 0.8) -> void:
+	if room_ambient.a <= 0.0:
+		room_ambient = goal
+		refresh()
+		return
+	create_tween().tween_method(func(value: Color) -> void:
+		room_ambient = value
+		refresh(), room_ambient, goal, seconds)
 
 
 func ambient_color() -> Color:
+	if room_ambient.a > 0.0:
+		return room_ambient.lerp(Color(1, 1, 1), 0.45) if GameSettings.brighter_scenes else room_ambient
 	return (AMBIENT[place] as Array)[1 if GameSettings.brighter_scenes else 0]
 
 

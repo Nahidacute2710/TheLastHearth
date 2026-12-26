@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"grey_ember"
+name_key = &"ENEMY_GREY_EMBER_NAME"
+max_health = 7
+move_speed = 46.0
+detection_radius = 150.0
+lose_interest_radius = 240.0
+attack_range = 26.0
+attack_damage = 1
+attack_knockback = 120.0
+hurt_stun_time = 0.3
+warmth_on_kill = 10
+windup_sfx = &"wisp_hiss"
+body_height = 28.0

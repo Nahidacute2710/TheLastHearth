@@ -147,3 +147,11 @@ signal art_style_changed(use_new: bool)
 ## VFX batch: a very heavy hit (hammer charge 3, Ground Slam, boss slam/charge, phase change, barrel
 ## blast) asks for screen shake; `strength` 0..1. ScreenShake obeys GameSettings.shake_level.
 signal screen_shake_requested(strength: float)
+## D4: the Breath has eaten the names of these HUD slots (SkillHud: special, skill_0…, second, lunch):
+## they go grey, the buttons still work. Each comes back when somebody upstairs calls.
+signal names_eaten(slots: Array[StringName])
+signal name_returned(slot: StringName)
+## D4: piece `number` (from 1) of the great fire has left the Cellar for a cold hearth.
+signal fire_shared(number: int)
+## D4: the ending plays from its saved step on (EndingStage).
+signal ending_requested

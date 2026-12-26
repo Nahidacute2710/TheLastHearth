@@ -14,7 +14,7 @@ ITEM_CAVE_MUSHROOM_NAME,Cave Mushroom,Nấm Hang
 UI_INVENTORY_BAG,Bag (lost on death),Túi (mất khi chết)
 UI_INVENTORY_STASH,Tavern stash,Kho quán
 ITEM_THIN_SOUP_NAME,Thin Soup,Súp Loãng
-TOAST_THIN_SOUP,"Nothing left to cook. A bowl of Thin Soup is still warm on the hearth.","Không còn gì để nấu. Trên lò vẫn còn một bát Súp Loãng ấm."
+TOAST_THIN_SOUP,Nothing left to cook. A bowl of Thin Soup is still warm on the hearth.,Không còn gì để nấu. Trên lò vẫn còn một bát Súp Loãng ấm.
 ITEM_MUSHROOM_STEW_NAME,Mushroom Stew,Súp Nấm
 PROMPT_COOK_STEW,Use the stove,Nấu ăn
 TOAST_MISSING_INGREDIENTS,Need %d %s in the stash,Cần %d %s trong kho
@@ -31,7 +31,7 @@ HUD_GOLD,%d gold,%d vàng
 TOAST_STASH_FULL,The stash is full,Kho đã đầy
 MENU_ERROR_SAVE_CORRUPT,The save file could not be read. A copy was kept as .bak.,Không đọc được file lưu. Đã giữ bản sao .bak.
 MENU_ERROR_SAVE_VERSION,The save file is from an unknown version. A copy was kept as .bak.,File lưu thuộc phiên bản không rõ. Đã giữ bản sao .bak.
-MENU_SAVE_OUTDATED,"This save is from an older version of the game. Please start a New Game (a copy of the old save was kept).","Save của phiên bản cũ, hãy chơi mới (đã giữ một bản sao save cũ)."
+MENU_SAVE_OUTDATED,This save is from an older version of the game. Please start a New Game (a copy of the old save was kept).,"Save của phiên bản cũ, hãy chơi mới (đã giữ một bản sao save cũ)."
 GAME_TITLE,The Last Hearth,The Last Hearth
 MENU_CONTINUE,Continue,Tiếp tục
 MENU_NEW_GAME,New Game,Chơi mới
@@ -123,7 +123,7 @@ TOAST_HEARTH_KINDLED,The Hearth reached level %d: %s,Ngọn Lửa Gốc lên c�
 HEARTH_UNLOCK_1,A faint fire,Ngọn lửa le lói
 HEARTH_UNLOCK_2,"The stove cooks 2 dishes at once, faster; the Old Miner visits","Bếp nấu 2 món một lần, nhanh hơn; Thợ Mỏ Già ghé quán"
 HEARTH_UNLOCK_3,A second traveler comes each day; the lantern pierces the cold below Mine floor 1,Mỗi ngày có thêm một Lữ Khách; đèn xuyên được cái lạnh dưới Mỏ tầng 1
-HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits","+1 máu tối đa vĩnh viễn; Người Đưa Thư Đường Tro ghé quán"
+HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits",+1 máu tối đa vĩnh viễn; Người Đưa Thư Đường Tro ghé quán
 HEARTH_UNLOCK_5,Your dodge dashes further; ember skill Coal Bridge; the lantern pierces the cold below Mine floor 2,Né lướt xa hơn; kỹ năng Cầu Than; đèn xuyên được cái lạnh dưới Mỏ tầng 2
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
@@ -157,7 +157,7 @@ FORGE_COST_WOOD, + %d %s (have %d), + %d %s (có %d)
 FORGE_CRAFT_BUTTON,Forge,Rèn
 FORGE_NEED_WOOD,Not enough wood,Thiếu gỗ
 FORGE_CRAFTED,%s forged! It hangs on the rack now.,Đã rèn %s! Vũ khí đã treo trên giá.
-FORGE_HINT,"Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.","Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao."
+FORGE_HINT,Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.,Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao.
 FORGE_RUSTY_PICKAXE_1,+1 damage,+1 sát thương
 FORGE_RUSTY_PICKAXE_2,"Faster swings, +1 mining","Vung nhanh hơn, +1 đào quặng"
 FORGE_RUSTY_PICKAXE_3,"+1 damage, then choose one of two ways","+1 sát thương, rồi chọn một trong hai hướng"
@@ -168,9 +168,9 @@ FORGE_SMITH_HAMMER_1,"+1 damage, stronger knockback","+1 sát thương, đẩy l
 FORGE_SMITH_HAMMER_2,"+2 charged damage, charged blow knocks back further","+2 sát thương tụ lực, đòn tụ lực đẩy xa hơn"
 FORGE_SMITH_HAMMER_3,"+1 damage, wider swing, then choose one of two ways","+1 sát thương, vung rộng hơn, rồi chọn một trong hai hướng"
 ENEMY_HOLLOW_FOREMAN_NAME,The Hollow Foreman,Quản Đốc Rỗng
-BOSS_WARNING,"Heavy footsteps beyond this door. Turn back if you are not ready.","Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại."
-BOSS_FIRST_KILL,"The Hollow Foreman falls. A folded letter page slips from his coat.","Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta."
-BOSS_KILL,"The Hollow Foreman falls again. Only coal is left in the dust.","Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than."
+BOSS_WARNING,Heavy footsteps beyond this door. Turn back if you are not ready.,Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại.
+BOSS_FIRST_KILL,The Hollow Foreman falls. A folded letter page slips from his coat.,Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta.
+BOSS_KILL,The Hollow Foreman falls again. Only coal is left in the dust.,Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than.
 LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."
 ITEM_GLOW_MOSS_NAME,Glowing Moss,Rêu Phát Sáng
 ITEM_BAT_WING_SKEWER_NAME,Bat Wing Skewer,Xiên Cánh Dơi
@@ -202,12 +202,12 @@ DIALOGUE_LEAVE,Leave,Thôi
 CHAR_MAREN_NAME,Maren,Maren
 DIALOGUE_WEARY_TRAVELER_GREET,The road was long. Anything warm? A {dish} would do.,Đường dài quá. Có gì nóng không? Một bát {dish} là đủ.
 DIALOGUE_WEARY_TRAVELER_THANKS,Warm all the way down. Thank you.,Ấm tới tận bụng. Cảm ơn cô.
-DIALOGUE_WEARY_TRAVELER_MINE,"Mushrooms grow in the dark corners down there. They don't mind the ash. Maybe they're the only ones.","Nấm mọc ở mấy góc tối dưới đó. Chúng chẳng ngại tro. Có lẽ chỉ có chúng là không ngại."
+DIALOGUE_WEARY_TRAVELER_MINE,Mushrooms grow in the dark corners down there. They don't mind the ash. Maybe they're the only ones.,Nấm mọc ở mấy góc tối dưới đó. Chúng chẳng ngại tro. Có lẽ chỉ có chúng là không ngại.
 DIALOGUE_OLD_MINER_GREET,"Hm. One {dish}, if the bats were kind to you today.","Hừm. Cho một {dish}, nếu hôm nay lũ dơi chịu thua cô."
 DIALOGUE_OLD_MINER_THANKS,Tastes like the old shifts. Before the ash.,Vị như mấy ca mỏ ngày xưa. Hồi chưa có tro.
 DIALOGUE_OLD_MINER_MINE,"Ash Bats roost where the ceiling is high. Strike the flock, not the one. Few of them drop a wing whole.","Dơi Tro đậu chỗ trần cao. Đánh cả bầy, đừng đuổi một con. Hiếm con nào rơi lại nguyên cánh."
 DIALOGUE_ASH_COURIER_GREET,"Ash on the road again. {dish}, please. It clears the throat.","Tro lại phủ đường. Cho tôi {dish}, nó làm thông cổ."
-DIALOGUE_ASH_COURIER_THANKS,"You carried letters once, didn't you? You have the walk.","Cô từng đưa thư phải không? Nhìn dáng đi là biết."
+DIALOGUE_ASH_COURIER_THANKS,"You carried letters once, didn't you? You have the walk.",Cô từng đưa thư phải không? Nhìn dáng đi là biết.
 DIALOGUE_ASH_COURIER_MINE,Glow moss grows on the damp walls. Pick it before the Hollowed tread on it.,Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên.
 DIALOGUE_CUSTOMER_SPEAKER,{name} · bond {bond}/{bonds},{name} · thân thiết {bond}/{bonds}
 DIALOGUE_SERVE_OTHER,Offer {other} instead (have {other_have}),Mời {other} thay (có {other_have})
@@ -260,26 +260,26 @@ QUEST_LOG_EMPTY,No quests yet.,Chưa có nhiệm vụ.
 DIALOGUE_ASH_COURIER_QUEST_ASK,You look worried.,Anh có vẻ lo lắng.
 DIALOGUE_ASH_COURIER_QUEST_GIVE,Give back the mail bag,Trả túi thư
 QUEST_LOST_MAIL_BAG_OFFER_1,"I cut through the old mine on my way here. Something came out of the dark, and I ran. My mail bag stayed behind.","Trên đường tới đây tôi đi tắt qua mỏ cũ. Có thứ gì đó bước ra từ bóng tối, và tôi chạy. Túi thư thì ở lại."
-QUEST_LOST_MAIL_BAG_OFFER_2,"There are letters in it for people who may still be waiting. One of them is for this inn.","Trong đó có thư của những người có lẽ vẫn đang chờ. Một lá gửi cho quán này."
+QUEST_LOST_MAIL_BAG_OFFER_2,There are letters in it for people who may still be waiting. One of them is for this inn.,Trong đó có thư của những người có lẽ vẫn đang chờ. Một lá gửi cho quán này.
 QUEST_LOST_MAIL_BAG_ACCEPT,I'll find it.,Tôi sẽ tìm nó.
 QUEST_LOST_MAIL_BAG_LATER,Not now.,Để sau.
 QUEST_LOST_MAIL_BAG_OFFER_3,"Thank you. Brown leather, a red ash seal. It will be lying where I dropped it, not with the stones.","Cảm ơn cô. Túi da nâu, có dấu niêm tro đỏ. Nó vẫn nằm chỗ tôi đánh rơi, không lẫn với đá đâu."
 QUEST_LOST_MAIL_BAG_RETURN_1,"You found it. The seal is still whole. Here, for your trouble. And this one is yours.","Cô tìm được rồi. Dấu niêm vẫn còn nguyên. Đây, tiền công của cô. Còn lá này là của cô."
-QUEST_LOST_MAIL_BAG_RETURN_2,"The envelope is old. The hand is the same as in the letter by the hearth.","Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi."
+QUEST_LOST_MAIL_BAG_RETURN_2,The envelope is old. The hand is the same as in the letter by the hearth.,Phong bì đã cũ. Nét chữ giống hệt lá thư bên lò sưởi.
 LETTER_MAIL_BAG,"Maren. If this reaches you, I did not come back in time. The key does not open the inn's door. It opens what lies beneath the fire. Do not go down alone, and never while the fire is weak. — Ysolde","Maren. Nếu lá thư này tới tay cô, nghĩa là tôi đã không kịp quay lại. Chiếc chìa khóa không mở cửa quán. Nó mở thứ nằm bên dưới ngọn lửa. Đừng xuống đó một mình, và đừng bao giờ xuống khi lửa còn yếu. — Ysolde"
 QUEST_LOST_MAIL_BAG_RETURN_3,...Ysolde. I know that name. I just can't remember from where.,...Ysolde. Mình biết cái tên này. Chỉ không nhớ là từ đâu.
 SETTINGS_SHOW_HINTS,Show hints,Hiện gợi ý
 HINT_TAKE_WEAPON,Take a weapon from the rack by the wall ({interact}).,Lấy vũ khí trên giá cạnh tường ({interact}).
 HINT_GO_DOWN,The cellar ladder leads down into the mine ({interact}).,Thang tầng hầm dẫn xuống mỏ ({interact}).
-HINT_PICK_UP,"Walk over mushrooms and loot to pick them up. Strike the glowing coal veins until they break.","Đi qua nấm và đồ rơi để nhặt. Đập mạch than hồng đang sáng cho tới khi vỡ."
-HINT_RETURN,"Climb a ladder back up to keep your bag. Fall down here and the bag is lost.","Leo thang về quán để giữ túi đồ. Gục dưới này thì mất túi."
+HINT_PICK_UP,Walk over mushrooms and loot to pick them up. Strike the glowing coal veins until they break.,Đi qua nấm và đồ rơi để nhặt. Đập mạch than hồng đang sáng cho tới khi vỡ.
+HINT_RETURN,Climb a ladder back up to keep your bag. Fall down here and the bag is lost.,Leo thang về quán để giữ túi đồ. Gục dưới này thì mất túi.
 HINT_COOK,"Your finds are in the stash. Cook at the stove ({interact}), then serve the guests.","Đồ nhặt được đã vào kho. Nấu ở bếp ({interact}), rồi mời khách."
 HINT_KINDLE,You can kindle the Hearth now: use the fireplace ({interact}).,Đã đủ để nhóm Ngọn Lửa Gốc: dùng lò sưởi ({interact}).
 HINT_CHARGE,"The Smith's Hammer alone can charge: hold {attack}, let go at the level you want.","Chỉ Búa Thợ Rèn tụ lực được: giữ {attack}, thả ra ở cấp bạn muốn."
 HINT_DODGE,Press {dodge} to dash through attacks.,Bấm {dodge} để lướt né đòn.
-INTRO_1,"Three days on the Ash Road. At its end, an inn with no light in the windows.","Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn."
+INTRO_1,"Three days on the Ash Road. At its end, an inn with no light in the windows.",Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn.
 INTRO_2,"The door is not even locked. Inside, the hearth is cold, and a letter waits on the mantel.","Cửa không hề khóa. Bên trong, lò sưởi lạnh tanh, và một lá thư nằm chờ trên bệ lò."
-INTRO_3,"Someone left in a hurry. Chairs still pulled out. Ash on everything.","Có người đã đi vội. Ghế còn kéo ra. Tro phủ lên mọi thứ."
+INTRO_3,Someone left in a hurry. Chairs still pulled out. Ash on everything.,Có người đã đi vội. Ghế còn kéo ra. Tro phủ lên mọi thứ.
 LETTER_INTRO,"Maren. The inn is yours now. Light the Hearth before anything else, and keep it burning. What sleeps below stays quiet only while the fire does not.","Maren. Quán giờ là của cô. Trước mọi việc, hãy nhóm Ngọn Lửa Gốc và giữ cho nó cháy. Thứ ngủ bên dưới chỉ yên chừng nào lửa còn."
 INTRO_4,No name at the bottom. Only what to do.,Không ký tên. Chỉ dặn phải làm gì.
 INTRO_C_LIGHT,Light the Hearth.,Nhóm lửa.
@@ -334,7 +334,7 @@ ANTLER_KILL,The Ash Antler bows once more and goes. He leaves some ash wood behi
 LETTER_ANTLER,"The fire beneath the cellar was burning long before the inn was built. Someone has to sit beside it. As long as the antlers in the forest still burn, I am still down there, keeping it.","Ngọn lửa dưới tầng hầm đã cháy từ trước khi có quán. Phải có người ngồi canh bên nó. Chừng nào gạc hươu trong rừng còn cháy, nghĩa là tôi vẫn còn ở dưới đó, giữ lửa."
 ITEM_SMOKED_WOLF_STEW_NAME,Smoked Wolf Stew,Hầm Thịt Sói Hun Khói
 BUFF_HEAL_ON_KILL,heal 1 every %d kills,hồi 1 máu mỗi %d quái hạ được
-HEARTH_UNLOCK_6,"Two guest rooms upstairs: lodgers pay rent each morning and ask for breakfast; ember skill Spreading Warmth","Hai phòng trọ trên lầu: khách trọ trả tiền phòng mỗi sáng và gọi món ăn sáng; kỹ năng Hơi Ấm Lan"
+HEARTH_UNLOCK_6,Two guest rooms upstairs: lodgers pay rent each morning and ask for breakfast; ember skill Spreading Warmth,Hai phòng trọ trên lầu: khách trọ trả tiền phòng mỗi sáng và gọi món ăn sáng; kỹ năng Hơi Ấm Lan
 HEARTH_UNLOCK_7,"A third room, and warm rooms: each night a lodger burns 1 Ash Wood for more rent","Phòng thứ ba, và phòng sưởi: mỗi đêm có khách trọ đốt 1 Gỗ Tro để thu thêm tiền phòng"
 HEARTH_BLOCK_WOOD,Not enough Ash Wood in the stash,Chưa đủ Gỗ Tro trong kho
 INN_TITLE,Guest Rooms,Phòng Trọ
@@ -386,7 +386,7 @@ HEARTH_BONFIRE_WARM,Burning: +%d max health on the next expedition.,Đang cháy:
 TOAST_BONFIRE_LIT,Bonfire Night: +%d max health on the next expedition.,Đêm Lửa Lớn: +%d máu tối đa cho chuyến đi tới.
 PROMPT_FIRE_ALTAR,Choose embers at the Fire Altar,Chọn Tàn Lửa ở Bàn Thờ Lửa
 SKILL_ALTAR_TITLE,Fire Altar,Bàn Thờ Lửa
-SKILL_ALTAR_HINT,"Any ember fits any key. Each has two branches; you can hold only one of them at a time.","Tàn Lửa nào gán vào phím nào cũng được. Mỗi Tàn Lửa có hai nhánh, chỉ giữ được một."
+SKILL_ALTAR_HINT,Any ember fits any key. Each has two branches; you can hold only one of them at a time.,"Tàn Lửa nào gán vào phím nào cũng được. Mỗi Tàn Lửa có hai nhánh, chỉ giữ được một."
 SKILL_SLOT_EMPTY,(empty),(trống)
 SKILL_PUT_IN_SLOT,Put on %s,Gán vào %s
 SKILL_IN_SLOT,On %s,Đang ở %s
@@ -414,7 +414,7 @@ SKILL_FIRE_RING_DESC,A ring of fire burns around you for a moment: enemies insid
 SKILL_ROOT_TORCH,Root Torch,Đuốc Gốc
 SKILL_ROOT_TORCH_DESC,"Throw a torch of the Root Flame where you aim. It burns where it lands, scorching enemies in the fire; ash bats and wisps fear it. It clears the ash fog, lights lanterns and burns dry roots.","Ném một ngọn đuốc Lửa Gốc về chỗ ngắm. Đuốc cháy tại chỗ rơi, đốt quái trong lửa; Dơi Tro và Đốm Tro sợ lửa. Đuốc xua Sương Tro, thắp đèn lồng và đốt rễ khô."
 SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
-SKILL_WARM_SPREAD_DESC,"Leave a warm circle where you stand. Inside it you slowly heal; the Hollow in it slow down and hesitate.","Để lại một vòng hơi ấm tại chỗ đứng. Đứng trong vòng thì hồi máu dần; quái Rỗng trong vòng chậm lại và chần chừ."
+SKILL_WARM_SPREAD_DESC,Leave a warm circle where you stand. Inside it you slowly heal; the Hollow in it slow down and hesitate.,Để lại một vòng hơi ấm tại chỗ đứng. Đứng trong vòng thì hồi máu dần; quái Rỗng trong vòng chậm lại và chần chừ.
 HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí có một đòn đặc biệt riêng: {special}.
 HINT_SKILLS,Fighting fills the Warmth bar. Spend it on embers: {skill_1} / {skill_2} / {skill_3}.,Đánh nhau làm đầy thanh Hơi Ấm. Tiêu nó cho Tàn Lửa: {skill_1} / {skill_2} / {skill_3}.
 HINT_ALTAR,Choose your embers at the Fire Altar beside the hearth.,Chọn Tàn Lửa ở Bàn Thờ Lửa cạnh lò sưởi.
@@ -480,17 +480,17 @@ MINIBOSS_BROOD_MOTHER,Coal Brood Mother,Bọ Mẹ Than
 BOSS_LOOP_FURNACE,Furnace,Lò
 BOSS_LOOP_SHIFT,Shift,Ca
 BOSS_LOOP_CAVE_IN,Rocks,Đá
-FOREMAN_LINE_PHASE2,"NIGHT SHIFT! KEEP DIGGING!","CA ĐÊM! ĐÀO TIẾP!"
-FOREMAN_LINE_PHASE3,"Deeper... the coal is down there... deeper!","Sâu nữa... than ở dưới đó... sâu nữa!"
-FOREMAN_LINE_DEATH,"...we dug... what for, again?","...ta đào... để làm gì nhỉ?"
+FOREMAN_LINE_PHASE2,NIGHT SHIFT! KEEP DIGGING!,CA ĐÊM! ĐÀO TIẾP!
+FOREMAN_LINE_PHASE3,Deeper... the coal is down there... deeper!,Sâu nữa... than ở dưới đó... sâu nữa!
+FOREMAN_LINE_DEATH,"...we dug... what for, again?",...ta đào... để làm gì nhỉ?
 MEM_MINE_3,Memory Fragment: the warm stone,Mảnh Ký Ức: hòn đá ấm
 ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng
 FOREMAN_SMASH_PROMPT,SMASH THE FURNACE!,ĐẬP LÒ!
-MAREN_HINT_FURNACE,"He draws his strength from that furnace...","Hắn lấy sức từ cái lò đó…"
+MAREN_HINT_FURNACE,He draws his strength from that furnace...,Hắn lấy sức từ cái lò đó…
 MINIBOSS_ROAR,RRAAARGH!,GRÀAAO!
 VFX_PHASE,PHASE %s,PHA %s
 FOREMAN_ROAR_DIG,KEEP DIGGING!,ĐÀO TIẾP!
-TOAST_DEMO_STAIRS,"The way down ends here in the demo. Thank you for playing!","Bản demo dừng ở đây. Cảm ơn bạn đã chơi!"
+TOAST_DEMO_STAIRS,The way down ends here in the demo. Thank you for playing!,Bản demo dừng ở đây. Cảm ơn bạn đã chơi!
 BLESSING_SMOLDERING_COAL_NAME,Smoldering Coal,Than Âm Ỉ
 BLESSING_SMOLDERING_COAL_WHISPER,A coal that never quite goes out.,Hòn than chẳng bao giờ tắt hẳn.
 BLESSING_SMOLDERING_COAL_DESC,+1 max health this run.,+1 máu tối đa chuyến này.
@@ -591,15 +591,15 @@ MEM_FOREST_2,Memory Fragment: fireflies,Mảnh Ký Ức: đom đóm
 MEM_FOREST_3,Memory Fragment: the moonlit stones,Mảnh Ký Ức: những hòn đá dưới trăng
 PROMPT_CAMPFIRE,Rest at the campfire,Nghỉ bên lửa trại
 TOAST_CAMP_NONE,No campfire burns deeper in the forest yet. Light one further in.,Sâu trong rừng chưa có lửa trại nào cháy. Hãy nhóm một đống lửa ở tầng sâu hơn.
-TOAST_CAMP_LIT,The campfire catches. You can rest here from now on.,"Lửa trại bén rồi. Từ giờ có thể nghỉ ở đây."
+TOAST_CAMP_LIT,The campfire catches. You can rest here from now on.,Lửa trại bén rồi. Từ giờ có thể nghỉ ở đây.
 PROMPT_TURN_ROOT,Move the root,Xoay rễ
 PROMPT_CUT_BRANCH,Cut the branch,Chặt cành
 ALPHA_RING_PROMPT,BREAK THE RING!,PHÁ VÒNG VÂY!
-MAREN_HINT_RING,"The pack moves when he howls. Kill one before the ring closes...","Cả đàn chạy theo tiếng hú của nó. Hạ một con trước khi vòng khép lại…"
+MAREN_HINT_RING,The pack moves when he howls. Kill one before the ring closes...,Cả đàn chạy theo tiếng hú của nó. Hạ một con trước khi vòng khép lại…
 ELDER_HEART_PROMPT,STRIKE THE GLOWING HEART!,CHÉM TIM RỄ ĐANG SÁNG!
-MAREN_HINT_HEART,"Its roots all lead to that glowing knot...","Rễ của nó đều dẫn về cái nút đang sáng kia…"
+MAREN_HINT_HEART,Its roots all lead to that glowing knot...,Rễ của nó đều dẫn về cái nút đang sáng kia…
 MOTHER_CORE_PROMPT,PUT OUT THE WHITE SPARK!,DẬP ĐỐM TRẮNG!
-MAREN_HINT_CORE,"One spark burns whiter than the rest...","Có một đốm cháy trắng hơn hẳn những đốm kia…"
+MAREN_HINT_CORE,One spark burns whiter than the rest...,Có một đốm cháy trắng hơn hẳn những đốm kia…
 BOSS_LOOP_LANTERNS,Lanterns,Đèn
 BOSS_LOOP_TREES,Dead trees,Cây khô
 BOSS_LOOP_FIRE_RING,Fire ring,Vòng lửa
@@ -608,11 +608,11 @@ ANTLER_TREE_PROMPT,LURE IT INTO A DEAD TREE!,DỤ NÓ HÚC VÀO CÂY KHÔ!
 ANTLER_RING_PROMPT,ROLL THROUGH THE FIRE RING!,LĂN QUA VÒNG LỬA!
 ANTLER_LANTERN_COUNT,Lanterns lit: %d/%d,Đèn sáng: %d/%d
 MAREN_HINT_LANTERNS,"When a lamp has burned for a while, he stops and looks at it...",Đèn cháy được một lúc thì ông ấy khựng lại nhìn…
-MAREN_HINT_TREES,"Those trees are dry as tinder. If it charges into one...","Mấy cây kia khô như bùi nhùi. Nếu nó húc phải…"
+MAREN_HINT_TREES,Those trees are dry as tinder. If it charges into one...,Mấy cây kia khô như bùi nhùi. Nếu nó húc phải…
 MAREN_HINT_FIRE_RING,"The ring is thin. Roll through, or stand by a lantern...","Vòng lửa mỏng thôi. Lăn qua, hoặc đứng sát một ngọn đèn…"
-ANTLER_LINE_PHASE2,"...the forest... burns... let it burn...","…rừng… cháy… cứ để nó cháy…"
-ANTLER_LINE_PHASE3,"I guarded... I guarded the light... where is it?","Ta đã giữ… đã giữ ánh sáng… nó đâu rồi?"
-ANTLER_LINE_DEATH,"...the lantern-woman... she passed this way...","…người đàn bà cầm đèn… bà ấy đã đi qua đây…"
+ANTLER_LINE_PHASE2,...the forest... burns... let it burn...,…rừng… cháy… cứ để nó cháy…
+ANTLER_LINE_PHASE3,I guarded... I guarded the light... where is it?,Ta đã giữ… đã giữ ánh sáng… nó đâu rồi?
+ANTLER_LINE_DEATH,...the lantern-woman... she passed this way...,…người đàn bà cầm đèn… bà ấy đã đi qua đây…
 MEM_FOREST_1_BODY,"Ash on the road like snow that never melts. A hand holds mine, warm and rough. Every few steps there is a lantern on a post, and I count them out loud: one, two, three... At each one the hand squeezes mine, as if it is counting with me. — Whose hand was it?","Tro phủ đường như tuyết không bao giờ tan. Một bàn tay nắm tay mình, ấm và chai sạn. Cứ vài bước lại có một ngọn đèn trên cột, và mình đếm thành tiếng: một, hai, ba… Mỗi lần như thế bàn tay lại siết nhẹ, như đang cùng đếm với mình. — Bàn tay đó là của ai?"
 MEM_FOREST_2_BODY,"Night in the forest, and still not dark. Little lights drift between the trees and I try to catch one. ""Leave them be,"" the voice above me laughs. ""They are only looking for the way home, same as us."" I open my hands. The light settles on the lantern we carry and stays there. — Who did I walk this road with?","Đêm trong rừng mà vẫn không tối. Những đốm sáng nhỏ trôi giữa các thân cây, mình cố bắt một con. ""Để chúng yên,"" giọng nói phía trên bật cười. ""Chúng chỉ đang tìm đường về nhà, như mình thôi."" Mình mở tay ra. Đốm sáng đậu lên ngọn đèn chúng mình mang theo và ở yên đó. — Mình đã đi con đường này cùng ai?"
 MEM_FOREST_3_BODY,"A clearing full of moonlight. A great stag stands in it, and its antlers shine like a lantern nobody needs to light. I hide behind a coat. The hand lets go of mine, walks up to the stag and speaks to it softly, like to an old friend. The stag bows its head. I don't remember what was said. I remember it let us pass. — Why did it know her?","Một khoảng trống đầy ánh trăng. Một con hươu lớn đứng đó, gạc nó sáng như ngọn đèn chẳng cần ai thắp. Mình nấp sau một vạt áo. Bàn tay buông tay mình, bước tới, nói khẽ với con hươu như với một người quen cũ. Con hươu cúi đầu. Mình không nhớ họ đã nói gì. Mình chỉ nhớ nó đã cho chúng mình đi qua. — Sao nó lại nhận ra người ấy?"
@@ -738,28 +738,28 @@ ENEMY_SHIELD_GUARD_NAME,Shield Guard,Lính Gác Khiên
 ENEMY_DRIFT_LANTERN_NAME,Drifting Lantern,Đèn Rước Bay
 ENEMY_LESSER_SCRIBE_NAME,Lesser Scribe,Kẻ Chép Nhỏ
 ENEMY_WATCHING_STATUE_NAME,Watching Statue,Tượng Canh
-MAREN_HINT_STATUE,"It only moves when I'm not looking...","Nó chỉ đi khi mình không nhìn…"
-MAREN_HINT_SHIELD,"Nothing gets through from the front. He turns slowly, though...","Đánh trước mặt không ăn thua. Nhưng hắn quay chậm lắm…"
+MAREN_HINT_STATUE,It only moves when I'm not looking...,Nó chỉ đi khi mình không nhìn…
+MAREN_HINT_SHIELD,"Nothing gets through from the front. He turns slowly, though...",Đánh trước mặt không ăn thua. Nhưng hắn quay chậm lắm…
 CAPTAIN_STUCK_PROMPT,THE SHIELD IS STUCK!,KHIÊN KẸT RỒI!
 SCRIBE_BOOK_PROMPT,THE BOOK!,CUỐN SỔ!
 TORCH_POLE_PROMPT,KNOCK IT OVER!,XÔ ĐỔ CỘT ĐUỐC!
 MAREN_HINT_CAPTAIN,"That is a whole gate he is carrying. If I turn his blow aside, it swings open...",Ông ấy vác cả một cánh cổng. Gạt được đòn của ông ấy thì cổng sẽ mở toang…
 MAREN_HINT_SCRIBE,He needs that book to finish the word. Hit the book!,Ông ấy cần cuốn sổ để đọc hết chữ. Đánh vào cuốn sổ!
-MAREN_HINT_SHADOW,"Three of him... but only one casts a shadow.","Ba tên giống nhau… nhưng chỉ một tên có bóng."
+MAREN_HINT_SHADOW,Three of him... but only one casts a shadow.,Ba tên giống nhau… nhưng chỉ một tên có bóng.
 MAREN_HINT_TORCH,"He burns the floor, never his own hands. He is keeping that torch away from something.",Ông ấy đốt mặt sàn mà không để lửa chạm tay. Ông ấy đang giữ ngọn đuốc tránh xa thứ gì đó.
 ENEMY_HOLLOW_CELEBRANT_NAME,The Hollow Celebrant,Chủ Lễ Rỗng
 ENEMY_HOLLOW_KEEPER_NAME,Hollow Hearthkeeper,Người Giữ Lửa Rỗng
-CELEBRANT_LINE_PHASE2,"""All fires... go out. All names... with them.""","“Lửa nào… cũng tắt. Tên nào… cũng theo.”"
-CELEBRANT_LINE_PHASE3,"""I lit it. I am still lit.""","“Ta đã thắp nó. Ta vẫn còn đang cháy.”"
-CELEBRANT_LINE_DEATH,"""Did it... keep them warm?""","“Nó có… sưởi ấm được họ không?”"
+CELEBRANT_LINE_PHASE2,"""All fires... go out. All names... with them.""",“Lửa nào… cũng tắt. Tên nào… cũng theo.”
+CELEBRANT_LINE_PHASE3,"""I lit it. I am still lit.""",“Ta đã thắp nó. Ta vẫn còn đang cháy.”
+CELEBRANT_LINE_DEATH,"""Did it... keep them warm?""",“Nó có… sưởi ấm được họ không?”
 CELEBRANT_FIRST_KILL,"The flame goes out. Behind him, a road leads down, and it is warm.","Ngọn lửa tắt. Sau lưng ông có một con đường dẫn xuống, và nó ấm."
 CELEBRANT_KILL,"The Celebrant rests, until the ash remembers him again.","Chủ Lễ nằm yên, cho tới khi tro lại nhớ ra ông."
 CELEBRANT_RITE_PROMPT,INTERRUPT HIS READING!,NGẮT LỜI LỄ!
 CELEBRANT_NAMES_PROMPT,STRIKE THE PILLARS IN ORDER!,ĐÁNH CỘT ĐÚNG THỨ TỰ!
 CELEBRANT_DEVOUR_PROMPT,ROLL THROUGH THE FIRE!,LĂN QUA VÒNG LỬA!
 CELEBRANT_OBLIVION_PROMPT,ROLL THROUGH THE ASH!,LĂN QUA SÓNG TRO!
-MAREN_HINT_RITE,"Six of them still hold the fire for him. If they let go, he has less to hide behind.","Sáu người vẫn giữ lửa cho ông ta. Họ buông tay thì ông ta hết chỗ nấp."
-MAREN_HINT_ASH,"The ash makes me forget. By a flame somebody gave back, I remember.","Tro làm mình quên. Đứng cạnh ngọn lửa có người trả lại thì mình nhớ."
+MAREN_HINT_RITE,"Six of them still hold the fire for him. If they let go, he has less to hide behind.",Sáu người vẫn giữ lửa cho ông ta. Họ buông tay thì ông ta hết chỗ nấp.
+MAREN_HINT_ASH,"The ash makes me forget. By a flame somebody gave back, I remember.",Tro làm mình quên. Đứng cạnh ngọn lửa có người trả lại thì mình nhớ.
 MAREN_HINT_NAMES,"That counting rhyme... coal, leaf, sap, flame. I have to call them back in the order he reads.","Bài đồng dao… than, lá, nhựa, lửa. Mình phải gọi lại theo đúng thứ tự ông ta đọc."
 TOAST_GATE_NEED_SEAL,A flame inside a circle is carved into the door. It wants a seal of the same shape.,Trên cửa khắc ngọn lửa trong vòng tròn. Nó cần một chiếc ấn cùng hình.
 TOAST_CART_TOO_HEAVY,"The chain holds, but the cart is too heavy to drag.","Xích móc được rồi, nhưng xe nặng quá, kéo không nổi."
@@ -802,7 +802,7 @@ CELLAR_TITLE,Under the cellar stairs,Dưới chân cầu thang hầm
 CELLAR_BODY,"The stone at the foot of the stairs has split, and the crack glows orange. Warm air comes up. Far below, a fire is burning. A small one.
 ""It was here all along. Under the inn.""","Phiến đá dưới chân cầu thang đã nứt, vết nứt sáng màu cam. Hơi ấm bốc lên. Dưới rất sâu có tiếng lửa cháy. Một ngọn nhỏ thôi.
 ""Nó vẫn ở đây suốt. Ngay dưới quán."""
-CELLAR_CLOSED,The way down is not open yet. To be continued in the next part of the story.,Đường xuống chưa mở. Câu chuyện sẽ tiếp tục ở phần sau.
+CELLAR_CLOSED,The stone will not move yet.,Phiến đá chưa chịu nhúc nhích.
 SKILL_CALLING,Calling,Tiếng Gọi
 SKILL_CALLING_DESC,"Call out as the overseers did at roll call. Attacks nearby break off and the Hollow hesitate, listening.","Hô lên như lúc điểm danh. Đòn đánh quanh đó bị ngắt, quái Rỗng chần chừ như đang lắng nghe."
 SKILL_CALLING_A,By Name,Gọi Đích Danh
@@ -1394,3 +1394,96 @@ ADVICE_NAME_SCRIBE,He writes down what you hold. So hold something else.,Hắn c
 ADVICE_BLIND_LIBRARIAN,She can't see you. Stand still and strike a bell on the far side.,"Bà ấy không thấy cô. Đứng yên, rồi gõ cái chuông ở phía bên kia."
 ADVICE_TORCHBEARER,His own fire tells you where not to stand. Everything else on that floor is yours.,Lửa của ông ấy chỉ cho cô chỗ không nên đứng. Phần sàn còn lại là của cô.
 ADVICE_HOLLOW_CELEBRANT,"Never mind him. Call his keepers back one by one, their little fires will keep you warm.","Kệ ông ta. Gọi từng người giữ lửa về, đốm lửa của họ sẽ sưởi cho cô."
+PROMPT_GIVE_DISH,Offer their dish,Đưa món họ thích
+PROMPT_LISTEN,Listen,Lắng nghe
+PROMPT_SIT,Sit down,Ngồi xuống
+PROMPT_SHARE_FIRE,Share the fire,Chia lửa
+PROMPT_LEAVE_CELLAR,Climb back to the inn,Lên lại quán
+TOAST_GUEST_NO_DISH,No %s in the lunch box or on the shelf upstairs.,Không có %s trong hộp cơm hay trong kho quán.
+TOAST_GUEST_DISH,Given: %s,Đã đưa: %s
+TOAST_GUEST_LAMP,They remembered one of the lamps,Người ấy nhớ ra một ngọn đèn
+TOAST_ECHO_NONE,"Murmurs from upstairs, too few to warm you. The more people come home, the clearer they get.","Trên quán có tiếng rì rầm, còn thưa quá để sưởi ấm. Càng đông người về, tiếng càng rõ."
+TOAST_ECHO_QUIET,Quiet upstairs. They have gone to bed.,Trên quán im rồi. Mọi người đã đi ngủ.
+TOAST_TABLE_REST,"Rested. If the dark wins, you wake at this table.","Đã nghỉ. Nếu gục ngã phía trước, Maren sẽ tỉnh dậy ở bàn này."
+CELLAR_ASK_TRAVELER,Is it still far to home?,Đường về nhà còn xa không?
+CELLAR_ASK_MINER,Is the shift over yet?,Hết ca chưa?
+CELLAR_ASK_HUNTER,Did anyone see it come back?,Có ai thấy nó quay lại không?
+CELLAR_ASK_COURIER,Any letter for me?,Có thư cho tôi không?
+CELLAR_CLUE_TRAVELER,She lit the door first. So we could see where to go.,Bà ấy thắp đèn cửa trước tiên. Để chúng tôi thấy đường mà tới.
+CELLAR_CLUE_MINER,"After the door, the counter. ""Now I can see who came,"" she said.","Xong cửa thì tới quầy. Bà bảo: ""Giờ tôi mới thấy ai đến."""
+CELLAR_CLUE_HUNTER,The stove came third. By then the soup was hot.,Đèn bếp là ngọn thứ ba. Lúc đó súp vừa nóng.
+CELLAR_CLUE_COURIER,"The stairs, last of all. She always looked down before she lit it.","Cầu thang, sau cùng. Lần nào bà cũng nhìn xuống dưới một lúc rồi mới thắp."
+CELLAR_READ_COATS,"Two coat hooks, one high, one very low. The low one is worn shiny. ""I could reach it without standing on my toes.""","Hai cái móc áo, một cao, một thấp tịt. Cái thấp mòn bóng. ""Mình với tới được mà không cần kiễng chân."""
+CELLAR_READ_RECIPE,"Chalk on the brick: ""Mushroom stew. Salt last. Let her stir, even if it spills.""","Phấn trắng trên gạch: ""Súp nấm. Muối cho sau cùng. Để nó tự khuấy, đổ ra cũng được."""
+CELLAR_READ_MARKS,"Notches in the wood, one for each birthday. Beside every notch, a name in small letters: Maren. The last is dated the day the ash first fell. Above it, someone kept the space clear.","Những vạch khắc trên gỗ, mỗi sinh nhật một vạch. Cạnh vạch nào cũng có một cái tên viết nhỏ: Maren. Vạch cuối ghi ngày tro rơi lần đầu. Phía trên, có người vẫn chừa chỗ trống."
+CELLAR_READ_LAMPS,"Four lamps, one for each part of the inn. Lit every evening, always in the same order. The guests would know it.","Bốn ngọn đèn, mỗi ngọn một góc quán. Tối nào cũng thắp, lúc nào cũng theo một thứ tự. Khách quen hẳn còn nhớ."
+CELLAR_READ_BOLT,Three layers of oak. The bolt is on the far side. She did not lock something in down here. She locked herself in with it.,Ba lớp gỗ sồi. Then cài ở phía bên kia. Bà không nhốt thứ gì dưới này. Bà tự nhốt mình cùng với nó.
+CELLAR_READ_STRIPS,"Strips of paper with names, blown all the way from Vael. Every one of them is pointing the same way: down, towards the inn.","Những dải giấy ghi tên, bay từ tận Vael tới. Dải nào cũng chỉ về một hướng: xuống dưới, về phía quán."
+CELLAR_READ_BOWL,"A hearth bowl, cold. Something small and grey keeps circling it.",Một chậu lửa đã nguội. Có thứ gì nhỏ và xám cứ lượn quanh.
+CELLAR_READ_BOWL_LIT,It burns again. All it wanted was somewhere to land.,Nó lại cháy. Đốm lửa ấy chỉ cần một chỗ để đậu.
+CELLAR_READ_TABLE,"Laid for two. Two bowls, two spoons, a candle nobody lit. One chair has a cushion on it, so that a child could reach.","Bàn dọn cho hai người. Hai cái bát, hai cái thìa, một cây nến chưa ai thắp. Một chiếc ghế có kê thêm đệm, vừa cho một đứa trẻ với tới bàn."
+CELLAR_LAMP_DOOR,Door,Cửa
+CELLAR_LAMP_COUNTER,Counter,Quầy
+CELLAR_LAMP_STOVE,Stove,Bếp
+CELLAR_LAMP_STAIRS,Stairs,Cầu thang
+CELLAR_LAMPS_NOTE,"""Four lamps every evening. If I forget the order, ask the guests."" — Y.","""Mỗi tối bốn ngọn đèn. Nếu tôi quên thứ tự thì cứ hỏi khách."" — Y."
+DOC_CELLAR_DRAFTS,Drafts of Every Letter,Bản Nháp Của Mọi Lá Thư
+DOC_CELLAR_DRAFTS_BODY,"A stack of drafts. The first ones begin ""My dear"", crossed out. Then ""Little one"", crossed out. Then only: ""Maren.""
+In the margin: ""Write it as to a stranger. What the ash can read, it can take. If it learns what she is to me, it will know where to look.""
+At the bottom of the last page, not crossed out: ""She will think I am cold. Better cold than found.""
+— Y.","Một xấp bản nháp. Mấy tờ đầu mở bằng ""Con yêu của"", gạch đi. Rồi ""Bé con"", gạch đi. Rồi chỉ còn: ""Maren.""
+Bên lề: ""Viết như viết cho người lạ. Thứ gì tro đọc được thì tro lấy được. Nó mà biết con bé là gì của mình, nó sẽ biết phải tìm ở đâu.""
+Cuối tờ sau cùng, không bị gạch: ""Con bé sẽ nghĩ mình lạnh lùng. Thà lạnh lùng còn hơn bị tìm thấy.""
+— Y."
+ECHO_HARL,"Morning shift, all present. One seat still empty, boss. Yours.","Ca Sáng, đủ mặt. Còn trống một ghế thôi, cô chủ. Ghế của cô."
+ECHO_WENNA,"La, la... no, wait, I have it! Listen, I have the second verse!","La, la... khoan, nhớ ra rồi! Nghe này, tôi nhớ khúc hai rồi!"
+ECHO_TAM,Is Maren back yet? Ha! Got it right first time!,Maren về chưa? Ha! Lần này gọi đúng ngay nhé!
+ECHO_ILSE,Forty-two steps from the door to the counter. Nobody has moved it. Come and check.,Bốn mươi hai bước từ cửa tới quầy. Chưa ai dời đi đâu. Lên mà đếm lại.
+ECHO_CORR,"Somebody put a log on. No, a big one. She's down there in the cold.","Ai bỏ thêm khúc củi đi. Không, khúc to ấy. Cô ấy đang ở dưới lạnh."
+ECHO_RUNA,I left the door open a crack. For the trees. And for you.,Tôi để hé cửa. Cho nghe tiếng cây. Và cho cô về.
+ECHO_OSK,Third stair is loose. I'll have it fixed before you come up.,Bậc thứ ba long rồi. Cô lên tới là tôi sửa xong.
+ECHO_LINNET,"I drew the way down! It's just a line. But it goes up again, too.",Em vẽ đường xuống hầm rồi! Có mỗi một nét. Nhưng nét đó cũng đi lên được mà.
+ECHO_EDDA,"I put a lamp at the head of the stairs, dear. It won't go out tonight.","Tôi treo một ngọn đèn ở đầu cầu thang rồi, cô bé. Đêm nay nó không tắt đâu."
+ECHO_JOSS,"One bell. All quiet. You go on, miss, I have the door.","Một hồi chuông. Bình yên. Cô cứ đi tiếp, cửa có tôi canh."
+ECHO_PELL,I wrote your name on the wall. Not to give to anything. Just so it's there.,Em viết tên cô lên tường rồi. Không đưa cho ai hết. Chỉ để nó ở đó thôi.
+ECHO_ANSELM,It is afraid of being the only one. We never asked it. Remember that.,Nó sợ phải cháy một mình. Chúng tôi chưa từng hỏi nó. Cô nhớ điều đó nhé.
+CALL_HARL,Bren! Bren Harrow! He sharpened everyone's pick but his own!,"Bren! Bren Harrow! Cuốc của ai anh ấy cũng mài, trừ cuốc mình!"
+CALL_WENNA,Oda! She sang the low part!,Oda! Bà ấy hát bè trầm!
+CALL_TAM,Little Jory! I never once got his name wrong!,Jory Nhỏ! Tên cậu ấy tôi chưa gọi sai bao giờ!
+CALL_ILSE,Marek. Eleven steps between his props. Always eleven.,Marek. Cột anh ấy chống cách nhau mười một bước. Lúc nào cũng mười một.
+CALL_CORR,Aldous Grane. That was the foreman's name. Somebody ought to say it.,Aldous Grane. Quản đốc tên như thế. Phải có người gọi chứ.
+CALL_RUNA,Ashfoot! She ran at the head of my pack!,Chân Tro! Nó chạy đầu bầy của tôi!
+CALL_OSK,Berta Lorne. Laid the first stone on that road.,Berta Lorne. Người đặt hòn đá đầu tiên trên con đường đó.
+CALL_LINNET,Pim! He held the other end of the string when I measured!,Pim! Em đo đường thì bạn ấy cầm đầu dây bên kia!
+CALL_EDDA,Old Tobin. He trimmed the wicks before me.,Cụ Tobin. Người tỉa bấc đèn trước tôi.
+CALL_JOSS,"Number nine, the Vell family. Hugh, Sanna, and the baby, Kit!","Nhà số chín, nhà Vell. Hugh, Sanna, và thằng bé Kit!"
+CALL_PELL,Page one! Adeline Marsh! Page two! Bertram Oake! I kept them all!,Trang một! Adeline Marsh! Trang hai! Bertram Oake! Em giữ đủ hết!
+CALL_ANSELM,Lucan Hale. He lit it with me. He only wanted his children warm.,Lucan Hale. Người đã thắp nó cùng tôi. Anh ấy chỉ muốn các con mình ấm.
+CALL_TRAVELER,Someone fed me when I had no name. Maren! That's what hers is!,"Lúc tôi quên cả tên, có người cho tôi ăn. Maren! Cô ấy tên thế!"
+CALL_MINER,Six men in my gang. Pieter! Olle! Hob! I still have the half of them!,Tổ tôi có sáu người. Pieter! Olle! Hob! Tôi còn nhớ được một nửa!
+CALL_COURIER,Letter for Ysolde! I never found the door. Is this the door?,Thư cho Ysolde! Tôi tìm mãi không ra cửa. Có phải cửa này không?
+CALL_HUNTER,"Brindle! Best dog there ever was. Come here, girl!",Vện! Con chó giỏi nhất đời tôi. Lại đây nào!
+CALL_YSOLDE,...Maren.,...Maren.
+ENEMY_ASH_GUEST_NAME,Ash of a Guest,Bản Tro Của Khách
+ENEMY_GREY_EMBER_NAME,Grey Ember,Đốm Xám
+ENEMY_THE_BREATH_NAME,The Breath,Hơi Thở
+MAREN_CELLAR_ARRIVAL,"""I know these stairs. My feet know them.""","""Cầu thang này mình biết. Chân mình còn nhớ."""
+MAREN_BREATH_FOREMAN,"""That's the Foreman's shovel. I know that swing.""","""Nhát xẻng của Quản Đốc. Cú này mình biết rồi."""
+MAREN_BREATH_ANTLER,"""The Antler. It drops its head before it runs.""","""Lão Gạc. Nó cúi đầu rồi mới lao."""
+MAREN_BREATH_CELEBRANT,"""The Celebrant's names. Keep moving.""","""Những cái tên của Chủ Lễ. Đừng đứng yên."""
+MAREN_BREATH_CALLS,"""They're calling from upstairs. Stand where the voice falls.""","""Trên quán đang gọi xuống. Đứng vào chỗ tiếng gọi rơi tới."""
+BREATH_LINE_PHASE2,It is breathing in the names.,Nó đang hít vào những cái tên.
+BOSS_LOOP_MEMORY,It remembers,Nó nhớ lại
+BOSS_LOOP_CALL,A name from upstairs,Một cái tên từ trên quán
+BOSS_LOOP_SHARE,Share the fire (E),Chia lửa (E)
+ADVICE_THE_BREATH,"It only has what the others had. You have beaten all of them once. And when we call, stand under the voice.",Nó chỉ có chiêu của mấy kẻ trước. Kẻ nào cô cũng thắng một lần rồi. Còn khi chúng tôi gọi thì đứng ngay dưới tiếng gọi.
+ADVICE_GREY_EMBER,The little grey ones go for your lamp. Stand behind a cold bowl and let them miss.,"Mấy đốm xám nhắm vào ngọn đèn của cô. Đứng sau chậu lửa nguội, để chúng lao trượt vào đó."
+ADVICE_ASH_GUEST,"Don't hit the ash ones. They want their dinner, same as upstairs.","Đừng đánh mấy người tro. Họ muốn ăn tối thôi, y như khách trên này."
+ADVICE_CALL_OPEN,(From the top of the stairs) Maren! You hear me? Good. Listen.,(Từ đầu cầu thang) Maren! Nghe thấy không? Tốt. Nghe này.
+ADVICE_CALL_LEND,I'm sending my rope down. Tie it on. Everybody does.,Tôi thả dây xuống đây. Buộc vào đi. Ai xuống cũng buộc.
+CELLAR_NEED_HEARTH,"It listens to the fire upstairs, and the fire is too small. Hearth level 8 (now %d).","Nó nghe theo ngọn lửa trên quán, mà lửa còn nhỏ quá. Cần Ngọn Lửa cấp 8 (đang là %d)."
+CELLAR_NEED_WALL,"The other side of this door is somewhere in Vael: a warm wall, near the end of the last street.","Mặt bên kia của cánh cửa này nằm đâu đó ở Vael: một vách tường ấm, gần cuối con đường cuối cùng."
+CELLAR_OPEN,The Foreman's key fits the lock shaped like a flame. The stone swings up without a sound.,"Chìa của Quản Đốc vừa khít ổ khóa hình ngọn lửa. Phiến đá nhấc lên, không một tiếng động."
+CELLAR_GO_DOWN,Go down,Đi xuống
+CELLAR_GO_TABLE,Straight to the table,Xuống thẳng chỗ bàn ăn
+CELLAR_BODY_AFTER,A door like any other. It smells of old wood and soup down there. The fire at the bottom is just the size of one hearth.,Một cánh cửa như mọi cánh cửa. Dưới đó có mùi gỗ cũ và mùi súp. Ngọn lửa dưới đáy giờ chỉ bằng một cái bếp.

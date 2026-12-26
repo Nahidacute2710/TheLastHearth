@@ -34,6 +34,8 @@ const SPECIAL_COLOR: Color = Color(0.85, 0.85, 0.8)
 const FROZEN_COLOR: Color = Color(0.55, 0.75, 1.0)
 ## C6.4: ash over a slot that is about to be forgotten / is forgotten.
 const ASH_COLOR: Color = Color(0.62, 0.64, 0.68)
+## D4: how long a slot shines after its name was called back.
+const CALLED_TIME: float = 1.2
 const ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 
 var warmth: int = 0
@@ -52,6 +54,10 @@ var _frozen_left: float = 0.0
 ## C6.4: slot -> seconds of notice left before it is forgotten / seconds it stays forgotten.
 var _fading: Dictionary[int, float] = {}
 var _forgotten: Dictionary[int, float] = {}
+## D4: slots whose names the Breath ate (only the picture: the buttons still work), and the glow of
+## the ones just called back (seconds left).
+var _eaten: Array[StringName] = []
+var _called: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
@@ -70,6 +76,13 @@ func _ready() -> void:
 	EventBus.skill_slot_forgotten.connect(func(slot: int, seconds: float) -> void:
 		_fading[slot] = 0.0
 		_forgotten[slot] = seconds
+		queue_redraw())
+	EventBus.names_eaten.connect(func(slots: Array[StringName]) -> void:
+		_eaten = slots.duplicate()
+		queue_redraw())
+	EventBus.name_returned.connect(func(slot: StringName) -> void:
+		_eaten.erase(slot)
+		_called[slot] = CALLED_TIME
 		queue_redraw())
 	EventBus.weapon_equipped.connect(func(_weapon: WeaponData) -> void: queue_redraw())
 	EventBus.lunchbox_changed.connect(queue_redraw)
@@ -90,6 +103,11 @@ func _process(delta: float) -> void:
 			if float(left[slot]) > 0.0:
 				left[slot] = maxf(float(left[slot]) - delta, 0.0)
 				busy = true
+	for slot: StringName in _called.keys():
+		_called[slot] -= delta
+		if _called[slot] <= 0.0:
+			_called.erase(slot)
+		busy = true
 	if _frozen_left > 0.0:
 		_frozen_left = maxf(_frozen_left - delta, 0.0)
 		busy = true
@@ -146,6 +164,23 @@ func _poll_special() -> bool:
 	return changed
 
 
+## D4: slots shown grey because their names were eaten (tests).
+func get_eaten_slots() -> Array[StringName]:
+	return _eaten
+
+
+## Ash over a slot whose name was eaten: the shape shows through, nothing else does.
+func _draw_name_state(rect: Rect2, slot: StringName) -> void:
+	if _eaten.has(slot):
+		draw_rect(rect.grow(1.0), Color(0.42, 0.44, 0.48, 0.86))
+		for i: int in 11:
+			draw_rect(Rect2(rect.position + Vector2((i * 7) % 18, (i * 5) % 17), Vector2(2, 2)), ASH_COLOR)
+	elif _called.has(slot):
+		var share: float = _called[slot] / CALLED_TIME
+		draw_rect(rect.grow(2.0 + 5.0 * (1.0 - share)), Color(1.0, 0.85, 0.4, share), false, 2.0)
+		draw_rect(rect, Color(1.0, 0.9, 0.6, 0.5 * share))
+
+
 func _on_warmth_changed(value: int, maximum: int) -> void:
 	warmth = value
 	warmth_max = maxi(maximum, 1)
@@ -158,6 +193,8 @@ func _on_level_changed(level_id: StringName) -> void:
 	_flash_left.clear()
 	_fading.clear()
 	_forgotten.clear()
+	_eaten.clear()
+	_called.clear()
 	queue_redraw()
 
 
@@ -187,17 +224,25 @@ func _draw() -> void:
 	var index: int = 0
 	if _has_special:
 		_draw_special(SLOTS_ORIGIN)
+		_draw_name_state(Rect2(SLOTS_ORIGIN, Vector2(SLOT_SIZE, SLOT_SIZE)), &"special")
 		index += 1
 	for slot: int in ACTIONS.size():
 		var skill: SkillData = GameState.skills.get_equipped(slot)
 		if skill != null:
 			_draw_slot(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), slot, skill)
+			_draw_name_state(_slot_rect(index), StringName("skill_%d" % slot))
 			index += 1
 	if GameState.second_weapon != null:
 		_draw_item_slot(index, WeaponBranchLook.icon(GameState.second_weapon), &"swap_weapon", "")
+		_draw_name_state(_slot_rect(index), &"second")
 		index += 1
 	if not GameState.lunchbox.is_empty():
 		_draw_item_slot(index, GameState.lunchbox[0].icon, &"lunch", "×%d" % GameState.lunchbox.size())
+		_draw_name_state(_slot_rect(index), &"lunch")
+
+
+func _slot_rect(index: int) -> Rect2:
+	return Rect2(SLOTS_ORIGIN + Vector2(index * (SLOT_SIZE + SLOT_GAP), 0.0), Vector2(SLOT_SIZE, SLOT_SIZE))
 
 
 ## D1: the weapon on her back and the lunch box, after the skills.
