@@ -20,6 +20,8 @@ const HINTS: Dictionary[StringName, StringName] = {
 	&"hollow_foreman": &"MAREN_BREATH_FOREMAN", &"ash_antler": &"MAREN_BREATH_ANTLER", &"hollow_celebrant": &"MAREN_BREATH_CELEBRANT"}
 const CALL_COLOR: Color = Color(1.0, 0.88, 0.62)
 const PROMPT_COLOR: Color = Color(1.0, 0.85, 0.35)
+## Ash grey in the light of the room, not white.
+const BODY_DIM: Color = Color(0.56, 0.6, 0.68)
 const RUN_SPEED: float = 300.0
 const RUN_TIME: float = 0.62
 const INHALE_REACH: float = 175.0
@@ -74,7 +76,7 @@ func _ready() -> void:
 	_figure = BreathFigure.new()
 	_figure.name = "Figure"
 	add_child(_figure)
-	LightPool.attach(self, Vector2(0, -20), 150.0, Color("9fb4c8"), 0.55)
+	LightPool.attach(self, Vector2(0, -20), 150.0, Color("9fb4c8"), 0.32)
 
 
 func _make_moves() -> Array[EnemyMove]:
@@ -551,3 +553,4 @@ func _update_tint() -> void:
 	super._update_tint()
 	if _sprite.modulate == PHASE2_COLOR:
 		_sprite.modulate = Color.WHITE
+	EnemyRim.body_of(self).self_modulate = BODY_DIM

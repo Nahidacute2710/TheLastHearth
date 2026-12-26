@@ -109,7 +109,7 @@ F2 = {
         rough=1, props=[("bowl", (19, 10), {}), ("echo", (30, 10), {})], lights=[(13, 8, EMBER, 60), (31, 8, WARM, 60)], decor=[("roots", 24, 6)]),
     "H2-07": room((1, 1), "Bàn ăn cho hai người", STORY, [rect(9, 6, 30, 16)], "planks", ("table_for_two", 16, 9, 8, 3), [],
         "Hai cái bát, hai cái thìa, một ghế đã mòn. Bà dọn bàn cho hai người mỗi tối, mười mấy năm.",
-        props=[("table", (20, 13), {})], lights=[(20, 10, WARM, 170)], decor=[]),
+        props=[("table", (20, 13), {})], lights=[(20, 7, WARM, 120)], decor=[]),
     "H2-08": room((0, 1), "Phòng Lửa", FIGHT, [rect(2, 4, 37, 19)], "ashfloor", ("keeper_seat", 17, 4, 6, 2), [("Z", 19, 9)],
         "Nơi hai ngọn lửa gặp nhau và một người ngồi giữa. Phòng trống trơn: chỉ có hơi thở của nó để nhìn.",
         mats=[("breath", "ell", 19.5, 11.5, 14, 6.6)], lights=[(20, 6, WARM, 110), (8, 9, COLD, 120), (31, 9, COLD, 120), (20, 16, COLD, 150)], decor=[], boss=True),

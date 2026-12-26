@@ -8,7 +8,7 @@
 script = ExtResource("1_mine_room")
 room_id = &"H2-07"
 size_tiles = Vector2i(40, 22)
-lights = PackedStringArray("warm 20 10 170")
+lights = PackedStringArray("warm 20 7 120")
 solids = PackedStringArray()
 landmark = "table_for_two 16 9 8 3"
 

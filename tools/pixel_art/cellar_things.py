@@ -465,13 +465,13 @@ def table_for_two(c, x, y, w, h, n):
     f = y + h
     _chair(c, x - 4, y + 22, (8, 6, 5), True, 13)
     _chair(c, x + w - 10, y + 22, (7, 5, 4), True, 13)
-    _table(c, x + 16, y - 2, w - 32, h + 2, WOOD, 9)
+    _table(c, x + 16, y - 2, w - 32, h + 2, WOOD, 13)  # grey linen: her lamp makes it warm
     for k in (0, 1):
         bx = x + 34 + k * 60
         _bowl(c, bx, y + 16, 24, 2 if k == 0 else 14)
-        c.rect(bx + 8, y + 11, 1, 9, 13)
-        c.rect(bx + 7, y + 11, 3, 3, 13)
-    c.rect(x + w // 2 - 5, y + 13, 11, 3, 13)
+        c.rect(bx + 8, y + 11, 1, 9, 2)
+        c.rect(bx + 7, y + 11, 3, 3, 2)
+    c.rect(x + w // 2 - 5, y + 13, 11, 3, 2)
     _candle(c, x + w // 2, y + 14, 9)
     c.rect(x + w // 2 - 14, y + 26, 28, 4, 4)
     c.rect(x + w // 2 - 14, y + 26, 28, 1, 19)
