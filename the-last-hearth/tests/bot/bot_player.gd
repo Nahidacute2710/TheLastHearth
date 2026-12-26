@@ -592,7 +592,10 @@ func _next_task(level: Node) -> Dictionary:
 		story.call(&"look")
 		if Ending.is_cellar_open() and Ending.step() == 0:
 			return _at(level.find_child("CellarCrack", true, false), &"cellar", Vector2(0, 14))
-	if ruins_mode and _wants_ruins():
+	var errand: StringName = story.call(&"forge_trip") if story != null and bool(story.call(&"may_go_for_the_forge")) else &""
+	if errand == SceneRouter.DUNGEON:
+		return _at(level.find_child("CellarHatch", true, false), &"hatch", Vector2(0, -12))
+	if errand != SceneRouter.FOREST and ruins_mode and _wants_ruins():
 		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.RUINS_AREA})
 	if forest_mode and _wants_forest():
 		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.FOREST_AREA})
@@ -746,6 +749,8 @@ func _on_level_entered(level_id: StringName) -> void:
 		_last_expedition = level_id
 	if SceneRouter.is_expedition(level_id) and not SceneRouter.is_expedition(previous):
 		_expedition_runs += 1
+		if story != null:
+			story.call(&"note_trip")
 	if level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _dead_now:
 		_death_streak = 0
 	if SceneRouter.is_expedition(level_id):

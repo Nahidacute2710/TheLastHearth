@@ -10,6 +10,7 @@ const PAGE_TIME: float = 2.2
 const AFTER_TIME: float = 6.0
 ## The scene the game is left in (window closed, then Continue).
 const QUIT_AT_STEP: int = 4
+const FORGE_TRIPS: int = 2
 
 var stage: Stage = Stage.MINE
 
@@ -18,6 +19,7 @@ var _page_left: float = PAGE_TIME
 var _step: int = 0
 var _quit_done: bool = false
 var _after: float = 0.0
+var _forge_trips: int = 0
 
 
 func _init(bot: Node) -> void:
@@ -58,6 +60,27 @@ func keeps_for_forge(recipe: RecipeData) -> bool:
 	if next == null or next.material == null or GameState.hearth_level < next.min_hearth_level:
 		return false
 	return recipe.ingredients.any(func(part: RecipeIngredient) -> bool: return part.item == next.material)
+
+
+## Everything for the next forge step is there but its material: the area that has it (a player goes
+## back for three bat wings before the hardest fights), or &"". Not more than FORGE_TRIPS in a row.
+func forge_trip() -> StringName:
+	var weapon: WeaponData = GameState.equipped_weapon
+	var next: WeaponUpgrade = GameState.get_next_upgrade(weapon)
+	if stage == Stage.MINE or next == null or next.material == null or GameState.get_upgrade_block(weapon) != GameState.UPGRADE_NEED_MATERIAL:
+		_forge_trips = 0
+		return &""
+	return SceneRouter.FOREST if next.material.id == &"tree_sap" else SceneRouter.DUNGEON
+
+
+func may_go_for_the_forge() -> bool:
+	return forge_trip() != &"" and _forge_trips < FORGE_TRIPS
+
+
+func note_trip() -> void:
+	if forge_trip() == &"":
+		return
+	_forge_trips = _forge_trips + 1 if _forge_trips < FORGE_TRIPS + 1 else 0
 
 
 ## A dish to cook just for the lunch box (-1: the larder is needed for tomorrow).
