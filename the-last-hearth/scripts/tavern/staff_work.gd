@@ -29,7 +29,7 @@ static func start_day(gs: Node) -> void:
 			EventBus.toast_requested.emit(gs.tr(&"TOAST_STAFF_DELIVERED") % [gs.tr(porter.name_key), describe(gs, roster.last_delivery)])
 	var cook: StaffData = table.get_role(StaffData.Role.COOK)
 	if cook != null and roster.is_working(cook.id):
-		roster.last_cooked = StaffRoster.cook_morning(cook, gs.stash, wanted_dishes(gs))
+		roster.last_cooked = StaffRoster.cook_morning(cook, gs.stash, wanted_dishes(gs), forge_needs(gs))
 		if not roster.last_cooked.is_empty():
 			EventBus.toast_requested.emit(gs.tr(&"TOAST_STAFF_COOKED") % [gs.tr(cook.name_key), describe(gs, roster.last_cooked)])
 	var after: Dictionary[StringName, int] = StaffRoster.count_items(gs.stash)
@@ -65,6 +65,17 @@ static func wanted_dishes(gs: Node) -> Array[ItemData]:
 		if counted[dish] > gs.stash.count_of(dish):
 			wanted.append(dish)
 	return wanted
+
+
+## D4: what the next forge step of the two weapons in hand asks for. The cook leaves it alone: with the
+## wings gone into skewers every morning the weapons stayed at their first level.
+static func forge_needs(gs: Node) -> Dictionary[ItemData, int]:
+	var needs: Dictionary[ItemData, int] = {}
+	for weapon: WeaponData in [gs.equipped_weapon, gs.second_weapon]:
+		var next: WeaponUpgrade = gs.get_next_upgrade(weapon)
+		if next != null and next.material != null:
+			needs[next.material] = needs.get(next.material, 0) + next.material_count
+	return needs
 
 
 ## "2 Mushroom Stew, 1 Glow Moss Tea".

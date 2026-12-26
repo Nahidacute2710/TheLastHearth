@@ -648,7 +648,7 @@ func _weapon_task(level: Node) -> Dictionary:
 	var rack: Node2D = level.find_child("WeaponRack", true, false)
 	var reserve: int = 0
 	var next: HearthLevelData = GameState.get_next_hearth_level()
-	if next != null:
+	if next != null and not (story != null and bool(story.call(&"hearth_must_wait"))):
 		reserve = next.gold_cost
 	var forge: Node2D = level.find_child("Forge", true, false)
 	for id: StringName in weapon_order:

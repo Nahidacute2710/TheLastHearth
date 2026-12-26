@@ -629,7 +629,7 @@ STAFF_DISMISS,Dismiss (%d/day),Cho nghỉ (%d/ngày)
 STAFF_COOK_NAME,Brenna,Brenna
 STAFF_COOK_ROLE,Cook,Phụ Bếp
 STAFF_COOK_INTRO,"Once cooked for a whole miners' crew. She remembers every recipe, not one face.","Từng nấu cho cả một đoàn thợ mỏ. Nhớ hết công thức, chẳng nhớ nổi một gương mặt."
-STAFF_COOK_EFFECT,Every morning cooks up to %d dishes from the stash for today's guests. Cooking at the stove is %d%% faster.,Mỗi sáng nấu sẵn tối đa %d món từ kho cho khách hôm nay. Nấu ở bếp nhanh hơn %d%%.
+STAFF_COOK_EFFECT,Every morning cooks up to %d dishes for today's guests and leaves what the forge needs. Cooking at the stove is %d%% faster.,Mỗi sáng nấu sẵn tối đa %d món cho khách hôm nay và chừa lại thứ Lò Rèn cần. Nấu ở bếp nhanh hơn %d%%.
 STAFF_SERVER_NAME,Pip,Pip
 STAFF_SERVER_ROLE,Server,Chạy Bàn
 STAFF_SERVER_INTRO,"A runner from the Ash Road. Quick feet, quick smile, never says where home is.","Đứa nhóc chạy việc trên Đường Tro. Nhanh chân, hay cười, chưa bao giờ nói nhà ở đâu."

@@ -73,6 +73,11 @@ func forge_trip() -> StringName:
 	return SceneRouter.FOREST if next.material.id == &"tree_sap" else SceneRouter.DUNGEON
 
 
+## Hearth 8 asks for the shard of the Celebrant: until then the gold is better in the forge.
+func hearth_must_wait() -> bool:
+	return GameState.hearth_level == 7 and not GameState.world.has(&"root_coal_shard")
+
+
 func may_go_for_the_forge() -> bool:
 	return forge_trip() != &"" and _forge_trips < FORGE_TRIPS
 

@@ -233,3 +233,31 @@ func test_hired_staff_are_saved_and_old_saves_sparkle_once() -> void:
 	_state().call("from_dict", data)
 	check(_roster().hired.is_empty(), "a save from before the batch has no staff")
 	check(_state().get("world").has(&"new_staff"), "and the board sparkles once")
+
+
+## D4: Brenna leaves what the next forge step of the weapon in hand needs (BUG-028: the wings went into
+## skewers every morning), and still cooks with what is over.
+func test_the_cook_leaves_the_forge_material_alone() -> void:
+	await start_main()
+	TranslationServer.set_locale("en")
+	_state().get("world").set_flag(&"key_iron")
+	_hire_all_free()
+	_state().get("world").set_flag(&"recipe_bat_skewer")
+	var wing: ItemData = load("res://data/items/bat_wing.tres")
+	var pickaxe: WeaponData = load("res://data/items/rusty_pickaxe.tres")
+	_state().call("equip_weapon", pickaxe)
+	_state().get("weapon_levels")[&"rusty_pickaxe"] = 1
+	var wanted: Array[ItemData] = [load("res://data/items/bat_wing_skewer.tres")]
+	var cook: StaffData = (_state().get("STAFF_TABLE") as StaffTable).get_role(StaffData.Role.COOK)
+	var keep: Dictionary[ItemData, int] = StaffWork.forge_needs(_state())
+	check_eq(keep.get(wing, 0), 3, "the pickaxe asks for three wings")
+	_stash().add(wing, 3)
+	check(StaffRoster.cook_morning(cook, _stash(), wanted, keep).is_empty(), "nothing cooked from them")
+	check_eq(_stash().count_of(wing), 3, "all three left")
+	check(not StaffRoster.cook_morning(cook, _stash(), wanted).is_empty(), "without a forge step she would have")
+	_stash().add(wing, 3)
+	_state().call("add_gold", 100)
+	_state().call("advance_day")
+	await wait_physics(2)
+	check(_stash().count_of(wing) >= 3, "a real morning keeps them too")
+	check_eq(_gold_text(), "%d gold" % int(_state().get("gold")), "HUD gold after the wages")

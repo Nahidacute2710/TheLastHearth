@@ -73,8 +73,9 @@ func pay_wages(table: StaffTable, gold: int) -> Dictionary:
 
 
 ## The cook's morning: up to `cook_per_day` dishes from the stash, the `wanted` dishes first (in that
-## order, one each round), then any known dish. Returns what was cooked (dish -> count).
-static func cook_morning(data: StaffData, stash: Inventory, wanted: Array[ItemData]) -> Dictionary[ItemData, int]:
+## order, one each round), then any known dish. `keep` (item -> count) stays in the stash. Returns what
+## was cooked (dish -> count).
+static func cook_morning(data: StaffData, stash: Inventory, wanted: Array[ItemData], keep: Dictionary[ItemData, int] = {}) -> Dictionary[ItemData, int]:
 	var made: Dictionary[ItemData, int] = {}
 	var known: Array[RecipeData] = []
 	for recipe: RecipeData in data.recipes:
@@ -83,7 +84,7 @@ static func cook_morning(data: StaffData, stash: Inventory, wanted: Array[ItemDa
 	var left: int = data.cook_per_day
 	var queue: Array[ItemData] = wanted.duplicate()
 	while left > 0:
-		var recipe: RecipeData = _pick_recipe(known, stash, queue)
+		var recipe: RecipeData = _pick_recipe(known.filter(func(r: RecipeData) -> bool: return _leaves(r, stash, keep)), stash, queue)
 		if recipe == null or not stash.can_add(recipe.result, recipe.result_count):
 			break
 		recipe.take_ingredients(stash)
@@ -92,6 +93,11 @@ static func cook_morning(data: StaffData, stash: Inventory, wanted: Array[ItemDa
 		queue.erase(recipe.result)
 		left -= 1
 	return made
+
+
+static func _leaves(recipe: RecipeData, stash: Inventory, keep: Dictionary[ItemData, int]) -> bool:
+	return recipe.ingredients.all(func(part: RecipeIngredient) -> bool:
+		return not keep.has(part.item) or stash.count_of(part.item) - part.count >= keep[part.item])
 
 
 static func _pick_recipe(known: Array[RecipeData], stash: Inventory, queue: Array[ItemData]) -> RecipeData:
