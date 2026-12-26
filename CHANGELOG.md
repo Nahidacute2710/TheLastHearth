@@ -8,7 +8,7 @@ Game chơi được trọn vẹn từ Chơi mới tới hết. Save cũ mở đ�
 - Tầng Hầm dưới quán: 2 tầng, 16 phòng; bản tro của khách quen, Hồi Âm của người đã cứu, Đốm Xám.
 - Trận cuối Hơi Thở 3 pha: chiêu của trùm cũ, những cái tên bị ăn, và chia lửa.
 - Sáu cảnh kết, danh sách người làm game, chơi tiếp sau kết với Ysolde trong quán.
-- Gục 3 lần liên tiếp ở một phòng thì có người trong quán kể cách họ từng qua và cho mượn một sợi dây cứu.
+- Gục 3 lần liên tiếp ở một phòng thì có người trong quán kể cách họ từng qua và cho mượn một dây bảo hộ.
 - Người đã cứu ngồi bàn, đứng quanh lửa, dựa quầy, đổi chỗ theo buổi.
 - Phòng 2-09 có lối an toàn đọc được bằng mắt. Vài trận dài ở Tàn Tích có bếp còn ấm để hồi máu.
 - Sửa cốt truyện: bốn chỗ lệch về "Y." giữa các khu.

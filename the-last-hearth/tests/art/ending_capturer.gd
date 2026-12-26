@@ -10,9 +10,13 @@ func run(tree: SceneTree, main: Node, args: Dictionary) -> void:
 		GameState.world.set_flag(worker.saved_flag())
 		GameState.world.set_flag(worker.thanked_flag())
 	GameState.day = int(args["day"])
-	Ending.begin()
+	SaveManager.settings.show_hints = false
 	var step: int = int(args["step"])
-	if step == 0:
+	if step <= 6:
+		Ending.begin()
+	if step > 6:
+		await _breath(tree, step - 6)
+	elif step == 0:
 		Ending.finish()
 		SceneRouter.go_to(SceneRouter.TAVERN, &"cellar_door")
 	else:
@@ -40,3 +44,28 @@ func run(tree: SceneTree, main: Node, args: Dictionary) -> void:
 				image.save_png("%s/step%d_%05.1f.png" % [args["out"], step, frames / 60.0])
 	print("done ", args["out"])
 	tree.quit()
+
+
+## step 7, 8, 9: phase 1, 2, 3 of the last fight; Maren stands still and cannot be hurt.
+func _breath(tree: SceneTree, phase: int) -> void:
+	for id: StringName in [&"ash_step", &"coal_blast", &"fire_eye"]:
+		GameState.unlock_skill(id)
+	MineTravel.next_cellar_floor = MineTravel.CELLAR_FLOORS
+	SceneRouter.go_to(SceneRouter.CELLAR, &"entrance")
+	for i: int in 70:
+		await tree.process_frame
+	var boss: TheBreath = (SceneRouter.get_current_level() as HearthCellar).boss as TheBreath
+	var maren: Player = SceneRouter.get_current_level().get_player() as Player
+	maren.set_god_mode(true)
+	maren.global_position = boss.global_position + Vector2(-34, 74)
+	maren.reset_physics_interpolation()
+	for i: int in 240:
+		await tree.process_frame
+	var health: HealthComponent = boss.get_health()
+	var ratio: float = [1.0, 0.55, 0.03][phase - 1]
+	for i: int in 1200:
+		if boss.phase >= phase and not boss.is_transitioning():
+			break
+		if not boss.is_transitioning() and health.current_health > health.max_health * ratio:
+			health.take_damage(int(health.current_health - health.max_health * ratio))
+		await tree.process_frame

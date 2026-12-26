@@ -12,7 +12,8 @@ const HEAL: int = 2
 const BRAZIER: String = "res://assets/environments/ruins/env_ruins_brazier.png"
 const EMBERS: int = 10
 
-## &"brazier" draws a fire bowl, &"" nothing (the painted room shows the fire).
+## &"brazier" draws a fire bowl, &"coals" a small heap between stones, &"" nothing (the painted room
+## shows the fire).
 @export var look: StringName = &"brazier"
 @export var heal: int = HEAL
 
@@ -72,6 +73,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if look == &"coals":
+		_draw_coals()
 	if spent:
 		return
 	var share: float = 1.0 - _left / TIME
@@ -80,4 +83,20 @@ func _draw() -> void:
 		var at: Vector2 = Vector2(cos(angle), sin(angle) * 0.6) * REACH
 		var filled: bool = float(i) / EMBERS < share
 		var glow: float = 0.55 + 0.35 * sin(_time * 3.0 + i * 1.7)
-		draw_rect(Rect2(at.round() - Vector2.ONE, Vector2(2, 2)), Color(Vfx.FIRE_YELLOW if filled else Vfx.FIRE_ORANGE, 1.0 if filled else glow))
+		draw_rect(Rect2(at.round() - Vector2.ONE, Vector2(3, 3) if look == &"coals" else Vector2(2, 2)), Color(Vfx.FIRE_YELLOW if filled else Vfx.FIRE_ORANGE, 1.0 if filled else glow))
+
+
+## Four stones and what is left of a fire between them; grey once it has given its warmth.
+func _draw_coals() -> void:
+	for stone: Rect2 in [Rect2(-11, -3, 6, 5), Rect2(5, -3, 6, 5), Rect2(-6, 1, 5, 4), Rect2(2, 1, 5, 4)]:
+		draw_rect(stone.grow(1.0), Color(0.09, 0.08, 0.1))
+		draw_rect(stone, Color(0.42, 0.38, 0.38))
+		draw_rect(Rect2(stone.position, Vector2(stone.size.x, 1)), Color(0.62, 0.55, 0.5))
+	for i: int in 5:
+		var at: Vector2 = Vector2(-5 + i * 2, -2 - (i % 2) * 2)
+		if spent:
+			draw_rect(Rect2(at, Vector2(3, 3)), Color(0.24, 0.23, 0.26))
+			continue
+		var rise: float = 2.0 + 2.0 * absf(sin(_time * 5.0 + i * 1.9))
+		draw_rect(Rect2(at - Vector2(0, rise), Vector2(3, 3 + rise)), Vfx.FIRE_ORANGE)
+		draw_rect(Rect2(at + Vector2(1, 0), Vector2(1, 2)), Vfx.FIRE_YELLOW)

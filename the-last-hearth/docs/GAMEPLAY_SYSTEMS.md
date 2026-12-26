@@ -351,7 +351,7 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 - **Hơi Thở (H2-08):** pha 1 mượn chiêu của Quản Đốc, Lão Gạc, Chủ Lễ bằng đúng hình báo cũ; hình ở ngực cho biết nó đang nhớ ai. Pha 2 ăn tên kỹ năng, vũ khí, món; đứng vào vòng gọi thì tên về, nó mất máu, Maren hồi máu. Pha 3 không đánh: chia lửa thành từng mẩu, mỗi mẩu bay về một nơi đã đi qua. Gục thì tỉnh ở bàn ăn, thoại không lặp lại.
 - **Kết:** 6 cảnh (gặp, ăn súp, lên cầu thang, những sáng sau đó, sáng cuối, danh sách người làm game). Giữ E để qua một cảnh, chạm E để lật trang; cảnh nào cũng được lưu.
 - **Sau kết:** chơi tiếp được, tro thưa, trời có màu, Ysolde ngồi cạnh lửa.
-- **Gục 3 lần liên tiếp ở một phòng** (toàn game, `RoadAdvice`): sáng sau có người trong quán kể lại chuyện của họ ở phòng đó và cho mượn một sợi dây cứu cho chuyến kế: ở đúng phòng đó, lần gục đầu tiên dây giữ Maren lại với 4 máu.
+- **Gục 3 lần liên tiếp ở một phòng** (toàn game, `RoadAdvice`): sáng sau có người trong quán kể lại chuyện của họ ở phòng đó và cho mượn một dây bảo hộ cho chuyến kế: ở đúng phòng đó, lần gục đầu tiên dây giữ Maren lại với 4 máu.
 - **Bếp còn ấm** (`WarmSpot`): đứng 1 giây hồi 2 máu, mỗi pha một lần, chỉ ở vài trận dài.
 
 ## 6. Lịch sử thay đổi

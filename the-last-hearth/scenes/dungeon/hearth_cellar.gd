@@ -107,7 +107,7 @@ func _seat_keeper() -> void:
 	if breath != null:
 		for side: int in [-1, 1]:  # the stones of her fire: warm for Maren too
 			var stones: WarmSpot = WarmSpot.new()
-			stones.look = &""
+			stones.look = &"coals"
 			stones.position = keeper.position + Vector2(side * STONES_AT.x, STONES_AT.y)
 			_entities.add_child(stones)
 		breath.seat = keeper.global_position

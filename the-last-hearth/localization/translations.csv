@@ -1449,8 +1449,8 @@ ECHO_EDDA,"I put a lamp at the head of the stairs, dear. It won't go out tonight
 ECHO_JOSS,"One bell. All quiet. You go on, miss, I have the door.","Một hồi chuông. Bình yên. Cô cứ đi tiếp, cửa có tôi canh."
 ECHO_PELL,I wrote your name on the wall. Not to give to anything. Just so it's there.,Em viết tên cô lên tường rồi. Không đưa cho ai hết. Chỉ để nó ở đó thôi.
 ECHO_ANSELM,It is afraid of being the only one. We never asked it. Remember that.,Nó sợ phải cháy một mình. Chúng tôi chưa từng hỏi nó. Cô nhớ điều đó nhé.
-CALL_HARL,Bren! Bren Harrow! He sharpened everyone's pick but his own!,"Bren! Bren Harrow! Cuốc của ai anh ấy cũng mài, trừ cuốc mình!"
-CALL_WENNA,Oda! She sang the low part!,Oda! Bà ấy hát bè trầm!
+CALL_HARL,Garrick! Garrick Harrow! He sharpened everyone's pick but his own!,"Garrick! Garrick Harrow! Cuốc của ai anh ấy cũng mài, trừ cuốc mình!"
+CALL_WENNA,Selma! She sang the low part!,Selma! Bà ấy hát bè trầm!
 CALL_TAM,Little Jory! I never once got his name wrong!,Jory Nhỏ! Tên cậu ấy tôi chưa gọi sai bao giờ!
 CALL_ILSE,Marek. Eleven steps between his props. Always eleven.,Marek. Cột anh ấy chống cách nhau mười một bước. Lúc nào cũng mười một.
 CALL_CORR,Aldous Grane. That was the foreman's name. Somebody ought to say it.,Aldous Grane. Quản đốc tên như thế. Phải có người gọi chứ.
@@ -1476,7 +1476,7 @@ MAREN_BREATH_CELEBRANT,"""The Celebrant's names. Keep moving.""","""Những cái
 MAREN_BREATH_CALLS,"""They're calling from upstairs. Stand where the voice falls.""","""Trên quán đang gọi xuống. Đứng vào chỗ tiếng gọi rơi tới."""
 BREATH_LINE_PHASE2,It is breathing in the names.,Nó đang hít vào những cái tên.
 BOSS_LOOP_MEMORY,It remembers,Nó nhớ lại
-BOSS_LOOP_CALL,A name from upstairs,Một cái tên từ trên quán
+BOSS_LOOP_CALL,A name called,Tiếng gọi
 BOSS_LOOP_SHARE,Share the fire (E),Chia lửa (E)
 ADVICE_THE_BREATH,"It only has what the others had. You have beaten all of them once. And when we call, stand under the voice.",Nó chỉ có chiêu của mấy kẻ trước. Kẻ nào cô cũng thắng một lần rồi. Còn khi chúng tôi gọi thì đứng ngay dưới tiếng gọi.
 ADVICE_GREY_EMBER,The little grey ones go for your lamp. Stand behind a cold bowl and let them miss.,"Mấy đốm xám nhắm vào ngọn đèn của cô. Đứng sau chậu lửa nguội, để chúng lao trượt vào đó."

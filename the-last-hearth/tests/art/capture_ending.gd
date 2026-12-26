@@ -1,6 +1,6 @@
 extends SceneTree
 ## D4: stills of the ending. godot --fixed-fps 60 --path . -s res://tests/art/capture_ending.gd -- out=DIR step=<1-6> at=<sec,sec,...> [saved=<n>] [lang=vi]
-## step=0: the tavern afterwards (at = seconds after coming in). film=1 keeps every 4th frame instead.
+## step=0: the tavern afterwards (at = seconds after coming in). step=7|8|9: phase 1|2|3 of the Breath. film=1 keeps every 4th frame instead.
 
 var _args: Dictionary = {"out": "/tmp/ending", "step": "1", "at": "3", "saved": "12", "lang": "vi", "film": "0", "day": "3"}
 
