@@ -78,7 +78,7 @@ Không ai nói Y. là gì của Maren.
 | V1-09 | Kho cờ lễ | Thưởng | kho cờ | bó cờ, thùng gỗ | không | Cờ đỏ cuộn thành bó cao tới trần. Sau bó cuối cùng là rương của Hội, khóa bằng chìa người giữ lửa. |
 | V1-10 | Kiệu đổ | Kể chuyện | kiệu đổ | xe kéo lễ | không | Kiệu của Chủ Lễ đổ giữa đường, rèm cháy dở. Bản tin Hội dán trên cột: đêm nay mọi bếp lửa trong thành đều tắt. |
 | V1-11 | Hàng đèn của Edda | Chiến đấu | thang thắp đèn | cột đá, ghế đá | Bình dầu đèn | Edda đi sau đoàn rước, thắp lại từng chiếc đèn không còn dầu. Thắp lại một người thì cả hàng chậm bước và ngoái nhìn. |
-| V1-12 | Sân duyệt lễ | Chiến đấu | tượng lính | cọc cờ | không | Sân vuông trống. Đội Trưởng vẫn duyệt hàng lính không còn ai. Hai hàng cột sát tường chỉ để trang nghiêm: khiên không kẹt vào đâu cả. |
+| V1-12 | Sân duyệt lễ | Chiến đấu | tượng lính | cọc cờ | không | Sân vuông trống. Đội Trưởng vẫn duyệt hàng lính không còn ai. Hai hàng cột sát tường chỉ để trang nghiêm: khiên không kẹt vào đâu cả. Hai chậu lửa của lính gác còn ấm: mỗi pha đứng cạnh được hồi máu một lần. |
 | V1-13 | Doanh trại cấm vệ | Thưởng | tường khiên | bàn, giường tầng | không | Giường gấp vuông góc, khiên treo thẳng hàng. Hai lính khiên và một kẻ chép nhỏ còn điểm danh. |
 | V1-14 | Đèn rước cuối đường | Nghỉ | tháp đèn rước | ghế đá | không | Ngọn đèn rước thứ hai, cao gấp ba người. Thắp nó thì lần sau tới đây không phải đi bộ cả con đường. |
 | V1-15 | Cổng trong | Kể chuyện | cổng trong | tượng | không | Hai lính khiên cuối cùng đứng hai bên cổng vào phố. Trên cổng khắc: Mang tên mình theo. |
@@ -381,12 +381,12 @@ Không ai nói Y. là gì của Maren.
 ###  oooo                            ###
 ###                                  ###
 ###                                  ###
-+##                                  ##+
++##   *                              ##+
 +##                 *                ##+
 +##                                  ##+
 +##                                  ##+
 ###                                  ###
-###                                  ###
+###                              *   ###
 ###                                  ###
 ###                                  ###
 ###                                  ###
@@ -526,7 +526,7 @@ Không ai nói Y. là gì của Maren.
 | V2-09 | Tiệm đèn lồng | Thưởng | tiệm đèn lồng | bàn | không | Đèn giấy treo kín trần, chiếc nào cũng ghi tên người đặt. Rương của chủ tiệm khóa bằng chìa treo ở cửa nhà không người. |
 | V2-10 | Mảnh vườn sau nhà | Thưởng | luống lúa trong tro | hàng rào | không | Lúa mạch mọc xuyên qua lớp tro. Người trồng đã đi rước đèn, lúa thì ở lại. |
 | V2-11 | Ngõ chắn | Chiến đấu | hàng chắn | xe kéo lễ | Bình dầu đèn | Lính Hội dựng chắn để không ai rời phố đêm đó. Lính khiên giữ chỗ hẹp, Phu Canh đứng sau gọi thêm người. |
-| V2-12 | Quảng trường Lò Bánh | Chiến đấu | lò bánh chung | bao bột | không | Lò bánh chung của cả phố, lửa đã tắt mà lò còn ấm. Dorrin và Maeve vẫn làm mẻ bánh cho lễ. Sân trống để thấy bụi bột rơi ở đâu. |
+| V2-12 | Quảng trường Lò Bánh | Chiến đấu | lò bánh chung | bao bột | không | Lò bánh chung của cả phố, lửa đã tắt mà lò còn ấm. Dorrin và Maeve vẫn làm mẻ bánh cho lễ. Sân trống để thấy bụi bột rơi ở đâu. Miệng lò và chậu than ở góc còn sưởi được, mỗi pha một lần. |
 | V2-13 | Phòng trọ của người chép thuê | Kể chuyện | góc người chép thuê | bàn | không | Một người chép thuê đã ngồi viết tên cho cả phố, từng nhà một, trả công bằng bánh. Bản nháp còn đầy bàn. |
 | V2-14 | Bậc lên Sảnh Hội | Kể chuyện | bậc đá trắng | tượng | không | Phố hết ở chân bậc đá trắng. Trên kia là nơi người ta quyết định thay cho cả phố. |
 | V2-S | Hầm rượu của một nhà | Kể chuyện | hầm rượu | không | không | Sau bức tường giả: chăn, nước, bánh khô cho mười người. Có người đã bảo cả nhà đừng đi lễ. Họ trốn ở đây tới sáng rồi ra khỏi thành. |
@@ -827,13 +827,13 @@ Không ai nói Y. là gì của Maren.
 ###  oooooooo                   ooo  ###
 ###  oooooooo                   ooo  ###
 ###                                  ###
-###                                  ###
+###      *                           ###
 +##                                  ##+
 +##                 *                ##+
 +##                                  ##+
 +##                                  ##+
 ###                                  ###
-###                                  ###
+###                             *    ###
 ###                                  ###
 ###                                  ###
 ###                                  ###

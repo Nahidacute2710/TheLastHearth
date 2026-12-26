@@ -27,6 +27,10 @@ const COURT: float = 0.74
 ## The ring rises only when Maren stands inside it.
 const RISE_TIME: float = 1.0
 
+const KEPT_FLAG: StringName = &"rite_names_kept"
+const KEPT_MOST: int = 2
+const KEPT_POSTS: Array[int] = [1, 4]
+
 enum Post { HELD, FREED, TAKEN }
 
 var keepers: Array = []
@@ -73,11 +77,32 @@ func build(center: Vector2, who: Enemy) -> void:
 		keeper.get_health().died.connect(_on_died.bind(i))
 		keepers.append(keeper)
 		LightPool.attach(self, post_offset(i) + Vector2(0, -6), 84.0, Vfx.FIRE_ORANGE, 0.8, func() -> bool: return posts[i] == Post.FREED)
+	_keep_places()
 	for i: int in PILLARS.size():
 		var pillar: NamePillar = NamePillar.create(i)
 		get_parent().add_child(pillar)
 		pillar.global_position = center + PILLARS[i]
 		pillars.append(pillar)
+
+
+## D4: a name given back is not taken again. Up to KEPT_MOST of those she freed in a fight she lost
+## stay free, and their flames are already warm when she comes back.
+func _keep_places() -> void:
+	for i: int in mini(GameState.world.get_value(KEPT_FLAG), KEPT_MOST):
+		var post: int = KEPT_POSTS[i]
+		posts[post] = Post.FREED
+		(keepers[post] as Node).queue_free()
+		_warm(post).renew()
+
+
+## The flame of somebody who let go: it warms her once in every phase (WarmSpot).
+func _warm(post: int) -> WarmSpot:
+	var fire: WarmSpot = WarmSpot.new()
+	fire.look = &""
+	fire.spent = true
+	fire.position = post_offset(post) * STEP_IN
+	add_child(fire)
+	return fire
 
 
 static func post_offset(post: int) -> Vector2:
@@ -172,6 +197,9 @@ func _on_freed(post: int) -> void:
 	if over or posts[post] != Post.HELD:
 		return
 	posts[post] = Post.FREED
+	_warm(post)
+	if freed_count() > GameState.world.get_value(KEPT_FLAG):
+		GameState.world.set_flag(KEPT_FLAG, freed_count())
 	EventBus.sfx_requested.emit(&"lantern_relight")
 	Vfx.flash_light(get_parent(), post_spot(post), Vfx.FIRE_ORANGE, 110.0, 1.2, 0.6)
 	let_go.emit(post)

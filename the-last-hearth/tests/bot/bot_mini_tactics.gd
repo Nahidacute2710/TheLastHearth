@@ -67,6 +67,8 @@ func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 		return
 	if boss.moves == null and dodge(player, boss) or dodge_hatchling(player) or dodge_root_line(player) or dodge_wave(player) or leave_marked_ground(player):
 		return
+	if _warm_up(level, player, boss, delta):
+		return
 	if follows_plan() and loop_move(level, player, boss, delta):
 		return
 	var other: Node2D = nearest_other(player, boss)
@@ -76,6 +78,25 @@ func step(level: Node, player: Player, boss: Enemy, delta: float) -> void:
 		hit(level, player, other, delta, boss)
 		return
 	hit(level, player, boss, delta, boss)
+
+
+## D4: hurt, she goes to a fire that still has warmth for her (WarmSpot) and stands by it.
+func _warm_up(level: Node, player: Player, boss: Enemy, delta: float) -> bool:
+	if player.get_health().current_health > maxi(3, player.get_max_health() / 2):
+		return false
+	var fires: Array[Node2D] = []
+	for node: Node in player.get_tree().get_nodes_in_group(WarmSpot.GROUP):
+		var fire: WarmSpot = node as WarmSpot
+		if not fire.spent and fire.global_position.distance_to(player.global_position) < 330.0 and fire.global_position.distance_to(boss.global_position) > 50.0:
+			fires.append(fire)
+	var warm: Node2D = _nearest(player, fires)
+	if warm == null:
+		return false
+	if not (warm as WarmSpot).is_near(player) or warm.global_position.distance_to(player.global_position) > WarmSpot.REACH - 6.0:
+		walk(level, player, warm.global_position + warm.global_position.direction_to(player.global_position) * 14.0, delta)
+	else:
+		_input.call(&"stop")
+	return true
 
 
 func follows_plan() -> bool:

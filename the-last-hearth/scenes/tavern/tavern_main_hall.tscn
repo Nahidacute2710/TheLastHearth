@@ -106,11 +106,11 @@ position = Vector2(176, 330)
 data = ExtResource("21_ash_courier")
 
 [node name="Hunter" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(320, 136)
+position = Vector2(322, 128)
 data = ExtResource("25_hunter")
 
 [node name="WorkerGuest" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(256, 136)
+position = Vector2(246, 156)
 script = ExtResource("33_worker_guest")
 
 [node name="Maeve" parent="Entities" instance=ExtResource("9_customer")]

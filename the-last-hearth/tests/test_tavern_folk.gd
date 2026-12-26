@@ -32,9 +32,10 @@ func test_the_hall_fills_up_as_people_come_home() -> void:
 		_gs().call("advance_day")
 		await wait(0.2)
 		var now: int = _folk().get_folk().size()
-		check(now > last, "more people than before (%d)" % now)
+		check(now >= last and now > 1, "no fewer people than before (%d)" % now)
+		check(now <= TavernFolk.MOST, "never a crowd (%d)" % now)
 		last = now
-	check_eq(last, 11, "everyone but today's guest at the bar")
+	check(last >= 6, "a full room (%d)" % last)
 	var seen: Array[StringName] = []
 	var guest: StringName = WorkerDb.guest_of(_gs().get("day")).id
 	for figure: FolkFigure in _folk().get_folk():
@@ -46,14 +47,68 @@ func test_the_hall_fills_up_as_people_come_home() -> void:
 ## Everyone stands clear of stations, doors and guests, so no prompt is hidden behind them.
 func test_nobody_stands_where_maren_works() -> void:
 	await start_main()
-	var spots: Array[Vector2] = TavernFolk.PAIR_SPOTS.duplicate()
-	spots.append_array(TavernFolk.GUEST_SPOTS.values())
+	var spots: Array[Vector2] = TavernFolk.GUEST_SPOTS.values()
+	spots.append(TavernFolk.ADVISOR_SPOT)
+	for place: Dictionary in TavernFolk.PLACES:
+		for spot: Array in place[&"spots"]:
+			spots.append(spot[0])
 	for node: Node in level().find_children("*", "Interactable", true, false):
 		var at: Vector2 = (node.get_parent() as Node2D).global_position
+		for spot: Vector2 in spots:
+			check(spot.distance_to(at) >= 20.0, "%s keeps clear of %s" % [spot, node.get_parent().name])
+
+
+## D4: no two stand in the same spot, nobody in a row of three on one line, and the doors stay free.
+func test_groups_not_a_queue() -> void:
+	await start_main()
+	var folk_at: Vector2 = _folk().position
+	for part: int in TavernFolk.Part.values():
+		var spots: Array[Vector2] = []
+		for place: Dictionary in TavernFolk.PLACES:
+			if (place[&"parts"] as Array).has(part):
+				for spot: Array in place[&"spots"]:
+					spots.append(spot[0])
+		check(spots.size() >= TavernFolk.MOST, "room for everybody (%d)" % spots.size())
 		for i: int in spots.size():
-			for side: float in ([-0.5, 0.5] if i < TavernFolk.PAIR_SPOTS.size() else [0.0]):
-				var place: Vector2 = spots[i] + Vector2(TavernFolk.PAIR_GAP * side, 0)
-				check(place.distance_to(at) >= 20.0, "%s keeps clear of %s" % [place, node.get_parent().name])
+			for j: int in i:
+				check(spots[i].distance_to(spots[j]) >= 24.0, "%s and %s do not overlap" % [spots[i], spots[j]])
+				for k: int in j:
+					var level_line: bool = absf(spots[i].y - spots[j].y) < 3.0 and absf(spots[j].y - spots[k].y) < 3.0
+					check(not level_line, "no row of three at y %d" % int(spots[i].y))
+			for door: StringName in [&"default", &"cellar_door", &"front_door"]:
+				var marker: Node2D = level().get_node("Spawns").get_node_or_null(NodePath(door)) as Node2D
+				check(marker == null or marker.position.distance_to(spots[i] + folk_at * 0.0) > 30.0, "%s leaves %s free" % [spots[i], door])
+
+
+## D4: when the last guest has eaten they gather elsewhere, on foot, round the furniture.
+func test_the_evening_moves_people() -> void:
+	await start_main()
+	_bring_home(WorkerDb.IDS)
+	_gs().call("advance_day")
+	await wait(0.3)
+	check_eq(TavernFolk.part_now(tree), TavernFolk.Part.AFTERNOON, "guests are waiting")
+	var before: Dictionary[StringName, Vector2] = {}
+	for figure: FolkFigure in _folk().get_folk():
+		before[figure.id] = figure.position
+	for customer: Node in tree.get_nodes_in_group(&"tavern_customers"):
+		if (customer as Node2D).visible:
+			_gs().call("mark_customer_served", customer.call("get_visit_id"))
+			customer.call("_refresh")
+	check_eq(TavernFolk.part_now(tree), TavernFolk.Part.EVENING, "everybody has eaten")
+	await wait(2.0)
+	check(_folk().get_folk().any(func(figure: FolkFigure) -> bool: return figure.is_walking()), "somebody gets up")
+	await wait(16.0)
+	var moved: int = 0
+	var by_the_fire: int = 0
+	for figure: FolkFigure in _folk().get_folk():
+		check(not figure.is_walking(), "%s has arrived" % figure.id)
+		if not before.has(figure.id) or before[figure.id].distance_to(figure.position) > 20.0:
+			moved += 1
+		if figure.position.distance_to(Vector2(636, 170)) < 70.0:
+			by_the_fire += 1
+	check(moved >= 3, "%d sit somewhere else now" % moved)
+	check_eq(by_the_fire, 3, "a group round the fire")
+	check(_folk().get_folk().size() <= TavernFolk.MOST, "and it is no crowd")
 
 
 func test_two_people_talk_when_maren_is_near_and_only_once_new() -> void:

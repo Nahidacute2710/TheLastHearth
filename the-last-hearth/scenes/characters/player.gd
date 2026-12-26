@@ -711,8 +711,15 @@ func _drop_ash() -> void:
 		BlessingZone.spawn(global_position, 24.0, RunModifiers.TRAIL_TIME, 0, 1.0 - RunModifiers.TRAIL_SLOW, self)
 
 
-## HealthComponent.last_stand: Last Breath keeps Maren at 1 HP once per run.
+## HealthComponent.last_stand: Last Breath keeps Maren at 1 HP once per run; the lent lifeline (D4)
+## holds once in its own room.
 func _on_last_stand() -> bool:
+	if RoadAdvice.use_lifeline(get_room_id()):
+		_hurtbox.start_invulnerability(RoadAdvice.LIFELINE_BREATH, true)
+		_health.heal.call_deferred(RoadAdvice.LIFELINE_HEALTH - 1)
+		EventBus.sfx_requested.emit(&"chain_hook")
+		EventBus.toast_requested.emit(tr(&"TOAST_LIFELINE_HELD"))
+		return true
 	if not GameState.blessings.use_last_breath():
 		return false
 	_hurtbox.start_invulnerability(RunModifiers.LAST_BREATH_INVULNERABILITY, true)
@@ -722,8 +729,29 @@ func _on_last_stand() -> bool:
 	return true
 
 
+## Id of the dungeon room she is in, empty elsewhere.
+func get_room_id() -> StringName:
+	var here: Level = SceneRouter.get_current_level()
+	if here == null or not here.has_method(&"get_room_id"):
+		return &""
+	return here.call(&"get_room_id", here.call(&"room_index_at", global_position))
+
+
+## What brought her down, for RoadAdvice: the boss of the room if one fights here, else whoever hit
+## her last, else the trap (by its script).
+func _killer_id() -> StringName:
+	for node: Node in get_tree().get_nodes_in_group(FightCamera.BOSS_GROUP):
+		if node is Enemy:
+			return (node as Enemy).data.id
+	var by: Node2D = _hurtbox.last_source if is_instance_valid(_hurtbox.last_source) else null
+	if by is Enemy:
+		return (by as Enemy).data.id
+	return StringName((by.get_script() as Script).resource_path.get_file().get_basename()) if by != null and by.get_script() != null else &""
+
+
 func _on_died() -> void:
 	state = State.DEAD
+	RoadAdvice.fell(get_room_id(), _killer_id())
 	_attack.cancel_all()
 	_skills.cancel_all()
 	_guard.reset()

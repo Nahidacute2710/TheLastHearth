@@ -503,6 +503,10 @@ func _next_task(level: Node) -> Dictionary:
 		return _at(level.find_child("HearthFlame", true, false), &"kindle", Vector2(0, 22))
 	if _wants_hire():
 		return _at(level.find_child("HiringBoard", true, false), &"hire", Vector2(0, -14))
+	var folk: TavernFolk = level.find_child("TavernFolk", true, false) as TavernFolk
+	for figure: FolkFigure in folk.get_folk() if folk != null else []:
+		if figure.get_advice() != null and figure.get_advice().enabled and not figure.is_walking():
+			return _at(figure, &"serve", Vector2(0, 14))
 	var customers: Array[Node2D] = _customers(level)
 	for customer: Node2D in customers:
 		var data: CustomerData = customer.get(&"data")

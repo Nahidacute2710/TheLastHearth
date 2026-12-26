@@ -23,6 +23,7 @@ func _ready() -> void:
 	glint.position = Vector2(0.0, -30.0)
 	rage = MiniBossRage.new(self, _md.phase2_ratio, _md.phase3_ratio)
 	rage.started.connect(_on_phase)
+	rage.started.connect(func() -> void: WarmSpot.renew_all(get_tree()))
 
 
 ## A new phase has begun (rage.phase).

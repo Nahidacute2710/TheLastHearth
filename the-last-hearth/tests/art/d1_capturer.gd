@@ -36,7 +36,7 @@ func _shots() -> Dictionary[String, Array]:
 				# D2: ending.<Mine boss>.<tenths after the last blow>
 				shots[shot] = _home_of(parts[1]) + ["ending %s %s" % [parts[1], parts[2]]]
 			elif parts[0] == "tavern":
-				shots[shot] = [&"tavern", 0, &"", "tavern_now " + parts[1]]
+				shots[shot] = [&"tavern", 0, &"", "tavern_now " + " ".join(parts.slice(1))]
 			elif parts[0] == "worker":
 				var who: WorkerData = WorkerDb.get_worker(StringName(parts[1]))
 				shots[shot] = [{&"mine": &"dungeon", &"forest": &"forest", &"ruins": &"ruins"}[who.area], who.floor_number, who.room_id, "worker " + parts[1]]
@@ -107,6 +107,11 @@ func _stage_words(level: Node2D, player: Node2D, entry: Array, words: PackedStri
 			# tavern.<x>_<y>: from another corner of the hall.
 			var spot: PackedStringArray = words[1].split("_")
 			_move(player, Vector2(330, 90) if spot.size() != 2 else Vector2(float(spot[0]), float(spot[1])))
+			if words.size() > 2:  # "evening": everybody has eaten
+				for guest: Node in get_tree().get_nodes_in_group(&"tavern_customers"):
+					_state.call(&"mark_customer_served", guest.call(&"get_visit_id"))
+					guest.call(&"_refresh")
+				await _wait(18.0)
 			await _wait(4.0 if words[1] == "full" or spot.size() == 2 else 0.8)
 		"worker":
 			for tag: Node in get_tree().get_nodes_in_group(&"named_workers"):

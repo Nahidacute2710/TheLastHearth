@@ -9,6 +9,8 @@ extends Node2D
 ## S2: another dish can be served instead (less gold, fewer affinity points). Affinity milestones give
 ## a reward at once and play their own dialogue right after the thank-you line (or on the next talk).
 
+const ADVISOR_ID: StringName = &"weary_traveler"
+
 @export var data: CustomerData
 ## Seat number. Seat 1 is always open; higher seats open with the Hearth Flame (level 3: seat 2).
 @export var seat: int = 1
@@ -46,6 +48,9 @@ func get_visit_id() -> StringName:
 ## B0: quick serve. With nothing new to say (no unseen bond, no quest step) and the wanted dish in
 ## the stash, E hands it over at once (toast). Otherwise the dialogue opens (other dish, quest...).
 func _on_interacted(_actor: Node2D) -> void:
+	if is_advisor():
+		RoadAdvice.open_talk(data.name_key)
+		return
 	if open_bond_dialogue():
 		return
 	if not has_new_dialogue() and GameState.stash.count_of(data.wanted_item) > 0 and _serve(data.wanted_item, data.payment, data.favorite_points, true):
@@ -58,9 +63,16 @@ func _on_interacted(_actor: Node2D) -> void:
 	EventBus.dialogue_requested.emit(data.dialogue, get_dialogue_args(), _on_dialogue_action)
 
 
+## D4: while nobody relit is home yet, the oldest guest has the word about the room she keeps falling in.
+func is_advisor() -> bool:
+	return get_visit_id() == ADVISOR_ID and RoadAdvice.is_waiting() and TavernFolk.at_home().is_empty()
+
+
 ## B0: something new to talk about: a bond milestone not seen yet, a quest offer not heard yet, or
 ## the quest item to give back.
 func has_new_dialogue() -> bool:
+	if is_advisor():
+		return true
 	if GameState.get_unseen_bond(data) >= 0:
 		return true
 	var quest: QuestData = get_current_quest()

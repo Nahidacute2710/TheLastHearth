@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/baker_couple.tscn" id="4_baker_couple"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
 [ext_resource type="Resource" path="res://data/items/ash_rye.tres" id="6_ash_rye"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/warm_spot.gd" id="7_warm_spot"]
 
 [node name="RuinsRoom_V2-12" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -37,3 +38,12 @@ grants = PackedStringArray("key_street_gate")
 notes = PackedStringArray("ITEM_KEY_STREET_GATE")
 items = [ExtResource("5_ember_coal"), ExtResource("6_ash_rye")]
 counts = PackedInt32Array(6, 3)
+
+[node name="Warmth1" type="Node2D" parent="Entities"]
+position = Vector2(152, 140)
+script = ExtResource("7_warm_spot")
+look = &""
+
+[node name="Warmth2" type="Node2D" parent="Entities"]
+position = Vector2(520, 236)
+script = ExtResource("7_warm_spot")

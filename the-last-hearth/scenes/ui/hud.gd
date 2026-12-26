@@ -11,6 +11,7 @@ const FULL_COLOR: Color = Color(0.85, 0.27, 0.2)
 const EMPTY_COLOR: Color = Color(0.2, 0.16, 0.16)
 const BUFF_COLOR: Color = Color(0.95, 0.7, 0.25)
 const BUFF_EMPTY_COLOR: Color = Color(0.3, 0.24, 0.12)
+const ROPE_COLOR: Color = Color(0.93, 0.76, 0.45)
 const OUTLINE_COLOR: Color = Color(0.0862745, 0.0784314, 0.109804)
 
 ## Item counted next to the icon (Cave Mushroom in the MVP).
@@ -23,6 +24,7 @@ var max_health: int = 0
 ## How many of the last pips come from the food buff.
 var buff_pips: int = 0
 var heart_shards: int = 0
+var lifeline: bool = false
 
 @onready var _item_icon: TextureRect = %ItemIcon
 @onready var _item_count: Label = %ItemCount
@@ -42,6 +44,10 @@ func _ready() -> void:
 	EventBus.food_buff_changed.connect(_on_food_buff_changed)
 	_on_food_buff_changed(GameState.food_buff)
 	GameState.bag.changed.connect(_refresh_item_count)
+	GameState.world.changed.connect(func(_id: StringName, _value: int) -> void: _refresh_lifeline())
+	EventBus.level_changed.connect(func(_id: StringName) -> void: _refresh_lifeline())
+	EventBus.skills_changed.connect(_refresh_lifeline)  # also sent when a game is loaded or started
+	_refresh_lifeline()
 	_refresh_icons()
 	_refresh_item_count()
 
@@ -84,10 +90,31 @@ func _draw() -> void:
 			draw_rect(rect, BUFF_COLOR if is_buff else FULL_COLOR)
 		else:
 			draw_rect(rect, BUFF_EMPTY_COLOR if is_buff else EMPTY_COLOR)
+	if lifeline:
+		_draw_lifeline(Vector2(max_health * (PIP_SIZE.x + PIP_GAP) + (18.0 if heart_shards > 0 else 8.0), PIP_SIZE.y * 0.5))
 	if heart_shards > 0:
 		var at: Vector2 = Vector2(max_health * (PIP_SIZE.x + PIP_GAP) + PIP_SIZE.x * 0.5, PIP_SIZE.y * 0.5)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -4), at + Vector2(3, 0), at + Vector2(0, 4), at + Vector2(-3, 0)]), OUTLINE_COLOR)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -3), at + Vector2(2, 0), at + Vector2(0, 3), at + Vector2(-2, 0)]), Enemy.MEMORY_COLOR)
+
+
+## D4: the lifeline lent for one room, a knot of rope after the hearts while Maren is under way.
+func shows_lifeline() -> bool:
+	return lifeline
+
+
+func _refresh_lifeline() -> void:
+	var tied: bool = RoadAdvice.lifeline_room() != &""
+	if tied != lifeline:
+		lifeline = tied
+		queue_redraw()
+
+
+func _draw_lifeline(at: Vector2) -> void:
+	for step: Array in [[OUTLINE_COLOR, 4.0], [ROPE_COLOR, 2.0]]:
+		draw_arc(at, 3.0, 0.0, TAU, 12, step[0], step[1])
+		draw_line(at + Vector2(-2, 3), at + Vector2(-4, 7), step[0], step[1])
+		draw_line(at + Vector2(2, 3), at + Vector2(4, 7), step[0], step[1])
 
 
 ## D1: half a heart gathered from freed people, after the last heart.

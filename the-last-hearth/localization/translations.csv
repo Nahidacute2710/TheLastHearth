@@ -1348,3 +1348,49 @@ TALK_JOSS_ANSELM_1,There's a light under the cellar stairs.,Dưới cầu thang 
 TALK_JOSS_ANSELM_2,Leave it be. That is somebody's hearth.,Để yên đó. Bếp lửa của người ta đấy.
 TALK_JOSS_ANSELM_3,Whose?,Của ai?
 TALK_JOSS_ANSELM_4,I'd know that small a fire anywhere.,Lửa nhỏ cỡ đó thì ở đâu tôi cũng nhận ra.
+PROMPT_ADVICE,Ask about the road,Hỏi đường
+TOAST_LIFELINE_LENT,"Borrowed: a lifeline, good for one fall in that room","Mượn được: dây bảo hộ, giữ được một lần ở phòng đó"
+TOAST_LIFELINE_HELD,The rope holds. On your feet!,Dây giữ được rồi. Đứng dậy!
+ADVICE_OPEN_1,You came back the hard way. I know that room. Listen.,Lại về bằng đường khó. Phòng đó tôi biết. Nghe này.
+ADVICE_OPEN_2,Sit a minute. I've been thinking about that room of yours.,Ngồi một phút đi. Tôi vẫn nghĩ về cái phòng ấy.
+ADVICE_OPEN_3,I lost good boots in that room. So here's what I know.,Tôi từng mất đôi ủng tốt ở phòng đó. Nên tôi biết chuyện này.
+ADVICE_LEND,"Take my rope. Everybody ties on down there, the best of them first. I want it back.","Cầm dây của tôi. Dưới đó ai cũng buộc dây, người giỏi buộc trước tiên. Nhớ trả đấy."
+ADVICE_MINE,Look at the floor before you look at them. Half that mine is waiting to be hit by somebody else.,Nhìn sàn trước rồi hãy nhìn chúng. Nửa cái mỏ đang chờ được dùng để đánh hộ mình.
+ADVICE_FOREST,"Light something first. In there, whoever holds the light picks the ground.","Thắp thứ gì lên trước đã. Trong rừng, ai giữ đèn thì người đó chọn chỗ đánh."
+ADVICE_RUINS,Don't let them stand together. Pull one round a corner and settle it there.,Đừng để chúng đứng chung. Kéo từng kẻ qua góc tường rồi giải quyết ở đó.
+ADVICE_CELLAR,Slow down there. Nothing in a cellar runs from you.,Xuống đó thì chậm thôi. Dưới hầm chẳng có gì chạy mất đâu.
+ADVICE_HOLLOW_MINER,"He counts before he swings, always the same count. Guard on the last one, then hit back.","Gã nào cũng đếm trước khi bổ, lúc nào cũng chừng ấy nhịp. Nhịp cuối thì đỡ, rồi đánh trả."
+ADVICE_HOLLOW_THROWER,"Go for the thrower first, zigzag. Turn a rock with your guard and it flies home.","Tìm kẻ ném đá trước, chạy chéo thôi. Đỡ đúng lúc thì hòn đá bay về chủ nó."
+ADVICE_COAL_BEETLE,"Stand with a wall behind you and step aside late. It only falls for that once, so hit hard.","Đứng quay lưng vào tường, nó lao thì tránh thật muộn. Nó chỉ mắc một lần, nên đánh cho đáng."
+ADVICE_ASH_BAT,"Don't chase bats. Wait till they screech, then swing wide.",Đừng đuổi dơi. Đợi nó rít lên rồi vung một vòng rộng.
+ADVICE_GAS_VEIN,Smell that sweetness? Then no sparks. Lead them into it and throw the fire from outside.,Ngửi thấy mùi ngòn ngọt thì đừng tóe lửa. Dụ chúng vào đó rồi ném lửa từ ngoài.
+ADVICE_STEAM_PIPE,"Steam breathes. Count its breath, then cross right after.","Hơi nước cũng thở theo nhịp. Đếm nhịp của nó, nó vừa thở xong thì qua."
+ADVICE_ROOF_PROP,"Those props are rotten. Hit one when they stand under it, never when you do.","Cột chống mục cả rồi. Đánh gãy khi chúng đứng dưới, đừng khi mình đứng dưới."
+ADVICE_POWDER_KEG,"Keep to the bare stone down the middle, kegs never stand there. And kick, don't chop.","Đi theo lối đá trơn ở giữa, thùng thuốc không bao giờ đặt ở đó. Có động thì đá, đừng chém."
+ADVICE_CHAIN_OVERSEER,"He wants you one chain away. So stand on his toes, or behind a prop.","Hắn muốn cô cách hắn đúng một sợi xích. Vậy thì đứng sát mũi giày hắn, hoặc sau cột."
+ADVICE_HOLLOW_DEMOLISHER,"Don't fight him, fight his kegs. Kick one back and he forgets what he was doing.","Đừng đánh hắn, đánh mấy cái thùng của hắn. Đá trả một thùng là hắn quên mình định làm gì."
+ADVICE_BROOD_MOTHER,"When the floor hums, walk, don't run in circles. When she chews, that's when you hit.","Sàn rung thì cứ bước đi, đừng chạy vòng. Lúc nó nhai than mới là lúc đánh."
+ADVICE_HOLLOW_FOREMAN,"Listen for his bell. Morning, stay out of the row. Noon, stop the coal. Evening, find a lamp.","Nghe chuông của hắn. Sáng, tránh hàng đào. Trưa, chặn than. Chiều, tìm chỗ có đèn."
+ADVICE_ASH_WOLF,A wolf in front of you is a lie. Put a tree at your back and wait for the crouch.,"Con sói trước mặt chỉ để đánh lừa. Tựa lưng vào cây, đợi nó thu mình."
+ADVICE_ASH_WISP,"Lead the little flame to a lamp. If it swells, get out of the ring.",Dẫn đốm lửa nhỏ tới ngọn đèn. Nó mà phồng lên thì ra khỏi vòng.
+ADVICE_HOLLOW_ROOT,"The ground swells before the root comes. Watch your own feet, not the stump.","Đất phồng lên trước khi rễ trồi. Nhìn chân mình, đừng nhìn gốc cây."
+ADVICE_HOLLOW_BURNER,"Hit him while the flask is over his head. It breaks at his feet, not yours.","Đánh lúc hắn giơ bình dầu trên đầu. Bình vỡ dưới chân hắn, không phải chân cô."
+ADVICE_ASH_ALPHA,"When the pack rings you, don't break for the gap. Break one wolf.","Khi cả đàn vây tròn, đừng lao vào khe hở. Hạ hẳn một con."
+ADVICE_LAMP_SNUFFER,"Keep all four lamps burning. He can't look at them, and that's your moment.","Giữ cho cả bốn đèn cùng cháy. Hắn không dám nhìn, đó là lúc của cô."
+ADVICE_ELDER_ROOT,"Forget the trunk. One heart root glows at a time, strike that one.","Kệ cái thân cây. Mỗi lúc chỉ một rễ tim sáng, đánh đúng cái đó."
+ADVICE_MOTHER_WISP,"Don't kill her children. Walk them to the lamps, and she'll quiet down.","Đừng giết con của nó. Dẫn chúng về mấy ngọn đèn, nó sẽ dịu đi."
+ADVICE_ASH_ANTLER,Every lamp in that clearing warms your hands once. And he hates to come near them.,Mỗi ngọn đèn ở trảng đó sưởi tay được một lần. Mà nó thì ghét lại gần đèn.
+ADVICE_HOLLOW_TOWNSFOLK,"Leave the line alone and it walks past. If one turns, they all turn.",Đừng đụng vào hàng người thì họ đi qua. Một người quay lại là cả hàng quay lại.
+ADVICE_SHIELD_GUARD,"You won't get through that shield. Walk round him, he turns like a barn door.","Không xuyên được cái khiên đó đâu. Đi vòng ra sau, gã xoay chậm như cánh cửa kho."
+ADVICE_DRIFT_LANTERN,Light a street lamp. The lantern only wants somewhere to hang.,Thắp cột đèn đường lên. Cái đèn đó chỉ cần một chỗ để treo mình.
+ADVICE_LESSER_SCRIBE,All paper. Any bit of fire and he drops his pen.,Toàn giấy cả. Chỉ cần chút lửa là hắn buông bút.
+ADVICE_WATCHING_STATUE,"Look at it and it stays stone. Look away, let it lift its arms, then turn.","Nhìn thì nó là đá. Quay đi, đợi nó giơ tay lên rồi hãy quay lại."
+ADVICE_HOLLOW_WATCHMAN,"Stop the bell. Any blow will do, only before he rings it.","Chặn cái chuông. Đánh kiểu gì cũng được, miễn trước khi hắn rung."
+ADVICE_LIVING_PAGES,"Burn one and the rest catch. No fire? Then keep turning, they gather behind you.","Đốt một tờ là cháy cả bầy. Không có lửa thì xoay người luôn, chúng hay tụ sau lưng."
+ADVICE_HOLLOW_KEEPER,His bellows won't hurt you. What's behind you will. Look back first.,Gió bễ của ông ấy không làm đau. Thứ ở sau lưng mới đau. Ngoái lại nhìn trước đã.
+ADVICE_GUARD_CAPTAIN,Turn one of his blows and the gate swings open. And both braziers there still warm your hands.,Đỡ trúng một đòn là cánh cổng của ông ta bật mở. Hai chậu than ở đó vẫn sưởi tay được.
+ADVICE_BAKER_COUPLE,"Stand so that his coals fly through her flour. And the oven mouth is still warm, use it.","Đứng sao cho than của anh ấy bay qua bột của chị ấy. Miệng lò vẫn ấm, cứ ghé vào."
+ADVICE_NAME_SCRIBE,He writes down what you hold. So hold something else.,Hắn chép lại thứ cô cầm. Vậy thì đổi sang thứ khác.
+ADVICE_BLIND_LIBRARIAN,She can't see you. Stand still and strike a bell on the far side.,"Bà ấy không thấy cô. Đứng yên, rồi gõ cái chuông ở phía bên kia."
+ADVICE_TORCHBEARER,His own fire tells you where not to stand. Everything else on that floor is yours.,Lửa của ông ấy chỉ cho cô chỗ không nên đứng. Phần sàn còn lại là của cô.
+ADVICE_HOLLOW_CELEBRANT,"Never mind him. Call his keepers back one by one, their little fires will keep you warm.","Kệ ông ta. Gọi từng người giữ lửa về, đốm lửa của họ sẽ sưởi cho cô."

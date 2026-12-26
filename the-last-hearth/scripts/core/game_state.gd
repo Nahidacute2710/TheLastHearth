@@ -1089,6 +1089,7 @@ func _on_level_changed(level_id: StringName) -> void:
 		_return_lunch()
 		_set_food_buff(null)
 		_set_bonfire_warmth(false)
+		RoadAdvice.came_home()
 		advance_day()
 		EventBus.autosave_requested.emit()
 

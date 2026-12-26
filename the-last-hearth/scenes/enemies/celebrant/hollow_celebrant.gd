@@ -472,6 +472,7 @@ func _enter_phase(number: int) -> void:
 		return
 	rite.drawn_post = -1
 	rite.call_back()
+	WarmSpot.renew_all(get_tree())
 	rite.wake(_cd.keepers_per_phase)
 	match number:
 		2:

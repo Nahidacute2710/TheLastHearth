@@ -42,6 +42,7 @@ PROP_SCRIPTS = {
     "lift": WORLD + "lift_station.gd", "stairs": WORLD + "stairs.gd", "lamps": WORLD + "sequence_puzzle.gd",
     "plates": WORLD + "sequence_puzzle.gd", "valves": WORLD + "valve_puzzle.gd", "cart": WORLD + "cart_puzzle.gd",
     "miniboss": WORLD + "mini_boss_spawn.gd", "carving": WORLD + "guild_carving.gd",
+    "warmth": WORLD + "warm_spot.gd",
 }
 PROP_NODE_TYPES = {"chest": "StaticBody2D", "note": "StaticBody2D", "altar": "StaticBody2D", "lift": "StaticBody2D",
                    "stairs": "StaticBody2D", "carving": "StaticBody2D"}

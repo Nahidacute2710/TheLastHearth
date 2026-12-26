@@ -34,6 +34,9 @@ var block: Callable = Callable()
 ## D2: the fight is decided (a boss on his knees): nothing hurts her now.
 var sheltered: bool = false
 
+## Whoever hit last, set before the damage lands (what killed her: RoadAdvice).
+var last_source: Node2D = null
+
 var _evading: bool = false
 
 var _invulnerable_time_left: float = 0.0
@@ -62,6 +65,7 @@ func receive_hit(damage: int, knockback: Vector2, source: Node2D, effects: HitEf
 			return false
 	if effects != null:
 		effects_received.emit(effects, source)
+	last_source = source
 	if health != null:
 		health.take_damage(damage)
 	hurt.emit(damage, knockback, source)
