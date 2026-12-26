@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=4 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://dpr8vswpm20cv"]
 
 [sub_resource type="AudioEffectHardLimiter" id="master_limit"]
 resource_name = "Limiter"

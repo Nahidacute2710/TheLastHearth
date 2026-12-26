@@ -6,7 +6,12 @@ const BOSSES: Array[String] = [
 	"res://scenes/enemies/minibosses/ash_alpha.tscn", "res://scenes/enemies/minibosses/mother_wisp.tscn",
 	"res://scenes/enemies/minibosses/lamp_snuffer.tscn", "res://scenes/enemies/minibosses/elder_root.tscn",
 	"res://scenes/enemies/minibosses/chain_overseer.tscn", "res://scenes/enemies/minibosses/hollow_demolisher.tscn",
-	"res://scenes/enemies/minibosses/brood_mother.tscn",
+	"res://scenes/enemies/minibosses/brood_mother.tscn", "res://scenes/enemies/ruins/guard_captain.tscn",
+	"res://scenes/enemies/ruins/baker_couple.tscn", "res://scenes/enemies/ruins/baker_maeve.tscn",
+	"res://scenes/enemies/ruins/name_scribe.tscn", "res://scenes/enemies/ruins/blind_librarian.tscn",
+	"res://scenes/enemies/ruins/torchbearer.tscn", "res://scenes/enemies/hollow_foreman.tscn",
+	"res://scenes/enemies/ash_antler.tscn", "res://scenes/enemies/celebrant/hollow_celebrant.tscn",
+	"res://scenes/enemies/cellar/the_breath.tscn",
 ]
 
 

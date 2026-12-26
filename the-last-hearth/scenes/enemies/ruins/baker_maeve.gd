@@ -19,6 +19,7 @@ var _slip_cloud: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	GroundKeeper.watch(self, _body_shape, _body_radius())  # her data is an ordinary creature's, she is half a boss
 	moves.stand_at = 88.0
 	moves.breath = 2.6
 	_hurtbox.guard = _behind_the_tray
