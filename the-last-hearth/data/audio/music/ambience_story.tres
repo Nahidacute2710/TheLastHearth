@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MusicTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="2_track"]
+
+[sub_resource type="Resource" id="forest"]
+script = ExtResource("2_track")
+id = &"forest"
+calm = "res://assets/audio/ambience/story/amb_forest.ogg"
+levels = Array[StringName]([&"forest"])
+fade_in = 2.0
+
+[sub_resource type="Resource" id="ruins"]
+script = ExtResource("2_track")
+id = &"ruins"
+calm = "res://assets/audio/ambience/story/amb_ruins.ogg"
+levels = Array[StringName]([&"ruins"])
+fade_in = 2.0
+
+[sub_resource type="Resource" id="cellar"]
+script = ExtResource("2_track")
+id = &"cellar"
+calm = "res://assets/audio/ambience/story/amb_cellar.ogg"
+levels = Array[StringName]([&"cellar"])
+fade_in = 2.0
+
+[resource]
+script = ExtResource("1_table")
+tracks = Array[ExtResource("2_track")]([SubResource("forest"), SubResource("ruins"), SubResource("cellar")])

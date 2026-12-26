@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="9_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="10_settings"]
 [ext_resource type="Script" path="res://scenes/main/audio_director.gd" id="11_audio"]
+[ext_resource type="Script" path="res://scenes/main/music_director.gd" id="36_music"]
+[ext_resource type="Script" path="res://scenes/main/ambience_player.gd" id="37_ambience"]
 [ext_resource type="Resource" path="res://data/audio/sfx_library.tres" id="12_sfx"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hearth_panel.tscn" id="13_hearth"]
 [ext_resource type="PackedScene" path="res://scenes/ui/weapon_panel.tscn" id="14_weapon_panel"]
@@ -160,6 +162,12 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("11_audio")
 library = ExtResource("12_sfx")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("36_music")
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("37_ambience")
 
 [node name="DebugTools" type="Node" parent="."]
 script = ExtResource("3_debug")

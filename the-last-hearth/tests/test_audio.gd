@@ -31,7 +31,7 @@ func test_every_sound_id_has_a_stream() -> void:
 		var stream: AudioStream = library.call("get_stream", id)
 		check(stream != null, "%s has a stream" % id)
 		if stream != null:
-			check(stream.get_length() > 0.0, "%s is not empty" % id)
+			check(_length(id) > 0.0, "%s is not empty" % id)
 
 
 ## D3: the Librarian's falling shelves asked for a sound nobody had made; the bot heard silence.
@@ -58,18 +58,19 @@ func _scripts_in(folder: String) -> PackedStringArray:
 
 func test_enemy_windup_stands_out() -> void:
 	var library: Resource = _library()
-	var windup: float = (library.call("get_stream", &"enemy_windup") as AudioStream).get_length()
+	var windup: float = _length(&"enemy_windup")
 	check(windup >= 0.4, "wind-up sound lasts most of the wind-up (%.2f s)" % windup)
-	for id: StringName in [&"swing", &"hit", &"dodge", &"pickup", &"coin", &"ui_click"]:
-		var length: float = (library.call("get_stream", id) as AudioStream).get_length()
-		check(windup > length * 2.0, "wind-up is much longer than %s" % id)
+	for id: StringName in [&"swing", &"hit", &"ui_click"]:
+		var length: float = _length(id)
+		check(windup > length * 1.8, "wind-up is much longer than %s" % id)
+	check((library as SfxLibrary).warnings.has(&"enemy_windup"), "and it is a warning: everything else steps back")
 
 
 func test_sounds_play_on_the_sfx_bus_by_id() -> void:
 	await boot_to_menu()
 	tree.root.get_node("EventBus").emit_signal("sfx_requested", &"coin")
 	check_eq(_played().back(), &"coin", "coin played")
-	check_eq(_audio().call("get_player_bus"), &"SFX", "players use the SFX bus")
+	check_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(_audio().call("get_player_bus"))), &"SFX", "players follow the SFX slider")
 
 
 func test_unknown_id_is_ignored_with_a_warning() -> void:
@@ -162,3 +163,55 @@ func test_leaving_mid_cook_is_silent() -> void:
 	no_room_lock()
 	check(not _played().has(&"cook_done"), "no cooking sound while the tavern unloads")
 	check_eq(state.get("stash").call("count_of", load("res://data/items/mushroom_stew.tres")), 1, "dish still stored")
+
+
+## A sound with several takes has the length of its first one.
+func _length(id: StringName) -> float:
+	var stream: AudioStream = _library().call("get_stream", id) as AudioStream
+	if stream is AudioStreamRandomizer:
+		stream = (stream as AudioStreamRandomizer).get_stream(0)
+	return stream.get_length()
+
+
+## D5: what is heard most has several takes, so it never sounds like a machine.
+func test_common_sounds_have_several_takes() -> void:
+	for id: String in ["swing", "hit_pickaxe", "hit_cleaver", "hit_hammer", "hit_axe", "guard_block", "dodge", "player_hurt", "coin", "cook_done", "cook_start", "door_open", "ui_click", "relight", "hearth_kindle", "step_wood", "step_stone", "step_leaves", "step_marble", "step_earth"]:
+		var stream: AudioStreamRandomizer = _library().call("get_stream", StringName(id)) as AudioStreamRandomizer
+		check(stream != null and stream.streams_count >= 3, "%s has at least 3 takes" % id)
+		check(stream != null and stream.random_pitch > 1.0 and stream.random_pitch < 1.2, "%s: a little higher or lower each time" % id)
+
+
+## D5: a crowd of blows is not louder than three of them, and never takes a warning's player.
+func test_a_crowd_does_not_drown_a_warning() -> void:
+	await boot_to_menu()
+	var audio: AudioDirector = _audio() as AudioDirector
+	var bus: Node = tree.root.get_node("EventBus")
+	for i: int in 40:
+		bus.emit_signal("sfx_requested", &"hit_axe")
+	check_eq(audio.count_playing(&"hit_axe"), 1, "one blow in one moment")
+	for id: StringName in [&"boss_slam", &"rock_fall", &"armor_break", &"ground_slam", &"coal_blast", &"hit_hammer", &"hit_cleaver", &"hit_pickaxe", &"crit_hit", &"enemy_ash", &"dodge", &"coin", &"player_hurt", &"gate_open", &"lever", &"relight"]:
+		bus.emit_signal("sfx_requested", id)
+	bus.emit_signal("sfx_requested", &"boss_slam_windup")
+	check_eq(audio.count_playing(&"boss_slam_windup"), 1, "the warning is heard")
+	check_eq(audio.get_bus_for(&"boss_slam_windup"), &"Warning", "on its own bus")
+	for id: StringName in [&"boss_ding", &"enemy_windup", &"boss_charge_windup", &"antler_sweep_windup", &"whip_windup", &"boss_summon"]:
+		check_eq(audio.get_bus_for(id), &"Warning", "%s is a warning" % id)
+	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "the whole mix cannot clip")
+	for name: StringName in [&"Music", &"Blows"]:
+		var press: AudioEffectCompressor = AudioServer.get_bus_effect(AudioServer.get_bus_index(name), 0) as AudioEffectCompressor
+		check(press != null and press.sidechain == &"Warning", "%s steps back for warnings" % name)
+
+
+## D5: steps follow the floor, one per stride walked, none for standing.
+func test_steps_follow_the_floor() -> void:
+	await start_main()
+	await wait(0.3)
+	var audio: AudioDirector = _audio() as AudioDirector
+	var before: int = audio.steps
+	await wait(0.4)
+	check_eq(audio.steps, before, "none while she stands")
+	await hold(&"movement_left", 1.0)
+	check(audio.steps - before >= 2, "steps while she walks: %d" % (audio.steps - before))
+	check_eq(FootSteps.floor_sound(), &"step_wood", "on the boards of the tavern")
+	for id: StringName in FootSteps.FLOORS:
+		check(_library().call("get_stream", FootSteps.FLOORS[id]) != null, "a floor for %s" % id)

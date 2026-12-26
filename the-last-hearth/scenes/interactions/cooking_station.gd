@@ -101,6 +101,7 @@ func cook(chosen: RecipeData) -> bool:
 	_time_left = _cook_time
 	_interactable.enabled = false
 	queue_redraw()
+	EventBus.sfx_requested.emit(&"cook_start")
 	return true
 
 

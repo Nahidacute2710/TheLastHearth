@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="MusicTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="2_track"]
+
+[sub_resource type="Resource" id="tavern_day"]
+script = ExtResource("2_track")
+id = &"tavern_day"
+calm = "res://assets/audio/ambience/amb_tavern_day.ogg"
+levels = Array[StringName]([&"tavern"])
+fade_in = 2.0
+
+[sub_resource type="Resource" id="tavern_night"]
+script = ExtResource("2_track")
+id = &"tavern_night"
+calm = "res://assets/audio/ambience/amb_tavern_night.ogg"
+levels = Array[StringName]([&"tavern", &"menu"])
+at_night = true
+fade_in = 2.0
+
+[sub_resource type="Resource" id="mine"]
+script = ExtResource("2_track")
+id = &"mine"
+calm = "res://assets/audio/ambience/amb_mine.ogg"
+levels = Array[StringName]([&"dungeon"])
+fade_in = 2.0
+
+[resource]
+script = ExtResource("1_table")
+tracks = Array[ExtResource("2_track")]([SubResource("tavern_day"), SubResource("tavern_night"), SubResource("mine")])

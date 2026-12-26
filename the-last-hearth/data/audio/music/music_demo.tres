@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MusicTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="2_track"]
+
+[sub_resource type="Resource" id="menu"]
+script = ExtResource("2_track")
+id = &"menu"
+calm = "res://assets/audio/music/mus_menu.ogg"
+levels = Array[StringName]([&"menu"])
+play_time = 74.0
+rest_time = 14.0
+fade_in = 2.5
+
+[sub_resource type="Resource" id="tavern_day"]
+script = ExtResource("2_track")
+id = &"tavern_day"
+calm = "res://assets/audio/music/mus_tavern_day.ogg"
+volume_db = -1.0
+levels = Array[StringName]([&"tavern"])
+play_time = 86.0
+rest_time = 35.0
+fade_in = 2.0
+
+[sub_resource type="Resource" id="tavern_night"]
+script = ExtResource("2_track")
+id = &"tavern_night"
+calm = "res://assets/audio/music/mus_tavern_night.ogg"
+levels = Array[StringName]([&"tavern"])
+at_night = true
+play_time = 76.0
+rest_time = 40.0
+fade_in = 4.0
+
+[sub_resource type="Resource" id="mine"]
+script = ExtResource("2_track")
+id = &"mine"
+calm = "res://assets/audio/music/mus_mine_calm.ogg"
+fight = "res://assets/audio/music/mus_mine_fight.ogg"
+levels = Array[StringName]([&"dungeon"])
+play_time = 76.0
+rest_time = 30.0
+fade_in = 3.0
+
+[sub_resource type="Resource" id="mini_boss"]
+script = ExtResource("2_track")
+id = &"mini_boss"
+calm = "res://assets/audio/music/mus_mini_boss_low.ogg"
+fight = "res://assets/audio/music/mus_mini_boss_high.ogg"
+bosses = Array[StringName]([&"*"])
+fade_in = 0.4
+
+[resource]
+script = ExtResource("1_table")
+tracks = Array[ExtResource("2_track")]([SubResource("menu"), SubResource("tavern_day"), SubResource("tavern_night"), SubResource("mine"), SubResource("mini_boss")])

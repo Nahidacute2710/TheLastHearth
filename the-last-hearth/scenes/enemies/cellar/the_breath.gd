@@ -437,6 +437,7 @@ func _enter_phase(number: int) -> void:
 	_memory_index = -1
 	_memory_left = 0.0
 	WarmSpot.renew_all(get_tree())
+	EventBus.music_requested.emit(StringName("breath_%d" % number))
 	match number:
 		2:
 			_eat_names()

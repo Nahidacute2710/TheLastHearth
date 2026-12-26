@@ -1,6 +1,7 @@
 class_name SfxLibrary
 extends Resource
-## Sound id -> stream. Code plays sounds by id only (EventBus.sfx_requested); swapping a placeholder for
+## Sound id -> stream (an AudioStreamRandomizer where there are several takes). Written by
+## tools/audio/sounds.py. Code plays sounds by id only (EventBus.sfx_requested); swapping a placeholder for
 ## a real, licensed file is done here in data/audio/sfx_library.tres, with no code change.
 
 ## Ids the game plays. A test checks that each one has a stream.
@@ -21,11 +22,14 @@ const IDS: Array[StringName] = [
 	&"alpha_howl", &"alpha_whimper", &"alpha_snarl", &"heart_glow", &"root_retreat", &"wisp_split", &"wisp_puff", &"wisp_spit", &"wisp_recall", &"wisp_dim", &"wisp_merge", &"lantern_snuff", &"lantern_relight", &"tree_fall", &"antler_ring", &"antler_dim", &"antler_blaze", &"antler_stomp",
 	&"hit_pickaxe", &"hit_cleaver", &"hit_hammer", &"hit_axe", &"hit_pickaxe_armored", &"hit_cleaver_armored", &"hit_hammer_armored", &"hit_axe_armored", &"enemy_ash", &"player_hurt", &"heartbeat", &"pickup_ore", &"pickup_wood", &"pickup_soft", &"pickup_quest",
 	&"statue_scrape", &"name_whisper", &"rite_note_coal", &"rite_note_leaf", &"rite_note_sap", &"rite_note_flame",
+	&"guard_block", &"relight", &"relight_breath", &"cook_start", &"door_open", &"step_wood", &"step_stone", &"step_leaves", &"step_marble", &"step_earth",
 ]
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}
 ## Optional per-sound volume offset in dB (missing = 0).
 @export var volume_db: Dictionary[StringName, float] = {}
+## D5: sounds that announce an attack: own bus, own players, everything else steps back for them.
+@export var warnings: Array[StringName] = []
 
 
 func get_stream(id: StringName) -> AudioStream:

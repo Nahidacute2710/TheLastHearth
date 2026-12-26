@@ -17,4 +17,5 @@ func _ready() -> void:
 
 
 func _on_interacted(_actor: Node2D) -> void:
+	EventBus.sfx_requested.emit(&"door_open")
 	SceneRouter.go_to(target_level, target_spawn)

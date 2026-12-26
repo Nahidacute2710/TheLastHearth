@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="MusicTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="2_track"]
+
+[sub_resource type="Resource" id="forest"]
+script = ExtResource("2_track")
+id = &"forest"
+calm = "res://assets/audio/music/story/mus_forest_calm.ogg"
+fight = "res://assets/audio/music/story/mus_forest_fight.ogg"
+levels = Array[StringName]([&"forest"])
+play_time = 83.0
+rest_time = 30.0
+fade_in = 3.0
+
+[sub_resource type="Resource" id="ruins"]
+script = ExtResource("2_track")
+id = &"ruins"
+calm = "res://assets/audio/music/story/mus_ruins_calm.ogg"
+fight = "res://assets/audio/music/story/mus_ruins_fight.ogg"
+levels = Array[StringName]([&"ruins"])
+play_time = 76.0
+rest_time = 35.0
+fade_in = 3.0
+
+[sub_resource type="Resource" id="cellar"]
+script = ExtResource("2_track")
+id = &"cellar"
+calm = "res://assets/audio/music/story/mus_cellar_calm.ogg"
+fight = "res://assets/audio/music/story/mus_cellar_fight.ogg"
+levels = Array[StringName]([&"cellar"])
+play_time = 74.0
+rest_time = 40.0
+fade_in = 4.0
+
+[sub_resource type="Resource" id="boss_foreman"]
+script = ExtResource("2_track")
+id = &"boss_foreman"
+calm = "res://assets/audio/music/story/mus_boss_foreman_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_foreman_high.ogg"
+bosses = Array[StringName]([&"ENEMY_HOLLOW_FOREMAN_NAME"])
+fade_in = 0.4
+
+[sub_resource type="Resource" id="boss_antler"]
+script = ExtResource("2_track")
+id = &"boss_antler"
+calm = "res://assets/audio/music/story/mus_boss_antler_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_antler_high.ogg"
+bosses = Array[StringName]([&"ENEMY_ASH_ANTLER_NAME"])
+fade_in = 0.4
+
+[sub_resource type="Resource" id="boss_celebrant"]
+script = ExtResource("2_track")
+id = &"boss_celebrant"
+calm = "res://assets/audio/music/story/mus_boss_celebrant_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_celebrant_high.ogg"
+bosses = Array[StringName]([&"ENEMY_HOLLOW_CELEBRANT_NAME"])
+fade_in = 0.4
+
+[sub_resource type="Resource" id="breath_1"]
+script = ExtResource("2_track")
+id = &"breath_1"
+calm = "res://assets/audio/music/story/mus_breath_1.ogg"
+bosses = Array[StringName]([&"ENEMY_THE_BREATH_NAME"])
+fade_in = 0.8
+
+[sub_resource type="Resource" id="breath_2"]
+script = ExtResource("2_track")
+id = &"breath_2"
+calm = "res://assets/audio/music/story/mus_breath_2.ogg"
+fade_in = 1.2
+
+[sub_resource type="Resource" id="breath_3"]
+script = ExtResource("2_track")
+id = &"breath_3"
+calm = "res://assets/audio/music/story/mus_breath_3.ogg"
+fade_in = 4.0
+
+[sub_resource type="Resource" id="ending_table"]
+script = ExtResource("2_track")
+id = &"ending_table"
+calm = "res://assets/audio/music/story/mus_ending_table.ogg"
+loop = false
+fade_in = 2.0
+
+[sub_resource type="Resource" id="ending_stairs"]
+script = ExtResource("2_track")
+id = &"ending_stairs"
+calm = "res://assets/audio/music/story/mus_ending_stairs.ogg"
+loop = false
+then = &"ending_epilogue"
+fade_in = 0.2
+
+[sub_resource type="Resource" id="ending_epilogue"]
+script = ExtResource("2_track")
+id = &"ending_epilogue"
+calm = "res://assets/audio/music/story/mus_ending_epilogue.ogg"
+fade_in = 4.0
+
+[sub_resource type="Resource" id="credits"]
+script = ExtResource("2_track")
+id = &"credits"
+calm = "res://assets/audio/music/story/mus_credits.ogg"
+fade_in = 2.0
+
+[resource]
+script = ExtResource("1_table")
+tracks = Array[ExtResource("2_track")]([SubResource("forest"), SubResource("ruins"), SubResource("cellar"), SubResource("boss_foreman"), SubResource("boss_antler"), SubResource("boss_celebrant"), SubResource("breath_1"), SubResource("breath_2"), SubResource("breath_3"), SubResource("ending_table"), SubResource("ending_stairs"), SubResource("ending_epilogue"), SubResource("credits")])

@@ -99,6 +99,9 @@ signal area_unlocked(area_id: StringName)
 ## R5: the guest-room desk was used (InnPanel opens).
 signal inn_panel_requested()
 signal sfx_requested(id: StringName)
+## D5: the story asks for a piece of music by id (MusicTable); &"silence" = none; &"" = the music
+## follows the game again. Everything else is chosen by MusicDirector itself.
+signal music_requested(id: StringName)
 ## A9: Maren thinks aloud (translated line): shown on the band at the bottom of the screen.
 signal maren_spoke(line: String, seconds: float)
 

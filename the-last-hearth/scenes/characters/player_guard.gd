@@ -213,7 +213,7 @@ func _block(damage: int, knockback: Vector2, source: Node2D) -> int:
 		return damage
 	player.slide(knockback * PUSH_FACTOR)
 	_flash = 0.12
-	EventBus.sfx_requested.emit(&"hit_pickaxe_armored")
+	EventBus.sfx_requested.emit(&"guard_block")
 	var toward: Vector2 = player.global_position.direction_to(source.global_position)
 	SkillFx.sparks(player.get_parent(), player.global_position + CENTER + facing * SHIELD_RADIUS, toward, 8, 50.0)
 	FireParry.on_block(player, source)

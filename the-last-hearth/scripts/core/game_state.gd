@@ -256,6 +256,8 @@ func is_customer_served_today(customer_id: StringName) -> bool:
 
 ## Somebody had to take another dish today: no full-table tip (not saved; a reload forgives it).
 var _other_dish_day: int = 0
+## D5: the day whose guests are all served (TavernNight). Not saved: worked out again after loading.
+var guests_gone_day: int = 0
 
 
 func mark_customer_served(customer_id: StringName, right_dish: bool = true) -> void:
@@ -1041,6 +1043,7 @@ func _clear_session() -> void:
 	gold = 0
 	customer_served_day.clear()
 	_other_dish_day = 0
+	guests_gone_day = 0
 	max_health_buff = 0
 	food_buff = null
 	bonfire_warmth = false

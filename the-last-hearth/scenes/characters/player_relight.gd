@@ -54,7 +54,7 @@ func start() -> bool:
 	player.hold_for_skill(_total + 0.05)
 	player.get_hurtbox().start_invulnerability(_total + AFTER)
 	subject.begin_relight(_total + 0.2)
-	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.sfx_requested.emit(&"relight_breath")
 	if Vfx.enabled():
 		Vfx.flash_light(player.get_parent(), subject.global_position + Vector2(0, -14), LIGHT, 130.0, 1.5, _total + 0.5)
 	queue_redraw()

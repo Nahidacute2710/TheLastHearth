@@ -158,12 +158,15 @@ func play() -> void:
 			Ending.advance(Ending.step() + 1)
 		SaveManager.save_game()
 	_playing = false
+	EventBus.music_requested.emit(&"")
 	finished.emit()
 
 
 ## The game is left in the middle of it (window closed, tests).
 func stop() -> void:
 	_run += 1
+	if _playing:
+		EventBus.music_requested.emit(&"")
 	_playing = false
 	hide()
 	_clear()

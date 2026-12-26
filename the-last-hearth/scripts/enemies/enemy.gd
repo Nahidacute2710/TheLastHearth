@@ -1056,7 +1056,7 @@ func _on_died() -> void:
 ## D2: the end of a relit boss: no blast, no slow motion. The ash leaves him upward, slowly.
 func _farewell() -> void:
 	kneeling = false
-	EventBus.sfx_requested.emit(&"hearth_kindle")
+	EventBus.sfx_requested.emit(&"relight")
 	if Vfx.enabled():
 		SkillFx.ash_puff(get_parent(), global_position + Vector2(0, -14), _body_radius() * 2.0, 34)
 		Vfx.flash_light(get_parent(), global_position + CombatFx.BODY_OFFSET, Vfx.FIRE_CORE, 150.0, 1.3, 1.8)

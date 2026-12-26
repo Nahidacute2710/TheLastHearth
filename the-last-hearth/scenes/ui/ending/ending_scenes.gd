@@ -50,13 +50,23 @@ const MORNING_TIME: float = 5.2
 const CREDITS: Array[StringName] = [&"CREDITS_TITLE", &"CREDITS_OWNER", &"CREDITS_CLAUDE", &"CREDITS_TOOLS", &"CREDITS_FONT", &"CREDITS_NAMES", &"CREDITS_THANKS", &"CREDITS_LAST"]
 
 var stage: EndingStage = null
+## The song has begun (on the stairs, just now).
+var _sung: bool = false
 
 
 func _init(on: EndingStage) -> void:
 	stage = on
 
 
+## The meeting is next to silent; the whole song waits for the stairs (_stairs asks for it).
+const MUSIC: Dictionary[int, StringName] = {1: &"silence", 2: &"ending_table", 3: &"silence", 6: &"credits"}
+
+
 func play_step(number: int) -> void:
+	if MUSIC.has(number):
+		_music(MUSIC[number])
+	elif not _sung:
+		_music(&"ending_epilogue")  # taken up again after the stairs: the song is not sung twice
 	match number:
 		1:
 			await _meeting()
@@ -74,6 +84,11 @@ func play_step(number: int) -> void:
 
 func _tr(key: StringName) -> String:
 	return TranslationServer.translate(key)
+
+
+func _music(id: StringName) -> void:
+	if not stage.skipping:
+		EventBus.music_requested.emit(id)
 
 
 func _sound(id: StringName) -> void:
@@ -221,7 +236,10 @@ func _stairs() -> void:
 	await stage.say(NAME_YSOLDE, &"ENDING_STAIRS_2")
 	await stage.hold(1.6)
 	await stage.say(speaker[1], &"ENDING_STAIRS_3")
-	# He goes past them, down to the fire. They go up.
+	# He goes past them, down to the fire. They go up. Here, once in the whole game, the song is sung
+	# to its end (it goes on over the first mornings).
+	_music(&"ending_stairs")
+	_sung = true
 	if not figures.is_empty():
 		stage.walk(figures[0], Vector2(420, 210), 30.0, &"walk_down", &"idle")
 	for i: int in range(1, figures.size()):

@@ -83,6 +83,9 @@ var _wade: float = 1.0
 
 func _ready() -> void:
 	_camera.add_child(ScreenShake.new())
+	var steps: FootSteps = FootSteps.new()
+	steps.name = "FootSteps"
+	add_child(steps)
 	_framing = FightCamera.new()
 	_camera.add_child(_framing)
 	_attack.aim_provider = get_aim_position
