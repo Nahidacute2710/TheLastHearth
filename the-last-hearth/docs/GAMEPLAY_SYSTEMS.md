@@ -356,7 +356,7 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 
 ### 5.26 Nhạc, độ khó, buổi tối và các chỗ sửa (Lô D5) 🧪
 
-- **Độ khó** chọn lúc Chơi mới, đổi bất cứ lúc nào trong menu tạm dừng. Kể Chuyện: sát thương nhận ×0,5, báo đòn ×1,3, hồi phục ×1,5. Bình Thường: mức vốn có. Khắc Nghiệt: ×1,5, ×0,85, ×0,7. Phần lẻ cộng dồn sang đòn sau. Không khóa nội dung hay kết.
+- **Độ khó** chọn lúc Chơi mới, đổi bất cứ lúc nào trong menu tạm dừng. Kể Chuyện: sát thương nhận ×0,5, báo đòn ×1,3, hồi phục ×1,5. Bình Thường: mức vốn có. Khắc Nghiệt: ×1,25, ×0,9, ×0,85. Phần lẻ cộng dồn sang đòn sau. Không khóa nội dung hay kết.
 - **Buổi tối trong quán** bắt đầu khi khách của ngày đã về hết, kéo tới lúc sang ngày: kính tối, đèn sáng hơn, nhạc buổi tối.
 - **Nhạc:** chủ đề "bếp lửa" có mặt từng mảnh ở mọi nơi; câu thứ tư và bản đầy đủ chỉ vang lên một lần, lúc lên cầu thang ở đoạn kết.
 - **Sói Đầu Đàn:** đường chạy săn báo 0,95 s, cách nhau 1,35 s, bầy đứng yên khi nó chạy; chuỗi cuối 4 đòn rồi nó đứng thở 2,1 s. **Mẹ Đốm Tro:** 265 máu, bốn tia tách rời báo 1,05 s, từng tia một; Maren trúng đòn thì bà và các con dừng một nhịp; chỗ ấm cháy lại mỗi pha.

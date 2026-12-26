@@ -72,7 +72,7 @@ func test_it_turns_damage_and_healing_of_maren_only() -> void:
 		check_eq(int(hud.get("current_health")), maren.get_health().current_health, "the HUD shows what is left")
 	check_eq(taken[Difficulty.Level.NORMAL], 8, "Normal: nothing changed")
 	check_eq(taken[Difficulty.Level.STORY], 4, "Story: half")
-	check_eq(taken[Difficulty.Level.HARD], 12, "Hard: half as much again")
+	check_eq(taken[Difficulty.Level.HARD], 10, "Hard: a quarter more")
 	var healed: Dictionary[int, int] = {}
 	for id: int in Difficulty.ORDER:
 		_state().call("set_difficulty", id)
@@ -83,7 +83,7 @@ func test_it_turns_damage_and_healing_of_maren_only() -> void:
 		healed[id] = maren.get_health().current_health - 10
 	check_eq(healed[Difficulty.Level.NORMAL], 10, "Normal heals as before")
 	check_eq(healed[Difficulty.Level.STORY], 15, "Story heals more")
-	check_eq(healed[Difficulty.Level.HARD], 7, "Hard heals less")
+	check_eq(healed[Difficulty.Level.HARD], 9, "Hard heals less")
 	_state().call("set_difficulty", Difficulty.Level.HARD)
 	maren.get_health().heal(maren.get_health().max_health)
 	check_eq(maren.get_health().current_health, maren.get_health().max_health, "a full rest is a full rest")

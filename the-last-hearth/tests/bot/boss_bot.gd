@@ -38,6 +38,7 @@ func _start() -> void:
 	root.add_child(main)
 	current_scene = main
 	main.call(&"start_new_game", false)
+	root.get_node("GameState").set(&"difficulty", {"normal": 0, "story": 1, "hard": 2}.get(given.get("difficulty", "normal"), 0))
 	var fighter_path: String = "res://tests/bot/mini_boss_fighter.gd" if given.has("target") else "res://tests/bot/boss_fighter.gd"
 	if given.get("target", "") == "bench":
 		fighter_path = "res://tests/bot/weapon_bench.gd"

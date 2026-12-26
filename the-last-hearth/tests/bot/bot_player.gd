@@ -1296,7 +1296,8 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	var shut_in: Node2D = _shut_in_with(level, player)
 	if shut_in != null:
 		return {"kind": &"fight", "node": shut_in}
-	if hp <= int(_style["retreat_hp"]) and not (_in_arena and (style_name == &"poor" or _boss_nearly_dead(level))):
+	# Staying in at low health is for the fight only: once the area boss is down everybody goes home to heal.
+	if hp <= int(_style["retreat_hp"]) and (not _in_arena or (_area_boss_defeated(level) and not level is HearthCellar) or not (style_name == &"poor" or _boss_nearly_dead(level))):
 		# C4: stairs down close by and no lift switched on below yet: go down, switch the station on
 		# in the next floor's entrance and ride it home (what a player who knows the lift does).
 		if level is FixedDungeon and _deepest_shortcut(level) <= (level as FixedDungeon).floor_number:

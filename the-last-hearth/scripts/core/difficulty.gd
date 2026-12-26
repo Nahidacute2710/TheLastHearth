@@ -12,9 +12,9 @@ const ORDER: Array[int] = [Level.STORY, Level.NORMAL, Level.HARD]
 const NAME_KEYS: Dictionary[int, StringName] = {Level.STORY: &"DIFFICULTY_STORY", Level.NORMAL: &"DIFFICULTY_NORMAL", Level.HARD: &"DIFFICULTY_HARD"}
 const TEXT_KEYS: Dictionary[int, StringName] = {Level.STORY: &"DIFFICULTY_STORY_TEXT", Level.NORMAL: &"DIFFICULTY_NORMAL_TEXT", Level.HARD: &"DIFFICULTY_HARD_TEXT"}
 ## 🧪 damage taken, length of warnings, healing.
-const DAMAGE: Dictionary[int, float] = {Level.STORY: 0.5, Level.NORMAL: 1.0, Level.HARD: 1.5}
-const WARNING: Dictionary[int, float] = {Level.STORY: 1.3, Level.NORMAL: 1.0, Level.HARD: 0.85}
-const HEALING: Dictionary[int, float] = {Level.STORY: 1.5, Level.NORMAL: 1.0, Level.HARD: 0.7}
+const DAMAGE: Dictionary[int, float] = {Level.STORY: 0.5, Level.NORMAL: 1.0, Level.HARD: 1.25}
+const WARNING: Dictionary[int, float] = {Level.STORY: 1.3, Level.NORMAL: 1.0, Level.HARD: 0.9}
+const HEALING: Dictionary[int, float] = {Level.STORY: 1.5, Level.NORMAL: 1.0, Level.HARD: 0.85}
 ## Hits and heals are whole points, mostly 1: what a factor leaves over waits here for the next one.
 const START: float = 0.5
 
