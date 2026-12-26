@@ -97,4 +97,4 @@ Bắt đầu 2026-12-26 15:25 (giờ VN) từ `cc73ea9`. Khóa nội dung.
 | A6–A7 | Hàng bếp chia lửa, Maren ngồi, nền chữ HUD | ✅ 2162eec |
 | B, C | 26 bản nhạc, 79 tiếng động, 6 tiếng nền, trộn âm đo được | ✅ 852dac1, cb4cadb |
 | D | Độ khó, buổi tối, hai trang phòng thử nghiệm, danh sách người làm game | ✅ 91b9de7 |
-| Cuối | Trọn bộ test, bot dài, ba bản exe, báo cáo | ⏳ |
+| Cuối | 936 test, bot nhanh, demo 12/12, trọn game 8/8 (6 Bình Thường, kém ở Kể Chuyện, giỏi ở Khắc Nghiệt), Tàn Tích 12 ván; ba bản exe, báo cáo | ✅ 3cd5332 |

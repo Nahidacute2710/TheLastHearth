@@ -1,6 +1,6 @@
 # THE LAST HEARTH — Báo cáo bot chơi thử
 
-> Tạo tự động bởi `tests/bot/run_bots.gd` lúc 2026-12-26T07:33:24. Lệnh: `run_bots.gd -- preset=story jobs=4`.
+> Tạo tự động bởi `tests/bot/run_bots.gd` lúc 2026-12-26T16:16:32. Lệnh: `run_bots.gd -- preset=story styles=poor,normal,good jobs=3`.
 > Bot chơi bằng input giả lập từ menu chính (kể cả cảnh mở đầu). Thời gian là **phút chơi thật** (`--fixed-fps 60`, bot thao tác và đọc chữ với tốc độ người). Người chơi thật lần đầu thường chậm hơn bot (đọc kỹ, dò đường, thử đồ), nên coi số phút là **mức sàn**.
 
 ## 1. Nhịp và độ khó theo kiểu chơi
@@ -9,246 +9,224 @@
 |---|---|---|---|
 | Số ván | 2 | 2 | 2 |
 | Tới màn hết demo | 2/2 | 2/2 | 2/2 |
-| Phút tới hết demo (trung vị, min–max) | 30,9 (29,2–32,5) | 42,0 (35,8–48,3) | 39,5 (37,7–41,3) |
-| Phút mỗi ngày (trung vị) | 6,2 | 6,3 | 6,1 |
-| Lửa cấp 2: ngày / phút | 2,5 / 7,0 | 3,0 / 8,4 | 2,5 / 7,0 |
-| Lửa cấp 3: ngày / phút | 3,0 / 10,3 | 3,5 / 12,0 | 3,5 / 11,1 |
-| Lửa cấp 4: ngày / phút | 4,0 / 18,5 | 5,5 / 24,8 | 5,0 / 20,7 |
-| Lửa cấp 5: ngày / phút | 5,5 / 28,2 | 8,5 / 38,3 | 7,0 / 35,1 |
-| Chuyến xuống mỏ (tổng) | 135 | 137 | 193 |
-| Chết mỗi chuyến | 7% (9/135) | 16% (22/137) | 21% (40/193) |
-| Lần đánh boss tới khi thắng (trung vị, max) | 7,0 (max 8) | 14,5 (max 21) | 9,5 (max 10) |
-| Trận boss thắng dài (giây, trung vị, min–max) | 359,0 (350,6–367,5) | 251,3 (227,8–274,7) | 215,2 (213,9–216,6) |
-| Rừng Tro: chuyến (tổng) | 21 | 17 | 32 |
-| Rừng Tro: chết mỗi chuyến (mục tiêu < 25 %) | 29% (6/21) | 24% (4/17) | 59% (19/32) |
+| Phút tới hết demo (trung vị, min–max) | 31,3 (28,2–34,4) | 36,6 (34,9–38,2) | 38,5 (35,7–41,3) |
+| Phút mỗi ngày (trung vị) | 6,2 | 6,9 | 5,7 |
+| Lửa cấp 2: ngày / phút | 2,5 / 7,2 | 3,0 / 8,5 | 2,5 / 6,9 |
+| Lửa cấp 3: ngày / phút | 3,0 / 10,0 | 3,5 / 12,2 | 4,0 / 12,5 |
+| Lửa cấp 4: ngày / phút | 4,0 / 19,1 | 4,5 / 21,1 | 6,5 / 24,2 |
+| Lửa cấp 5: ngày / phút | 5,5 / 28,5 | 6,5 / 33,4 | 8,0 / 33,1 |
+| Chuyến xuống mỏ (tổng) | 144 | 113 | 173 |
+| Chết mỗi chuyến | 5% (7/144) | 9% (10/113) | 25% (44/173) |
+| Lần đánh boss tới khi thắng (trung vị, max) | 7,0 (max 7) | 8,5 (max 9) | 10,5 (max 13) |
+| Trận boss thắng dài (giây, trung vị, min–max) | 267,2 (240,5–293,8) | 229,0 (205,0–252,9) | 188,9 (163,5–214,3) |
+| Rừng Tro: chuyến (tổng) | 22 | 16 | 17 |
+| Rừng Tro: chết mỗi chuyến (mục tiêu < 25 %) | 18% (4/22) | 31% (5/16) | 41% (7/17) |
 | Hạ Lão Gạc Tro | 2/2 | 2/2 | 2/2 |
-| Lần đánh Lão Gạc tới khi thắng (trung vị, max) | 1,0 (1,0–1,0) | 1,0 (1,0–1,0) | 2,0 (1,0–3,0) |
-| Trận Lão Gạc thắng dài (giây; mục tiêu Thường 60–120) | 200,6 (170,7–230,5) | 213,0 (197,5–228,5) | 123,5 (121,0–126,0) |
-| Phút tới khi hạ Lão Gạc (trung vị, min–max) | 129,5 (119,5–139,5) | 138,1 (113,3–163,0) | 191,8 (140,9–242,7) |
-| Lửa cấp 6: ngày / phút | 16,0 / 88,1 | 20,5 / 107,1 | 14,0 / 78,3 |
-| Lửa cấp 7: ngày / phút | 20,5 / 111,7 | 25,0 / 131,8 | 20,5 / 113,4 |
-| Đêm Lửa Lớn (lần, tổng) | 11 | 14 | 21 |
-| Tàn Tích: chuyến (tổng) | 16 | 13 | 21 |
-| Tàn Tích: chết mỗi chuyến | 6% (1/16) | 31% (4/13) | 52% (11/21) |
-| Hạ Đội Trưởng: ván / lần thử (trung vị, max) / phút | 2/2 · 1,0 (1,0–1,0) · 134,2 (123,7–144,8) | 2/2 · 2,0 (2,0–2,0) · 151,3 (123,7–178,9) | 2/2 · 2,0 (2,0–2,0) · 202,9 (151,1–254,6) |
-| Hạ Vợ Chồng Thợ Bánh: ván / lần thử / phút | 2/2 · 1,0 (1,0–1,0) · 142,2 (129,3–155,1) | 2/2 · 1,0 (1,0–1,0) · 156,9 (128,9–184,9) | 2/2 · 1,0 (1,0–1,0) · 209,8 (158,6–261,0) |
-| Hạ Kẻ Chép Tên: ván / lần thử / phút | 2/2 · 1,0 (1,0–1,0) · 167,1 (149,4–184,9) | 2/2 · 1,0 (1,0–1,0) · 181,7 (160,2–203,2) | 2/2 · 1,5 (1,0–2,0) · 230,7 (187,2–274,3) |
-| Hạ Thủ Thư Mù: ván / lần thử / phút | 2/2 · 1,0 (1,0–1,0) · 173,6 (156,0–191,3) | 2/2 · 1,5 (1,0–2,0) · 199,9 (194,1–205,7) | 2/2 · 1,0 (1,0–1,0) · 235,8 (191,1–280,4) |
-| Hạ Người Rước Đuốc: ván / lần thử / phút | 1/2 · 1,0 (1,0–1,0) · 204,0 (204,0–204,0) | 0/2 | 1/2 · 1,0 (1,0–1,0) · 306,4 (306,4–306,4) |
+| Lần đánh Lão Gạc tới khi thắng (trung vị, max) | 1,0 (1,0–1,0) | 1,0 (1,0–1,0) | 1,5 (1,0–2,0) |
+| Trận Lão Gạc thắng dài (giây; mục tiêu Thường 60–120) | 182,4 (177,5–187,3) | 204,4 (186,7–222,1) | 119,2 (108,1–130,2) |
+| Phút tới khi hạ Lão Gạc (trung vị, min–max) | 119,4 (96,0–142,7) | 110,1 (105,9–114,3) | 148,8 (148,5–149,1) |
+| Lửa cấp 6: ngày / phút | 11,0 / 65,4 | 12,0 / 74,0 | 16,5 / 84,7 |
+| Lửa cấp 7: ngày / phút | 15,5 / 90,6 | 16,0 / 94,3 | 18,5 / 98,1 |
+| Đêm Lửa Lớn (lần, tổng) | 13 | 17 | 24 |
+| Tàn Tích: chuyến (tổng) | 19 | 13 | 38 |
+| Tàn Tích: chết mỗi chuyến | 16% (3/19) | 15% (2/13) | 63% (24/38) |
+| Hạ Đội Trưởng: ván / lần thử (trung vị, max) / phút | 2/2 · 1,0 (1,0–1,0) · 124,0 (100,6–147,5) | 2/2 · 1,0 (1,0–1,0) · 122,4 (121,4–123,4) | 2/2 · 1,5 (1,0–2,0) · 157,8 (156,0–159,7) |
+| Hạ Vợ Chồng Thợ Bánh: ván / lần thử / phút | 2/2 · 1,5 (1,0–2,0) · 138,3 (113,5–163,0) | 2/2 · 1,5 (1,0–2,0) · 137,4 (134,9–139,9) | 2/2 · 1,0 (1,0–1,0) · 163,8 (163,0–164,6) |
+| Hạ Kẻ Chép Tên: ván / lần thử / phút | 2/2 · 1,0 (1,0–1,0) · 159,8 (138,1–181,6) | 2/2 · 1,0 (1,0–1,0) · 151,9 (150,9–153,0) | 2/2 · 1,0 (1,0–1,0) · 175,3 (175,1–175,6) |
+| Hạ Thủ Thư Mù: ván / lần thử / phút | 2/2 · 1,0 (1,0–1,0) · 179,9 (175,6–184,2) | 2/2 · 1,0 (1,0–1,0) · 163,3 (159,4–167,3) | 2/2 · 1,0 (1,0–1,0) · 178,0 (177,3–178,7) |
+| Hạ Người Rước Đuốc: ván / lần thử / phút | 0/2 | 1/2 · 1,0 (1,0–1,0) · 178,2 (178,2–178,2) | 1/2 · 1,0 (1,0–1,0) · 198,2 (198,2–198,2) |
 | Hạ Chủ Lễ Rỗng | 2/2 | 2/2 | 2/2 |
-| Lần đánh Chủ Lễ tới khi thắng (trung vị, max) | 1,0 (1,0–1,0) | 1,5 (1,0–2,0) | 4,0 (4,0–4,0) |
-| Phút tới khi hạ Chủ Lễ (trung vị, min–max) | 182,8 (165,5–200,1) | 207,5 (200,2–214,8) | 257,3 (211,6–303,0) |
+| Lần đánh Chủ Lễ tới khi thắng (trung vị, max) | 2,0 (2,0–2,0) | 1,5 (1,0–2,0) | 11,0 (3,0–19,0) |
+| Phút tới khi hạ Chủ Lễ (trung vị, min–max) | 192,9 (190,0–195,8) | 169,0 (164,3–173,7) | 241,0 (193,6–288,4) |
 | Chơi hết game (tới quán sau kết) | 2/2 | 2/2 | 2/2 |
-| Phút từ Chơi mới tới hết (trung vị, min–max) | 221 (197–221) | 227 (227–227) | 336 (286–336) |
-| Lần vào trận Hơi Thở (trung vị, min–max) | 2 (1–2) | 1 (1–1) | 1 (1–1) |
-| Người đã cứu khi hết (trung vị, min–max) | 11 (11–11) | 11 (7–11) | 9 (6–9) |
-| Mỏ: chuyến · chết · phút dưới đó | 29 · 7% (2) · 62 | 41 · 34% (14) · 81 | 48 · 21% (10) · 95 |
-| Rừng Tro: chuyến · chết · phút dưới đó | 21 · 29% (6) · 43 | 17 · 24% (4) · 35 | 32 · 59% (19) · 63 |
-| Tàn Tích: chuyến · chết · phút dưới đó | 16 · 6% (1) · 36 | 13 · 31% (4) · 32 | 21 · 52% (11) · 46 |
+| Phút từ Chơi mới tới hết (trung vị, min–max) | 227 (210–227) | 196 (185–196) | 319 (212–319) |
+| Lần vào trận Hơi Thở (trung vị, min–max) | 1 (1–1) | 1 (1–1) | 1 (1–1) |
+| Người đã cứu khi hết (trung vị, min–max) | 10 (9–10) | 11 (10–11) | 7 (5–7) |
+| Mỏ: chuyến · chết · phút dưới đó | 28 · 0% (0) · 59 | 24 · 13% (3) · 55 | 39 · 33% (13) · 71 |
+| Rừng Tro: chuyến · chết · phút dưới đó | 22 · 18% (4) · 47 | 16 · 31% (5) · 37 | 17 · 41% (7) · 35 |
+| Tàn Tích: chuyến · chết · phút dưới đó | 19 · 16% (3) · 41 | 13 · 15% (2) · 31 | 38 · 63% (24) · 68 |
 | Tầng Hầm: chuyến · chết · phút dưới đó | 2 · 0% (0) · 6 | 2 · 0% (0) · 6 | 2 · 0% (0) · 6 |
 | Bắt đầu chặng Mỏ (phút, trung vị) | – | – | – |
-| Bắt đầu chặng Rừng Tro (phút, trung vị) | 46 | 102 | 80 |
-| Bắt đầu chặng Tàn Tích (phút, trung vị) | 141 | 172 | 247 |
-| Bắt đầu chặng Gom cho lửa cấp 8 (phút, trung vị) | 205 | 203 | 307 |
-| Bắt đầu chặng Tầng Hầm (phút, trung vị) | 210 | 217 | 325 |
+| Bắt đầu chặng Rừng Tro (phút, trung vị) | 47 | 56 | 86 |
+| Bắt đầu chặng Tàn Tích (phút, trung vị) | 144 | 118 | 153 |
+| Bắt đầu chặng Gom cho lửa cấp 8 (phút, trung vị) | 197 | 179 | 292 |
+| Bắt đầu chặng Tầng Hầm (phút, trung vị) | 216 | 185 | 308 |
 | Bắt đầu chặng Sau kết (phút, trung vị) | – | – | – |
 
 ## 2. Giết quái (giây từ lúc quái bắt đầu đánh tới lúc chết, trung vị)
 
 | Quái | Giỏi | Thường | Kém |
 |---|---|---|---|
-| ash_alpha | 91,1 (4) | 81,1 (4) | 53,5 (6) |
-| ash_bat | 3,6 (117) | 4,2 (171) | 3,0 (273) |
-| ash_guest | 1,0 (5) | 1,0 (6) | 8,1 (5) |
-| ash_wisp | 2,5 (85) | 4,3 (93) | 4,4 (147) |
-| ash_wolf | 4,9 (257) | 4,8 (201) | 4,7 (333) |
-| baker_couple | 58,0 (6) | 99,2 (4) | 80,0 (2) |
-| baker_maeve | 57,7 (6) | 99,1 (4) | 79,8 (2) |
-| blind_librarian | 80,0 (3) | 77,5 (2) | 74,9 (2) |
-| brood_mother | 71,1 (11) | 79,1 (6) | 53,3 (15) |
-| chain_overseer | 65,1 (7) | 60,6 (11) | 56,1 (6) |
-| coal_beetle | 6,1 (71) | 6,0 (81) | 5,0 (106) |
-| drift_lantern | 5,7 (50) | 6,1 (36) | 4,6 (47) |
-| elder_root | 73,8 (5) | 109,2 (2) | 50,4 (2) |
-| grey_ember | 5,1 (26) | 4,8 (26) | 5,8 (26) |
-| guard_captain | 83,9 (3) | 87,6 (2) | 65,3 (3) |
-| hollow_burner | 6,0 (43) | 5,3 (37) | 4,2 (82) |
-| hollow_demolisher | 71,0 (5) | 68,8 (4) | 83,8 (2) |
-| hollow_keeper | 6,0 (34) | 6,2 (28) | 7,4 (52) |
-| hollow_miner | 4,9 (479) | 5,1 (575) | 4,7 (749) |
-| hollow_root | 6,8 (69) | 6,7 (66) | 6,5 (107) |
-| hollow_thrower | 9,1 (66) | 9,9 (92) | 8,6 (123) |
-| hollow_townsfolk | 3,9 (149) | 4,3 (133) | 4,6 (176) |
-| hollow_watchman | 5,8 (19) | 8,7 (14) | 7,8 (6) |
-| lamp_snuffer | 87,7 (7) | 79,9 (3) | 48,1 (3) |
-| lesser_scribe | 4,3 (39) | 4,3 (27) | 5,3 (35) |
-| living_pages | 5,2 (61) | 3,9 (47) | 4,0 (42) |
-| mother_wisp | 39,6 (1) | 42,5 (1) | 41,7 (4) |
-| name_scribe | 91,3 (3) | 96,7 (3) | 78,4 (3) |
-| shield_guard | 14,3 (59) | 13,0 (52) | 9,5 (72) |
-| torchbearer | 68,6 (1) | – | 74,7 (1) |
-| watching_statue | 6,9 (16) | 7,7 (14) | 6,7 (31) |
+| ash_alpha | 115,3 (5) | 106,7 (3) | 87,2 (2) |
+| ash_bat | 3,8 (120) | 3,7 (134) | 3,5 (173) |
+| ash_guest | 1,0 (6) | 1,0 (7) | 4,5 (6) |
+| ash_wisp | 4,0 (121) | 4,4 (87) | 4,8 (107) |
+| ash_wolf | 4,8 (221) | 4,8 (142) | 4,9 (162) |
+| baker_couple | 79,0 (5) | 84,9 (3) | 78,4 (2) |
+| baker_maeve | 78,8 (5) | 84,7 (3) | 77,7 (2) |
+| blind_librarian | 81,0 (3) | 78,1 (2) | 69,2 (2) |
+| brood_mother | 75,2 (11) | 78,5 (7) | 66,5 (9) |
+| chain_overseer | 62,1 (6) | 58,3 (6) | 48,4 (7) |
+| coal_beetle | 5,7 (76) | 5,7 (74) | 5,4 (75) |
+| drift_lantern | 6,8 (45) | 5,2 (34) | 4,2 (66) |
+| elder_root | 115,2 (4) | 96,8 (2) | 46,4 (3) |
+| grey_ember | 4,9 (26) | 5,1 (26) | 5,9 (26) |
+| guard_captain | 95,5 (3) | 122,7 (2) | 60,5 (3) |
+| hollow_burner | 6,4 (54) | 5,3 (44) | 4,9 (41) |
+| hollow_demolisher | 71,8 (4) | 59,8 (5) | 60,3 (2) |
+| hollow_keeper | 7,0 (33) | 6,0 (34) | 10,2 (96) |
+| hollow_miner | 4,8 (433) | 5,1 (361) | 4,5 (545) |
+| hollow_root | 7,1 (76) | 7,5 (61) | 6,4 (67) |
+| hollow_thrower | 8,5 (60) | 8,6 (54) | 8,7 (87) |
+| hollow_townsfolk | 4,4 (137) | 5,0 (104) | 4,3 (258) |
+| hollow_watchman | 7,5 (18) | 8,1 (10) | 5,8 (8) |
+| lamp_snuffer | 96,8 (6) | 90,3 (4) | 69,4 (2) |
+| lesser_scribe | 4,2 (39) | 4,1 (36) | 7,7 (31) |
+| living_pages | 5,5 (54) | 4,1 (49) | 3,9 (32) |
+| mother_wisp | 96,4 (3) | 63,6 (2) | 58,0 (4) |
+| name_scribe | 94,8 (6) | 94,6 (3) | 82,4 (2) |
+| shield_guard | 15,1 (57) | 12,0 (51) | 8,5 (84) |
+| torchbearer | – | 88,9 (1) | 80,8 (1) |
+| watching_statue | 7,6 (16) | 7,0 (17) | 4,1 (26) |
 
 ## 3. Máu mất theo phòng (tổng mọi ván, kiểu Thường)
 
 | Phòng | Máu mất | Mỗi ván |
 |---|---|---|
-| 1-02 | 11 | 5,5 |
-| 1-03 | 2 | 1,0 |
-| 1-05 | 7 | 3,5 |
-| 1-06 | 9 | 4,5 |
-| 1-08 | 25 | 12,5 |
-| 1-10 | 62 | 31,0 |
-| 1-12 | 10 | 5,0 |
-| 2-02 | 14 | 7,0 |
-| 2-03 | 5 | 2,5 |
-| 2-04 | 1 | 0,5 |
-| 2-05 | 4 | 2,0 |
-| 2-07 | 5 | 2,5 |
-| 2-09 | 1 | 0,5 |
-| 2-11 | 60 | 30,0 |
+| 1-01 | 1 | 0,5 |
+| 1-02 | 8 | 4,0 |
+| 1-03 | 1 | 0,5 |
+| 1-05 | 2 | 1,0 |
+| 1-06 | 3 | 1,5 |
+| 1-07 | 2 | 1,0 |
+| 1-08 | 9 | 4,5 |
+| 1-10 | 34 | 17,0 |
+| 1-12 | 2 | 1,0 |
+| 2-02 | 2 | 1,0 |
+| 2-03 | 7 | 3,5 |
+| 2-04 | 2 | 1,0 |
+| 2-05 | 1 | 0,5 |
+| 2-07 | 9 | 4,5 |
+| 2-09 | 8 | 4,0 |
+| 2-11 | 36 | 18,0 |
 | 2-12 | 7 | 3,5 |
 | 3-02 | 12 | 6,0 |
-| 3-03 | 11 | 5,5 |
-| 3-05 | 10 | 5,0 |
-| 3-06 | 93 | 46,5 |
-| 3-08 | 3 | 1,5 |
-| 3-11 | 2 | 1,0 |
-| 3-12 | 82 | 41,0 |
-| hành lang / cửa | 99 | 49,5 |
+| 3-03 | 5 | 2,5 |
+| 3-05 | 6 | 3,0 |
+| 3-06 | 87 | 43,5 |
+| 3-11 | 4 | 2,0 |
+| 3-12 | 49 | 24,5 |
+| hành lang / cửa | 93 | 46,5 |
 | H1-02 | 2 | 1,0 |
-| H1-03 | 2 | 1,0 |
+| H1-03 | 3 | 1,5 |
 | H1-06 | 3 | 1,5 |
-| H2-02 | 2 | 1,0 |
-| H2-03 | 4 | 2,0 |
-| H2-04 | 2 | 1,0 |
-| H2-05 | 3 | 1,5 |
-| H2-06 | 4 | 2,0 |
-| H2-08 | 50 | 25,0 |
-| R1-03 | 1 | 0,5 |
-| R1-05 | 1 | 0,5 |
-| R1-06 | 6 | 3,0 |
-| R1-08 | 4 | 2,0 |
-| R1-09 | 3 | 1,5 |
-| R1-10 | 51 | 25,5 |
-| R1-13 | 1 | 0,5 |
-| R2-03 | 4 | 2,0 |
-| R2-06 | 3 | 1,5 |
+| H2-03 | 2 | 1,0 |
+| H2-04 | 1 | 0,5 |
+| H2-05 | 2 | 1,0 |
+| H2-06 | 3 | 1,5 |
+| H2-08 | 49 | 24,5 |
+| R1-02 | 2 | 1,0 |
+| R1-03 | 4 | 2,0 |
+| R1-05 | 5 | 2,5 |
+| R1-06 | 2 | 1,0 |
+| R1-08 | 2 | 1,0 |
+| R1-09 | 5 | 2,5 |
+| R1-10 | 28 | 14,0 |
+| R1-11 | 1 | 0,5 |
+| R1-12 | 2 | 1,0 |
+| R1-13 | 4 | 2,0 |
+| R2-03 | 7 | 3,5 |
+| R2-06 | 5 | 2,5 |
 | R2-07 | 2 | 1,0 |
-| R2-10 | 11 | 5,5 |
-| R2-12 | 5 | 2,5 |
-| R3-02 | 5 | 2,5 |
-| R3-03 | 1 | 0,5 |
-| R3-06 | 9 | 4,5 |
-| R3-08 | 12 | 6,0 |
-| R3-09 | 2 | 1,0 |
-| R3-10 | 18 | 9,0 |
-| R3-11 | 4 | 2,0 |
-| R4-02 | 4 | 2,0 |
-| R4-03 | 1 | 0,5 |
-| R4-06 | 16 | 8,0 |
-| R4-08 | 4 | 2,0 |
-| R4-09 | 3 | 1,5 |
-| R4-10 | 5 | 2,5 |
-| R4-11 | 5 | 2,5 |
-| R4-12 | 31 | 15,5 |
-| V1-06 | 2 | 1,0 |
-| V1-11 | 4 | 2,0 |
-| V1-12 | 34 | 17,0 |
-| V1-13 | 3 | 1,5 |
-| V1-15 | 2 | 1,0 |
-| V2-02 | 4 | 2,0 |
-| V2-03 | 3 | 1,5 |
-| V2-06 | 1 | 0,5 |
+| R2-10 | 16 | 8,0 |
+| R2-11 | 2 | 1,0 |
+| R2-12 | 7 | 3,5 |
+| R3-02 | 1 | 0,5 |
+| R3-03 | 2 | 1,0 |
+| R3-06 | 7 | 3,5 |
+| R3-08 | 8 | 4,0 |
+| R3-09 | 1 | 0,5 |
+| R3-10 | 46 | 23,0 |
+| R3-11 | 1 | 0,5 |
+| R3-12 | 2 | 1,0 |
+| R4-02 | 1 | 0,5 |
+| R4-03 | 2 | 1,0 |
+| R4-06 | 25 | 12,5 |
+| R4-08 | 2 | 1,0 |
+| R4-09 | 6 | 3,0 |
+| R4-10 | 3 | 1,5 |
+| R4-11 | 2 | 1,0 |
+| R4-12 | 25 | 12,5 |
+| V1-05 | 1 | 0,5 |
+| V1-08 | 1 | 0,5 |
+| V1-11 | 2 | 1,0 |
+| V1-12 | 17 | 8,5 |
+| V1-13 | 2 | 1,0 |
+| V2-06 | 5 | 2,5 |
 | V2-08 | 3 | 1,5 |
-| V2-11 | 2 | 1,0 |
-| V2-12 | 39 | 19,5 |
-| V2-14 | 5 | 2,5 |
-| V3-02 | 1 | 0,5 |
-| V3-03 | 2 | 1,0 |
-| V3-06 | 1 | 0,5 |
-| V3-07 | 8 | 4,0 |
-| V3-08 | 1 | 0,5 |
-| V3-10 | 1 | 0,5 |
-| V3-12 | 3 | 1,5 |
-| V3-13 | 1 | 0,5 |
+| V2-11 | 1 | 0,5 |
+| V2-12 | 32 | 16,0 |
+| V2-14 | 1 | 0,5 |
+| V3-02 | 2 | 1,0 |
+| V3-06 | 2 | 1,0 |
+| V3-07 | 4 | 2,0 |
+| V3-11 | 2 | 1,0 |
+| V3-13 | 6 | 3,0 |
 | V3-14 | 29 | 14,5 |
-| V4-05 | 1 | 0,5 |
-| V4-06 | 3 | 1,5 |
-| V4-08 | 3 | 1,5 |
-| V4-10 | 3 | 1,5 |
+| V4-02 | 1 | 0,5 |
+| V4-03 | 1 | 0,5 |
+| V4-05 | 3 | 1,5 |
+| V4-06 | 5 | 2,5 |
+| V4-08 | 1 | 0,5 |
+| V4-10 | 7 | 3,5 |
 | V4-11 | 1 | 0,5 |
-| V4-12 | 25 | 12,5 |
-| V4-14 | 1 | 0,5 |
-| V4-15 | 2 | 1,0 |
-| V5-02 | 3 | 1,5 |
-| V5-07 | 1 | 0,5 |
-| V5-13 | 57 | 28,5 |
+| V4-12 | 9 | 4,5 |
+| V4-14 | 2 | 1,0 |
+| V5-02 | 2 | 1,0 |
+| V5-06 | 7 | 3,5 |
+| V5-13 | 61 | 30,5 |
 
 ## 4. Lỗi và vấn đề
 
-### Trận boss kéo dài > 5 phút (kẹt) — 3 lần, 2 ván
+### Khung hình > 50 ms — 153 lần, 6 ván (số đo, không tính là lỗi)
 
-- good seed 2, ngày 5, phút 34,9: boss (1121.543, 1439.151), boss_hp 140.0, player (1117.291, 1425.024), state CHASE. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 2, ngày 31, phút 193,6: boss (185.571, 500.8274), boss_hp 145.0, player (176.477, 508.7362), state STUNNED. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 1, ngày 7, phút 43,2: boss (1247.675, 1430.755), boss_hp 121.0, player (1214.436, 1433.831), state STUNNED. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=good chaos=0 trial=story verbose=1`
+- normal seed 1, ngày 1, phút 0,9: enemies 24.0, level dungeon, ms 348.8. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
+- normal seed 1, ngày 2, phút 4,6: enemies 0.0, level tavern, ms 59.8. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
+- normal seed 1, ngày 4, phút 20,1: enemies 0.0, level tavern, ms 65.7. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
+- normal seed 1, ngày 5, phút 25,6: enemies 0.0, level tavern, ms 107.9. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
+- normal seed 1, ngày 6, phút 32,1: enemies 0.0, level tavern, ms 51.0. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
 
-### Khung hình > 50 ms — 80 lần, 6 ván (số đo, không tính là lỗi)
+### Trận boss kéo dài > 5 phút (kẹt) — 1 lần, 1 ván
 
-- good seed 2, ngày 20, phút 111,4: enemies 0.0, level tavern, ms 66.2. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 2, ngày 21, phút 120,3: enemies 0.0, level tavern, ms 54.6. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 2, ngày 22, phút 125,5: enemies 0.0, level tavern, ms 52.4. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 2, ngày 23, phút 131,5: enemies 0.0, level tavern, ms 54.8. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- good seed 2, ngày 25, phút 145,2: enemies 0.0, level tavern, ms 64.3. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-
-### Nằm trong tường — 3 lần, 3 ván
-
-- good seed 2, ngày 24, phút 140,0: at (1804.797, 794.9254), level ruins, who baker_maeve. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- normal seed 2, ngày 32, phút 163,0: at (1787.808, 1761.525), level forest, who ash_antler. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=normal chaos=0 trial=story verbose=1`
-- poor seed 1, ngày 26, phút 158,5: at (1322.231, 852.7128), level ruins, who baker_maeve. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=poor chaos=0 trial=story verbose=1`
-
-### lost_player — 5 lần, 3 ván
-
-- good seed 2, ngày 28, phút 170,9: at (288.938, 809.9149), goal use Interactable (320.0, 726.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- normal seed 1, ngày 32, phút 207,2: at (1018.997, 483.1862), goal mine @StaticBody2D@89027 (1117.668, 502.4501). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
-- normal seed 1, ngày 32, phút 212,6: at (288.9516, 809.9105), goal walk  (299.7778, 666.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal chaos=0 trial=story verbose=1`
-- poor seed 1, ngày 37, phút 232,5: at (288.938, 809.9149), goal walk  (308.3307, 666.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=poor chaos=0 trial=story verbose=1`
-- poor seed 1, ngày 37, phút 233,2: at (288.9516, 809.9105), goal walk  (308.3307, 666.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=poor chaos=0 trial=story verbose=1`
-
-### Người chơi đứng yên > 20 s (không mở UI) — 4 lần, 4 ván
-
-- good seed 2, ngày 30, phút 183,0: at (1029.913, 183.2248), goal mine, level forest, seconds 20.0, target AshTrunk (992.0, 184.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
-- normal seed 2, ngày 23, phút 103,5: at (400.379, 625.0831), goal mine, level dungeon, seconds 20.0, target @StaticBody2D@42008 (424.0, 620.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=normal chaos=0 trial=story verbose=1`
-- poor seed 1, ngày 43, phút 270,8: at (1030.002, 184.9912), goal mine, level forest, seconds 20.0, target AshTrunk (992.0, 184.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=poor chaos=0 trial=story verbose=1`
-- poor seed 2, ngày 30, phút 169,5: at (1030.058, 184.1106), goal mine, level forest, seconds 20.0, target AshTrunk (992.0, 184.0). Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=poor chaos=0 trial=story verbose=1`
+- good seed 2, ngày 37, phút 223,7: boss (200.235, 524.419), boss_hp 123.0, player (225.5026, 536.0781), state CHASE. Lặp lại: `godot --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=2 style=good chaos=0 trial=story verbose=1`
 
 ## 5. Từng ván
 
 | Kiểu | Seed | Hết demo (phút) | Phút chơi | Ngày | Chuyến | Chết | Đánh boss | Khung chậm nhất (ms) | Vấn đề |
 |---|---|---|---|---|---|---|---|---|---|
-| good | 2 | 29,2 | 196,7 | 32 | 62 | 4 | 13 | 66 | 5 |
-| normal | 2 | 48,3 | 226,9 | 41 | 73 | 15 | 24 | 156 | 2 |
-| normal | 1 | 35,8 | 227,2 | 34 | 64 | 7 | 15 | 255 | 2 |
-| good | 1 | 32,5 | 220,7 | 38 | 73 | 5 | 17 | 80 | 1 |
-| poor | 1 | 41,3 | 285,5 | 45 | 83 | 18 | 18 | 147 | 4 |
-| poor | 2 | 37,7 | 335,9 | 60 | 110 | 22 | 23 | 143 | 1 |
+| normal | 1 | 34,9 | 185,4 | 27 | 54 | 5 | 13 | 349 | 0 |
+| poor | 2 | 35,7 | 212,3 | 35 | 62 | 10 | 13 | 532 | 0 |
+| poor | 1 | 41,3 | 319,1 | 63 | 111 | 34 | 19 | 344 | 0 |
+| normal | 2 | 38,2 | 195,6 | 30 | 59 | 5 | 11 | 253 | 0 |
+| good | 1 | 28,2 | 210,0 | 35 | 69 | 3 | 12 | 85 | 0 |
+| good | 2 | 34,4 | 226,6 | 38 | 75 | 4 | 14 | 96 | 1 |
 
 ## 6. Tài nguyên mỗi ngày theo chặng (vào / ra, trung bình)
 
 | Kiểu | Chặng | Ngày | vàng | than | gỗ | nấm |
 |---|---|---|---|---|---|---|
-| good | Mỏ | 12 | 137.7 / 121.7 | 13.4 / 11.2 | 0.0 / 0.0 | 11.4 / 8.4 |
-| good | Rừng Tro | 32 | 119.2 / 115.3 | 9.9 / 10.5 | 5.0 / 3.6 | 8.6 / 9.0 |
-| good | Tàn Tích | 18 | 126.2 / 71.4 | 13.8 / 3.2 | 1.2 / 3.3 | 1.3 / 2.6 |
-| good | Gom cho lửa cấp 8 | 4 | 36.2 / 26.2 | 18.0 / 7.8 | 15.2 / 5.0 | 11.2 / 6.5 |
-| good | Tầng Hầm | 2 | 190.0 / 607.5 | 10.5 / 40.0 | 1.0 / 23.0 | 2.0 / 7.0 |
-| normal | Mỏ | 29 | 84.7 / 66.2 | 13.1 / 11.5 | 0.0 / 0.0 | 11.7 / 10.8 |
-| normal | Rừng Tro | 22 | 146.8 / 117.1 | 10.8 / 10.9 | 8.7 / 4.2 | 8.5 / 9.0 |
-| normal | Tàn Tích | 19 | 142.2 / 101.7 | 16.7 / 8.8 | 1.2 / 4.9 | 4.0 / 4.6 |
-| normal | Gom cho lửa cấp 8 | 1 | 175.0 / 15.0 | 37.0 / 12.0 | 35.0 / 1.0 | 18.0 / 4.0 |
-| normal | Tầng Hầm | 2 | 125.0 / 657.5 | 2.0 / 40.0 | 1.0 / 25.0 | 1.5 / 6.0 |
-| poor | Mỏ | 24 | 128.6 / 84.6 | 14.6 / 11.0 | 0.0 / 0.0 | 10.8 / 10.0 |
-| poor | Rừng Tro | 44 | 126.1 / 93.7 | 10.5 / 8.9 | 6.3 / 5.3 | 9.0 / 9.0 |
-| poor | Tàn Tích | 21 | 102.9 / 57.8 | 21.1 / 7.0 | 1.2 / 3.3 | 0.0 / 0.8 |
-| poor | Gom cho lửa cấp 8 | 12 | 54.8 / 26.2 | 16.9 / 10.1 | 14.1 / 10.0 | 13.3 / 11.6 |
-| poor | Tầng Hầm | 2 | 172.5 / 647.5 | 10.0 / 40.0 | 1.0 / 26.0 | 2.5 / 7.0 |
+| good | Mỏ | 13 | 157.2 / 147.7 | 20.3 / 14.8 | 0.0 / 0.0 | 13.6 / 6.8 |
+| good | Rừng Tro | 26 | 140.7 / 128.2 | 9.8 / 10.5 | 7.0 / 6.7 | 6.8 / 9.7 |
+| good | Tàn Tích | 26 | 96.7 / 54.3 | 12.8 / 4.7 | 0.9 / 1.2 | 3.9 / 4.2 |
+| good | Gom cho lửa cấp 8 | 4 | 60.0 / 26.2 | 15.2 / 9.5 | 17.8 / 6.8 | 13.5 / 7.8 |
+| good | Tầng Hầm | 2 | 150.0 / 617.5 | 1.5 / 32.0 | 1.5 / 21.0 | 2.0 / 13.0 |
+| normal | Mỏ | 17 | 126.9 / 119.4 | 19.4 / 15.2 | 0.0 / 0.0 | 13.2 / 9.4 |
+| normal | Rừng Tro | 17 | 158.4 / 152.9 | 12.8 / 14.7 | 12.8 / 7.1 | 8.5 / 11.1 |
+| normal | Tàn Tích | 17 | 161.9 / 114.1 | 21.2 / 5.9 | 1.7 / 6.2 | 3.2 / 4.4 |
+| normal | Gom cho lửa cấp 8 | 2 | 87.5 / 25.0 | 22.5 / 7.5 | 24.5 / 0.5 | 11.0 / 4.5 |
+| normal | Tầng Hầm | 2 | 212.5 / 600.0 | 7.0 / 32.0 | 1.5 / 22.5 | 1.5 / 5.0 |
+| poor | Mỏ | 27 | 103.9 / 67.0 | 13.3 / 10.7 | 0.0 / 0.0 | 11.3 / 10.7 |
+| poor | Rừng Tro | 26 | 149.3 / 137.7 | 12.8 / 13.3 | 9.5 / 7.1 | 9.3 / 9.3 |
+| poor | Tàn Tích | 38 | 55.4 / 72.4 | 14.7 / 4.2 | 1.9 / 3.3 | 0.0 / 0.4 |
+| poor | Gom cho lửa cấp 8 | 3 | 60.3 / 23.3 | 13.0 / 3.0 | 7.0 / 0.7 | 8.3 / 6.0 |
+| poor | Tầng Hầm | 2 | 85.0 / 365.0 | 12.0 / 16.0 | 0.5 / 13.5 | 2.0 / 4.0 |
