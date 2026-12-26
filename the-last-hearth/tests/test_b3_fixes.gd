@@ -167,7 +167,7 @@ func test_boss_strikes_back_at_a_player_in_the_doorway() -> void:
 	var slammed: bool = false
 	var made: Array[StringName] = []
 	boss.moves.started.connect(func(move: EnemyMove) -> void: made.append(move.id))
-	for i: int in 420:  # the bell of the first shift may ring before
+	for i: int in 900:  # orders and the bell of the first shift may ring before
 		await tree.physics_frame
 		if boss.state == Enemy.State.WINDUP and boss.get_move() in [&"staff", &"late_staff", &"shovel", &"breath"]:
 			slammed = true

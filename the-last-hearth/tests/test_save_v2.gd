@@ -95,6 +95,7 @@ func test_save_from_before_d1_keeps_skills_and_leaves_a_copy() -> void:
 			"owned_weapons": ["rusty_pickaxe", "kitchen_cleaver"], "stash": [],
 			"skills": {"unlocked": ["ash_step", "fire_parry", "coal_blast"], "equipped": {"move": "ash_step", "combat": "fire_parry", "spell": "coal_blast"}}}}
 	var text: String = JSON.stringify(old)
+	DirAccess.remove_absolute(String(_saves().call("get_before_d1_path")))  # (the first copy is kept: another test may have left one)
 	write_save_text(text)
 	check_eq(_saves().call("load_game"), 0, "the old save opens")
 	var loadout: SkillLoadout = tree.root.get_node("GameState").get("skills") as SkillLoadout

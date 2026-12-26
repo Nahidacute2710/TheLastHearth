@@ -19,9 +19,11 @@ const STYLES: Array = [[&"normal", "Người chơi thường"], [&"good", "Ngư�
 ## id, name. Stretches first (trial id), then "boss:<target of mini_boss_fighter.gd>".
 const PLACES: Array = [
 	["demo", "Bản demo, từ Chơi mới"], ["forest", "Rừng Tro, từ lúc mở khu"], ["ruins", "Tàn Tích, từ lúc mở khu"],
+	["cellar", "Tầng Hầm và cái kết"], ["story", "Trọn game, từ Chơi mới"],
 	["boss:overseer", "Mỏ 1: Đốc Công Xích"], ["boss:demolisher", "Mỏ 2: Kẻ Phá Đá Rỗng"], ["boss:brood", "Mỏ 3: Bọ Mẹ Than"], ["boss:foreman", "Mỏ: Quản Đốc Rỗng"],
 	["boss:alpha", "Rừng 1: Sói Đầu Đàn"], ["boss:snuffer", "Rừng 2: Kẻ Tắt Đèn"], ["boss:elder", "Rừng 3: Gốc Rễ Cổ Thụ"], ["boss:mother", "Rừng 4: Mẹ Đốm Tro"], ["boss:antler", "Rừng: Lão Gạc Tro"],
 	["boss:captain", "Tàn Tích 1: Đội Trưởng Cấm Vệ"], ["boss:bakers", "Tàn Tích 2: Vợ Chồng Thợ Bánh"], ["boss:scribe", "Tàn Tích 3: Kẻ Chép Tên"], ["boss:librarian", "Tàn Tích 4: Thủ Thư Mù"], ["boss:torchbearer", "Tàn Tích 5: Người Rước Đuốc"], ["boss:celebrant", "Tàn Tích: Chủ Lễ Rỗng"],
+	["boss:breath", "Tầng Hầm: Hơi Thở"],
 ]
 const WEAPONS: Array = [["rusty_pickaxe", "Cuốc Chim"], ["kitchen_cleaver", "Dao Phay Bếp"], ["smith_hammer", "Búa Thợ Rèn"], ["woodcutter_axe", "Rìu Tiều Phu"]]
 const SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]
@@ -88,6 +90,8 @@ func start(style: StringName, place: String, weapon: StringName, seed_value: int
 		bot = (load(BOT) as GDScript).new() as Node
 		get_tree().root.add_child(bot)
 		bot.call(&"setup", _main, style, number, false)
+		if place == "story":
+			bot.call(&"play_story")
 		EventBus.level_changed.connect(_on_level_changed)
 	bot.name = "WatchedBot"
 	_menu.hide()
@@ -99,10 +103,13 @@ func _on_level_changed(level_id: StringName) -> void:
 	if level_id != SceneRouter.TAVERN or _trial_done:
 		return
 	_trial_done = true
-	if _place != "demo":
+	if _place not in ["demo", "story"]:
 		var trials: GDScript = load(TRIALS) as GDScript
 		if _place == "ruins":
 			trials.call(&"ruins", bot)
+		elif _place == "cellar":
+			trials.call(&"cellar", bot)
+			return  # the pickaxe forged to the end, like in the Ruins
 		else:
 			trials.call(&"forest", bot)
 	var weapon: WeaponData = ItemDB.get_item(_weapon) as WeaponData

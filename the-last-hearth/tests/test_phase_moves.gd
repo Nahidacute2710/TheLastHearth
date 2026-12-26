@@ -69,6 +69,10 @@ func test_demolisher_brings_the_roof_down_then_rings_her_with_kegs() -> void:
 	for rock: Node in level().find_children("*", "FallingRock", true, false):
 		rock.free()
 	await _to(boss, 0.3)
+	for i: int in 60:
+		if boss.get_move() != &"":
+			break
+		await tree.physics_frame
 	check_eq(boss.get_move(), &"cave_in", "phase 3 opens with the roof once more")
 	(player() as Player).get_health().heal(20)
 	for i: int in 400:

@@ -51,7 +51,7 @@ func test_never_touches_the_players_save() -> void:
 	await _a_players_game()
 	var before: Dictionary = _player_files()
 	check(before.size() >= 2, "a save and settings to look after")
-	for place: String in ["demo", "forest", "boss:overseer"]:
+	for place: String in ["demo", "forest", "boss:overseer", "cellar", "story", "boss:breath"]:
 		var watch: Node = main.call("watch_bot")
 		watch.call("start", &"good", place, &"smith_hammer", 3)
 		check_eq(saves().get("save_dir"), "user://bot_watch/", place + ": the bot has its own folder")

@@ -44,7 +44,3 @@ func _use(actor: Node2D) -> void:
 	EventBus.sfx_requested.emit(&"warm_spread")
 	EventBus.toast_requested.emit(tr(&"TOAST_TABLE_REST"))
 	rested.emit()
-
-
-func _draw() -> void:
-	pass
