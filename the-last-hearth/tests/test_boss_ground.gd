@@ -92,3 +92,25 @@ func test_no_lantern_stands_in_a_doorway_of_the_forest() -> void:
 			var door: Vector2 = forest.to_global(forest.doorway_of(link)[0])
 			for lamp: Node in tree.get_nodes_in_group(&"lanterns"):
 				check((lamp as Node2D).global_position.distance_to(door) > 40.0, "floor %d: a lamp %d px from the door %s-%s" % [floor_number, int((lamp as Node2D).global_position.distance_to(door)), link.a, link.b])
+
+
+## The Antler steps back from her before he bows (found by the bots: he stepped into the tree line).
+func test_the_antler_does_not_bow_inside_the_trees() -> void:
+	var middle: Vector2 = await _arena()
+	_block(middle + Vector2(66, -8))
+	var boss: AshAntler = (load("res://scenes/enemies/ash_antler.tscn") as PackedScene).instantiate() as AshAntler
+	(level() as Level).add_enemy(boss, middle + Vector2(18, 0))
+	boss.set_target(player())
+	await wait_physics(3)
+	boss.set_physics_process(false)
+	boss.global_position = middle + Vector2(18, 0)
+	player().global_position = middle + Vector2(10, 0)
+	await wait_physics(1)
+	check(not _overlaps(boss), "free before")
+	boss.begin_relight(1.0)
+	var inside: int = 0
+	for i: int in 45:
+		await wait_physics(1)
+		inside += 1 if _overlaps(boss) else 0
+	check_eq(inside, 0, "frames inside the trees while he steps back")
+	check(boss.global_position.x > middle.x + 20.0, "but he does step back")

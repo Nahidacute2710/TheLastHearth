@@ -138,6 +138,9 @@ func begin_relight(seconds: float) -> void:
 		spot.x = away * maxf(away * spot.x, away * target.global_position.x + BOW_SPACE)
 		if arena.has_area():
 			spot.x = clampf(spot.x, arena.position.x, arena.end.x)
+		# Seen from the middle of his body, which is what must stay out of the trees.
+		var lift: Vector2 = _body_shape.position
+		spot = FreeSpot.near(self, global_position + lift, spot + lift) - lift
 		create_tween().tween_property(self, "global_position", spot, 0.5)
 	create_tween().tween_property(self, "bow", 1.0, seconds * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
