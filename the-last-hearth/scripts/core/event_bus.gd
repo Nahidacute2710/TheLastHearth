@@ -151,6 +151,9 @@ signal screen_shake_requested(strength: float)
 ## they go grey, the buttons still work. Each comes back when somebody upstairs calls.
 signal names_eaten(slots: Array[StringName])
 signal name_returned(slot: StringName)
+## D5: the last fight is over and the fire is being shared out: `done` of `total` pieces given (-1 = the
+## names are still being called, nothing to do yet). The boss bar turns into a row of hearths.
+signal fire_share_changed(done: int, total: int)
 ## D4: piece `number` (from 1) of the great fire has left the Cellar for a cold hearth.
 signal fire_shared(number: int)
 ## D4: the ending plays from its saved step on (EndingStage).

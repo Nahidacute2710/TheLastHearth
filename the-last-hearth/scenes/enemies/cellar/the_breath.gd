@@ -448,6 +448,7 @@ func _enter_phase(number: int) -> void:
 			memory = &""
 			remove_from_group(FightCamera.BOSS_GROUP)
 			_hurtbox.start_invulnerability(INF)
+			EventBus.fire_share_changed.emit(-1, _bd.pieces)
 			_call_the_rest()
 
 
@@ -478,8 +479,8 @@ func _last_name() -> void:
 	at.create_tween().tween_callback(at.queue_free).set_delay(4.2)
 	_offer = WorldProp.make_interactable(self, SHARE_REACH, &"PROMPT_SHARE_FIRE")
 	_offer.interacted.connect(_begin_share)
-	EventBus.boss_loop_changed.emit(&"BOSS_LOOP_SHARE", 0.0, true)
-	EventBus.boss_health_changed.emit(_bd.pieces, _bd.pieces)
+	EventBus.fire_share_changed.emit(0, _bd.pieces)
+	add_child(ShareRing.around(self, SHARE_REACH))
 
 
 # --- only hungry ------------------------------------------------------------------------------------------
@@ -523,8 +524,7 @@ func _share_one() -> void:
 	get_parent().add_child(piece)
 	piece.global_position = _giver.global_position
 	EventBus.sfx_requested.emit(&"hearth_kindle")
-	EventBus.boss_health_changed.emit(_bd.pieces - shared, _bd.pieces)
-	EventBus.boss_loop_changed.emit(&"BOSS_LOOP_SHARE", float(shared) / _bd.pieces, true)
+	EventBus.fire_share_changed.emit(shared, _bd.pieces)
 	if shared < _bd.pieces:
 		return
 	_offer.enabled = false
@@ -534,6 +534,10 @@ func _share_one() -> void:
 	get_tree().create_timer(FirePiece.TIME + FAREWELL_TIME, false).timeout.connect(func() -> void:
 		if is_inside_tree():
 			shared_out.emit())
+
+
+func get_piece_count() -> int:
+	return _bd.pieces
 
 
 func is_hungry() -> bool:

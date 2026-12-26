@@ -74,11 +74,19 @@ func get_food_icon_id() -> StringName:
 
 func _on_food_buff_changed(item: ItemData) -> void:
 	_food_icon.visible = item != null
+	queue_redraw()
 	_food_icon.texture = item.icon if item != null else null
 	_food_icon.set_meta(&"item_id", item.id if item != null else &"")
 
 
+## D5: a soft dark plate behind the corner, so that hearts and numbers read on shelves and bottles.
+func _draw_plate() -> void:
+	var wide: float = maxf(max_health * (PIP_SIZE.x + PIP_GAP) + (12.0 if heart_shards > 0 or lifeline else 0.0), 94.0 if _food_icon.visible else 78.0)
+	draw_style_box(HudPlate.style(), Rect2(Vector2(-5, -4), Vector2(wide + 8.0, 38.0)))
+
+
 func _draw() -> void:
+	_draw_plate()
 	for i: int in max_health:
 		var rect: Rect2 = Rect2(Vector2(i * (PIP_SIZE.x + PIP_GAP), 0.0), PIP_SIZE)
 		var is_buff: bool = i >= max_health - buff_pips

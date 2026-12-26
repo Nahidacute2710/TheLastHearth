@@ -6,6 +6,8 @@ extends RefCounted
 
 const YSOLDE: SpriteFrames = preload("res://assets/characters/ysolde/chr_ysolde_v2_frames.tres")
 const MAREN: SpriteFrames = preload("res://assets/characters/innkeeper/chr_innkeeper_v2_frames.tres")
+## D5: Maren in a chair, seen from the side.
+const MAREN_SEATED: SpriteFrames = preload("res://assets/characters/innkeeper_sit/chr_innkeeper_sit_v2_frames.tres")
 const PEOPLE: String = "res://assets/characters/customers/chr_%s_v2_frames.tres"
 const CELLAR: String = "res://assets/environments/cellar/rooms/env_cellar_room_%s.png"
 const TAVERN: String = "res://assets/environments/tavern/env_tavern_hall.png"
@@ -123,7 +125,7 @@ func _soup() -> void:
 	stage.set_place(CELLAR % "h2_07", Vector2(320, 146), 2.8, Color(0.62, 0.58, 0.6))
 	var candle: Sprite2D = stage.add_light(Vector2(320, 150), 20.0, FIRE, 0.0)
 	var keeper: AnimatedSprite2D = stage.add_figure(YSOLDE, Vector2(257, 170), &"sit")
-	var maren: AnimatedSprite2D = stage.add_figure(MAREN, Vector2(384, 172), &"idle_side", true)
+	var maren: AnimatedSprite2D = stage.add_figure(MAREN_SEATED, Vector2(381, 172), &"sit", true)
 	await stage.fade(0.0, 1.4)
 	await stage.hold(1.2)
 	_sound(&"hearth_kindle")
@@ -132,24 +134,39 @@ func _soup() -> void:
 	stage.world.modulate = WARM
 	await stage.hold(1.6)
 	stage.pose(keeper, &"eat")
-	await stage.hold(3.4)
+	await stage.hold(0.8)
+	stage.pose(maren, &"eat")
+	await stage.hold(2.6)
 	stage.pose(keeper, &"sit")
+	stage.pose(maren, &"sit")
 	await stage.say(NAME_YSOLDE, &"ENDING_SOUP_1")
 	await stage.hold(1.0)
 	await stage.say(NAME_MAREN, &"ENDING_SOUP_2")
 	await stage.hold(1.2)
 	await stage.say(NAME_YSOLDE, &"ENDING_SOUP_3")
 	stage.pose(keeper, &"eat")
+	stage.pose(maren, &"eat")
 	stage.drift(Vector2(320, 142), 3.1, 7.0)
 	await stage.hold(6.0)
 	stage.pose(keeper, &"sit")
+	stage.pose(maren, &"bow")
 	_sound(&"name_whisper")
 	await stage.say(NAME_YSOLDE, &"ENDING_SOUP_4")
 	await stage.say(NAME_MAREN, &"ENDING_SOUP_5")
 	await stage.hold(1.2)
-	stage.pose(maren, &"idle_side")
+	stage.pose(maren, &"sit")
 	await stage.say(NAME_YSOLDE, &"ENDING_SOUP_6")
 	await stage.fade(1.0, 1.4)
+
+
+## She pulls the chair up: the seated figure takes the place of the standing one.
+func _sit_down(maren: AnimatedSprite2D) -> void:
+	if not is_instance_valid(maren):
+		return
+	maren.sprite_frames = MAREN_SEATED
+	maren.flip_h = true
+	stage.pose(maren, &"sit")
+	_sound(&"pickup_soft")
 
 
 func _bowl(at: Vector2) -> Sprite2D:
@@ -285,7 +302,12 @@ func _last_morning() -> void:
 	await stage.hold(3.4)
 	await stage.say(NAME_MAREN, &"ENDING_LAST_ANSWER")
 	await stage.say(NAME_YSOLDE, &"ENDING_LAST_SIT")
-	await stage.walk(maren, Vector2(644, 146), 26.0, &"walk_side", &"idle_side")
+	await stage.walk(maren, Vector2(646, 147), 26.0, &"walk_side", &"idle_side")
+	_sit_down(maren)
+	bowl.modulate = Color.WHITE
+	await stage.hold(1.0)
+	stage.pose(keeper, &"eat")
+	stage.pose(maren, &"eat")
 	stage.drift(Vector2(610, 110), 2.0, 6.0)
 	await stage.hold(4.5)
 	await stage.fade(1.0, 2.2)

@@ -1481,6 +1481,9 @@ BREATH_LINE_PHASE2,It is breathing in the names.,Nó đang hít vào những cá
 BOSS_LOOP_MEMORY,It remembers,Nó nhớ lại
 BOSS_LOOP_CALL,A name called,Tiếng gọi
 BOSS_LOOP_SHARE,Share the fire (E),Chia lửa (E)
+BOSS_SHARE_TITLE,Share the fire out,Chia ngọn lửa ra
+BOSS_SHARE_HINT,Stand in the ring by the fire and press %s,"Đứng vào vòng sáng quanh ngọn lửa, bấm %s"
+BOSS_SHARE_DONE,It is as big as one hearth needs.,Nó chỉ còn vừa một bếp lửa.
 ADVICE_THE_BREATH,"It only has what the others had. You have beaten all of them once. And when we call, stand under the voice.",Nó chỉ có chiêu của mấy kẻ trước. Kẻ nào cô cũng thắng một lần rồi. Còn khi chúng tôi gọi thì đứng ngay dưới tiếng gọi.
 ADVICE_GREY_EMBER,The little grey ones go for your lamp. Stand behind a cold bowl and let them miss.,"Mấy đốm xám nhắm vào ngọn đèn của cô. Đứng sau chậu lửa nguội, để chúng lao trượt vào đó."
 ADVICE_ASH_GUEST,"Don't hit the ash ones. They want their dinner, same as upstairs.","Đừng đánh mấy người tro. Họ muốn ăn tối thôi, y như khách trên này."

@@ -20,6 +20,8 @@ var _clock: BossLoopClock = null
 var _crack: float = 0.0
 var _crack_back: ColorRect = null
 var _crack_fill: ColorRect = null
+## D5: phase 3 of the Breath: no health any more, a row of hearths to light.
+var _share: FireShareRow = null
 
 
 func _ready() -> void:
@@ -42,6 +44,11 @@ func _ready() -> void:
 	_crack_fill.color = CrackMeter.COLD
 	_crack_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crack_back.add_child(_crack_fill)
+	EventBus.fire_share_changed.connect(_on_share_changed)
+	_share = FireShareRow.new()
+	_share.name = "FireShareRow"
+	_share.hide()
+	add_child(_share)
 	_clock = BossLoopClock.new()
 	_clock.name = "LoopClock"
 	_clock.visible = false
@@ -70,8 +77,27 @@ func _on_fight_started(name_key: StringName, current: int, maximum: int) -> void
 	_on_phases_set(PackedFloat32Array())
 	_crack = 0.0
 	_clock.visible = false
+	_share.hide()
+	_back.show()
 	_on_health_changed(current, maximum)
 	show()
+
+
+## The health bar leaves; nothing of it comes back while the fire is shared.
+func _on_share_changed(done: int, total: int) -> void:
+	_back.hide()
+	_share.visible = done >= 0
+	visible = done >= 0
+	_name_label.text = tr(&"BOSS_SHARE_TITLE")
+	_share.set_state(maxi(done, 0), total)
+
+
+func get_share_row() -> FireShareRow:
+	return _share
+
+
+func is_health_shown() -> bool:
+	return visible and _back.visible
 
 
 func get_crack_ratio() -> float:

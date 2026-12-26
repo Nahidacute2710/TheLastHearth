@@ -31,3 +31,12 @@ func _on_changed(_value: int) -> void:
 func _refresh() -> void:
 	_day_label.text = tr(&"HUD_DAY") % GameState.day
 	_gold_label.text = tr(&"HUD_GOLD") % GameState.gold
+	queue_redraw()
+
+
+## D5: the same dark plate as behind the hearts (HudPlate), as wide as the longer of the two lines.
+func _draw() -> void:
+	var wide: float = 0.0
+	for label: Label in [_day_label, _gold_label]:
+		wide = maxf(wide, label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x)
+	draw_style_box(HudPlate.style(), Rect2(size.x - wide - 5.0, -2.0, wide + 9.0, size.y + 4.0))

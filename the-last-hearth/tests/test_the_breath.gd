@@ -172,3 +172,32 @@ func test_leaving_while_it_eats_names() -> void:
 	await wait(2.5)
 	check((_skill_hud().call("get_eaten_slots") as Array[StringName]).is_empty(), "nothing stays grey at home")
 	check(_calls().is_empty(), "nobody is left calling")
+
+
+## D5: a full red bar in the last phase read as a boss that healed itself.
+func test_the_bar_turns_into_a_row_of_hearths() -> void:
+	var boss: TheBreath = await _breath()
+	TranslationServer.set_locale("en")
+	var bar: BossBar = main.find_child("BossBar", true, false) as BossBar
+	check(bar.is_health_shown(), "a health bar while it is a fight")
+	await _to_phase(boss, 3)
+	check(not bar.is_health_shown(), "no health in phase 3")
+	for i: int in 900:
+		if boss.can_be_shared():
+			break
+		await tree.physics_frame
+	check(boss.can_be_shared(), "it can be shared")
+	check(bar.visible and bar.get_share_row().visible, "the row of hearths is there")
+	check(not bar.is_health_shown(), "and still no health bar")
+	check_eq(bar.get_share_row().done, 0, "none lit yet")
+	check(bar.get_share_row().get_hint().contains("ring"), "it says where to stand: %s" % bar.get_share_row().get_hint())
+	check(boss.find_child("ShareRing", true, false) != null or boss.get_node_or_null(^"ShareRing") != null, "and the ring is on the floor")
+	player().global_position = boss.global_position + Vector2(0, 30)
+	player().reset_physics_interpolation()
+	await wait_physics(4)
+	await tap(&"interact")
+	for i: int in 400:
+		if boss.shared > 0:
+			break
+		await tree.physics_frame
+	check_eq(bar.get_share_row().done, 1, "one hearth lit")
