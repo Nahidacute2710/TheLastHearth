@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1 tries=5
 ## Mini-bosses (C3 playtest): add target=overseer|demolisher|brood (tests/bot/mini_boss_fighter.gd).
 ## D2: target=bench weapon=<id> measures one weapon against every kind of enemy (weapon_bench.gd).
+## D4: target=rooms area=mine floor=2 room=2-09 measures what a room costs (room_bench.gd).
 ## Prints one line "BOSS_BOT {json}". Exit code 1 on an engine/script error or when the boss was never reached.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
@@ -38,6 +39,8 @@ func _start() -> void:
 	var fighter_path: String = "res://tests/bot/mini_boss_fighter.gd" if given.has("target") else "res://tests/bot/boss_fighter.gd"
 	if given.get("target", "") == "bench":
 		fighter_path = "res://tests/bot/weapon_bench.gd"
+	elif given.get("target", "") == "rooms":
+		fighter_path = "res://tests/bot/room_bench.gd"
 	_fighter = (load(fighter_path) as GDScript).new()
 	_fighter.name = &"BossFighter"
 	root.add_child(_fighter)

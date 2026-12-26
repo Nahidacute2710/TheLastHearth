@@ -180,9 +180,21 @@ func tree_rids() -> Array[RID]:
 	return out
 
 
+## BUG-027: a tree somebody stands on stays down, it must not grow through them.
 func raise_trees() -> void:
 	for tree: DeadTree in get_trees():
-		tree.rise()
+		if not _somebody_at(tree.global_position):
+			tree.rise()
+
+
+func _somebody_at(at: Vector2) -> bool:
+	for group: StringName in [Player.GROUP, &"enemies"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var body: Node2D = node as Node2D
+			var reach: float = (body as Enemy).get_body_radius() if body is Enemy else 6.0
+			if body.global_position.distance_to(at) <= DeadTree.RADIUS + reach + 4.0:
+				return true
+	return false
 
 
 ## Every arena lantern lit again (the Antler fell: the clearing is safe).

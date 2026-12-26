@@ -401,6 +401,8 @@ func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
 	if source == null or not is_instance_valid(source):
 		return
 	_last_hit = String(source.name)
+	if _last_hit.begins_with("@") and source.get_script() != null:
+		_last_hit = (source.get_script() as Script).resource_path.get_file().get_basename()
 	if source is HollowForeman:
 		_last_hit = "boss_" + String((source as HollowForeman).get_move())
 	elif source.get(&"data") is EnemyData:

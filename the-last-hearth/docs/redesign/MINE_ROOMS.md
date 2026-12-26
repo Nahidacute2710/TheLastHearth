@@ -398,7 +398,7 @@
 | 2-06 | Hồ ngầm | Nghỉ | hồ ngầm | không | không | Mặt hồ soi ngược ánh đèn bàn thờ. Không có quái. |
 | 2-07 | Vỉa than lấp lánh | Chiến đấu | vỉa than lấp lánh | đá tảng | Túi khí | Hai túi khí giữa phòng: một mồi lửa là nổ. Bọ và thợ cùng đứng canh vỉa; tảng đá chặn đường húc của bọ. |
 | 2-08 | Ngăn van | Thưởng | bồn áp lực | bơm nhỏ | không | Rương sau van: Bật Than nằm trong lò nhỏ còn ấm. |
-| 2-09 | Kho thuốc nổ | Chiến đấu | giá thuốc nổ | kệ cao | Thùng thuốc | Ilse ngồi giữa bản đồ cuộn. Thùng thuốc còn đầy: đá vào bọ trước khi chúng húc tới. Hai kệ cao chắn đường húc. |
+| 2-09 | Kho thuốc nổ | Chiến đấu | giá thuốc nổ | bao than, kệ cao | Thùng thuốc | Lối đá giữa phòng là đường an toàn của thợ: không thùng nào đặt trong tầm nổ, hai chồng bao cát chắn đường húc và đá ném. Ba thùng thuốc nằm hai bên, xa nhau nên không nổ dây chuyền: muốn dùng thì bước ra khỏi lối đá. Ilse ngồi giữa bản đồ cuộn. |
 | 2-10 | Máy bơm lớn | Câu đố | máy bơm lớn | không | Ống hơi | Ba van trước mặt máy bơm, đồng hồ đo ngay trên máy. Một ống hơi thừa để tự học cách dùng. |
 | 2-11 | Gương nổ mìn | Chiến đấu | gương đá cắm mìn | không | không | Gương đá khoan dở, lỗ mìn còn cắm ngòi. Phòng trống vì chính hắn bày trận bằng thùng và đá sập. |
 | 2-12 | Bếp ăn của thợ | Kể chuyện | bếp ăn | bàn dài | không | Hai bàn dài chia phòng thành ba lối; thợ ngồi chờ bữa cơm không tới. Đánh vòng quanh bàn. |
@@ -619,20 +619,20 @@
 ########################################
 ########################################
 ########################################
-##                      ooooooooooo   ##
-##                      ooooooooooo   ##
+##                       ooooooooooo  ##
+##                       ooooooooooo  ##
 ##           *                        ##
 ##        o                           ##
-##        o           k               ##
-##        o       C                   ##
+##        o            ooo      k     ##
+##        o            ooo            ##
 ##     E  o                 o         ##
 ##        o                 o         ##
-##                          o   k     ##
-##                          o         ##
-##                      C   o         ##
-##             k                      ##
-##                                T   ##
+##            ooo           o    C    ##
+##            ooo           o         ##
 ##                                    ##
+##                                    ##
+##      k                   k         ##
+##                                T   ##
 ##                                    ##
 ##                                    ##
 ########################################

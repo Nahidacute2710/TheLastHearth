@@ -243,3 +243,21 @@ func test_a_lamp_warms_her_once_in_every_phase() -> void:
 	boss.arena_props.renew_warmth()
 	await wait(AntlerArena.WARM_TIME + 0.3)
 	check_eq(health.current_health, 1 + 2 * AntlerArena.WARM_HEAL, "a new phase, new warmth")
+
+
+## BUG-027: he raised the fallen trees while standing on one, and it grew through him.
+func test_a_tree_never_rises_through_somebody() -> void:
+	var boss: AshAntler = await _fight()
+	_still(boss)
+	var trees: Array[DeadTree] = boss.arena_props.get_trees()
+	for dead: DeadTree in trees:
+		dead.fall(Vector2.RIGHT)
+	await wait_physics(3)
+	boss.global_position = trees[0].global_position + Vector2(4, 2)
+	boss.reset_physics_interpolation()
+	_teleport(trees[1].global_position + Vector2(0, 3))
+	await wait_physics(2)
+	boss.arena_props.raise_trees()
+	check(not trees[0].standing, "not through the Antler")
+	check(not trees[1].standing, "not through Maren")
+	check(trees[2].standing and trees[3].standing, "the free ones rise")

@@ -303,3 +303,27 @@ func test_a_charging_beetle_sets_traps_off() -> void:
 	check_eq(prop.hits_left, 0, "one ram breaks it")
 	await wait(RoofProp.WARNING + 0.1)
 	check(prop.fallen, "and down it comes")
+
+
+## D4: the powder store killed the same bot nine times: door to door runs a way no keg reaches, and
+## one keg never sets off another.
+func test_the_powder_store_has_a_safe_way_through() -> void:
+	var mine: AbandonedMine = await _enter(2)
+	await _clear()
+	var index: int = mine.room_index_of(&"2-09")
+	var rect: Rect2 = _room(mine, &"2-09")
+	var kegs: Array[Node2D] = []
+	for node: Node in tree.get_nodes_in_group(PowderKeg.GROUP):
+		if rect.has_point((node as Node2D).global_position):
+			kegs.append(node as Node2D)
+	check_eq(kegs.size(), 3, "still a powder store")
+	for a: Node2D in kegs:
+		for b: Node2D in kegs:
+			if a != b:
+				check(a.global_position.distance_to(b.global_position) > PowderKeg.RADIUS * 2.0 + 14.0, "kegs far enough apart")
+	var from: Vector2 = mine.to_global(mine.door_between(index, mine.room_index_of(&"2-07"))[0])
+	var to: Vector2 = mine.to_global(mine.door_between(index, mine.room_index_of(&"2-12"))[0])
+	for step: int in 21:
+		var at: Vector2 = from.lerp(to, step / 20.0)
+		for keg: Node2D in kegs:
+			check(at.distance_to(keg.global_position) > PowderKeg.RADIUS + 12.0, "the stone path is out of reach of %s at %s" % [keg.position, at])

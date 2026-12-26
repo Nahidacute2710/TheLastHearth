@@ -1,6 +1,6 @@
 # CELLAR_DESIGN — Tầng Hầm (khu 4, kết cục)
 
-> 2026-12-25, Lô D3. **BẢN NHÁP, CHƯA CODE.** Chỉ có cánh cửa trong quán là có thật (`cellar_crack.gd`). Chủ dự án chốt mục 8 trước khi làm.
+> 2026-12-26, Lô D4. **✅ ĐÃ CHỐT** mục 8 (chủ dự án). Chi tiết từng phòng ở `CELLAR_ROOMS.md`.
 
 ## 1. Khu này phải làm gì
 Ba khu trước hỏi: tro từ đâu ra, và ai đã nói không. Tầng Hầm trả lời câu cuối cùng: **ngọn lửa trong quán đang giữ cái gì, và ai ngồi canh nó.**
@@ -49,7 +49,7 @@ Thời lượng 4–5 phút với bot thường. Khó bằng Chủ Lễ, không 
 ### A. "Nhiều Bếp Lửa" — đề xuất
 Maren không dập và không giữ ngọn lửa. Cô **chia nó ra**. Ở pha 3, mỗi lần E là một mẩu lửa nhỏ rời khỏi nó, bay lên, và ta thấy nó đáp xuống một nơi đã đi qua: bếp thợ ở mỏ, đèn rừng, lò bánh của Maeve. Chia đến khi phần còn lại chỉ vừa một cái bếp. Đói mãi là vì chỉ có một. Đúng điều Y. viết trong bản nháp "Nhiều Bếp Lửa" (V5-S).
 
-Ysolde đứng dậy được. Hai người lên cầu thang. Bà nói một câu, lần duy nhất trong game, gọi Maren là cháu. Bà ở lại quán như một người khách già, không còn canh gì nữa.
+Ysolde đứng dậy được. Hai người lên cầu thang. **Dưới hầm, chính Maren nói mình là cháu; Ysolde không nhớ** (mục 6, cái giá số 3) và gọi cô là "cô". Chữ "cháu" từ miệng Ysolde chỉ xuất hiện một lần, ở vĩ thanh, sau vài ngày ăn cùng nhau. Bà ở lại quán như một người khách già, không còn canh gì nữa.
 
 - **Được:** nối thẳng mọi manh mối; người chơi *làm* cái kết bằng động tác đã học từ D1; quán đông vui là câu trả lời, không phải phần thưởng.
 - **Mất:** kết ấm, dễ bị thấy là quá êm. Cần một cái giá (mục 6).
@@ -87,14 +87,14 @@ Claude nghiêng về **3**: rẻ nhất để làm, nặng nhất để nhận, 
 
 Khối lượng ước tính: 14–16 phòng, 2 quái mới, 1 trùm 3 pha, 1 cơ chế Hồi Âm, 1 cảnh kết, khoảng 40 dòng thoại. Nhỏ hơn D3 khoảng một nửa.
 
-## 8. Câu cần chủ dự án chốt
-| # | Câu hỏi | Claude đề xuất |
+## 8. Các câu đã chốt
+| # | Câu hỏi | ✅ Đã chốt 2026-12-26 |
 |---|---|---|
 | K1 | Kết nào: A, B, C? | A, có gọi tên (C) và lời "đổi ca" (B) |
 | K2 | Một kết hay nhiều kết? | Một |
 | K3 | Cái giá ở mục 6: 1, 2 hay 3? | 3 |
 | K4 | Ysolde còn sống và ở lại quán không? | Có |
-| K5 | Quan hệ được nói bằng chữ "bà ngoại" hay chỉ bằng "cháu"? | Chỉ "cháu", một lần; người chơi tự hiểu |
+| K5 | Quan hệ được nói bằng chữ "bà ngoại" hay chỉ bằng "cháu"? | Không bao giờ dùng "bà ngoại". Dưới hầm Maren nói mình là cháu; Ysolde nói "cháu" đúng một lần, ở vĩ thanh |
 | K6 | Số người đã cứu có ảnh hưởng tới kết không? | Chỉ đổi ai có mặt và số Hồi Âm, không khóa kết |
 | K7 | Mini-boss trong hầm? | Không. Thay bằng cảnh ở bàn ăn hai người |
 | K8 | Lửa cấp 8 có bắt buộc để mở cửa không? | Có, và cần đọc vách ấm V5-14 |
@@ -104,3 +104,4 @@ Khối lượng ước tính: 14–16 phòng, 2 quái mới, 1 trùm 3 pha, 1 c�
 | Ngày | Nội dung |
 |---|---|
 | 2026-12-25 | Bản nháp đầu (Lô D3), 3 phương án kết, 9 câu hỏi |
+| 2026-12-26 | Chốt K1–K9 (Lô D4), sửa mâu thuẫn ở mục 5A về chữ "cháu" |

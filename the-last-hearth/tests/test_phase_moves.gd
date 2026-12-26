@@ -69,7 +69,13 @@ func test_demolisher_brings_the_roof_down_then_rings_her_with_kegs() -> void:
 	for rock: Node in level().find_children("*", "FallingRock", true, false):
 		rock.free()
 	await _to(boss, 0.3)
-	check_eq(boss.get_move(), &"last_fuse", "phase 3 opens with his last fuse")
+	check_eq(boss.get_move(), &"cave_in", "phase 3 opens with the roof once more")
+	(player() as Player).get_health().heal(20)
+	for i: int in 400:
+		if boss.get_move() == &"last_fuse":
+			break
+		await tree.physics_frame
+	check_eq(boss.get_move(), &"last_fuse", "then his last fuse")
 	await wait(boss.moves.windup_time() + 0.2)
 	var lit: Array[PowderKeg] = boss.get_kegs().filter(func(keg: PowderKeg) -> bool: return keg.is_lit())
 	check(lit.size() >= HollowDemolisher.FUSE_KEGS, "kegs all round, burning (%d)" % lit.size())

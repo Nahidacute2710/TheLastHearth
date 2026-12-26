@@ -130,7 +130,7 @@ func test_each_has_eight_moves_and_a_set_piece_per_phase() -> void:
 			check(_played().has(&"boss_roar"), "%s: roars" % boss.name)
 			check(boss.get_hurtbox().is_invulnerable(), "%s: cannot be hurt while it roars" % boss.name)
 			var piece: StringName = set_pieces[scene][number - 2]
-			check(await _wait_until(func() -> bool: return boss.call("get_move") == piece, 240), "%s: then %s" % [boss.name, piece])
+			check(await _wait_until(func() -> bool: return boss.call("get_move") == piece, 660), "%s: then %s" % [boss.name, piece])
 		boss.queue_free()
 		await wait_physics(2)
 

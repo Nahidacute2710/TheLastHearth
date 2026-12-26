@@ -28,6 +28,7 @@ var breath: float = 0.0
 var tempo: float = 1.0
 ## Tests and the capture tool: this move next, whatever the situation.
 var forced: StringName = &""
+var _encore: StringName = &""
 var history: Array[StringName] = []
 
 var _cooling: Dictionary[StringName, float] = {}
@@ -65,16 +66,18 @@ func rest(seconds: float) -> void:
 	_wait = maxf(_wait, seconds)
 
 
-## This one next, as soon as its turn comes, whatever the distance.
-func queue(id: StringName) -> void:
+## This one next, as soon as its turn comes, whatever the distance; `encore` right after it.
+func queue(id: StringName, encore: StringName = &"") -> void:
 	forced = id
+	_encore = encore
 
 
 func chase(_delta: float) -> void:
 	var read: MarenRead = MarenRead.of(enemy)
 	if forced != &"":
 		var ordered: EnemyMove = get_move(forced)
-		forced = &""
+		forced = _encore
+		_encore = &""
 		if ordered != null:
 			start(ordered)
 			return

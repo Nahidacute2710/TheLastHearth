@@ -46,7 +46,11 @@ func _ready() -> void:
 
 func _on_phase() -> void:
 	moves.tempo = FAST
-	moves.queue(&"cave_in" if rage.phase == 2 else &"last_fuse")
+	# D4: the last phase opens with what she already knows, then the new thing on top of it.
+	if rage.phase == 2:
+		moves.queue(&"cave_in")
+	else:
+		moves.queue(&"cave_in", &"last_fuse")
 
 
 func _has_moves() -> bool:
