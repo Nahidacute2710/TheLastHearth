@@ -27,7 +27,7 @@ const AMBIENT: Dictionary[StringName, Color] = {
 	&"H1-01": Color(0.84, 0.74, 0.64), &"H1-02": Color(0.78, 0.69, 0.62), &"H1-03": Color(0.76, 0.68, 0.61), &"H1-04": Color(0.8, 0.7, 0.6),
 	&"H1-05": Color(0.74, 0.66, 0.62), &"H1-06": Color(0.72, 0.65, 0.62), &"H1-07": Color(0.68, 0.62, 0.62), &"H1-08": Color(0.64, 0.59, 0.61),
 	&"H2-01": Color(0.68, 0.65, 0.67), &"H2-02": Color(0.66, 0.65, 0.7), &"H2-03": Color(0.65, 0.65, 0.7), &"H2-04": Color(0.64, 0.65, 0.73),
-	&"H2-05": Color(0.65, 0.63, 0.68), &"H2-06": Color(0.62, 0.62, 0.71), &"H2-07": Color(0.82, 0.71, 0.61), &"H2-08": Color(0.66, 0.65, 0.72),
+	&"H2-05": Color(0.65, 0.63, 0.68), &"H2-06": Color(0.62, 0.62, 0.71), &"H2-07": Color(0.88, 0.77, 0.67), &"H2-08": Color(0.66, 0.65, 0.72),
 }
 ## After the end: the fire is shared, the rooms are only cellar rooms.
 const AFTER_LIGHT: Color = Color(0.9, 0.8, 0.68)
