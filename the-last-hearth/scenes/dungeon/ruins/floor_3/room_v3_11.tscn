@@ -7,8 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="5_pickup"]
 [ext_resource type="Resource" path="res://data/items/temple_honey.tres" id="6_temple_honey"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="7_ore_vein"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="8_chest"]
-[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="9_powder_keg"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="8_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="9_chest"]
+[ext_resource type="Script" path="res://scenes/enemies/minibosses/powder_keg.gd" id="10_powder_keg"]
 
 [node name="RuinsRoom_V3-11" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -42,9 +43,12 @@ count = 2
 [node name="Brazier1" parent="Entities" instance=ExtResource("7_ore_vein")]
 position = Vector2(504, 252)
 
+[node name="Timber1" parent="Entities" instance=ExtResource("8_ash_trunk")]
+position = Vector2(280, 252)
+
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(136, 236)
-script = ExtResource("8_chest")
+script = ExtResource("9_chest")
 flag_id = &"chest_v3_11_1"
 grants = PackedStringArray("recipe_honey_wine")
 notes = PackedStringArray("ITEM_RECIPE_HONEY_WINE")
@@ -53,4 +57,4 @@ counts = PackedInt32Array(2)
 
 [node name="Trap1_keg" type="Node2D" parent="Entities"]
 position = Vector2(440, 140)
-script = ExtResource("9_powder_keg")
+script = ExtResource("10_powder_keg")

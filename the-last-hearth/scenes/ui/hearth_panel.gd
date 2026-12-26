@@ -8,6 +8,9 @@ extends Control
 
 const LETTER_GAP: int = 6
 
+## The warning about the next level's wood is on the button: the next press burns it.
+var _bonfire_sure: bool = false
+
 @onready var _level_label: Label = %LevelLabel
 @onready var _next_box: Control = %NextBox
 @onready var _next_title: Label = %NextTitle
@@ -65,6 +68,7 @@ func open() -> void:
 
 
 func close() -> void:
+	_bonfire_sure = false
 	if not visible:
 		return
 	hide()
@@ -141,7 +145,13 @@ func press_bonfire() -> void:
 		_bonfire_button.pressed.emit()
 
 
+## D5: the wood of the next hearth level is asked for twice.
 func _on_bonfire_pressed() -> void:
+	if GameState.get_bonfire_shortfall() >= 0 and not _bonfire_sure:
+		_bonfire_sure = true
+		_refresh_bonfire(GameState.get_hearth_table())
+		return
+	_bonfire_sure = false
 	if GameState.light_bonfire():
 		_refresh()
 		_close_button.grab_focus()
@@ -203,6 +213,13 @@ func _refresh_bonfire(table: HearthTable) -> void:
 			_bonfire_label.text = tr(&"HEARTH_BLOCK_WOOD")
 		_:
 			_bonfire_label.text = tr(&"HEARTH_BONFIRE_EFFECT") % table.bonfire_max_health
+			var left: int = GameState.get_bonfire_shortfall()
+			if left >= 0:
+				var next: HearthLevelData = GameState.get_next_hearth_level()
+				_bonfire_label.text = tr(&"HEARTH_BONFIRE_KEEP") % [next.level, next.wood_cost, tr(table.wood_item.name_key), left]
+				_bonfire_label.theme_type_variation = &"ErrorLabel"
+				if _bonfire_sure:
+					_bonfire_button.text = tr(&"HEARTH_BONFIRE_SURE")
 
 
 func _block_text(block: StringName) -> String:

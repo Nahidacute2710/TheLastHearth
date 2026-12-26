@@ -6,12 +6,13 @@
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="4_mini_boss_spawn"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/mother_wisp.tscn" id="5_mother_wisp"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="6_ember_coal"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/warm_spot.gd" id="7_warm_spot"]
 
 [node name="ForestRoom_R4-06" type="Node2D"]
 script = ExtResource("1_mine_room")
 room_id = &"R4-06"
 size_tiles = Vector2i(40, 22)
-lights = PackedStringArray("soul 20 7 150", "moon 8 14 80", "moon 32 14 80")
+lights = PackedStringArray("soul 20 7 150", "ember 6 12 80", "moon 8 14 80", "moon 32 14 80")
 solids = PackedStringArray()
 landmark = "light_nest 22 3 10 3"
 
@@ -46,3 +47,8 @@ grants = PackedStringArray("mem_forest_2")
 notes = PackedStringArray("MEM_FOREST_2")
 items = [ExtResource("6_ember_coal")]
 counts = PackedInt32Array(5)
+
+[node name="Warmth1" type="Node2D" parent="Entities"]
+position = Vector2(104, 204)
+script = ExtResource("7_warm_spot")
+look = &"coals"

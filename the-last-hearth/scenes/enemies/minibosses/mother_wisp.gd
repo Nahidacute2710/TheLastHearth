@@ -27,6 +27,10 @@ const ORBIT_OUT: float = 66.0
 const LAMP_REACH: float = 260.0
 const HINT_FLAG: StringName = &"hint_mother_children"
 const HOME_COLOR: Color = Color(1.0, 0.9, 0.6)
+## D5: her sparks were what killed (bot logs): announced longer, and one at a time.
+const APART_SPARKS: int = 5
+const APART_EVERY: float = 0.85
+const APART_WARN: float = 0.95
 const COURT: Vector2 = Vector2(170, 76)
 
 var rage: MiniBossRage = null
@@ -62,6 +66,7 @@ func _ready() -> void:
 
 
 func _on_phase() -> void:
+	WarmSpot.renew_all(get_tree())
 	moves.tempo = FAST
 	# D4: the last phase opens with what she already knows, then the new thing on top of it.
 	if rage.phase == 2:
@@ -91,11 +96,11 @@ func _make_moves() -> Array[EnemyMove]:
 				.winds(func(ratio: float) -> void: _sprite.self_modulate.a = 1.0 - ratio * 0.9).strikes(_blink_away) \
 				.finishes(func() -> void: _sprite.self_modulate.a = 1.0),
 		EnemyMove.make(&"fake_swell", 0.5, 0.0, 0.25).near(0.0, 60.0).circle(SWELL).weighs(0.7, 7.0, 1).fake().winds(_grow).finishes(func() -> void: _grow(0.0)),
-		EnemyMove.make(&"come_apart", 0.7, 3.3, 1.5).near(0.0, 260.0).hurts(1, 150.0).weighs(1.7, 15.0, 1).blind().sounds(&"wisp_split") \
+		EnemyMove.make(&"come_apart", 0.7, APART_EVERY * APART_SPARKS + 0.5, 1.8).near(0.0, 260.0).hurts(1, 150.0).weighs(1.7, 15.0, 1).blind().sounds(&"wisp_split") \
 				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 2 else 0.0) \
 				.strikes(_come_apart).runs(_rush_apart).finishes(_together),
 		EnemyMove.make(&"storm", 0.8, 3.4, 1.7).near(0.0, 260.0).weighs(1.7, 17.0, 1).blind().sounds(&"boss_warning") \
-				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0).strikes(_first_shot).runs(_spiral.bind(0.2, 2)),
+				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0).strikes(_first_shot).runs(_spiral.bind(0.26, 2)),
 	]
 
 
@@ -238,7 +243,10 @@ func _come_apart() -> void:
 	_beat = 0.1
 	_shots = 0
 	_sprite.visible = false
-	_hurtbox.start_invulnerability(3.2)
+	for child: AshWisp in get_children_near():
+		if child.moves != null:
+			child.moves.rest(APART_EVERY * APART_SPARKS)
+	_hurtbox.start_invulnerability(APART_EVERY * APART_SPARKS + 0.4)
 	SkillFx.sparks(get_parent(), global_position + HEART, Vector2.UP, 18, 180.0)
 
 
@@ -246,12 +254,12 @@ func _come_apart() -> void:
 func _rush_apart(delta: float) -> void:
 	velocity = Vector2.ZERO
 	_beat -= delta
-	if _beat > 0.0 or _shots >= 5 or target == null or not is_instance_valid(target):
+	if _beat > 0.0 or _shots >= APART_SPARKS or target == null or not is_instance_valid(target):
 		return
-	_beat = 0.5
+	_beat = APART_EVERY
 	var way: Vector2 = Vector2.from_angle(TAU * 0.4 * _shots + _turn)
 	_shots += 1
-	var lane: LaneStrike = LaneStrike.across(self, target.global_position, way, 190.0, 0.72, &"fire")
+	var lane: LaneStrike = LaneStrike.across(self, target.global_position, way, 190.0, APART_WARN, &"fire")
 	lane.half_width = 8.0
 	lane.sound = &"wisp_spit"
 

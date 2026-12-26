@@ -77,9 +77,9 @@ warm_rooms = true
 [sub_resource type="Resource" id="Resource_level_8"]
 script = ExtResource("2_level")
 level = 8
-gold_cost = 560
-ember_cost = 40
-wood_cost = 18
+gold_cost = 520
+ember_cost = 32
+wood_cost = 14
 requires_area = &"ashen_ruins"
 requires_flag = &"root_coal_shard"
 unlock_key = &"HEARTH_UNLOCK_8"

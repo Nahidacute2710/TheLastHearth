@@ -37,6 +37,8 @@ var _last_usec: int = 0
 var _skip_frames: int = 5
 var _level_instance: int = 0
 var _last_hit: String = "?"
+var _last_move: String = ""
+var _last_phase: int = 0
 var _level_id: StringName = &""
 var _player_anchor: Vector2 = Vector2.INF
 var _player_anchor_time: float = 0.0
@@ -398,6 +400,8 @@ func _on_boss_fight_ended(defeated: bool) -> void:
 ## What hit the player last (enemy id, and the boss's attack), for the damage-by-source metric.
 func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
 	_last_hit = "?"
+	_last_move = ""
+	_last_phase = 0
 	if source == null or not is_instance_valid(source):
 		return
 	_last_hit = String(source.name)
@@ -407,6 +411,14 @@ func _on_player_hurt(_damage: int, _knockback: Vector2, source: Node2D) -> void:
 		_last_hit = "boss_" + String((source as HollowForeman).get_move())
 	elif source.get(&"data") is EnemyData:
 		_last_hit = String((source.get(&"data") as EnemyData).id)
+	# D5: which move and which phase of a boss hurt her.
+	var striker: Node = source.get(&"attacker") as Node if source.get(&"attacker") != null else source
+	if striker is Enemy:
+		var enemy: Enemy = striker as Enemy
+		if enemy.moves != null and enemy.moves.current != null:
+			_last_move = String(enemy.moves.current.id)
+		var rage: MiniBossRage = enemy.get(&"rage") as MiniBossRage
+		_last_phase = rage.phase if rage != null else 0
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
@@ -420,7 +432,7 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 				room = String((level.get(&"rooms") as Array)[index]["id"])
 		_run["damage"] = int(_run["damage"]) + _hp - current
 		(_run["rooms"] as Dictionary)[room] = true
-		logged.emit(&"hurt", {"amount": _hp - current, "room": room, "by": _last_hit})
+		logged.emit(&"hurt", {"amount": _hp - current, "room": room, "by": _last_hit, "left": current, "move": _last_move, "phase": _last_phase})
 		_last_hit = "?"
 	_hp = current
 

@@ -6,7 +6,8 @@ extends AshWolf
 ## onto her shadow · kicks ash in her eyes · ring howl (`child_count` wolves round her, an orange line
 ## joins them: break the ring and it loses heart, worth less each time, HabitMemory "ring") · throat
 ## bite (violet) · fake pounce. Phase 2, the hunt: gone into the trees, crosses the clearing three
-## times, each run drawn on the ground first. Phase 3: five pounces on end and the howl on top.
+## times, each run drawn on the ground first. Phase 3: four pounces on end, then it stands
+## panting: the best opening of the fight.
 
 signal ring_ended(broken: bool)
 
@@ -25,10 +26,16 @@ const LEAP_FIX: float = 0.45
 const LEAP_RADIUS: float = 27.0
 const LEAP_HEIGHT: float = 74.0
 const HUNT_RUNS: int = 3
-const HUNT_EVERY: float = 1.0
-const HUNT_WARN: float = 0.72
+## D5: the runs were what killed (bot logs): each one is announced longer and is over before the next is drawn.
+const HUNT_EVERY: float = 1.35
+const HUNT_WARN: float = 0.95
 const HUNT_RUN: float = 0.24
 const HUNT_WIDTH: float = 11.0
+## Follow-up leaps of a chain: long enough to see the line turn (a guard needs about 0.3 s).
+const CHAIN_WINDUP: float = 0.52
+const STORM_BLOWS: int = 4
+## It stands panting after the storm: the opening of the last phase.
+const STORM_REST: float = 2.1
 const COURT: Vector2 = Vector2(168, 74)
 const ASH_SLOW: float = 0.6
 const ASH_TIME: float = 1.6
@@ -82,10 +89,10 @@ func _make_moves() -> Array[EnemyMove]:
 	var list: Array[EnemyMove] = [
 		_leap_at(&"pounce", data.windup_time, 0.75).near(36.0, 120.0).weighs(2.6, 1.0),
 		_leap_at(&"triple_1", data.windup_time, 0.08).near(44.0, 130.0).weighs(2.2, 5.0, 1).then(&"triple_2"),
-		_leap_at(&"triple_2", 0.42, 0.08).then(&"triple_3"),
-		_leap_at(&"triple_3", 0.5, 1.1),
-		EnemyMove.make(&"jaws", 0.5, 0.12, 0.16).near(0.0, 38.0).arc(38.0, 46.0).hurts(1, 100.0).weighs(3.0, 1.0).then(&"jaws_again"),
-		EnemyMove.make(&"jaws_again", 0.3, 0.12, 0.75).near(INF, INF).arc(41.0, 46.0).hurts(1, 180.0),
+		_leap_at(&"triple_2", CHAIN_WINDUP, 0.12).then(&"triple_3"),
+		_leap_at(&"triple_3", 0.6, 1.3),
+		EnemyMove.make(&"jaws", 0.6, 0.12, 0.16).near(0.0, 38.0).arc(38.0, 46.0).hurts(1, 100.0).weighs(3.0, 1.0).then(&"jaws_again"),
+		EnemyMove.make(&"jaws_again", 0.42, 0.12, 0.9).near(INF, INF).arc(41.0, 46.0).hurts(1, 180.0),
 		EnemyMove.make(&"side_run", 0.24, 0.55, 0.05).near(20.0, 110.0).weighs(1.5, 3.5, 1).begins(_pick_side).runs(_side_run) \
 				.when(func(read: MarenRead) -> float: return 2.5 if read.guarding > 0.4 or read.side < 60.0 else 1.0).then(&"pounce"),
 		EnemyMove.make(&"leap", 0.5, LEAP_TIME, 0.95).near(50.0, 240.0).hurts(1, 230.0).weighs(1.8, 5.0, 1).blind() \
@@ -98,16 +105,17 @@ func _make_moves() -> Array[EnemyMove]:
 				.when(func(_read: MarenRead) -> float: return 0.0 if is_ring_up() else 1.0).strikes(_call_ring),
 		EnemyMove.make(&"fake_pounce", 0.45, 0.0, 0.22).near(36.0, 120.0).lane(length, 8.0).weighs(0.7, 6.0, 1).fake() \
 				.when(func(read: MarenRead) -> float: return 2.0 if read.guarding > 0.2 else 0.7),
-		EnemyMove.make(&"hunt", 0.6, HUNT_RUNS * HUNT_EVERY + 0.35, 1.5).near(0.0, 300.0).hurts(1, 200.0).weighs(1.7, 16.0, 1).blind().sounds(&"alpha_howl") \
+		EnemyMove.make(&"hunt", 0.6, HUNT_RUNS * HUNT_EVERY + 0.35, 2.0).near(0.0, 300.0).hurts(1, 200.0).weighs(1.7, 16.0, 1).blind().sounds(&"alpha_howl") \
 				.when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 2 else 0.0) \
 				.strikes(_into_the_trees).runs(_hunt).finishes(_come_back),
 	]
-	var count: int = 5
+	var count: int = STORM_BLOWS
 	for i: int in count:
-		var blow: EnemyMove = _leap_at(StringName("storm_%d" % (i + 1)), 0.55 if i == 0 else 0.38, 0.07 if i < count - 1 else 0.2)
+		var blow: EnemyMove = _leap_at(StringName("storm_%d" % (i + 1)), 0.7 if i == 0 else CHAIN_WINDUP, 0.12 if i < count - 1 else STORM_REST)
 		if i == 0:
 			blow.near(0.0, 260.0).weighs(1.6, 18.0, 1).when(func(_read: MarenRead) -> float: return 1.0 if rage != null and rage.phase >= 3 else 0.0)
-		blow.then(StringName("storm_%d" % (i + 2)) if i < count - 1 else &"ring_howl")
+		if i < count - 1:
+			blow.then(StringName("storm_%d" % (i + 2)))
 		list.append(blow)
 	return list
 
@@ -221,13 +229,17 @@ func _kick_ash() -> void:
 
 func _into_the_trees() -> void:
 	_away = true
-	_runs_left = HUNT_RUNS + (1 if rage.phase >= 3 else 0)
+	_runs_left = HUNT_RUNS
 	_run_wait = 0.25
 	_run_time = -1.0
 	_body_shape.set_deferred(&"disabled", true)
 	_hurtbox.start_invulnerability(HUNT_RUNS * HUNT_EVERY + 1.5)
 	SkillFx.smoke(get_parent(), global_position + Vector2(0, -10), 26.0)
 	_sprite.visible = false
+	# The pack waits while it runs: one danger to read at a time.
+	if is_ring_up():
+		for wolf: Node2D in ring.get_wolves():
+			(wolf as Enemy).moves.rest(HUNT_RUNS * HUNT_EVERY + 0.6)
 
 
 ## Eyes at the edge, a line across the clearing, then the whole wolf along it.

@@ -95,7 +95,7 @@ func setup(given: Dictionary, errors: Object) -> void:
 		pass
 	var weapon: Resource = load("res://data/items/%s.tres" % args["weapon"])
 	GameState.equip_weapon(weapon)
-	for i: int in int(_target["forge"]):
+	for i: int in int(args.get("forge", str(_target["forge"]))):
 		GameState.upgrade_weapon(weapon, true)
 	if _target.get("ruins", false):
 		var other: WeaponData = load("res://data/items/%s.tres" % ("kitchen_cleaver" if args["weapon"] != "kitchen_cleaver" else "rusty_pickaxe"))
@@ -355,6 +355,7 @@ func _on_player_hurt(damage: int, _knockback: Vector2, source: Node2D) -> void:
 				who = "boss:%s" % (boss as RuinsMiniBoss).get_move()
 			if boss is BossEnemy and boss.moves == null:
 				who = "boss:%s" % BossEnemy.Attack.keys()[(boss as BossEnemy).current_attack]
+	who = "p%d %s" % [_phase_max, who]
 	_hurt_by[who] = int(_hurt_by.get(who, 0)) + damage
 
 

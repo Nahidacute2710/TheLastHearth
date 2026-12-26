@@ -904,6 +904,16 @@ func get_bonfire_block() -> StringName:
 	return BONFIRE_OK
 
 
+## D5: Ash Wood left after a Bonfire Night when that is too little for the next hearth level (which can
+## be worked towards now); -1 when burning it costs nothing she will miss.
+func get_bonfire_shortfall() -> int:
+	var next: HearthLevelData = get_next_hearth_level()
+	if next == null or next.wood_cost <= 0:
+		return -1
+	var left: int = stash.count_of(HEARTH_TABLE.wood_item) - HEARTH_TABLE.bonfire_wood
+	return left if left < next.wood_cost else -1
+
+
 ## Pays the Bonfire Night (gold + Ash Wood from the stash): +max health on the next expedition.
 func light_bonfire() -> bool:
 	if get_bonfire_block() != BONFIRE_OK:

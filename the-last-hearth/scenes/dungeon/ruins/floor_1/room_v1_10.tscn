@@ -4,7 +4,8 @@
 [ext_resource type="TileSet" path="res://resources/tilesets/ruins_placeholder_tileset.tres" id="2_ruins_placeholder_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/drift_lantern.tscn" id="3_drift_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/street_lamp.tscn" id="4_street_lamp"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/story_note.gd" id="5_story_note"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="5_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/story_note.gd" id="6_story_note"]
 
 [node name="RuinsRoom_V1-10" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -30,8 +31,11 @@ position = Vector2(200, 156)
 [node name="StreetLamp1" parent="Entities" instance=ExtResource("4_street_lamp")]
 position = Vector2(136, 92)
 
+[node name="Timber1" parent="Entities" instance=ExtResource("5_ash_trunk")]
+position = Vector2(456, 236)
+
 [node name="Note1" type="StaticBody2D" parent="Entities"]
 position = Vector2(328, 140)
-script = ExtResource("5_story_note")
+script = ExtResource("6_story_note")
 flag_id = &"doc_ruins_proclamation"
 title_key = &"DOC_RUINS_PROCLAMATION"

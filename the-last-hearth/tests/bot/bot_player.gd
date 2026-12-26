@@ -18,7 +18,7 @@ const BotInput: GDScript = preload("res://tests/bot/bot_input.gd")
 
 const STYLES: Dictionary = {
 	&"good": {"react": 0.12, "dodge": 0.9, "charge": 0.6, "retreat_hp": 2, "aim_error": 3.0,
-		"ui_delay": 0.45, "read_cps": 30.0, "boss_forge": 0, "boss_food": false, "mine_time": 240.0},
+		"ui_delay": 0.45, "read_cps": 30.0, "boss_forge": 1, "boss_food": false, "mine_time": 240.0},
 	&"normal": {"react": 0.28, "dodge": 0.6, "charge": 0.3, "retreat_hp": 2, "aim_error": 7.0,
 		"ui_delay": 0.8, "read_cps": 20.0, "boss_forge": 1, "boss_food": false, "mine_time": 300.0},
 	&"poor": {"react": 0.5, "dodge": 0.25, "charge": 0.0, "retreat_hp": 1, "aim_error": 12.0,
@@ -523,7 +523,7 @@ func _use_task(level: Node) -> void:
 
 ## Bonfire Night only with gold to spare after the weapon plans (BONFIRE_RESERVE).
 func _wants_bonfire() -> bool:
-	return GameState.get_bonfire_block() == GameState.BONFIRE_OK and GameState.gold >= BONFIRE_RESERVE
+	return GameState.get_bonfire_block() == GameState.BONFIRE_OK and GameState.gold >= BONFIRE_RESERVE and GameState.get_bonfire_shortfall() < 0
 
 
 func _next_task(level: Node) -> Dictionary:

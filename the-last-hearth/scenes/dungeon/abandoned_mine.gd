@@ -44,7 +44,20 @@ func _ready() -> void:
 	var before: Array[int] = [-1]
 	room_view.room_changed.connect(func(index: int) -> void:
 		room_art.show_lights(index, before[0])
+		if index == room_index_of(&"3-11"):
+			_think_of_the_forge()
 		before[0] = index)
+
+
+## D5: with an unforged weapon the Foreman takes six minutes. She says so on his doorstep, every visit,
+## until one of the weapons she carries has been through the forge.
+func _think_of_the_forge() -> void:
+	if GameState.foreman_defeated:
+		return
+	for weapon: WeaponData in [GameState.equipped_weapon, GameState.second_weapon]:
+		if weapon != null and GameState.get_weapon_level(weapon.id) > 0:
+			return
+	MarenHint.say(&"MAREN_FORGE_FIRST", 6.0)
 
 
 ## Ilse knows these galleries: saved, she marks the hidden room of every floor (COMBAT_V2 §3.3).

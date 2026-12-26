@@ -194,6 +194,8 @@ func _ready() -> void:
 		add_child(crack)
 		crack.shattered.connect(_on_shattered)
 		_hurtbox.block = _weigh_blow
+	if is_big():
+		GroundKeeper.watch(self, _body_shape, _body_radius())
 
 
 ## D1: the moves MoveRunner picks from. Empty = the sub-class overrides the attack functions.

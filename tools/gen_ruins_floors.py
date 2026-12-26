@@ -45,6 +45,8 @@ gen.ENTITY_SCENES = {
     "H": ("Keeper", ENEMY % "hollow_keeper"),
     "B": ("Celebrant", "res://scenes/enemies/celebrant/hollow_celebrant.tscn"),
     "V": ("Brazier", "res://scenes/dungeon/ore_vein.tscn"),
+    # D5: burnt timber of the city, the same thing as the fallen trunks of the forest: a little Ash Wood.
+    "K": ("Timber", "res://scenes/dungeon/ash_trunk.tscn"),
     "L": ("StreetLamp", "res://scenes/dungeon/street_lamp.tscn"),
     "R": ("Rye", "res://scenes/items/pickup.tscn"),
     "Y": ("Honey", "res://scenes/items/pickup.tscn"),

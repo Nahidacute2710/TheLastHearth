@@ -382,6 +382,8 @@ QUEST_ASH_ROAD_RETURN_2,"No name this time. The same hand, though. Shakier.",L�
 ITEM_ASH_ROAD_TIN_NAME,Courier's Tin,Hộp Thiếc Đưa Thư
 HEARTH_BONFIRE,"Bonfire Night (%d gold, %d %s)","Đêm Lửa Lớn (%d vàng, %d %s)"
 HEARTH_BONFIRE_EFFECT,+%d max health on the next expedition.,+%d máu tối đa cho chuyến đi tới.
+HEARTH_BONFIRE_KEEP,Hearth level %d needs %d %s. This would leave you %d.,"Lửa cấp %d cần %d %s. Đốt xong chỉ còn %d."
+HEARTH_BONFIRE_SURE,Burn it anyway,Vẫn đốt
 HEARTH_BONFIRE_WARM,Burning: +%d max health on the next expedition.,Đang cháy: +%d máu tối đa cho chuyến đi tới.
 TOAST_BONFIRE_LIT,Bonfire Night: +%d max health on the next expedition.,Đêm Lửa Lớn: +%d máu tối đa cho chuyến đi tới.
 PROMPT_FIRE_ALTAR,Choose embers at the Fire Altar,Chọn Tàn Lửa ở Bàn Thờ Lửa
@@ -486,6 +488,7 @@ FOREMAN_LINE_DEATH,"...we dug... what for, again?",...ta đào... để làm gì
 MEM_MINE_3,Memory Fragment: the warm stone,Mảnh Ký Ức: hòn đá ấm
 ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng
 FOREMAN_SMASH_PROMPT,SMASH THE FURNACE!,ĐẬP LÒ!
+MAREN_FORGE_FIRST,"This iron is still soft. Down there it would take all night. One turn at the forge first...","Sắt này còn mềm. Đánh với ông ấy bằng nó thì tới sáng mất. Nên ghé Lò Rèn một lần đã…"
 MAREN_HINT_FURNACE,He draws his strength from that furnace...,Hắn lấy sức từ cái lò đó…
 MINIBOSS_ROAR,RRAAARGH!,GRÀAAO!
 VFX_PHASE,PHASE %s,PHA %s

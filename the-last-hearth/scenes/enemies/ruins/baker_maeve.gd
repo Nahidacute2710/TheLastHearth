@@ -147,7 +147,7 @@ func kneel_beside(him: BakerCouple) -> void:
 	_hold_left = INF
 	_hurtbox.start_invulnerability(INF)
 	var side: float = 1.0 if global_position.x >= him.global_position.x else -1.0
-	create_tween().tween_property(self, "global_position", him.global_position + Vector2(20.0 * side, 1.0), 0.7).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(self, "global_position", FreeSpot.near(self, him.global_position, him.global_position + Vector2(20.0 * side, 1.0)), 0.7).set_trans(Tween.TRANS_SINE)
 
 
 func take_his_hand(him: BakerCouple) -> void:

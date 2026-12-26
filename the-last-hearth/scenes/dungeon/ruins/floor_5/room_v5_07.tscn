@@ -5,8 +5,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/watching_statue.tscn" id="3_watching_statue"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/shield_guard.tscn" id="4_shield_guard"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/ore_vein.tscn" id="5_ore_vein"]
-[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="6_chest"]
-[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="7_ember_coal"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="6_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/chest.gd" id="7_chest"]
+[ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="8_ember_coal"]
 
 [node name="RuinsRoom_V5-07" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -35,12 +36,15 @@ position = Vector2(216, 220)
 [node name="Brazier1" parent="Entities" instance=ExtResource("5_ore_vein")]
 position = Vector2(136, 124)
 
+[node name="Timber1" parent="Entities" instance=ExtResource("6_ash_trunk")]
+position = Vector2(376, 252)
+
 [node name="Chest1" type="StaticBody2D" parent="Entities"]
 position = Vector2(472, 172)
-script = ExtResource("6_chest")
+script = ExtResource("7_chest")
 flag_id = &"chest_t3_09_1"
 key = &"key_temple_store"
 grants = PackedStringArray("blueprint3_woodcutter_axe")
 notes = PackedStringArray("ITEM_BLUEPRINT3_AXE")
-items = [ExtResource("7_ember_coal")]
+items = [ExtResource("8_ember_coal")]
 counts = PackedInt32Array(8)

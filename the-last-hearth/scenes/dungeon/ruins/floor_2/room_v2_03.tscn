@@ -7,7 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/dungeon/street_lamp.tscn" id="5_street_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="6_pickup"]
 [ext_resource type="Resource" path="res://data/items/ash_rye.tres" id="7_ash_rye"]
-[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="8_gas_vein"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/ash_trunk.tscn" id="8_ash_trunk"]
+[ext_resource type="Script" path="res://scenes/dungeon/traps/gas_vein.gd" id="9_gas_vein"]
 
 [node name="RuinsRoom_V2-03" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -44,7 +45,10 @@ item = ExtResource("7_ash_rye")
 position = Vector2(536, 248)
 item = ExtResource("7_ash_rye")
 
+[node name="Timber1" parent="Entities" instance=ExtResource("8_ash_trunk")]
+position = Vector2(552, 140)
+
 [node name="Trap1_gas" type="Node2D" parent="Entities"]
 position = Vector2(360, 156)
-script = ExtResource("8_gas_vein")
+script = ExtResource("9_gas_vein")
 look = &"flour"
