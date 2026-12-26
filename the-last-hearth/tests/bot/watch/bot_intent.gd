@@ -56,7 +56,7 @@ func of_player(bot: Node, delta: float) -> String:
 		&"fight":
 			return "đánh %s" % _name_of(goal.get("node"))
 		&"mine":
-			return "đập vỉa than" if goal.get("node") is OreVein else "khai thác"
+			return "đập vỉa than" if is_instance_valid(goal.get("node")) and goal.get("node") is OreVein else "khai thác"
 		&"use":
 			var thing: Variant = goal.get("interactable")
 			return "tới dùng: %s" % (_thing_name(thing) if is_instance_valid(thing) else "đồ vật")

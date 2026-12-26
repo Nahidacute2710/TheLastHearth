@@ -88,7 +88,8 @@ func _start() -> void:
 	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)
 	bot.set(&"resume", args["resume"] == "1")
-	bot.set(&"difficulty", {"story": Difficulty.Level.STORY, "hard": Difficulty.Level.HARD}.get(args["difficulty"], Difficulty.Level.NORMAL))
+	# By number (Difficulty.Level): this script is compiled before the autoloads that class needs.
+	bot.set(&"difficulty", {"normal": 0, "story": 1, "hard": 2}.get(args["difficulty"], 0))
 	if args["trial"] == "story":
 		bot.call(&"play_story")
 	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()

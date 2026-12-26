@@ -151,3 +151,8 @@ func test_saves_of_the_d4_build_open() -> void:
 		for key: String in old:
 			if key not in ["play_time", "staff", "inn_rooms", "story_flags"]:
 				check_eq(str(again.get(key)), str(old[key]), "%s: %s is kept" % [file, key])
+
+
+## The bots start from bot_runner.gd, which cannot name the class; its numbers have to stay these.
+func test_the_numbers_the_bots_use() -> void:
+	check_eq([Difficulty.Level.NORMAL, Difficulty.Level.STORY, Difficulty.Level.HARD], [0, 1, 2] as Array, "normal, story, hard")

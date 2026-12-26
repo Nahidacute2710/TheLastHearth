@@ -80,8 +80,8 @@ var _ruins: GDScript = null
 var story: RefCounted = null
 ## The menu's Continue instead of New Game (bot_runner.gd resume=1).
 var resume: bool = false
-## D5: Difficulty.Level pressed in the menu.
-var difficulty: int = Difficulty.Level.NORMAL
+## D5: Difficulty.Level pressed in the menu (0 = Normal).
+var difficulty: int = 0
 var _story_script: GDScript = null
 
 var _style: Dictionary = {}
@@ -145,6 +145,8 @@ func setup(main_node: Node, style: StringName, seed_value: int, chaos_mode: bool
 	main = main_node
 	style_name = style
 	chaos = chaos_mode
+	if chaos:  # opened by a stray click, the watch screen waits for a person: half the game was spent there
+		_ui(&"MainMenu").call(&"offer_watch", false)
 	rng.seed = seed_value
 	_style = STYLES.get(style, STYLES[&"normal"])
 	input = BotInput.new(get_tree())
