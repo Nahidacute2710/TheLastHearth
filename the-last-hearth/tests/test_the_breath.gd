@@ -49,6 +49,28 @@ func _calls() -> Array[Node]:
 	return tree.get_nodes_in_group(&"name_calls")
 
 
+## The fire stones beside the seat mend Maren once, and catch again when the fight turns a page.
+func test_the_stones_of_the_fire_mend_her_again_in_every_phase() -> void:
+	var boss: TheBreath = await _breath()
+	var stones: Array[Node] = tree.get_nodes_in_group(WarmSpot.GROUP)
+	check_eq(stones.size(), 2, "one on each side of the seat")
+	var maren: Player = player() as Player
+	maren.set_god_mode(false)
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	maren.get_health().take_damage(3)
+	var hurt: int = maren.get_health().current_health
+	maren.global_position = (stones[0] as Node2D).global_position
+	maren.reset_physics_interpolation()
+	await wait(WarmSpot.TIME + 0.3)
+	check_eq(maren.get_health().current_health, hurt + WarmSpot.HEAL, "warmed")
+	check(main.find_child("HUD", true, false).get("current_health") == maren.get_health().current_health, "the hearts show it")
+	check((stones[0] as WarmSpot).spent and not (stones[1] as WarmSpot).spent, "only the one she stood by")
+	boss.process_mode = Node.PROCESS_MODE_INHERIT
+	maren.set_god_mode(true)
+	await _to_phase(boss, 2)
+	check(not (stones[0] as WarmSpot).spent, "it burns again in phase 2")
+
+
 func test_it_strikes_with_the_blows_of_the_old_bosses() -> void:
 	var boss: TheBreath = await _breath()
 	check(boss.memory in TheBreath.MEMORIES, "one of the three shows at its heart")

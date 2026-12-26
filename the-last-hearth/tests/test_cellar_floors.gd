@@ -294,6 +294,23 @@ func test_falling_to_the_breath_costs_nothing_and_she_wakes_at_the_table() -> vo
 	check(main.find_child("HUD", true, false).get("current_health") == player().call("get_max_health"), "the HUD shows full hearts")
 
 
+func test_sitting_at_the_table_mends_her_and_fills_the_lunch_box() -> void:
+	var cellar: HearthCellar = await _enter(2)
+	var table: SupperTable = tree.get_first_node_in_group(&"supper_tables") as SupperTable
+	GameState.lunchbox = [] as Array[ItemData]
+	await _put(table.global_position + Vector2(0, 26))
+	player().call("get_health").call("take_damage", 3)
+	table.call("_use", player())
+	check_eq(GameState.lunchbox.size(), GameState.LUNCH_SLOTS, "stew for the way")
+	check_eq(int(main.find_child("HUD", true, false).get("current_health")), int(player().call("get_max_health")), "whole again, on the HUD too")
+	if bool(tree.paused):
+		await tap(&"ui_cancel")
+	GameState.lunchbox.clear()
+	table.call("_use", player())
+	check(GameState.lunchbox.is_empty(), "only once each time she comes")
+	check(cellar.floor_number == 2, "still below")
+
+
 func test_the_third_fall_brings_a_voice_down_the_stairs() -> void:
 	var cellar: HearthCellar = await _enter(2)
 	_save(1)

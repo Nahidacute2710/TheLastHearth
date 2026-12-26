@@ -19,6 +19,7 @@ const ROAD_SPOT: Vector2 = Vector2(320, 160)
 const TABLE_STEP: Vector2 = Vector2(0, 30)
 ## Her chair, in pixels of H2-08 (the painting shows it).
 const SEAT_SPOT: Vector2 = Vector2(320, 66)
+const STONES_AT: Vector2 = Vector2(62, 30)
 const SHUTTER_ART: String = "res://assets/environments/cellar/env_cellar_shutter_%d.png"
 const SHUTTER_ART_SIDE: String = "res://assets/environments/cellar/env_cellar_shutter_side_%d.png"
 ## Ambient of each room: like the hall upstairs at first, then less and less 🧪 (test_cellar_light).
@@ -104,6 +105,11 @@ func _seat_keeper() -> void:
 	_entities.add_child(keeper)
 	var breath: TheBreath = boss as TheBreath
 	if breath != null:
+		for side: int in [-1, 1]:  # the stones of her fire: warm for Maren too
+			var stones: WarmSpot = WarmSpot.new()
+			stones.look = &""
+			stones.position = keeper.position + Vector2(side * STONES_AT.x, STONES_AT.y)
+			_entities.add_child(stones)
 		breath.seat = keeper.global_position
 		breath.shared_out.connect(_on_shared_out)
 

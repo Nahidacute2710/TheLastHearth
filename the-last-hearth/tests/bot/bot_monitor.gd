@@ -204,7 +204,7 @@ func _check_stuck(level: Node) -> void:
 	if GameState.day != _day or rewound:
 		_day = GameState.day
 		_day_since = _time
-	elif _time - _day_since > (DAY_STALLED_TIME_RUINS if _level_id in ["ruins", "forest", "dungeon"] else DAY_STALLED_TIME):
+	elif _time - _day_since > (DAY_STALLED_TIME_RUINS if _level_id in ["ruins", "forest", "dungeon", "cellar"] else DAY_STALLED_TIME):
 		_problem(&"day_stalled", {"day": _day, "seconds": int(_time - _day_since)}, "day_stalled %d" % _day)
 	var player: Node2D = level.call(&"get_player")
 	if player == null or get_tree().paused or _any_ui_open():

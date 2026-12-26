@@ -76,6 +76,9 @@ var ruins_mode: bool = false
 var weapon_order: Array[StringName] = WEAPON_ORDER.duplicate()
 var ruins_runs: int = 0
 var _ruins: GDScript = null
+## D4 (trial=story): the whole game, New Game to the credits (tests/bot/bot_story.gd); null otherwise.
+var story: RefCounted = null
+var _story_script: GDScript = null
 
 var _style: Dictionary = {}
 var _wait: float = 0.0
@@ -142,7 +145,12 @@ func setup(main_node: Node, style: StringName, seed_value: int, chaos_mode: bool
 	_style = STYLES.get(style, STYLES[&"normal"])
 	input = BotInput.new(get_tree())
 	_ruins = load("res://tests/bot/bot_ruins.gd") as GDScript
+	_story_script = load("res://tests/bot/bot_story.gd") as GDScript
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func play_story() -> void:
+	story = _story_script.new(self)
 
 
 func _process(delta: float) -> void:
@@ -186,6 +194,8 @@ func _process(delta: float) -> void:
 
 ## Handles any open menu or dialogue. Returns true when it took this frame.
 func _ui_step(delta: float) -> bool:
+	if story != null and bool(story.call(&"ending_step", delta, _ui(&"EndingStage"), main)):
+		return true
 	var menu: Control = _ui(&"MainMenu")
 	if menu.visible:
 		input.release_all()
@@ -202,7 +212,7 @@ func _ui_step(delta: float) -> bool:
 		logged.emit(&"demo_end", {})
 		_wait = 3.0
 		_click(_find(&"KeepPlayingButton") as Button)
-		finished = not chaos and not forest_mode and not ruins_mode
+		finished = not chaos and not forest_mode and not ruins_mode and story == null
 		return true
 	var settings: Control = _ui(&"SettingsMenu")
 	if settings.visible:
@@ -237,7 +247,7 @@ func _ui_step(delta: float) -> bool:
 
 
 func _any_panel_open() -> bool:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel", &"CellarPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			return true
 	return false
@@ -294,6 +304,9 @@ func _should_serve_other() -> bool:
 
 func _tavern(delta: float, level: Node) -> void:
 	var player: Node2D = level.call(&"get_player")
+	if story != null and bool(story.call(&"after", delta)):
+		input.stop()
+		return
 	if _task.is_empty():
 		_task = _next_task(level)
 		if _task.is_empty():
@@ -458,6 +471,15 @@ func _use_task(level: Node) -> void:
 				_wait = delay
 			else:
 				_task = {}
+		&"cellar":
+			var panel: Node = _ui(&"CellarPanel")
+			if panel.call(&"is_open"):
+				var table: Button = panel.get(&"_table_button")
+				_click(table if table.visible else panel.get(&"_down_button") as Button)
+				_task = {}
+				_wait = delay
+			else:
+				_task = {}
 		&"hire":
 			var panel: Node = _ui(&"StaffPanel")
 			if panel.call(&"is_open"):
@@ -549,6 +571,10 @@ func _next_task(level: Node) -> Dictionary:
 				return _at(stove, &"cook", Vector2(0, 16), {"recipe_index": best})
 		elif stove.call(&"is_cooking"):
 			return {"kind": &"wait_cook", "interactable": null}
+	if story != null:
+		story.call(&"look")
+		if Ending.is_cellar_open() and Ending.step() == 0:
+			return _at(level.find_child("CellarCrack", true, false), &"cellar", Vector2(0, 14))
 	if ruins_mode and _wants_ruins():
 		return _at(level.find_child("MapBoard", true, false), &"map", Vector2(0, -14), {"area": GameState.RUINS_AREA})
 	if forest_mode and _wants_forest():
@@ -672,7 +698,7 @@ func _focused(player: Node) -> Interactable:
 
 
 func _close_panels() -> void:
-	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel"]:
+	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel", &"CellarPanel"]:
 		if _ui(panel_name).call(&"is_open"):
 			input.tap(&"pause")
 			return
@@ -802,6 +828,8 @@ func _world_goal(level: FixedDungeon, player: Player) -> Dictionary:
 			goal = _cart_goal(node as CartPuzzle)
 		elif level is VaelRuins and not (node is MiniBossSpawn):
 			goal = _ruins.call(&"goal_for", self, node)
+		elif level is HearthCellar and not (node is MiniBossSpawn):
+			goal = _story_script.call(&"goal_for", self, node, player)
 		elif node is MiniBossSpawn and _ready_for_mini_boss(player):
 			var spawn: MiniBossSpawn = node as MiniBossSpawn
 			if spawn.is_first_fight() and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
@@ -843,6 +871,8 @@ func _deepest_shortcut(level: Node) -> int:
 	if level is VaelRuins:
 		var lamp: Array = ProcessionLamp.deepest_lit()
 		return int(lamp[1]) if not lamp.is_empty() else 1
+	if level is HearthCellar:
+		return int(_story_script.call(&"deepest"))
 	return CampfireStation.deepest_camp() if level is AshForest else LiftStation.deepest_station()
 
 
@@ -850,7 +880,7 @@ func _deepest_shortcut(level: Node) -> int:
 func _floor_key(level: Node) -> int:
 	if not level is FixedDungeon:
 		return 0
-	return (level as FixedDungeon).floor_number + (10 if level is AshForest else (20 if level is VaelRuins else 0))
+	return (level as FixedDungeon).floor_number + (10 if level is AshForest else (20 if level is VaelRuins else (30 if level is HearthCellar else 0)))
 
 
 ## Sap flow: the root to turn next on the shortest way to "sap fills the mould only".
@@ -1221,7 +1251,7 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 		exit_node = level.find_child("ExitPath", true, false)
 	var ladder: Interactable = exit_node.find_child("Interactable", true, false) as Interactable
 	var exit_goal: Dictionary = {"kind": &"exit", "interactable": ladder, "at": ladder.global_position}
-	if _boss_run and not _in_arena and not _boss_started and hp <= player.get_max_health() / 2:
+	if _boss_run and not _in_arena and not _boss_started and not level is HearthCellar and hp <= player.get_max_health() / 2:
 		_boss_run = false  # badly hurt on the way: not worth entering the boss room like this
 		logged.emit(&"boss_run_abort", {"hp": hp})
 	var boss_ready: bool = _boss_run and not _area_boss_defeated(level)
@@ -1254,6 +1284,10 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	if enemy != null and (not boss_ready or _in_arena or enemy.global_position.distance_to(player.global_position) < 70.0):
 		return {"kind": &"fight", "node": enemy}
 	var rooms: Array = level.get(&"rooms")
+	if boss_ready and boss_room >= 0 and level is HearthCellar:
+		var table: Dictionary = _story_script.call(&"table_goal", self, level)
+		if not table.is_empty():
+			return table
 	if boss_ready and boss_room >= 0:
 		var arena_rect: Rect2 = rooms[boss_room]["rect"]
 		return {"kind": &"walk", "at": (level as Node2D).to_global(arena_rect.get_center())}
@@ -1317,6 +1351,8 @@ func _shut_in_with(level: Node, player: Player) -> Node2D:
 
 
 func _area_boss_defeated(level: Node) -> bool:
+	if level is HearthCellar:
+		return Ending.step() > 0
 	if level is VaelRuins:
 		return GameState.world.has(GameState.CELEBRANT_FLAG)
 	return GameState.antler_defeated if level is AshForest else GameState.foreman_defeated
@@ -1351,6 +1387,8 @@ func _use_side(thing: Node) -> int:
 
 func _boss_ready(player: Player) -> bool:
 	var level: Node = SceneRouter.get_current_level()
+	if level is HearthCellar:
+		return (level as HearthCellar).floor_number == MineTravel.CELLAR_FLOORS and Ending.step() == 0
 	if level is VaelRuins:
 		if not bool(_ruins.call(&"boss_room_ready", level, ruins_runs)):
 			return false

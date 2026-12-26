@@ -72,7 +72,7 @@ func _ready() -> void:
 		return
 	glint.position = Vector2(0, -92)
 	moves.stand_at = 66.0
-	moves.breath = 0.9
+	moves.breath = 1.35
 	_figure = BreathFigure.new()
 	_figure.name = "Figure"
 	add_child(_figure)
@@ -163,6 +163,8 @@ func _next_memory() -> void:
 	var list: Array[StringName] = MEMORIES if phase == 1 else LATE_MEMORIES
 	_memory_index = (_memory_index + 1) % list.size()
 	memory = list[_memory_index]
+	if _memory_index == 0:  # it has gone through all it remembers: the small fire had time to catch
+		WarmSpot.renew_all(get_tree())
 	_memory_left = _bd.memory_time
 	_figure.show_figure(memory)
 	EventBus.sfx_requested.emit(&"name_whisper")
@@ -434,6 +436,7 @@ func _give_back(slot: StringName) -> void:
 func _enter_phase(number: int) -> void:
 	_memory_index = -1
 	_memory_left = 0.0
+	WarmSpot.renew_all(get_tree())
 	match number:
 		2:
 			_eat_names()

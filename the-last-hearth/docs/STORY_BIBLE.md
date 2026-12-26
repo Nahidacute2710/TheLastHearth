@@ -1,12 +1,12 @@
 # THE LAST HEARTH — Story Bible
 
-> Phiên bản: 0.11 · Cập nhật: 2026-12-11
+> Phiên bản: 0.15 · Cập nhật: 2026-12-26
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.
 > Bối cảnh chung (Vael, Tro Lặng, Ngọn Lửa Gốc, Kẻ Rỗng) ở `GAME_DESIGN_DOCUMENT.md` mục 4. File này ghi chi tiết nhân vật và cốt truyện, bổ sung dần trong Vertical Slice.
 
 ---
 
-## 0. Cốt truyện ngầm (✅ ĐÃ CHỐT 2026-12-06, KHÔNG hé lộ trong demo)
+## 0. Cốt truyện ngầm (✅ ĐÃ CHỐT 2026-12-06, KHÔNG hé lộ trong demo; kết cục ✅ ĐÃ CHỐT 2026-12-26, mục 6)
 
 - Người chủ cũ là **bà Ysolde**, bà ngoại của Maren.
 - Maren lớn lên ở quán khi còn nhỏ, rời đi khi Tro Lặng xuất hiện lần đầu, và nhớ rất ít về thời đó.
@@ -17,7 +17,12 @@
 - Tên **Ysolde** chỉ xuất hiện ở **chữ ký cuối một lá thư** (`LETTER_MAIL_BAG`). Các lá thư khác không ký tên.
 - Người chủ cũ là nữ: tiếng Anh dùng she/her, tiếng Việt gọi là "bà" (khách) hoặc "chủ cũ". Thư gửi Maren vẫn xưng "tôi", gọi "cô" để giữ bí ẩn.
 
-**Các gợi ý đang có:**
+**Luật viết từ Tầng Hầm trở đi (✅ chốt 2026-12-26):**
+- Trong game không bao giờ có chữ "bà ngoại" (tiếng Anh: "grandmother"). Dưới hầm **chính Maren** nói mình là cháu (`ENDING_MEET_5`); Ysolde không nhớ, gọi Maren là "cô".
+- Chữ "cháu" từ miệng Ysolde chỉ có **một lần**: `ENDING_LAST_ASK`, ở vĩ thanh, sau vài ngày ăn cùng nhau (tiếng Anh: "my girl"). `test_story_ending` canh cả hai luật này.
+- Sau kết, bà không gọi tên ai và không giải thích gì (`YSOLDE_TALK_1..6`).
+
+**Các gợi ý đang có** (bảng đầy đủ từ Mỏ tới Tầng Hầm ở mục 6)**:**
 
 | Chỗ | Gợi ý |
 |---|---|
@@ -55,9 +60,9 @@ Mỗi lần nhóm Ngọn Lửa Gốc lên cấp, Maren đọc thêm 1–2 câu c
 | 2 | `LETTER_HEARTH_2` | Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất. | Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired. |
 | 3 | `LETTER_HEARTH_3` | Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình. | More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names. |
 | 4 | `LETTER_HEARTH_4` | Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên. | I dug too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up. |
-| 5 | `LETTER_HEARTH_5` | Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô. | The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key. |
+| 5 | `LETTER_HEARTH_5` | Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô. | The Silent Ash does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key. |
 
-| Boss (L4) | `LETTER_FOREMAN` | Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm. | The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm. |
+| Boss (L4) | `LETTER_FOREMAN` | Quản đốc giữ chìa khóa các đường hầm dưới. Chiếc quan trọng nhất thì chưa bao giờ nằm trong tay ông ta. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm. | The foreman kept the keys to the lower shafts. The one that matters was never his. Look under the cellar stairs, where the stone stays warm. |
 
 | Boss rừng (R4) | `LETTER_ANTLER` | Ngọn lửa dưới tầng hầm đã cháy từ trước khi có quán. Phải có người ngồi canh bên nó. Chừng nào gạc hươu trong rừng còn cháy, nghĩa là tôi vẫn còn ở dưới đó, giữ lửa. | The fire beneath the cellar was burning long before the inn was built. Someone has to sit beside it. As long as the antlers in the forest still burn, I am still down there, keeping it. |
 
@@ -223,7 +228,7 @@ Lá thư mở đầu được giữ ở lò sưởi, là đoạn đầu tiên (�
 | **Mỏ Bỏ Hoang** | Vương triều Vael đào tìm **Than Gốc** để nuôi một "Ngọn Lửa Không Tắt". Thợ mỏ ở dưới sâu gần tro nhất, thành **những Kẻ Rỗng đầu tiên**. Quản Đốc vẫn bắt đào, đã quên vì sao. | Sổ Ca thợ mỏ (4 trang, thợ quên dần), Lệnh Vael, 2 khắc đá, 3 Mảnh Ký Ức (tuổi thơ ở quán, đêm phải rời đi) | móc đèn khắc "Y." (3-S); mẩu thư xin cho thợ lên nghỉ (2-9, sau demo) |
 | **Rừng Tro** | Người Vael **đốt rừng** để chặn tro lan. Lão Gạc là thần giữ rừng, dập lửa bằng gạc mình và bị lửa ăn vào. | biên bản đốt rừng, Mảnh Ký Ức Rừng (Maren đi theo ai đó dọc Đường Tro, đếm đèn) | **dấu đèn lồng** dọc Đường Tro, Đèn Lồng Vỡ |
 | **Tàn Tích** (sau này) | Kinh đô cũ, **Hội Người Giữ Lửa**. Nghi lễ thắp Ngọn Lửa Không Tắt bằng Than Gốc **thất bại**: lửa "nuốt" ký ức người dự lễ, sinh ra Tro Lặng. | sổ của Hội, danh sách người giữ lửa (có một cái tên quen) | huy hiệu học trò của Hội, mặt sau chỉ khắc "Y." (chốt 2026-12-23; danh sách Hội ghi "Y—") |
-| **Tầng hầm** (cuối) | Ngọn Lửa Gốc của quán là mẩu cuối của ngọn lửa cũ, đã được thuần. Ysolde xuống dưới giữ phong ấn. | Ysolde. Ở đây, và **chỉ ở đây**, quan hệ bà cháu được nói ra. | — |
+| **Tầng hầm** (cuối) | Ngọn Lửa Gốc của quán là mẩu cuối của Ngọn Lửa Không Tắt, được nuôi hiền bằng tiếng người gọi tên nhau. Phần còn lại (**Hơi Thở**) lần theo đường Than Gốc về tìm nó. Ysolde ngồi giữa để hai ngọn không nhập lại. | Ysolde. Ở đây, và **chỉ ở đây**, quan hệ bà cháu được nói ra (Maren nói). | nhà cũ của hai người, bản nháp mọi lá thư, bàn ăn dọn cho hai người |
 
 ### 5.3 Câu ký ức của Tàn Lửa (bản nháp)
 
@@ -298,6 +303,59 @@ Không ai nói Y. là gì của Maren; không ai dùng tên đầy đủ. Ngư�
 
 Kết cục ở Tầng Hầm: ba phương án và câu hỏi cần chốt ở `redesign/CELLAR_DESIGN.md`.
 
+## 6. Sự thật dưới hầm và bảng manh mối "Y." (Lô D4, 2026-12-26)
+
+### 6.1 Thứ tự thật của mọi chuyện
+
+1. **Hội Người Giữ Lửa** ở Vael. Y. là học trò, canh lò phía tây. Lửa trong thành yếu dần; Hội muốn một ngọn lửa không bao giờ tắt, ăn bằng tên người. Mười hai phiếu thuận, một phiếu chống.
+2. Trước đêm lễ, Y. rạch nhãn tên mình khỏi ngăn kéo và "mượn" lại tên ở thư viện: **lửa không bao giờ ăn được tên bà**. Đêm lễ bà đứng dậy, lấy một cục than đỏ, quàng khăn xám, đi. Trên đường ra bà gõ cửa sau từng nhà, dặn giữ lửa nhỏ.
+3. Bà tới một con đường có bếp lửa cũ và quán trọ, nuôi mẩu lửa ấy bằng tiếng người gọi tên nhau quanh bàn ăn. Ăn thứ đó, nó hiền đi: **Ngọn Lửa Gốc**.
+4. Tro lan chậm, mất nhiều năm. Nhà Vael vẫn bắt mỏ đào Than Gốc để nuôi ngọn lửa lớn. Bà khăn xám mua than của thợ, luôn hỏi tên trước; viết thư xin cho họ lên nghỉ; treo móc đèn dọc đường. Bà có trở lại Vael một lần: treo chiếc móc đèn mới, để lại lá thư và **trả lại tấm huy hiệu học trò**.
+5. Maren lớn lên ở quán. Đêm tro rơi tới quán lần đầu, Hơi Thở đã tìm ra đường. Ysolde quấn khăn đỏ cho Maren, đặt lên xe thư, rồi cầm đèn xuống hầm, cài then từ bên trong, ngồi giữa hai ngọn lửa.
+6. Hơn hai mươi năm sau, lá thư đầu tiên cùng chìa khóa tới tay Maren. Hai lá thư ký hoặc niêm kín (`LETTER_MAIL_BAG`, `LETTER_ASH_ROAD`) được gửi đi từ trước khi bà xuống hầm và thất lạc trên đường; mọi đoạn thư khác được **đốt dưới hầm và hiện nguyên trên bệ lò** mỗi khi lửa quán đủ thức (`DOC_CELLAR_DRAFTS`).
+7. Thư viết như viết cho người lạ vì thứ gì tro đọc được thì tro lấy được. Ngồi quá lâu giữa hai ngọn lửa, bà quên mất Maren. **Đó là cái giá** (K3, phương án 3).
+8. Maren chia ngọn lửa ra nhiều bếp, đúng bản nháp `DOC_MANY_HEARTHS`. Đói là vì chỉ có một.
+
+### 6.2 Bảng manh mối
+
+Cột "Khớp với" là số ở mục 6.1.
+
+| Khu | Khóa | Người chơi thấy | Khớp với |
+|---|---|---|---|
+| Quán | `INTRO_6`, `BOND_OLD_MINER_1_1` | Maren biết cái bếp nằm đâu; một đứa nhỏ hay ngồi dưới giá vũ khí | 5 |
+| Quán | `LETTER_INTRO`, `LETTER_HEARTH_2..4` | quán "nhận ra cô"; thứ ngủ bên dưới; "tôi đã xuống quá sâu" | 5, 6 |
+| Quán | `LETTER_HEARTH_5` | xin lỗi vì để lại chìa khóa | 6 (chìa đi cùng thư đầu, mở cửa hầm: `CELLAR_OPEN`) |
+| Quán | `BOND_WEARY_TRAVELER_3_*` | đêm cuối bà đứng rất lâu ở đầu cầu thang hầm | 5 |
+| Quán | `BOND_ASH_COURIER_3_*` | thư gửi "người giữ lửa tiếp theo" | 6 |
+| Mỏ | `LETTER_MAIL_BAG` | chữ ký "— Ysolde" duy nhất trước hầm; chìa mở thứ dưới ngọn lửa | 6 (niêm kín nên dám ký tên) |
+| Mỏ | `WORKER_CORR_TALK` | bà khăn xám mua than, hỏi tên trước khi hỏi giá | 4 |
+| Mỏ | `RELIC_YSOLDE_HOOK`, `RELIC_YSOLDE_NOTE` | móc đèn chữ Y; xin cho thợ lên nghỉ một đêm | 4 |
+| Mỏ | `MEM_MINE_1..3` | tấm khăn len, "thổi nhẹ thôi", xe thư trong đêm tro đầu | 5 |
+| Mỏ | `LETTER_FOREMAN` | chìa quan trọng nhất chưa bao giờ ở tay Quản Đốc; đá ấm dưới cầu thang | 5, 6 |
+| Rừng | `RELIC_YSOLDE_LANTERN`, `DOC_LAMPLIGHTER_LOG`, `LETTER_ASH_ROAD` | người thắp đèn đi trước, không ai thấy mặt | 4 |
+| Rừng | `MEM_FOREST_1..3`, `DOC_CARVED_NAMES` (chữ M ngang tầm trẻ con) | bàn tay dắt đi, con hươu nhận ra bà | 4, 5 |
+| Rừng | mốc 2 của Thợ Săn Tro | bà khăn xám để than hồng ở bìa rừng; "cô bước đi giống bà ấy" | 4 |
+| Rừng | `LETTER_ANTLER` | "phải có người ngồi canh bên nó. Tôi vẫn còn ở dưới đó" | 5 |
+| Tàn Tích | `RUINS_READ_SCHOOL`, `DOC_HEARTHKEEPER_ROSTER`, `RELIC_RUINS_BADGE`, `MEM_RUINS_1` | học trò Y, không dự lễ; huy hiệu Maren từng cầm | 1, 4 |
+| Tàn Tích | `DOC_DEBATE_MINUTES`, `RUINS_READ_DRAWER_Y`, `DOC_LIBRARIAN_CARD`, `WORKER_PELL_TALK` | phiếu chống duy nhất; tự lấy lại tên | 1, 2 |
+| Tàn Tích | `DOC_HIDDEN_CELLAR`, `WORKER_ANSELM_TALK`, `TALK_HALDEN_ANSELM_*` | áo khoác nâu gõ cửa sau; tiếng cửa đóng đêm lễ | 2 |
+| Tàn Tích | `DOC_RUINS_LETTER_Y`, `DOC_MANY_HEARTHS`, `RELIC_RUINS_LAMPHOOK` | mang mẩu lửa tới đường có quán; "nhiều lửa nhỏ"; móc đèn mới hơn cái ở mỏ | 3, 4, 8 |
+| Tàn Tích | `MEM_RUINS_2..4`, `RUINS_READ_WARM_WALL` | người xách đèn xuống hầm, "đừng để lửa tắt"; vách ấm có ổ khóa hình ngọn lửa | 5 |
+| Hầm 1 | `CELLAR_READ_MARKS`, `_COATS`, `_RECIPE`, `CELLAR_LAMPS_NOTE` | vạch đo chiều cao tên Maren, "muối cho sau cùng", ghi chú ký Y. | 5 |
+| Hầm 1 | `DOC_CELLAR_DRAFTS` | vì sao mọi lá thư xưng "tôi/cô"; thư lên quán bằng cách nào | 6, 7 |
+| Hầm 1 | `CELLAR_READ_BOLT` | then cài phía trong: bà tự nhốt mình | 5 |
+| Hầm 2 | `CELLAR_READ_STRIPS`, `CELLAR_READ_TABLE` | dải tên bay về phía quán; bàn dọn cho hai người | 3, 5 |
+| Hầm 2 | `ENDING_*` | Maren nói mình là cháu; bà không nhớ; "đổi ca"; cuối cùng: "Cháu ăn gì chưa?" | 7, 8 |
+
+### 6.3 Lỗ hổng đã vá khi rà (D4)
+
+| Chỗ | Trước | Sau |
+|---|---|---|
+| Chìa cửa hầm | thư nói chìa của Maren mở thứ dưới lửa, bảng cửa hầm lại nói "chìa của Quản Đốc" | cửa mở bằng chiếc chìa đi cùng lá thư đầu; `LETTER_FOREMAN` nói thẳng chiếc quan trọng nhất không ở tay Quản Đốc |
+| Thư tới bằng cách nào | không nơi nào giải thích vì sao thư hiện ra theo cấp lửa khi bà bị khóa dưới hầm | `DOC_CELLAR_DRAFTS`: đốt dưới hầm, trang giấy nằm nguyên trên bệ lò |
+| Tên tiếng Anh của Tro Lặng | "The Hush" ở một thư, "the Silent Ash" ở mọi nơi khác | "the Silent Ash" khắp nơi |
+| Tên tiếng Anh của Chủ Lễ | "High Keeper" trong biên bản, "Celebrant" ở mọi nơi khác | "the Celebrant" |
+
 ## 3. Câu hỏi mở (chốt dần đến VS-F)
 
 - ❓ Duyệt bản nháp lá thư ở mục 2 (giọng văn, độ lộ bí ẩn, có ký tên hay không).
@@ -310,6 +368,7 @@ Kết cục ở Tầng Hầm: ba phương án và câu hỏi cần chốt ở `r
 
 | Ngày | Phiên bản | Nội dung |
 |---|---|---|
+| 2026-12-26 | 0.15 | Lô D4: luật viết từ Tầng Hầm trở đi, mục 6 (sự thật dưới hầm, bảng manh mối "Y.", 4 lỗ hổng đã vá) |
 | 2026-12-25 | — | Mục 5.7: Tàn Tích 5 tầng, người của Vael ở quán (Lô D3) |
 | 2026-12-23 | 0.14 | Mục 5.2: dấu vết Ysolde ở Tàn Tích là huy hiệu chỉ khắc "Y." (chủ dự án chốt) |
 | 2026-12-17 | 0.13 | C5.3: 3 Mảnh Ký Ức rừng, biên bản đốt rừng, đèn lồng vỡ khắc chữ Y, lời thề người giữ rừng (bản nháp); mẩu thư ký "Y." dời sang 3-R |

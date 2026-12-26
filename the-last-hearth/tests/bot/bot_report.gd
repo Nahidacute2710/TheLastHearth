@@ -16,6 +16,7 @@ const PROBLEM_NAMES: Dictionary = {
 	"boss_fight_stalled": "Trận boss kéo dài > 5 phút (kẹt)",
 }
 ## Problems that are measurements, not bugs by themselves (listed, not counted as failures).
+const StoryRows: GDScript = preload("res://tests/bot/bot_story_rows.gd")
 const SOFT: Array[String] = ["slow_frame"]
 
 
@@ -43,11 +44,14 @@ static func summarize(job: Dictionary) -> Dictionary:
 		"boss_win_attempt": -1, "boss_fight": -1.0, "kills": {}, "room_damage": {}, "problems": [], "worst_frame": 0.0,
 		"trial": job.get("trial", ""), "forest_runs": 0, "forest_deaths": 0, "antler_attempts": 0, "antler_win_attempt": -1,
 		"antler_fight": -1.0, "antler_minute": -1.0, "antler_fights_lost": [], "bonfires": 0,
-		"ruins_runs": 0, "ruins_deaths": 0, "ruins_minis": {}, "mini_tries": {}, "celebrant_tries": 0, "celebrant_minute": -1.0, "seen_wall": false}
+		"ruins_runs": 0, "ruins_deaths": 0, "ruins_minis": {}, "mini_tries": {}, "celebrant_tries": 0, "celebrant_minute": -1.0, "seen_wall": false,
+		"story_end": -1.0, "breath_tries": 0, "breath_minute": -1.0, "saved": 0, "trips": 0, "trip_deaths": 0,
+		"areas": {}, "stages": {}, "by_stage": {}, "endings_seen": 0}
 	var run_boss_start: float = -1.0
 	var run_had_boss: bool = false
 	var antler_start: float = -1.0
 	var celebrant_run: int = -1
+	var stage: String = "mine"
 	for e: Dictionary in events:
 		var minute: float = float(e.get("play", 0.0)) / 60.0
 		match String(e.get("ev", "")):
@@ -77,6 +81,30 @@ static func summarize(job: Dictionary) -> Dictionary:
 					game["ruins_runs"] += 1
 					if e.get("died", false):
 						game["ruins_deaths"] += 1
+				var area: Dictionary = (game["areas"] as Dictionary).get_or_add(String(e.get("area", "?")), {"runs": 0, "deaths": 0, "minutes": 0.0})
+				area["runs"] += 1
+				area["minutes"] += float(e.get("seconds", 0.0)) / 60.0
+				game["trips"] += 1
+				if e.get("died", false):
+					area["deaths"] += 1
+					game["trip_deaths"] += 1
+			"stage":
+				stage = String(e["stage"])
+				if not (game["stages"] as Dictionary).has(stage):
+					game["stages"][stage] = minute
+			"ledger":
+				var book: Dictionary = (game["by_stage"] as Dictionary).get_or_add(stage, {"days": 0, "in": {}, "out": {}})
+				book["days"] += 1
+				for way: String in ["in", "out"]:
+					for id: String in e.get(way, {}):
+						book[way][id] = int(book[way].get(id, 0)) + int(e[way][id])
+			"ending":
+				game["endings_seen"] = maxi(game["endings_seen"], int(e["step"]))
+				if game["breath_minute"] < 0.0:
+					game["breath_minute"] = minute
+			"story_done":
+				game["story_end"] = minute
+				game["saved"] = int(e.get("saved", 0))
 			"mini_boss_try":
 				game["mini_tries"][e["flag"]] = int(game["mini_tries"].get(e["flag"], 0)) + 1
 			"mini_boss_down":
@@ -86,7 +114,9 @@ static func summarize(job: Dictionary) -> Dictionary:
 				if game["celebrant_minute"] < 0.0:
 					game["celebrant_minute"] = minute
 			"boss_start":
-				if String(e.get("boss", "")).contains("CELEBRANT"):
+				if String(e.get("boss", "")).contains("BREATH"):
+					game["breath_tries"] += 1
+				elif String(e.get("boss", "")).contains("CELEBRANT"):
 					# One try per trip: a dodge through the arena door and back starts the bar again.
 					if int(game["runs"]) != celebrant_run:
 						celebrant_run = int(game["runs"])
@@ -191,6 +221,8 @@ static func write(games: Array[Dictionary], path: String, command: String) -> St
 			["Lần đánh Chủ Lễ tới khi thắng (trung vị, max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["celebrant_minute"] >= 0.0).map(func(x: Dictionary) -> float: return float(x["celebrant_tries"])))],
 			["Phút tới khi hạ Chủ Lễ (trung vị, min–max)", func(g: Array) -> String: return _spread(g.filter(func(x: Dictionary) -> bool: return x["celebrant_minute"] >= 0.0).map(func(x: Dictionary) -> float: return x["celebrant_minute"]))],
 		])
+	if games.any(func(x: Dictionary) -> bool: return x["trial"] == "story"):
+		rows.append_array(StoryRows.rows())
 	var by_style: Dictionary = {}
 	for style: String in STYLES:
 		by_style[style] = games.filter(func(x: Dictionary) -> bool: return x["style"] == style and not x["chaos"])
@@ -267,6 +299,8 @@ static func write(games: Array[Dictionary], path: String, command: String) -> St
 			_fmt(g["demo_end"]) if g["demo_end"] >= 0.0 else ("dừng" if g["crashed"] else "chưa"), _fmt(g["minutes"]), g["days"], g["runs"], g["deaths"],
 			g["boss_attempts"], g["worst_frame"], (g["problems"] as Array).filter(is_failure).size()])
 	lines.append("")
+	if games.any(func(x: Dictionary) -> bool: return x["trial"] == "story"):
+		lines.append_array(StoryRows.resources(by_style))
 	var text: String = "\n".join(lines)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file != null:

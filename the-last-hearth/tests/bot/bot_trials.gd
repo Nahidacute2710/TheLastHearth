@@ -67,6 +67,22 @@ static func ruins(bot: Node) -> void:
 	SaveManager.save_game()
 
 
+## D4: the Celebrant relit, the wall touched, the hearth at 8 and four people home: the Cellar is open.
+static func cellar(bot: Node) -> void:
+	ruins(bot)
+	GameState.world.set_flag(GameState.CELEBRANT_FLAG)
+	GameState.world.set_flag(&"root_coal_shard")
+	GameState.world.set_flag(CellarCrack.SEEN_WALL)
+	while GameState.hearth_level < 8 and GameState.kindle_hearth(true):
+		pass
+	for id: StringName in [&"harl", &"tam", &"runa", &"edda"]:
+		GameState.world.set_flag(StringName("worker_%s" % id))
+		GameState.world.set_flag(WorkerDb.get_worker(id).thanked_flag())
+	_stock({&"mushroom_stew": 2, &"moss_cake": 1})
+	bot.call(&"play_story")
+	SaveManager.save_game()
+
+
 static func _stock(goods: Dictionary) -> void:
 	for id: StringName in goods:
 		GameState.stash.add(load("res://data/items/%s.tres" % id), int(goods[id]))

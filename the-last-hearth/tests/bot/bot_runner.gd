@@ -15,6 +15,8 @@ extends SceneTree
 ## the first Ash Antler kill; exit code 0 = the Antler fell within the minutes cap.
 ## trial=ruins (C6.6): start at Hearth 7 with the Mine and the forest done, play the Vael Ruins until
 ## the Hollow Celebrant falls and Maren is back in the tavern.
+## trial=story (D4): no shortcut at all: New Game to the credits and one more look at the tavern.
+## trial=cellar: the same bot from the morning the Cellar opens.
 ## trial=staff (Lô Nhân Viên economy): start at Hearth 7 with the whole Mine and the forest done,
 ## play Mine runs and the tavern for `minutes`, hiring `staff` (0–3) applicants at the Hiring Board
 ## when affordable. Exit code 0 = the time cap was reached without problems; gold per day is logged.
@@ -83,6 +85,8 @@ func _start() -> void:
 	bot.call(&"setup", main, style, seed_value, chaos)
 	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)
+	if args["trial"] == "story":
+		bot.call(&"play_story")
 	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()
 	monitor.name = &"BotMonitor"
 	root.add_child(monitor)
@@ -149,10 +153,15 @@ func _on_level_changed(level_id: StringName) -> void:
 		_setup_staff_trial()
 	elif level_id == &"tavern" and args["trial"] == "ruins" and not _trial_ready:
 		_setup_ruins_trial()
+	elif level_id == &"tavern" and args["trial"] == "cellar" and not _trial_ready:
+		_trial_ready = true
+		(load("res://tests/bot/bot_trials.gd") as GDScript).call(&"cellar", bot)
+		_on_logged(&"trial", {"cellar": true})
 	if level_id == &"tavern" or level_id == &"":
 		load("res://scenes/dungeon/abandoned_mine.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 		load("res://scenes/dungeon/ash_forest.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 		load("res://scenes/dungeon/ruins.gd").set("next_seed", _rng.randi_range(1, 2147483646))
+		load("res://scenes/dungeon/hearth_cellar.gd").set("next_seed", _rng.randi_range(1, 2147483646))
 	elif level_id == &"dungeon" or level_id == &"forest":
 		var level: Node = SceneRouter.get_current_level()
 		_on_logged(&"mine_seed" if level_id == &"dungeon" else &"forest_seed", {"seed": level.get(&"layout").get(&"seed_value") if level.get(&"layout") != null else 0})

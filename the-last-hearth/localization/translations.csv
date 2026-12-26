@@ -128,7 +128,7 @@ HEARTH_UNLOCK_5,Your dodge dashes further; ember skill Coal Bridge; the lantern 
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
 LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
-LETTER_HEARTH_5,The Hush does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
+LETTER_HEARTH_5,The Silent Ash does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
 ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
 ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
 WEAPON_RUSTY_PICKAXE_DESC,Steady. Cracks shells and stone; slow against a swarm.,Đều tay. Phá mai giáp và đá; chậm khi bị bầy vây.
@@ -171,7 +171,7 @@ ENEMY_HOLLOW_FOREMAN_NAME,The Hollow Foreman,Quản Đốc Rỗng
 BOSS_WARNING,Heavy footsteps beyond this door. Turn back if you are not ready.,Tiếng bước chân nặng nề sau cánh cửa này. Chưa sẵn sàng thì hãy quay lại.
 BOSS_FIRST_KILL,The Hollow Foreman falls. A folded letter page slips from his coat.,Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta.
 BOSS_KILL,The Hollow Foreman falls again. Only coal is left in the dust.,Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than.
-LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. None of them opens anything in the mine. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Không chiếc nào mở được thứ gì trong mỏ. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."
+LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. The one that matters was never his. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Chiếc quan trọng nhất thì chưa bao giờ nằm trong tay ông ta. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."
 ITEM_GLOW_MOSS_NAME,Glowing Moss,Rêu Phát Sáng
 ITEM_BAT_WING_SKEWER_NAME,Bat Wing Skewer,Xiên Cánh Dơi
 ITEM_GLOW_MOSS_TEA_NAME,Glowmoss Tea,Trà Rêu Sáng
@@ -1140,9 +1140,9 @@ Underneath, a child has drawn a lantern.","""Có người của Hội gõ cửa 
 Dưới này có chín người. Sáng ra vẫn đủ chín.""
 Bên dưới, một đứa trẻ vẽ một chiếc đèn lồng."
 DOC_DEBATE_MINUTES,Minutes of the Last Debate,Biên Bản Buổi Bàn Cuối
-DOC_DEBATE_MINUTES_BODY,"""The High Keeper: one flame that never goes out, fed by every name in the city.
+DOC_DEBATE_MINUTES_BODY,"""The Celebrant: one flame that never goes out, fed by every name in the city.
 Y.: A fire that is never allowed to go out is not a hearth. It is only hungry. You do not know what it will breathe out when the names are gone.
-The High Keeper: Then what would you do?
+The Celebrant: Then what would you do?
 Y.: Go home, and light my own.
 Votes for: twelve. Against: one.""","""Chủ Lễ: một ngọn lửa không bao giờ tắt, nuôi bằng tên của mọi người trong thành.
 Y.: Ngọn lửa không được phép tắt thì không phải bếp lửa. Nó chỉ là cơn đói. Các vị không biết nó sẽ thở ra thứ gì khi hết tên để ăn.
@@ -1404,7 +1404,7 @@ TOAST_GUEST_DISH,Given: %s,Đã đưa: %s
 TOAST_GUEST_LAMP,They remembered one of the lamps,Người ấy nhớ ra một ngọn đèn
 TOAST_ECHO_NONE,"Murmurs from upstairs, too few to warm you. The more people come home, the clearer they get.","Trên quán có tiếng rì rầm, còn thưa quá để sưởi ấm. Càng đông người về, tiếng càng rõ."
 TOAST_ECHO_QUIET,Quiet upstairs. They have gone to bed.,Trên quán im rồi. Mọi người đã đi ngủ.
-TOAST_TABLE_REST,"Rested. If the dark wins, you wake at this table.","Đã nghỉ. Nếu gục ngã phía trước, Maren sẽ tỉnh dậy ở bàn này."
+TOAST_TABLE_REST,"Rested, and the lunch box is full of stew. If the dark wins, you wake at this table.","Đã nghỉ, hộp cơm đầy súp. Nếu gục ngã phía trước, Maren sẽ tỉnh dậy ở bàn này."
 CELLAR_ASK_TRAVELER,Is it still far to home?,Đường về nhà còn xa không?
 CELLAR_ASK_MINER,Is the shift over yet?,Hết ca chưa?
 CELLAR_ASK_HUNTER,Did anyone see it come back?,Có ai thấy nó quay lại không?
@@ -1430,9 +1430,11 @@ CELLAR_LAMPS_NOTE,"""Four lamps every evening. If I forget the order, ask the gu
 DOC_CELLAR_DRAFTS,Drafts of Every Letter,Bản Nháp Của Mọi Lá Thư
 DOC_CELLAR_DRAFTS_BODY,"A stack of drafts. The first ones begin ""My dear"", crossed out. Then ""Little one"", crossed out. Then only: ""Maren.""
 In the margin: ""Write it as to a stranger. What the ash can read, it can take. If it learns what she is to me, it will know where to look.""
+Lower down: ""Burned here, a page comes out whole on the hearth upstairs, when the fire there is awake to catch it.""
 At the bottom of the last page, not crossed out: ""She will think I am cold. Better cold than found.""
 — Y.","Một xấp bản nháp. Mấy tờ đầu mở bằng ""Con yêu của"", gạch đi. Rồi ""Bé con"", gạch đi. Rồi chỉ còn: ""Maren.""
 Bên lề: ""Viết như viết cho người lạ. Thứ gì tro đọc được thì tro lấy được. Nó mà biết con bé là gì của mình, nó sẽ biết phải tìm ở đâu.""
+Thấp hơn một chút: ""Đốt ở dưới này thì trang giấy lại nằm nguyên trên bệ lò quán, miễn là lửa trên ấy còn thức để đón.""
 Cuối tờ sau cùng, không bị gạch: ""Con bé sẽ nghĩ mình lạnh lùng. Thà lạnh lùng còn hơn bị tìm thấy.""
 — Y."
 ECHO_HARL,"Morning shift, all present. One seat still empty, boss. Yours.","Ca Sáng, đủ mặt. Còn trống một ghế thôi, cô chủ. Ghế của cô."
@@ -1483,7 +1485,7 @@ ADVICE_CALL_OPEN,(From the top of the stairs) Maren! You hear me? Good. Listen.,
 ADVICE_CALL_LEND,I'm sending my rope down. Tie it on. Everybody does.,Tôi thả dây xuống đây. Buộc vào đi. Ai xuống cũng buộc.
 CELLAR_NEED_HEARTH,"It listens to the fire upstairs, and the fire is too small. Hearth level 8 (now %d).","Nó nghe theo ngọn lửa trên quán, mà lửa còn nhỏ quá. Cần Ngọn Lửa cấp 8 (đang là %d)."
 CELLAR_NEED_WALL,"The other side of this door is somewhere in Vael: a warm wall, near the end of the last street.","Mặt bên kia của cánh cửa này nằm đâu đó ở Vael: một vách tường ấm, gần cuối con đường cuối cùng."
-CELLAR_OPEN,The Foreman's key fits the lock shaped like a flame. The stone swings up without a sound.,"Chìa của Quản Đốc vừa khít ổ khóa hình ngọn lửa. Phiến đá nhấc lên, không một tiếng động."
+CELLAR_OPEN,"The key that came with the first letter. It never fitted the inn's door. It fits the lock shaped like a flame, and the stone swings up without a sound.","Chiếc chìa khóa đi cùng lá thư đầu tiên. Nó chưa bao giờ vừa cửa quán. Nó vừa khít ổ khóa hình ngọn lửa, và phiến đá nhấc lên, không một tiếng động."
 CELLAR_GO_DOWN,Go down,Đi xuống
 CELLAR_GO_TABLE,Straight to the table,Xuống thẳng chỗ bàn ăn
 CELLAR_BODY_AFTER,A door like any other. It smells of old wood and soup down there. The fire at the bottom is just the size of one hearth.,Một cánh cửa như mọi cánh cửa. Dưới đó có mùi gỗ cũ và mùi súp. Ngọn lửa dưới đáy giờ chỉ bằng một cái bếp.
