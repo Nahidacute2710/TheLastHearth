@@ -1142,11 +1142,15 @@ func _ready_for_mini_boss(player: Player) -> bool:
 func _waiting_mini_boss_room(level: Node, player: Player) -> int:
 	# On a careful trip (gathering on floor 1 after deaths) nobody walks in for a rematch.
 	var careful: bool = level is FixedDungeon and (level as FixedDungeon).floor_number == 1 and (_death_streak >= CAUTION_AFTER or (_larder_low() and level is AbandonedMine) or (_wood_trip() and level is AshForest))
-	if not level is FixedDungeon or (_ready_for_mini_boss(player) and not careful):
+	if not level is FixedDungeon:
+		return -1
+	var rested: bool = _ready_for_mini_boss(player) and not careful
+	# D4: with the whole game ahead a player walks around a mini-boss already beaten.
+	if rested and story == null:
 		return -1
 	for node: Node in level.find_children("*", "MiniBossSpawn", true, false):
 		var spawn: MiniBossSpawn = node as MiniBossSpawn
-		if (spawn.is_first_fight() or careful) and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
+		if (careful or (not rested if spawn.is_first_fight() else story != null)) and spawn.enemy != null and is_instance_valid(spawn.enemy) and not spawn.enemy.is_dead():
 			return int(level.call(&"room_index_at", spawn.global_position))
 	return -1
 
