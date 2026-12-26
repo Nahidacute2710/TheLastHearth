@@ -13,6 +13,7 @@ func _flame() -> Node:
 func _new_game_from_menu() -> void:
 	await boot_to_menu()
 	(main.find_child("NewGameButton", true, false) as Button).pressed.emit()
+	press_normal()
 	await wait(0.4)
 
 

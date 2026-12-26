@@ -24,7 +24,7 @@ extends SceneTree
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 
-var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0", "staff": "0", "resume": "0"}
+var args: Dictionary = {"seed": "1", "style": "normal", "chaos": "0", "minutes": "45", "out": "", "verbose": "0", "trial": "", "forest": "0", "long": "0", "staff": "0", "resume": "0", "difficulty": "normal"}
 var _trial_ready: bool = false
 var bot: Node = null
 var monitor: Node = null
@@ -88,6 +88,7 @@ func _start() -> void:
 	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)
 	bot.set(&"resume", args["resume"] == "1")
+	bot.set(&"difficulty", {"story": Difficulty.Level.STORY, "hard": Difficulty.Level.HARD}.get(args["difficulty"], Difficulty.Level.NORMAL))
 	if args["trial"] == "story":
 		bot.call(&"play_story")
 	monitor = (load("res://tests/bot/bot_monitor.gd") as GDScript).new()

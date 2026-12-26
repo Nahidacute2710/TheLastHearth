@@ -47,7 +47,7 @@ const MORNINGS: Dictionary[StringName, Array] = {
 }
 const LEAST_MORNINGS: int = 4
 const MORNING_TIME: float = 5.2
-const CREDITS: Array[StringName] = [&"CREDITS_TITLE", &"CREDITS_OWNER", &"CREDITS_CLAUDE", &"CREDITS_TOOLS", &"CREDITS_FONT", &"CREDITS_NAMES", &"CREDITS_THANKS", &"CREDITS_LAST"]
+const CREDITS: Array[StringName] = [&"CREDITS_TITLE", &"CREDITS_OWNER", &"CREDITS_CLAUDE", &"CREDITS_MUSIC", &"CREDITS_INSTRUMENTS", &"CREDITS_SOUND", &"CREDITS_TOOLS", &"CREDITS_FONT", &"CREDITS_NAMES", &"CREDITS_THANKS", &"CREDITS_LAST"]
 
 var stage: EndingStage = null
 ## The song has begun (on the stairs, just now).

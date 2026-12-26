@@ -98,6 +98,11 @@ func boot_to_menu() -> Node:
 	return main
 
 
+## D5: New Game asks for the difficulty; tests play on Normal.
+func press_normal() -> void:
+	(main.find_child("Level%d" % Difficulty.Level.NORMAL, true, false) as Button).pressed.emit()
+
+
 func router() -> Node:
 	return tree.root.get_node("SceneRouter")
 

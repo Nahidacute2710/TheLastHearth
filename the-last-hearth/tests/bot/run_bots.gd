@@ -36,7 +36,7 @@ const PRESETS: Dictionary = {
 	"story": {"styles": "good,normal,poor", "seeds": "1-2", "chaos": "0", "minutes": "600", "jobs": "4", "trial": "story"},
 }
 
-var args: Dictionary = {"styles": "normal", "seeds": "1-2", "chaos": "0", "minutes": "45", "jobs": "4", "chaos_minutes": "30", "trial": "", "long": "0"}
+var args: Dictionary = {"styles": "normal", "seeds": "1-2", "chaos": "0", "minutes": "45", "jobs": "4", "chaos_minutes": "30", "trial": "", "long": "0", "difficulty": "normal"}
 var _queue: Array[Dictionary] = []
 var _running: Array[Dictionary] = []
 var _finished: Array[Dictionary] = []
@@ -79,9 +79,9 @@ func _process(_delta: float) -> bool:
 
 
 func _launch(job: Dictionary) -> void:
-	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else ("" if job.get("trial", "") == "" else String(job["trial"]) + "_"), job["style"], job["seed"], "_chaos" if job["chaos"] else ""]
+	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else ("" if job.get("trial", "") == "" else String(job["trial"]) + "_"), job["style"], job["seed"], ("_chaos" if job["chaos"] else "") + ("" if args["difficulty"] == "normal" else "_" + String(args["difficulty"]))]
 	var run_args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
-		"-s", RUNNER, "--", "seed=%d" % job["seed"], "style=" + job["style"], "chaos=" + ("1" if job["chaos"] else "0"),
+		"-s", RUNNER, "--", "difficulty=" + String(args["difficulty"]), "seed=%d" % job["seed"], "style=" + job["style"], "chaos=" + ("1" if job["chaos"] else "0"),
 		"minutes=" + str(job["minutes"]), "out=" + job["log"], "trial=" + String(job.get("trial", "")), "long=" + String(job.get("long", "0"))]
 	job["pid"] = OS.create_process(OS.get_executable_path(), run_args)
 	_running.append(job)

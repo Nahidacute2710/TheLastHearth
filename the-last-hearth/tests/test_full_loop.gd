@@ -42,6 +42,7 @@ func test_full_mvp_loop() -> void:
 	var stew: Resource = load(STEW_PATH)
 	await boot_to_menu()
 	(_find("NewGameButton") as Button).pressed.emit()
+	press_normal()
 	await wait(0.4)
 	# S4: the intro plays first; Esc-skip it.
 	check(dialogue_box().call("is_open"), "intro on New Game")

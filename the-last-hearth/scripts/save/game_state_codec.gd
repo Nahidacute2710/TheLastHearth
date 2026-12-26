@@ -38,6 +38,7 @@ static func encode(gs: Node) -> Dictionary:
 		"bonfire_warmth": gs.bonfire_warmth,
 		"skills": gs.skills.to_save(),
 		"world_flags": gs.world.to_save(),
+		"difficulty": gs.difficulty,
 	}
 
 
@@ -45,6 +46,8 @@ static func encode(gs: Node) -> Dictionary:
 ## game that was running is kept.
 static func decode(gs: Node, data: Dictionary) -> void:
 	gs.day = maxi(int(data["day"]), 1)
+	# Saves from before D5 have none: Normal is the game they were played on.
+	gs.set_difficulty(int(data.get("difficulty", Difficulty.Level.NORMAL)))
 	gs.gold = maxi(int(data["gold"]), 0)
 	var weapon_id: StringName = StringName(str(data["equipped_weapon"]))
 	gs.equipped_weapon = ItemDB.get_item(weapon_id) as WeaponData if weapon_id != &"" else null

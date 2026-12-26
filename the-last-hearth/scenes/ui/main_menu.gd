@@ -4,6 +4,7 @@ extends Control
 ## Shows one line when the save could not be read. All text is translation keys.
 
 signal continue_requested
+## The player has also chosen a level by now: chosen_difficulty.
 signal new_game_requested
 signal quit_requested
 signal settings_requested
@@ -22,7 +23,16 @@ signal watch_requested
 @onready var _confirm_no: Button = %ConfirmNo
 
 
+var chosen_difficulty: int = Difficulty.Level.NORMAL
+
+var _difficulty: DifficultyChoice = null
+
+
 func _ready() -> void:
+	_difficulty = DifficultyChoice.new()
+	_confirm.add_sibling(_difficulty)
+	_difficulty.chosen.connect(_on_difficulty_chosen)
+	_difficulty.cancelled.connect(_on_choice_cancelled)
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_new_game_button.pressed.connect(_on_new_game_pressed)
 	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
@@ -75,14 +85,35 @@ func _on_new_game_pressed() -> void:
 		_confirm.show()
 		_confirm_no.grab_focus()
 	else:
-		new_game_requested.emit()
+		_ask_difficulty()
 
 
 func _on_confirm_yes() -> void:
+	_ask_difficulty()
+
+
+func _ask_difficulty() -> void:
+	_confirm.hide()
+	_buttons.hide()
+	_difficulty.open()
+
+
+func is_choosing_difficulty() -> bool:
+	return _difficulty.visible
+
+
+func _on_difficulty_chosen(level: int) -> void:
+	chosen_difficulty = level
 	_close_confirm()
 	new_game_requested.emit()
 
 
+func _on_choice_cancelled() -> void:
+	_close_confirm()
+	_new_game_button.grab_focus()
+
+
 func _close_confirm() -> void:
 	_confirm.hide()
+	_difficulty.hide()
 	_buttons.show()

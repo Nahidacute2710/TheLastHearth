@@ -258,6 +258,8 @@ func is_customer_served_today(customer_id: StringName) -> bool:
 var _other_dish_day: int = 0
 ## D5: the day whose guests are all served (TavernNight). Not saved: worked out again after loading.
 var guests_gone_day: int = 0
+## D5: Difficulty.Level, kept in the save. Change it with set_difficulty().
+var difficulty: int = Difficulty.Level.NORMAL
 
 
 func mark_customer_served(customer_id: StringName, right_dish: bool = true) -> void:
@@ -1017,6 +1019,11 @@ func store_bag_in_stash() -> void:
 
 
 ## Death penalty: the bag is lost except quest items. Equipped gear is kept.
+func set_difficulty(level: int) -> void:
+	difficulty = level if Difficulty.NAME_KEYS.has(level) else Difficulty.Level.NORMAL
+	Difficulty.reset()
+
+
 func apply_death_penalty() -> void:
 	bag.clear_except_quest_items()
 
@@ -1044,6 +1051,7 @@ func _clear_session() -> void:
 	customer_served_day.clear()
 	_other_dish_day = 0
 	guests_gone_day = 0
+	set_difficulty(Difficulty.Level.NORMAL)
 	max_health_buff = 0
 	food_buff = null
 	bonfire_warmth = false

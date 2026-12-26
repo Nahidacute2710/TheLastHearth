@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_time += delta
+	_time += delta / Difficulty.warning_factor()
 	if not has_burst and _time >= delay:
 		_burst()
 	elif has_burst and _time >= delay + HIT_TIME:

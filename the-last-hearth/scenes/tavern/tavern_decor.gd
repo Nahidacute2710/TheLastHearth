@@ -81,6 +81,15 @@ func get_pieces() -> Array[Sprite2D]:
 	return out
 
 
+## The lights it hung up (TavernDayNight turns them).
+func get_lights() -> Array[PointLight2D]:
+	var out: Array[PointLight2D] = []
+	for child: Node in get_children():
+		if child is PointLight2D:
+			out.append(child as PointLight2D)
+	return out
+
+
 func _build() -> void:
 	if layer == Layer.FLAT:
 		for item: Array in FLAT_ITEMS:

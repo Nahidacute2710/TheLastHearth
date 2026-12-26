@@ -7,6 +7,7 @@ extends Node
 ## Never wall to wall: calm layers rest between turns (MusicTrack.rest_time). It listens, it is never
 ## called; it also runs while the game is paused (menus, the ending).
 
+const GROUP: StringName = &"music_director"
 const SILENCE: StringName = &"silence"
 const MUSIC_BUS: StringName = &"Music"
 const LOOK_EVERY: float = 0.25
@@ -44,6 +45,7 @@ var _duck: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(GROUP)
 	table = MusicTable.load_all()
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.boss_fight_started.connect(_on_boss_started)

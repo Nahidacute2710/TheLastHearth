@@ -60,7 +60,7 @@ func has_landed() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_age += delta
+	_age += delta / Difficulty.warning_factor()
 	queue_redraw()
 	if not _landed:
 		if attacker != null and (not is_instance_valid(attacker) or attacker.is_dead() or attacker.kneeling or _broken_off()):

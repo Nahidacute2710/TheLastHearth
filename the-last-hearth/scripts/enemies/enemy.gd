@@ -657,7 +657,7 @@ func _physics_process(delta: float) -> void:
 		_tick_rise(delta)
 		return
 	_tick_warmth(delta)
-	_state_time += delta / _warm_windup if state == State.WINDUP else delta
+	_state_time += delta / (_warm_windup * Difficulty.warning_factor()) if state == State.WINDUP else delta
 	if glint != null and state == State.WINDUP and not _feint and not _glint_done \
 			and _current_windup() - _state_time <= AttackGlint.LEAD:
 		_glint_done = true

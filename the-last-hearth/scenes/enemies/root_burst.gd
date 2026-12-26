@@ -43,7 +43,7 @@ func has_landed() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_age += delta
+	_age += delta / Difficulty.warning_factor()
 	queue_redraw()
 	if _landed:
 		if _age >= fuse + LINGER:

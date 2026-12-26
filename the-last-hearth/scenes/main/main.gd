@@ -29,7 +29,7 @@ func _ready() -> void:
 	add_child(art)
 	add_child(GlowEnvironment.new())
 	_main_menu.continue_requested.connect(continue_game)
-	_main_menu.new_game_requested.connect(start_new_game.bind(true))
+	_main_menu.new_game_requested.connect(func() -> void: start_new_game(true, _main_menu.chosen_difficulty))
 	_ending.finished.connect(return_to_menu)  # D4: the credits end at the menu; Continue comes home
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
 	_main_menu.quit_requested.connect(_on_quit_requested)
@@ -60,8 +60,9 @@ func watch_bot() -> CanvasLayer:
 
 ## Fresh session in the tavern. Overwrites the save right away (the menu asked first).
 ## S4: from the menu (`with_intro`) the short intro plays over the cold tavern; tests skip it.
-func start_new_game(with_intro: bool = false) -> void:
+func start_new_game(with_intro: bool = false, difficulty: int = Difficulty.Level.NORMAL) -> void:
 	GameState.start_new_game()
+	GameState.set_difficulty(difficulty)
 	if not with_intro:
 		GameState.mark_intro_seen(false)
 	_main_menu.close()

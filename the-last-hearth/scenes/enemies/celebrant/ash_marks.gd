@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_wipe = 0.0
 	if _warn_left > 0.0:
-		_warn_left -= delta
+		_warn_left -= delta / Difficulty.warning_factor()
 		if _warn_left <= 0.0:
 			if _slot >= 0:
 				EventBus.skill_slot_forgotten.emit(_slot, forget_time)

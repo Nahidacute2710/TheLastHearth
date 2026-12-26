@@ -80,6 +80,8 @@ var _ruins: GDScript = null
 var story: RefCounted = null
 ## The menu's Continue instead of New Game (bot_runner.gd resume=1).
 var resume: bool = false
+## D5: Difficulty.Level pressed in the menu.
+var difficulty: int = Difficulty.Level.NORMAL
 var _story_script: GDScript = null
 
 var _style: Dictionary = {}
@@ -202,7 +204,9 @@ func _ui_step(delta: float) -> bool:
 	if menu.visible:
 		input.release_all()
 		var yes: Button = _find(&"ConfirmYes") as Button
-		if yes != null and yes.is_visible_in_tree():
+		if bool(menu.call(&"is_choosing_difficulty")):
+			_click(_find(StringName("Level%d" % difficulty)) as Button)
+		elif yes != null and yes.is_visible_in_tree():
 			_click(yes)
 		elif not menu.call(&"is_confirm_open"):
 			var cont: Button = _find(&"ContinueButton") as Button

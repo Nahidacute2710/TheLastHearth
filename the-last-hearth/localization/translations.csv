@@ -1539,9 +1539,18 @@ CREDITS_TITLE,THE LAST HEARTH,THE LAST HEARTH
 CREDITS_OWNER,"Idea and direction
 Thanh","Ý tưởng và chỉ đạo
 Thanh"
-CREDITS_CLAUDE,"Code, pictures, words and sounds
-Claude (Anthropic)","Viết mã, vẽ, viết chữ và làm âm thanh
+CREDITS_CLAUDE,"Code, pictures and words
+Claude (Anthropic)","Viết mã, vẽ và viết chữ
 Claude (Anthropic)"
+CREDITS_MUSIC,"Music
+composed and rendered in code by Claude","Nhạc
+Claude soạn và tổng hợp bằng mã"
+CREDITS_INSTRUMENTS,"Instruments
+FluidR3 GM by Frank Wen (MIT), played by FluidSynth","Nhạc cụ
+FluidR3 GM của Frank Wen (MIT), chơi bằng FluidSynth"
+CREDITS_SOUND,"Sounds and voices of the places
+made in code by Claude","Âm thanh và tiếng nền
+Claude tổng hợp bằng mã"
 CREDITS_TOOLS,"Made with Godot Engine
 godotengine.org/license","Làm bằng Godot Engine
 godotengine.org/license"
@@ -1566,3 +1575,24 @@ YSOLDE_TALK_4,A small fire is enough. I never got to see it small before.,Lửa 
 YSOLDE_TALK_5,Stars tonight. People used to give every one of them a name. Nobody ate those.,Đêm nay có sao. Ngày xưa ngôi nào cũng được đặt tên. Tên ấy thì chẳng ai ăn mất.
 YSOLDE_TALK_6,"Someone hung the lamp on the hook over the door. Straight, too. Whoever taught them did it well.",Có ai treo đèn lên cái móc trên cửa rồi. Treo ngay ngắn lắm. Ai dạy mà khéo thế.
 PROMPT_TALK_YSOLDE,Sit with her,Ngồi với bà
+DIFFICULTY_TITLE,How hard should it be?,Chọn độ khó
+DIFFICULTY_STORY,Story,Kể Chuyện
+DIFFICULTY_NORMAL,Normal,Bình Thường
+DIFFICULTY_HARD,Hard,Khắc Nghiệt
+DIFFICULTY_STORY_TEXT,"Half the damage, longer warnings, more healing. The whole story is here.","Sát thương còn một nửa, đòn báo trước lâu hơn, hồi máu nhiều hơn. Truyện và kết vẫn đủ."
+DIFFICULTY_NORMAL_TEXT,The game as it was made.,Game đúng như được làm ra.
+DIFFICULTY_HARD_TEXT,"Blows hurt more, warnings are shorter, healing gives less. Nothing extra to win.","Đòn đau hơn, báo trước ngắn hơn, hồi máu ít hơn. Không có phần thưởng riêng."
+PAUSE_DIFFICULTY,Difficulty: {level},Độ khó: {level}
+TESTROOM_GUEST_TRAVELER,Ash traveler,Lữ khách tro
+TESTROOM_GUEST_MINER,Ash miner,Thợ mỏ tro
+TESTROOM_GUEST_COURIER,Ash courier,Người đưa thư tro
+TESTROOM_GUEST_HUNTER,Ash hunter,Thợ săn tro
+TESTROOM_MUSIC_NEXT,next music,bản nhạc sau
+TESTROOM_MUSIC_BACK,previous music,bản nhạc trước
+TESTROOM_MUSIC_LAYER,fight layer,lớp chiến đấu
+TESTROOM_AMBIENCE,next ambience,tiếng nền sau
+TESTROOM_SFX_NEXT,next sound,tiếng sau
+TESTROOM_SFX_BACK,previous sound,tiếng trước
+TESTROOM_SFX_AGAIN,again,nghe lại
+TESTROOM_SOUND_OFF,back to normal,về bình thường
+TESTROOM_SOUND_NOW,Music: {music} · Ambience: {place} · Sound: {sound},Nhạc: {music} · Tiếng nền: {place} · Tiếng: {sound}

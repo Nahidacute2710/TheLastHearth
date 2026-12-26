@@ -12,12 +12,7 @@ static func is_night() -> bool:
 
 
 static func _all_served() -> bool:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var served: int = GameState.customer_served_day.values().count(GameState.day)
-	if served == 0:
+	if TavernFolk.part_now(Engine.get_main_loop() as SceneTree) != TavernFolk.Part.EVENING:
 		return false
-	for guest: Node in tree.get_nodes_in_group(&"tavern_customers"):
-		if guest.call(&"is_present"):
-			return false
 	GameState.guests_gone_day = GameState.day
 	return true

@@ -36,7 +36,7 @@ func time_left() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	_left -= delta
+	_left -= delta / Difficulty.warning_factor()
 	queue_redraw()
 	if _left <= 0.0 or _boss_charging_under():
 		_land()

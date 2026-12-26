@@ -42,6 +42,7 @@ func test_boot_without_save_shows_menu_without_continue() -> void:
 	check(not _button("ContinueButton").visible, "Continue hidden without a save")
 	check(_button("NewGameButton").visible and _button("QuitButton").visible, "New Game and Quit shown")
 	_button("NewGameButton").pressed.emit()
+	press_normal()
 	await wait(0.4)
 	check(not _menu().call("is_open"), "menu closes")
 	check_eq(level().name, &"TavernMainHall", "new game starts in the tavern")
@@ -67,6 +68,7 @@ func test_corrupt_save_shows_error_and_allows_new_game() -> void:
 	check(not _button("ContinueButton").visible, "no Continue for a corrupt save")
 	check(FileAccess.file_exists(_saves().call("get_backup_path")), ".bak kept")
 	_button("NewGameButton").pressed.emit()
+	press_normal()
 	await wait(0.4)
 	check(level() != null, "new game works after a corrupt save")
 
@@ -82,6 +84,7 @@ func test_new_game_over_existing_save_asks_first() -> void:
 	check_eq(int(_saves().call("read_save")["data"]["game_state"]["day"]), 7, "save untouched after No")
 	_button("NewGameButton").pressed.emit()
 	_button("ConfirmYes").pressed.emit()
+	press_normal()
 	await wait(0.4)
 	check(level() != null, "Yes starts the new game")
 	check_eq(int(_saves().call("read_save")["data"]["game_state"]["day"]), 1, "save overwritten with day 1")

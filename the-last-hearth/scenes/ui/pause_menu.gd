@@ -12,9 +12,16 @@ signal settings_requested
 @onready var _main_menu_button: Button = %MainMenuButton
 @onready var _play_time: Label = %PlayTime
 
+var _difficulty_button: Button = null
+
 
 func _ready() -> void:
 	hide()
+	_difficulty_button = Button.new()
+	_difficulty_button.name = "DifficultyButton"
+	_difficulty_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_difficulty_button.pressed.connect(_on_difficulty_pressed)
+	_settings_button.add_sibling(_difficulty_button)
 	_resume_button.pressed.connect(close)
 	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
 	_main_menu_button.pressed.connect(_on_main_menu_pressed)
@@ -33,6 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	refresh_play_time()
+	_refresh_difficulty()
 	show()
 	get_tree().paused = true
 	_resume_button.grab_focus()
@@ -50,6 +58,21 @@ func refresh_play_time() -> void:
 
 func get_play_time_text() -> String:
 	return _play_time.text
+
+
+## D5: Story → Normal → Hard, at once and at any time; saved with the game.
+func _on_difficulty_pressed() -> void:
+	GameState.set_difficulty(Difficulty.next(GameState.difficulty))
+	_refresh_difficulty()
+
+
+func _refresh_difficulty() -> void:
+	_difficulty_button.text = tr(&"PAUSE_DIFFICULTY").format({"level": tr(Difficulty.NAME_KEYS[GameState.difficulty])})
+	_difficulty_button.tooltip_text = Difficulty.TEXT_KEYS[GameState.difficulty]
+
+
+func get_difficulty_text() -> String:
+	return _difficulty_button.text
 
 
 func is_open() -> bool:

@@ -5,7 +5,7 @@ extends Level
 ## training dummy and a lantern stand in the arena; a Fire Altar picks the skills. Hits show
 ## floating damage numbers (only here). Keys (shown on screen):
 ## 2–9 spawn from the shown page (X turns it: enemies / Mine bosses and named workers / traps /
-## forest mini-bosses)
+## forest mini-bosses / the Cellar / music and sounds)
 ## - new training dummy · 0 clear · G next weapon (all owned) · L fill the lunch box
 ## T unlock every skill, Warmth 100, cooldowns reset · ` reset the room
 ## D1 moved the keys: 1 eats lunch and R is the third skill slot in the game itself.
@@ -44,7 +44,13 @@ const PAGES: Array[Array] = [
 	[&"MINIBOSS_CHAIN_OVERSEER", &"MINIBOSS_DEMOLITION", &"MINIBOSS_BROOD_MOTHER", &"ENEMY_HOLLOW_FOREMAN_NAME", &"TESTROOM_WORKER"],
 	[&"TESTROOM_PROP", &"TESTROOM_CART", &"TESTROOM_GAS", &"TESTROOM_STEAM", &"TESTROOM_POOL", &"TESTROOM_KEG", &"TESTROOM_PIT"],
 	[&"MINIBOSS_ASH_ALPHA", &"MINIBOSS_LAMP_SNUFFER", &"MINIBOSS_ELDER_ROOT", &"MINIBOSS_MOTHER_WISP"],
+	[&"ENEMY_GREY_EMBER_NAME", &"TESTROOM_GUEST_TRAVELER", &"TESTROOM_GUEST_MINER", &"TESTROOM_GUEST_COURIER", &"TESTROOM_GUEST_HUNTER", &"ENEMY_THE_BREATH_NAME"],
+	SoundPage.KEYS,
 ]
+## Page 5 (D5), scenes/enemies/cellar/.
+const CELLAR_DIR: String = "res://scenes/enemies/cellar/"
+const CELLAR_SCENES: Array[String] = ["grey_ember", "ash_guest_traveler", "ash_guest_miner", "ash_guest_courier", "ash_guest_hunter", "the_breath"]
+const SOUND_PAGE: int = 5
 const TRAP_SCRIPTS: Array[String] = ["roof_prop.gd", "push_cart.gd", "gas_vein.gd", "steam_pipe.gd", "shallow_pool.gd", "", "pit.gd"]
 const LUNCH: Array[StringName] = [&"mushroom_stew", &"bat_wing_skewer"]
 const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
@@ -66,6 +72,7 @@ var dummy: TrainingDummy = null
 var obstacles: Array[Node2D] = []
 var damage_numbers_shown: int = 0
 var page: int = 0
+var sounds: SoundPage = null
 
 var _next_worker: int = 0
 
@@ -79,6 +86,8 @@ func _ready() -> void:
 	super._ready()
 	_build_props()
 	spawn_dummy()
+	sounds = SoundPage.new()
+	add_child(sounds)
 	_show_help()
 
 
@@ -97,6 +106,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## One test-room key. Returns true when it did something.
 func handle_key(keycode: Key) -> bool:
+	if page == SOUND_PAGE and keycode >= KEY_2 and keycode <= KEY_9:
+		var heard: bool = sounds.press(keycode - KEY_2)
+		_show_help()
+		return heard
 	if keycode >= KEY_2 and keycode <= KEY_9:
 		return spawn_from_page(page, keycode - KEY_2) != null
 	match keycode:
@@ -130,7 +143,18 @@ func spawn_from_page(which: int, index: int) -> Node2D:
 			var boss: Enemy = (load(MINI_DIR + FOREST_BOSSES[index] + ".tscn") as PackedScene).instantiate() as Enemy
 			add_enemy(boss, _beside_player(SPAWN_DISTANCE * 1.4))
 			return boss
+		4:
+			return spawn_from_cellar(index)
 	return spawn_trap(index)
+
+
+## Page 5: who walks in the Cellar, and the Breath with the whole arena to itself.
+func spawn_from_cellar(index: int) -> Enemy:
+	var enemy: Enemy = (load(CELLAR_DIR + CELLAR_SCENES[index] + ".tscn") as PackedScene).instantiate() as Enemy
+	if enemy is BossEnemy:
+		(enemy as BossEnemy).arena = Rect2(Vector2(TILE, 7 * TILE), Vector2((SIZE.x - 2) * TILE, (SIZE.y - 8) * TILE))
+	add_enemy(enemy, _beside_player(SPAWN_DISTANCE * (1.4 if enemy is BossEnemy else 1.0)))
+	return enemy
 
 
 ## Page 2: the three mini-bosses and the Foreman of the Mine, then the named workers in turn.
@@ -187,6 +211,8 @@ func _show_help() -> void:
 	for i: int in PAGES[page].size():
 		names.append("%d %s" % [i + 2, tr(PAGES[page][i] as StringName)])
 	_help.text = "%s\n%s" % [tr(&"TESTROOM_HELP"), " · ".join(names)]
+	if page == SOUND_PAGE and sounds != null:
+		_help.text += "\n" + sounds.describe()
 
 
 func spawn_dummy() -> TrainingDummy:

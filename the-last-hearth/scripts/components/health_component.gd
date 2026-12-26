@@ -10,6 +10,8 @@ signal died
 var current_health: int = 0
 ## C4.2: asked when a hit would kill; returning true leaves 1 HP instead (Last Breath).
 var last_stand: Callable = Callable()
+## D5: Maren only: healing passes through this (Difficulty). A full heal never does.
+var heal_filter: Callable = Callable()
 
 
 func _ready() -> void:
@@ -30,6 +32,10 @@ func take_damage(amount: int) -> void:
 func heal(amount: int) -> void:
 	if amount <= 0 or is_dead():
 		return
+	if heal_filter.is_valid() and amount < max_health:
+		amount = int(heal_filter.call(amount))
+		if amount <= 0:
+			return
 	current_health = mini(current_health + amount, max_health)
 	health_changed.emit(current_health, max_health)
 

@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_age += delta
+	_age += delta / Difficulty.warning_factor()
 	queue_redraw()
 	if _age < WARN:
 		return

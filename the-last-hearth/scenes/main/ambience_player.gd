@@ -3,6 +3,7 @@ extends Node
 ## D5: the sound of the place Maren is in (fire, dripping water, wind), one loop at a time, crossing over
 ## when she goes elsewhere. Declared like music, in data/audio/music/ambience_*.tres.
 
+const GROUP: StringName = &"ambience_player"
 const BUS: StringName = &"Ambience"
 const LEAVE_TIME: float = 1.5
 
@@ -15,6 +16,7 @@ var _voices: Array[MusicVoice] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(GROUP)
 	table = MusicTable.load_all(MusicTable.AMBIENCE_PATHS)
 
 

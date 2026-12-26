@@ -96,7 +96,8 @@ func _ready() -> void:
 	_lunch.player = self
 	_relight.player = self
 	add_to_group(GROUP)
-	_hurtbox.block = _guard.receive
+	_hurtbox.block = _receive
+	_health.heal_filter = Difficulty.scale_heal
 	_attack.attack_landed.connect(_on_attack_landed)
 	_attack.creature_hit.connect(_on_creature_hit)
 	_hurtbox.evaded.connect(_on_evaded)
@@ -112,6 +113,12 @@ func _ready() -> void:
 	_health.last_stand = _on_last_stand
 	_on_food_buff_changed(GameState.food_buff)
 	_health.reset(get_max_health())
+
+
+## The guard first, then the difficulty: what is left hurts.
+func _receive(damage: int, knockback: Vector2, source: Node2D, effects: HitEffects) -> int:
+	var left: int = _guard.receive(damage, knockback, source, effects)
+	return Difficulty.scale_damage(left) if left > 0 else left
 
 
 func _physics_process(delta: float) -> void:

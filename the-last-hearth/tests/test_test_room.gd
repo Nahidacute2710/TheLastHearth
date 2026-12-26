@@ -274,3 +274,47 @@ func test_pickaxe_special_is_heavy_and_shakes_the_armoured_enemy() -> void:
 	attack.attack_towards(Vector2.RIGHT)
 	await wait(0.15)
 	check_eq(attack.get_hit_stop_time(), (_state().call("get_active_weapon") as WeaponData).hit_stop_time, "normal hits keep the weapon's hit-stop")
+
+
+## D5: page 5 is the Cellar, page 6 the sounds.
+func test_the_cellar_page_calls_everyone_from_down_there() -> void:
+	await _enter()
+	var room: TestRoom = level() as TestRoom
+	room.page = 4
+	(player() as Player).set_god_mode(true)
+	for index: int in TestRoom.CELLAR_SCENES.size():
+		var enemy: Enemy = room.spawn_from_page(4, index) as Enemy
+		check(enemy != null, "%s comes" % TestRoom.CELLAR_SCENES[index])
+		await wait(0.5)
+		room.clear_enemies()
+		await wait_physics(3)
+	check_eq(TestRoom.PAGES[4].size(), TestRoom.CELLAR_SCENES.size(), "a key for each")
+
+
+func test_the_sound_page_plays_everything_and_puts_it_back() -> void:
+	await _enter()
+	var room: TestRoom = level() as TestRoom
+	var music: MusicDirector = main.get_node("Music") as MusicDirector
+	var ambience: AmbiencePlayer = main.get_node("Ambience") as AmbiencePlayer
+	while room.page != TestRoom.SOUND_PAGE:
+		room.handle_key(KEY_X)
+	for i: int in music.table.tracks.size():
+		check(room.handle_key(KEY_2), "next piece")
+		await wait_physics(2)
+		check_eq(music.get_playing(), music.table.tracks[i].id, "it plays")
+		check((room.find_child("Help", true, false) as Label).text.contains(String(music.table.tracks[i].id)), "and the help says which")
+	room.handle_key(KEY_4)
+	check(music.audition_fight, "the fight layer")
+	room.handle_key(KEY_5)
+	await wait_physics(2)
+	check_eq(ambience.get_playing(), ambience.table.tracks[0].id, "a place")
+	var played: Array[StringName] = (main.get_node("Audio") as AudioDirector).played
+	room.handle_key(KEY_6)
+	check_eq(played.back(), SfxLibrary.IDS[0], "a sound")
+	room.handle_key(KEY_9)
+	check(music.audition == &"" and ambience.audition == &"", "back to normal")
+	room.handle_key(KEY_2)
+	router().call("go_to", &"tavern")
+	await wait(1.0)
+	check(music.audition == &"", "and nothing is left when she goes home")
+	check_eq(music.get_playing(), &"tavern_day", "the tavern sounds like the tavern")
