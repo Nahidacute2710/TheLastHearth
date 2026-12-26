@@ -64,6 +64,7 @@ func _ready() -> void:
 
 
 func _on_phase() -> void:
+	WarmSpot.renew_all(get_tree())
 	moves.tempo = FAST
 	# D4: the last phase opens with what she already knows, then the new thing on top of it.
 	if rage.phase == 2:

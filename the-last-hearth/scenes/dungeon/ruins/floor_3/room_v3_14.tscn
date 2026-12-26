@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="3_mini_boss_spawn"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ruins/name_scribe.tscn" id="4_name_scribe"]
 [ext_resource type="Resource" path="res://data/items/ember_coal.tres" id="5_ember_coal"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/warm_spot.gd" id="6_warm_spot"]
 
 [node name="RuinsRoom_V3-14" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -36,3 +37,7 @@ grants = PackedStringArray("key_temple", "doc_scribe_last_page", "awakening_2")
 notes = PackedStringArray("ITEM_KEY_TEMPLE", "DOC_SCRIBE_LAST_PAGE", "ITEM_AWAKENING")
 items = [ExtResource("5_ember_coal")]
 counts = PackedInt32Array(6)
+
+[node name="Warmth1" type="Node2D" parent="Entities"]
+position = Vector2(520, 156)
+script = ExtResource("6_warm_spot")

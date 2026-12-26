@@ -453,3 +453,22 @@ func test_a_guest_goes_home_when_a_mini_boss_fights() -> void:
 	check(spawn.enemy.court.has_point(player().global_position), "and the duel goes on here")
 	guest.free()
 	spawn.call("_send_guests_home")
+
+
+## D4: the coals at the edge of the Howling Rock warm Maren once in every phase; the hearts follow.
+func test_the_coals_by_the_howling_rock_burn_again_in_every_phase() -> void:
+	var boss: Enemy = await _spawn(ALPHA, Vector2(60, 0))
+	boss.set_physics_process(false)
+	player().call("set_god_mode", false)
+	var coals: Array[Node] = tree.get_nodes_in_group(WarmSpot.GROUP)
+	check_eq(coals.size(), 1, "one heap in the room")
+	var heap: WarmSpot = coals[0] as WarmSpot
+	var health: HealthComponent = player().call("get_health")
+	health.current_health = 1
+	player().global_position = heap.global_position + Vector2(0, 14)
+	await wait(WarmSpot.TIME + 0.4)
+	check_eq(health.current_health, 1 + heap.heal, "warmed")
+	check(heap.spent, "used up")
+	check_eq((main.find_child("HUD", true, false) as Control).get("current_health"), 1 + heap.heal, "the HUD shows it")
+	boss.call(&"_on_phase")
+	check(not heap.spent, "a new phase, new warmth")

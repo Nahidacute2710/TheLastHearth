@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scenes/dungeon/world/mini_boss_spawn.gd" id="4_mini_boss_spawn"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/minibosses/ash_alpha.tscn" id="5_ash_alpha"]
 [ext_resource type="Resource" path="res://data/items/ash_wolf_meat.tres" id="6_ash_wolf_meat"]
+[ext_resource type="Script" path="res://scenes/dungeon/world/warm_spot.gd" id="7_warm_spot"]
 
 [node name="ForestRoom_R1-10" type="Node2D"]
 script = ExtResource("1_mine_room")
@@ -40,3 +41,8 @@ grants = PackedStringArray("key_ash_bark", "skill:orbit_lantern")
 notes = PackedStringArray("ITEM_KEY_ASH_BARK", "SKILL_ORBIT_LANTERN")
 items = [ExtResource("6_ash_wolf_meat")]
 counts = PackedInt32Array(2)
+
+[node name="Warmth1" type="Node2D" parent="Entities"]
+position = Vector2(104, 252)
+script = ExtResource("7_warm_spot")
+look = &"coals"

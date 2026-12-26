@@ -282,7 +282,7 @@ F3 = {
     "V3-14": room((2, 3), "Bàn chép dài", FIGHT, ARENA, "parquet", ("ink_desk", 5, 4, 10, 3), [],
         "Bàn chép tên của cả thành. Kẻ Chép Tên nhìn Maren đánh rồi viết lại đúng thứ cô vừa làm.",
         mats=[("carpet", "rect", 10, 7, 29, 16)], props=[miniboss("name_scribe", "miniboss_t2_12", "MINIBOSS_NAME_SCRIBE", ["key_temple", "doc_scribe_last_page", "awakening_2"],
-            ["ITEM_KEY_TEMPLE", "DOC_SCRIBE_LAST_PAGE", "ITEM_AWAKENING"], **items(("ember", 6)))], lights=[(10, 8, SOUL, 120), (20, 12, WARM, 170), (32, 8, WARM, 110)], decor=[("papers", 13, 15), ("papers", 28, 9), ("banners", 31, 4)]),
+            ["ITEM_KEY_TEMPLE", "DOC_SCRIBE_LAST_PAGE", "ITEM_AWAKENING"], **items(("ember", 6))), ("warmth", (32, 9), {})], lights=[(10, 8, SOUL, 120), (20, 12, WARM, 170), (32, 8, WARM, 110)], decor=[("papers", 13, 15), ("papers", 28, 9), ("banners", 31, 4)]),
     "V3-15": room((3, 3), "Cửa sắt xuống kho", STORY, SMALL, "flag", ("iron_door", 21, 5, 7, 3), [("X", 14, 13)],
         "Cầu thang xoắn xuống lòng đất. Trên cửa: Tên đã vào thì không ra.",
         props=[stairs(24, 11, 4, True)], lights=[(24, 9, SOUL, 130), (12, 8, WARM, 80)], decor=[("papers", 18, 14)]),

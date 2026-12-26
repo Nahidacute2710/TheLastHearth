@@ -113,7 +113,7 @@ F1 = {
     "R1-10": room((1, 2), "Đỉnh Tru", FIGHT, ARENA, "ash", ("howl_rock", 15, 3, 10, 3), [("L", 6, 7)],
         "Sàn trống dưới mỏm đá nơi Sói Đầu Đàn tru. Bốn góc rừng thưa là chỗ bầy của nó chạy ra.", rough=1,
         mats=[("char", "ell", 19.5, 12, 12, 5)], props=[miniboss("ash_alpha", "miniboss_r1_10", "MINIBOSS_ASH_ALPHA", ["key_ash_bark", "skill:orbit_lantern"],
-            ["ITEM_KEY_ASH_BARK", "SKILL_ORBIT_LANTERN"], **items(("meat", 2)))], lights=[(20, 6, MOON, 150), (6, 15, EMBER, 80), (34, 14, EMBER, 80)], decor=[("bones", 9, 16), ("bones", 31, 6)]),
+            ["ITEM_KEY_ASH_BARK", "SKILL_ORBIT_LANTERN"], **items(("meat", 2))), ("warmth", (6, 15), {"look": "coals"})], lights=[(20, 6, MOON, 150), (6, 15, EMBER, 80), (34, 14, EMBER, 80)], decor=[("bones", 9, 16), ("bones", 31, 6)]),
     "R1-11": room((0, 2), "Tuần của Runa", FIGHT, ROAD, "char", ("watch_tower", 24, 2, 5, 5), [("B", 24, 11), ("w", 15, 13), ("Y", 7, 7), ("L", 14, 5), ("K", 29, 14)],
         "Chòi canh cháy dở. Runa vẫn đi tuần đúng lối mòn dưới chân chòi, thổi còi gọi sói như ngày trước gọi chó.",
         mats=[("path", "rect", 0, 9, 39, 13)], solid=[("fence", 8, 16, 4, 1), ("stump", 31, 15, 2, 2)], traps=[(TREE, 20, 15, DEAD)],
