@@ -65,6 +65,16 @@ static func boss_room_ready(level: VaelRuins, runs: int) -> bool:
 			and GameState.world.has(&"key_temple")
 
 
+## The way behind the Celebrant is open: a player looks where it leads before going home.
+static func wall_goal(bot: Node, level: VaelRuins) -> Dictionary:
+	if level.floor_number != 5 or not GameState.world.has(GameState.CELEBRANT_FLAG) or GameState.world.has(&"seen_warm_wall"):
+		return {}
+	for node: Node in level.find_children("*", "WallReading", true, false):
+		if (node as WallReading).look == WallReading.Look.HEARTH_WALL:
+			return bot.call(&"_use_goal_at", node, (node as WallReading).interactable)
+	return {}
+
+
 ## True while `target` is stone or a wall of iron from here and the bot has dealt with it this frame.
 static func handle(bot: Node, level: Node, player: Player, target: Node2D, delta: float) -> bool:
 	var input: RefCounted = bot.get(&"input")

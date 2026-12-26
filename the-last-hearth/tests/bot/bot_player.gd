@@ -1321,6 +1321,10 @@ func _choose_goal(level: Node, player: Player, boss_room: int) -> Dictionary:
 	if boss_ready and boss_room >= 0:
 		var arena_rect: Rect2 = rooms[boss_room]["rect"]
 		return {"kind": &"walk", "at": (level as Node2D).to_global(arena_rect.get_center())}
+	if level is VaelRuins:
+		var wall: Dictionary = _ruins.call(&"wall_goal", self, level)
+		if not wall.is_empty():
+			return wall
 	if _mine_time > float(_style["mine_time"]):
 		return exit_goal
 	var use_goal: Dictionary = _forest_use_goal(level, player, boss_room)

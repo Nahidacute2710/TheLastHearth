@@ -68,6 +68,19 @@ func _add_ambient() -> void:
 	add_child(room_art)
 
 
+## D4: he does not come back while the road behind him is still unseen: whoever went home to rest after
+## the fight walks straight to the warm wall. Afterwards he is a rematch like the other bosses.
+func _after_build(seed_value: int) -> void:
+	if GameState.world.has(GameState.CELEBRANT_FLAG) and not GameState.world.has(CellarCrack.SEEN_WALL):
+		for child: Node in _entities.get_children():
+			if child is HollowCelebrant:
+				_entities.remove_child(child)
+				child.free()
+	if not is_instance_valid(boss):
+		boss = null
+	super._after_build(seed_value)
+
+
 func _place_spawns() -> void:
 	super._place_spawns()
 	_place_screen_spawns(ROAD_SPOT)

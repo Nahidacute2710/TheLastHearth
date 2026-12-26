@@ -449,3 +449,24 @@ func test_an_old_save_keeps_its_way_in() -> void:
 	check(captain != null and captain.get_health().max_health < captain.data.max_health, "the Captain is a rematch, not a first meeting")
 	ruins = await _enter(3)
 	check(ruins.floor_number == 3 and not player().call("is_dead"), "and the Hall can be walked into")
+
+
+## D4: whoever goes home right after the Celebrant does not have to beat him again to see the wall.
+func test_the_celebrant_stays_away_until_the_warm_wall_was_read() -> void:
+	var ruins: VaelRuins = await _enter(5, false)
+	check(ruins.boss is HollowCelebrant, "he waits in his circle")
+	_state().call("record_celebrant_kill")
+	router().call("go_to", &"tavern")
+	await wait(0.8)
+	ruins = await _enter(5, false)
+	check(ruins.boss == null and tree.root.find_children("*", "HollowCelebrant", true, false).is_empty(), "the circle is empty")
+	check((_gate(ruins, &"V5-13", &"V5-14") as FloorGate).is_open(), "the road is open")
+	player().global_position = ruins.get_room_rect_global(ruins.room_index_of(&"V5-13")).get_center()
+	player().call("reset_physics_interpolation")
+	await wait(0.5)
+	check(not (main.find_child("BossBar", true, false) as Control).visible, "no boss bar")
+	_world().set_flag(&"seen_warm_wall")
+	router().call("go_to", &"tavern")
+	await wait(0.8)
+	ruins = await _enter(5, false)
+	check(ruins.boss is HollowCelebrant, "afterwards he can be fought again")
