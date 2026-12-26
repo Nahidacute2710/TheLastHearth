@@ -39,6 +39,10 @@ func keep(player: Player, delta: float) -> void:
 	time += delta
 	if _release_at >= 0.0 and time >= _release_at:
 		release()
+	# The foe died while she gathered: nobody asks think() any more, so let go here.
+	if _blow_at >= 0.0 and time >= _blow_at + 0.1:
+		_input.call(&"release", &"attack")
+		_blow_at = -1.0
 	var weapon: WeaponData = GameState.get_active_weapon()
 	var special: WeaponSpecial = player.get_attack().get_special()
 	if weapon == null or special == null:

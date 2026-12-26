@@ -164,7 +164,7 @@ func _spawn_variant(kind: String, index: int) -> bool:
 	if not VARIANT_SCENES.has(kind) or index < 0:
 		return false
 	var node: Node2D = (load(VARIANT_SCENES[kind]) as PackedScene).instantiate() as Node2D
-	node.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(24, 0)
+	node.position = free_spot(rooms[index]["rect"] as Rect2, Vector2(24, 0)) + Vector2(24, 0)
 	node.set_meta(&"room_index", index)
 	_entities.add_child(node)
 	return true

@@ -11,6 +11,8 @@ extends Level
 ## Sub-classes give the seed (_take_seed), choose resource spots (_choose_resources) and may add
 ## navigation obstacles (_nav_obstacles) and extra set-up (_after_build).
 
+## Room kept between a placed thing and the edge of a pit (px).
+const PIT_MARGIN: float = 14.0
 const TILE_SIZE: int = 16
 const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
 const WALL_ATLAS: Vector2i = Vector2i(1, 0)
@@ -346,8 +348,9 @@ func _place_quest_items(seed_value: int) -> void:
 		_entities.add_child(pickup)
 
 
-## Centre of the floor cell nearest the centre of `rect` whose 3x3 block has no wall.
-func free_spot(rect: Rect2) -> Vector2:
+## Centre of the floor cell nearest the centre of `rect` whose 3x3 block has no wall and which, moved
+## by `shift`, lies in no pit or pond. The caller adds `shift` itself.
+func free_spot(rect: Rect2, shift: Vector2 = Vector2.ZERO) -> Vector2:
 	var first: Vector2i = Vector2i(rect.position / TILE_SIZE)
 	var size: Vector2i = Vector2i(rect.size / TILE_SIZE)
 	var centre: Vector2 = Vector2(size) * 0.5
@@ -362,10 +365,19 @@ func free_spot(rect: Rect2) -> Vector2:
 					if _walls.get_cell_source_id(cell + Vector2i(dx, dy)) != -1:
 						free = false
 			var distance: float = Vector2(x, y).distance_squared_to(centre)
-			if free and distance < best_distance:
+			if free and distance < best_distance and not _over_pit((Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE + shift):
 				best = cell
 				best_distance = distance
 	return (Vector2(best) + Vector2(0.5, 0.5)) * TILE_SIZE
+
+
+## True in a pit or pond, or so near its edge that a body would hang over it.
+func _over_pit(at: Vector2) -> bool:
+	for child: Node in _entities.get_children():
+		var pit: RoomPit = child as RoomPit
+		if pit != null and Rect2(pit.position - pit.size * 0.5, pit.size).grow(PIT_MARGIN).has_point(at):
+			return true
+	return false
 
 
 ## The quest item pickups lying in this level (tests, debug).

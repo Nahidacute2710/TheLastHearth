@@ -152,7 +152,7 @@ func _spawn_variant(kind: String, index: int) -> bool:
 	if scene == null or index < 0:
 		return false
 	var node: Node2D = scene.instantiate() as Node2D
-	node.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(24, 0)
+	node.position = free_spot(rooms[index]["rect"] as Rect2, Vector2(24, 0)) + Vector2(24, 0)
 	node.set_meta(&"room_index", index)
 	if node is OreVein:
 		(node as OreVein).room = StringName("%d_variant" % index)
@@ -172,7 +172,7 @@ func _place_quest_items(_seed_value: int) -> void:
 		var pickup: Pickup = PICKUP_SCENE.instantiate() as Pickup
 		pickup.item = quest.item
 		pickup.count = 1
-		pickup.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(-32, 16)
+		pickup.position = free_spot(rooms[index]["rect"] as Rect2, Vector2(-32, 16)) + Vector2(-32, 16)
 		pickup.set_meta(&"room_index", index)
 		pickup.set_meta(&"quest_id", quest.id)
 		_entities.add_child(pickup)

@@ -84,5 +84,5 @@ Bắt đầu 2026-12-26 08:57 (giờ VN) từ `621d03c`. Bản vẽ: `docs/redes
 | A2 | Luật gục 3 lần, quán đông, bếp còn ấm ở Tàn Tích | ✅ 9b41c50 |
 | B, C | Tầng Hầm 16 phòng, bản tro, Hồi Âm, Hơi Thở | ✅ a04fcc8, 9800f9e, 4360e3a |
 | D | 6 cảnh kết, quán sau kết, bảng manh mối "Y." | ✅ abfdadb, 4360e3a |
-| E | Bot trọn game, save ở mọi mốc, demo không lộ | @@E@@ |
-| Cuối | Trọn bộ test, bot, báo cáo, ba bản exe | @@F@@ |
+| E | Bot trọn game, save ở mọi mốc, demo không lộ | ✅ Bot từ Chơi mới tới quán sau kết: 6/6 ván (197–336 phút), không phím cheat, thoát giữa cảnh kết rồi chơi tiếp được; demo 12/12; Tàn Tích 12/12. Sửa theo bot: than ấm trước mini-boss, BUG-028, BUG-029, Chủ Lễ chỉ xuất hiện sau khi đọc bức tường. Số liệu: `BOT_REPORT_STORY.md`, `BOT_REPORT_DEMO.md`, `BOT_REPORT_RUINS.md` |
+| Cuối | Trọn bộ test, bot, báo cáo, ba bản exe | ✅ Trọn bộ test trên bản cuối, bot nhanh, bot phòng thử nghiệm; báo cáo `2026-12-26_d4-tang-ham.md`; ba bản: demo, full_debug, full (không cheat) |

@@ -122,12 +122,12 @@ func _spawn_variant(kind: String, index: int) -> bool:
 	match kind:
 		"bats":
 			var flock: Node2D = BAT_FLOCK_SCENE.instantiate() as Node2D
-			flock.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(0, -32)
+			flock.position = free_spot(rooms[index]["rect"] as Rect2, Vector2(0, -32)) + Vector2(0, -32)
 			flock.set_meta(&"room_index", index)
 			_entities.add_child(flock)
 		"vein":
 			var vein: OreVein = VEIN_SCENE.instantiate() as OreVein
-			vein.position = free_spot(rooms[index]["rect"] as Rect2) + Vector2(24, 0)
+			vein.position = free_spot(rooms[index]["rect"] as Rect2, Vector2(24, 0)) + Vector2(24, 0)
 			vein.room = StringName("%d_variant" % index)
 			vein.set_meta(&"room_index", index)
 			vein.set_meta(&"spawn_key", "%d:%s:VariantVein" % [floor_number, get_room_id(index)])
