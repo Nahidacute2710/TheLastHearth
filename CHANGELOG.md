@@ -2,6 +2,19 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D4: Tầng Hầm và kết cục (2026-12-26)
+
+Game chơi được trọn vẹn từ Chơi mới tới hết. Save cũ mở được.
+- Tầng Hầm dưới quán: 2 tầng, 16 phòng; bản tro của khách quen, Hồi Âm của người đã cứu, Đốm Xám.
+- Trận cuối Hơi Thở 3 pha: chiêu của trùm cũ, những cái tên bị ăn, và chia lửa.
+- Sáu cảnh kết, danh sách người làm game, chơi tiếp sau kết với Ysolde trong quán.
+- Gục 3 lần liên tiếp ở một phòng thì có người trong quán kể cách họ từng qua và cho mượn một sợi dây cứu.
+- Người đã cứu ngồi bàn, đứng quanh lửa, dựa quầy, đổi chỗ theo buổi.
+- Phòng 2-09 có lối an toàn đọc được bằng mắt. Vài trận dài ở Tàn Tích có bếp còn ấm để hồi máu.
+- Sửa cốt truyện: bốn chỗ lệch về "Y." giữa các khu.
+- Sửa: cây đổ mọc xuyên qua Lão Gạc Tro (BUG-027).
+- Bản xuất mới `windows_full`: đầy đủ, không phím debug.
+
 ## [Chưa phát hành] — D3: Tàn Tích Vael 5 tầng (2026-12-25)
 
 - Chế độ xem bot chơi trong bản full debug: chọn kiểu bot, khu hoặc boss, vũ khí; tạm dừng, tốc độ 0,5× tới 4×, dòng chữ cho biết bot đang định làm gì. Dùng save riêng.

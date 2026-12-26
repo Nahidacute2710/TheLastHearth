@@ -322,6 +322,13 @@ Theo luật 10.12, thêm: mọi thứ do người xây, không có đá thô hay
 
 Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_light`).
 
+### 10.14 Tầng Hầm và cảnh kết (Lô D4)
+
+- **Tầng 1:** đồ của quán, cùng dáng nhưng cũ hơn một đời; ấm ở chậu lửa, xanh xám ở góc. **Tầng 2:** nền tro mịn, ba khu cũ chỉ lộ qua kẽ nứt trong tường, mỗi khe một màu của khu đó.
+- **Bản tro:** đúng dáng khách quen, bạc màu, mép người bong tro; không có mắt sáng của Kẻ Rỗng.
+- **Hơi Thở** không có mặt. Thân xám tro tối hơn nền, chỗ sáng duy nhất là ngực, nơi hiện hình trùm nó đang nhớ. Chiêu mượn giữ nguyên hình báo cũ.
+- **Cảnh kết:** khung hình tĩnh, ít lời, một nguồn sáng ấm mỗi cảnh; người chỉ cử động nhỏ. Sau kết trời quán có dải hồng nhạt, tro rơi thưa.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -341,3 +348,4 @@ Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_
 | 2026-12-25 | — | Mục 10.12 phòng Mỏ làm chuẩn mẫu (Lô D1) |
 | 2026-12-25 | — | Rừng (D2.1): nền sáng hơn, sương mỏng không giấu quái, viền sáng cho quái, ánh trăng chỉ còn là điểm nhấn; Lão Gạc có hoạt ảnh `bow` quỳ nghiêng |
 | 2026-12-25 | — | Mục 10.13: năm tầng Tàn Tích (Lô D3) |
+| 2026-12-26 | — | Mục 10.14: Tầng Hầm và cảnh kết (Lô D4) |

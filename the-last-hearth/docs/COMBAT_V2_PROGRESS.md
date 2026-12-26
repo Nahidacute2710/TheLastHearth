@@ -73,3 +73,16 @@ Bắt đầu 2026-12-25 18:38 (giờ VN) từ `34f5438`. Bản vẽ: `docs/redes
 | Cuối | Trọn bộ test (854), bot, báo cáo, exe | ✅ báo cáo `2026-12-25_d3-tan-tich.md` |
 
 Bot chơi trọn Tàn Tích từ lúc mở khu (`BOT_REPORT_RUINS.md`): giỏi 4/4 hạ Chủ Lễ ở phút 35–38, thường 4/4 ở phút 36–50, kém 0/4 trong 90 phút (cả 4 ván qua Đội Trưởng và Vợ Chồng Thợ Bánh, 3 ván qua Kẻ Chép Tên và Thủ Thư Mù).
+
+# Lô D4 — Sửa độ khó, Tầng Hầm và kết cục
+
+Bắt đầu 2026-12-26 08:57 (giờ VN) từ `621d03c`. Bản vẽ: `docs/redesign/CELLAR_ROOMS.md`.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| A1 | 2-09, BUG-027, nhịp ba mini-boss | ✅ 0a6b0dc |
+| A2 | Luật gục 3 lần, quán đông, bếp còn ấm ở Tàn Tích | ✅ 9b41c50 |
+| B, C | Tầng Hầm 16 phòng, bản tro, Hồi Âm, Hơi Thở | ✅ a04fcc8, 9800f9e, 4360e3a |
+| D | 6 cảnh kết, quán sau kết, bảng manh mối "Y." | ✅ abfdadb, 4360e3a |
+| E | Bot trọn game, save ở mọi mốc, demo không lộ | @@E@@ |
+| Cuối | Trọn bộ test, bot, báo cáo, ba bản exe | @@F@@ |

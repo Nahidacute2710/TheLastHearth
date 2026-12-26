@@ -365,6 +365,17 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **`TavernFolk`** đặt người đã về vào chỗ cố định và phát `TavernTalk` (`data/story/tavern_talks.tres`); đoạn nào cần đủ người hoặc cờ thì mới được chọn.
 - **Xem bot** (`tests/bot/watch/`): chỉ đóng vào `windows_full_debug`. `SaveManager` và cài đặt trỏ sang `user://bot_watch/` trong lúc xem; `tests/test_bot_watch.gd` kiểm tra save người chơi không đổi một byte.
 
+## 6.25 Tầng Hầm, cảnh kết, lưu giữa cảnh (Lô D4, 2026-12-26)
+
+- **`HearthCellar`** (`scenes/dungeon/hearth_cellar.gd`, level `cellar`) dùng chung `FixedDungeon`. Phòng chỉ sửa ở `tools/cellar/rooms.py`, rồi chạy `gen_cellar_floors.py` và `pixel_art/paint_cellar_rooms.py`. Như TECH-014: script nằm trong phòng không được gọi tên lớp của khu.
+- **`Ending`** (`scripts/world/ending.gd`) giữ bước của đoạn kết trong cờ thế giới (`ending_step`, `ending_done`), nên không đổi định dạng save và `save_version`.
+- **`EndingStage`** (`scenes/ui/ending/`) là sân khấu trong `Main`, nghe `EventBus.ending_requested`. Mỗi cảnh là một coroutine trong `ending_scenes.gd`. `_run` tăng mỗi khi cảnh bị bỏ; coroutine cũ dừng ở tín hiệu không bao giờ phát, nên không chạm vào hình đã giải phóng. `_view` làm vậy với cú lia máy.
+- **`TheBreath`** kế thừa `BossEnemy`; số liệu ở `BreathData`. Bóng của trùm cũ là `BreathFigure`; vòng gọi tên là `NameCall` (nhóm `name_calls`).
+- **`WarmSpot.renew_all()`** do boss gọi khi đổi pha.
+- **`RoadAdvice`** (`scripts/world/road_advice.gd`): thuần dữ liệu trong cờ thế giới (`falls:<phòng>`, `lifeline:<phòng>`).
+- **Bot:** `tests/bot/bot_story.gd` là chuỗi chặng của cả game; `trial=story` (Chơi mới tới quán sau kết), `trial=cellar`, `preset=story` ghi `BOT_REPORT_STORY.md`.
+- **Test giữ cho trọn game:** `test_save_milestones` (9 mốc lưu rồi Chơi tiếp), `test_story_ending` (thoát giữa từng cảnh), `test_demo_leaks` (không panel nào nói tên thứ ở sau demo), `test_cellar_light`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -571,3 +582,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-25 | — | Mục 6.21 chiến đấu v2 và phòng Mỏ v2; lớp va chạm 7 (Lô D1) |
 | 2026-12-25 | — | Mục 6.23: cảnh kết trận, ánh sáng rừng, chất vũ khí (Lô D2.1) |
 | 2026-12-25 | — | Mục 6.24: Tàn Tích 5 tầng, `TavernFolk`, xem bot (Lô D3) |
+| 2026-12-26 | — | Mục 6.25: Tầng Hầm, cảnh kết, `RoadAdvice`, bot trọn game (Lô D4) |

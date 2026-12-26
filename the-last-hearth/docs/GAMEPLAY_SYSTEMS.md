@@ -339,6 +339,21 @@ Từng phòng: `redesign/RUINS_ROOMS.md`. Mục này thắng 5.20 ở chỗ khá
 - **Người trong quán nói chuyện với nhau** (`TavernFolk`, 21 đoạn): người của 3 khu gặp nhau, mỗi đoạn vài câu, không chặn người chơi.
 - **Cửa hầm:** vết nứt thức dậy sau Chủ Lễ, thành hình cánh cửa sau khi thấy vách ấm. Chưa mở; thiết kế ở `redesign/CELLAR_DESIGN.md`.
 
+### 5.25 Tầng Hầm, Hơi Thở và cái kết (Lô D4, 🧪 2026-12-26)
+
+Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/CELLAR_DESIGN.md`. Sự thật và bảng manh mối "Y.": `STORY_BIBLE.md` mục 6.
+
+- **Mở cửa hầm:** đã chạm vách ấm ở V5-14 và lửa cấp 8. Không có trong bản demo.
+- **Tầng 1, nhà mình (8 phòng):** đồ quen, vạch đo chiều cao, bản tro của bốn khách quen. Bản tro không đánh trước và không giữ cửa; đưa đúng món họ thích hoặc làm Nứt rồi Thắp Lại đều được. Mỗi người kể một ngọn đèn, ghép lại là thứ tự thắp bốn đèn.
+- **Tầng 2, Đường Than Gốc (8 phòng):** ba khu cũ lộ qua kẽ nứt, tối dần tới H2-06, sáng lại ở bàn ăn cho hai người (H2-07).
+- **Đốm Xám** uống ánh sáng: dụ nó lao vào chậu lửa nguội thì lửa cháy lại.
+- **Hồi Âm:** cứ 3 người đã cứu thì được nghe quán vọng xuống một lần mỗi tầng (đầy máu và Hơi Ấm). Không cứu ai vẫn đi hết được.
+- **Hơi Thở (H2-08):** pha 1 mượn chiêu của Quản Đốc, Lão Gạc, Chủ Lễ bằng đúng hình báo cũ; hình ở ngực cho biết nó đang nhớ ai. Pha 2 ăn tên kỹ năng, vũ khí, món; đứng vào vòng gọi thì tên về, nó mất máu, Maren hồi máu. Pha 3 không đánh: chia lửa thành từng mẩu, mỗi mẩu bay về một nơi đã đi qua. Gục thì tỉnh ở bàn ăn, thoại không lặp lại.
+- **Kết:** 6 cảnh (gặp, ăn súp, lên cầu thang, những sáng sau đó, sáng cuối, danh sách người làm game). Giữ E để qua một cảnh, chạm E để lật trang; cảnh nào cũng được lưu.
+- **Sau kết:** chơi tiếp được, tro thưa, trời có màu, Ysolde ngồi cạnh lửa.
+- **Gục 3 lần liên tiếp ở một phòng** (toàn game, `RoadAdvice`): sáng sau có người trong quán kể lại chuyện của họ ở phòng đó và cho mượn một sợi dây cứu cho chuyến kế: ở đúng phòng đó, lần gục đầu tiên dây giữ Maren lại với 4 máu.
+- **Bếp còn ấm** (`WarmSpot`): đứng 1 giây hồi 2 máu, mỗi pha một lần, chỉ ở vài trận dài.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -383,3 +398,4 @@ Từng phòng: `redesign/RUINS_ROOMS.md`. Mục này thắng 5.20 ở chỗ khá
 | 2026-12-25 | — | Mục 5.21 chiến đấu v2 và khu Mỏ v2 (Lô D1); thống nhất tên mini-boss |
 | 2026-12-25 | — | Mục 5.23: Lô D2.1 |
 | 2026-12-25 | — | Mục 5.24: Tàn Tích 5 tầng, quán đông người (Lô D3) |
+| 2026-12-26 | — | Mục 5.25: Tầng Hầm, Hơi Thở, cái kết, luật gục 3 lần (Lô D4) |
