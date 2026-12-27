@@ -197,9 +197,28 @@ func _build_details() -> void:
 		_awaken_button.pressed.connect(awaken.bind(skill.id))
 		_add_label(tr(awaken_key(skill.id)), DIM_TEXT)
 	var buttons: Array[Button] = _detail_buttons()
+	_link_focus()
 	if focus >= 0 and not buttons.is_empty():
 		var target: Button = buttons[mini(focus, buttons.size() - 1)]
 		(target if not target.disabled else _close_button).grab_focus()
+
+
+## D6: the d-pad's way through the right side. Left to itself Godot looks for the nearest button and
+## jumps past the ones in the slot row.
+func _link_focus() -> void:
+	var usable: Array[Button] = _detail_buttons().filter(func(button: Button) -> bool: return not button.disabled)
+	for id: StringName in _buttons:
+		_buttons[id].focus_neighbor_right = _buttons[id].get_path_to(usable[0]) if not usable.is_empty() else ^""
+	for i: int in usable.size():
+		var button: Button = usable[i]
+		button.focus_neighbor_left = button.get_path_to(_buttons[_shown])
+		button.focus_neighbor_top = button.get_path_to(usable[maxi(i - 1, 0)])
+		button.focus_neighbor_bottom = button.get_path_to(usable[i + 1] if i + 1 < usable.size() else _close_button)
+		if _slot_buttons.has(button):
+			if i > 0:
+				button.focus_neighbor_left = button.get_path_to(usable[i - 1])
+			if i + 1 < usable.size():
+				button.focus_neighbor_right = button.get_path_to(usable[i + 1])
 
 
 func _add_slot_row(skill: SkillData) -> void:

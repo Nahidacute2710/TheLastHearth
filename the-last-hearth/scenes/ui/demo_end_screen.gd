@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"pause") and not event.is_echo():
+	if visible and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")) and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		close()
 

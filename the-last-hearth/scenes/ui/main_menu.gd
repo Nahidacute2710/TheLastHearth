@@ -46,6 +46,12 @@ func _ready() -> void:
 	_confirm_no.pressed.connect(_close_confirm)
 
 
+func _input(event: InputEvent) -> void:
+	if _confirm.is_visible_in_tree() and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_on_choice_cancelled()
+
+
 ## Re-checks the save (a bad file is moved to .bak here) and shows the menu.
 func open() -> void:
 	var has_valid_save: bool = SaveManager.check_save()
