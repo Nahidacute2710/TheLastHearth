@@ -232,6 +232,12 @@ func _ui_step(delta: float) -> bool:
 	if settings.visible:
 		_click(_find(&"BackButton") as Button)
 		return true
+	var achievements: Control = _ui(&"AchievementsPanel")
+	if achievements.visible:
+		input.release_all()
+		input.tap(&"ui_cancel")
+		_wait = float(_style["ui_delay"])
+		return true
 	var pause: Control = _ui(&"PauseMenu")
 	if pause.visible:
 		_click(_find(&"ResumeButton") as Button)
@@ -1665,11 +1671,33 @@ func _steer(player: Node2D, to: Vector2, delta: float) -> void:
 		var toward_what: String = "%s %s %s" % [_goal.get("kind", ""), (after as Node).name if is_instance_valid(after) else "", to]
 		logged.emit(&"unstick", {"at": player.global_position, "goal": toward_what})
 		if _unstick_again == LOST_AFTER:  # walks off and comes back to the same corner: something is out of reach
-			logged.emit(&"problem", {"kind": "lost_player", "at": player.global_position, "goal": toward_what})
+			logged.emit(&"problem", {"kind": "lost_player", "at": player.global_position, "goal": toward_what, "why": _what_holds(player)})
 			if is_instance_valid(after):
 				(after as Node).set_meta(&"bot_gave_up", true)
 		return
 	input.move(to - player.global_position)
+
+
+
+
+## What could be keeping Maren in place (goes into the lost_player report).
+func _what_holds(player: Node2D) -> String:
+	var skills: Node = player.get_node("%Skills")
+	var keys: Array[StringName] = []
+	for action: StringName in CHAOS_ACTIONS:
+		if Input.is_action_pressed(action):
+			keys.append(action)
+	if not player.can_process():
+		var off: PackedStringArray = ["paused %s" % get_tree().paused]
+		var node: Node = player
+		while node != null:
+			if node.process_mode != Node.PROCESS_MODE_INHERIT:
+				off.append("%s %d" % [node.name, node.process_mode])
+			node = node.get_parent()
+		var open: Array = main.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return (c as Control).visible and c.get_parent() is CanvasLayer)
+		return "stopped: %s, open %s" % [", ".join(off), open.map(func(c: Node) -> String: return String(c.name))]
+	return "can %s, state %s, physics %s, input %s, speed %s, keys %s, busy %s" % [player.can_process(), player.get(&"state"), player.is_physics_processing(), player.is_processing_unhandled_input(),
+		player.get(&"velocity"), keys, skills.call(&"is_busy") if skills != null and skills.has_method(&"is_busy") else "?"]
 
 
 # --- chaos -------------------------------------------------------------------------------------
