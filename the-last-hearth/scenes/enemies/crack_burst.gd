@@ -64,6 +64,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS, Color(MoveTelegraph.RED, 0.12))
 	draw_circle(Vector2.ZERO, maxf(RADIUS * t, 1.0), Color(MoveTelegraph.RED, 0.22))
 	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 40, Color(MoveTelegraph.RED, 0.9), 1.0)
+	WarningPattern.circle(self, Vector2.ZERO, RADIUS)
 	# Flakes of ash drawn in to him, then out.
 	for i: int in 16:
 		var angle: float = TAU * i / 16.0 + _time * 1.5

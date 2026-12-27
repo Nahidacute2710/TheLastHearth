@@ -77,6 +77,7 @@ func _draw() -> void:
 		if spreading:
 			draw_circle(centre, maxf(circle.z * progress, 1.0), SPREAD_COLOR)
 		draw_arc(centre, circle.z, 0.0, TAU, 40, LINE_COLOR, 1.0)
+		WarningPattern.circle(self, centre, circle.z)
 	if _sector.size() == 5:
 		var centre: Vector2 = Vector2(_sector[0], _sector[1])
 		var points: PackedVector2Array = [centre]
@@ -88,5 +89,6 @@ func _draw() -> void:
 			for i: int in SECTOR_SEGMENTS + 1:
 				core.append(centre + Vector2.from_angle(lerpf(_sector[3], _sector[4], float(i) / SECTOR_SEGMENTS)) * _sector[2] * progress)
 			draw_colored_polygon(core, SPREAD_COLOR)
+		WarningPattern.polygon(self, points)
 		points.append(centre)
 		draw_polyline(points, LINE_COLOR, 1.0)

@@ -71,3 +71,90 @@ func _settings() -> void:
 	_menu_node().emit_signal(&"settings_requested")
 	await _wait(0.2)
 	await _keep("settings")
+
+
+func _achievements() -> void:
+	_menu_node().emit_signal(&"achievements_requested")
+	await _wait(0.2)
+	await _keep("achievements")
+	(_main.find_child("AchievementsPanel", true, false) as Control).call(&"close")
+
+
+## A finished D5 game in the tavern, HUD and every panel.
+func _panels() -> void:
+	await _continue("d5_finished")
+	await _keep("hud_tavern")
+	var level: Node = _level()
+	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	for pair: PackedStringArray in [["CookingStation", "CookPanel"], ["WeaponRack", "WeaponPanel"], ["Forge", "ForgePanel"], ["HearthFlame", "HearthPanel"],
+			["MapBoard", "MapPanel"], ["InnLedger", "InnPanel"], ["HiringBoard", "StaffPanel"], ["MemoryBook", "MemoryBookPanel"], ["NameWall", "NameWallPanel"]]:
+		(level.find_child(pair[0], true, false).find_child("Interactable", true, false) as Node).emit_signal(&"interacted", player)
+		await _panel_shot(pair[1])
+	var bus: Node = root.get_node("EventBus")
+	bus.emit_signal(&"cellar_panel_requested")
+	await _panel_shot("CellarPanel")
+	bus.emit_signal(&"skill_altar_requested")
+	await _panel_shot("SkillAltarPanel")
+	bus.emit_signal(&"blessing_altar_requested", "x", root.get_node("GameState").get(&"blessings").call(&"draw", RandomNumberGenerator.new()))
+	await _panel_shot("BlessingPanel")
+	(_main.find_child("InventoryPanel", true, false) as Node).call(&"open")
+	await _panel_shot("InventoryPanel")
+	(_main.find_child("PauseMenu", true, false) as Node).call(&"open")
+	await _panel_shot("PauseMenu")
+	(_main.find_child("DemoEndScreen", true, false) as Node).call(&"open")
+	await _panel_shot("DemoEndScreen")
+
+
+func _panel_shot(panel_name: String) -> void:
+	await _wait(0.15)
+	await _keep(panel_name)
+	(_main.find_child(panel_name, true, false) as Node).call(&"close")
+	await _wait(0.05)
+
+
+func _level() -> Node:
+	return root.get_node("SceneRouter").call(&"get_current_level") as Node
+
+
+func _continue(fixture: String) -> void:
+	var saves: Node = root.get_node("SaveManager")
+	var file: FileAccess = FileAccess.open(String(saves.call(&"get_save_path")), FileAccess.WRITE)
+	file.store_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % fixture))
+	file.close()
+	_main.call(&"continue_game")
+	await _wait(1.2)
+	TranslationServer.set_locale(_args["lang"])
+
+
+## The danger zones with "Attack warnings: Clearer".
+func _warnings() -> void:
+	await _continue("d5_midgame")
+	root.get_node("SaveManager").call(&"set_clearer_warnings", true)
+	root.get_node("SceneRouter").call(&"go_to", &"test_room", &"entrance")
+	await _wait(1.0)
+	var level: Node = _level()
+	var player: Node2D = level.find_child("Player", true, false) as Node2D
+	player.call(&"set_god_mode", true)
+	var at: int = 0
+	for scene: String in ["hollow_miner", "minibosses/chain_overseer", "foreman/foreman"]:
+		var path: String = "res://scenes/enemies/%s.tscn" % scene
+		if not ResourceLoader.exists(path):
+			continue
+		var enemy: Node2D = (load(path) as PackedScene).instantiate() as Node2D
+		level.get_node("%Entities").add_child(enemy)
+		enemy.global_position = player.global_position + Vector2(-110 + at * 110, -60)
+		at += 1
+		enemy.call(&"set_target", player)
+	for i: int in 6:
+		await _wait(0.6)
+		await _keep("warnings_%d" % i)
+
+
+func _hud() -> void:
+	await _continue("d5_finished")
+	await _keep("hud_tavern")
+	(_main.find_child("PauseMenu", true, false) as Node).call(&"open")
+	await _panel_shot("PauseMenu")
+	root.get_node("SceneRouter").call(&"go_to", &"dungeon", &"entrance")
+	await _wait(1.5)
+	await _keep("hud_mine")

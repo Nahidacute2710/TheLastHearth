@@ -99,6 +99,7 @@ func _draw() -> void:
 		draw_rect(strip, Color(MoveTelegraph.RED, 0.13))
 		draw_rect(Rect2(0, -half_width * ratio, length, half_width * 2.0 * ratio), Color(MoveTelegraph.RED, 0.22))
 		draw_rect(strip, Color(MoveTelegraph.RED, 0.9), false, 1.0)
+		WarningPattern.rect(self, strip)
 		return
 	var fade: float = 1.0 - (_age - fuse) / LINGER
 	draw_rect(Rect2(0, -half_width * fade, length, half_width * 2.0 * fade), Color(1.0, 0.75, 0.6, 0.5 * fade))

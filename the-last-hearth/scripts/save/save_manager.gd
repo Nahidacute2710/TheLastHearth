@@ -111,6 +111,12 @@ func set_reduced_flashes(enabled: bool) -> void:
 	save_settings()
 
 
+func set_clearer_warnings(enabled: bool) -> void:
+	settings.clearer_warnings = enabled
+	settings.apply_flashes()
+	save_settings()
+
+
 func set_new_art(enabled: bool) -> void:
 	settings.new_art = enabled
 	settings.apply_art()

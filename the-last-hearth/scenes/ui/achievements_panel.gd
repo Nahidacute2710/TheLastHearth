@@ -17,13 +17,13 @@ var _back: Button = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
 	dim.color = Color(0.086, 0.078, 0.11, 0.85)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var frame: PanelContainer = PanelContainer.new()
 	frame.name = "Frame"
@@ -115,7 +115,7 @@ func _row(entry: AchievementData) -> Control:
 	row.add_child(icon)
 	var words: VBoxContainer = VBoxContainer.new()
 	words.add_theme_constant_override(&"separation", 0)
-	words.add_child(_label(tr(entry.name_key()) + ("  ✓" if done else ""), EARNED if done else NOT_YET))
+	words.add_child(_label(tr(entry.name_key()) + ("  ·  " + tr(&"ACH_DONE") if done else ""), EARNED if done else NOT_YET))
 	words.add_child(_label(tr(&"ACH_SECRET") if entry.secret and not done else tr(entry.text_key()), Color.WHITE if done else NOT_YET))
 	row.add_child(words)
 	return row

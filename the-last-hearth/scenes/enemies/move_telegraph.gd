@@ -13,6 +13,8 @@ var move: EnemyMove = null
 var aim: Vector2 = Vector2.RIGHT
 var progress: float = 0.0
 var _land_left: float = 0.0
+## Where the "!" of the clearer warnings stands (px over the feet).
+var _head: Vector2 = Vector2(0, -34)
 
 
 func _ready() -> void:
@@ -25,6 +27,9 @@ func _ready() -> void:
 func show_move(what: EnemyMove, direction: Vector2) -> void:
 	scale = unscaled(get_parent() as Node2D)
 	move = what
+	if WarningPattern.on():
+		var figure: Rect2 = FigureBounds.of(get_parent() as Node2D)
+		_head = to_local(Vector2(figure.get_center().x, figure.position.y - 3.0))
 	aim = direction
 	progress = 0.0
 	_land_left = 0.0
@@ -75,6 +80,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if move != null and _land_left <= 0.0:
+		WarningPattern.mark(self, _head)
 	if not is_showing():
 		return
 	var tone: Color = VIOLET if move.violet else RED
@@ -84,6 +91,12 @@ func _draw() -> void:
 	_fill(1.0, Color(tone, 0.14))
 	_fill(progress, Color(tone, 0.24))
 	_outline(Color(tone, 0.9))
+	if move.shape != EnemyMove.Shape.RING:
+		WarningPattern.polygon(self, _points(1.0), move.violet)
+	elif WarningPattern.on():
+		for i: int in 36:
+			var way: Vector2 = Vector2.from_angle(TAU * i / 36.0)
+			draw_line(way * move.spread, way.rotated(0.12) * move.size, WarningPattern.WHITE, 1.0)
 
 
 func _points(scale_by: float) -> PackedVector2Array:

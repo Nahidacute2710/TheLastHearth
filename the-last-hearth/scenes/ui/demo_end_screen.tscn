@@ -63,6 +63,13 @@ text = "DEMO_END_WISHLIST"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="CopyButton" type="Button" parent="Center/Frame/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "DEMO_END_COPY"
+
 [node name="KeepPlayingButton" type="Button" parent="Center/Frame/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)

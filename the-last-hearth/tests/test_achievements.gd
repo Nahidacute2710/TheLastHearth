@@ -101,7 +101,7 @@ func test_one_is_told_once_and_shown_in_the_pause_menu() -> void:
 	pause.open()
 	(pause.find_child("AchievementsButton", true, false) as Button).pressed.emit()
 	check(_panel().is_open() and not pause.visible, "the list opens over the pause menu")
-	check(_panel().get_text().contains("✓"), "ticked")
+	check(_panel().get_text().contains(tree.root.tr(&"ACH_DONE")), "marked as earned")
 	await tap(&"pause")
 	check(pause.visible and not _panel().is_open(), "Esc goes back to it")
 	check(tree.paused, "and the game still waits")

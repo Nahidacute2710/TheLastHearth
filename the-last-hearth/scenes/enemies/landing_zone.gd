@@ -50,3 +50,4 @@ func _draw() -> void:
 	if sure:
 		draw_circle(Vector2.ZERO, radius, Color(MoveTelegraph.RED, 0.12))
 		draw_circle(Vector2.ZERO, radius * ratio, Color(MoveTelegraph.RED, 0.24))
+		WarningPattern.circle(self, Vector2.ZERO, radius)

@@ -182,3 +182,22 @@ func test_demo_end_waits_for_the_fade_and_for_open_menus() -> void:
 	check(not _pause().call("is_open"), "the same Esc does not open the pause menu")
 	_state().call("start_new_game")
 	check(not _state().call("should_show_demo_end"), "new game: goal reset")
+
+
+## D6: the summary a playtester can paste: falls by room, difficulty, controls; nothing personal.
+func test_a_summary_of_the_game_can_be_copied() -> void:
+	await start_main()
+	TranslationServer.set_locale("en")
+	_state().set("play_time", 3000.0)
+	for room: StringName in [&"2-09", &"2-11", &"2-09"]:
+		RoadAdvice.fell(room, &"hollow_miner")
+	_saves().call("save_game")
+	_saves().call("load_game")
+	_screen().call("open")
+	(_screen().find_child("CopyButton", true, false) as Button).pressed.emit()
+	check_eq((_screen().find_child("CopyButton", true, false) as Button).text, "DEMO_END_COPIED", "the button says so")
+	var text: String = RunSummary.text()
+	for part: String in ["50:00", "3 (2-09 ×2, 2-11 ×1)", "Difficulty: Normal", "keyboard and mouse"]:
+		check(text.contains(part), "%s in: %s" % [part, text])
+	check(not text.contains("/") and not text.contains("\\"), "no path in it: %s" % text)
+	_screen().call("close")

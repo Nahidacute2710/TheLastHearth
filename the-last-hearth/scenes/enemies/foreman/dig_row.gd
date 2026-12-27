@@ -104,6 +104,7 @@ func _draw() -> void:
 	for y: float in lanes:
 		var start: float = _x
 		draw_rect(Rect2(minf(start, far), y - 9.0, absf(far - start), 18.0), Color(MoveTelegraph.RED, 0.16 * warn))
+		WarningPattern.rect(self, Rect2(minf(start, far), y - 9.0, absf(far - start), 18.0))
 		for k: int in 3:
 			var tip: float = start + way * (22.0 + k * 9.0 + fposmod(_age * 40.0, 9.0))
 			draw_line(Vector2(tip - way * 4.0, y - 4.0), Vector2(tip, y), Color(MoveTelegraph.RED, 0.8 * warn), 1.0)

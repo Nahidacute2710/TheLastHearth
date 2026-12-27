@@ -7,8 +7,8 @@ const MAX_LINES: int = 4
 ## Bottom edge of the messages (px from the bottom of the screen) and the gap over Maren's band.
 const BOTTOM_EDGE: float = 24.0
 const BAND_GAP: float = 4.0
-## D1: longer messages wrap at this width (px).
-const MAX_WIDTH: float = 440.0
+## D1: longer messages wrap at this width (px). D6: the skill keys on the left stay clear.
+const MAX_WIDTH: float = 296.0
 
 
 func _ready() -> void:
@@ -41,6 +41,8 @@ func show_message(message: String) -> void:
 	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.text = message
+	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	line.add_theme_stylebox_override(&"normal", _plate())
 	add_child(line)
 	if line.get_combined_minimum_size().x > MAX_WIDTH:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -49,6 +51,14 @@ func show_message(message: String) -> void:
 	tween.tween_interval(SHOW_TIME)
 	tween.tween_property(line, "modulate:a", 0.0, FADE_TIME)
 	tween.tween_callback(line.queue_free)
+
+
+## D6: the same dark plate as the corners of the HUD, with room for the words.
+static func _plate() -> StyleBoxFlat:
+	var plate: StyleBoxFlat = HudPlate.style().duplicate() as StyleBoxFlat
+	plate.content_margin_left = 6.0
+	plate.content_margin_right = 6.0
+	return plate
 
 
 func get_messages() -> PackedStringArray:

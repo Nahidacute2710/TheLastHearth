@@ -6,6 +6,7 @@ extends Control
 ## "Keep playing" or Esc closes it and the game goes on. Pauses the world while open.
 
 @onready var _summary: Label = %Summary
+@onready var _copy_button: Button = %CopyButton
 @onready var _keep_playing_button: Button = %KeepPlayingButton
 
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	_keep_playing_button.pressed.connect(close)
+	_copy_button.pressed.connect(_on_copy_pressed)
 
 
 func _process(_delta: float) -> void:
@@ -35,6 +37,7 @@ func _notification(what: int) -> void:
 
 func open() -> void:
 	GameState.set_flag(GameState.DEMO_END_FLAG)
+	_copy_button.text = "DEMO_END_COPY"
 	_refresh()
 	show()
 	get_tree().paused = true
@@ -55,6 +58,13 @@ func is_open() -> bool:
 
 func get_summary_text() -> String:
 	return _summary.text
+
+
+## D6: for a playtester to paste into a message. It goes to the clipboard and nowhere else.
+func _on_copy_pressed() -> void:
+	DisplayServer.clipboard_set(RunSummary.text())
+	_copy_button.text = "DEMO_END_COPIED"
+	EventBus.sfx_requested.emit(&"ui_click")
 
 
 func _refresh() -> void:

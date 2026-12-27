@@ -83,6 +83,7 @@ func _draw() -> void:
 		var lane: Rect2 = Rect2(arena.position.x, -HALF, arena.size.x, HALF * 2.0)
 		draw_rect(lane, Color(MoveTelegraph.VIOLET, 0.12 + 0.2 * warn))
 		draw_rect(lane, Color(MoveTelegraph.VIOLET, 0.85), false, 1.0)
+		WarningPattern.rect(self, lane, true)
 		var filled: float = arena.size.x * warn
 		draw_rect(Rect2(arena.position.x if from_left else arena.end.x - filled, -HALF, filled, HALF * 2.0), Color(MoveTelegraph.VIOLET, 0.14))
 		return

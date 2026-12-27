@@ -75,6 +75,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius, Color(MoveTelegraph.RED, 0.12))
 		draw_circle(Vector2.ZERO, radius * ratio, Color(MoveTelegraph.RED, 0.22))
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(MoveTelegraph.RED, 0.9), 1.0)
+		WarningPattern.circle(self, Vector2.ZERO, radius)
 		for i: int in 5:
 			var way: Vector2 = Vector2.from_angle(_seed + i * TAU / 5.0)
 			var shake: float = sin(_age * 40.0 + i) * ratio

@@ -20,6 +20,8 @@ const HUD_SIZE_LARGE: int = 12
 
 ## P3 reduced flashes, read by visual effects (enemy blink, glints, screen edge, crits).
 static var flashes_reduced: bool = false
+## D6: patterns over the danger zones, not only colours. Read by WarningPattern.
+static var clear_warnings: bool = false
 const SHAKE_OFF: int = 0
 const SHAKE_LIGHT: int = 1
 const SHAKE_STRONG: int = 2
@@ -47,6 +49,8 @@ var show_hints: bool = true
 ## P3 accessibility and comfort.
 var large_text: bool = false
 var reduced_flashes: bool = false
+## D6: "Báo đòn: Thường / Rõ hơn".
+var clearer_warnings: bool = false
 var pause_on_focus_loss: bool = true
 ## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" (true = new pixel art where it exists).
 var new_art: bool = true
@@ -75,6 +79,7 @@ func reset_to_defaults() -> void:
 	show_hints = true
 	large_text = false
 	reduced_flashes = false
+	clearer_warnings = false
 	pause_on_focus_loss = true
 	new_art = true
 	screen_shake = SHAKE_LIGHT
@@ -107,6 +112,7 @@ func apply_text_size() -> void:
 
 func apply_flashes() -> void:
 	flashes_reduced = reduced_flashes
+	clear_warnings = clearer_warnings
 
 
 func apply_shake() -> void:
@@ -212,6 +218,7 @@ func to_config() -> ConfigFile:
 	config.set_value("general", "pause_on_focus_loss", pause_on_focus_loss)
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "reduced_flashes", reduced_flashes)
+	config.set_value("display", "clearer_warnings", clearer_warnings)
 	config.set_value("display", "new_art", new_art)
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("display", "brighter", brighter)
@@ -249,6 +256,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_flashes: Variant = config.get_value("display", "reduced_flashes", false)
 	if saved_flashes is bool:
 		reduced_flashes = saved_flashes
+	var saved_warnings: Variant = config.get_value("display", "clearer_warnings", false)
+	if saved_warnings is bool:
+		clearer_warnings = saved_warnings
 	var saved_art: Variant = config.get_value("display", "new_art", true)
 	if saved_art is bool:
 		new_art = saved_art

@@ -211,7 +211,7 @@ func _process(delta: float) -> void:
 		EventBus.sfx_requested.emit(&"ui_click")
 	_hint_left = maxf(_hint_left - delta, 0.0)
 	_hint.modulate.a = minf(_hint_left, 1.0) * 0.9
-	_hint.text = tr(&"ENDING_SKIP") + (" " + "·".repeat(int(_held / HOLD_TIME * 10.0)))
+	_hint.text = tr(&"ENDING_SKIP").format({"key": InputGlyphs.label(&"interact")}) + (" " + "·".repeat(int(_held / HOLD_TIME * 10.0)))
 	_place_world()
 	for light: Node in _glow.get_children():
 		var seed_of: float = float(light.get_meta(&"seed"))

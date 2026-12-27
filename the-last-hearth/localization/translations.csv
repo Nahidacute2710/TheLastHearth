@@ -58,6 +58,9 @@ SETTINGS_VOLUME_UI,Interface,Giao diện
 SETTINGS_TEXT_SIZE,Text size,Cỡ chữ
 SETTINGS_TEXT_NORMAL,Normal,Thường
 SETTINGS_TEXT_LARGE,Large,Lớn
+SETTINGS_WARNINGS,Attack warnings,Báo đòn
+SETTINGS_WARNINGS_NORMAL,Normal,Thường
+SETTINGS_WARNINGS_CLEARER,Clearer,Rõ hơn
 SETTINGS_FLASHES,Flashes,Chớp sáng
 SETTINGS_FLASHES_FULL,Full,Đầy đủ
 SETTINGS_FLASHES_REDUCED,Reduced,Giảm
@@ -291,6 +294,16 @@ DEMO_END_TITLE,End of the demo,Hết bản demo
 DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Iron Key is yours and the way down is open, but something below is still digging, and it heard you.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Chìa Sắt đã trong tay, lối xuống đã mở, nhưng có thứ gì đó bên dưới vẫn đang đào, và nó đã nghe thấy bạn."
 DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở quán: {days} · Thời gian chơi: {time}
 DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
+DEMO_END_COPY,Copy a summary of this game,Sao chép tóm tắt ván chơi
+DEMO_END_COPIED,Copied. Paste it into your message.,Đã sao chép. Dán vào tin nhắn là được.
+RUN_TIME,"Play time {time}, day {days}","Thời gian chơi {time}, ngày {days}"
+RUN_DIFFICULTY,Difficulty: {level},Độ khó: {level}
+RUN_FALLS,Falls: {falls},Số lần gục: {falls}
+RUN_HEARTH,"Hearth level {level}, named people relit: {names}","Lửa cấp {level}, người có tên đã thắp lại: {names}"
+RUN_CONTROLS,Controls: {device},Điều khiển: {device}
+RUN_KEYBOARD,keyboard and mouse,bàn phím và chuột
+RUN_GAMEPAD,gamepad,tay cầm
+RUN_MACHINE,Machine: {machine},Máy: {machine}
 DEMO_END_CONTINUE,Keep playing,Chơi tiếp
 TOAST_CUSTOMER_QUICK_SERVED,"Served %s to %s: +%d gold, bond +%d","Đã mời %s cho %s: +%d vàng, thân thiết +%d"
 PROMPT_MAP_BOARD,Look at the map board,Xem bảng bản đồ
@@ -1496,7 +1509,7 @@ CELLAR_OPEN,"The key that came with the first letter. It never fitted the inn's 
 CELLAR_GO_DOWN,Go down,Đi xuống
 CELLAR_GO_TABLE,Straight to the table,Xuống thẳng chỗ bàn ăn
 CELLAR_BODY_AFTER,A door like any other. It smells of old wood and soup down there. The fire at the bottom is just the size of one hearth.,Một cánh cửa như mọi cánh cửa. Dưới đó có mùi gỗ cũ và mùi súp. Ngọn lửa dưới đáy giờ chỉ bằng một cái bếp.
-ENDING_SKIP,Hold Esc or E to skip this scene,Giữ Esc hoặc E để bỏ qua cảnh này
+ENDING_SKIP,Hold {key} to skip this scene,Giữ {key} để bỏ qua cảnh này
 ENDING_YSOLDE,Ysolde,Ysolde
 ENDING_MEET_1,Is the shift over?,Hết ca rồi à?
 ENDING_MEET_2,It is over.,Hết rồi ạ.
@@ -1599,6 +1612,7 @@ TESTROOM_SOUND_OFF,back to normal,về bình thường
 TESTROOM_SOUND_NOW,Music: {music} · Ambience: {place} · Sound: {sound},Nhạc: {music} · Tiếng nền: {place} · Tiếng: {sound}
 ACH_TITLE,Achievements,Thành tựu
 ACH_COUNT,{done} of {all},{done} trên {all}
+ACH_DONE,earned,đã đạt
 ACH_SECRET,To be found out.,Rồi sẽ biết.
 ACH_LATER,More of them wait in the full game.,Bản đầy đủ còn thêm nữa.
 TOAST_ACHIEVEMENT,Achievement: %s,Thành tựu: %s

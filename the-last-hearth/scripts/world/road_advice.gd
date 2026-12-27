@@ -13,6 +13,8 @@ const FALLS: String = "falls:"
 const WAITING: String = "advice:"
 const KILLER: String = "killer:"
 const LIFELINE: String = "lifeline:"
+## D6: all falls in a room since New Game (RunSummary).
+const ALL_FALLS: String = "deaths:"
 const FALLS_NEEDED: int = 3
 ## Health after the lifeline caught her 🧪, and the breath she gets to step away.
 const LIFELINE_HEALTH: int = 4
@@ -30,6 +32,8 @@ static func world() -> WorldFlags:
 static func fell(room: StringName, killer: StringName) -> void:
 	if room == &"":
 		return
+	var all: StringName = StringName(ALL_FALLS + room)
+	world().set_flag(all, world().get_value(all) + 1)
 	var falls: int = world().get_value(StringName(FALLS + room)) + 1
 	_erase(FALLS)
 	if falls < FALLS_NEEDED:
@@ -39,6 +43,14 @@ static func fell(room: StringName, killer: StringName) -> void:
 	_erase(KILLER)
 	world().set_flag(StringName(WAITING + room))
 	world().set_flag(StringName(KILLER + tip_id(killer)))
+
+
+static func falls_by_room() -> Dictionary[StringName, int]:
+	var rooms: Dictionary[StringName, int] = {}
+	for id: StringName in world().ids():
+		if String(id).begins_with(ALL_FALLS):
+			rooms[StringName(String(id).trim_prefix(ALL_FALLS))] = world().get_value(id)
+	return rooms
 
 
 static func is_waiting() -> bool:

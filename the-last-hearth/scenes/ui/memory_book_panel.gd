@@ -106,7 +106,7 @@ func _build_frame() -> void:
 	add_child(center)
 	var frame: PanelContainer = PanelContainer.new()
 	frame.name = "Frame"
-	frame.custom_minimum_size = Vector2(500, 280)
+	frame.custom_minimum_size = Vector2(580, 280)
 	center.add_child(frame)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 4)
@@ -119,7 +119,7 @@ func _build_frame() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_child(body)
 	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(170, 220)
+	scroll.custom_minimum_size = Vector2(236, 220)
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
@@ -194,6 +194,7 @@ func _add_section(title_key: StringName, pages: Array[String], titles: Array[Str
 		var index: int = _page_ids.size()
 		button.pressed.connect(show_page.bind(index))
 		button.focus_entered.connect(show_page.bind(index))
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_list.add_child(button)
 		_page_ids.append(pages[i])
 		_buttons.append(button)
