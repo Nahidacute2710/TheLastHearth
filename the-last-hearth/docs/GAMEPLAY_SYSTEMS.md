@@ -364,6 +364,16 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 - **Lửa cấp 8:** 520 vàng, 32 than, 14 gỗ. Bốn xà gỗ cháy dở ở Tàn Tích cho gỗ. Cánh Dơi rơi 35 %. Đêm Lửa Lớn hỏi lại khi đốt sẽ thiếu gỗ cho cấp lửa kế.
 - **Hơi Thở pha 3:** thanh máu nhường chỗ cho hàng bếp nhỏ; vòng sáng dưới chân chỉ chỗ đứng, chữ chỉ nút bấm.
 
+### 5.27 Thành tựu, dễ chơi, menu mới (Lô D6) 🧪
+
+- **Menu chính:** quán nhìn từ ngoài đường trong đêm tro; cửa sổ sáng, khói, người đi qua cửa sổ. Xong truyện thì có thêm bảy bếp lửa xa (bản demo không bao giờ có).
+- **Thành tựu:** 25 cái, 12 cái có trong demo, 2 cái ẩn; bảng xem ở menu chính và menu tạm dừng. Không cái nào phải cày.
+- **Quầng sáng: Bật / Tắt (nhẹ máy):** tắt lớp glow cho card đồ họa yếu, cảnh báo đòn không đổi.
+- **Báo đòn: Rõ hơn:** hình vạch, lưới, viền và dấu "!" bên cạnh màu.
+- **Gục 3 lần ở một phòng:** sau lời kể và dây bảo hộ, một lần duy nhất có dòng nhắc rằng độ khó đổi được trong menu tạm dừng.
+- **Màn hết demo:** nút sao chép tóm tắt ván chơi (giờ, số lần gục theo phòng, độ khó, thiết bị). Không gửi gì qua mạng.
+- **Trận đấu sửa nhịp:** Chủ Lễ Rỗng, Gốc Rễ Cổ Thụ (xem DECISION_LOG D6.A2, D6.A3).
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -410,3 +420,4 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 | 2026-12-25 | — | Mục 5.24: Tàn Tích 5 tầng, quán đông người (Lô D3) |
 | 2026-12-26 | — | Mục 5.25: Tầng Hầm, Hơi Thở, cái kết, luật gục 3 lần (Lô D4) |
 | 2026-12-26 | — | Mục 5.26: nhạc, độ khó, buổi tối, các trận sửa (Lô D5) |
+| 2026-12-27 | — | Mục 5.27: thành tựu, báo đòn rõ hơn, menu mới, tóm tắt ván (Lô D6) |

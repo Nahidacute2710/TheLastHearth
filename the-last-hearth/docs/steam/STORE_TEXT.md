@@ -88,7 +88,7 @@ Tên thẻ dưới đây là gợi ý theo thứ tự. Tài liệu của Steam k
 | OS | Windows 10 64-bit | Windows 10/11 64-bit |
 | Processor | Dual-core 2.4 GHz | Quad-core 3.0 GHz |
 | Memory | 4 GB RAM | 8 GB RAM |
-| Graphics | OpenGL 3.3, 1 GB (Intel HD 520 class) | GeForce GTX 750 Ti / Radeon RX 460 or better |
+| Graphics | OpenGL 3.3, 1 GB (Intel HD 520 class, Soft glow off) | GeForce GTX 750 Ti / Radeon RX 460 or better |
 | Storage | 500 MB | 500 MB |
 | Sound | any | any |
 | Additional | 1280x720 display | Gamepad supported (Xbox, PlayStation) |

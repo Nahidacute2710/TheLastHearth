@@ -126,3 +126,21 @@ func test_every_boss_on_the_list_exists() -> void:
 	for target: String in targets:
 		check(listed.has(target), "%s can be watched" % target)
 	check_eq(listed.size(), targets.size(), "and nothing else")
+
+
+## D6: do_hieu_nang.bat. The table is written when the game closes, whoever played.
+func test_measuring_writes_a_table_of_the_rooms() -> void:
+	await start_main()
+	const TABLE: String = "user://perf.txt"
+	if FileAccess.file_exists(TABLE):
+		DirAccess.remove_absolute(TABLE)
+	main.call(&"measure_frames")
+	await wait(3.0)
+	var probe: Node = main.get_node("PerfProbe")
+	probe.queue_free()
+	await tree.process_frame
+	await tree.process_frame
+	var text: String = FileAccess.get_file_as_string(TABLE)
+	check(text.contains("tavern"), "the tavern has a row: %s" % text)
+	check(text.contains("memory:"), "and the memory is there")
+	DirAccess.remove_absolute(TABLE)

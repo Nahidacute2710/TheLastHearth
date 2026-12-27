@@ -520,11 +520,21 @@ func test_flames_cast_a_flickering_pool_with_dust() -> void:
 	ArtStyle.set_use_new(true)
 
 
+## The highest sample of a sound file, 0..1 (D6: the level of the new sounds is in the file itself).
+func _loudest(sound: String) -> float:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes("res://assets/audio/sfx/sfx_%s.wav" % sound)
+	var peak: int = 0
+	for at: int in range(44, bytes.size() - 1, 2):
+		peak = maxi(peak, absi(bytes.decode_s16(at)))
+	return peak / 32768.0
+
+
 func test_heavy_sounds_exist_and_layer_only_on_heavy_hits() -> void:
 	var library: SfxLibrary = load("res://data/audio/sfx_library.tres") as SfxLibrary
 	for id: StringName in [&"impact_heavy_low", &"impact_heavy_high", &"boss_phase", &"memory_mote"]:
 		check(library.get_stream(id) != null, "sound %s exists" % id)
-	check(library.volume_db.get(&"memory_mote", 0.0) < 0.0, "the memory bell is quiet")
+	var bell: float = _loudest("memory_mote_1") * db_to_linear(library.volume_db.get(&"memory_mote", 0.0))
+	check(bell > 0.0 and bell < _loudest("impact_heavy_low_1") * 0.5, "the memory bell is quiet (%.2f)" % bell)
 	var heard: Array[StringName] = []
 	var listen: Callable = func(id: StringName) -> void: heard.append(id)
 	EventBus.sfx_requested.connect(listen)

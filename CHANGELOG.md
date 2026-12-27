@@ -2,6 +2,22 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D6: Chuẩn bị ra mắt (2026-12-27)
+
+Nội dung vẫn khóa. Save của D4 và D5 mở được.
+- Menu chính mới: quán trong đêm tro, có logo riêng. Xong truyện thì có thêm bếp lửa xa.
+- 25 thành tựu, lưu trong máy, có lớp trung gian chờ nối Steam.
+- Chơi trọn bằng tay cầm: mọi bảng đi được bằng phím mũi tên, nút trên màn hình đổi theo thiết bị. Sửa lỗi không ăn được món ở hàng trên của kho (BUG-034).
+- Cài đặt "Quầng sáng: Bật / Tắt (nhẹ máy)"; `do_hieu_nang.bat` đo hình/giây từng phòng trên máy thật.
+- Cài đặt "Báo đòn: Rõ hơn": vạch, viền và dấu "!" bên cạnh màu.
+- Chủ Lễ Rỗng và Gốc Rễ Cổ Thụ không còn đánh dồn lúc Maren vừa trúng đòn.
+- Gục 3 lần ở một phòng: thêm một dòng nhắc rằng độ khó đổi được.
+- 66 tiếng động tạm cuối cùng đã được thay.
+- HUD: ngày và vàng có nền, dòng chỉ dẫn chia lửa xuống đáy màn hình.
+- Màn hết demo: nút sao chép tóm tắt ván chơi.
+- Tiếng Anh: đọc lại toàn bộ, thống nhất tên gọi.
+- Bộ hồ sơ trang Steam ở `the-last-hearth/docs/steam/`, gói chơi thử ở `docs/testers/`.
+
 ## [Chưa phát hành] — D5: Nhạc, âm thanh, đánh bóng (2026-12-26)
 
 Khóa nội dung từ lô này. Save của bản D4 mở được.

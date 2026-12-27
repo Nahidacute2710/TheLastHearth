@@ -329,6 +329,13 @@ Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_
 - **Hơi Thở** không có mặt. Thân xám tro tối hơn nền, chỗ sáng duy nhất là ngực, nơi hiện hình trùm nó đang nhớ. Chiêu mượn giữ nguyên hình báo cũ.
 - **Cảnh kết:** khung hình tĩnh, ít lời, một nguồn sáng ấm mỗi cảnh; người chỉ cử động nhỏ. Sau kết trời quán có dải hồng nhạt, tro rơi thưa.
 
+### 10.15 Menu chính, logo và hình cửa hàng (Lô D6, 🧪)
+
+- Quán nhìn từ ngoài: `tools/pixel_art/inn_scene.py` là nguồn chung cho menu và mọi hình Steam. Sửa quán thì sửa ở đó rồi chạy `paint_menu.py` và `paint_steam.py`.
+- Một nguồn sáng ấm (cửa sổ và cửa) giữa nền lạnh. Chữ logo màu lửa, viền tối dày, đọc được ở 120×45.
+- Hình cửa hàng chỉ có tranh và tên game: không điểm số, không giảm giá, không câu quảng cáo. Hình demo có dải DEMO.
+- Hình thư viện lớn (hero) không có chữ; vùng giữa 860×380 để trống cho logo.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -349,3 +356,4 @@ Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_
 | 2026-12-25 | — | Rừng (D2.1): nền sáng hơn, sương mỏng không giấu quái, viền sáng cho quái, ánh trăng chỉ còn là điểm nhấn; Lão Gạc có hoạt ảnh `bow` quỳ nghiêng |
 | 2026-12-25 | — | Mục 10.13: năm tầng Tàn Tích (Lô D3) |
 | 2026-12-26 | — | Mục 10.14: Tầng Hầm và cảnh kết (Lô D4) |
+| 2026-12-27 | — | Mục 10.15: menu chính, logo, hình cửa hàng (Lô D6) |

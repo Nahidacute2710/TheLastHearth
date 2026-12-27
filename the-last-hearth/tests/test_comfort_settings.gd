@@ -155,3 +155,28 @@ func test_clearer_warnings_add_a_pattern_to_every_zone() -> void:
 	RootBurst.at(miner, player().global_position, 20.0, 0.2)
 	LandingZone.make(miner, 24.0).track(player().global_position, 0.5, true)
 	await wait(0.5)
+
+
+## D6: a weak graphics card can do without the halo round fire; the setting is kept.
+func test_soft_glow_can_be_switched_off_for_weak_machines() -> void:
+	await start_main()
+	var glow: GlowEnvironment = main.find_child("GlowEnvironment", true, false) as GlowEnvironment
+	var menu: SettingsMenu = _menu()
+	menu.open()
+	TranslationServer.set_locale("en")
+	check_eq(menu.get_glow_text(), "On", "on by default")
+	check(glow.is_glowing(), "glowing")
+	menu.press_glow()
+	await tree.process_frame
+	await tree.process_frame
+	check_eq(menu.get_glow_text(), "Off (faster)", "the menu says so")
+	check(not glow.is_glowing(), "no halo is drawn")
+	menu.close()
+	tree.root.get_node("SaveManager").call("load_settings")
+	check(not GameSettings.glow_on, "still off after a restart")
+	menu.open()
+	menu.press_glow()
+	await tree.process_frame
+	await tree.process_frame
+	check(glow.is_glowing(), "back on")
+	menu.close()

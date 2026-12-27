@@ -2,7 +2,7 @@ extends RefCounted
 ## D6: the bots before a camera (tools/film/): start from a real save instead of a New Game, in the
 ## language and at the size asked for, so that the HUD shows a game somebody has played.
 ## Arguments of boss_bot.gd and bot_runner.gd: save=<file in tests/fixtures/saves/ without .json>
-## lang=en size=1920x1080. With --write-movie the engine records picture and sound.
+## lang=en size=1920x1080 glow=off. With --write-movie the engine records picture and sound.
 
 
 static func prepare(tree: SceneTree, args: Dictionary) -> void:
@@ -42,5 +42,9 @@ static func open_save(tree: SceneTree, main: Node, dir: String, args: Dictionary
 
 
 static func speak(args: Dictionary) -> void:
+	if args.get("glow", "") == "off":  # what a weak graphics card saves (perf=)
+		GameSettings.glow_on = false
 	if args.has("lang"):
 		TranslationServer.set_locale(args["lang"])
+	if args.has("shoot"):  # first-time hints would lie over the picture
+		((Engine.get_main_loop() as SceneTree).root.get_node("SaveManager").get(&"settings") as GameSettings).show_hints = false

@@ -98,3 +98,14 @@ Bắt đầu 2026-12-26 15:25 (giờ VN) từ `cc73ea9`. Khóa nội dung.
 | B, C | 26 bản nhạc, 79 tiếng động, 6 tiếng nền, trộn âm đo được | ✅ 852dac1, cb4cadb |
 | D | Độ khó, buổi tối, hai trang phòng thử nghiệm, danh sách người làm game | ✅ 91b9de7 |
 | Cuối | 936 test, bot nhanh, demo 12/12, trọn game 8/8 (6 Bình Thường, kém ở Kể Chuyện, giỏi ở Khắc Nghiệt), Tàn Tích 12 ván; ba bản exe, báo cáo | ✅ 3cd5332 |
+
+# Lô D6 — Chuẩn bị ra mắt
+
+Bắt đầu 2026-12-27 11:36 (giờ VN) từ `5ed0fa3`. Nội dung vẫn khóa.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| A | Gợi ý độ khó, Chủ Lễ, Gốc Rễ, 66 tiếng tạm, HUD ở 4 cỡ màn hình | ✅ 532c455 |
+| B | Menu sống và logo, thành tựu, tay cầm, báo đòn rõ hơn | ✅ d029515, 9703e58, 1e51e81 |
+| C | Bộ hồ sơ Steam | ✅ `docs/steam/` |
+| D | Tóm tắt ván, gói chơi thử, tiếng Anh, hiệu năng | ✅ `docs/testers/`, `docs/PERFORMANCE_D6.md` |

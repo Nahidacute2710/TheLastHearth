@@ -39,6 +39,7 @@ var _capturing: StringName = &""
 var _text_size_button: Button = null
 var _flashes_button: Button = null
 var _warnings_button: Button = null
+var _glow_button: Button = null
 var _art_button: Button = null
 var _shake_button: Button = null
 var _brightness_button: Button = null
@@ -176,6 +177,14 @@ func get_warnings_text() -> String:
 	return _warnings_button.text
 
 
+func press_glow() -> void:
+	_glow_button.pressed.emit()
+
+
+func get_glow_text() -> String:
+	return _glow_button.text
+
+
 func press_flashes() -> void:
 	_flashes_button.pressed.emit()
 
@@ -241,15 +250,19 @@ func _build_comfort_rows() -> void:
 	_warnings_button.pressed.connect(func() -> void:
 		SaveManager.set_clearer_warnings(not SaveManager.settings.clearer_warnings)
 		_refresh())
-	_art_button = _add_option_row(column, at + 3, &"SETTINGS_ART", "ArtButton")
+	_glow_button = _add_option_row(column, at + 3, &"SETTINGS_GLOW", "GlowButton")
+	_glow_button.pressed.connect(func() -> void:
+		SaveManager.set_soft_glow(not SaveManager.settings.soft_glow)
+		_refresh())
+	_art_button = _add_option_row(column, at + 4, &"SETTINGS_ART", "ArtButton")
 	_art_button.pressed.connect(func() -> void:
 		SaveManager.set_new_art(not SaveManager.settings.new_art)
 		_refresh())
-	_shake_button = _add_option_row(column, at + 4, &"SETTINGS_SHAKE", "ShakeButton")
+	_shake_button = _add_option_row(column, at + 5, &"SETTINGS_SHAKE", "ShakeButton")
 	_shake_button.pressed.connect(func() -> void:
 		SaveManager.set_screen_shake((SaveManager.settings.screen_shake + 1) % (GameSettings.SHAKE_STRONG + 1))
 		_refresh())
-	_brightness_button = _add_option_row(column, at + 5, &"SETTINGS_DARKNESS", "BrightnessButton")
+	_brightness_button = _add_option_row(column, at + 6, &"SETTINGS_DARKNESS", "BrightnessButton")
 	_brightness_button.pressed.connect(func() -> void:
 		SaveManager.set_brighter(not SaveManager.settings.brighter)
 		_refresh())
@@ -258,7 +271,7 @@ func _build_comfort_rows() -> void:
 	_focus_pause_check.text = "SETTINGS_PAUSE_ON_FOCUS_LOSS"
 	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
 	column.add_child(_focus_pause_check)
-	column.move_child(_focus_pause_check, at + 6)
+	column.move_child(_focus_pause_check, at + 7)
 
 
 func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:
@@ -303,6 +316,7 @@ func _refresh() -> void:
 	_text_size_button.text = tr(&"SETTINGS_TEXT_LARGE" if settings.large_text else &"SETTINGS_TEXT_NORMAL")
 	_warnings_button.text = tr(&"SETTINGS_WARNINGS_CLEARER" if settings.clearer_warnings else &"SETTINGS_WARNINGS_NORMAL")
 	_flashes_button.text = tr(&"SETTINGS_FLASHES_REDUCED" if settings.reduced_flashes else &"SETTINGS_FLASHES_FULL")
+	_glow_button.text = tr(&"SETTINGS_GLOW_ON" if settings.soft_glow else &"SETTINGS_GLOW_OFF")
 	_art_button.text = tr(&"SETTINGS_ART_NEW" if settings.new_art else &"SETTINGS_ART_PLACEHOLDER")
 	_shake_button.text = tr(SHAKE_KEYS[clampi(settings.screen_shake, 0, SHAKE_KEYS.size() - 1)])
 	_brightness_button.text = tr(&"SETTINGS_DARKNESS_BRIGHTER" if settings.brighter else &"SETTINGS_DARKNESS_NORMAL")

@@ -6,7 +6,7 @@
 | `AI_DISCLOSURE.md` | Bản nháp khai báo AI |
 | `CHECKLIST_STEAM.md` | Việc người dùng tự làm, theo thứ tự |
 | `ACHIEVEMENTS.md` + `achievements/` | 25 thành tựu: tên API, chữ, icon |
-| `TRAILER.md` + `trailer/` | Bản dựng cảnh và video |
+| `TRAILER.md` | Bản dựng cảnh, cách làm lại. File phim (46 MB) nằm ở thư mục báo cáo, không ở trong repo |
 | `art/` | Hình cửa hàng, thư viện, icon, demo. Vẽ lại: `python3 tools/pixel_art/paint_steam.py` |
 | `screenshots/` | 10 ảnh chụp 1920x1080 từ game, tiếng Anh |
 

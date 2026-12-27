@@ -9,6 +9,8 @@ const INTRO: DialogueData = preload("res://data/dialogue/intro.tres")
 const WATCH_SCRIPT: String = "res://tests/bot/watch/bot_watch.gd"
 ## Command line (after --): open the watch mode at once (xem_bot.bat).
 const WATCH_ARGUMENT: String = "watch_bot"
+const MEASURE_SCRIPT: String = "res://tests/bot/perf_probe.gd"
+const MEASURE_ARGUMENT: String = "measure"
 
 @onready var _level_root: Node2D = %LevelRoot
 @onready var _main_menu: MainMenu = %MainMenu
@@ -53,6 +55,17 @@ func _ready() -> void:
 	_main_menu.watch_requested.connect(watch_bot)
 	if can_watch_bot() and OS.get_cmdline_user_args().has(WATCH_ARGUMENT):
 		watch_bot.call_deferred()
+	if can_watch_bot() and OS.get_cmdline_user_args().has(MEASURE_ARGUMENT):
+		measure_frames()
+
+
+## D6: writes how fast every visited room ran to user://perf.txt when the game closes
+## (do_hieu_nang.bat). Debug builds only; whoever plays, a person or the bot.
+func measure_frames() -> void:
+	var probe: Node = (load(MEASURE_SCRIPT) as GDScript).new() as Node
+	probe.name = &"PerfProbe"
+	add_child(probe)
+	probe.call(&"setup", {"perf": "100000"})
 
 
 func can_watch_bot() -> bool:

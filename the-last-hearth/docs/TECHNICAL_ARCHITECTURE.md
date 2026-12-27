@@ -389,6 +389,18 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Phòng thử nghiệm:** trang 5 Tầng Hầm, trang 6 nhạc và âm thanh (`SoundPage`, nhóm `music_director` / `ambience_player`).
 - **Test:** `test_music`, `test_audio`, `test_difficulty` (hai save thật của bản D4 trong `tests/fixtures/saves/`), `test_tavern_evening`, `test_hud_text`, `test_boss_ground`, `test_d5_fixes`.
 
+## 6.27 Thành tựu, menu, tay cầm, máy quay (Lô D6, 2026-12-27)
+
+- `Achievements` (`scripts/save/achievements.gd`, lớp tĩnh, không autoload) giữ trạng thái và ghi `achievements.json` ở thư mục cài đặt. Bảng ở `data/achievements/achievements.tres`; điều kiện là chuỗi `loại:số`. `AchievementWatcher` (node trong `Main`) nghe `EventBus`.
+- **Nối Steam sau này:** viết một lớp kế thừa `AchievementPlatform` (`unlock(id)`), gán cho `Achievements.platform`. Tên API trên Steam là `ACH_` + id viết hoa. Không chỗ nào khác phải đổi.
+- `MenuBackdrop` vẽ phần chuyển động từ một đồng hồ; các lớp nền sinh bằng `tools/pixel_art/paint_menu.py`.
+- `WarningPattern` (`scripts/combat/warning_pattern.gd`): mọi vùng nguy hiểm mới phải gọi nó, để "Rõ hơn" có tác dụng ở đó.
+- `RunSummary` dựng chữ tóm tắt; cờ `deaths:<phòng>` trong `world_flags` đếm số lần gục.
+- `player.gd`: hướng ngắm bằng cần phải cũng đọc từ sự kiện khi không có tay cầm nào được hệ điều hành báo.
+- **Bot tay cầm:** `bot_runner.gd -- pad=1` chỉ gửi sự kiện tay cầm (`bot_pad.gd`), đi tới từng nút bằng phím mũi tên. Nút không tới được ghi `pad_lost`.
+- **Máy quay:** `tools/film/film.sh` (bot chơi, `film_camera.gd` ghi khung), `tools/film/make_trailer.py` (dựng). Các lượt quay không lặp lại y hệt từng khung: quay rộng rồi mới chọn giây.
+- **Đo hiệu năng:** `perf=<giây>` ở `boss_bot.gd` / `bot_runner.gd` (`perf_probe.gd`), bảng theo phòng ở `user://perf.txt`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -597,3 +609,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-25 | — | Mục 6.24: Tàn Tích 5 tầng, `TavernFolk`, xem bot (Lô D3) |
 | 2026-12-26 | — | Mục 6.25: Tầng Hầm, cảnh kết, `RoadAdvice`, bot trọn game (Lô D4) |
 | 2026-12-26 | — | Mục 6.26: nhạc, tiếng nền, trộn âm, độ khó, buổi tối (Lô D5) |
+| 2026-12-27 | — | Mục 6.27: thành tựu, menu, bot tay cầm, máy quay, đo hiệu năng (Lô D6) |

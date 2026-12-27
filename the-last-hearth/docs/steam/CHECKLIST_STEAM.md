@@ -35,7 +35,7 @@ Ký hiệu: 🔑 = cần có App ID rồi mới làm được. 🧑 = chỉ ngư
 | Shortcut Icon 256x256 | `icon_shortcut_256.png` |
 
 12. [ ] Tải 10 ảnh ở `screenshots/`. Đánh dấu ít nhất 4 ảnh "suitable for all ages".
-13. [ ] Tải `trailer/the_last_hearth_trailer.mp4`. Ảnh đại diện trailer: chọn một khung 1920x1080 trong video, không chữ.
+13. [ ] Tải `the_last_hearth_trailer.mp4` (thư mục báo cáo `d6\`). Ảnh đại diện trailer: chọn một khung 1920x1080 trong video, không chữ.
 14. [ ] Làm Content Survey: phần chung, nội dung người lớn, và phần AI theo `AI_DISCLOSURE.md`.
 15. [ ] Đặt giá. **Claude không gợi ý giá.** Xem giá của vài game cùng độ dài.
 16. [ ] Gửi duyệt trang cửa hàng. Duyệt mất khoảng 3 tới 5 ngày làm việc; gửi sớm ít nhất 7 ngày làm việc.

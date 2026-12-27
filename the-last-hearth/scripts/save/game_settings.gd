@@ -22,6 +22,8 @@ const HUD_SIZE_LARGE: int = 12
 static var flashes_reduced: bool = false
 ## D6: patterns over the danger zones, not only colours. Read by WarningPattern.
 static var clear_warnings: bool = false
+## D6: the soft halo round fire, the dearest part of a frame on a weak graphics card. Read by GlowEnvironment.
+static var glow_on: bool = true
 const SHAKE_OFF: int = 0
 const SHAKE_LIGHT: int = 1
 const SHAKE_STRONG: int = 2
@@ -51,6 +53,8 @@ var large_text: bool = false
 var reduced_flashes: bool = false
 ## D6: "Báo đòn: Thường / Rõ hơn".
 var clearer_warnings: bool = false
+## D6: "Quầng sáng: Bật / Tắt (nhẹ máy)".
+var soft_glow: bool = true
 var pause_on_focus_loss: bool = true
 ## Lô Art Thử Nghiệm: "Đồ họa: Mới / Tạm" (true = new pixel art where it exists).
 var new_art: bool = true
@@ -80,6 +84,7 @@ func reset_to_defaults() -> void:
 	large_text = false
 	reduced_flashes = false
 	clearer_warnings = false
+	soft_glow = true
 	pause_on_focus_loss = true
 	new_art = true
 	screen_shake = SHAKE_LIGHT
@@ -113,6 +118,7 @@ func apply_text_size() -> void:
 func apply_flashes() -> void:
 	flashes_reduced = reduced_flashes
 	clear_warnings = clearer_warnings
+	glow_on = soft_glow
 
 
 func apply_shake() -> void:
@@ -219,6 +225,7 @@ func to_config() -> ConfigFile:
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "reduced_flashes", reduced_flashes)
 	config.set_value("display", "clearer_warnings", clearer_warnings)
+	config.set_value("display", "soft_glow", soft_glow)
 	config.set_value("display", "new_art", new_art)
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("display", "brighter", brighter)
@@ -259,6 +266,9 @@ func from_config(config: ConfigFile) -> void:
 	var saved_warnings: Variant = config.get_value("display", "clearer_warnings", false)
 	if saved_warnings is bool:
 		clearer_warnings = saved_warnings
+	var saved_glow: Variant = config.get_value("display", "soft_glow", true)
+	if saved_glow is bool:
+		soft_glow = saved_glow
 	var saved_art: Variant = config.get_value("display", "new_art", true)
 	if saved_art is bool:
 		new_art = saved_art

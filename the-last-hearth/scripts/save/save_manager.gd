@@ -117,6 +117,12 @@ func set_clearer_warnings(enabled: bool) -> void:
 	save_settings()
 
 
+func set_soft_glow(enabled: bool) -> void:
+	settings.soft_glow = enabled
+	settings.apply_flashes()
+	save_settings()
+
+
 func set_new_art(enabled: bool) -> void:
 	settings.new_art = enabled
 	settings.apply_art()
