@@ -948,6 +948,7 @@ func pay_full_table() -> int:
 	if guests < 2 or _other_dish_day == day:
 		return 0
 	add_gold(guests * FULL_TABLE_GOLD)
+	EventBus.full_table_served.emit()
 	return guests * FULL_TABLE_GOLD
 
 

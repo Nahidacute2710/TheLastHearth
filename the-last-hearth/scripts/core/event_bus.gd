@@ -161,3 +161,5 @@ signal fire_share_changed(done: int, total: int)
 signal fire_shared(number: int)
 ## D4: the ending plays from its saved step on (EndingStage).
 signal ending_requested
+## D6: every guest of the day got the dish they had asked for.
+signal full_table_served

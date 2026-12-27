@@ -1,0 +1,233 @@
+[gd_resource type="Resource" script_class="AchievementTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_table.gd" id="table"]
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="data"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_mushroom_stew.png" id="i_first_guest"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_ember_coal.png" id="i_embers"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_calling.png" id="i_first_name"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_fire_parry.png" id="i_right_on_time"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_coal_blast.png" id="i_kitchen_sense"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_chain_hook.png" id="i_off_the_chain"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_rusty_pickaxe.png" id="i_keep_digging"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/ui_heart_full.png" id="i_not_a_scratch"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_ember_hotpot.png" id="i_everyone_eats"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_kitchen_cleaver.png" id="i_fresh_edge"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_honey_wine.png" id="i_a_regular"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_ember_mark.png" id="i_seen_from_the_road"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_smith_hammer.png" id="i_last_shift"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_moss_cake.png" id="i_many_hands"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_coal_leap.png" id="i_own_way"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_ember_tip.png" id="i_own_tool"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_woodcutter_axe.png" id="i_lamplighter"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_lantern_bread.png" id="i_a_bed"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_fire_ring.png" id="i_bonfire"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_ash_wood.png" id="i_warm_upstairs"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_memory_shade.png" id="i_six_names"]
+[ext_resource type="Texture2D" path="res://assets/items/itm_ash_road_tin.png" id="i_careful_reader"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_fire_eye.png" id="i_last_word"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_warm_spread.png" id="i_every_name"]
+[ext_resource type="Texture2D" path="res://assets/ui/skills/ui_skill_root_torch.png" id="i_good_morning"]
+
+[sub_resource type="Resource" id="first_guest"]
+script = ExtResource("data")
+id = &"first_guest"
+condition = "guests:1"
+icon = ExtResource("i_first_guest")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="embers"]
+script = ExtResource("data")
+id = &"embers"
+condition = "relit:25"
+icon = ExtResource("i_embers")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="first_name"]
+script = ExtResource("data")
+id = &"first_name"
+condition = "names:1"
+icon = ExtResource("i_first_name")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="right_on_time"]
+script = ExtResource("data")
+id = &"right_on_time"
+condition = "event:parry"
+icon = ExtResource("i_right_on_time")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="kitchen_sense"]
+script = ExtResource("data")
+id = &"kitchen_sense"
+condition = "event:reaction"
+icon = ExtResource("i_kitchen_sense")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="off_the_chain"]
+script = ExtResource("data")
+id = &"off_the_chain"
+condition = "flag:miniboss_1_10"
+icon = ExtResource("i_off_the_chain")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="keep_digging"]
+script = ExtResource("data")
+id = &"keep_digging"
+condition = "flag:miniboss_2_11"
+icon = ExtResource("i_keep_digging")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="not_a_scratch"]
+script = ExtResource("data")
+id = &"not_a_scratch"
+condition = "event:unhurt"
+icon = ExtResource("i_not_a_scratch")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="everyone_eats"]
+script = ExtResource("data")
+id = &"everyone_eats"
+condition = "event:full_table"
+icon = ExtResource("i_everyone_eats")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="fresh_edge"]
+script = ExtResource("data")
+id = &"fresh_edge"
+condition = "forged:1"
+icon = ExtResource("i_fresh_edge")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="a_regular"]
+script = ExtResource("data")
+id = &"a_regular"
+condition = "bond:3"
+icon = ExtResource("i_a_regular")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="seen_from_the_road"]
+script = ExtResource("data")
+id = &"seen_from_the_road"
+condition = "hearth:4"
+icon = ExtResource("i_seen_from_the_road")
+in_demo = true
+secret = false
+
+[sub_resource type="Resource" id="last_shift"]
+script = ExtResource("data")
+id = &"last_shift"
+condition = "foreman:1"
+icon = ExtResource("i_last_shift")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="many_hands"]
+script = ExtResource("data")
+id = &"many_hands"
+condition = "staff:1"
+icon = ExtResource("i_many_hands")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="own_way"]
+script = ExtResource("data")
+id = &"own_way"
+condition = "skill_branch:1"
+icon = ExtResource("i_own_way")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="own_tool"]
+script = ExtResource("data")
+id = &"own_tool"
+condition = "weapon_branch:1"
+icon = ExtResource("i_own_tool")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="lamplighter"]
+script = ExtResource("data")
+id = &"lamplighter"
+condition = "antler:1"
+icon = ExtResource("i_lamplighter")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="a_bed"]
+script = ExtResource("data")
+id = &"a_bed"
+condition = "lodger:1"
+icon = ExtResource("i_a_bed")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="bonfire"]
+script = ExtResource("data")
+id = &"bonfire"
+condition = "bonfire:1"
+icon = ExtResource("i_bonfire")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="warm_upstairs"]
+script = ExtResource("data")
+id = &"warm_upstairs"
+condition = "hearth:7"
+icon = ExtResource("i_warm_upstairs")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="six_names"]
+script = ExtResource("data")
+id = &"six_names"
+condition = "names:6"
+icon = ExtResource("i_six_names")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="careful_reader"]
+script = ExtResource("data")
+id = &"careful_reader"
+condition = "papers:15"
+icon = ExtResource("i_careful_reader")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="last_word"]
+script = ExtResource("data")
+id = &"last_word"
+condition = "flag:celebrant_down"
+icon = ExtResource("i_last_word")
+in_demo = false
+secret = true
+
+[sub_resource type="Resource" id="every_name"]
+script = ExtResource("data")
+id = &"every_name"
+condition = "names:12"
+icon = ExtResource("i_every_name")
+in_demo = false
+secret = false
+
+[sub_resource type="Resource" id="good_morning"]
+script = ExtResource("data")
+id = &"good_morning"
+condition = "flag:ending_done"
+icon = ExtResource("i_good_morning")
+in_demo = false
+secret = true
+
+[resource]
+script = ExtResource("table")
+entries = Array[ExtResource("data")]([SubResource("first_guest"), SubResource("embers"), SubResource("first_name"), SubResource("right_on_time"), SubResource("kitchen_sense"), SubResource("off_the_chain"), SubResource("keep_digging"), SubResource("not_a_scratch"), SubResource("everyone_eats"), SubResource("fresh_edge"), SubResource("a_regular"), SubResource("seen_from_the_road"), SubResource("last_shift"), SubResource("many_hands"), SubResource("own_way"), SubResource("own_tool"), SubResource("lamplighter"), SubResource("a_bed"), SubResource("bonfire"), SubResource("warm_upstairs"), SubResource("six_names"), SubResource("careful_reader"), SubResource("last_word"), SubResource("every_name"), SubResource("good_morning")])

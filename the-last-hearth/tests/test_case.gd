@@ -25,6 +25,8 @@ func before_each() -> void:
 	saves.call("delete_save")
 	_remove_test_file(saves.call("get_settings_path"))
 	_remove_test_file(saves.call("get_backup_path"))
+	_remove_test_file(TEST_SAVE_DIR + "achievements.json")
+	(load("res://scripts/save/achievements.gd") as GDScript).call("forget")
 
 
 func after_each() -> void:
@@ -45,6 +47,8 @@ func after_each() -> void:
 	saves.call("delete_save")
 	_remove_test_file(saves.call("get_settings_path"))
 	_remove_test_file(saves.call("get_backup_path"))
+	_remove_test_file(TEST_SAVE_DIR + "achievements.json")
+	(load("res://scripts/save/achievements.gd") as GDScript).call("forget")
 	await tree.process_frame
 	await tree.process_frame
 

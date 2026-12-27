@@ -19,6 +19,8 @@ const WATCH_ARGUMENT: String = "watch_bot"
 ## Tests turn this off so a simulated close request does not end the test run.
 var quit_on_close: bool = true
 
+var _achievements: AchievementsPanel = null
+
 
 func _ready() -> void:
 	var watcher: InputWatcher = InputWatcher.new()
@@ -28,6 +30,14 @@ func _ready() -> void:
 	art.name = "ArtSwapper"
 	add_child(art)
 	add_child(GlowEnvironment.new())
+	var achievements: AchievementWatcher = AchievementWatcher.new()
+	achievements.name = "AchievementWatcher"
+	add_child(achievements)
+	_achievements = AchievementsPanel.new()
+	_achievements.name = "AchievementsPanel"
+	_settings_menu.add_sibling(_achievements)
+	_main_menu.achievements_requested.connect(func() -> void: _achievements.open(_main_menu))
+	_pause_menu.achievements_requested.connect(func() -> void: _achievements.open(_pause_menu))
 	_main_menu.continue_requested.connect(continue_game)
 	_main_menu.new_game_requested.connect(func() -> void: start_new_game(true, _main_menu.chosen_difficulty))
 	_ending.finished.connect(return_to_menu)  # D4: the credits end at the menu; Continue comes home

@@ -1597,3 +1597,59 @@ TESTROOM_SFX_BACK,previous sound,tiếng trước
 TESTROOM_SFX_AGAIN,again,nghe lại
 TESTROOM_SOUND_OFF,back to normal,về bình thường
 TESTROOM_SOUND_NOW,Music: {music} · Ambience: {place} · Sound: {sound},Nhạc: {music} · Tiếng nền: {place} · Tiếng: {sound}
+ACH_TITLE,Achievements,Thành tựu
+ACH_COUNT,{done} of {all},{done} trên {all}
+ACH_SECRET,To be found out.,Rồi sẽ biết.
+ACH_LATER,More of them wait in the full game.,Bản đầy đủ còn thêm nữa.
+TOAST_ACHIEVEMENT,Achievement: %s,Thành tựu: %s
+TOAST_ACHIEVEMENTS_OLD,%d achievements counted from what this save has already done.,Đã tính %d thành tựu từ những gì ván này đã làm.
+ACH_FIRST_GUEST_NAME,First Bowl,Bát Đầu Tiên
+ACH_FIRST_GUEST_TEXT,Serve your first guest.,Mời món cho người khách đầu tiên.
+ACH_EMBERS_NAME,"Not Dead, Only Cold","Chưa Chết, Chỉ Lạnh"
+ACH_EMBERS_TEXT,Relight 25 of the Hollow.,Thắp lại 25 kẻ Rỗng.
+ACH_FIRST_NAME_NAME,Somebody's Name,Tên Của Một Người
+ACH_FIRST_NAME_TEXT,Relight someone who still has a name.,Thắp lại một người còn có tên.
+ACH_RIGHT_ON_TIME_NAME,Right on Time,Đúng Lúc
+ACH_RIGHT_ON_TIME_TEXT,Make a perfect guard.,Đỡ hoàn hảo một đòn.
+ACH_KITCHEN_SENSE_NAME,Cook's Instinct,Tay Nghề Đứng Bếp
+ACH_KITCHEN_SENSE_TEXT,Set off a combination of two skills.,Tạo một kết hợp từ hai kỹ năng.
+ACH_OFF_THE_CHAIN_NAME,Off the Chain,Tháo Xích
+ACH_OFF_THE_CHAIN_TEXT,Beat the master of Mine floor 1.,Hạ kẻ cầm đầu Mỏ tầng 1.
+ACH_KEEP_DIGGING_NAME,Keep Digging,Đào Tiếp
+ACH_KEEP_DIGGING_TEXT,Beat the master of Mine floor 2.,Hạ kẻ cầm đầu Mỏ tầng 2.
+ACH_NOT_A_SCRATCH_NAME,Not a Scratch,Không Một Vết Xước
+ACH_NOT_A_SCRATCH_TEXT,Win a boss fight without losing health.,Thắng một trận trùm mà không mất máu.
+ACH_EVERYONE_EATS_NAME,Everyone Eats,Ai Cũng Có Phần
+ACH_EVERYONE_EATS_TEXT,Give every guest of a day the dish they asked for.,Mời mọi khách trong ngày đúng món họ gọi.
+ACH_FRESH_EDGE_NAME,Fresh Edge,Lưỡi Mới
+ACH_FRESH_EDGE_TEXT,Forge a weapon up one level.,Rèn một vũ khí lên một cấp.
+ACH_A_REGULAR_NAME,A Regular,Khách Quen
+ACH_A_REGULAR_TEXT,Grow as close to a guest as you can.,Thân thiết hết mức với một vị khách.
+ACH_SEEN_FROM_THE_ROAD_NAME,Seen from the Road,Từ Ngoài Đường Cũng Thấy
+ACH_SEEN_FROM_THE_ROAD_TEXT,Bring the Hearth to level 4.,Đưa Ngọn Lửa Gốc lên cấp 4.
+ACH_LAST_SHIFT_NAME,Last Shift,Ca Cuối
+ACH_LAST_SHIFT_TEXT,Beat the master of the Mine.,Hạ kẻ đứng đầu khu Mỏ.
+ACH_MANY_HANDS_NAME,Many Hands,Đông Tay Thì Vỗ
+ACH_MANY_HANDS_TEXT,Hire someone to help in the tavern.,Thuê một người phụ việc ở quán.
+ACH_OWN_WAY_NAME,My Own Fire,Lửa Theo Ý Mình
+ACH_OWN_WAY_TEXT,Choose a branch for a skill at a Fire Altar.,Chọn một nhánh cho kỹ năng ở Bàn Thờ Lửa.
+ACH_OWN_TOOL_NAME,Made for This Hand,Đồ Nghề Vừa Tay
+ACH_OWN_TOOL_TEXT,Forge a weapon to its last level and choose its branch.,Rèn một vũ khí tới cấp cuối và chọn nhánh cho nó.
+ACH_LAMPLIGHTER_NAME,Where the Lamps End,Hết Đường Đèn
+ACH_LAMPLIGHTER_TEXT,Beat the master of the Ash Forest.,Hạ kẻ đứng đầu Rừng Tro.
+ACH_A_BED_NAME,A Bed for the Night,Một Chỗ Ngả Lưng
+ACH_A_BED_TEXT,Have a guest stay the night.,Có khách ở lại qua đêm.
+ACH_BONFIRE_NAME,"Big Fire, Small Village","Lửa Lớn, Làng Nhỏ"
+ACH_BONFIRE_TEXT,Hold a Bonfire Night.,Mở một Đêm Lửa Lớn.
+ACH_WARM_UPSTAIRS_NAME,Warm Upstairs,Ấm Tới Tầng Trên
+ACH_WARM_UPSTAIRS_TEXT,Bring the Hearth to level 7.,Đưa Ngọn Lửa Gốc lên cấp 7.
+ACH_SIX_NAMES_NAME,Half the Wall,Nửa Bức Tường
+ACH_SIX_NAMES_TEXT,Relight 6 people who still have a name.,Thắp lại 6 người còn có tên.
+ACH_CAREFUL_READER_NAME,Careful Reader,Người Đọc Kỹ
+ACH_CAREFUL_READER_TEXT,Find 15 papers.,Tìm được 15 trang giấy.
+ACH_LAST_WORD_NAME,The Last Word,Lời Sau Cùng
+ACH_LAST_WORD_TEXT,Beat the Hollow Celebrant.,Hạ Chủ Lễ Rỗng.
+ACH_EVERY_NAME_NAME,Every Name,Đủ Mọi Tên
+ACH_EVERY_NAME_TEXT,Relight all 12 people who still have a name.,Thắp lại đủ 12 người còn có tên.
+ACH_GOOD_MORNING_NAME,Good Morning,Chào Buổi Sáng
+ACH_GOOD_MORNING_TEXT,See the story to its end.,Đi hết câu chuyện.

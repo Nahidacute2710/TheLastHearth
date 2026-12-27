@@ -122,18 +122,26 @@ func test_warnings_last_longer_on_story_and_shorter_on_hard() -> void:
 	check(frames[Difficulty.Level.HARD] < frames[Difficulty.Level.NORMAL], "shorter on Hard: %s" % frames)
 
 
-## Written by the D4 build (cc73ea9) itself, played by its own bot: one at the end of the game, one in
-## the middle of it.
+## Written by the D4 (cc73ea9) and D5 (5ed0fa3) builds themselves, played by their own bot: one at the
+## end of the game, one in the middle of it.
 func test_saves_of_the_d4_build_open() -> void:
+	await _open_saves_of("d4_")
+
+
+func test_saves_of_the_d5_build_open() -> void:
+	await _open_saves_of("d5_")
+
+
+func _open_saves_of(build: String) -> void:
 	var files: PackedStringArray = []
 	for file: String in DirAccess.get_files_at(FIXTURES):
-		if file.begins_with("d4_"):
+		if file.begins_with(build):
 			files.append(file)
-	check(files.size() >= 2, "D4 saves to open: %s" % files)
+	check(files.size() >= 2, "saves to open: %s" % files)
 	for file: String in files:
 		var text: String = FileAccess.get_file_as_string(FIXTURES + file)
 		var old: Dictionary = (JSON.parse_string(text) as Dictionary)["game_state"]
-		check(not old.has("difficulty"), "%s really is older" % file)
+		check_eq(old.has("difficulty"), build != "d4_", "%s: difficulty came with D5" % file)
 		write_save_text(text)
 		await boot_to_menu()
 		var go_on: Button = main.find_child("ContinueButton", true, false) as Button

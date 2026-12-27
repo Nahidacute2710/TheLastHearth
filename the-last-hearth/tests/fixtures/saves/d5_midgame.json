@@ -1,0 +1,192 @@
+{
+	"game_state": {
+		"affinity": {
+			"ash_courier": 13,
+			"old_miner": 15,
+			"weary_traveler": 57,
+			"worker_harl": 12,
+			"worker_ilse": 6,
+			"worker_wenna": 12
+		},
+		"antler_defeated": false,
+		"bonfire_warmth": false,
+		"combat_rules": 2,
+		"customer_served_day": {
+			"ash_courier": 12,
+			"old_miner": 9,
+			"weary_traveler": 12,
+			"weary_traveler_2": 12,
+			"worker_harl": 12,
+			"worker_ilse": 11,
+			"worker_wenna": 10
+		},
+		"day": 12,
+		"difficulty": 0,
+		"equipped_weapon": "smith_hammer",
+		"food_buff": "glow_moss_tea",
+		"foreman_defeated": false,
+		"forge_discount_percent": 0,
+		"gold": 387,
+		"hearth_letters": [
+			"LETTER_INTRO",
+			"LETTER_HEARTH_2",
+			"LETTER_HEARTH_3",
+			"LETTER_HEARTH_4",
+			"LETTER_HEARTH_5"
+		],
+		"hearth_level": 5,
+		"inn_rooms": [],
+		"lunchbox": [
+			"glow_moss_tea",
+			"mushroom_stew"
+		],
+		"max_health_buff": 0,
+		"owned_weapons": [
+			"rusty_pickaxe",
+			"smith_hammer",
+			"kitchen_cleaver"
+		],
+		"play_time": 3037.1,
+		"quests": {},
+		"second_weapon": "rusty_pickaxe",
+		"skills": {
+			"branches": {},
+			"slots": [
+				"coal_blast",
+				"calling",
+				"ember_mark"
+			],
+			"unlocked": [
+				"calling",
+				"coal_blast",
+				"ember_mark",
+				"ash_step",
+				"ash_pull",
+				"coal_bridge"
+			]
+		},
+		"staff": {
+			"hired": [],
+			"off_today": []
+		},
+		"stash": [
+			{
+				"count": 13,
+				"id": "cave_mushroom"
+			},
+			{
+				"count": 1,
+				"id": "glow_moss"
+			},
+			{
+				"count": 6,
+				"id": "ember_coal"
+			},
+			{
+				"count": 1,
+				"id": "bat_wing"
+			}
+		],
+		"story_flags": [
+			"hint_take_weapon",
+			"hearth_lit",
+			"intro_seen",
+			"hint_go_down",
+			"hint_pick_up",
+			"hint_guard",
+			"hint_special",
+			"hint_relight",
+			"hint_return",
+			"hint_dodge",
+			"hint_skills",
+			"hint_altar",
+			"hint_cook",
+			"hint_kindle",
+			"bond_old_miner_1",
+			"bond_old_miner_1_seen",
+			"hint_lunch",
+			"bond_weary_traveler_1",
+			"bond_weary_traveler_1_seen",
+			"bond_weary_traveler_2",
+			"bond_weary_traveler_2_seen",
+			"quest_lost_mail_bag_offered",
+			"quest_lost_mail_bag_available",
+			"bond_old_miner_2",
+			"bond_old_miner_2_seen",
+			"bond_ash_courier_1",
+			"bond_ash_courier_1_seen",
+			"hint_swap",
+			"hint_charge",
+			"bond_weary_traveler_3",
+			"bond_weary_traveler_3_seen",
+			"bond_ash_courier_2",
+			"bond_ash_courier_2_seen"
+		],
+		"unlocked_areas": [],
+		"weapon_branches": {},
+		"weapon_levels": {
+			"smith_hammer": 1
+		},
+		"world_flags": {
+			"blueprint_kitchen_cleaver": 1,
+			"blueprint_smith_hammer": 1,
+			"chest_1_03_1": 1,
+			"chest_1_05_1": 1,
+			"chest_1_07_1": 1,
+			"chest_2_03_1": 1,
+			"chest_2_12_1": 1,
+			"doc_shift_log_1": 1,
+			"doc_shift_log_2": 1,
+			"doc_shift_log_3": 1,
+			"falls:1-10": 1,
+			"fence_2_05": 1,
+			"forest_v2": 1,
+			"key_copper": 1,
+			"key_iron": 1,
+			"key_small_copper": 1,
+			"lift_2": 1,
+			"link_1-08_1-02": 1,
+			"link_1-10_1-12": 1,
+			"link_2-05_2-08": 1,
+			"miniboss_1_10": 1,
+			"miniboss_2_11": 1,
+			"new_skill": 1,
+			"new_staff": 1,
+			"new_story": 1,
+			"puzzle_1_04": 1,
+			"recipe_bat_skewer": 1,
+			"recipe_moss_tea": 1,
+			"relit_count": 84,
+			"seen_1-01": 1,
+			"seen_1-02": 1,
+			"seen_1-03": 1,
+			"seen_1-04": 1,
+			"seen_1-05": 1,
+			"seen_1-06": 1,
+			"seen_1-07": 1,
+			"seen_1-08": 1,
+			"seen_1-09": 1,
+			"seen_1-10": 1,
+			"seen_1-12": 1,
+			"seen_2-01": 1,
+			"seen_2-02": 1,
+			"seen_2-03": 1,
+			"seen_2-05": 1,
+			"seen_2-06": 1,
+			"seen_2-07": 1,
+			"seen_2-09": 1,
+			"seen_2-11": 1,
+			"seen_2-12": 1,
+			"talk_harl_wenna": 1,
+			"worker_harl": 1,
+			"worker_harl_thanked": 1,
+			"worker_ilse": 1,
+			"worker_ilse_thanked": 1,
+			"worker_wenna": 1,
+			"worker_wenna_thanked": 1
+		}
+	},
+	"game_version": "0.1.0",
+	"save_version": 2,
+	"timestamp": "2026-12-26T14:55:39"
+}

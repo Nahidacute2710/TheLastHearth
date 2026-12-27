@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/menu_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/ui_logo.png" id="3_logo"]
 
 [node name="MainMenu" type="Control"]
 process_mode = 3
@@ -21,23 +23,40 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0862745, 0.0784314, 0.109804, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 18.0
+offset_right = 336.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("3_logo")
+stretch_mode = 2
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 126.0
+offset_right = 336.0
+offset_bottom = -10.0
+grow_vertical = 2
 
 [node name="Rows" type="VBoxContainer" parent="Center"]
 layout_mode = 2
 theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="Center/Rows"]
-layout_mode = 2
-text = "GAME_TITLE"
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
 
 [node name="ErrorLabel" type="Label" parent="Center/Rows"]
 unique_name_in_owner = true
@@ -63,6 +82,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "MENU_NEW_GAME"
+
+[node name="AchievementsButton" type="Button" parent="Center/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "ACH_TITLE"
 
 [node name="SettingsButton" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true

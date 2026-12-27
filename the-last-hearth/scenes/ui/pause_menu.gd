@@ -6,6 +6,7 @@ extends Control
 
 signal main_menu_requested
 signal settings_requested
+signal achievements_requested
 
 @onready var _resume_button: Button = %ResumeButton
 @onready var _settings_button: Button = %SettingsButton
@@ -13,6 +14,7 @@ signal settings_requested
 @onready var _play_time: Label = %PlayTime
 
 var _difficulty_button: Button = null
+var _achievements_button: Button = null
 
 
 func _ready() -> void:
@@ -22,6 +24,11 @@ func _ready() -> void:
 	_difficulty_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_difficulty_button.pressed.connect(_on_difficulty_pressed)
 	_settings_button.add_sibling(_difficulty_button)
+	_achievements_button = Button.new()
+	_achievements_button.name = "AchievementsButton"
+	_achievements_button.text = "ACH_TITLE"
+	_achievements_button.pressed.connect(func() -> void: achievements_requested.emit())
+	_difficulty_button.add_sibling(_achievements_button)
 	_resume_button.pressed.connect(close)
 	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
 	_main_menu_button.pressed.connect(_on_main_menu_pressed)
@@ -82,6 +89,10 @@ func is_open() -> bool:
 ## Called by the settings menu when it closes.
 func focus_settings_button() -> void:
 	_settings_button.grab_focus()
+
+
+func focus_achievements_button() -> void:
+	_achievements_button.grab_focus()
 
 
 func _on_main_menu_pressed() -> void:
