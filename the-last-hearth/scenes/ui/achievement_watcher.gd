@@ -56,7 +56,7 @@ func happened(what: String) -> void:
 
 func _tell(entry: AchievementData) -> void:
 	EventBus.toast_requested.emit(tr(&"TOAST_ACHIEVEMENT") % tr(entry.name_key()))
-	EventBus.sfx_requested.emit(&"story_found")
+	EventBus.sfx_requested.emit(&"pickup_quest")
 
 
 func _counts() -> bool:

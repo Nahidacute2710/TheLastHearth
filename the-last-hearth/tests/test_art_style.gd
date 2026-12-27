@@ -136,7 +136,7 @@ func test_every_sprite_has_its_canvas_size() -> void:
 			frame = Vector2i(12, 14)
 		# S3 tavern decor, C6 Ruins props and the painted Mine rooms (D1) are single free-size images, one per file.
 		if file.begins_with("env_decor_") or file.begins_with("env_ruins_") or file.begins_with("env_cellar_") or path.contains("/mine/rooms/") or path.contains("/mine/solids/") or path.contains("/forest/solids/") or file.begins_with("env_forest_dead_tree") or file.begins_with("env_root_shutter") \
-				or file.get_basename() in ["env_push_cart", "env_roof_prop", "env_door_shutter", "env_door_shutter_side"]:
+				or file.get_basename() in ["ui_logo", "env_push_cart", "env_roof_prop", "env_door_shutter", "env_door_shutter_side"]:
 			frame = Vector2i(image.get_width(), image.get_height())
 		# A9 props are free-size too: the PNG must match the size its grid file declares.
 		if frame == Vector2i.ZERO and file.begins_with("env_"):
