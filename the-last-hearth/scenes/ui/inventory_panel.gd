@@ -223,7 +223,16 @@ func _on_slot_unhovered() -> void:
 	_show_item(_selected_item())
 
 
+## D6: the focus selects as it goes, so walking down to the buttons with a gamepad would select whatever
+## lies on the way. A on a dish goes straight to its buttons instead.
 func _on_slot_gui_input(event: InputEvent, slot: Control) -> void:
+	if event.is_action_pressed(&"ui_accept"):
+		_select(slot)
+		var button: Button = _eat_button if is_eat_button_enabled() else _pack_button
+		if button.visible and not button.disabled:
+			button.grab_focus()
+			slot.accept_event()
+		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		_select(slot)

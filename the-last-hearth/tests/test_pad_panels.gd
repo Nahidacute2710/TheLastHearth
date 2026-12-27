@@ -147,3 +147,22 @@ func test_pause_and_the_end_of_the_demo() -> void:
 	_check_reach(_node("DemoEndScreen"), "end of the demo")
 	await _press(JOY_BUTTON_B)
 	check(not _node("DemoEndScreen").visible, "B plays on")
+
+
+## Found by the gamepad bot: the focus selects slots as it passes, so a dish in the first row could
+## not be eaten with a full row below it. A on the dish now goes straight to its buttons.
+func test_eating_a_dish_from_a_full_stash() -> void:
+	await _enter_the_tavern()
+	var state: Node = tree.root.get_node("GameState")
+	state.get("stash").call("clear")
+	for id: String in ["mushroom_stew", "cave_mushroom", "ember_coal", "glow_moss", "bat_wing", "ash_wood", "tree_sap", "night_berry", "ash_rye", "temple_honey", "ash_wolf_meat"]:
+		state.get("stash").call("add", load("res://data/items/%s.tres" % id), 1)
+	await tap(&"inventory")
+	await wait_physics(3)
+	await _press(JOY_BUTTON_A)
+	check_eq(tree.root.gui_get_focus_owner(), _node("EatButton"), "A on the dish goes to Eat")
+	await _press(JOY_BUTTON_A)
+	check(bool(state.call("has_food_buff")), "eaten")
+	check_eq(int((state.get("stash") as Inventory).count_of(load("res://data/items/mushroom_stew.tres") as ItemData)), 0, "one dish less in the stash")
+	await _press(JOY_BUTTON_B)
+	check(not _node("InventoryPanel").is_visible_in_tree(), "B closes the bag")

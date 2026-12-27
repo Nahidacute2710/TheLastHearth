@@ -79,6 +79,8 @@ var _ruins: GDScript = null
 ## D4 (trial=story): the whole game, New Game to the credits (tests/bot/bot_story.gd); null otherwise.
 var story: RefCounted = null
 ## The menu's Continue instead of New Game (bot_runner.gd resume=1).
+## D6: play with a gamepad only (bot_pad.gd).
+var with_pad: bool = false
 var resume: bool = false
 ## D5: Difficulty.Level pressed in the menu (0 = Normal).
 var difficulty: int = 0
@@ -149,7 +151,9 @@ func setup(main_node: Node, style: StringName, seed_value: int, chaos_mode: bool
 		_ui(&"MainMenu").call(&"offer_watch", false)
 	rng.seed = seed_value
 	_style = STYLES.get(style, STYLES[&"normal"])
-	input = BotInput.new(get_tree())
+	input = BotInput.new(get_tree()) if not with_pad else (load("res://tests/bot/bot_pad.gd") as GDScript).new(get_tree())
+	if with_pad:
+		input.lost.connect(func(what: String) -> void: logged.emit(&"pad_lost", {"what": what}))
 	_ruins = load("res://tests/bot/bot_ruins.gd") as GDScript
 	_story_script = load("res://tests/bot/bot_story.gd") as GDScript
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -164,6 +168,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	input.tick()
+	if with_pad and bool(input.call(&"busy")):
+		return
 	_wait = maxf(_wait - delta, 0.0)
 	if chaos:
 		if _chaos_burst_left > 0.0:
@@ -1734,6 +1740,8 @@ func _find(node_name: StringName) -> Node:
 ## A button in a scrolled list that is out of view: scroll to it (as with the mouse wheel) and
 ## return false; the click comes on a later frame, once the list has moved.
 func _scrolled_into_view(control: Control) -> bool:
+	if with_pad:  # the list follows the focus by itself
+		return true
 	var parent: Node = control.get_parent()
 	while parent != null and not parent is ScrollContainer:
 		parent = parent.get_parent()

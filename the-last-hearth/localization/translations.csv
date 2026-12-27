@@ -130,12 +130,12 @@ HEARTH_UNLOCK_4,"+1 max health, for good; the Ash Road Courier visits",+1 máu t
 HEARTH_UNLOCK_5,Your dodge dashes further; ember skill Coal Bridge; the lantern pierces the cold below Mine floor 2,Né lướt xa hơn; kỹ năng Cầu Than; đèn xuyên được cái lạnh dưới Mỏ tầng 2
 LETTER_HEARTH_2,"Maren. If the fire has caught again, then the inn still knows you. Do not let it go out, not even on the nights you are tired.","Maren. Nếu lửa đã bén lại, nghĩa là quán vẫn còn nhận ra cô. Đừng để nó tắt, kể cả những đêm cô mệt nhất."
 LETTER_HEARTH_3,"More travelers will come. Not for the stew. Wherever a fire still burns, people still remember their own names.","Khách sẽ đến nhiều hơn. Không phải vì bát súp. Ở đâu còn lửa, ở đó người ta còn nhớ tên mình."
-LETTER_HEARTH_4,"I went too deep beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
+LETTER_HEARTH_4,"I went too deep, beneath the cellar. Down there the ash falls with no fire to make it. If the silence starts to sound like a voice, come back up.","Tôi đã xuống quá sâu dưới tầng hầm. Dưới đó tro vẫn rơi dù chẳng có ngọn lửa nào cháy. Nếu sự im lặng bắt đầu nghe như tiếng người, hãy quay lên."
 LETTER_HEARTH_5,The Silent Ash does not fear fire. It fears what this fire is keeping. Forgive me for leaving you the key.,Tro Lặng không sợ lửa. Nó sợ thứ mà ngọn lửa này đang canh giữ. Hãy tha lỗi cho tôi vì đã để lại chiếc chìa khóa cho cô.
 ITEM_KITCHEN_CLEAVER_NAME,Kitchen Cleaver,Dao Phay Bếp
 ITEM_SMITH_HAMMER_NAME,Smith Hammer,Búa Thợ Rèn
 WEAPON_RUSTY_PICKAXE_DESC,Steady. Cracks shells and stone; slow against a swarm.,Đều tay. Phá mai giáp và đá; chậm khi bị bầy vây.
-WEAPON_KITCHEN_CLEAVER_DESC,"Very fast, one at a time. Deadly from behind, dull on armour.","Rất nhanh, từng con một. Đánh lén chí mạng, cùn với giáp."
+WEAPON_KITCHEN_CLEAVER_DESC,"Very fast, one at a time. Deadly from behind, dull on armor.","Rất nhanh, từng con một. Đánh lén chí mạng, cùn với giáp."
 WEAPON_SMITH_HAMMER_DESC,Slow and heavy. Shakes the floor; small quick things slip away.,Chậm và nặng. Rung cả sàn; con nhỏ nhanh dễ lọt.
 WEAPON_RACK_TITLE,Weapon Rack,Giá Vũ Khí
 WEAPON_RACK_GOLD,You have %d gold,Bạn có %d vàng
@@ -160,7 +160,7 @@ FORGE_COST_WOOD, + %d %s (have %d), + %d %s (có %d)
 FORGE_CRAFT_BUTTON,Forge,Rèn
 FORGE_NEED_WOOD,Not enough wood,Thiếu gỗ
 FORGE_CRAFTED,%s forged! It hangs on the rack now.,Đã rèn %s! Vũ khí đã treo trên giá.
-FORGE_HINT,Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth Flame allows the higher ones.,Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao.
+FORGE_HINT,Coal from the mine keeps the forge hot. Each weapon takes 3 levels; a hotter Hearth allows the higher ones.,Than từ mỏ giữ lò rèn nóng. Mỗi vũ khí rèn được 3 cấp; Ngọn Lửa Gốc càng cao thì rèn được cấp càng cao.
 FORGE_RUSTY_PICKAXE_1,+1 damage,+1 sát thương
 FORGE_RUSTY_PICKAXE_2,"Faster swings, +1 mining","Vung nhanh hơn, +1 đào quặng"
 FORGE_RUSTY_PICKAXE_3,"+1 damage, then choose one of two ways","+1 sát thương, rồi chọn một trong hai hướng"
@@ -175,7 +175,7 @@ BOSS_WARNING,Heavy footsteps beyond this door. Turn back if you are not ready.,T
 BOSS_FIRST_KILL,The Hollow Foreman falls. A folded letter page slips from his coat.,Quản Đốc Rỗng gục xuống. Một trang thư gấp tư rơi ra từ áo ông ta.
 BOSS_KILL,The Hollow Foreman falls again. Only coal is left in the dust.,Quản Đốc Rỗng lại gục xuống. Trong bụi chỉ còn lại than.
 LETTER_FOREMAN,"The foreman kept the keys to the lower shafts. The one that matters was never his. Look under the cellar stairs, where the stone stays warm.","Quản đốc giữ chìa khóa các đường hầm dưới. Chiếc quan trọng nhất thì chưa bao giờ nằm trong tay ông ta. Hãy tìm dưới chân cầu thang tầng hầm, chỗ đá vẫn còn ấm."
-ITEM_GLOW_MOSS_NAME,Glowing Moss,Rêu Phát Sáng
+ITEM_GLOW_MOSS_NAME,Glowmoss,Rêu Phát Sáng
 ITEM_BAT_WING_SKEWER_NAME,Bat Wing Skewer,Xiên Cánh Dơi
 ITEM_GLOW_MOSS_TEA_NAME,Glowmoss Tea,Trà Rêu Sáng
 ITEM_MOSS_CAKE_NAME,Toasted Moss Cake,Bánh Rêu Nướng
@@ -196,7 +196,7 @@ COOK_STASH_FULL,Stash full,Kho đầy
 COOK_BUSY,Cooking…,Đang nấu…
 COOK_LOCKED_NAME,???,???
 COOK_LOCKED,Defeat the Hollow Foreman to learn this dish,Hạ Quản Đốc Rỗng để học món này
-COOK_HINT,"Dishes go to the stash. Eat one now (Tab), pack two for the trip, or serve them for gold.","Món ăn vào kho. Ăn 1 món trước khi đi (Tab), mang 2 món trong hộp cơm, hoặc bán cho khách."
+COOK_HINT,"Dishes go to the stash. Eat one from your bag before a run, pack two for the trip, or serve them for gold.","Món ăn vào kho. Mở túi đồ ăn 1 món trước khi đi, mang 2 món trong hộp cơm, hoặc bán cho khách."
 DIALOGUE_HINT,{next} to continue · {skip} to skip,{next} để tiếp · {skip} để bỏ qua
 KEY_CLICK,Click,Click
 DIALOGUE_SERVE,Serve {dish} (have {have}),Đưa {dish} (có {have})
@@ -211,7 +211,7 @@ DIALOGUE_OLD_MINER_THANKS,Tastes like the old shifts. Before the ash.,Vị như 
 DIALOGUE_OLD_MINER_MINE,"Ash Bats roost where the ceiling is high. Strike the flock, not the one. Few of them drop a wing whole.","Dơi Tro đậu chỗ trần cao. Đánh cả bầy, đừng đuổi một con. Hiếm con nào rơi lại nguyên cánh."
 DIALOGUE_ASH_COURIER_GREET,"Ash on the road again. {dish}, please. It clears the throat.","Tro lại phủ đường. Cho tôi {dish}, nó làm thông cổ."
 DIALOGUE_ASH_COURIER_THANKS,"You carried letters once, didn't you? You have the walk.",Cô từng đưa thư phải không? Nhìn dáng đi là biết.
-DIALOGUE_ASH_COURIER_MINE,Glow moss grows on the damp walls. Pick it before the Hollowed tread on it.,Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên.
+DIALOGUE_ASH_COURIER_MINE,Glowmoss grows on the damp walls. Pick it before the Hollow tread on it.,Rêu sáng mọc trên vách ẩm. Hái trước khi Kẻ Rỗng giẫm lên.
 DIALOGUE_CUSTOMER_SPEAKER,{name} · bond {bond}/{bonds},{name} · thân thiết {bond}/{bonds}
 DIALOGUE_SERVE_OTHER,Offer {other} instead (have {other_have}),Mời {other} thay (có {other_have})
 DIALOGUE_NO_OTHER_DISH,another dish,món khác
@@ -278,7 +278,7 @@ HINT_PICK_UP,Walk over mushrooms and loot to pick them up. Strike the glowing co
 HINT_RETURN,Climb a ladder back up to keep your bag. Fall down here and the bag is lost.,Leo thang về quán để giữ túi đồ. Gục dưới này thì mất túi.
 HINT_COOK,"Your finds are in the stash. Cook at the stove ({interact}), then serve the guests.","Đồ nhặt được đã vào kho. Nấu ở bếp ({interact}), rồi mời khách."
 HINT_KINDLE,You can kindle the Hearth now: use the fireplace ({interact}).,Đã đủ để nhóm Ngọn Lửa Gốc: dùng lò sưởi ({interact}).
-HINT_CHARGE,"The Smith's Hammer alone can charge: hold {attack}, let go at the level you want.","Chỉ Búa Thợ Rèn tụ lực được: giữ {attack}, thả ra ở cấp bạn muốn."
+HINT_CHARGE,"Only the Smith Hammer can charge: hold {attack}, let go at the level you want.","Chỉ Búa Thợ Rèn tụ lực được: giữ {attack}, thả ra ở cấp bạn muốn."
 HINT_DODGE,Press {dodge} to dash through attacks.,Bấm {dodge} để lướt né đòn.
 INTRO_1,"Three days on the Ash Road. At its end, an inn with no light in the windows.",Ba ngày trên Đường Tro. Cuối đường là một quán trọ không còn ánh đèn.
 INTRO_2,"The door is not even locked. Inside, the hearth is cold, and a letter waits on the mantel.","Cửa không hề khóa. Bên trong, lò sưởi lạnh tanh, và một lá thư nằm chờ trên bệ lò."
@@ -417,7 +417,7 @@ SKILL_FIRE_PARRY_DESC,"Your guard burns. The moment to turn a blow is a little l
 SKILL_COAL_BLAST,Coal Blast,Nổ Than
 SKILL_COAL_BLAST_DESC,Throw a lump of coal that bursts on what it hits. Cracked walls give way.,Ném một cục than nổ tung khi chạm vật cản. Tường nứt sẽ sụp.
 SKILL_FIRE_EYE,Fire Eye,Mắt Lửa
-SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the ash fog burn gold.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro sáng viền vàng."
+SKILL_FIRE_EYE_DESC,"For a while, see hidden switches, false walls and faint carvings; enemies in the Ash Fog burn gold.","Trong một lúc, thấy công tắc ẩn, tường giả và chữ khắc mờ; quái trong Sương Tro sáng viền vàng."
 SKILL_CHAIN_HOOK,Chain Hook,Móc Xích
 SKILL_CHAIN_HOOK_DESC,Throw a chain. An iron ring pulls you across gaps; a light enemy is dragged to you; a heavy one drags you to it.,Phóng xích. Vòng móc sắt kéo bạn qua vực; quái nhẹ bị kéo lại gần; quái nặng kéo bạn tới nó.
 SKILL_COAL_BRIDGE,Coal Bridge,Cầu Than
@@ -427,7 +427,7 @@ SKILL_EMBER_MARK_DESC,Mark the enemy nearest your aim. Your next hits on it bite
 SKILL_FIRE_RING,Ring of Fire,Vòng Lửa
 SKILL_FIRE_RING_DESC,A ring of fire burns around you for a moment: enemies inside are scorched and missiles burn up.,"Vòng lửa cháy quanh bạn một lúc: quái bên trong bị đốt, đạn bay vào cháy rụi."
 SKILL_ROOT_TORCH,Root Torch,Đuốc Gốc
-SKILL_ROOT_TORCH_DESC,"Throw a torch of the Root Flame where you aim. It burns where it lands, scorching enemies in the fire; ash bats and wisps fear it. It clears the ash fog, lights lanterns and burns dry roots.","Ném một ngọn đuốc Lửa Gốc về chỗ ngắm. Đuốc cháy tại chỗ rơi, đốt quái trong lửa; Dơi Tro và Đốm Tro sợ lửa. Đuốc xua Sương Tro, thắp đèn lồng và đốt rễ khô."
+SKILL_ROOT_TORCH_DESC,"Throw a torch lit from the Hearth where you aim. It burns where it lands, scorching enemies in the fire; Ash Bats and Ash Wisps fear it. It clears the Ash Fog, lights lanterns and burns dry roots.","Ném một ngọn đuốc Lửa Gốc về chỗ ngắm. Đuốc cháy tại chỗ rơi, đốt quái trong lửa; Dơi Tro và Đốm Tro sợ lửa. Đuốc xua Sương Tro, thắp đèn lồng và đốt rễ khô."
 SKILL_WARM_SPREAD,Spreading Warmth,Hơi Ấm Lan
 SKILL_WARM_SPREAD_DESC,Leave a warm circle where you stand. Inside it you slowly heal; the Hollow in it slow down and hesitate.,Để lại một vòng hơi ấm tại chỗ đứng. Đứng trong vòng thì hồi máu dần; quái Rỗng trong vòng chậm lại và chần chừ.
 HINT_SPECIAL,Every weapon has its own special move: {special}.,Mỗi vũ khí có một đòn đặc biệt riêng: {special}.
@@ -476,7 +476,7 @@ ITEM_KEY_IRON,Iron Key,Chìa Sắt
 ITEM_KEY_STONE,Stone Key,Chìa Đá
 ITEM_RECIPE_BAT_SKEWER,Recipe scroll: Bat Wing Skewer,Cuộn công thức: Xiên Cánh Dơi
 ITEM_RECIPE_MOSS_TEA,Recipe scroll: Glowmoss Tea,Cuộn công thức: Trà Rêu Sáng
-ITEM_RECIPE_MOSS_CAKE,Recipe scroll: Moss Cake,Cuộn công thức: Bánh Rêu
+ITEM_RECIPE_MOSS_CAKE,Recipe scroll: Toasted Moss Cake,Cuộn công thức: Bánh Rêu
 ITEM_BLUEPRINT_CLEAVER,Blueprint: Kitchen Cleaver,Bản vẽ: Dao Phay Bếp
 ITEM_BLUEPRINT_HAMMER,Blueprint: Smith Hammer,Bản vẽ: Búa Thợ Rèn
 ITEM_CHARM_REROLL,Charm of Second Words,Bùa Đổi Lời
@@ -486,8 +486,8 @@ DOC_SHIFT_LOG_3,"Shift Log, page 3","Sổ Ca, trang 3"
 DOC_VAEL_CARVING_1,Vael Carving I,Khắc Đá Vael I
 DOC_VAEL_CARVING_2,Vael Carving II,Khắc Đá Vael II
 DOC_VAEL_DECREE,Vael Decree,Lệnh Vael
-MEM_MINE_1,Memory Fragment: the blanket,Mảnh Ký Ức: tấm khăn
-MEM_MINE_2,Memory Fragment: blow gently,Mảnh Ký Ức: thổi nhẹ thôi
+MEM_MINE_1,Memory: The Scarf,Ký Ức: Tấm Khăn
+MEM_MINE_2,Memory: Blow Gently,Ký Ức: Thổi Nhẹ Thôi
 RELIC_YSOLDE_HOOK,Lamp hook carved with a Y,Móc đèn khắc chữ Y
 MINIBOSS_CHAIN_OVERSEER,Chain Overseer,Đốc Công Xích
 MINIBOSS_DEMOLITION,Hollow Demolisher,Kẻ Phá Đá Rỗng
@@ -498,8 +498,8 @@ BOSS_LOOP_CAVE_IN,Rocks,Đá
 FOREMAN_LINE_PHASE2,NIGHT SHIFT! KEEP DIGGING!,CA ĐÊM! ĐÀO TIẾP!
 FOREMAN_LINE_PHASE3,Deeper... the coal is down there... deeper!,Sâu nữa... than ở dưới đó... sâu nữa!
 FOREMAN_LINE_DEATH,"...we dug... what for, again?",...ta đào... để làm gì nhỉ?
-MEM_MINE_3,Memory Fragment: the warm stone,Mảnh Ký Ức: hòn đá ấm
-ITEM_RECIPE_EMBER_HOTPOT,Recipe: Ember Hotpot,Công thức: Lẩu Than Hồng
+MEM_MINE_3,Memory: The Warm Stone,Ký Ức: Hòn Đá Ấm
+ITEM_RECIPE_EMBER_HOTPOT,Recipe scroll: Ember Hotpot,Công thức: Lẩu Than Hồng
 FOREMAN_SMASH_PROMPT,SMASH THE FURNACE!,ĐẬP LÒ!
 MAREN_FORGE_FIRST,"This iron is still soft. Down there it would take all night. One turn at the forge first...","Sắt này còn mềm. Đánh với ông ấy bằng nó thì tới sáng mất. Nên ghé Lò Rèn một lần đã…"
 MAREN_HINT_FURNACE,He draws his strength from that furnace...,Hắn lấy sức từ cái lò đó…
@@ -524,7 +524,7 @@ BLESSING_NIGHT_EYES_WHISPER,"What strikes you, I will show you.","Kẻ nào đá
 BLESSING_NIGHT_EYES_DESC,Enemies that hit you glow for 5 s; 30% more sight in the Ash Fog.,Quái đánh trúng lộ viền 5 s; trong sương thấy xa thêm 30 %.
 BLESSING_DEEP_CRACK_NAME,Deep Crack,Vết Nứt Sâu
 BLESSING_DEEP_CRACK_WHISPER,Strike where it already broke.,Đánh vào chỗ đã nứt.
-BLESSING_DEEP_CRACK_DESC,Armor Break lasts 2 s longer.,Bổ Giáp: mất giáp lâu thêm 2 s.
+BLESSING_DEEP_CRACK_DESC,Armor you break stays broken 2 s longer.,Giáp bị bạn phá mở lâu thêm 2 s.
 BLESSING_HIDDEN_EDGE_NAME,Hidden Edge,Lưỡi Ẩn
 BLESSING_HIDDEN_EDGE_WHISPER,The back is where they forget.,Sau lưng là chỗ chúng quên.
 BLESSING_HIDDEN_EDGE_DESC,Backstabs +1 damage; thrown knife +1 damage.,Đánh sau lưng +1 sát thương; dao ném +1 sát thương.
@@ -536,7 +536,7 @@ BLESSING_FOREST_RHYTHM_WHISPER,Chop as the old trees fell.,Chặt theo nhịp c�
 BLESSING_FOREST_RHYTHM_DESC,Axe rhythm window +0.15 s; the third hit gives +2 Warmth.,"Rìu: cửa sổ nhịp rộng thêm 0,15 s; nhát 3 hồi 2 Hơi Ấm."
 BLESSING_ASH_UNDERFOOT_NAME,Ash Underfoot,Tro Dưới Chân
 BLESSING_ASH_UNDERFOOT_WHISPER,Leave them your ashes.,Để lại tro cho chúng.
-BLESSING_ASH_UNDERFOOT_DESC,Movement skills leave ash for 2 s that slows enemies.,Kỹ năng Di chuyển để lại vệt tro 2 s làm quái chậm.
+BLESSING_ASH_UNDERFOOT_DESC,"Dash, leap, hook and bridge skills leave ash that slows enemies for 2 s.","Kỹ năng lướt, nhảy, móc xích và cầu than để lại vệt tro 2 s làm quái chậm."
 BLESSING_RETURNING_FLAME_NAME,Returning Flame,Lửa Phản
 BLESSING_RETURNING_FLAME_WHISPER,"What they give, return twice.","Chúng cho gì, trả gấp đôi."
 BLESSING_RETURNING_FLAME_DESC,A turned blow deals 3 more damage back and heals 1 (3 times per run).,Phản đòn trả lại thêm 3 sát thương và hồi 1 máu (3 lần mỗi chuyến).
@@ -545,7 +545,7 @@ BLESSING_FALLING_EMBERS_WHISPER,A marked one burns brighter.,Kẻ bị đánh d�
 BLESSING_FALLING_EMBERS_DESC,Ember Mark bursts wider and harder.,"Vết Than nổ rộng hơn, mạnh hơn."
 BLESSING_KILN_NAME,Kiln,Lò Nung
 BLESSING_KILN_WHISPER,Hold more. Spend less.,Giữ nhiều hơn. Tiêu ít hơn.
-BLESSING_KILN_DESC,Max Warmth 150; Spell skills cost 20% less.,Hơi Ấm tối đa 150; kỹ năng Phép tốn ít hơn 20 %.
+BLESSING_KILN_DESC,"Max Warmth 150; Coal Blast, Calling and other spells cost 20% less.","Hơi Ấm tối đa 150; Nổ Than, Tiếng Gọi và các phép khác tốn ít hơn 20 %."
 BLESSING_LAST_BREATH_NAME,Last Breath,Hơi Thở Cuối
 BLESSING_LAST_BREATH_WHISPER,"Not yet, child. Not yet.","Chưa đâu, con. Chưa đâu."
 BLESSING_LAST_BREATH_DESC,"The first fatal hit this run leaves 1 HP, 1.5 s safe and full Warmth.","Lần đầu bị hạ trong chuyến: còn 1 máu, bất tử 1,5 s, đầy Hơi Ấm."
@@ -571,8 +571,8 @@ EMBER_EMBER_MARK_MEM,"""Mark them with coal, so tomorrow we still know who they 
 EMBER_FIRE_RING_MEM,"""I drew a ring of fire around the wood. I stood inside and watched it burn.""","""Ta vẽ vòng lửa quanh khu rừng. Ta đứng trong đó và nhìn nó cháy."""
 EMBER_SPREAD_WARMTH_MEM,"""Sit closer. It is a small fire, but there is enough for everyone.""","""Ngồi gần lại. Lửa nhỏ thôi, nhưng đủ cho tất cả."""
 DOC_SHIFT_LOG_1_BODY,"Shift Log, page 1. Morning: Harl, Wenna, Tam. Noon: Ilse, Corr. Evening: … Night ends the day. Never light the night lamp before the morning one, the foreman hates it.","Sổ Ca, trang 1. Ca Sáng: Harl, Wenna, Tam. Ca Trưa: Ilse, Corr. Ca Tối: … Ca Khuya xong là hết ngày, đừng thắp đèn khuya trước đèn sáng, đốc công ghét thế."
-DOC_SHIFT_LOG_2_BODY,"Page 2. Tam called me Harl. I am Wenna. Ash fell in the sealed shaft today. The overseer says dig deeper, there is Root Coal below, and Root Coal will end the ash.","Trang 2. Tam gọi tôi là Harl. Tôi là Wenna. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro."
-DOC_SHIFT_LOG_3_BODY,Page 3. No one goes up. The overseer locked the shaft gate. Corr asked what we were digging for. The overseer did not answer. I think he no longer remembers.,Trang 3. Không ai được lên. Quản đốc khóa cửa giếng. Corr hỏi chúng tôi đào để làm gì. Quản đốc không trả lời. Tôi nghĩ ông ấy cũng không nhớ.
+DOC_SHIFT_LOG_2_BODY,"Page 2. Tam called me Harl. I am Wenna. Ash fell in the sealed shaft today. The foreman says dig deeper, there is Root Coal below, and Root Coal will end the ash.","Trang 2. Tam gọi tôi là Harl. Tôi là Wenna. Hôm nay tro rơi cả trong hầm kín. Quản đốc bảo đào sâu thêm, dưới đó có Than Gốc, có Than Gốc là hết tro."
+DOC_SHIFT_LOG_3_BODY,Page 3. No one goes up. The foreman locked the shaft gate. Corr asked what we were digging for. The foreman did not answer. I think he no longer remembers.,Trang 3. Không ai được lên. Quản đốc khóa cửa giếng. Corr hỏi chúng tôi đào để làm gì. Quản đốc không trả lời. Tôi nghĩ ông ấy cũng không nhớ.
 DOC_SHIFT_LOG_4_BODY,"Page 4, shaky hand. I cannot remember my wife's name. I wrote the first letter on the wall so I can read it tomorrow. The letter is …","Trang 4, chữ run. Tôi không nhớ tên vợ tôi. Tôi viết chữ cái đầu lên tường để mai đọc lại. Chữ cái đó là …"
 DOC_VAEL_DECREE_BODY,"By order of House Vael. Dig until the Root Coal is found. The Root Coal will feed the Undying Flame, and Vael shall never forget. Whoever surfaces before the work is done shall be struck from the rolls.","Lệnh của nhà Vael. Đào cho tới khi gặp Than Gốc. Than Gốc sẽ nuôi Ngọn Lửa Không Tắt, và Vael sẽ không bao giờ quên. Kẻ nào lên trước khi xong việc, xóa tên khỏi sổ."
 DOC_VAEL_CARVING_1_BODY,"Carved in stone: ""The flame keeps the names of …"" (the rest is chiselled away)","Khắc trên đá: ""Lửa giữ tên của …"" (phần sau bị đục mất)"
@@ -602,9 +602,9 @@ MINIBOSS_MOTHER_WISP,Mother Wisp,Mẹ Đốm Tro
 DOC_FOREST_BURNING,Record of the Burning,Biên bản đốt rừng
 RELIC_YSOLDE_LANTERN,Broken lantern marked Y,Đèn lồng vỡ khắc chữ Y
 DOC_RANGER_OATH,Forest Warden's Oath,Lời thề người giữ rừng
-MEM_FOREST_1,Memory Fragment: the lantern road,Mảnh Ký Ức: con đường đèn lồng
-MEM_FOREST_2,Memory Fragment: fireflies,Mảnh Ký Ức: đom đóm
-MEM_FOREST_3,Memory Fragment: the moonlit stones,Mảnh Ký Ức: những hòn đá dưới trăng
+MEM_FOREST_1,Memory: The Lantern Road,Ký Ức: Con Đường Đèn Lồng
+MEM_FOREST_2,Memory: Fireflies,Ký Ức: Đom Đóm
+MEM_FOREST_3,Memory: The Moonlit Stones,Ký Ức: Những Hòn Đá Dưới Trăng
 PROMPT_CAMPFIRE,Rest at the campfire,Nghỉ bên lửa trại
 TOAST_CAMP_NONE,No campfire burns deeper in the forest yet. Light one further in.,Sâu trong rừng chưa có lửa trại nào cháy. Hãy nhóm một đống lửa ở tầng sâu hơn.
 TOAST_CAMP_LIT,The campfire catches. You can rest here from now on.,Lửa trại bén rồi. Từ giờ có thể nghỉ ở đây.
@@ -679,10 +679,10 @@ ITEM_KEY_GUILD_SEAL,Hearthkeepers' Seal,Ấn Hội
 ITEM_KEY_STOREROOM,Storeroom Key,Chìa Kho
 ITEM_KEY_TEMPLE,Temple Key,Chìa Đền
 ITEM_KEY_TEMPLE_STORE,Temple Store Key,Chìa Kho Đền
-ITEM_BLUEPRINT3_PICKAXE,Old forge plan: Rusty Pickaxe,Bản vẽ cũ: Cuốc Chim
+ITEM_BLUEPRINT3_PICKAXE,Old forge plan: Pickaxe,Bản vẽ cũ: Cuốc Chim
 ITEM_BLUEPRINT3_CLEAVER,Old forge plan: Kitchen Cleaver,Bản vẽ cũ: Dao Phay Bếp
-ITEM_BLUEPRINT3_HAMMER,Old forge plan: Smith's Hammer,Bản vẽ cũ: Búa Thợ Rèn
-ITEM_BLUEPRINT3_AXE,Old forge plan: Woodcutter's Axe,Bản vẽ cũ: Rìu Tiều Phu
+ITEM_BLUEPRINT3_HAMMER,Old forge plan: Smith Hammer,Bản vẽ cũ: Búa Thợ Rèn
+ITEM_BLUEPRINT3_AXE,Old forge plan: Woodcutter Axe,Bản vẽ cũ: Rìu Tiều Phu
 MINIBOSS_GUARD_CAPTAIN,Hollow Guard-Captain,Đội Trưởng Cấm Vệ Rỗng
 MINIBOSS_NAME_SCRIBE,The Name-Scribe,Kẻ Chép Tên
 MINIBOSS_TORCHBEARER,The Torchbearer,Người Rước Đuốc
@@ -705,7 +705,7 @@ Small flame for those who stay.""","Một cái nôi đá nhỏ, lại nằm ở 
 Lá khô cho ngày ngắn,
 Nhựa đặc cho người đi,
 Lửa nhỏ cho người ở."""
-RUINS_READ_WARM_WALL,"The tunnel ends at a warm stone wall. A lamp hook is carved into it, the same as the one on the tavern door. In the middle there is a lock shaped like a flame. It does not open from this side.
+RUINS_READ_WARM_WALL,"The tunnel ends at a warm stone wall. A lamp hook is carved into it, the same as the one on the inn door. In the middle there is a lock shaped like a flame. It does not open from this side.
 ""This stone is warm... like the spot at the foot of the cellar stairs.""","Đường hầm dừng ở một bức tường đá ấm. Trên đá khắc dấu móc đèn, giống cái trên cửa quán. Ở giữa là một ổ khóa hình ngọn lửa. Nó không mở được từ phía này.
 ""Đá này ấm... giống chỗ dưới chân cầu thang hầm quán."""
 LETTER_RUINS_OPEN,"The capital is still there, under the ash. Do not read aloud the names you see on the walls.","Kinh đô vẫn còn đó, dưới tro. Đừng đọc to những cái tên cô thấy trên tường."
@@ -730,7 +730,7 @@ DOC_RUINS_LETTER_Y_BODY,"""I am the only one who did not step into the circle. I
 — Y.""","""Tôi là người duy nhất không bước vào vòng. Tôi đã nhặt mẩu lửa còn lại và mang đi thật xa, tới một con đường có quán trọ. Nếu ai đọc được thư này ở đây, nghĩa là lửa của tôi vẫn còn.
 — Y."""
 RELIC_RUINS_LAMPHOOK,Iron Lamp Hook,Móc Đèn Sắt
-RELIC_RUINS_LAMPHOOK_BODY,"The same hook as on the tavern door, newer than the one in the mine.
+RELIC_RUINS_LAMPHOOK_BODY,"The same hook as on the inn door, newer than the one in the mine.
 ""Someone here hung their lamps exactly the way we do at the inn.""","Cùng kiểu móc trên cửa quán, mới hơn cái ở mỏ.
 ""Ai đó ở đây treo đèn giống hệt cách treo ở quán."""
 RELIC_RUINS_BADGE,Pupil's Badge,Huy Hiệu Học Trò
@@ -799,7 +799,7 @@ Last line: ""They ask for more. We told them the vein is warm as a sleeping thin
 Dòng cuối: ""Họ đòi thêm nữa. Chúng tôi báo vỉa than ấm như một thứ đang ngủ. Họ bảo: tốt."""
 DOC_FOREST_ORDER,Order to Burn the Forest,Lệnh Đốt Rừng
 DOC_FOREST_ORDER_BODY,"Sealed with a flame inside a circle.
-""The rite needs the breath of the great trees. Burn from the edge inward. The rangers are not to be told why.""","Đóng dấu ngọn lửa trong vòng tròn.
+""The rite needs the breath of the great trees. Burn from the edge inward. The wardens are not to be told why.""","Đóng dấu ngọn lửa trong vòng tròn.
 ""Lễ cần hơi thở của những cây lớn. Đốt từ bìa rừng vào. Không cần cho người gác rừng biết lý do."""
 DOC_HEARTHKEEPER_CARVING_1,Hearthkeeper Carving: The First Rule,Khắc Đá Của Hội: Điều Thứ Nhất
 DOC_HEARTHKEEPER_CARVING_1_BODY,"""A fire remembers whoever feeds it. So feed it little, and every day.""
@@ -964,7 +964,7 @@ WORKER_ILSE_GREET,"Forty-two steps from the door to this bar. I counted. {dish},
 WORKER_ILSE_FED,"Good measure. That's a compliment, from me.",Đong vừa đủ. Tôi mà nói vậy là khen đấy.
 WORKER_ILSE_TALK,"There are rooms behind the walls. Somebody dug them for hiding, not for coal.","Có những phòng nằm sau vách. Có người đào chúng để trốn, không phải để lấy than."
 WORKER_CORR_THANKS_1,"You want to know what he said, in the end? The foreman? Nothing. He looked at me as if I had spoken another language.",Cô muốn biết cuối cùng quản đốc nói gì không? Không gì cả. Ông ấy nhìn tôi như thể tôi nói thứ tiếng khác.
-WORKER_CORR_THANKS_2,"He was the kindest man in the Mine once. Be quick with him. And take this coal, I'm done carrying it.","Ngày xưa ông ấy là người tử tế nhất mỏ. Đừng để ông ấy đau lâu. Và cầm chỗ than này, tôi vác đủ rồi."
+WORKER_CORR_THANKS_2,"He was the kindest man in the mine once. Be quick with him. And take this coal, I'm done carrying it.","Ngày xưa ông ấy là người tử tế nhất mỏ. Đừng để ông ấy đau lâu. Và cầm chỗ than này, tôi vác đủ rồi."
 WORKER_CORR_GREET,"An old man and his back. {dish}, if it's hot.","Ông già với cái lưng đau đây. Cho tôi {dish}, nếu còn nóng."
 WORKER_CORR_FED,"Hm. That's what it was for, then. All that coal. This.",Hừm. Vậy ra là để làm cái này. Bao nhiêu than đó. Để được thế này.
 WORKER_CORR_TALK,There was a woman who bought coal from us. Grey shawl. She always asked our names before the price.,Có một bà hay mua than của chúng tôi. Khoác khăn xám. Bà ấy luôn hỏi tên trước rồi mới hỏi giá.
@@ -1000,7 +1000,7 @@ REACTION_FIRE_SHADE_DESC,"Memory Shade standing in fire (torch, ring, burning fl
 REACTION_REMEMBER,Remembering,Nhớ Ra
 REACTION_REMEMBER_DESC,Calling a Hollow whose ash is already well cracked. It shatters at once and can be relit.,Tiếng Gọi khi lớp tro của Người Rỗng đã nứt nhiều. Nó vỡ ngay và có thể thắp lại.
 REACTION_LANTERN_VOLLEY,Lanterns Through Ash,Đèn Xuyên Tro
-REACTION_LANTERN_VOLLEY_DESC,"Ash Step while Orbit Lanterns circle you. They fly ahead side by side, a wall of light.",Bước Tro khi Đèn Bay đang lượn quanh. Đèn dàn hàng ngang phóng theo hướng lướt.
+REACTION_LANTERN_VOLLEY_DESC,"Ash Step while Orbiting Lanterns circle you. They fly ahead side by side, a wall of light.",Bước Tro khi Đèn Bay đang lượn quanh. Đèn dàn hàng ngang phóng theo hướng lướt.
 REACTION_GATHERED,Gathered Round,Quây Quần
 REACTION_GATHERED_DESC,"Relight someone while you stand in Spreading Warmth. You heal, and the Hollow nearby crack.","Thắp lại một người khi bạn đứng trong Hơi Ấm Lan. Bạn hồi máu, quái Rỗng gần đó nứt ra."
 SHIFT_MORNING,Morning shift,Ca Sáng
@@ -1012,7 +1012,7 @@ FOREMAN_ORDER_SHIELD,SHIELD!,CHẮN!
 FOREMAN_BELL,SHIFT CHANGE!,ĐỔI CA!
 MAREN_HINT_NEST,"Helmets, lamps, a child's boot... It ate the coal they breathed on. It ate what they remembered.","Mũ, đèn, một chiếc ủng trẻ con… Nó ăn than còn hơi người. Nó ăn luôn những gì họ nhớ."
 TOAST_ALTAR_REST,You warm yourself by the fire: +%d hearts,Bạn sưởi bên lửa: +%d máu
-TOAST_STAIRS_COLD,The cold down there swallows the lantern's light. The hearth must reach level %d.,Cái lạnh bên dưới nuốt mất ánh đèn. Lửa ở quán phải lên cấp %d.
+TOAST_STAIRS_COLD,The cold down there swallows the lantern's light. The Hearth must reach level %d.,Cái lạnh bên dưới nuốt mất ánh đèn. Lửa ở quán phải lên cấp %d.
 FIN_PICK_1,Hook and Hop,Móc Lui
 FIN_PICK_2,Coal Fan,Quạt Than
 FIN_PICK_3,Drive the Stake,Đóng Cọc
@@ -1030,7 +1030,7 @@ MOVES_SPECIAL,%s alone: %s,%s riêng: %s
 SPECIAL_ARMOR_BREAK,"Planted Pick: throw it, press again to fly to it and bring it down","Cắm Mỏ: phóng cuốc, bấm lại để lao tới bổ xuống"
 SPECIAL_KNIFE_THROW,"Three Blades: throw small knives, hold to call them all back","Ba Lưỡi: ném dao con, bấm giữ gọi tất cả về"
 SPECIAL_GROUND_SLAM,"Ground Slam: hold, then a crack runs ahead spitting coal","Nện Đất: giữ rồi thả, vết nứt chạy thẳng phun than"
-SPECIAL_AXE_SPIN,"Axe Spin: spin while walking, let go to throw it; attack as it lands in your hand","Xoay Rìu: vừa đi vừa xoay, thả ra để ném; đánh đúng lúc rìu về tay"
+SPECIAL_AXE_SPIN,"Axe Spin: spin while walking, let go to throw it; attack as it returns to your hand","Xoay Rìu: vừa đi vừa xoay, thả ra để ném; đánh đúng lúc rìu về tay"
 MOVES_HAMMER_HOLD,Hold %s to gather a heavier blow,Giữ %s để tụ đòn nặng hơn
 FORGE_BRANCH_CHOOSE,Choose what it becomes (free),Chọn hướng rèn (miễn phí)
 BRANCH_EMBER_TIP,Ember Tip,Mũi Than
@@ -1236,7 +1236,7 @@ WORKER_JOSS_THANKS_1,"Quiet night, miss. First one in a long while I can say tha
 WORKER_JOSS_THANKS_2,Street collection. People gave a coin a month for the watch. It should go to whoever's watching now.,Tiền góp của cả phố. Mỗi nhà một đồng mỗi tháng nuôi phu canh. Giờ ai canh thì người đó nhận.
 WORKER_JOSS_GREET,"{name}, off shift. {dish}, if it's hot. I'll sit where I can see the door.","{name}, hết ca. Cho tôi {dish}, nóng thì tốt. Tôi ngồi chỗ nhìn được cửa."
 WORKER_JOSS_FED,One bell. All's well.,Một hồi chuông. Bình yên.
-WORKER_JOSS_TALK,"The windows went dark one street at a time, starting from the temple. No smoke, no shouting. I called to the neighbours and couldn't find their names in my mouth.","Cửa sổ tắt dần từng phố, bắt đầu từ phía đền. Không khói, không ai kêu. Tôi gọi hàng xóm mà trong miệng không còn cái tên nào."
+WORKER_JOSS_TALK,"The windows went dark one street at a time, starting from the temple. No smoke, no shouting. I called to the neighbors and couldn't find their names in my mouth.","Cửa sổ tắt dần từng phố, bắt đầu từ phía đền. Không khói, không ai kêu. Tôi gọi hàng xóm mà trong miệng không còn cái tên nào."
 WORKER_PELL_THANKS_1,You said it out loud. My name. Do you know how long I'd only been writing it?,Cô gọi thành tiếng. Tên tôi ấy. Cô có biết tôi đã chỉ viết nó bao lâu rồi không?
 WORKER_PELL_THANKS_2,"The keeper of the drawers couldn't throw this away. Rye, from the last harvest. It should be bread.",Người trông ngăn kéo không nỡ vứt thứ này. Lúa của vụ cuối. Nó nên thành bánh thì hơn.
 WORKER_PELL_GREET,"{name}! {dish}, please. Sorry about the ink on your table. And the chair.",{name} đây! Cho em {dish} ạ. Em xin lỗi vì mực dính lên bàn. Với cả lên ghế.
@@ -1360,7 +1360,7 @@ CELLAR_BODY_DOOR,"The ash has fallen off the stone. It was never a floor. It is 
 Somebody has been keeping the lock warm.","Tro bong khỏi mặt đá. Đây chưa bao giờ là nền nhà. Nó là một cánh cửa đặt nằm, khắc dấu móc đèn, ở giữa có ổ khóa hình ngọn lửa. Mặt bên kia của bức tường ấm ở Vael.
 Có ai đó vẫn giữ cho ổ khóa này ấm."
 CELLAR_WOKE,"""The stairs... something under there just moved. No. Something breathed.""","""Chân cầu thang... dưới đó vừa có gì động đậy. Không. Có gì vừa thở."""
-CELLAR_WOKE_NIGHT,Every flame in the room leans towards the cellar stairs.,Mọi ngọn lửa trong quán đều ngả về phía cầu thang hầm.
+CELLAR_WOKE_NIGHT,Every flame in the room leans toward the cellar stairs.,Mọi ngọn lửa trong quán đều ngả về phía cầu thang hầm.
 TALK_JOSS_ANSELM_1,There's a light under the cellar stairs.,Dưới cầu thang hầm có ánh sáng.
 TALK_JOSS_ANSELM_2,Leave it be. That is somebody's hearth.,Để yên đó. Bếp lửa của người ta đấy.
 TALK_JOSS_ANSELM_3,Whose?,Của ai?
@@ -1435,7 +1435,7 @@ CELLAR_READ_RECIPE,"Chalk on the brick: ""Mushroom stew. Salt last. Let her stir
 CELLAR_READ_MARKS,"Notches in the wood, one for each birthday. Beside every notch, a name in small letters: Maren. The last is dated the day the ash first fell. Above it, someone kept the space clear.","Những vạch khắc trên gỗ, mỗi sinh nhật một vạch. Cạnh vạch nào cũng có một cái tên viết nhỏ: Maren. Vạch cuối ghi ngày tro rơi lần đầu. Phía trên, có người vẫn chừa chỗ trống."
 CELLAR_READ_LAMPS,"Four lamps, one for each part of the inn. Lit every evening, always in the same order. The guests would know it.","Bốn ngọn đèn, mỗi ngọn một góc quán. Tối nào cũng thắp, lúc nào cũng theo một thứ tự. Khách quen hẳn còn nhớ."
 CELLAR_READ_BOLT,Three layers of oak. The bolt is on the far side. She did not lock something in down here. She locked herself in with it.,Ba lớp gỗ sồi. Then cài ở phía bên kia. Bà không nhốt thứ gì dưới này. Bà tự nhốt mình cùng với nó.
-CELLAR_READ_STRIPS,"Strips of paper with names, blown all the way from Vael. Every one of them is pointing the same way: down, towards the inn.","Những dải giấy ghi tên, bay từ tận Vael tới. Dải nào cũng chỉ về một hướng: xuống dưới, về phía quán."
+CELLAR_READ_STRIPS,"Strips of paper with names, blown all the way from Vael. Every one of them is pointing the same way: down, toward the inn.","Những dải giấy ghi tên, bay từ tận Vael tới. Dải nào cũng chỉ về một hướng: xuống dưới, về phía quán."
 CELLAR_READ_BOWL,"A hearth bowl, cold. Something small and grey keeps circling it.",Một chậu lửa đã nguội. Có thứ gì nhỏ và xám cứ lượn quanh.
 CELLAR_READ_BOWL_LIT,It burns again. All it wanted was somewhere to land.,Nó lại cháy. Đốm lửa ấy chỉ cần một chỗ để đậu.
 CELLAR_READ_TABLE,"Laid for two. Two bowls, two spoons, a candle nobody lit. One chair has a cushion on it, so that a child could reach.","Bàn dọn cho hai người. Hai cái bát, hai cái thìa, một cây nến chưa ai thắp. Một chiếc ghế có kê thêm đệm, vừa cho một đứa trẻ với tới bàn."
@@ -1533,7 +1533,7 @@ ENDING_DO_HARL,"Harl hangs a lamp over the mine shaft. He counts them down in th
 ENDING_DO_WENNA,Wenna sings while the pots boil. The second verse has new words every day.,Wenna hát trong lúc chờ nồi sôi. Khúc hai mỗi ngày một lời mới.
 ENDING_DO_TAM,Tam carries the plates. Ten steps from stove to table. Ilse says fourteen.,Tam bưng món. Từ bếp ra bàn mười bước. Ilse bảo mười bốn.
 ENDING_DO_ILSE,"Ilse draws the mine again. This time she starts from the bottom, and every line goes up.","Ilse vẽ lại bản đồ mỏ. Lần này cô vẽ từ dưới đáy, nét nào cũng đi lên."
-ENDING_DO_CORR,Corr does nothing at all. He says he is still practising.,Corr không làm gì cả. Ông bảo ông vẫn đang tập.
+ENDING_DO_CORR,Corr does nothing at all. He says he is still practicing.,Corr không làm gì cả. Ông bảo ông vẫn đang tập.
 ENDING_DO_RUNA,"Runa whistles at the edge of the forest. This morning something whistled back. Well, howled.","Runa huýt sáo ở bìa rừng. Sáng nay có tiếng đáp lại. À, tiếng tru."
 ENDING_DO_OSK,"Osk fills in the last hole in the road. The next day a cart comes by, and there is a new one. He is delighted.","Osk lấp xong cái hố cuối cùng trên đường. Hôm sau có xe chạy qua, lại có hố mới. Anh mừng lắm."
 ENDING_DO_LINNET,"Linnet has one path left to draw. She follows the old stag, a long way behind, and leaves her pencil at home.","Linnet còn một lối chưa vẽ. Em đi theo con nai già, cách một quãng xa, và để bút chì ở nhà."
@@ -1646,7 +1646,7 @@ ACH_LAST_SHIFT_TEXT,Beat the master of the Mine.,Hạ kẻ đứng đầu khu M�
 ACH_MANY_HANDS_NAME,Many Hands,Đông Tay Thì Vỗ
 ACH_MANY_HANDS_TEXT,Hire someone to help in the tavern.,Thuê một người phụ việc ở quán.
 ACH_OWN_WAY_NAME,My Own Fire,Lửa Theo Ý Mình
-ACH_OWN_WAY_TEXT,Choose a branch for a skill at a Fire Altar.,Chọn một nhánh cho kỹ năng ở Bàn Thờ Lửa.
+ACH_OWN_WAY_TEXT,Choose a branch for a skill at the Fire Altar.,Chọn một nhánh cho kỹ năng ở Bàn Thờ Lửa.
 ACH_OWN_TOOL_NAME,Made for This Hand,Đồ Nghề Vừa Tay
 ACH_OWN_TOOL_TEXT,Forge a weapon to its last level and choose its branch.,Rèn một vũ khí tới cấp cuối và chọn nhánh cho nó.
 ACH_LAMPLIGHTER_NAME,Where the Lamps End,Hết Đường Đèn

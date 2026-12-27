@@ -37,7 +37,13 @@ func _start() -> void:
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	root.add_child(main)
 	current_scene = main
-	main.call(&"start_new_game", false)
+	var film: GDScript = load("res://tests/bot/bot_film.gd") as GDScript
+	film.call(&"prepare", self, given)
+	if given.has("save"):
+		film.call(&"open_save", self, main, dir, given)
+	else:
+		main.call(&"start_new_game", false)
+	film.call(&"speak", given)
 	root.get_node("GameState").set(&"difficulty", {"normal": 0, "story": 1, "hard": 2}.get(given.get("difficulty", "normal"), 0))
 	var fighter_path: String = "res://tests/bot/mini_boss_fighter.gd" if given.has("target") else "res://tests/bot/boss_fighter.gd"
 	if given.get("target", "") == "bench":

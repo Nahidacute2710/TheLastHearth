@@ -275,7 +275,7 @@ func get_aim_position() -> Vector2:
 
 ## Gamepad aim (P2): the right stick when pushed past PAD_AIM_DEADZONE, else where Maren last walked.
 func get_pad_aim_direction() -> Vector2:
-	var stick: Vector2 = Vector2.ZERO
+	var stick: Vector2 = _pad_stick if Input.get_connected_joypads().is_empty() else Vector2.ZERO
 	for device: int in Input.get_connected_joypads():
 		stick = Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
 		if stick.length() >= PAD_AIM_DEADZONE:

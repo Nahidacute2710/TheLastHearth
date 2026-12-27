@@ -87,7 +87,7 @@ func test_each_dish_lists_its_buff_in_the_cook_panel() -> void:
 	check_eq(panel.call("get_row_count"), 2, "stew + tea on the stove")
 	check(not panel.call("is_button_enabled", 0), "stew missing mushrooms")
 	check(panel.call("is_button_enabled", 1), "tea can be cooked with 2 moss")
-	check_eq(panel.call("get_needs_text", 1), "Needs: 2 Glowing Moss (have 2)", "tea needs line")
+	check_eq(panel.call("get_needs_text", 1), "Needs: 2 Glowmoss (have 2)", "tea needs line")
 	await cook_in_panel(1)
 	check(stove.call("is_cooking"), "tea is cooking")
 	await wait(2.5)

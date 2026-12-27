@@ -15,6 +15,7 @@ extends SceneTree
 ## the first Ash Antler kill; exit code 0 = the Antler fell within the minutes cap.
 ## trial=ruins (C6.6): start at Hearth 7 with the Mine and the forest done, play the Vael Ruins until
 ## the Hollow Celebrant falls and Maren is back in the tavern.
+## pad=1 (D6): a gamepad and nothing else (bot_pad.gd); a menu button out of its reach is logged as pad_lost.
 ## trial=story (D4): no shortcut at all: New Game to the credits and one more look at the tavern.
 ## trial=cellar: the same bot from the morning the Cellar opens.
 ## resume=1: go on from the save this style and seed left behind (to look at a late stage again).
@@ -71,6 +72,11 @@ func _start() -> void:
 	for file_name: String in DirAccess.get_files_at(dir):
 		if args["resume"] != "1":
 			DirAccess.remove_absolute(dir.path_join(file_name))
+	var film: GDScript = load("res://tests/bot/bot_film.gd") as GDScript
+	film.call(&"prepare", self, args)
+	if args.has("save"):
+		film.call(&"put_save", dir, args)
+		args["resume"] = "1"
 	SaveManager.save_dir = dir
 	SaveManager.settings_dir = dir
 	var out: String = args["out"]
@@ -81,8 +87,10 @@ func _start() -> void:
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	root.add_child(main)
 	current_scene = main
+	film.call(&"speak", args)
 	bot = (load("res://tests/bot/bot_player.gd") as GDScript).new()
 	bot.name = &"BotPlayer"
+	bot.set(&"with_pad", args.get("pad", "0") == "1")
 	root.add_child(bot)
 	bot.call(&"setup", main, style, seed_value, chaos)
 	bot.set(&"forest_mode", args["forest"] == "1")
