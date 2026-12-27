@@ -8,9 +8,8 @@ Quy tắc: chỉ dùng thứ có giấy phép rõ ràng cho phép bán thương 
 
 ## Âm thanh (`assets/audio/sfx/`, `assets/audio/ambience/`)
 
-- `sfx_*_<số>.wav`: 251 file của 79 tiếng, tổng hợp bằng `tools/audio/sounds.py` (tiếng ồn, vật rung mô phỏng, vài nốt gõ của FluidR3).
+- `sfx_*_<số>.wav`: 401 file của 145 tiếng, tổng hợp bằng `tools/audio/sounds.py` và `sounds_more.py` (tiếng ồn, vật rung mô phỏng, vài nốt gõ của FluidR3).
 - `amb_*.ogg`: 6 tiếng nền, tổng hợp bằng `tools/audio/ambience.py`.
-- `sfx_*_placeholder.wav`: 66 tiếng cũ còn dùng, tổng hợp bằng `tools/gen_placeholder_sfx.py`. Vẫn là âm thanh **tạm**.
 
 ## Tiếng nhạc cụ
 
@@ -39,3 +38,4 @@ Không phải sửa dòng code nào.
 | Ngày | Thay đổi |
 |---|---|
 | 2026-12-26 | Tạo file (lô D5) |
+| 2026-12-27 | Lô D6: thay hết 66 tiếng còn tạm bằng `tools/audio/sounds_more.py` |

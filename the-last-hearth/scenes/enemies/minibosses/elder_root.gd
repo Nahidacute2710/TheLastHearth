@@ -27,6 +27,9 @@ const COURT: Vector2 = Vector2(176, 82)
 const FAST: float = 0.86
 const SQUARE: float = 44.0
 const WALL_STEP: float = 38.0
+## D6: a breath after a blow that landed: the whip threw her, and the next burst came up under her
+## feet while she still staggered. Two hurts for one mistake.
+const EASE: float = 0.8
 
 var rage: MiniBossRage = null
 var hearts: Array = []
@@ -237,8 +240,15 @@ func _send_lines(count: int) -> void:
 
 # --- the hearts ------------------------------------------------------------------------------------
 
+func _ease_off(damage: int, _knockback: Vector2, _source: Node2D) -> void:
+	if damage > 0 and state != State.DEAD:
+		moves.let_up(EASE)
+
+
 func _setup_hearts() -> void:
 	_room_ready = true
+	if target is Player and not (target as Player).get_hurtbox().hurt.is_connected(_ease_off):
+		(target as Player).get_hurtbox().hurt.connect(_ease_off)
 	for offset: Vector2 in HEART_OFFSETS.slice(0, _md.child_count):
 		var heart: HeartRoot = HeartRoot.new()
 		heart.elder = self

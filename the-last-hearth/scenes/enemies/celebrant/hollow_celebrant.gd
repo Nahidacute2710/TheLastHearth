@@ -36,6 +36,12 @@ const STAY: float = 0.6
 const LINE_TIME: float = 2.8
 ## What is left of the first one once the lantern is down.
 const FIRST_LINE: float = 1.6
+## D6: a breath after a blow that landed. The weak bot was not beaten by one move but by the second
+## and third one arriving while she still staggered: him, then a keeper's fire, then the ring.
+const EASE: float = 0.9
+const EASE_KEEPERS: float = 2.4
+## While his own blow is on its way the keepers beside him hold theirs.
+const KEEPERS_WAIT: float = 0.5
 
 var rite: RiteCircle = null
 var marks: AshMarks = null
@@ -143,7 +149,27 @@ func _physics_process(delta: float) -> void:
 	if is_engaged() and not is_transitioning() and not is_dead() and not kneeling:
 		moves.tempo = PHASE_TEMPO[clampi(phase - 1, 0, 2)] * (1.0 + _cd.freed_slow * _freed())
 		_tick_phase(delta)
+		if state in [State.WINDUP, State.ATTACK] and moves.current != null and moves.current.shape != EnemyMove.Shape.NONE:
+			_rest_keepers(KEEPERS_WAIT)
 	_over.queue_redraw()
+
+
+func _ease_off(damage: int, _knockback: Vector2, _source: Node2D) -> void:
+	if damage <= 0 or is_dead() or kneeling:
+		return
+	moves.let_up(EASE)
+	_rest_keepers(EASE_KEEPERS)
+	if rite != null:
+		rite.spare()
+
+
+func _rest_keepers(seconds: float) -> void:
+	if rite == null:
+		return
+	for node: Node2D in rite.awake():
+		var keeper: RiteKeeper = node as RiteKeeper
+		if keeper.moves != null:
+			keeper.moves.rest(seconds)
 
 
 func _tick_phase(delta: float) -> void:
@@ -530,6 +556,8 @@ func _update_engaged() -> void:
 	super._update_engaged()
 	if is_engaged() and not before and rite != null and rite.awake().is_empty() and phase == 1:
 		rite.player = target
+		if target is Player and not (target as Player).get_hurtbox().hurt.is_connected(_ease_off):
+			(target as Player).get_hurtbox().hurt.connect(_ease_off)
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
 			if is_inside_tree() and is_engaged() and phase == 1 and not kneeling and rite.awake().is_empty():
 				rite.wake(_cd.keepers_per_phase))

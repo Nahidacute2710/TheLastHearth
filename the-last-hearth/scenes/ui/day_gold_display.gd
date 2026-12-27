@@ -1,5 +1,5 @@
-extends VBoxContainer
-## Top-right "Day X" and gold. Text comes from translation keys and refreshes on locale change.
+extends HBoxContainer
+## Top-right "Day X" and gold, on one line (D6: two lines reached down over the fireplace of the tavern). Text comes from translation keys and refreshes on locale change.
 
 @onready var _day_label: Label = %DayLabel
 @onready var _gold_label: Label = %GoldLabel
@@ -34,9 +34,9 @@ func _refresh() -> void:
 	queue_redraw()
 
 
-## D5: the same dark plate as behind the hearts (HudPlate), as wide as the longer of the two lines.
+## D5: the same dark plate as behind the hearts (HudPlate), as wide as the words.
 func _draw() -> void:
-	var wide: float = 0.0
+	var wide: float = float(get_theme_constant(&"separation"))
 	for label: Label in [_day_label, _gold_label]:
-		wide = maxf(wide, label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x)
+		wide += label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
 	draw_style_box(HudPlate.style(), Rect2(size.x - wide - 5.0, -2.0, wide + 9.0, size.y + 4.0))

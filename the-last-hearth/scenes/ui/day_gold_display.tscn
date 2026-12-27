@@ -2,17 +2,18 @@
 
 [ext_resource type="Script" path="res://scenes/ui/day_gold_display.gd" id="1_script"]
 
-[node name="DayGoldDisplay" type="VBoxContainer"]
+[node name="DayGoldDisplay" type="HBoxContainer"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -108.0
+offset_left = -208.0
 offset_top = 6.0
 offset_right = -8.0
-offset_bottom = 34.0
+offset_bottom = 20.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 9
+alignment = 2
 script = ExtResource("1_script")
 
 [node name="DayLabel" type="Label" parent="."]

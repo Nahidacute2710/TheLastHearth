@@ -2,9 +2,13 @@ class_name FireShareRow
 extends Control
 ## D5 (H2-08, phase 3): instead of the boss's health, a row of small stone hearths. Each piece of fire
 ## Maren gives away lights one, left to right; the line below says where to stand and what to press.
+## D6: at the foot of the room, over Maren's band of words: Ysolde and the hearth are at the top.
 ## Another colour and another shape than any health bar: nothing here can be mistaken for healing.
 
 const STEP: float = 24.0
+const BLOCK: Vector2 = Vector2(260, 40)
+## Lower edge, px from the bottom of the screen (ThoughtBand keeps the rest).
+const FOOT: float = 34.0
 const STONE: Color = Color(0.36, 0.35, 0.42)
 const STONE_LIT: Color = Color(0.62, 0.5, 0.42)
 const COLD: Color = Color(0.1, 0.09, 0.13)
@@ -19,9 +23,18 @@ var _caught: float = 1.0
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(240, 38)
+	top_level = true
+	custom_minimum_size = BLOCK
+	size = BLOCK
+	_place()
+	get_viewport().size_changed.connect(_place)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	EventBus.input_device_changed.connect(func(_pad: bool) -> void: queue_redraw())
+
+
+func _place() -> void:
+	var screen: Vector2 = get_viewport_rect().size
+	global_position = Vector2(roundf((screen.x - BLOCK.x) * 0.5), screen.y - FOOT - BLOCK.y)
 
 
 func set_state(lit: int, of: int) -> void:
@@ -45,16 +58,17 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var left: float = size.x * 0.5 - STEP * (total - 1) * 0.5
+	draw_style_box(HudPlate.style(), Rect2(left - 14.0, 2.0, STEP * (total - 1) + 28.0, 22.0))
 	for i: int in total:
 		_draw_hearth(Vector2(left + STEP * i, 15.0), i < done, _caught if i == done - 1 else 1.0, i == done)
 	if done > 0 and done < total:
-		return  # she knows how by now: nothing over the chair by the fire
+		return  # she knows how by now
 	var font: Font = get_theme_default_font()
 	var words: String = get_hint()
 	var font_size: int = get_theme_default_font_size()
 	var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_style_box(HudPlate.style(), Rect2(size.x * 0.5 - wide * 0.5 - 5.0, 22.0, wide + 10.0, font_size + 5.0))
-	draw_string(font, Vector2(size.x * 0.5 - wide * 0.5, 22.0 + font_size + 0.5), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT)
+	draw_style_box(HudPlate.style(), Rect2(size.x * 0.5 - wide * 0.5 - 5.0, 25.0, wide + 10.0, font_size + 5.0))
+	draw_string(font, Vector2(size.x * 0.5 - wide * 0.5, 25.0 + font_size + 0.5), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT)
 
 
 func _draw_hearth(at: Vector2, lit: bool, grown: float, next: bool) -> void:

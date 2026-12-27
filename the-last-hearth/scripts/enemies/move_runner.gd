@@ -33,6 +33,7 @@ var history: Array[StringName] = []
 
 var _cooling: Dictionary[StringName, float] = {}
 var _wait: float = 0.0
+var _ease: float = 0.0
 var _orbit: float = 1.0
 var _orbit_time: float = 0.0
 var _struck: bool = false
@@ -64,6 +65,15 @@ func cool(delta: float) -> void:
 
 func rest(seconds: float) -> void:
 	_wait = maxf(_wait, seconds)
+
+
+## D6: a blow of this fight has just landed. The phrase ends there (no linked second blow) and the
+## next move waits this much longer, counted from when this one is over.
+func let_up(seconds: float) -> void:
+	_ease = maxf(_ease, seconds)
+	if current == null:
+		rest(seconds)
+		_ease = 0.0
 
 
 ## This one next, as soon as its turn comes, whatever the distance; `encore` right after it.
@@ -198,14 +208,15 @@ func tick(delta: float, time: float) -> void:
 				finish()
 		_:
 			enemy.velocity = enemy.velocity.move_toward(Vector2.ZERO, 600.0 * delta)
-			var link: EnemyMove = get_move(current.next) if current.next != &"" else null
+			var link: EnemyMove = get_move(current.next) if current.next != &"" and _ease <= 0.0 else null
 			if link != null and time >= LINK_PAUSE:
 				current = null
 				enemy.end_move()
 				start(link)
 				return
 			if time >= (FEINT_RECOVER if current.feint else current.recover):
-				_wait = breath * randf_range(0.7, 1.3)
+				_wait = breath * randf_range(0.7, 1.3) + _ease
+				_ease = 0.0
 				if AttackDirector.busy_around(enemy) >= 1 or AttackDirector.allies_of(enemy, 160.0).size() >= 2:
 					_wait = maxf(_wait, randf_range(0.5, 1.1))
 				current = null

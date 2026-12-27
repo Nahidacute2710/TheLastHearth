@@ -445,7 +445,7 @@ def name_whisper(r, v):
     return space(r, add(*layers), 1.1, 0.5, 3500)
 
 
-# id: (recipe, takes). The rest of the library keeps its older sound.
+# id: (recipe, takes). The rest of the library is in sounds_more.py (D6).
 SOUNDS = {
     "swing": (swing, 4), "swing_heavy": (swing_heavy, 3), "axe_combo": (axe_combo, 3),
     "hit": (hit_pickaxe, 3), "hit_pickaxe": (hit_pickaxe, 4), "hit_cleaver": (hit_cleaver, 4), "hit_hammer": (hit_hammer, 4), "hit_axe": (hit_axe, 4),
@@ -470,6 +470,9 @@ SOUNDS = {
     "boss_ding": (boss_ding, 1), "boss_roar": (roar(92, 1.3), 2), "antler_roar": (roar(118, 1.4), 2), "alpha_howl": (roar(190, 1.2), 2), "boss_summon": (summon, 2), "antler_call": (roar(150, 0.9), 2),
     "name_whisper": (name_whisper, 4),
 }
+
+# Their pitch means something: never played higher or lower.
+EXACT = ("rite_note_", "charge_lv", "rhythm_tick", "puzzle_")
 
 # Loudness by kind: the loudest tenth of a second, K-weighted (LUFS). Warnings lie over blows.
 GOALS = {"step": -36.0, "ui": -31.0, "house": -26.0, "pickup": -28.0, "swing": -28.0, "hit": -21.0, "maren": -20.0, "warning": -21.0, "heavy": -15.5, "fire": -23.0, "other": -23.0}
@@ -545,7 +548,7 @@ def write_library() -> None:
                 number += 1
                 names.append(f"{number}_{sound}")
                 head.append(f'[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_{sound}_{take + 1}.wav" id="{names[-1]}"]')
-            spread = 1.0 if kind_of(sound) == "warning" else 1.06
+            spread = 1.0 if kind_of(sound) == "warning" or sound.startswith(EXACT) else 1.06
             lines = [f'[sub_resource type="AudioStreamRandomizer" id="{sound}"]', f"random_pitch = {spread}"]
             if kind_of(sound) in ("step", "hit", "swing"):
                 lines.append("random_volume_offset_db = 1.0")
@@ -567,6 +570,9 @@ def write_library() -> None:
 
 
 if __name__ == "__main__":
+    from sounds_more import MORE  # here, not above: it builds on this file
+
+    SOUNDS.update(MORE)
     words = sys.argv[1:]
     for sound_id, (_make, count) in SOUNDS.items():
         if words and not any(word in sound_id for word in words):

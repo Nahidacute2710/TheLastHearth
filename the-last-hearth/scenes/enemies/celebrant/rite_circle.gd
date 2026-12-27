@@ -19,6 +19,8 @@ const BAND: float = 9.0
 const TICK: float = 0.9
 ## Seconds in the flames before they catch: a roll that ends on the edge can still be walked off.
 const CATCH: float = 0.2
+## D6: after any blow the ring only gives her back for this long, it does not burn as well.
+const SPARE: float = 1.6
 const LIGHT_RADIUS: float = 40.0
 const ARC_STEPS: int = 14
 ## Where a woken keeper steps to, and how far from the middle he may go (shares of the ellipse).
@@ -47,6 +49,7 @@ var drawn_post: int = -1
 var _time: float = 0.0
 var _tick_left: float = 0.0
 var _heat: float = 0.0
+var _spare_left: float = 0.0
 
 
 func _ready() -> void:
@@ -238,6 +241,11 @@ static func depth(offset: Vector2) -> float:
 	return (share - 1.0) * minf(RADII.x, RADII.y) if share > 0.01 else -RADII.y
 
 
+## She has just been hurt.
+func spare() -> void:
+	_spare_left = SPARE
+
+
 func burns_at(at: Vector2) -> bool:
 	var offset: Vector2 = at - global_position
 	return risen >= 1.0 and not over and absf(depth(offset)) <= BAND and is_arc_held(arc_at(offset))
@@ -260,11 +268,12 @@ func _physics_process(delta: float) -> void:
 			EventBus.sfx_requested.emit(&"furnace_alarm")
 		risen = minf(risen + delta / RISE_TIME, 1.0)
 	_tick_left -= delta
+	_spare_left -= delta
 	_heat = _heat + delta if burns_at(player.global_position) else 0.0
 	if _tick_left > 0.0 or _heat < CATCH:
 		return
 	# Thrown into it by a blow: caught and given back, one hurt is enough.
-	if player is Player and (player as Player).state == Player.State.KNOCKBACK:
+	if player is Player and ((player as Player).state == Player.State.KNOCKBACK or _spare_left > 0.0):
 		_tick_left = TICK * 0.5
 		(player as Player).shove(-offset.normalized() * 120.0)
 		return

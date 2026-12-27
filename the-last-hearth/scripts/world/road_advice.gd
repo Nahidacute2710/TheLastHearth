@@ -18,6 +18,8 @@ const FALLS_NEEDED: int = 3
 const LIFELINE_HEALTH: int = 4
 const LIFELINE_BREATH: float = 1.6
 const OPENINGS: int = 3
+## Id of the talk (HintBanner: once, afterwards, that the pace can be changed in the pause menu).
+const TALK_ID: StringName = &"road_advice"
 
 
 static func world() -> WorldFlags:
@@ -78,6 +80,7 @@ static func open_talk(speaker_key: StringName) -> void:
 	if not is_waiting():
 		return
 	var talk: DialogueData = DialogueData.new()
+	talk.id = TALK_ID
 	# In the Cellar the talk is shouted down the stairs.
 	var below: bool = SceneRouter.current_level_id == SceneRouter.CELLAR
 	var opening: StringName = &"ADVICE_CALL_OPEN" if below else StringName("ADVICE_OPEN_%d" % (GameState.day % OPENINGS + 1))

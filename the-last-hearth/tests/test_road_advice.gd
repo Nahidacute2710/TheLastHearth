@@ -54,6 +54,32 @@ func test_the_first_guest_says_it_and_lends_the_rope() -> void:
 	check(bool(_hud().call("shows_lifeline")), "back with the save")
 
 
+## D6: a light word, once, that the pace can be changed; nothing changes by itself.
+func test_afterwards_one_word_that_the_pace_can_be_changed() -> void:
+	await start_main()
+	SaveManager.settings.show_hints = true
+	var banner: HintBanner = tree.root.find_children("*", "HintBanner", true, false)[0] as HintBanner
+	banner.clear()
+	var before: int = GameState.difficulty
+	for round_number: int in 2:
+		for i: int in 3:
+			RoadAdvice.fell(&"1-07", &"hollow_miner")
+		RoadAdvice.open_talk(&"CUSTOMER_OLD_MINER_NAME")
+		await wait(0.2)
+		check(not banner.is_showing(), "not over the talk itself")
+		dialogue_box().call("skip")
+		await wait(0.2)
+		if round_number == 0:
+			check(banner.get_queue().has(&"difficulty") or banner.get_current() == &"difficulty", "said after the first talk")
+			if banner.get_current() == &"difficulty":
+				check(banner.get_text().contains(InputGlyphs.label(&"pause")), "with the key of the pause menu")
+			banner.clear()
+			GameState.set_flag(HintBanner.flag_for(&"difficulty"))
+		else:
+			check(not banner.get_queue().has(&"difficulty") and banner.get_current() != &"difficulty", "never twice")
+	check_eq(GameState.difficulty, before, "the difficulty is untouched")
+
+
 func test_somebody_from_that_area_waits_by_the_map() -> void:
 	await start_main()
 	for id: StringName in [&"harl", &"wenna", &"runa", &"osk"]:

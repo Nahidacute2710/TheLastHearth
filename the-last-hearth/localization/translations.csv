@@ -892,6 +892,7 @@ HINT_GUARD,Hold {guard} to guard. Raise it just as the blow lands to turn it.,Gi
 HINT_UNBLOCKABLE,A violet blow with a struck-out skull cannot be guarded. Dodge it: {dodge}.,Đòn màu tím có đầu lâu gạch chéo thì không đỡ được. Hãy né: {dodge}.
 HINT_RELIGHT,It has cracked. Come close and raise your lantern: {interact}.,Nó đã nứt vỡ. Lại gần và giơ đèn lên: {interact}.
 HINT_SWAP,"You carry two weapons. Swap with {swap_weapon}, even in the middle of a combo.","Bạn mang hai vũ khí. Đổi bằng {swap_weapon}, giữa combo cũng được."
+HINT_DIFFICULTY,"The road can be walked at another pace: Difficulty, in the pause menu ({pause}). You can change it back at any time.","Đường này đi nhịp nào cũng được: mục Độ khó trong menu tạm dừng ({pause}). Lúc nào đổi lại cũng được."
 HINT_LUNCH,Eat from your lunch box with {lunch}. Being hit interrupts it.,Ăn hộp cơm bằng {lunch}. Bị đánh trúng thì phải dừng.
 TOAST_UNBLOCKABLE,Guard broken: that blow cannot be held!,Vỡ thế: đòn này không đỡ được!
 WEAPON_RACK_TO_BACK,Carry on back,Đeo lưng

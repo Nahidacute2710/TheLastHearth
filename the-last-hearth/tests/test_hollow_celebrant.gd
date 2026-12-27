@@ -271,3 +271,26 @@ func test_he_kneels_and_the_lantern_ends_it() -> void:
 	var id: int = boss.get_instance_id()
 	boss = null
 	check(await _until(func() -> bool: return not is_instance_id_valid(id), 700), "then he goes")
+
+
+## D6: the weak bot fell to the second and third blow arriving together, not to one move.
+func test_a_blow_that_lands_is_followed_by_a_breath() -> void:
+	var boss: HollowCelebrant = await _fight()
+	var keeper: RiteKeeper = boss.rite.keeper_at(2)
+	keeper.let_loose(player())
+	await wait_physics(2)
+	boss.moves.cancel()
+	boss.moves._wait = 0.0
+	keeper.moves._wait = 0.0
+	player().call("get_hurtbox").hurt.emit(1, Vector2.ZERO, boss)
+	check(boss.moves._wait >= HollowCelebrant.EASE - 0.05, "he waits a breath")
+	check(keeper.moves._wait >= HollowCelebrant.EASE_KEEPERS - 0.05, "the keeper beside him waits longer")
+	check(boss.rite._spare_left > 1.0, "the ring gives her back without burning her as well")
+	keeper.moves._wait = 0.0
+	_run(boss, &"sweep")
+	boss.moves.let_up(HollowCelebrant.EASE)
+	await wait_physics(2)
+	check(keeper.moves._wait > 0.3, "keepers hold theirs while his own blow is on its way")
+	await _until(func() -> bool: return boss.moves.current == null, 200)
+	check(not boss.moves.history.has(&"sweep_back"), "a sweep that landed is not followed by the second one")
+	check(boss.moves._wait >= HollowCelebrant.EASE, "and the breath is counted from its end")

@@ -39,6 +39,7 @@ func _ready() -> void:
 	EventBus.lunchbox_changed.connect(_check_carried)
 	EventBus.enemy_shattered.connect(func(_enemy: Enemy) -> void: request(&"relight"))
 	EventBus.unblockable_struck.connect(func() -> void: request(&"unblockable"))
+	EventBus.dialogue_finished.connect(_on_dialogue_finished)
 
 
 func _process(delta: float) -> void:
@@ -137,6 +138,7 @@ func _refresh_text() -> void:
 		"guard": key_label(&"guard"),
 		"swap_weapon": key_label(&"swap_weapon"),
 		"lunch": key_label(&"lunch"),
+		"pause": key_label(&"pause"),
 	}
 	_label.text = tr(StringName("HINT_" + String(_current).to_upper())).format(keys)
 
@@ -195,6 +197,12 @@ func _on_skills_changed() -> void:
 func _on_health_changed(current: int, maximum: int) -> void:
 	if SceneRouter.in_expedition() and current > 0 and current < maximum:
 		request(&"dodge")
+
+
+## D6: after the word about a room that stopped her three times, once: the pace is hers to choose.
+func _on_dialogue_finished(id: StringName, _skipped: bool) -> void:
+	if id == RoadAdvice.TALK_ID and GameState.difficulty != Difficulty.Level.STORY:
+		request(&"difficulty")
 
 
 func _on_gold_changed(_gold: int) -> void:

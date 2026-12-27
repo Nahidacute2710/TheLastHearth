@@ -302,6 +302,16 @@ func test_elder_heart_lights_and_a_hit_opens_it() -> void:
 	check(_played().has(&"root_retreat"), "rustle sound")
 
 
+## D6: the whip threw her and the next burst came up under her while she still staggered.
+func test_elder_waits_a_breath_after_a_blow_that_landed() -> void:
+	var boss: ElderRoot = await _spawn(ELDER, Vector2(0, -20)) as ElderRoot
+	await _wait_until(func() -> bool: return boss.get_hearts().size() == 3, 120)
+	boss.moves.cancel()
+	boss.moves._wait = 0.0
+	player().call("get_hurtbox").hurt.emit(1, Vector2.ZERO, boss)
+	check(boss.moves._wait >= ElderRoot.EASE - 0.05, "no burst on top of the whip")
+
+
 func test_elder_missed_heart_sends_two_lines() -> void:
 	var boss: ElderRoot = await _spawn(ELDER, Vector2(0, -60)) as ElderRoot
 	await _wait_until(func() -> bool: return boss.get_hearts().size() == 3, 120)
