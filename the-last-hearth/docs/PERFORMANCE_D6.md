@@ -20,6 +20,17 @@ Bot đánh ở 98 phòng của 12 tầng Mỏ, Rừng Tro và Tàn Tích, rồi 
 
 Bộ nhớ của game: 161–226 MB, đỉnh 243 MB. Hình trong bộ nhớ card đồ họa: 82–129 MB.
 
+**Quán ở ngày 27 (đủ nhân viên và khách) có vài khung khựng thật, do game chứ không do bot.** Bot trọn game ghi các khung 50–110 ms ở quán lúc máy đang chạy nhiều ván cùng lúc. Đo lại khi máy nhẹ hơn (vẫn còn 2 ván bot chạy cùng), tách riêng thời gian bot và thời gian game, 2 ván:
+
+| Lúc | Cả khung | Phần của bot |
+|---|---|---|
+| Quanh lúc bưng món | 31–37 ms | 0–0,1 ms |
+| Đốt lửa lên cấp 8 | 51–53 ms | 0 ms |
+| 1,6 giây sau khi vào ngày | 81–89 ms | chưa tách: trùng lúc bot kiểm tra lại save |
+| Vừa vào Mỏ | 162–166 ms | 160–164 ms (bot tìm đường, người chơi không gặp) |
+
+Đo từng thao tác một: mở bảng bếp 8–9 ms, bấm nấu 11–13 ms, lưu game 1,5 ms. Mỗi lần khựng chỉ một khung (ở 60 FPS một khung là 16,7 ms), không phải tụt FPS kéo dài. Chưa tìm ra đúng hàm nào nặng và **chưa tối ưu**; cần xem trên máy người chơi thật. Đây là số phần tính toán, không gồm vẽ hình.
+
 ## 2. Phần vẽ hình (vẽ bằng CPU, chỉ để so sánh các phần với nhau)
 
 Đây **không phải** số hình/giây trên máy người chơi. Card đồ họa tích hợp cũng nhanh hơn nhiều lần so với cách vẽ này.

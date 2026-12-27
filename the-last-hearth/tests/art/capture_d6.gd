@@ -71,6 +71,7 @@ func _settings() -> void:
 	_menu_node().emit_signal(&"settings_requested")
 	await _wait(0.2)
 	await _keep("settings")
+	(_main.find_child("SettingsMenu", true, false) as Control).call(&"close")
 
 
 func _achievements() -> void:

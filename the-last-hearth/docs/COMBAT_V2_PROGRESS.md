@@ -109,3 +109,4 @@ Bắt đầu 2026-12-27 11:36 (giờ VN) từ `5ed0fa3`. Nội dung vẫn khóa.
 | B | Menu sống và logo, thành tựu, tay cầm, báo đòn rõ hơn | ✅ d029515, 9703e58, 1e51e81 |
 | C | Bộ hồ sơ Steam | ✅ `docs/steam/` |
 | D | Tóm tắt ván, gói chơi thử, tiếng Anh, hiệu năng | ✅ `docs/testers/`, `docs/PERFORMANCE_D6.md` |
+| E | 956/956 test; bot nhanh; demo 12/12 và 1 ván chỉ tay cầm; Tàn Tích 12/12 hạ Chủ Lễ; trọn game 6/6; ba bản exe, zip demo | ✅ code game 5ffdf91 |
