@@ -32,7 +32,7 @@ TOAST_STASH_FULL,The stash is full,Kho đã đầy
 MENU_ERROR_SAVE_CORRUPT,The save file could not be read. A copy was kept as .bak.,Không đọc được file lưu. Đã giữ bản sao .bak.
 MENU_ERROR_SAVE_VERSION,The save file is from an unknown version. A copy was kept as .bak.,File lưu thuộc phiên bản không rõ. Đã giữ bản sao .bak.
 MENU_SAVE_OUTDATED,This save is from an older version of the game. Please start a New Game (a copy of the old save was kept).,"Save của phiên bản cũ, hãy chơi mới (đã giữ một bản sao save cũ)."
-GAME_TITLE,The Last Hearth,The Last Hearth
+GAME_TITLE,Names in the Ash,Những Cái Tên Trong Tro
 MENU_CONTINUE,Continue,Tiếp tục
 MENU_NEW_GAME,New Game,Chơi mới
 MENU_WATCH_BOT,Watch the bot,Xem bot chơi
@@ -296,7 +296,7 @@ PAUSE_PLAY_TIME,Play time: {time},Thời gian chơi: {time}
 DEMO_END_TITLE,End of the demo,Hết bản demo
 DEMO_END_THANKS,"Thank you for keeping the Hearth burning. The Iron Key is yours and the way down is open, but something below is still digging, and it heard you.","Cảm ơn bạn đã giữ cho Ngọn Lửa Gốc cháy. Chìa Sắt đã trong tay, lối xuống đã mở, nhưng có thứ gì đó bên dưới vẫn đang đào, và nó đã nghe thấy bạn."
 DEMO_END_SUMMARY,Days at the inn: {days} · Play time: {time},Số ngày ở quán: {days} · Thời gian chơi: {time}
-DEMO_END_WISHLIST,Wishlist The Last Hearth on Steam (link coming soon). You can keep playing this save.,Thêm The Last Hearth vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
+DEMO_END_WISHLIST,Wishlist Names in the Ash on Steam (link coming soon). You can keep playing this save.,Thêm Những Cái Tên Trong Tro vào danh sách mong muốn trên Steam (sắp có link). Bạn có thể chơi tiếp ván này.
 DEMO_END_COPY,Copy a summary of this game,Sao chép tóm tắt ván chơi
 DEMO_END_COPIED,Copied. Paste it into your message.,Đã sao chép. Dán vào tin nhắn là được.
 RUN_TIME,"Play time {time}, day {days}","Thời gian chơi {time}, ngày {days}"
@@ -1552,7 +1552,7 @@ ENDING_LAST_TASTE,"Just right, today.",Hôm nay vừa miệng rồi.
 ENDING_LAST_ASK,"And you, my girl? Have you eaten?",Cháu ăn gì chưa?
 ENDING_LAST_ANSWER,...Not yet.,...Chưa ạ.
 ENDING_LAST_SIT,Then sit down. It is getting cold.,Vậy ngồi xuống đây. Nguội mất.
-CREDITS_TITLE,THE LAST HEARTH,THE LAST HEARTH
+CREDITS_TITLE,NAMES IN THE ASH,NHỮNG CÁI TÊN TRONG TRO
 CREDITS_OWNER,"Idea and direction
 Thanh","Ý tưởng và chỉ đạo
 Thanh"

@@ -45,6 +45,8 @@ const DEMO_GOAL_FLAG: StringName = &"demo_goal_reached"
 const DEMO_KEY_FLAG: StringName = &"key_iron"
 ## Last floor of the demo; deeper floors only in the full game (and debug builds).
 const DEMO_LAST_FLOOR: int = 2
+## The next level of the Hearth asks for wood from beyond the demo.
+const DEMO_LAST_HEARTH: int = 5
 ## D1: people relit so far (world flag; the Name Wall shows it).
 const RELIT_COUNT: StringName = &"relit_count"
 const LUNCH_SLOTS: int = 2

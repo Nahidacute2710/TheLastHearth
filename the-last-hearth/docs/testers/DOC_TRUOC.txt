@@ -1,11 +1,11 @@
-THE LAST HEARTH - BẢN DEMO CHO NGƯỜI CHƠI THỬ
+NHỮNG CÁI TÊN TRONG TRO - BẢN DEMO CHO NGƯỜI CHƠI THỬ
 
 Cảm ơn bạn đã dành ra một giờ. Demo dài khoảng 45 tới 90 phút.
 Bạn dừng lúc nào cũng được: game tự lưu khi sang ngày, khi đi lại và khi thoát.
 
 BẮT ĐẦU
 1. Giải nén cả thư mục ra một chỗ, ví dụ màn hình Desktop.
-2. Bấm đúp vào TheLastHearth_demo.exe.
+2. Bấm đúp vào NamesInTheAsh_demo.exe.
 3. Windows có thể báo "Windows protected your PC" vì game chưa có chữ ký số.
    Bấm "More info" rồi "Run anyway". Nếu bạn không muốn thì cũng không sao, chỉ cần nói lại.
 4. Game không cần mạng và không gửi gì đi đâu cả.

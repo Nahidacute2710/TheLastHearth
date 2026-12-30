@@ -63,7 +63,7 @@ func _exit_tree() -> void:
 func report() -> void:
 	_seconds = 0.0
 	var lines: PackedStringArray = [
-		"The Last Hearth %s, %s" % [Engine.get_version_info()["string"], OS.get_name() + " " + OS.get_version()],
+		"Names in the Ash %s, %s" % [Engine.get_version_info()["string"], OS.get_name() + " " + OS.get_version()],
 		"CPU: %s (%d)" % [OS.get_processor_name(), OS.get_processor_count()],
 		"GPU: %s" % RenderingServer.get_video_adapter_name(),
 		"RAM: %d MB" % roundi(float(OS.get_memory_info().get("physical", 0)) / 1048576.0),

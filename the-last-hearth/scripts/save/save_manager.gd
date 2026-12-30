@@ -16,12 +16,16 @@ enum LoadResult { OK, NO_SAVE, CORRUPT, UNSUPPORTED_VERSION, OUTDATED_VERSION }
 const SAVE_VERSION: int = 2
 const SAVE_DIR: String = "user://saves/"
 const SAVE_FILE_NAME: String = "slot_1.json"
+## D6.1: the demo writes here when slot_1 belongs to a full game that went past the demo.
+const DEMO_FILE_NAME: String = "slot_demo.json"
 const GAME_VERSION_FALLBACK: String = "0.1.0"
 const SETTINGS_DIR: String = "user://"
 const SETTINGS_FILE_NAME: String = "settings.cfg"
 
 ## Changeable so tests never touch the real save.
 var save_dir: String = SAVE_DIR
+## The demo and the full game share the folder; the demo keeps its hands off a save it cannot hold.
+var is_demo: bool = GameState.is_demo_build()
 ## Autosave is ignored while false (tests, or before a game has started).
 var autosave_enabled: bool = true
 ## Changeable so tests never touch the real settings.
@@ -33,6 +37,7 @@ var last_error_key: StringName = &""
 
 
 func _ready() -> void:
+	OldFolder.carry_over()
 	settings = GameSettings.new()
 	EventBus.autosave_requested.connect(_on_autosave_requested)
 
@@ -160,21 +165,25 @@ func reset_key_bindings() -> void:
 
 
 func get_save_path() -> String:
-	return save_dir.path_join(SAVE_FILE_NAME)
+	return save_dir.path_join(_file_name())
 
 
 func get_backup_path() -> String:
 	return get_save_path() + ".bak"
 
 
+func _file_name() -> String:
+	return DEMO_FILE_NAME if is_demo and DemoSave.goes_past(save_dir.path_join(SAVE_FILE_NAME)) else SAVE_FILE_NAME
+
+
 ## Where an outdated save is copied before New Game may overwrite it ("slot_1.v1.json").
 func get_outdated_backup_path(version: int) -> String:
-	return save_dir.path_join("%s.v%d.json" % [SAVE_FILE_NAME.get_basename(), version])
+	return save_dir.path_join("%s.v%d.json" % [_file_name().get_basename(), version])
 
 
 ## Copy of a save from before the D1 combat rules, made the first time it is opened.
 func get_before_d1_path() -> String:
-	return save_dir.path_join("%s.before_d1.json" % SAVE_FILE_NAME.get_basename())
+	return save_dir.path_join("%s.before_d1.json" % _file_name().get_basename())
 
 
 func has_save_file() -> bool:

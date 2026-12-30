@@ -293,22 +293,45 @@ GLYPHS = {
     "A": ["...###...", "...###...", "..##.##..", "..##.##..", ".##...##.", ".##...##.", ".#######.", ".#######.", ".##...##.", "###...###", "###...###"],
     "S": [".######.", "########", "##....##", "##......", "######..", ".######.", "...#####", "......##", "##....##", "########", ".######."],
     "R": ["#######.", "########", ".##...##", ".##...##", ".######.", ".#####..", ".##.##..", ".##..##.", ".##...##", "####..##", "####...#"],
+    "N": ["###...###", "####..###", ".###...#.", ".####..#.", ".##.#..#.", ".##.##.#.", ".##..#.#.", ".##..###.", ".##...##.", "###...###", "###....##"],
+    "M": ["###.....###", "####...####", ".###...###.", ".####.####.", ".##.#.#.##.", ".##.###.##.", ".##..#..##.", ".##.....##.", ".##.....##.", "###.....###", "###.....###"],
+    "I": ["#####", "#####", ".###.", ".###.", ".###.", ".###.", ".###.", ".###.", ".###.", "#####", "#####"],
+    "C": [".######.", "########", "###...##", "##.....#", "##......", "##......", "##......", "##.....#", "###...##", "########", ".######."],
+    "G": [".######.", "########", "###...##", "##......", "##......", "##..####", "##..####", "##....##", "###...##", "########", ".#####.#"],
+    "O": [".######.", "########", "###..###", "##....##", "##....##", "##....##", "##....##", "##....##", "###..###", "########", ".######."],
 }
+# Vietnamese letters: the plain letter, a mark four rows high above it (centred), a horn for the u.
+GLYPHS["Ư"] = ["###...###..", "###...###.#", ".##...##.##", ".##...####.", ".##...##...", ".##...##...", ".##...##...", ".##...##...", ".###.###...", ".#######...", "..#####...."]
+MARKS = {"Ữ": ("Ư", [".##..#", "#.##.#", "#..##."]), "Á": ("A", ["...##", "..##.", ".##.."]), "Ê": ("E", ["..##..", ".####.", "##..##"])}
 
 
 def word_size(word, scale, gap=2):
-    return sum(len(GLYPHS[ch][0]) for ch in word) * scale + gap * scale * (len(word) - 1), 11 * scale
+    return sum(len(_glyph(ch)[0]) for ch in word) * scale + gap * scale * (len(word) - 1), (11 + _above(word)) * scale
+
+
+def _glyph(ch):
+    return GLYPHS[MARKS[ch][0] if ch in MARKS else ch]
+
+
+def _above(word):
+    """Rows kept free over the letters for the marks."""
+    return 4 if any(ch in MARKS for ch in word) else 0
 
 
 def _letters(word, scale, gap):
     w, h = word_size(word, scale, gap)
     mask = np.zeros((h, w), dtype=bool)
     x = 0
+    down = _above(word) * scale
+    block = np.ones((scale, scale), dtype=bool)
     for ch in word:
-        rows = GLYPHS[ch]
-        cell = np.array([[p == "#" for p in row] for row in rows])
-        big = np.kron(cell, np.ones((scale, scale), dtype=bool))
-        mask[:big.shape[0], x:x + big.shape[1]] = big
+        big = np.kron(np.array([[p == "#" for p in row] for row in _glyph(ch)]), block)
+        mask[down:down + big.shape[0], x:x + big.shape[1]] = big
+        if ch in MARKS:
+            mark = np.kron(np.array([[p == "#" for p in row] for row in MARKS[ch][1]]), block)
+            wide = 9 * scale if ch == "Ữ" else big.shape[1]
+            left = x + (wide - mark.shape[1]) // 2 // scale * scale
+            mask[:mark.shape[0], left:left + mark.shape[1]] |= mark
         x += big.shape[1] + gap * scale
     if scale > 2:   # rounded corners: hammered iron, not blocks
         inner = np.pad(mask, 1)
@@ -349,32 +372,54 @@ def letter(c, word, x, y, scale, gap=2, hot=True, rim=1):
     c.put(a)
 
 
-def title_size(scale):
-    small = max(scale // 2, 1)
-    w, _ = word_size("HEARTH", scale)
-    return w, 11 * scale + 11 * small + 3 * small + scale
+def _line_size(words, scale, gap, space):
+    sizes = [word_size(word, scale, gap) for word in words]
+    return sum(w for w, _ in sizes) + space * scale * (len(words) - 1), max(h for _, h in sizes)
 
 
-def title(c, x, y, scale, flame=True):
-    """THE LAST over HEARTH, the flame of the house standing in for the light behind the big word.
-    Returns the size drawn."""
-    small = max(scale // 2, 1)
-    w, _ = word_size("HEARTH", scale)
-    gap = 2
-    sw = word_size("THE", small, gap)[0] + word_size("LAST", small, gap)[0] + 7 * small
-    sx = x + (w - sw) // 2
-    letter(c, "THE", sx, y, small, gap, hot=False)
-    letter(c, "LAST", sx + word_size("THE", small, gap)[0] + 7 * small, y, small, gap, hot=False)
-    by = y + 11 * small + 3 * small
-    if flame:
-        for side in (x + (w - sw) // 4, x + w - (w - sw) // 4):
-            flame_mark(c, side, y + 11 * small + small, small * 0.42)
-    letter(c, "HEARTH", x, by, scale, gap)
-    return w, by + 11 * scale - y
+def _line(c, words, x, y, scale, gap, space, hot, rim=1):
+    tall = _line_size(words, scale, gap, space)[1]
+    for word in words:
+        w, h = word_size(word, scale, gap)
+        letter(c, word, x, y + tall - h, scale, gap, hot, rim)
+        x += w + space * scale
 
 
-def small_title(c, x, y, scale):
-    """For the smallest pictures: both lines equally heavy."""
-    w, _ = word_size("HEARTH", scale)
-    letter(c, "HEARTH", x, y, scale)
-    return w
+# The name of the game: what still glows (hot) and the ash it lies in (iron). (words, times the scale, gap, space, hot)
+NAME = {
+    "en": [(["NAMES"], 2, 2, 0, True), (["IN", "THE", "ASH"], 1, 2, 6, False)],
+    "vi": [(["NHỮNG", "CÁI", "TÊN"], 1, 1, 5, True), (["TRONG", "TRO"], 1, 1, 6, False)],
+}
+BETWEEN = 4
+
+
+def title_size(scale, language="en"):
+    sizes = [_line_size(words, scale * times, gap, space) for words, times, gap, space, _ in NAME[language]]
+    return max(w for w, _ in sizes), sum(h for _, h in sizes) + BETWEEN * scale
+
+
+def title(c, x, y, scale, language="en", flakes=True):
+    """NAMES IN THE ASH: the names glow, the rest is cold; flakes come loose at the end of the big
+    line and drift off. Returns the size drawn."""
+    w, h = title_size(scale, language)
+    at = y
+    for words, times, gap, space, hot in NAME[language]:
+        lw, lh = _line_size(words, scale * times, gap, space)
+        _line(c, words, x + (w - lw) // 2, at, scale * times, gap, space, hot)
+        if hot and flakes:
+            _flakes(c, x + w, at, lh, max(scale // 2, 1), scale)
+        at += lh + BETWEEN * scale
+    return w, h
+
+
+def _flakes(c, right, top, tall, size, scale):
+    """The last letter crumbles: bites out of its edge, the crumbs beside and above it."""
+    spots = [(1, 0.10, 3), (3, 0.02, 9), (2, 0.30, 2), (5, 0.18, 9), (4, 0.42, 1), (7, 0.06, 24), (6, 0.32, 24), (9, 0.20, 11), (3, 0.56, 3)]
+    for dx, share, ink in spots:
+        c.rect(int(right + (dx - 1) * scale), int(top + tall * share), size, size, ink)
+
+
+def seal(c, x, y, scale):
+    """For the smallest pictures: the big word alone."""
+    letter(c, "NAMES", x, y, scale)
+    return word_size("NAMES", scale)[0]

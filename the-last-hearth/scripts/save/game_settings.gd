@@ -130,12 +130,17 @@ func apply_brightness() -> void:
 	SceneLight.refresh_current()
 
 
+## The placeholders are for whoever makes the game: a release build always shows the drawn art, whatever
+## an older settings file says.
 func apply_art() -> void:
-	ArtStyle.set_use_new(new_art, true)
+	ArtStyle.set_use_new(new_art or not OS.is_debug_build(), true)
 
 
 func apply_locale() -> void:
 	TranslationServer.set_locale(locale)
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.title = TranslationServer.translate(&"GAME_TITLE")
 
 
 func apply_volume(bus: StringName) -> void:

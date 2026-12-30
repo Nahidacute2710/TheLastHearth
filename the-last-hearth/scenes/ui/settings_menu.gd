@@ -258,6 +258,7 @@ func _build_comfort_rows() -> void:
 	_art_button.pressed.connect(func() -> void:
 		SaveManager.set_new_art(not SaveManager.settings.new_art)
 		_refresh())
+	offer_placeholders(OS.is_debug_build())
 	_shake_button = _add_option_row(column, at + 5, &"SETTINGS_SHAKE", "ShakeButton")
 	_shake_button.pressed.connect(func() -> void:
 		SaveManager.set_screen_shake((SaveManager.settings.screen_shake + 1) % (GameSettings.SHAKE_STRONG + 1))
@@ -272,6 +273,11 @@ func _build_comfort_rows() -> void:
 	_focus_pause_check.toggled.connect(SaveManager.set_pause_on_focus_loss)
 	column.add_child(_focus_pause_check)
 	column.move_child(_focus_pause_check, at + 7)
+
+
+## D6.1: "Đồ họa: Mới / Tạm" is a tool of ours; players never see it.
+func offer_placeholders(offered: bool) -> void:
+	(_art_button.get_parent() as Control).visible = offered
 
 
 func _add_option_row(column: Node, at: int, label_key: StringName, button_name: String) -> Button:

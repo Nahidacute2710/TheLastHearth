@@ -7,7 +7,7 @@ extends RefCounted
 
 static func text() -> String:
 	var lines: PackedStringArray = [
-		"The Last Hearth %s" % ProjectSettings.get_setting("application/config/version", SaveManager.GAME_VERSION_FALLBACK),
+		"%s %s" % [_tr(&"GAME_TITLE"), ProjectSettings.get_setting("application/config/version", SaveManager.GAME_VERSION_FALLBACK)],
 		_line(&"RUN_TIME", {"time": GameState.format_play_time(GameState.play_time), "days": GameState.day}),
 		_line(&"RUN_DIFFICULTY", {"level": _tr(Difficulty.NAME_KEYS[GameState.difficulty])}),
 		_line(&"RUN_FALLS", {"falls": falls_text()}),

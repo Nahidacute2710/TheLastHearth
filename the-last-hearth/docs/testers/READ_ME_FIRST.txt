@@ -1,11 +1,11 @@
-THE LAST HEARTH - DEMO FOR PLAYTESTERS
+NAMES IN THE ASH - DEMO FOR PLAYTESTERS
 
 Thank you for lending us an hour. The demo takes about 45 to 90 minutes.
 You can stop at any time: the game saves when you sleep, travel or quit.
 
 START
 1. Unzip the whole folder somewhere, for example your Desktop.
-2. Double-click TheLastHearth_demo.exe.
+2. Double-click NamesInTheAsh_demo.exe.
 3. Windows may say "Windows protected your PC", because the game is not signed yet.
    Click "More info", then "Run anyway". If you would rather not, that is fine: tell us.
 4. The game needs no internet and sends nothing anywhere.

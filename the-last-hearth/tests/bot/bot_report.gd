@@ -173,7 +173,7 @@ static func is_failure(problem: Dictionary) -> bool:
 ## Writes the Markdown report and returns it.
 static func write(games: Array[Dictionary], path: String, command: String) -> String:
 	var lines: PackedStringArray = []
-	lines.append("# THE LAST HEARTH — Báo cáo bot chơi thử")
+	lines.append("# NAMES IN THE ASH — Báo cáo bot chơi thử")
 	lines.append("")
 	lines.append("> Tạo tự động bởi `tests/bot/run_bots.gd` lúc %s. Lệnh: `%s`." % [Time.get_datetime_string_from_system(), command])
 	lines.append("> Bot chơi bằng input giả lập từ menu chính (kể cả cảnh mở đầu). Thời gian là **phút chơi thật** (`--fixed-fps 60`, bot thao tác và đọc chữ với tốc độ người). Người chơi thật lần đầu thường chậm hơn bot (đọc kỹ, dò đường, thử đồ), nên coi số phút là **mức sàn**.")

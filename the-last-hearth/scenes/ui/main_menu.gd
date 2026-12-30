@@ -12,6 +12,11 @@ signal achievements_requested
 ## Watch the playtest bot play (only in builds that carry it).
 signal watch_requested
 
+const LOGOS: Dictionary[String, Texture2D] = {
+	"en": preload("res://assets/ui/menu/ui_logo_en.png"), "vi": preload("res://assets/ui/menu/ui_logo_vi.png"),
+}
+
+@onready var _logo: TextureRect = %Logo
 @onready var _backdrop: MenuBackdrop = %Backdrop
 @onready var _continue_button: Button = %ContinueButton
 @onready var _new_game_button: Button = %NewGameButton
@@ -32,6 +37,7 @@ var _difficulty: DifficultyChoice = null
 
 
 func _ready() -> void:
+	_show_name()
 	_difficulty = DifficultyChoice.new()
 	_confirm.add_sibling(_difficulty)
 	_difficulty.chosen.connect(_on_difficulty_chosen)
@@ -44,6 +50,16 @@ func _ready() -> void:
 	_watch_button.pressed.connect(func() -> void: watch_requested.emit())
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_close_confirm)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_name()
+
+
+## The name of the game is a picture, one for each language.
+func _show_name() -> void:
+	_logo.texture = LOGOS.get(TranslationServer.get_locale().left(2), LOGOS["en"])
 
 
 func _input(event: InputEvent) -> void:

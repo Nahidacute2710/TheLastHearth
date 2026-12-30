@@ -1,6 +1,6 @@
 class_name MenuBackdrop
 extends Control
-## D6: the picture behind the main menu: The Last Hearth from the road, at night, ash falling. The
+## D6: the picture behind the main menu: the inn from the road, at night, ash falling. The
 ## painted layers come from tools/pixel_art/paint_menu.py; what moves is drawn here from one clock.
 ## Once the story is finished (never in the demo) far hearths burn on the hills as well.
 

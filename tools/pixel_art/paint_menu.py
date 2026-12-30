@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""D6: the main menu, painted: night, the road, The Last Hearth with its windows lit.
+"""D6: the main menu, painted: night, the road, the inn with its windows lit.
 
 assets/ui/menu/ui_menu_sky.png (sky and hills), _inn.png (ground, house, trees), _front.png (what is
-close to the eye), ui_logo.png (the name). scenes/ui/menu_backdrop.gd puts them together and makes
+close to the eye), ui_logo_en.png and _vi.png (the name). scenes/ui/menu_backdrop.gd puts them together and makes
 them live: windows, smoke, ash, lamps, and the far hearths once the game is finished.
 Run from the repo root:  python3 tools/pixel_art/paint_menu.py
 """
@@ -17,6 +17,7 @@ from mine_canvas import Canvas  # noqa: E402
 OUT = os.path.join(HERE, "..", "..", "the-last-hearth", "assets", "ui", "menu")
 W, H = 640, 360
 INN_X, FOOT = 392, 294
+LOGO_W, LOGO_H = 392, 124
 
 
 def main():
@@ -42,11 +43,34 @@ def main():
     S.dead_tree(c, 644, 372, 120, 41, (18, 18, 18), 0.1)
     c.save(os.path.join(OUT, "ui_menu_front.png"))
 
-    w, h = S.title_size(5)
-    c = Canvas(w + 12, h + 16)
-    S.title(c, 6, 6, 5)
-    c.save(os.path.join(OUT, "ui_logo.png"))
-    print("menu painted, logo", c.w, c.h)
+    for language in ("en", "vi"):   # both pictures the same size, the letters in the middle
+        w, h = S.title_size(3, language)
+        c = Canvas(LOGO_W, LOGO_H)
+        S.title(c, (LOGO_W - w) // 2, 6 + (LOGO_H - 12 - h) // 2, 3, language)
+        c.save(os.path.join(OUT, "ui_logo_%s.png" % language))
+    app_icon()
+    print("menu painted")
+
+
+def app_icon():
+    """The sign of the house on its iron ring, painted again for every size Windows asks for."""
+    pictures = []
+    for size in (16, 24, 32, 48, 64):
+        c = Canvas(size, size)
+        half = size / 2
+        c.disc(half, half, half - 0.5, 18)
+        if size >= 32:
+            c.disc(half, half, half - size / 24, 16)
+        c.disc(half, half, half - size / 11, 7 if size < 48 else 18)
+        if size >= 48:
+            c.disc(half, half + 3, half - size / 6, 7)
+            c.disc(half, half + 7, half - size / 4, 6)
+        S.flame_mark(c, half, round(size * 0.87), size / 41)
+        pictures.append(c.rgba().convert("RGBA"))
+    for by in (2, 4):
+        pictures.append(pictures[4].resize((64 * by, 64 * by), 0))
+    pictures[-1].save(os.path.join(OUT, "ui_app_icon.png"))
+    pictures[-1].save(os.path.join(OUT, "app_icon.ico"), append_images=pictures[:-1], sizes=[p.size for p in pictures])
 
 
 if __name__ == "__main__":

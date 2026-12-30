@@ -144,40 +144,44 @@ def wide(w, h, scale):
 
 
 def header(demo=False):
-    p, tw, th = wide(460, 215, 4)
-    p = name_on(p, 12, 12, 4)
+    p, tw, th = wide(460, 215, 2)
+    p = name_on(p, 14, 12, 2)
     return ribbon(p, 3) if demo else p
 
 
 def small(demo=False):
+    """Seen as small as 120x45: the name and nothing else."""
     p = scene(462, 174, 176, horizon=160, seed=4, flakes=40)
     p = glow(p, 231, 170, 260, FIRE, 0.45)
-    w, h = S.title_size(6)
+    w, h = S.title_size(4)
     c = Canvas(462, 174)
-    S.letter(c, "THE", 98, 6, 4, 2, hot=False)
-    S.letter(c, "LAST", 98 + S.word_size("THE", 4)[0] + 28, 6, 4, 2, hot=False)
-    ww, _ = S.word_size("HEARTH", 7, 1)
-    S.letter(c, "HEARTH", (462 - ww) // 2, 66, 7, 1)
-    big = c.rgba().convert("RGBA")
-    p.alpha_composite(big)
-    return ribbon(p, 3, 0) if demo else p
+    S.title(c, (462 - w) // 2 - 6, (174 - h) // 2, 4)
+    p.alpha_composite(c.rgba().convert("RGBA"))
+    return ribbon(p, 2, 0) if demo else p
 
 
 def main_capsule(demo=False):
     p = scene(411, 236, 190, inn=208, horizon=172, maren=196, trees=[(20, 120, 14)], hollows=[(40, 2, 18), (84, 5, 34), (132, 0, 14)], seed=4, flakes=90)
-    p = name_on(p, 10, 10, 4)
+    p = name_on(p, 12, 12, 2)
     return ribbon(p, 4) if demo else p
 
 
 def vertical(demo=False):
     p = scene(250, 299, 246, inn=40, horizon=226, maren=128, trees=[(18, 120, 14)], hollows=[(26, 2, 38), (222, 5, 40)], seed=4, flakes=90)
-    p = name_on(p, 32, 8, 3)
+    p = name_on(p, 14, 10, 2)
     return ribbon(p, 3) if demo else p
 
 
 def library_capsule():
     p = scene(200, 300, 236, inn=2, horizon=216, maren=100, hollows=[(22, 2, 50), (176, 5, 52)], seed=4, flakes=80)
-    return name_on(p, 7, 8, 3)
+    c = Canvas(p.width, p.height)   # narrow: both lines as wide as the picture allows
+    S.letter(c, "NAMES", 20, 12, 3)
+    x = 13
+    for word in ("IN", "THE", "ASH"):
+        S.letter(c, word, x, 53, 2, 2, hot=False)
+        x += S.word_size(word, 2)[0] + 11
+    p.alpha_composite(c.rgba().convert("RGBA"))
+    return p
 
 
 def hero():
@@ -194,8 +198,8 @@ def background():
 
 def logo():
     w, h = S.title_size(5)
-    c = Canvas(320, h + 12)
-    S.title(c, (320 - w) // 2, 6, 5)
+    c = Canvas(640, h + 24)
+    S.title(c, (640 - w) // 2, 12, 5)
     return c.rgba().convert("RGBA")
 
 
@@ -221,7 +225,7 @@ ALL = {
     "capsule": lambda: save(library_capsule(), "library_capsule_600x900.png", (600, 900), 3),
     "lib_header": lambda: save(header(), "library_header_920x430.png", (920, 430), 2),
     "hero": lambda: save(hero(), "library_hero_3840x1240.png", (3840, 1240), 5),
-    "logo": lambda: save(logo(), "library_logo_1280.png", (1280, logo().height * 4), 4, "RGBA"),
+    "logo": lambda: save(logo(), "library_logo_1280.png", (1280, logo().height * 2), 2, "RGBA"),
     "shortcut": lambda: save(icon(), "icon_shortcut_256.png", (256, 256), 4, "RGBA"),
     "app": lambda: icon().resize((192, 192), Image.NEAREST).crop((4, 4, 188, 188)).convert("RGB").save(os.path.join(OUT, "icon_app_184.jpg"), quality=95),
     "demo": lambda: (save(header(True), "demo_header_920x430.png", (920, 430), 2), save(small(True), "demo_small_462x174.png", (462, 174), 1),
