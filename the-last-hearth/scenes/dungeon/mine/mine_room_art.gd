@@ -13,6 +13,8 @@ const WHEEL_FPS: float = 7.0
 const TILE: float = 16.0
 ## Over the fog and the creatures, under effects and warnings.
 const Z_FRONT: int = 3
+## Rows shown past a room on a taller screen (px).
+const EDGE: float = 28.0
 ## Colour and energy of each kind of light in rooms.py.
 const LIGHTS: Dictionary[String, Color] = {
 	"warm": Color("ffb35c"), "cold": Color("8fb8d9"), "ember": Color("ff7a3a"),
@@ -50,6 +52,28 @@ func setup(level: RoomDungeon, floor_number: int, of_area: String = "mine") -> v
 		_add_room(room, floor_number)
 
 
+## D6.1: a 16:10 screen sees a little past the room. Where no other room is, its rock (or trees) goes on:
+## the outer rows once more, turned over. The picture of a neighbour lies on top of it.
+func _add_edges(back: Sprite2D) -> void:
+	if back.texture == null:
+		return
+	var room: Vector2 = back.texture.get_size()
+	for top: bool in [true, false]:
+		var edge: Sprite2D = Sprite2D.new()
+		edge.name = "Edge_%s" % ("top" if top else "bottom")
+		edge.texture = back.texture
+		edge.centered = false
+		edge.region_enabled = true
+		edge.region_rect = Rect2(0.0, 0.0 if top else room.y - EDGE, room.x, EDGE)
+		edge.flip_v = true
+		edge.texture_filter = back.texture_filter
+		edge.position = back.position + Vector2(0.0, -EDGE if top else room.y)
+		edge.z_as_relative = false
+		edge.z_index = back.z_index - 1
+		add_child(edge)
+		_pictures.append(edge)
+
+
 func _ready() -> void:
 	EventBus.art_style_changed.connect(func(_use_new: bool) -> void: _apply_style())
 	_apply_style()
@@ -63,6 +87,7 @@ func _add_room(room: Dictionary, floor_number: int) -> void:
 	back.z_index = Level.Z_FLOOR
 	add_child(back)
 	_pictures.append(back)
+	_add_edges(back)
 	var front: Sprite2D = _sprite(DIR % [area, area, file, "_front"], at)
 	front.z_as_relative = false
 	front.z_index = Z_FRONT

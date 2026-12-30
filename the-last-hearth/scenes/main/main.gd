@@ -28,6 +28,7 @@ func _ready() -> void:
 	var watcher: InputWatcher = InputWatcher.new()
 	watcher.name = "InputWatcher"
 	add_child(watcher)
+	add_child(ScreenFit.new())
 	var art: ArtSwapper = ArtSwapper.new()
 	art.name = "ArtSwapper"
 	add_child(art)

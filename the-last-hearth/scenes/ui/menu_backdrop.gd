@@ -19,6 +19,7 @@ const PASS_EVERY: float = 9.0
 const PASS_TIME: float = 2.6
 const FAR_FIRES: Array[Vector2] = [Vector2(58, 243), Vector2(112, 262), Vector2(163, 246), Vector2(212, 224), Vector2(258, 250), Vector2(287, 268), Vector2(352, 233)]
 const FLAKES: int = 90
+const GROUND_ROWS: float = 40.0
 const PUFFS: int = 16
 const PUFF_LIFE: float = 7.0
 const SMOKE: Array[Color] = [Color("5f6670"), Color("3e4452"), Color("2e2838")]
@@ -79,10 +80,24 @@ func _draw() -> void:
 			_draw_far_fire(i)
 	_draw_smoke()
 	draw_texture(INN, Vector2.ZERO)
+	_draw_ground_below(INN)
 	_draw_passer()
 	_draw_ash(0, FLAKES / 2)
 	draw_texture(FRONT, Vector2.ZERO)
+	_draw_ground_below(FRONT)
 	_draw_ash(FLAKES / 2, FLAKES)
+
+
+## D6.1: on a 16:10 screen the frosty ground goes on below the picture: its last rows, turned over and back.
+func _draw_ground_below(picture: Texture2D) -> void:
+	var end: Vector2 = picture.get_size()
+	var turned: bool = true
+	var y: float = end.y
+	while y < size.y:
+		var from: Rect2 = Rect2(0.0, end.y - GROUND_ROWS, end.x, GROUND_ROWS)
+		draw_texture_rect_region(picture, Rect2(0.0, y, end.x, GROUND_ROWS * (-1.0 if turned else 1.0)), from)
+		turned = not turned
+		y += GROUND_ROWS
 
 
 func _draw_far_fire(index: int) -> void:
@@ -121,9 +136,10 @@ func _draw_passer() -> void:
 
 
 func _draw_ash(from: int, to: int) -> void:
+	var depth: float = size.y + 20.0
 	for i: int in range(from, to):
 		var near: float = 0.35 + 0.65 * _noise(i, 3.0)
-		var fall: float = fposmod(_noise(i, 1.0) * 380.0 + _time * (9.0 + 20.0 * near), 380.0) - 10.0
+		var fall: float = fposmod(_noise(i, 1.0) * depth + _time * (9.0 + 20.0 * near), depth) - 10.0
 		var x: float = fposmod(_noise(i, 2.0) * 660.0 - _time * 7.0 * near + sin(_time * 0.7 + i) * 7.0, 660.0) - 10.0
 		var tint: Color = Vfx.ASH_LIGHT if i % 9 else Vfx.FIRE_ORANGE
 		draw_rect(Rect2(Vector2(x, fall).floor(), Vector2.ONE * (2.0 if near > 0.86 else 1.0)), Color(tint, 0.25 + 0.5 * near))

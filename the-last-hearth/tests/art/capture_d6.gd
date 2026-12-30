@@ -159,3 +159,19 @@ func _hud() -> void:
 	root.get_node("SceneRouter").call(&"go_to", &"dungeon", &"entrance")
 	await _wait(1.5)
 	await _keep("hud_mine")
+
+
+## D6.1: rooms of every area as a screen of this size shows them. floors=<level id>:<room index>,...
+func _rooms() -> void:
+	await _continue("d5_finished")
+	for pair: String in String(_args.get("rooms", "dungeon:0")).split("+"):
+		var part: PackedStringArray = pair.split(":")
+		root.get_node("SceneRouter").call(&"go_to", StringName(part[0]), &"entrance")
+		await _wait(1.6)
+		var level: Node = _level()
+		var player: Node2D = level.find_child("Player", true, false) as Node2D
+		player.call(&"set_god_mode", true)
+		var rect: Rect2 = level.call(&"get_room_rect_global", int(part[1]))
+		player.global_position = rect.get_center()
+		await _wait(0.8)
+		await _keep("room_%s_%s" % [part[0], part[1]])
