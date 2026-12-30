@@ -4,7 +4,7 @@ extends Node
 ## checks nothing changed.
 ## Problems (event "problem", field "kind"): error, stuck_player, day_stalled, ui_open_too_long,
 ## in_wall, out_of_map, enemy_cannot_reach, negative_gold, bad_stack, hud_mismatch, items_lost,
-## items_appeared, save_mismatch, load_mismatch, slow_frame, boss_bar_hidden_in_arena, boss_fight_stalled.
+## items_appeared, raw_key, save_mismatch, load_mismatch, slow_frame, boss_bar_hidden_in_arena, boss_fight_stalled.
 ## Metrics: hurt (damage + room), kill (enemy type + seconds), run (mine run summary).
 
 signal logged(kind: StringName, data: Dictionary)
@@ -58,6 +58,7 @@ var _pending_arrival_check: int = -1
 ## The main menu opened during this mine run (chaos: back to menu loses the run, then Continue).
 var _menu_seen: bool = false
 var _loaded_day: int = -1
+var _raw_key: RegEx = RegEx.create_from_string("^[A-Z][A-Z0-9]+(_[A-Z0-9]+)+$")
 var _boss_since: float = -1.0
 var _boss_snapshot_left: float = 0.0
 
@@ -120,6 +121,18 @@ func _process(delta: float) -> void:
 	_check_bounds(level)
 	_check_invariants()
 	_check_boss(level)
+	_check_texts()
+
+
+## D6.1: a text with no translation shows its key (the demo is exported without the later texts).
+func _check_texts() -> void:
+	for node: Node in main.find_children("*", "Label", true, false) + main.find_children("*", "Button", true, false):
+		var item: Control = node as Control
+		if not item.is_visible_in_tree():
+			continue
+		var shown: String = item.atr(String(item.get(&"text")))
+		if _raw_key.search(shown) != null:
+			_problem(&"raw_key", {"text": shown.left(60), "at": item.name}, "raw " + shown)
 
 
 func _drain_errors() -> void:

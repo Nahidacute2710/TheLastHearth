@@ -192,3 +192,15 @@ func test_report_counts_deaths_boss_attempts_and_fight_length() -> void:
 	check_eq(game["boss_fight"], 75.0, "winning fight from its first start to the kill")
 	check(not game["crashed"], "the log has its finish line")
 	_remove_test_file(LOG_PATH)
+
+
+func test_reports_a_text_without_translation() -> void:
+	await start_main()
+	_watch()
+	await wait(0.6)
+	check(_problems("raw_key").is_empty(), "the tavern has none")
+	var label: Label = Label.new()
+	label.text = "NO_SUCH_TEXT_1"
+	main.find_child("DayGoldDisplay", true, false).add_child(label)
+	await wait(0.6)
+	check_eq(_problems("raw_key").size(), 1, "a key on the screen is reported once")

@@ -268,7 +268,8 @@ func _ui_step(delta: float) -> bool:
 
 func _any_panel_open() -> bool:
 	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"InventoryPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel", &"CellarPanel"]:
-		if _ui(panel_name).call(&"is_open"):
+		var panel: Node = _ui(panel_name)
+		if panel != null and bool(panel.call(&"is_open")):  # the demo has fewer panels
 			return true
 	return false
 
@@ -671,7 +672,7 @@ func _weapon_task(level: Node) -> Dictionary:
 	var forge: Node2D = level.find_child("Forge", true, false)
 	for id: StringName in weapon_order:
 		var weapon: WeaponData = ItemDB.get_item(id) as WeaponData
-		if not GameState.is_area_id_unlocked(weapon.requires_area):
+		if weapon == null or not GameState.is_area_id_unlocked(weapon.requires_area):
 			continue  # not offered yet
 		# C4.1: new weapons are forged from a found blueprint, never bought.
 		if forge != null and Unlocks.is_forge_open() and GameState.get_craft_block(weapon) == GameState.CRAFT_OK \
@@ -741,7 +742,8 @@ func _focused(player: Node) -> Interactable:
 
 func _close_panels() -> void:
 	for panel_name: StringName in [&"WeaponPanel", &"HearthPanel", &"ForgePanel", &"CookPanel", &"MapPanel", &"InnPanel", &"MemoryBookPanel", &"SkillAltarPanel", &"StaffPanel", &"CellarPanel"]:
-		if _ui(panel_name).call(&"is_open"):
+		var panel: Node = _ui(panel_name)
+		if panel != null and bool(panel.call(&"is_open")):  # the demo has fewer panels
 			input.tap(&"pause")
 			return
 	if _ui(&"InventoryPanel").call(&"is_open"):
