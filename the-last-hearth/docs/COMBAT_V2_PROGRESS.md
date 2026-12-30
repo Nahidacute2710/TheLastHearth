@@ -123,3 +123,6 @@ Bắt đầu 2026-12-30 23:27 (giờ VN) từ `2318aee`. Nội dung vẫn khóa.
 | 4 | Bản demo cắt, công cụ mở gói kiểm tra | ✅ 5bbf243 |
 | 7–8 | Trailer dàn cảnh, ảnh chụp lại | ✅ `docs/steam/` |
 | 9 | Hồ sơ Steam, tên trong tài liệu | ✅ |
+| Cuối | Kiểm tra trên bản cuối (`c0cf428`) | ✅ 973/973 test, demo 6/6, trọn game 3/3, phòng thử nghiệm đạt |
+
+Trọn game (seed 1): giỏi 228, thường 203, kém 199 phút. Hai cảnh báo: trận Quản Đốc của bot giỏi quá 5 phút, BUG-037. Demo trên bản đã cắt: giỏi 36 và 77, thường 41 và 43, kém 58 và 38 phút.
