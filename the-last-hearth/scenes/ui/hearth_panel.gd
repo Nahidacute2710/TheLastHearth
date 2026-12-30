@@ -28,6 +28,9 @@ var _bonfire_sure: bool = false
 @onready var _bonfire_button: Button = %BonfireButton
 @onready var _bonfire_label: Label = %BonfireLabel
 
+## [locale, letter keys] of the labels in the list.
+var _letters_shown: Array = []
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -35,7 +38,8 @@ func _ready() -> void:
 	EventBus.hearth_panel_requested.connect(open)
 	EventBus.hearth_level_changed.connect(_on_state_changed)
 	EventBus.gold_changed.connect(_on_state_changed)
-	GameState.stash.changed.connect(_refresh)
+	EventBus.level_changed.connect(_on_level_changed)
+	GameState.stash.changed.connect(_on_state_changed.bind(0))
 	_kindle_button.pressed.connect(_on_kindle_pressed)
 	_bonfire_button.pressed.connect(_on_bonfire_pressed)
 	EventBus.day_changed.connect(_on_state_changed)
@@ -65,6 +69,13 @@ func open() -> void:
 	else:
 		_close_button.grab_focus()
 	_scroll_to_newest_letter()
+
+
+## TECH-015: the letters are made while the screen is black. The first time the panel opens, the older
+## ones join one a frame, so that no single frame has to lay them all out.
+func _on_level_changed(level_id: StringName) -> void:
+	if level_id == SceneRouter.TAVERN and not visible:
+		_fill_letters()
 
 
 func close() -> void:
@@ -164,8 +175,10 @@ func _on_kindle_pressed() -> void:
 		_close_button.grab_focus()
 
 
+## TECH-015: a payment tells the panel three or four times. A shut one waits until it is opened.
 func _on_state_changed(_value: int) -> void:
-	_refresh()
+	if visible:
+		_refresh()
 
 
 func _refresh() -> void:
@@ -234,6 +247,10 @@ func _block_text(block: StringName) -> String:
 
 
 func _fill_letters() -> void:
+	var shown: Array = [TranslationServer.get_locale(), GameState.hearth_letters.duplicate()]
+	if shown == _letters_shown:
+		return
+	_letters_shown = shown
 	for child: Node in _letter_list.get_children():
 		_letter_list.remove_child(child)
 		child.queue_free()
@@ -241,8 +258,10 @@ func _fill_letters() -> void:
 	if keys.is_empty():
 		_letter_list.add_child(_make_letter_label(tr(&"HEARTH_NO_LETTER"), true))
 		return
-	for key: StringName in keys:
-		_letter_list.add_child(_make_letter_label(tr(key), false))
+	for i: int in keys.size():
+		var letter: Label = _make_letter_label(tr(keys[i]), false)
+		letter.visible = i == keys.size() - 1
+		_letter_list.add_child(letter)
 
 
 func _make_letter_label(text: String, hint: bool) -> Label:
@@ -258,5 +277,11 @@ func _make_letter_label(text: String, hint: bool) -> Label:
 
 func _scroll_to_newest_letter() -> void:
 	await get_tree().process_frame
+	var letters: Array[Node] = _letter_list.get_children()
+	letters.reverse()
+	for letter: Label in letters:
+		if visible and is_instance_valid(letter) and not letter.visible:
+			letter.show()
+			await get_tree().process_frame
 	if is_instance_valid(_letter_scroll):
 		_letter_scroll.scroll_vertical = int(_letter_scroll.get_v_scroll_bar().max_value)

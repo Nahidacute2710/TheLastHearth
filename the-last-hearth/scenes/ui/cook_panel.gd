@@ -13,6 +13,8 @@ var _stove: Node2D = null
 var _recipes: Array[RecipeData] = []
 var _buttons: Array[Button] = []
 var _needs_labels: Array[Label] = []
+## TECH-015: rows are kept while the menu lists the same dishes in the same language.
+var _rows_shown: Array = []
 
 @onready var _list: VBoxContainer = %List
 @onready var _scroll: ScrollContainer = %Scroll
@@ -23,6 +25,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	EventBus.cook_panel_requested.connect(open)
+	EventBus.level_changed.connect(_on_level_changed)
 	_close_button.pressed.connect(close)
 	PanelFit.wrap(self, $Center/Frame as Control, _list)
 
@@ -41,12 +44,26 @@ func _notification(what: int) -> void:
 func open(stove: Node2D) -> void:
 	if visible or get_tree().paused or stove == null:
 		return
-	_stove = stove
-	_recipes = stove.call(&"get_offered_recipes")
-	_build_rows()
+	_read(stove)
 	show()
 	get_tree().paused = true
 	_focus_first_enabled()
+
+
+## The rows are made while the screen is still black, so that the first visit to the stove is as quick as the rest.
+func _on_level_changed(level_id: StringName) -> void:
+	if level_id != SceneRouter.TAVERN:
+		return
+	var level: Node = SceneRouter.get_current_level()
+	var stove: Node = level.find_child("CookingStation", true, false) if level != null else null
+	if stove != null and not visible:
+		_read(stove as Node2D)
+
+
+func _read(stove: Node2D) -> void:
+	_stove = stove
+	_recipes = stove.call(&"get_offered_recipes")
+	_build_rows()
 
 
 func close() -> void:
@@ -82,6 +99,15 @@ func press_cook(index: int) -> void:
 
 
 func _build_rows() -> void:
+	var shown: Array = [TranslationServer.get_locale()]
+	for recipe: RecipeData in _recipes:
+		shown.append([recipe, recipe.is_unlocked()])
+	if shown == _rows_shown:
+		for i: int in _recipes.size():
+			_fill_row(_recipes[i], _needs_labels[i], _buttons[i])
+		_scroll.scroll_vertical = 0
+		return
+	_rows_shown = shown
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -110,7 +136,7 @@ func _make_row(recipe: RecipeData) -> Control:
 	text.add_theme_constant_override(&"separation", 0)
 	var name_label: Label = _label(tr(recipe.result.name_key) if unlocked else tr(&"COOK_LOCKED_NAME"))
 	text.add_child(name_label)
-	var needs: Label = _label(_needs_text(recipe) if unlocked else tr(&"COOK_LOCKED"))
+	var needs: Label = _label("")
 	needs.modulate = Color(1.0, 1.0, 1.0, 0.75)
 	text.add_child(needs)
 	if unlocked:
@@ -123,6 +149,19 @@ func _make_row(recipe: RecipeData) -> Control:
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.theme_type_variation = &"CompactButton"
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.pressed.connect(_on_cook_pressed.bind(recipe))
+	row.add_child(button)
+	_buttons.append(button)
+	_needs_labels.append(needs)
+	_fill_row(recipe, needs, button)
+	return row
+
+
+## What changes from visit to visit: the counts and the button.
+func _fill_row(recipe: RecipeData, needs: Label, button: Button) -> void:
+	var unlocked: bool = recipe.is_unlocked()
+	needs.text = _needs_text(recipe) if unlocked else tr(&"COOK_LOCKED")
+	button.disabled = false
 	var batch: int = _stove.call(&"get_batch_size", recipe) if unlocked else 0
 	if not unlocked:
 		button.text = "—"
@@ -138,11 +177,6 @@ func _make_row(recipe: RecipeData) -> Control:
 		button.disabled = true
 	else:
 		button.text = tr(&"COOK_BUTTON") if batch == 1 else tr(&"COOK_BUTTON_BATCH") % batch
-	button.pressed.connect(_on_cook_pressed.bind(recipe))
-	row.add_child(button)
-	_buttons.append(button)
-	_needs_labels.append(needs)
-	return row
 
 
 func _label(value: String) -> Label:

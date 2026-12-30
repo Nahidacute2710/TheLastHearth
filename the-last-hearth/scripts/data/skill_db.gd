@@ -22,10 +22,16 @@ const SKILL_PATHS: Dictionary[StringName, String] = {
 }
 
 
+## Kept once read: the panels ask again and again, and a file nobody holds is read from disk each time.
+static var _known: Dictionary[StringName, SkillData] = {}
+
+
 static func get_skill(id: StringName) -> SkillData:
 	if not SKILL_PATHS.has(id):
 		return null
-	return load(SKILL_PATHS[id]) as SkillData
+	if not _known.has(id):
+		_known[id] = load(SKILL_PATHS[id]) as SkillData
+	return _known[id]
 
 
 static func all() -> Array[SkillData]:

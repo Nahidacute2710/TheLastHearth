@@ -71,7 +71,8 @@ func setup(main_node: Node, bot_node: Node) -> void:
 	EventBus.player_health_changed.connect(_on_health_changed)
 	EventBus.player_died.connect(func() -> void: _died_this_run = true)
 	# Connected after SaveManager, so this runs right after the autosave wrote the file.
-	EventBus.autosave_requested.connect(_check_save_round_trip)
+	# The save itself is made at the end of the frame (TECH-015).
+	EventBus.autosave_requested.connect(_check_save_round_trip, CONNECT_DEFERRED)
 	EventBus.boss_fight_ended.connect(_on_boss_fight_ended)
 
 

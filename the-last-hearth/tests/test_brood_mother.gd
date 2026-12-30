@@ -93,3 +93,48 @@ func test_brood_mother_lays_eggs_on_open_floor() -> void:
 			var stone: Rect2 = Rect2(pillar.global_position - box.size * 0.5, box.size)
 			check(not stone.grow(6.0).has_point(egg.global_position), "pillar at %s: egg at %s clear of it" % [side, egg.global_position - boss.global_position])
 	check(count >= 8, "eggs were laid (%d)" % count)
+
+
+## BUG-036: what hatches beside a wall stands clear of it. Its body is above its feet, so a spot that
+## is free at the egg is not enough when the wall is on the north side.
+func test_what_hatches_beside_a_wall_stands_clear_of_it() -> void:
+	var boss: BroodMother = await _spawn(BROOD, Vector2(60, 0)) as BroodMother
+	boss.set_target(null)
+	var space: PhysicsDirectSpaceState2D = boss.get_world_2d().direct_space_state
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var wall: StaticBody2D = StaticBody2D.new()
+		wall.collision_layer = Enemy.WORLD_MASK
+		var side: CollisionShape2D = CollisionShape2D.new()
+		var box: RectangleShape2D = RectangleShape2D.new()
+		box.size = Vector2(60, 60)
+		side.shape = box
+		wall.add_child(side)
+		boss.get_parent().add_child(wall)
+		var at: Vector2 = boss.global_position + Vector2(-60, 0)
+		wall.global_position = at + way * (30.0 + BroodMother.EGG_ROOM)
+		await tree.physics_frame
+		await tree.physics_frame
+		var before: Array[Node] = tree.get_nodes_in_group(&"enemies") if tree.has_group(&"enemies") else []
+		var egg: CoalEgg = CoalEgg.new()
+		egg.beetle_scene = BroodMother.BEETLE_SCENE
+		boss.get_parent().add_child(egg)
+		egg.global_position = at
+		egg.hatch()
+		await tree.physics_frame
+		await tree.physics_frame
+		var beetle: Enemy = null
+		for node: Node in level().find_children("*", "CharacterBody2D", true, false):
+			if node is CoalBeetle and not before.has(node):
+				beetle = node as Enemy
+		check(beetle != null, "it hatches")
+		if beetle == null:
+			continue
+		var body: CollisionShape2D = beetle.get_node("BodyShape") as CollisionShape2D
+		var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+		query.shape = body.shape
+		query.transform = body.global_transform
+		query.collision_mask = Enemy.WORLD_MASK
+		check(space.intersect_shape(query, 1).is_empty(), "clear of the wall on side %s" % way)
+		check(beetle.global_position.distance_to(at) < 20.0, "and close to its egg")
+		beetle.free()
+		wall.free()

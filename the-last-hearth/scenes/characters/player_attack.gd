@@ -65,6 +65,8 @@ const SPECIALS: Dictionary[StringName, String] = {
 	&"axe_spin": "res://scenes/characters/specials/axe_spin_special.gd",
 }
 
+static var _special_scripts: Dictionary[StringName, GDScript] = {}
+
 ## Returns the global aim point (set by Player); used by hold-to-repeat.
 var aim_provider: Callable = Callable()
 ## Asked before a buffered special fires (the player's state may have changed); true = allowed.
@@ -142,6 +144,10 @@ func _ready() -> void:
 	_swing_sprite.visible = false
 	_trail = SwingTrail.new()
 	add_child(_trail)
+	# Read while the level loads: the first use of a weapon would stop the game for 12 ms (TECH-015).
+	for id: StringName in SPECIALS:
+		if not _special_scripts.has(id) and ResourceLoader.exists(SPECIALS[id]):
+			_special_scripts[id] = load(SPECIALS[id]) as GDScript
 
 
 ## VFX batch V2: the slash trail of the last swing (tests).
@@ -807,7 +813,7 @@ func _sync_special(weapon: WeaponData) -> void:
 	_special_weapon = wanted
 	if wanted == &"":
 		return
-	_special = (load(SPECIALS[weapon.special_id]) as GDScript).new() as WeaponSpecial
+	_special = _special_scripts[weapon.special_id].new() as WeaponSpecial
 	_special.attack = self
 	_special.weapon = weapon
 	_special.name = "Special"

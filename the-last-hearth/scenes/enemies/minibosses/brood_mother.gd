@@ -427,7 +427,7 @@ func _egg_spot(angle: float) -> Vector2:
 			var spot: Vector2 = global_position + Vector2.from_angle(angle + turn) * reach
 			if SummonSpot.is_free(space, spot, circle):
 				return spot
-	return global_position
+	return SummonSpot.nearest(self, global_position, EGG_ROOM)
 
 
 func _cancel_attack() -> void:

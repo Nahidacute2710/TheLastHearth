@@ -6,6 +6,10 @@ extends HitTarget
 const COLOR: Color = Color(0.2, 0.18, 0.2)
 const GLOW: Color = Color(1.0, 0.5, 0.2)
 
+## The small beetle's body is a circle above its feet: its radius with a little air, and how high.
+const BODY_ROOM: float = 7.0
+const BODY_LIFT: Vector2 = Vector2(0.0, -5.25)
+
 var hatch_time: float = 6.0
 var beetle_health: int = 4
 var beetle_scene: PackedScene = null
@@ -41,7 +45,7 @@ func hatch() -> void:
 			beetle.set_script(CoalHatchling)
 		beetle.data = beetle_data
 		beetle.scale = Vector2.ONE * 0.75
-		SummonSpot.place(self, beetle, global_position, null)
+		SummonSpot.place(self, beetle, SummonSpot.nearest(self, global_position, BODY_ROOM, BODY_LIFT), null)
 	queue_free()
 
 

@@ -52,8 +52,7 @@ func open(page: String = "") -> void:
 	if index < 0:
 		index = 0 if not _page_ids.is_empty() else -1
 	if index >= 0:
-		show_page(index)
-		_buttons[index].grab_focus()
+		_buttons[index].grab_focus()  # and with the focus its page
 	else:
 		_text.text = ""
 		_close_button.grab_focus()

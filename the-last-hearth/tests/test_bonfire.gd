@@ -89,6 +89,7 @@ func test_warmth_saved_and_reset_by_new_game() -> void:
 	_stash().add(load(WOOD_PATH), 6)
 	check(_state().call("light_bonfire"), "lit")
 	var base_max: int = int(_hud().get("max_health")) - 1
+	await tree.process_frame  # the save is made at the end of the frame
 	var saved: Dictionary = (tree.root.get_node("SaveManager").call("read_save") as Dictionary)["data"]["game_state"]
 	check(bool(saved["bonfire_warmth"]), "warmth autosaved")
 	main.call("return_to_menu")

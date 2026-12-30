@@ -31,6 +31,7 @@ var autosave_enabled: bool = true
 ## Changeable so tests never touch the real settings.
 var settings_dir: String = SETTINGS_DIR
 var settings: GameSettings = null
+var _autosave_waiting: bool = false
 
 ## Translation key describing the last load problem, or &"" (shown by the main menu).
 var last_error_key: StringName = &""
@@ -401,5 +402,13 @@ func _game_version() -> String:
 
 
 func _on_autosave_requested() -> void:
+	if autosave_enabled and SceneRouter.current_level_id == SceneRouter.TAVERN and not _autosave_waiting:
+		_autosave_waiting = true
+		_autosave.call_deferred()
+
+
+## TECH-015: one payment asks for a save three or four times; one at the end of the frame holds them all.
+func _autosave() -> void:
+	_autosave_waiting = false
 	if autosave_enabled and SceneRouter.current_level_id == SceneRouter.TAVERN:
 		save_game()

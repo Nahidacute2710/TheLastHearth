@@ -10,6 +10,8 @@ const RISE_TIME: float = 0.5
 const BODY_RADIUS: float = 7.0
 const EDGE: float = 12.0
 const TRIES: int = 24
+const NEAR_RINGS: int = 9
+const NEAR_STEP: float = 3.0
 
 
 ## A free spot MIN..MAX px from `around` (inside `bounds` when given); `fallback` when none is found.
@@ -33,6 +35,19 @@ static func is_free(space: PhysicsDirectSpaceState2D, spot: Vector2, circle: Cir
 	query.transform = Transform2D(0.0, spot)
 	query.collision_mask = Enemy.WORLD_MASK
 	return space.intersect_shape(query, 1).is_empty()
+
+
+## BUG-036: the open floor nearest to `wished` for a body of `radius` that stands `lift` above its feet.
+static func nearest(world_node: Node2D, wished: Vector2, radius: float, lift: Vector2 = Vector2.ZERO) -> Vector2:
+	var space: PhysicsDirectSpaceState2D = world_node.get_world_2d().direct_space_state
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = radius
+	for ring: int in NEAR_RINGS:
+		for i: int in (1 if ring == 0 else 16):
+			var spot: Vector2 = wished + Vector2.from_angle(TAU * i / 16.0) * NEAR_STEP * ring
+			if is_free(space, spot + lift, circle) and (ring == 0 or _clear_line(space, wished, spot)):
+				return spot
+	return wished
 
 
 ## Adds `enemy` to the level at `at`, rising, hunting `target`.

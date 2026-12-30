@@ -11,6 +11,8 @@ const BUTTON_WIDTH: float = 100.0
 var _weapons: Array[WeaponData] = []
 var _buttons: Array[Button] = []
 var _back_buttons: Array[Button] = []
+## TECH-015: rows are kept while they would say the same (weapons, branches, language, device).
+var _rows_shown: Array = []
 
 @onready var _gold_label: Label = %GoldLabel
 @onready var _list: VBoxContainer = %List
@@ -21,6 +23,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	EventBus.weapon_rack_requested.connect(open)
+	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.gold_changed.connect(_on_gold_changed)
 	EventBus.weapon_equipped.connect(_on_weapon_equipped)
 	_close_button.pressed.connect(close)
@@ -41,11 +44,20 @@ func _notification(what: int) -> void:
 func open(weapons: Array[WeaponData]) -> void:
 	if visible or get_tree().paused:
 		return
-	_weapons = weapons
+	_weapons = weapons.duplicate()
 	_build_rows()
 	show()
 	get_tree().paused = true
 	_close_button.grab_focus()
+
+
+## The rows are made while the screen is still black (TECH-015).
+func _on_level_changed(level_id: StringName) -> void:
+	var level: Node = SceneRouter.get_current_level() if level_id == SceneRouter.TAVERN else null
+	var rack: Node = level.find_child("WeaponRack", true, false) if level != null else null
+	if rack != null and not visible:
+		_weapons.assign(rack.call(&"get_offered_weapons"))
+		_build_rows()
 
 
 func close() -> void:
@@ -81,6 +93,13 @@ func press_button(index: int) -> void:
 
 
 func _build_rows() -> void:
+	var shown: Array = [TranslationServer.get_locale()]
+	for weapon: WeaponData in _weapons:
+		shown.append([weapon, WeaponBranchLook.icon(weapon), move_list(weapon)])
+	if shown == _rows_shown:
+		_refresh()
+		return
+	_rows_shown = shown
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -192,8 +211,10 @@ func _on_back_pressed(weapon: WeaponData) -> void:
 
 
 func _on_gold_changed(_gold: int) -> void:
-	_refresh()
+	if visible:
+		_refresh()
 
 
 func _on_weapon_equipped(_weapon: WeaponData) -> void:
-	_refresh()
+	if visible:
+		_refresh()
