@@ -145,6 +145,7 @@ func test_serving_saves_the_bond_points() -> void:
 	var traveler: Node = main.find_child("WearyTraveler", true, false)
 	(_state().get("stash") as Inventory).add(load(STEW), 1)
 	check(traveler.call("serve"), "served")
+	await wait(0.05)  # D6.1: the save is written once, at the end of the frame
 	var saved: Dictionary = tree.root.get_node("SaveManager").call("read_save")["data"]
 	check(not saved.is_empty(), "the serve saved the game")
 	var affinity: Dictionary = saved.get("game_state", {}).get("affinity", {})

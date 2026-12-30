@@ -122,6 +122,7 @@ func test_continue_after_menu_replaces_state_with_the_save() -> void:
 	state.call("advance_day")
 	state.call("mark_customer_served", &"weary_traveler")
 	_saves().call("save_game")
+	await wait(0.05)  # D6.1: the autosave of the serve is written at the end of the frame
 	state.call("advance_day")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
