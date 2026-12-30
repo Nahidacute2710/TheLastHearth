@@ -439,7 +439,6 @@ func _shot_stove() -> void:
 	_input.call(&"move", Vector2.UP)
 	await _wait(0.1)
 	_input.call(&"move", Vector2.ZERO)
-	print("FOCUS ", (_maren.find_child("Interactor", true, false) as Interactor).get_focused(), " ", _maren.global_position)
 	_input.call(&"tap", &"interact")
 	await _wait(0.7)
 	_input.call(&"tap", &"ui_accept")
@@ -498,7 +497,6 @@ func _shot_serve() -> void:
 	var goal: PackedStringArray = String(_args.get("to", "-18,8")).split(",")
 	_run_to(guest.global_position + Vector2(float(goal[0]), float(goal[1])))
 	await _wait(float(_args.get("walk", "1.0")))
-	print("FOCUS ", (_maren.find_child("Interactor", true, false) as Interactor).get_focused(), " ", _maren.global_position)
 	_input.call(&"tap", &"interact")
 	await _wait(3.0)
 

@@ -141,6 +141,7 @@ func test_animal_goes_down_without_a_soul() -> void:
 	check(_body().get_relight().start(), "finisher")
 	await wait(0.2)
 	check_eq((_body().get_node("%Sprite") as Sprite2D).modulate.a, 1.0, "D6.1: nobody sees through her while she relights")
+	check_eq((_body().get_node("%Sprite").get_node(NodePath(ArtSwapper.ART_CHILD)) as SpriteAnimator).current_action(), &"idle", "D6.1: she stands with the lantern, no roll")
 	await wait(0.6)
 	check(not is_instance_valid(bat) or bat.is_dead(), "down")
 	check_eq(tree.get_nodes_in_group(&"freed_souls").size(), 0, "nobody was inside")

@@ -600,4 +600,4 @@
 | 2026-12-31 | D6.1.4 | Demo xuất từ một bản sao đã cắt của dự án (`make_demo.py`), không từ dự án gốc. Chữ ký "Y. / Ysolde" ở lá thư và dòng "Hơi Thở Cuối" của Lời Thì Thầm ở lại vì thuộc nội dung demo. | Bộ lọc xuất của Godot không cắt được chữ và bảng; bản sao giữ nguyên kiến trúc. | Claude |
 | 2026-12-31 | D6.1.6 🧪 | Màn hình 16:10 thấy 640×400 thay vì 640×360. Phòng nhỏ hơn khung thì mép tranh được soi gương thêm 28 px. | Đầy màn hình mà điểm ảnh vẫn vuông và nguyên. | Claude |
 | 2026-12-31 | D6.1.7 | Cảnh trailer được **dàn** trong game thật: vị trí Maren và trùm, đòn mở đầu, chỗ đặt máy quay do kịch bản quyết định; hình, đòn, hiệu ứng, tiếng là của game. | Bot đánh tự do hay đứng chồng lên trùm. | Claude |
-| 2026-12-31 | D6.1.7 | Maren không còn mờ đi trong lúc giơ đèn Thắp Lại. | Cảnh quan trọng nhất của game mà nhân vật lại trong suốt. | Claude |
+| 2026-12-31 | D6.1.7 | Maren không còn mờ đi hay lăn một vòng lúc giơ đèn Thắp Lại; cô đứng yên. | Cảnh quan trọng nhất của game mà nhân vật lại trong suốt. | Claude |

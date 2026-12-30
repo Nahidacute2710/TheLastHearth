@@ -141,7 +141,8 @@ func current_action() -> StringName:
 			Player.State.DEAD:
 				return &"death"
 			Player.State.DODGE:
-				return &"dodge"
+				# D6.1: she is held there while the lantern is up, but she stands.
+				return &"idle" if player.get_relight().is_active() else &"dodge"
 			Player.State.KNOCKBACK:
 				return &"hurt"
 		var attack: Node = _body.get_node_or_null(^"%WeaponPivot")
