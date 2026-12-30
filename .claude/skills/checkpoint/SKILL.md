@@ -1,6 +1,6 @@
 ---
 name: checkpoint
-description: "Quy trình checkpoint chuẩn của THE LAST HEARTH: chia mốc, mỗi mốc 1 commit kèm test, kiểm tra headless (ERROR = trượt), DECISION_LOG, 🧪, push fast-forward, 5 điều kiện dừng và mẫu báo cáo cuối. Dùng khi làm bất kỳ checkpoint/mốc nào."
+description: "Quy trình checkpoint chuẩn của NAMES IN THE ASH: chia mốc, mỗi mốc 1 commit kèm test, kiểm tra headless (ERROR = trượt), DECISION_LOG, 🧪, push fast-forward, 5 điều kiện dừng và mẫu báo cáo cuối. Dùng khi làm bất kỳ checkpoint/mốc nào."
 argument-hint: "[tên checkpoint, ví dụ VS-B]"
 user-invocable: true
 ---

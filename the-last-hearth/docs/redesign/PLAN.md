@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Kế hoạch cải tổ C1 → C5
+# NAMES IN THE ASH — Kế hoạch cải tổ C1 → C5
 
 > Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Làm theo quy trình checkpoint (`.claude/skills/checkpoint/SKILL.md`): mỗi mốc 1 commit kèm test, kiểm tra headless, bot quick trước khi merge, DECISION_LOG cho số 🧪.
 > Đơn vị ước lượng: **S** ≈ nửa phiên làm việc, **M** ≈ 1 phiên, **L** ≈ 2 phiên (một phiên ≈ một lô như Rừng Tro R1). Art vẫn là placeholder phân biệt bằng hình + màu; mọi asset mới có spec trong `ASSET_GUIDELINES.md`.

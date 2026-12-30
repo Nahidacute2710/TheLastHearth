@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Báo cáo bot chơi thử
+# NAMES IN THE ASH — Báo cáo bot chơi thử
 
 > **Bản B3 = số liệu SAU khi sửa lỗi và chỉnh boss.** Bản trước (B2) ở lịch sử git (commit 51003f3).
 

@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ LÔ RỪNG TRO (R0–R5)
+# NAMES IN THE ASH — Tiến độ LÔ RỪNG TRO (R0–R5)
 
 > File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi phần. Yêu cầu gốc: chủ dự án, 2026-12-11 13:15 (`DECISION_LOG.md`, mục "Lô Rừng Tro").
 > Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Mỗi phần một nhánh `forest/r<n>-...`, mỗi mốc 1 commit kèm test, merge fast-forward vào main + push, chạy bot nhanh trước mỗi merge, không chờ giữa các phần. Claude tự chốt cảm giác chơi (🧪, DECISION_LOG); chỉ dừng với điều kiện 1–4.

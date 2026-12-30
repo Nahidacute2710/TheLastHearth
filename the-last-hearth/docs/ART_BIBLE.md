@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Art Bible
+# NAMES IN THE ASH — Art Bible
 
 > Phiên bản: 0.4 · Cập nhật: 2026-12-10
 > Trạng thái: **ĐỀ XUẤT · 🧪 CẦN THỬ NGHIỆM**. Palette, tile 16×16 px và kích thước sprite cần được kiểm chứng bằng mockup trước khi khóa. Chủ dự án đã xác nhận (2026-11-27): đây **chưa** phải quyết định cuối cùng.

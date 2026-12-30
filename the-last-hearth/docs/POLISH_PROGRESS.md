@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ Lô Hoàn Thiện (P1–P5)
+# NAMES IN THE ASH — Tiến độ Lô Hoàn Thiện (P1–P5)
 
 > File này để làm tiếp nếu phiên bị ngắt hoặc hết lượt dùng. Yêu cầu gốc: chủ dự án, 2026-12-18 20:57 (giờ VN). Quy trình: skill `.claude/skills/checkpoint/SKILL.md`, chế độ lô (commit + test mỗi mốc, merge fast-forward, push, không dừng giữa mốc trừ điều kiện 1–4).
 

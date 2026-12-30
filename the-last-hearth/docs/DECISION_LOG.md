@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Nhật ký quyết định
+# NAMES IN THE ASH — Nhật ký quyết định
 
 > Ghi các quyết định nhỏ được tự chốt trong lúc làm checkpoint (trong phạm vi tài liệu đã duyệt), và các quyết định chủ dự án đưa ra kèm theo.
 > Quyết định lớn (kiến trúc, thiết kế) vẫn ghi ở tài liệu gốc; file này chỉ dẫn chiếu.
@@ -593,3 +593,11 @@
 | 2026-12-27 | D6.E | Bấm A vào một món trong kho thì nhảy thẳng tới nút Ăn / Hộp cơm (BUG-034). | Đi bằng phím mũi tên sẽ chọn luôn ô đi qua, nên món ở hàng trên không ăn được bằng tay cầm. | Claude |
 | 2026-12-27 | D6.D4 | Thêm "Quầng sáng: Tắt (nhẹ máy)" thay vì giảm quầng sáng cho mọi người. | Quầng sáng chiếm khoảng 43 % công vẽ một khung ở 1920×1080; chưa có số đo trên card thật nên không đổi hình mặc định. | Claude |
 | 2026-12-27 | D6.C3 | Phim trailer (46 MB) không để trong repo, chỉ có bản dựng cảnh và công cụ. | File nhị phân lớn ở lại mãi trong lịch sử Git. | Claude |
+| 2026-12-30 | D6.1 | Tên game: **Names in the Ash** / **Những Cái Tên Trong Tro**. Tên repo và thư mục dự án giữ nguyên. | Steam đã có game "The Last Hearth" (app 5345710). | Chủ dự án |
+| 2026-12-31 | D6.1.1 | Thư mục người chơi mang tên mới. Lần mở đầu tiên game **chép** cài đặt, thành tựu, save từ thư mục cũ sang rồi đánh dấu; thư mục cũ chỉ đọc, không xóa. | Giữ tên cũ thì người chơi mới sẽ thấy thư mục của một game khác. | Claude |
+| 2026-12-31 | D6.1.1 | Bản demo gặp save đã đi quá tầng 2 của Mỏ thì để yên, không mở và không ghi đè. | Mở ra là mất phần demo không có. | Claude |
+| 2026-12-31 | D6.1.3 | "Đồ họa: Mới / Tạm" chỉ hiện ở bản debug; bản thường luôn dùng đồ họa mới, kể cả khi cài đặt cũ ghi Tạm. | Người lạ không được gặp hình tạm. | Chủ dự án |
+| 2026-12-31 | D6.1.4 | Demo xuất từ một bản sao đã cắt của dự án (`make_demo.py`), không từ dự án gốc. Chữ ký "Y. / Ysolde" ở lá thư và dòng "Hơi Thở Cuối" của Lời Thì Thầm ở lại vì thuộc nội dung demo. | Bộ lọc xuất của Godot không cắt được chữ và bảng; bản sao giữ nguyên kiến trúc. | Claude |
+| 2026-12-31 | D6.1.6 🧪 | Màn hình 16:10 thấy 640×400 thay vì 640×360. Phòng nhỏ hơn khung thì mép tranh được soi gương thêm 28 px. | Đầy màn hình mà điểm ảnh vẫn vuông và nguyên. | Claude |
+| 2026-12-31 | D6.1.7 | Cảnh trailer được **dàn** trong game thật: vị trí Maren và trùm, đòn mở đầu, chỗ đặt máy quay do kịch bản quyết định; hình, đòn, hiệu ứng, tiếng là của game. | Bot đánh tự do hay đứng chồng lên trùm. | Claude |
+| 2026-12-31 | D6.1.7 | Maren không còn mờ đi trong lúc giơ đèn Thắp Lại. | Cảnh quan trọng nhất của game mà nhân vật lại trong suốt. | Claude |

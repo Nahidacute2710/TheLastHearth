@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Lời Thì Thầm của Lửa (cải tổ C0)
+# NAMES IN THE ASH — Lời Thì Thầm của Lửa (cải tổ C0)
 
 > Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Bàn thờ trong hầm, chọn 1 trong 3, chỉ có tác dụng chuyến đó, khoảng 15 lời hợp vũ khí và kỹ năng" là **✅ ĐÃ CHỐT**. Con số là 🧪.
 

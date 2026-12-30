@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Nhìn lại Giai đoạn 1 (MVP)
+# NAMES IN THE ASH — Nhìn lại Giai đoạn 1 (MVP)
 
 > Ngày viết: 2026-11-28 · Phạm vi: từ mốc 1.1 (2026-11-27) đến D3 (2026-11-28).
 > Trạng thái: **Giai đoạn 1 hoàn thành.** Chủ dự án đã chơi thử đạt CP-A, CP-B, CP-C, D1–D2 và bản sửa BUG-001. Buff Súp Nấm và lưu khi tắt bằng nút X (D3) đã có test, đang chờ chơi thử lần cuối.

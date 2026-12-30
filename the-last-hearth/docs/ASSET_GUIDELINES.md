@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Quy chuẩn Asset
+# NAMES IN THE ASH — Quy chuẩn Asset
 
 > Phiên bản: 0.6 · Cập nhật: 2026-12-09
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.

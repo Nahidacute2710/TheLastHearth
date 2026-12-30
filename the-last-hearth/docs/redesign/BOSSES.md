@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Boss và mini-boss (cải tổ C0)
+# NAMES IN THE ASH — Boss và mini-boss (cải tổ C0)
 
 > Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). Nguyên tắc ở mục 1 là **✅ ĐÃ CHỐT** bởi chủ dự án. Con số là 🧪.
 

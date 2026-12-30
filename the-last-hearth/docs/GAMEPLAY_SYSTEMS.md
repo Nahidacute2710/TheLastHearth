@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Hệ thống Gameplay
+# NAMES IN THE ASH — Hệ thống Gameplay
 
 > Phiên bản: 0.20 · Cập nhật: 2026-12-06
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.

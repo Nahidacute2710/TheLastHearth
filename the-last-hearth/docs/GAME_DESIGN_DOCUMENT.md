@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Game Design Document
+# NAMES IN THE ASH — Game Design Document
 
 > Phiên bản: 0.4 · Cập nhật: 2026-11-28
 > Trạng thái: **Định hướng đã duyệt (Phase 0)**. Mục nào không ghi ✅ thì vẫn là đề xuất.
@@ -14,7 +14,7 @@ Bạn giữ ngọn lửa cuối cùng của một vùng đất bị nguyền r�
 
 | Mục | Nội dung |
 |---|---|
-| Tên | THE LAST HEARTH |
+| Tên | NAMES IN THE ASH · Những Cái Tên Trong Tro (tới lô D6: The Last Hearth) |
 | Thể loại | Dark Fantasy · Tavern Management · Action Roguelite · Dungeon Crawler |
 | Nền tảng | PC (Windows trước tiên), phát hành trên Steam |
 | Engine | Godot 4.7 · GDScript |
@@ -42,7 +42,7 @@ Mỗi tính năng mới phải phục vụ ít nhất một trụ cột. Tính n
 
 Vùng **Vael** từng là một thung lũng trù phú, sống nhờ các mạch than và mạch quặng sâu dưới núi. Một đêm nọ, một làn tro xám không rõ nguồn gốc bắt đầu rơi. Dân gian gọi nó là **Tro Lặng (the Hush)**. Ở đâu Tro Lặng phủ dày thì lửa tắt, âm thanh tắt dần, và người ta quên dần tên của nhau. Những ai bị nhiễm quá lâu biến thành **Kẻ Rỗng (the Hollowed)** và lang thang trong các hầm mỏ bỏ hoang.
 
-### 4.2 Quán trọ The Last Hearth
+### 4.2 Quán trọ cuối cùng
 
 Ở rìa thung lũng có một quán trọ cổ. Lò sưởi trong quán là **Ngọn Lửa Gốc (the Hearth)**, và vì một lý do chưa ai hiểu, Tro Lặng không thể tiến lại gần nó. Người chơi thừa kế quán từ người chủ cũ, nay đã mất tích. Quán trở thành nơi trú chân cuối cùng của lữ khách, thợ săn và người tị nạn.
 

@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ Lô Câu Chuyện & Hậu Kỳ (S0–S5)
+# NAMES IN THE ASH — Tiến độ Lô Câu Chuyện & Hậu Kỳ (S0–S5)
 
 > File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi S. Yêu cầu gốc: chủ dự án, 2026-12-04 22:00 (`DECISION_LOG.md`, mục "Lô câu chuyện").
 > Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Như lô chiều sâu: mỗi S một nhánh, merge fast-forward vào main + push sau mỗi S, không chờ giữa các S; tự chốt thông số cảm giác (🧪, DECISION_LOG); chỉ dừng với điều kiện 1–4.

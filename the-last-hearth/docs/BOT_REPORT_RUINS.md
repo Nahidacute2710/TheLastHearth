@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Báo cáo bot chơi thử
+# NAMES IN THE ASH — Báo cáo bot chơi thử
 
 > Tạo tự động bởi `tests/bot/run_bots.gd` lúc 2026-12-27T09:24:22. Lệnh: `run_bots.gd -- preset=ruins jobs=2`.
 > Bot chơi bằng input giả lập từ menu chính (kể cả cảnh mở đầu). Thời gian là **phút chơi thật** (`--fixed-fps 60`, bot thao tác và đọc chữ với tốc độ người). Người chơi thật lần đầu thường chậm hơn bot (đọc kỹ, dò đường, thử đồ), nên coi số phút là **mức sàn**.

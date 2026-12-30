@@ -70,12 +70,12 @@ Nếu cần một câu khi trả lời trong diễn đàn: "A complete story, ar
 Steam cần ít nhất 5 thẻ, cho tối đa 20, năm thẻ đầu quan trọng nhất và 15 thẻ đầu được dùng cho nhiều bộ lọc.
 Tên thẻ dưới đây là gợi ý theo thứ tự. Tài liệu của Steam không liệt kê đủ danh sách thẻ, nên khi điền hãy chọn thẻ có thật trong Tag Wizard; thẻ nào không có thì bỏ.
 
-1. Action Roguelite *(xem ghi chú)* · 2. Management · 3. Dungeon Crawler · 4. Cooking · 5. Dark Fantasy
+1. Action-Adventure · 2. Management · 3. Dungeon Crawler · 4. Cooking · 5. Dark Fantasy
 6. Pixel Graphics · 7. Action RPG · 8. Story Rich · 9. Atmospheric · 10. Top-Down
 11. Hack and Slash · 12. Emotional · 13. Exploration · 14. Resource Management · 15. Female Protagonist
 16. Fantasy · 17. Mystery · 18. Controller · 19. Singleplayer · 20. Indie
 
-**Ghi chú thẻ số 1:** phòng trong game cố định, không tạo ngẫu nhiên, mỗi chuyến chỉ khác quái, tài nguyên và Lời Thì Thầm. Người mê roguelite có thể thấy bị hứa hẹn quá. Nên để người chơi thử trả lời "bạn gọi đây là loại game gì?" rồi mới quyết; nếu phân vân, thay bằng **Action-Adventure**.
+**Ghi chú thẻ số 1:** chủ dự án chốt **Action-Adventure** (2026-12-30) thay cho "Action Roguelite": phòng trong game cố định, không tạo ngẫu nhiên, nên thẻ roguelite hứa quá. Đừng thêm lại thẻ nào có chữ "Roguelite" hay "Roguelike".
 
 **Genre (tối đa vài mục):** Action, Adventure, Indie, RPG.
 

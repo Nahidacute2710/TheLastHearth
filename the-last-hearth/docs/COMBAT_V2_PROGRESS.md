@@ -110,3 +110,16 @@ Bắt đầu 2026-12-27 11:36 (giờ VN) từ `5ed0fa3`. Nội dung vẫn khóa.
 | C | Bộ hồ sơ Steam | ✅ `docs/steam/` |
 | D | Tóm tắt ván, gói chơi thử, tiếng Anh, hiệu năng | ✅ `docs/testers/`, `docs/PERFORMANCE_D6.md` |
 | E | 956/956 test; bot nhanh; demo 12/12 và 1 ván chỉ tay cầm; Tàn Tích 12/12 hạ Chủ Lễ; trọn game 6/6; ba bản exe, zip demo | ✅ code game 5ffdf91 |
+
+# Lô nhỏ D6.1 — Đổi tên và dọn trước khi cho người lạ chơi
+
+Bắt đầu 2026-12-30 23:27 (giờ VN) từ `2318aee`. Nội dung vẫn khóa.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| 1–3 | Tên, logo, icon, chép save cũ, dọn mục debug khỏi bản thường | ✅ fcc059c |
+| 5 | Quán hết khựng, bọ con tránh tường | ✅ 0eede87 |
+| 6 | 1280×800 đầy màn hình | ✅ a1ab9b5 |
+| 4 | Bản demo cắt, công cụ mở gói kiểm tra | ✅ 5bbf243 |
+| 7–8 | Trailer dàn cảnh, ảnh chụp lại | ✅ `docs/steam/` |
+| 9 | Hồ sơ Steam, tên trong tài liệu | ✅ |

@@ -1,6 +1,6 @@
 ---
 name: asset-spec
-description: "Viết spec từng asset (kích thước, tên file, mô tả, prompt PixelLab) cho một hệ thống, màn hình hoặc nhân vật của THE LAST HEARTH, bổ sung vào ASSET_GUIDELINES.md và CREDITS.md có sẵn. Dùng sau art bible, trước khi sinh art."
+description: "Viết spec từng asset (kích thước, tên file, mô tả, prompt PixelLab) cho một hệ thống, màn hình hoặc nhân vật của NAMES IN THE ASH, bổ sung vào ASSET_GUIDELINES.md và CREDITS.md có sẵn. Dùng sau art bible, trước khi sinh art."
 argument-hint: "[system:<tên> | level:<tên> | character:<tên> | screen:<tên>]"
 user-invocable: true
 ---

@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ LÔ BOT (B0–B3)
+# NAMES IN THE ASH — Tiến độ LÔ BOT (B0–B3)
 
 > File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi phần. Yêu cầu gốc: chủ dự án, 2026-12-06 14:28 (`DECISION_LOG.md`, mục "Lô bot").
 > Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Mỗi phần một nhánh, mỗi mốc 1 commit kèm test, merge fast-forward vào main + push, không chờ giữa các phần.

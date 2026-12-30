@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Kiến trúc kỹ thuật
+# NAMES IN THE ASH — Kiến trúc kỹ thuật
 
 > Phiên bản: 0.18 · Cập nhật: 2026-12-04
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.
@@ -401,6 +401,15 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Máy quay:** `tools/film/film.sh` (bot chơi, `film_camera.gd` ghi khung), `tools/film/make_trailer.py` (dựng). Các lượt quay không lặp lại y hệt từng khung: quay rộng rồi mới chọn giây.
 - **Đo hiệu năng:** `perf=<giây>` ở `boss_bot.gd` / `bot_runner.gd` (`perf_probe.gd`), bảng theo phòng ở `user://perf.txt`.
 
+## 6.28 Tên mới, màn hình 16:10, bản demo cắt (Lô D6.1, 2026-12-31)
+
+- **Thư mục người chơi:** `config/name` đổi nên `user://` đổi theo. `OldFolder` (`scripts/save/old_folder.gd`) chép `settings.cfg`, `achievements.json` và `saves/` từ thư mục "The Last Hearth" ở lần mở đầu tiên, ghi `carried_over.txt` sau cùng. Không ghi, không xóa gì ở thư mục cũ, không đè file đã có ở thư mục mới. Thư mục `user://` của test và bot không bị chép.
+- **`DemoSave`:** nhận ra save đã đi quá phần demo; bản demo để yên save đó.
+- **`ScreenFit`** (`scripts/core/screen_fit.gd`, tạo trong `main.gd`): màn hình cao hơn 16:9 thì khung nhìn là 640×400; các cỡ khác giữ 640×360. UI neo theo mép nên không đổi. `MineRoomArt` soi gương thêm `EDGE` px quanh tranh phòng, `MenuBackdrop` vẽ thêm nền đất. Cảnh toàn màn hình mới phải thử ở 1280×800 (`capture_d6.gd -- size=1280x800`).
+- **Bản demo:** `tools/build/make_demo.py STAGE` tạo bản sao đã cắt (file khớp `LATER` bị bỏ, bảng và bản dịch được lọc, class phần sau mà code còn gọi tên thành vỏ rỗng). Rồi import, xuất bằng preset `windows_demo`, và `tools/build/audit_demo.py` mở gói ra tìm tên phần sau. Một lệnh cho cả ba bản: `tools/build/export_all.sh OUT`. **Thêm file mới của khu sau thì tên phải khớp `LATER`**, nếu không audit sẽ dừng.
+- **Bảng trong quán** không dựng lại chữ khi đang đóng; `CookPanel`, `WeaponPanel`, `HearthPanel` giữ dòng và làm sẵn sau màn đen. `SaveManager` gộp nhiều lần xin lưu trong một khung: test đọc file save ngay sau một signal phải chờ một khung.
+- **Quay phim có dàn cảnh:** `tests/bot/staged_film.gd` + `film_director.gd` (mỗi cảnh một hàm `_shot_<tên>`), `film_camera.gd` với `shoot=cue`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -610,3 +619,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-26 | — | Mục 6.25: Tầng Hầm, cảnh kết, `RoadAdvice`, bot trọn game (Lô D4) |
 | 2026-12-26 | — | Mục 6.26: nhạc, tiếng nền, trộn âm, độ khó, buổi tối (Lô D5) |
 | 2026-12-27 | — | Mục 6.27: thành tựu, menu, bot tay cầm, máy quay, đo hiệu năng (Lô D6) |
+| 2026-12-31 | — | Mục 6.28: chép save sang thư mục tên mới, `ScreenFit`, bản demo cắt, quay phim dàn cảnh (Lô D6.1) |

@@ -1,6 +1,17 @@
-# Changelog — THE LAST HEARTH
+# Changelog — NAMES IN THE ASH (tới D6: The Last Hearth)
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
+
+## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)
+
+Nội dung vẫn khóa. Save, thành tựu và cài đặt của D4, D5, D6 được chép sang thư mục mới, bản cũ còn nguyên.
+- Tên mới: **Names in the Ash** / **Những Cái Tên Trong Tro**, logo mới cho hai ngôn ngữ, icon riêng cho .exe và cửa sổ.
+- "Đồ họa: Tạm" và "Xem bot chơi" chỉ còn ở bản full_debug.
+- Bản demo không còn chứa cảnh, lời thoại, hình, tiếng của phần sau; có công cụ mở gói ra kiểm tra.
+- Quán ở ngày muộn và lúc đốt lửa cấp 8 không còn khựng (TECH-015). Bọ con không nở lấn tường (BUG-036).
+- Màn hình 1280×800 (Steam Deck) hiện đầy, không dải đen.
+- Maren hiện rõ khi giơ đèn Thắp Lại.
+- Trailer mới, ảnh Steam chụp lại, thẻ "Action-Adventure".
 
 ## [Chưa phát hành] — D6: Chuẩn bị ra mắt (2026-12-27)
 

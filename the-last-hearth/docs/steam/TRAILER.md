@@ -1,41 +1,55 @@
-# TRAILER — bản dựng cảnh và cách làm lại (Lô D6)
+# TRAILER — bản dựng cảnh và cách làm lại (Lô D6.1)
 
-Trailer dài 49,4 giây, 1920×1080, 60 hình/giây, H.264 7,2 Mbps + AAC 48 kHz, độ lớn −16,5 LUFS, đỉnh −1,0 dBFS. Hình quay từ game thật (bản tiếng Anh, bot chơi), tiếng đòn đánh lấy đúng từ những giây đó, nhạc là nhạc của game.
+Trailer dài 46,7 giây, 1920×1080, 60 hình/giây, H.264 + AAC 48 kHz. Hình, đòn đánh, hiệu ứng và tiếng đều từ game thật (bản tiếng Anh), nhạc là nhạc của game. **Cảnh được dàn:** kịch bản trong `tests/bot/film_director.gd` quyết định ai đứng đâu, trùm mở đầu bằng đòn nào và máy quay nhìn vào đâu, để Maren không che trùm. Máy quay gần gấp 2 hoặc 3 lần lúc chơi và giấu các thanh trên màn hình; ảnh ở `screenshots/` thì đúng khung hình người chơi thấy.
 
-**File phim nặng 46 MB nên không để trong repo.** Bản gửi nằm ở `Báo cáo TLH\<ngày>\d6\the_last_hearth_trailer.mp4`.
+**File phim không để trong repo.** Bản gửi nằm ở `Báo cáo TLH\<ngày>\d6-1\names_in_the_ash_trailer.mp4`.
 
 ## Bản dựng cảnh
 
 | Giây | Cảnh | Chữ trên hình | Nhạc |
 |---|---|---|---|
-| 0,0–2,8 | Đốc Công Xích quay xích, cận cảnh; Quản Đốc Rỗng chuyển pha II | | `mus_mini_boss_high` |
-| 2,8–5,0 | Quán đông khách, lò sưởi sáng | | chuyển sang `mus_tavern_day` |
-| 5,0–12,4 | Nấu ăn ở bếp, bưng món cho khách, nhận vàng | By day, cook for whoever still comes. | `mus_tavern_day` |
-| 12,4–16,6 | Xuống mỏ, guồng nước, bầy dơi và thợ mỏ | Then go down for what the kitchen lacks. | `mus_mine_fight` |
-| 16,6–25,0 | Kho thuốc nổ, Sói Đầu Đàn, Lão Gạc Tro, Thủ Thư Mù | | `mus_mine_fight` |
-| 25,0–31,7 | Thắp lại một thợ mỏ, rồi Đốc Công Xích | The Hollow were people. Relight them. | `mus_tavern_night` |
-| 31,7–34,9 | Quán có người trở về | Some of them come home. | `mus_tavern_night` |
-| 34,9–43,2 | Đội Trưởng Vệ Binh, Vợ Chồng Thợ Bánh, Lão Gạc Tro, Quản Đốc | | `story/mus_boss_foreman_high` |
-| 43,2–49,4 | Quán nhìn từ ngoài trong đêm tro, logo | | `mus_menu` |
+| 0,0–2,1 | Quản Đốc Rỗng bổ gậy, Maren đỡ bật, búa đáp trả | | `mus_mini_boss_high` |
+| 2,1–9,0 | Quán: đi giữa các bàn khách, bếp và món Súp Nấm, Thợ Mỏ Già ở quầy | By day, cook for whoever still comes. | `mus_tavern_day` |
+| 9,0–14,7 | Mỏ, Rừng Tro, Tàn Tích Vael | Then go down for what the kitchen lacks. | `mus_mine_fight` |
+| 14,7–22,0 | Bầy thợ mỏ và dơi, Đốc Công Xích, Lão Gạc Tro húc | | `mus_mine_fight` |
+| 22,0–26,9 | Thắp Lại Wenna: đứng lặng, vỡ tro, giơ đèn, nhớ ra tên mình | The Hollow were people. | `mus_tavern_night` |
+| 26,9–32,5 | Thắp Lại Đốc Công Xích | Raise the lantern. Call them back. | `mus_tavern_night` |
+| 32,5–36,3 | Buổi tối, những người đã về quây quanh lò sưởi | Some of them come home. | `mus_tavern_night` |
+| 36,3–42,8 | Vợ Chồng Thợ Bánh, Đội Trưởng Vệ Binh, Lão Gạc Tro, Quản Đốc lao | | `story/mus_boss_foreman_high` |
+| 42,8–46,7 | Quán trong đêm tro, logo | | `mus_menu` |
 
 Không có Tầng Hầm, Ysolde hay đoạn kết. Trailer có cảnh Rừng Tro và Tàn Tích, là phần chỉ có ở bản đầy đủ.
 
 ## Làm lại
 
-1. Quay từng cảnh (1920×1080, khoảng 1 hình mỗi giây trên máy không có card đồ họa, nhanh hơn nhiều trên máy thật). Tên cảnh, giây bắt đầu và lệnh:
+1. Quay từng cảnh, khoảng 1 hình mỗi giây trên máy không có card đồ họa, nhanh hơn nhiều trên máy thật. Đang thử thì dùng `960x540 cue 6` và bỏ `SOUND=1`.
 
 ```
-GODOT=<godot> SOUND=1 tools/film/film.sh R_over boss_bot 1920x1080 40-62 1 save=film_day target=overseer seed=1 style=good tries=1
-R_day2 / R_day3   bot_runner  save=film_day seed=3 style=good minutes=4      4-9,13-17,36-42 / 57-60,99-104
-R_dem             bot_runner  save=film_day seed=3 style=good minutes=5      128-136
-R_late            bot_runner  save=film_late seed=3 style=good minutes=4     34-43
-R_fore            boss_bot    save=film_day target=foreman seed=2            34-44
-R_alpha / R_antler / R_captain / R_librarian / R_bakers   boss_bot save=film_late target=<tên> seed=1   26-35 / 112-125 / 48-64 / 60-70 / 49-59
-R_logo            menu_film                                                  6-13
+GODOT=<godot> SOUND=1 tools/film/film.sh S_fore staged_film 1920x1080 cue 1 shot=fore save=film_late
 ```
 
-2. Tách tiếng: `ffmpeg -i /tmp/film/<cảnh>.avi -vn /tmp/film/<cảnh>.wav`.
-3. Xem các hình đã quay: `python3 tools/film/contact.py <cảnh>`. **Mỗi lần quay bot đánh khác đi một chút**, nên phải chọn lại số giây trong `tools/film/trailer_cut.py` (cảnh, giây bắt đầu, độ dài, độ lớn tiếng, tâm cận cảnh).
-4. `python3 tools/film/make_trailer.py --stills` để xem mỗi đoạn một ảnh, rồi `python3 tools/film/make_trailer.py out.mp4` (khoảng 90 giây).
+| Cảnh | Tham số |
+|---|---|
+| S_fore, S_crowd, S_over, S_antler, S_captain, S_bakers, S_charge | `shot=<tên> save=film_late` |
+| S_sweep | `shot=antler_sweep save=film_late` |
+| S_worker, S_relight, S_home, S_stove | `shot=<tên> save=film_day` |
+| S_table | `shot=serve save=film_day guest=WearyTraveler from=-90,26 to=-22,20 look=-26,-14 near=3` |
+| S_miner | `shot=serve save=film_day guest=OldMiner from=60,30 to=22,8 look=10,-12 near=3` |
+| S_mine | `shot=walk save=film_day boss=demolisher room=2-07 from=60,10 to=170,-20 look=60,-20 pan=20,0` |
+| S_forest | `shot=walk save=film_late boss=elder room=R3-02 from=-150,10 to=-20,10 look=-60,0 pan=20,0` |
+| S_ruins | `shot=walk save=film_late boss=captain room=V1-02 from=-10,20 to=130,20 look=60,-36 pan=16,0` |
+| S_logo | `menu_film` thay cho `staged_film`, `6-10.3` thay cho `cue` |
 
-Khi nhạc đổi, chỉ cần chạy lại bước 4 nếu còn giữ các cảnh đã quay.
+2. Thứ tự, độ dài, chữ và nhạc ở `tools/film/trailer_cut.py`; giây trong đó đếm từ lúc đạo diễn hô quay.
+3. `python3 tools/film/make_trailer.py --stills` để xem mỗi đoạn một ảnh, rồi `python3 tools/film/make_trailer.py out.mp4` (khoảng 90 giây).
+
+Khi nhạc đổi, chỉ cần chạy lại bước 3 nếu còn giữ các cảnh đã quay.
+
+## Ảnh chụp trang Steam
+
+Ảnh 03, 06, 08, 09 dàn bằng cùng công cụ với `still=1` (khung hình và các thanh đúng như lúc chơi, trùm còn 80 % máu):
+
+```
+GODOT=<godot> tools/film/film.sh ST_over staged_film 1920x1080 cue 3 shot=over save=film_day still=1
+```
+`shot=fore save=film_day shift=0,-10` · `shot=antler_sweep save=film_late shift=24,-26` · `shot=bakers save=film_late`. Sáu ảnh còn lại là bot chơi, giữ từ lô D6.

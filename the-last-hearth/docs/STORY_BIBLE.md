@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Story Bible
+# NAMES IN THE ASH — Story Bible
 
 > Phiên bản: 0.15 · Cập nhật: 2026-12-26
 > Quy ước nhãn giống GDD: **✅ ĐÃ CHỐT** · **ĐỀ XUẤT** · **❓** câu hỏi mở.

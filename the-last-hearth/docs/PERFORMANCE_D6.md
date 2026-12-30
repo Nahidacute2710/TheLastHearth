@@ -50,7 +50,7 @@ Quầng sáng chiếm khoảng 43 % công vẽ một khung ở 1920×1080. Vì v
 
 ## 3. Cần đo trên máy thật
 
-Đặt `do_hieu_nang.bat` cạnh `TheLastHearth_full_debug.exe` rồi bấm đúp. Chơi vài phút (hoặc bấm "Xem bot chơi"), thoát game là Notepad mở bảng hình/giây từng phòng, kèm tên CPU, card đồ họa và RAM. Nên đo thêm trên một laptop chỉ có card tích hợp trước khi ghi cấu hình tối thiểu lên Steam; hiện cấu hình trong `steam/STORE_TEXT.md` là ước lượng.
+Đặt `do_hieu_nang.bat` cạnh `NamesInTheAsh_full_debug.exe` rồi bấm đúp. Chơi vài phút (hoặc bấm "Xem bot chơi"), thoát game là Notepad mở bảng hình/giây từng phòng, kèm tên CPU, card đồ họa và RAM. Nên đo thêm trên một laptop chỉ có card tích hợp trước khi ghi cấu hình tối thiểu lên Steam; hiện cấu hình trong `steam/STORE_TEXT.md` là ước lượng.
 
 ## Cách đo lại
 

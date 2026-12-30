@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Lộ trình phát triển
+# NAMES IN THE ASH — Lộ trình phát triển
 
 > Phiên bản: 0.2 · Cập nhật: 2026-11-27
 > Quy ước nhãn: **✅ ĐÃ CHỐT** = chủ dự án đã xác nhận · **ĐỀ XUẤT** = gợi ý, chưa duyệt · **🧪 CẦN THỬ NGHIỆM** = chốt qua playtest/mockup · **❓** = câu hỏi mở.

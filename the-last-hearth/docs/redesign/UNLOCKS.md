@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Mở khóa dần (cải tổ C0)
+# NAMES IN THE ASH — Mở khóa dần (cải tổ C0)
 
 > Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Ngày 1 chỉ Súp Nấm + Cuốc Chim; chưa biết thì ẩn hẳn; công thức từ cuộn/khách/boss; vũ khí từ bản vẽ → Lò Rèn; giá vũ khí chỉ để chọn" là **✅ ĐÃ CHỐT**. Ngày và phút là 🧪, sẽ đo bằng bot ở C4.
 

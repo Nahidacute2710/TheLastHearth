@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Kế hoạch Vertical Slice (Giai đoạn 2)
+# NAMES IN THE ASH — Kế hoạch Vertical Slice (Giai đoạn 2)
 
 > Phiên bản: 0.2 · Cập nhật: 2026-11-28
 > Trạng thái: **✅ ĐÃ DUYỆT (2026-11-28)** cho phạm vi, thứ tự checkpoint và các quyết định ở mục 9. Kế hoạch chi tiết từng checkpoint được lập và duyệt riêng trước khi làm. **VS-A (mục 10) ✅ hoàn thành và đã chơi thử đạt 2026-11-28.** **VS-E1 (mục 11) ✅ làm xong 2026-11-28, chờ chơi thử.** Tiếp theo: VS-B (art), cần connector PixelLab.

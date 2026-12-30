@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ Lô Chiều Sâu (L0–L5)
+# NAMES IN THE ASH — Tiến độ Lô Chiều Sâu (L0–L5)
 
 > File này để làm tiếp nếu phiên bị ngắt. Cập nhật sau mỗi L. Yêu cầu gốc: chủ dự án, 2026-12-04 (`DECISION_LOG.md`, mục "Lô chiều sâu").
 > Quy trình: skill `.claude/skills/checkpoint/SKILL.md`. Riêng lô này: điều kiện dừng 5 được nới (tự chốt thông số cảm giác chơi, đánh 🧪, ghi DECISION_LOG); chỉ dừng với điều kiện 1–4. Chủ dự án chơi thử **một lần** ở cuối lô.

@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Bug Tracker
+# NAMES IN THE ASH — Bug Tracker
 
 > Theo dõi lỗi và vấn đề kỹ thuật. Khi dự án lớn hơn, nên chuyển sang GitHub Issues và giữ file này làm bản tóm tắt.
 

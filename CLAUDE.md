@@ -1,10 +1,10 @@
-# CLAUDE.md — THE LAST HEARTH
+# CLAUDE.md — NAMES IN THE ASH
 
 Hướng dẫn cho Claude Code. **Đọc toàn bộ file này trước mỗi nhiệm vụ phát triển.**
 
 ## 1. Tổng quan
 
-THE LAST HEARTH là game indie thương mại cho PC/Steam: Dark Fantasy · Tavern Management · Action Roguelite · Dungeon Crawler. 2D pixel art, top-down, single-player. Người chơi vận hành quán trọ cuối cùng trong vùng đất bị nguyền và xuống dungeon tìm tài nguyên cho quán. Hai nửa game phải phụ thuộc nhau thật sự.
+NAMES IN THE ASH (tiếng Việt: **Những Cái Tên Trong Tro**; tới lô D6 tên là "The Last Hearth", đổi ngày 2026-12-30 vì Steam đã có game trùng tên; tên repo và thư mục dự án giữ nguyên) là game indie thương mại cho PC/Steam: Dark Fantasy · Tavern Management · Action Roguelite · Dungeon Crawler. 2D pixel art, top-down, single-player. Người chơi vận hành quán trọ cuối cùng trong vùng đất bị nguyền và xuống dungeon tìm tài nguyên cho quán. Hai nửa game phải phụ thuộc nhau thật sự.
 
 Tài liệu gốc nằm ở `the-last-hearth/docs/`:
 - `GAME_DESIGN_DOCUMENT.md`: tầm nhìn, cốt truyện, vòng chơi
@@ -143,7 +143,7 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/bot_runner.gd -- seed=1 style=normal verbose=1
 ```
 
-Log từng ván: `user://bot_runs/<kiểu>_<seed>.jsonl` (Windows: `%APPDATA%/Godot/app_userdata/The Last Hearth/bot_runs/`). Bot dùng save riêng `user://bot_saves/`, không đụng save thật.
+Log từng ván: `user://bot_runs/<kiểu>_<seed>.jsonl` (Windows: `%APPDATA%/Godot/app_userdata/Names in the Ash/bot_runs/`). Bot dùng save riêng `user://bot_saves/`, không đụng save thật.
 
 - **Sau MỖI mốc:** chạy `--import`, `--quit-after 120` và `run_all.gd`; đọc output tìm `ERROR` / `SCRIPT ERROR` / `Parse Error` / `WARNING` / `FAIL`.
 - Mỗi mốc mới phải thêm test cho phần logic kiểm tra được.
@@ -250,6 +250,8 @@ Trước mọi thay đổi lớn (nhiều file, kiến trúc mới): **trình b�
 **Lô D5 — Nhạc, âm thanh, đánh bóng ✅ (2026-12-26, chờ chủ dự án chơi thử):** GAMEPLAY_SYSTEMS 5.26, TECHNICAL_ARCHITECTURE 6.26, `docs/AUDIO_CREDITS.md`, tiến độ `docs/COMBAT_V2_PROGRESS.md`. **KHÓA NỘI DUNG:** không thêm khu, phòng, quái, vũ khí, kỹ năng, hệ mới. Nhạc và âm thanh dựng bằng `tools/audio/` (cần `fluidsynth` + `fluid-soundfont-gm`); thay nhạc = đổi file trong `data/audio/music/*.tres`; bản nhạc sau demo để ở `story/`. Tiếng báo đòn mới phải khai trong `warnings` của bảng tiếng; vùng nguy hiểm mới phải nhân hệ số `Difficulty`; trùm dịch chuyển phải qua `FreeSpot`. Phòng thử nghiệm trang 5 = Tầng Hầm, trang 6 = nghe thử. Bot theo độ khó: `run_bots.gd -- preset=story styles=poor seeds=1 difficulty=story`. Test bấm Chơi mới phải gọi `press_normal()`.
 
 **Lô D6 — Chuẩn bị ra mắt ✅ (2026-12-27, chờ chủ dự án duyệt):** GAMEPLAY_SYSTEMS 5.27, TECHNICAL_ARCHITECTURE 6.27, bộ hồ sơ Steam `docs/steam/` (đọc `README.md` và `CHECKLIST_STEAM.md` ở đó), gói chơi thử `docs/testers/`. **Nội dung vẫn khóa, chưa đụng vào nhạc.** Không gửi gì lên Steam hay nơi công khai. Vùng nguy hiểm mới phải gọi `WarningPattern`; bảng mới phải đi được bằng phím mũi tên (`test_pad_panels.gd`); thành tựu mới khai ở `data/achievements/achievements.tres`, demo không được lộ tên phần sau. Hình Steam: `tools/pixel_art/paint_steam.py`, icon thành tựu: `make_achievement_icons.py`. Quay cảnh và dựng trailer: `tools/film/` (GODOT=... `film.sh`, `contact.py`, `make_trailer.py`). Bot chỉ dùng tay cầm: `bot_runner.gd -- pad=1`. Đo hiệu năng: thêm `perf=60` vào `boss_bot.gd`. Xuất tiếng Anh cho người bản ngữ: `tools/build/export_english.py`.
+
+**Lô nhỏ D6.1 — Đổi tên và dọn ✅ (2026-12-31, chờ chủ dự án duyệt):** TECHNICAL_ARCHITECTURE 6.28. Game tên **Names in the Ash / Những Cái Tên Trong Tro**; repo và thư mục giữ tên cũ, "bếp lửa" trong truyện giữ nguyên. Save cũ được `OldFolder` chép sang, không bao giờ xóa bản cũ. **Demo không xuất thẳng từ dự án nữa:** dùng `tools/build/export_all.sh OUT` (cắt bằng `make_demo.py`, mở gói kiểm tra bằng `audit_demo.py`). Màn hình mới phải thử cả 1280×800 (`ScreenFit`, 640×400). Test đọc file save sau một signal phải chờ một khung. Cảnh trailer và ảnh Steam dàn trong `tests/bot/film_director.gd`. Thẻ Steam số 1 là Action-Adventure.
 
 **Ghi chú kiến trúc VS-A:** cài đặt (ngôn ngữ, âm lượng, phím, toàn màn hình) nằm trong `GameSettings` (`scripts/save/game_settings.gd`), do `SaveManager` đọc/ghi ở `user://settings.cfg`, tách khỏi save ván chơi. Âm thanh: node `Audio` (`AudioDirector`) trong `Main`, phát theo id qua `EventBus.sfx_requested`; id → file ở `data/audio/sfx_library.tres`. Mọi UI lấy font/màu từ `resources/ui/main_theme.tres` (gán qua `gui/theme/custom`), dùng `theme_type_variation` thay vì LabelSettings. Test cố ý gây ERROR của engine phải khai báo `allowed_errors`. Dịch chuyển tức thời phải gọi `reset_physics_interpolation()`.
 

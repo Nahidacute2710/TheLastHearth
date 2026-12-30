@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Cân bằng kinh tế
+# NAMES IN THE ASH — Cân bằng kinh tế
 
 > Phiên bản: 0.5 · Cập nhật: 2026-12-04 · Phạm vi: VS-E1 (Ngọn Lửa Gốc) + lô chiều sâu L0–L5 (mục 6) + Lò Rèn S0 (mục 7, bản mới nhất)
 > Mọi con số ở đây là 🧪 (giá trị thử, chỉnh sau khi chơi thử).

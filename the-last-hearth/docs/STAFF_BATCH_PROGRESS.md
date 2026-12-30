@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Tiến độ Lô Nhân Viên (N1–N3)
+# NAMES IN THE ASH — Tiến độ Lô Nhân Viên (N1–N3)
 
 > File này để làm tiếp nếu phiên bị ngắt. Yêu cầu gốc: chủ dự án, 2026-12-18 15:48 (giờ VN). Quy trình: skill `.claude/skills/checkpoint/SKILL.md`, chế độ lô (commit + test mỗi mốc, merge fast-forward, push, không dừng giữa mốc trừ điều kiện 1–4).
 

@@ -7,7 +7,7 @@ Ký hiệu: 🔑 = cần có App ID rồi mới làm được. 🧑 = chỉ ngư
 1. [ ] 🧑 Cho ít nhất 5 người lạ chơi zip demo, đọc 6 câu trả lời và đoạn tóm tắt họ dán lại.
 2. [ ] 🧑 Nghe hết nhạc và âm thanh. Không ưng bản nào thì thay trước khi quay lại trailer.
 3. [ ] 🧑 Nhờ một người bản ngữ đọc `docs/testers/english_review.csv`.
-4. [ ] 🧑 Tìm tên "The Last Hearth" trên Steam và trên Google để chắc không trùng game khác. **Claude chưa tra việc này.**
+4. [ ] 🧑 Tra lại tên "Names in the Ash" và "Những Cái Tên Trong Tro" trên ô tìm kiếm của Steam, Google, YouTube và cơ sở dữ liệu nhãn hiệu trước khi trả phí. Tên cũ "The Last Hearth" đã bỏ vì trùng app 5345710. Claude tra trên mạng ngày 2026-12-31 không thấy game nào trùng tên mới; gần nhất là "The Ash Remembers" (app 4973460). Kết quả tìm kiếm không thay được việc tự tra trên Steam.
 5. [ ] 🧑 Chọn tên người phát triển và người phát hành. Tên này đi khắp trang và phần cuối game.
 
 ## B. Mở tài khoản đối tác (2 tới 7 ngày làm việc)
@@ -35,7 +35,7 @@ Ký hiệu: 🔑 = cần có App ID rồi mới làm được. 🧑 = chỉ ngư
 | Shortcut Icon 256x256 | `icon_shortcut_256.png` |
 
 12. [ ] Tải 10 ảnh ở `screenshots/`. Đánh dấu ít nhất 4 ảnh "suitable for all ages".
-13. [ ] Tải `the_last_hearth_trailer.mp4` (thư mục báo cáo `d6\`). Ảnh đại diện trailer: chọn một khung 1920x1080 trong video, không chữ.
+13. [ ] Tải `names_in_the_ash_trailer.mp4` (thư mục báo cáo `d6-1\`). Ảnh đại diện trailer: chọn một khung 1920x1080 trong video, không chữ.
 14. [ ] Làm Content Survey: phần chung, nội dung người lớn, và phần AI theo `AI_DISCLOSURE.md`.
 15. [ ] Đặt giá. **Claude không gợi ý giá.** Xem giá của vài game cùng độ dài.
 16. [ ] Gửi duyệt trang cửa hàng. Duyệt mất khoảng 3 tới 5 ngày làm việc; gửi sớm ít nhất 7 ngày làm việc.
@@ -53,7 +53,7 @@ Ký hiệu: 🔑 = cần có App ID rồi mới làm được. 🧑 = chỉ ngư
 24. [ ] Gửi duyệt rồi bấm "Release Demo".
 
 ## F. Bản dựng và phát hành 🔑
-25. [ ] Tải bản `TheLastHearth_full.exe` (**không** dùng bản full_debug) lên bằng SteamPipe, đặt lệnh khởi chạy.
+25. [ ] Tải bản `NamesInTheAsh_full.exe` (**không** dùng bản full_debug) lên bằng SteamPipe, đặt lệnh khởi chạy.
 26. [ ] Cài từ Steam trên một máy khác, chơi tới hết tầng 1, thử tay cầm, thử tắt mạng.
 27. [ ] Gửi duyệt bản dựng (sau khi trang được duyệt). Mọi tính năng và ngôn ngữ ghi trên trang phải chạy được.
 28. [ ] 🧑 Bấm "Release App". Steam không tự phát hành thay.

@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Chuyển đổi code sang thiết kế mới (cải tổ C0)
+# NAMES IN THE ASH — Chuyển đổi code sang thiết kế mới (cải tổ C0)
 
 > Trạng thái: **✅ ĐÃ DUYỆT** (chủ dự án 2026-12-11; C0 viết 2026-12-11). "Được phép phá save cũ: tăng `save_version`, save cũ báo phiên bản cũ, chơi mới" là **✅ ĐÃ CHỐT**.
 > Mục đích: liệt kê code hiện có (main `18d7b50`) sẽ **bỏ**, **sửa**, **giữ**, để C1–C5 không phải đoán.

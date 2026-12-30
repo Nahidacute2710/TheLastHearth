@@ -1,4 +1,4 @@
-# THE LAST HEARTH — Đặc tả MVP
+# NAMES IN THE ASH — Đặc tả MVP
 
 > Phiên bản: 0.5 · Cập nhật: 2026-11-28
 > Trạng thái: **✅ MVP HOÀN THÀNH (2026-11-28).** Nhìn lại ở [PHASE1_RETROSPECTIVE.md](PHASE1_RETROSPECTIVE.md).

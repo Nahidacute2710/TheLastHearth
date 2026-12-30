@@ -603,6 +603,8 @@ func _update_visual(delta: float) -> void:
 	_charge_indicator.show_progress(_attack.get_charge_ratio(), _attack.is_charging(), delta, _attack.get_charge_level())
 	if state == State.DEAD:
 		_sprite.modulate = DEAD_TINT
+	elif _relight.is_active():
+		_sprite.modulate = Color.WHITE  # D6.1: whole, not a shadow, while she holds the lantern up
 	elif state == State.DODGE:
 		_sprite.modulate = Color(1.0, 1.0, 1.0, DODGE_ALPHA)
 	elif _hurtbox.is_invulnerable() and not _hurtbox.debug_invulnerable:

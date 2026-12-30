@@ -65,7 +65,7 @@ def picture(path, now, plates, last, middle=None):
         if begin <= now < end:
             shown = min(1.0, (now - begin) / FADE, (end - now) / FADE)
             mask = plate.getchannel("A").point(lambda v: int(v * shown))
-            image.paste(plate, ((SIZE[0] - plate.width) // 2, 765), mask)
+            image.paste(plate, ((SIZE[0] - plate.width) // 2, 905), mask)
     dark = min(1.0, now / 0.25, (last - now) / 0.8)
     if dark < 1.0:
         image = Image.blend(Image.new("RGB", SIZE), image, max(0.0, dark))
@@ -118,7 +118,7 @@ def sound(path):
 
 def main():
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
-    out = pathlib.Path(arguments[0] if arguments else FILM / "the_last_hearth_trailer.mp4")
+    out = pathlib.Path(arguments[0] if arguments else FILM / "names_in_the_ash_trailer.mp4")
     plates = [(begin, end, caption(text)) for begin, end, text in CAPTIONS]
     last = total()
     missing = [str(p) for _, p, _ in frames() if not p.exists()]

@@ -1,6 +1,6 @@
 ---
 name: gdscript-review
-description: "Review GDScript/scene của THE LAST HEARTH theo CLAUDE.md mục 5–8 và các lỗi Godot 4.7 thường gặp. Chỉ đọc và báo cáo phát hiện kèm file:dòng; không sửa code."
+description: "Review GDScript/scene của NAMES IN THE ASH theo CLAUDE.md mục 5–8 và các lỗi Godot 4.7 thường gặp. Chỉ đọc và báo cáo phát hiện kèm file:dòng; không sửa code."
 argument-hint: "[đường-dẫn file hoặc thư mục | (trống) = thay đổi chưa commit]"
 user-invocable: true
 ---

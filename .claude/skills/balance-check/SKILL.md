@@ -1,6 +1,6 @@
 ---
 name: balance-check
-description: "Kiểm tra cân bằng THE LAST HEARTH (kinh tế, tiến trình Ngọn Lửa Gốc, combat, loot) trên dữ liệu .tres thật, đối chiếu mục tiêu trong docs. Chỉ báo cáo; không sửa số khi chưa được duyệt."
+description: "Kiểm tra cân bằng NAMES IN THE ASH (kinh tế, tiến trình Ngọn Lửa Gốc, combat, loot) trên dữ liệu .tres thật, đối chiếu mục tiêu trong docs. Chỉ báo cáo; không sửa số khi chưa được duyệt."
 argument-hint: "[economy|progression|combat|loot|đường-dẫn-file-data]"
 user-invocable: true
 ---
