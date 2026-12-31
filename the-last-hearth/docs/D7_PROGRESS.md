@@ -33,6 +33,12 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 - Quay lại 15 cảnh trailer với hình mới.
 - 971 + 24 test đạt, bot nhanh 3 ván 0 lỗi, phòng thử nghiệm đạt, bản demo cắt và kiểm tra đạt.
 
+## Phần 4
+
+- `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`; `Main` lo tay cầm và cửa sổ; `ScreenFit` tự xem cỡ cửa sổ. Kỹ thuật ở TECHNICAL_ARCHITECTURE 6.31. Lỗi tìm ra: BUG-038, 039, 040.
+- Bot: `preset=wild` (20 ván bấm loạn, 0 lỗi), sự kiện `memory`, `tools/memory_trend.py`.
+- 991 + 24 test đạt, bot nhanh 3 ván 0 lỗi, phòng thử nghiệm đạt, bản demo cắt và kiểm tra đạt, save thật của D4, D5, D6 mở được ở bản đã xuất.
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
@@ -40,3 +46,4 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 | 2026-12-31 | Tạo tài liệu, phần 1 |
 | 2026-12-31 | Phần 2 |
 | 2026-12-31 | Phần 3 |
+| 2026-12-31 | Phần 4 |

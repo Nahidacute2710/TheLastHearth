@@ -99,9 +99,11 @@ class Listener extends Logger:
 
 	static func describe_computer() -> String:
 		var size: Vector2i = DisplayServer.window_get_size()
-		return "%s, %s %s%s, %s %s, %s, window %dx%d, %s\n" % [
-			Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/name", ""),
-			ProjectSettings.get_setting("application/config/version", ""), " demo" if OS.has_feature("demo") else "",
+		var build: String = "demo" if OS.has_feature("demo") else "full"
+		if OS.is_debug_build():
+			build += "_debug"
+		return "%s, %s (%s), %s %s, %s, window %dx%d, %s\n" % [
+			Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/name", ""), build,
 			OS.get_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), size.x, size.y, TranslationServer.get_locale()]
 
 

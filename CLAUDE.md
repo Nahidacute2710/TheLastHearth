@@ -134,6 +134,9 @@ PowerShell (từ `the-last-hearth/`): `& "D:\Godot_v4.7.2\Godot_v4.7.2-stable_wi
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- style=normal seed=1
 # Bot mini-boss (sau chơi thử C3; C5 thêm rừng, C6 thêm Tàn Tích): target=overseer|demolisher|brood|foreman|alpha|snuffer|elder|mother|antler|captain|scribe|torchbearer|celebrant, mặc định tối đa 3 lượt (antler: tries=5)
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --fixed-fps 60 --path . -s res://tests/bot/boss_bot.gd -- target=overseer style=normal seed=1
+# Bấm loạn (D7, 2026-12-31): 20 ván, 4 ván mỗi khu, có Alt+Tab, đổi cỡ cửa sổ, đổi ngôn ngữ, rút tay cầm, lưu/nạp giữa chừng (~20 phút)
+"D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=wild
+# Bộ nhớ có tăng dần không: python3 ../tools/memory_trend.py <log ván trọn game>
 # Trọn game (D4, 2026-12-26): Chơi mới tới quán sau kết, không phím tắt nào; mỗi ván 20–40 phút thật → docs/BOT_REPORT_STORY.md
 "D:/Godot_v4.7.2/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tests/bot/run_bots.gd -- preset=story
 # Chỉ Tầng Hầm và cái kết (~1 phút): bot_runner.gd -- trial=cellar seed=1 style=normal. Trận cuối: boss_bot.gd -- target=breath saved=6 (0–12 người đã cứu). Từng phòng: target=rooms
