@@ -545,7 +545,11 @@ func test_dungeon_is_dark_tavern_warm_and_warnings_stay_bright() -> void:
 	ArtStyle.set_version(2)
 	await router().call("go_to", &"tavern", &"default")
 	await wait(0.3)
-	check(SceneLight.current != null and SceneLight.current.color.r > SceneLight.current.color.b, "the tavern is warm")
+	check(SceneLight.current != null and SceneLight.current.color.r < SceneLight.current.color.b, "the tavern of the first evening is cold (D7.1)")
+	GameState.hearth_level = 4
+	EventBus.hearth_level_changed.emit(4)
+	await wait(TavernHallArt.CHANGES_IN + 0.1)
+	check(SceneLight.current.color.r > SceneLight.current.color.b, "and warm once the fire is fed")
 
 
 func test_settings_darkness_row_switches_and_saves() -> void:
