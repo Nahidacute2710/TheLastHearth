@@ -12,6 +12,8 @@ var calm_goal: float = 1.0
 var fight_goal: float = 0.0
 ## Seconds for a full glide of the piece itself.
 var fade: float = 1.5
+## Seconds until it begins (MusicTrack.hush).
+var wait: float = 0.0
 
 var _share: float = 0.0
 var _calm: float = 1.0
@@ -61,6 +63,11 @@ func is_over() -> bool:
 
 ## `calm_pace`/`fight_pace`: seconds of a full glide of the layers. `trim`: dB on top (ducking).
 func advance(delta: float, calm_pace: float, fight_pace: float, trim: float) -> void:
+	if wait > 0.0 and goal > 0.0:
+		wait -= delta
+		if wait > 0.0:
+			return
+		play()
 	_share = move_toward(_share, goal, delta / maxf(fade, 0.05))
 	_calm = move_toward(_calm, calm_goal, delta / maxf(calm_pace, 0.05))
 	_fight = move_toward(_fight, fight_goal, delta / maxf(fight_pace, 0.05))

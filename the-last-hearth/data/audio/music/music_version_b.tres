@@ -23,33 +23,33 @@ calm = "res://assets/audio/music/version_b/mus_mine_calm_b.ogg"
 fight = "res://assets/audio/music/version_b/mus_mine_fight_b.ogg"
 fade_in = 0.4
 
-[sub_resource type="Resource" id="boss_foreman_b"]
+[sub_resource type="Resource" id="boss_foreman_a"]
 script = ExtResource("2_track")
-id = &"boss_foreman_b"
-calm = "res://assets/audio/music/version_b/mus_boss_foreman_low_b.ogg"
-fight = "res://assets/audio/music/version_b/mus_boss_foreman_high_b.ogg"
+id = &"boss_foreman_a"
+calm = "res://assets/audio/music/story/mus_boss_foreman_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_foreman_high.ogg"
 fade_in = 0.4
 
-[sub_resource type="Resource" id="boss_antler_b"]
+[sub_resource type="Resource" id="boss_antler_a"]
 script = ExtResource("2_track")
-id = &"boss_antler_b"
-calm = "res://assets/audio/music/version_b/mus_boss_antler_low_b.ogg"
-fight = "res://assets/audio/music/version_b/mus_boss_antler_high_b.ogg"
+id = &"boss_antler_a"
+calm = "res://assets/audio/music/story/mus_boss_antler_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_antler_high.ogg"
 fade_in = 0.4
 
-[sub_resource type="Resource" id="boss_celebrant_b"]
+[sub_resource type="Resource" id="boss_celebrant_a"]
 script = ExtResource("2_track")
-id = &"boss_celebrant_b"
-calm = "res://assets/audio/music/version_b/mus_boss_celebrant_low_b.ogg"
-fight = "res://assets/audio/music/version_b/mus_boss_celebrant_high_b.ogg"
+id = &"boss_celebrant_a"
+calm = "res://assets/audio/music/story/mus_boss_celebrant_low.ogg"
+fight = "res://assets/audio/music/story/mus_boss_celebrant_high.ogg"
 fade_in = 0.4
 
-[sub_resource type="Resource" id="breath_1_b"]
+[sub_resource type="Resource" id="breath_1_a"]
 script = ExtResource("2_track")
-id = &"breath_1_b"
-calm = "res://assets/audio/music/version_b/mus_breath_1_b.ogg"
+id = &"breath_1_a"
+calm = "res://assets/audio/music/story/mus_breath_1.ogg"
 fade_in = 0.4
 
 [resource]
 script = ExtResource("1_table")
-tracks = Array[ExtResource("2_track")]([SubResource("tavern_day_b"), SubResource("tavern_night_b"), SubResource("mine_b"), SubResource("boss_foreman_b"), SubResource("boss_antler_b"), SubResource("boss_celebrant_b"), SubResource("breath_1_b")])
+tracks = Array[ExtResource("2_track")]([SubResource("tavern_day_b"), SubResource("tavern_night_b"), SubResource("mine_b"), SubResource("boss_foreman_a"), SubResource("boss_antler_a"), SubResource("boss_celebrant_a"), SubResource("breath_1_a")])

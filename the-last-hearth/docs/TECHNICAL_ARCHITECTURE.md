@@ -438,7 +438,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Bị ngắt giữa chừng:** rút tay cầm thì buông mọi nút đang giữ rồi tạm dừng (`PAUSE_PAD_LOST`); rời cửa sổ lúc đang chuyển cảnh thì tạm dừng ngay khi chuyển xong; `ScreenFit` tự xem cỡ cửa sổ mỗi khung vì `size_changed` im lặng khi 1280×800 đổi sang 1920×1080 (BUG-038); cửa sổ không nhỏ hơn 640×360.
 - **Bot bấm loạn** `run_bots.gd -- preset=wild`: 20 ván, 4 ván mỗi khu (Mỏ, Rừng, Tàn Tích, Tầng Hầm, quán đủ người). Ngoài bấm loạn còn rời cửa sổ, đổi cỡ, đổi ngôn ngữ, rút tay cầm, lưu rồi nạp giữa chừng.
 - **Chơi lâu:** mỗi lần về quán, log bot ghi sự kiện `memory` (số object, node, node mồ côi, resource, MB). `python3 tools/memory_trend.py <log>` so một phần tư thứ hai với một phần tư cuối. Bộ nhớ chỉ lên khi lần đầu tới một khu mới (hình của khu đó được giữ lại), đi lại khu cũ thì đứng yên.
-- **Nhạc bản B:** `music_version_b.tres` (id của bản A + `_b`) không nằm trong `MusicTable.PATHS`; `SoundPage` đưa nó vào `MusicDirector.on_trial` khi phòng thử nghiệm mở. Soạn: `tools/audio/compose_b.py`. File nghe so sánh: `python3 tools/audio/compare_ab.py OUT.ogg`.
+- **Hai phiên bản nhạc (D7, D7.1):** bảng chính ghi bản đang chơi ở `MusicTrack.version`; `music_version_b.tres` giữ bản còn lại (id + `_a` hoặc `_b`), không nằm trong `MusicTable.PATHS`, `SoundPage` đưa nó vào `MusicDirector.on_trial` khi phòng thử nghiệm mở. `MusicTrack.hush` > 0: bản trước tắt hẳn trong khoảng đó rồi bản này mới bắt đầu từ phách đầu (Hơi Thở pha 1 sang pha 2, vì hai pha khác giọng và khác tốc độ). Soạn: `tools/audio/compose_b.py`; file nghe so sánh: `tools/audio/compare_ab.py`.
 
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
@@ -653,3 +653,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-31 | — | Mục 6.29: `EnemyArt`, `MarenArt`, `HeldWeapon`, bảng cử chỉ trong art, `TimingLock` (Lô D7) |
 | 2026-12-31 | — | Mục 6.30: `HallWalker`, `GuestVisit`, `FolkPose`, `TableDish`, `StoveLife` (Lô D7) |
 | 2026-12-31 | — | Mục 6.31: `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`, bot bấm loạn, đo bộ nhớ (Lô D7) |
+| 2026-12-31 | — | Mục 6.31: `MusicTrack.version`, `MusicTrack.hush` (Lô D7.1) |

@@ -18,6 +18,8 @@ const FIGHT_IN: float = 0.7
 const FIGHT_OUT: float = 3.5
 const LEAVE_TIME: float = 1.6
 const BOSS_LEAVE_TIME: float = 0.7
+## Of a piece's hush the one before it fades; the rest is silence.
+const HUSH_SHARE: float = 0.75
 ## A layer going to rest or coming back.
 const REST_FADE: float = 5.0
 const TALK_DB: float = -7.0
@@ -29,7 +31,7 @@ var table: MusicTable = null
 ## Set by the sound page of the test room: this piece and nothing else, both layers.
 var audition: StringName = &""
 var audition_fight: bool = false
-## Pieces only the sound page can ask for (D7: version B, not chosen yet).
+## Pieces only the sound page can ask for: the versions the game does not play (D7.1).
 var on_trial: MusicTable = null
 
 var _voices: Array[MusicVoice] = []
@@ -151,7 +153,7 @@ func _play(id: StringName) -> void:
 		track = null
 	if now != null:
 		now.goal = 0.0
-		now.fade = BOSS_LEAVE_TIME if track != null and not track.bosses.is_empty() else LEAVE_TIME
+		now.fade = track.hush * HUSH_SHARE if track != null and track.hush > 0.0 else BOSS_LEAVE_TIME if track != null and not track.bosses.is_empty() else LEAVE_TIME
 	if track == null:
 		return
 	for voice: MusicVoice in _voices:
@@ -165,7 +167,10 @@ func _play(id: StringName) -> void:
 	voice.goal = 1.0
 	add_child(voice)
 	_voices.append(voice)
-	voice.play()
+	if now != null and track.hush > 0.0:
+		voice.wait = track.hush
+	else:
+		voice.play()
 	_turn = 0.0
 
 

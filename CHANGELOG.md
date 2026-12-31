@@ -2,6 +2,11 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D7.1: Hoàn thiện hình (2026-12-31)
+
+Nội dung vẫn khóa; không đổi chỉ số trận đánh hay giá cả.
+- Quản Đốc, Lão Gạc, Chủ Lễ và Hơi Thở pha 1 chơi nhạc bản B; Quán và Mỏ giữ bản A. Hơi Thở đổi pha: nhạc pha 1 tắt hẳn rồi pha 2 mới vào, không còn hai bản chồng nhau.
+
 ## [Chưa phát hành] — D7: Hình, cảm giác, độ bền (2026-12-31)
 
 Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.

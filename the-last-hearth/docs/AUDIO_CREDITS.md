@@ -8,9 +8,9 @@ Quy tắc: chỉ dùng thứ có giấy phép rõ ràng cho phép bán thương 
 
 ### Bản B (`assets/audio/music/version_b/`, Lô D7)
 
-11 file OGG của 7 bản (Quán ban ngày, Quán buổi tối, Mỏ, ba trùm khu, Hơi Thở pha 1), để chủ dự án nghe và chọn. Soạn riêng cho game này bằng code trong `tools/audio/compose_b.py`, cùng bộ phát và cùng bộ tiếng nhạc cụ ở bảng dưới. Không dùng nguồn nào khác. Game vẫn chơi bản A; bản B chỉ nghe được ở phòng thử nghiệm trang 6 (phím B) của bản `full_debug`, hai bản phát hành không chứa nó.
+11 file OGG của 7 bản (Quán ban ngày, Quán buổi tối, Mỏ, ba trùm khu, Hơi Thở pha 1), soạn để chủ dự án nghe và chọn. Soạn riêng cho game này bằng code trong `tools/audio/compose_b.py`, cùng bộ phát và cùng bộ tiếng nhạc cụ ở bảng dưới. Không dùng nguồn nào khác. **Chủ dự án chọn (D7.1):** bản B cho Quản Đốc, Lão Gạc, Chủ Lễ và Hơi Thở pha 1; bản A cho Quán ban ngày, Quán buổi tối và Mỏ. Bản không được chọn chỉ nghe ở phòng thử nghiệm trang 6 (phím B) của bản `full_debug`, hai bản phát hành không chứa.
 
-Chọn bản B cho một bản nhạc: trong `music_demo.tres` / `music_story.tres`, đổi đường dẫn `calm` (và `fight`) sang file `version_b/..._b.ogg`, rồi bỏ file đó khỏi `exclude_filter` trong `export_presets.cfg`. Nên chuyển file sang `music/` hoặc `music/story/` và đặt lại `play_time` cho bằng độ dài mới.
+Đổi lựa chọn của một bản nhạc: trong `music_demo.tres` / `music_story.tres` đổi đường dẫn `calm` (và `fight`) cùng `version`, đổi ngược lại ở `music_version_b.tres` (id thêm đuôi `_a` hoặc `_b`), rồi đổi tên file trong `exclude_filter` của bản `windows_full`. Test `test_music.gd` báo nếu ba chỗ không khớp.
 
 ## Âm thanh (`assets/audio/sfx/`, `assets/audio/ambience/`)
 

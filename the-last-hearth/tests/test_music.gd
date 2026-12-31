@@ -137,3 +137,52 @@ func test_calm_music_rests_between_turns() -> void:
 	await wait(0.2)
 	check(not director.is_resting(), "then the next turn")
 	check_eq(director.current_voice().bus, &"Music", "on the music slider")
+
+
+## D7.1: version B for the three area bosses and the Breath's first phase, version A for the rest; the full
+## build leaves out exactly the versions nobody hears.
+func test_the_chosen_versions() -> void:
+	var table: MusicTable = MusicTable.load_all()
+	for id: StringName in [&"boss_foreman", &"boss_antler", &"boss_celebrant", &"breath_1"]:
+		check(table.find(id).version == "b" and table.find(id).calm.ends_with("_b.ogg"), "%s is version B" % id)
+	for id: StringName in [&"tavern_day", &"tavern_night", &"mine"]:
+		check(table.find(id).version == "a" and not table.find(id).calm.contains("version_b"), "%s is version A" % id)
+	var presets: ConfigFile = ConfigFile.new()
+	check_eq(presets.load("res://export_presets.cfg"), OK, "presets")
+	for section: String in presets.get_sections():
+		if str(presets.get_value(section, "name", "")) != "windows_full":
+			continue
+		var left_out: PackedStringArray = str(presets.get_value(section, "exclude_filter")).split(",")
+		for track: MusicTrack in table.tracks + (load("res://data/audio/music/music_version_b.tres") as MusicTable).tracks:
+			for file: String in [track.calm, track.fight]:
+				if file != "":
+					check_eq(left_out.has(file.trim_prefix("res://")), table.find(track.id) == null, "%s in the full build" % file.get_file())
+		return
+	check(false, "the full build has a preset")
+
+
+## D7.1: the Breath's second phase is in another key and faster: the first is gone before it begins.
+func test_the_breath_changes_phase_without_two_pieces_at_once() -> void:
+	await start_main()
+	var director: MusicDirector = _director()
+	var bus: Node = tree.root.get_node("EventBus")
+	bus.emit_signal(&"boss_fight_started", &"ENEMY_THE_BREATH_NAME", 100, 100)
+	await wait(1.2)
+	check_eq(director.get_playing(), &"breath_1", "the first phase")
+	bus.emit_signal(&"music_requested", &"breath_2")
+	var both: int = 0
+	var quiet: float = 0.0
+	for step: int in 90:
+		await tree.process_frame
+		var heard: int = 0
+		for voice: MusicVoice in director._voices:
+			if voice.playing and voice.get_share() > 0.02:
+				heard += 1
+		both += 1 if heard > 1 else 0
+		quiet += tree.root.get_process_delta_time() if heard == 0 else 0.0
+	check_eq(both, 0, "never both")
+	check(quiet > 0.05 and quiet < 0.6, "a held breath between them (%.2f s)" % quiet)
+	check_eq(director.get_playing(), &"breath_2", "the second phase")
+	check(director.current_voice().get_share() > 0.95, "at full strength from its first beat")
+	bus.emit_signal(&"music_requested", &"")
+	bus.emit_signal(&"boss_fight_ended", true)

@@ -24,6 +24,12 @@ extends Resource
 @export var rest_time: float = 0.0
 ## Seconds the piece needs to come in.
 @export var fade_in: float = 1.5
+## > 0: the piece before is gone within this time and only then this one begins, on its first beat. For two
+## pieces of the same fight in different keys or tempi (D7.1: the Breath).
+@export var hush: float = 0.0
+## Which version this is, when the test room has another (D7.1: Thanh chose; music_version_b.tres holds
+## the ones the game does not play, named <id>_a or <id>_b).
+@export_enum("a", "b") var version: String = "a"
 
 
 func has_fight_layer() -> bool:

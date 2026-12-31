@@ -623,3 +623,5 @@
 | 2026-12-31 | D7.5 🧪 | Hơi Thở pha 1 bản B bỏ kèn sắt, giữ mọi bè ở quãng thấp, nhắc lại câu đầu của ba trùm rồi hát ngược bài "bếp lửa". | Bản A chói vì hai bè cọ nhau nửa cung gần như suốt bài. | Claude |
 | 2026-12-31 | D7.5 🧪 | Bản B không nằm trong `demo` và `full`. | Chưa được chọn, thêm 20 MB cho người chơi là vô ích. | Claude |
 | 2026-12-31 | D7.4 | Trường save mới `bag` (tùy chọn, chỉ có khi kho đầy và túi còn đồ), giữ nguyên `save_version`; không nới giới hạn 30 ô của kho 🧪 | Sửa BUG-044 mà không đổi thiết kế kho; save cũ không cần chuyển đổi | Claude |
+| 2026-12-31 | D7.1 | Nhạc: bản B cho ba trùm khu và Hơi Thở pha 1, bản A cho Quán và Mỏ | Chủ dự án nghe và chọn | Thanh |
+| 2026-12-31 | D7.1 | Hơi Thở pha 1 sang pha 2: pha 1 tắt trong 0,6 s, lặng 0,2 s, pha 2 vào đủ lực từ phách đầu 🧪 | Hai pha khác tốc độ (88 và 104) và thường khác hợp âm; chồng nhau 1,6 s nghe lệch. Đo ở 12 chỗ cắt: chỗ cọ nửa cung giảm gần một nửa | Claude |
