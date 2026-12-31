@@ -25,7 +25,7 @@ func _ready() -> void:
 	EventBus.day_changed.connect(_come_along.unbind(1))
 	_wife = get_node(wife_path) as CanvasItem
 	_wife.visibility_changed.connect(_follow)
-	_follow()
+	visible = _wife.visible  # the hall is still being built, and the day may be yesterday's: no farewell
 
 
 func _follow() -> void:

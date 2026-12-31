@@ -208,3 +208,31 @@ func test_people_who_came_home_have_their_ways() -> void:
 	figure.speak(1.0)
 	await wait(0.2)
 	check_eq(art.animation, &"talk", "and talks with their hands")
+
+
+## BUG-041 (bots, D7): Maren standing in the front door kept every guest outside, where nobody can serve them.
+func test_maren_in_the_doorway_does_not_keep_the_guests_out() -> void:
+	await _late_hall(true)
+	player().global_position = Vector2(455, 464)
+	player().reset_physics_interpolation()
+	HallWalker.squeezed = 0
+	EventBus.day_changed.emit(GameState.day)
+	await wait(24.0)
+	for guest: Customer in _guests():
+		check(not GuestVisit.of(guest).is_walking(), "%s has come in past her" % guest.name)
+		check((guest.get_node(^"Interactable") as Interactable).enabled, "%s can be served" % guest.name)
+	check_eq(HallWalker.squeezed, 0, "past her, not through each other")
+
+
+## BUG-042 (bots, D7): the hall is built before the new day begins, with Maeve still "served today":
+## Dorrin said goodbye to a hall that was not there yet, and the figure was lost.
+func test_dorrin_does_not_take_leave_of_a_hall_that_is_being_built() -> void:
+	await _late_hall(false)
+	GameState.mark_customer_served(&"maeve", true)
+	var before: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(1.0)
+	router().call("go_to", &"tavern", &"cellar_door")
+	await wait(1.0)
+	check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) <= before, "nobody is lost")
+	check(level().find_children("DorrinLeaving*", "", true, false).is_empty(), "and nobody takes leave")

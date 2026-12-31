@@ -12,6 +12,10 @@ const SHOULDERS: float = 8.0
 const AT_THE_SEAT: float = 30.0
 const PATIENCE: float = 0.35
 const GIVE_UP: float = 6.0
+## Nobody waits for Maren that long: she may stand in the doorway all morning.
+const PAST_HER: float = 1.2
+## Once pushing past, so long: enough to be through.
+const PUSH_FOR: float = 0.7
 
 ## Times somebody had to squeeze past after all (tests want 0).
 static var squeezed: int = 0
@@ -26,6 +30,8 @@ var _goal: Vector2 = Vector2.ZERO
 var _then: PackedVector2Array = []
 var _held: float = 0.0
 var _held_in_all: float = 0.0
+var _push_left: float = 0.0
+var _by_her: bool = false
 
 
 func _init(who: Node2D) -> void:
@@ -39,6 +45,7 @@ func go(goal: Vector2, then: PackedVector2Array = []) -> void:
 	_then = then
 	_held = 0.0
 	_held_in_all = 0.0
+	_push_left = 0.0
 	way = _plan(false)
 
 
@@ -56,13 +63,16 @@ func step(delta: float, speed: float) -> bool:
 	if way.is_empty():
 		return true
 	heading = _who.global_position.direction_to(way[0]) if _who.global_position.distance_to(way[0]) > 0.5 else heading
-	waiting = _somebody_ahead()
+	_push_left -= delta
+	waiting = _push_left <= 0.0 and _somebody_ahead()
 	if waiting:
 		_held += delta
 		_held_in_all += delta
-		if _held_in_all >= GIVE_UP:
-			squeezed += 1
+		if _held_in_all >= (PAST_HER if _by_her else GIVE_UP):
+			squeezed += 0 if _by_her else 1
 			_held_in_all = 0.0
+			_push_left = PUSH_FOR
+			waiting = false
 		elif _held >= PATIENCE + 0.09 * (_who.get_instance_id() % 7):  # not both at the same moment
 			_held = 0.0
 			way = _plan(true)
@@ -93,6 +103,7 @@ func _somebody_ahead() -> bool:
 		# At a crowded door the nearest goes first.
 		if not _then.is_empty() and mine < other.global_position.distance_to(_goal) and to_them.length() > SHOULDERS:
 			continue
+		_by_her = other is Player
 		return true
 	return false
 
