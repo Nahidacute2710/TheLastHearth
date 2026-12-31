@@ -8,6 +8,7 @@ const GROUP: StringName = &"hall_people"
 ## Two people closer than this are bumping into each other.
 const GAP: float = 13.0
 const SHOULDERS: float = 8.0
+const BRUSH: float = 10.0
 ## A neighbour at the same table is no obstacle for sitting down.
 const AT_THE_SEAT: float = 30.0
 const PATIENCE: float = 0.35
@@ -96,6 +97,9 @@ func _somebody_ahead() -> bool:
 	for other: Node2D in _others():
 		var to_them: Vector2 = other.global_position - _who.global_position
 		if to_them.length() >= GAP or to_them.dot(heading) <= 0.0:
+			continue
+		# The road leads past them, a shoulder's width to the side (BUG-041: waited for a seated guest).
+		if absf(to_them.cross(heading)) >= BRUSH:
 			continue
 		var mine: float = _who.global_position.distance_to(_goal)
 		if mine < AT_THE_SEAT and _then.is_empty():
