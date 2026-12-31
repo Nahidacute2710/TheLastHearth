@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MusicTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="2_track"]
+
+[sub_resource type="Resource" id="tavern_day_b"]
+script = ExtResource("2_track")
+id = &"tavern_day_b"
+calm = "res://assets/audio/music/version_b/mus_tavern_day_b.ogg"
+volume_db = -1.0
+fade_in = 0.4
+
+[sub_resource type="Resource" id="tavern_night_b"]
+script = ExtResource("2_track")
+id = &"tavern_night_b"
+calm = "res://assets/audio/music/version_b/mus_tavern_night_b.ogg"
+fade_in = 0.4
+
+[sub_resource type="Resource" id="mine_b"]
+script = ExtResource("2_track")
+id = &"mine_b"
+calm = "res://assets/audio/music/version_b/mus_mine_calm_b.ogg"
+fight = "res://assets/audio/music/version_b/mus_mine_fight_b.ogg"
+fade_in = 0.4
+
+[sub_resource type="Resource" id="boss_foreman_b"]
+script = ExtResource("2_track")
+id = &"boss_foreman_b"
+calm = "res://assets/audio/music/version_b/mus_boss_foreman_low_b.ogg"
+fight = "res://assets/audio/music/version_b/mus_boss_foreman_high_b.ogg"
+fade_in = 0.4
+
+[sub_resource type="Resource" id="boss_antler_b"]
+script = ExtResource("2_track")
+id = &"boss_antler_b"
+calm = "res://assets/audio/music/version_b/mus_boss_antler_low_b.ogg"
+fight = "res://assets/audio/music/version_b/mus_boss_antler_high_b.ogg"
+fade_in = 0.4
+
+[sub_resource type="Resource" id="boss_celebrant_b"]
+script = ExtResource("2_track")
+id = &"boss_celebrant_b"
+calm = "res://assets/audio/music/version_b/mus_boss_celebrant_low_b.ogg"
+fight = "res://assets/audio/music/version_b/mus_boss_celebrant_high_b.ogg"
+fade_in = 0.4
+
+[sub_resource type="Resource" id="breath_1_b"]
+script = ExtResource("2_track")
+id = &"breath_1_b"
+calm = "res://assets/audio/music/version_b/mus_breath_1_b.ogg"
+fade_in = 0.4
+
+[resource]
+script = ExtResource("1_table")
+tracks = Array[ExtResource("2_track")]([SubResource("tavern_day_b"), SubResource("tavern_night_b"), SubResource("mine_b"), SubResource("boss_foreman_b"), SubResource("boss_antler_b"), SubResource("boss_celebrant_b"), SubResource("breath_1_b")])

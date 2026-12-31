@@ -1625,6 +1625,9 @@ TESTROOM_SFX_BACK,previous sound,tiếng trước
 TESTROOM_SFX_AGAIN,again,nghe lại
 TESTROOM_SOUND_OFF,back to normal,về bình thường
 TESTROOM_SOUND_NOW,Music: {music} · Ambience: {place} · Sound: {sound},Nhạc: {music} · Tiếng nền: {place} · Tiếng: {sound}
+TESTROOM_HEARS_A,version A (B = hear version B),bản A (bấm B để nghe bản B)
+TESTROOM_HEARS_B,version B (B = hear version A),bản B (bấm B để nghe bản A)
+TESTROOM_ONLY_A,one version only,chỉ có một bản
 ACH_TITLE,Achievements,Thành tựu
 ACH_COUNT,{done} of {all},{done} trên {all}
 ACH_DONE,earned,đã đạt

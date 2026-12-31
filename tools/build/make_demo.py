@@ -42,6 +42,7 @@ LATER = re.compile(r"""^(
  assets/characters/(ysolde|staff|innkeeper_sit)/ | assets/characters/customers/chr_(ash_hunter|hunter|dorrin|maeve|halden)_ | assets/(characters|enemies)/workers/\w+_worker_(%(people)s)_ |
  assets/enemies/(%(enemies)s)/ | assets/items/itm_(%(items)s)(_placeholder)?\.png | assets/items/held/held_(%(items)s)_\d\.png |
  assets/audio/(music|ambience)/story/ | data/audio/music/(music|ambience)_story\. |
+  assets/audio/music/version_b/ | data/audio/music/music_version_b\. |
  data/(items|recipes)/(%(items)s)\. | data/enemies/(%(enemies)s)\. | data/workers/(%(people)s)\. |
  data/customers/(worker_)?(%(people)s)\. | data/dialogue/(customer|bond|worker)_(worker_)?(%(people)s)(_\w+)?\. | data/quests/ash_road\.
 )""" % {"people": LATER_PEOPLE, "items": LATER_ITEMS, "enemies": LATER_ENEMIES}, re.X)

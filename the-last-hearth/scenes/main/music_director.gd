@@ -29,6 +29,8 @@ var table: MusicTable = null
 ## Set by the sound page of the test room: this piece and nothing else, both layers.
 var audition: StringName = &""
 var audition_fight: bool = false
+## Pieces only the sound page can ask for (D7: version B, not chosen yet).
+var on_trial: MusicTable = null
 
 var _voices: Array[MusicVoice] = []
 var _asked: StringName = &""
@@ -143,6 +145,8 @@ func _play(id: StringName) -> void:
 	if now != null and now.track.id == id:
 		return
 	var track: MusicTrack = table.find(id) if id != &"" else null
+	if track == null and on_trial != null:
+		track = on_trial.find(id)
 	if track != null and not track.is_available():
 		track = null
 	if now != null:

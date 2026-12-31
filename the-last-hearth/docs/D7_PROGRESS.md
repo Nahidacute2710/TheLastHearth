@@ -35,9 +35,14 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 
 ## Phần 4
 
-- `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`; `Main` lo tay cầm và cửa sổ; `ScreenFit` tự xem cỡ cửa sổ. Kỹ thuật ở TECHNICAL_ARCHITECTURE 6.31. Lỗi tìm ra: BUG-038, 039, 040.
+- `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`; `Main` lo tay cầm và cửa sổ; `ScreenFit` tự xem cỡ cửa sổ. Kỹ thuật ở TECHNICAL_ARCHITECTURE 6.31. Lỗi tìm ra: BUG-038 tới 042.
 - Bot: `preset=wild` (20 ván bấm loạn, 0 lỗi), sự kiện `memory`, `tools/memory_trend.py`.
 - 991 + 24 test đạt, bot nhanh 3 ván 0 lỗi, phòng thử nghiệm đạt, bản demo cắt và kiểm tra đạt, save thật của D4, D5, D6 mở được ở bản đã xuất.
+
+## Phần 5
+
+- `tools/audio/compose_b.py` (11 file, 7 bản), `compare_ab.py`; `music_version_b.tres`, phím B ở phòng thử nghiệm trang 6.
+- Ba trùm khác nhau cả giọng, nhịp, tốc độ, hợp âm, nhạc cụ. Hơi Thở pha 1: thời gian hai bè cọ nhau nửa cung giảm từ 106 xuống 1 giây mỗi phút.
 
 ## Lịch sử thay đổi
 
@@ -47,3 +52,4 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 | 2026-12-31 | Phần 2 |
 | 2026-12-31 | Phần 3 |
 | 2026-12-31 | Phần 4 |
+| 2026-12-31 | Phần 5 |

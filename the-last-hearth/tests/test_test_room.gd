@@ -313,8 +313,47 @@ func test_the_sound_page_plays_everything_and_puts_it_back() -> void:
 	check_eq(played.back(), SfxLibrary.IDS[0], "a sound")
 	room.handle_key(KEY_9)
 	check(music.audition == &"" and ambience.audition == &"", "back to normal")
+	check(not room.handle_key(KEY_B), "nothing plays: no other version to hear")
 	room.handle_key(KEY_2)
 	router().call("go_to", &"tavern")
 	await wait(1.0)
 	check(music.audition == &"", "and nothing is left when she goes home")
 	check_eq(music.get_playing(), &"tavern_day", "the tavern sounds like the tavern")
+
+
+## D7: seven pieces have a version B to choose from; the game itself knows only A.
+func test_b_changes_between_the_two_versions_of_a_piece() -> void:
+	await _enter()
+	var room: TestRoom = level() as TestRoom
+	var music: MusicDirector = main.get_node("Music") as MusicDirector
+	var help: Label = room.find_child("Help", true, false) as Label
+	while room.page != TestRoom.SOUND_PAGE:
+		room.handle_key(KEY_X)
+	var two: Array[StringName] = []
+	for track: MusicTrack in music.table.tracks:
+		room.handle_key(KEY_2)
+		await wait_physics(2)
+		if not room.handle_key(KEY_B):
+			check(help.text.contains(tr("TESTROOM_ONLY_A")), "%s: the help says there is one" % track.id)
+			continue
+		two.append(track.id)
+		await wait_physics(2)
+		check_eq(music.get_playing(), StringName(track.id + "_b"), "B plays")
+		check(help.text.contains(tr("TESTROOM_HEARS_B")), "and the help says so")
+		var other: MusicTrack = music.on_trial.find(StringName(track.id + "_b"))
+		check_eq(other.has_fight_layer(), track.has_fight_layer(), "%s: the same layers" % track.id)
+		var calm: float = (load(other.calm) as AudioStream).get_length()
+		check(calm >= 120.0 and calm <= 180.0, "%s: two to three minutes (%.0f s)" % [track.id, calm])
+		if other.has_fight_layer():
+			check(absf((load(other.fight) as AudioStream).get_length() - calm) < 0.02, "%s: both layers as long" % track.id)
+			room.handle_key(KEY_4)
+			await wait_physics(2)
+			check_eq(music.current_voice().fight_goal, 1.0, "the fight layer of B")
+		room.handle_key(KEY_B)
+		await wait_physics(2)
+		check_eq(music.get_playing(), track.id, "and back to A")
+	check_eq(two, [&"tavern_day", &"tavern_night", &"mine", &"boss_foreman", &"boss_antler", &"boss_celebrant", &"breath_1"] as Array[StringName], "the seven")
+	router().call("go_to", &"tavern")
+	await wait(1.0)
+	check(music.on_trial == null, "outside the test room there is no B")
+	check_eq(music.get_playing(), &"tavern_day", "the game plays A")

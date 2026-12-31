@@ -110,6 +110,10 @@ func handle_key(keycode: Key) -> bool:
 		var heard: bool = sounds.press(keycode - KEY_2)
 		_show_help()
 		return heard
+	if page == SOUND_PAGE and keycode == KEY_B:
+		var changed: bool = sounds.change_version()
+		_show_help()
+		return changed
 	if keycode >= KEY_2 and keycode <= KEY_9:
 		return spawn_from_page(page, keycode - KEY_2) != null
 	match keycode:

@@ -6,6 +6,12 @@ Quy tắc: chỉ dùng thứ có giấy phép rõ ràng cho phép bán thương 
 
 26 file OGG, soạn riêng cho game này bằng code: nốt nhạc nằm trong `tools/audio/compose.py`, bộ phát trong `tools/audio/score.py`. Không trích, không mô phỏng bản nhạc có sẵn nào. Chủ đề "bếp lửa" (La Rê Đô La Sol, nhịp 3/4) được viết mới.
 
+### Bản B (`assets/audio/music/version_b/`, Lô D7)
+
+11 file OGG của 7 bản (Quán ban ngày, Quán buổi tối, Mỏ, ba trùm khu, Hơi Thở pha 1), để chủ dự án nghe và chọn. Soạn riêng cho game này bằng code trong `tools/audio/compose_b.py`, cùng bộ phát và cùng bộ tiếng nhạc cụ ở bảng dưới. Không dùng nguồn nào khác. Game vẫn chơi bản A; bản B chỉ nghe được ở phòng thử nghiệm trang 6 (phím B) của bản `full_debug`, hai bản phát hành không chứa nó.
+
+Chọn bản B cho một bản nhạc: trong `music_demo.tres` / `music_story.tres`, đổi đường dẫn `calm` (và `fight`) sang file `version_b/..._b.ogg`, rồi bỏ file đó khỏi `exclude_filter` trong `export_presets.cfg`. Nên chuyển file sang `music/` hoặc `music/story/` và đặt lại `play_time` cho bằng độ dài mới.
+
 ## Âm thanh (`assets/audio/sfx/`, `assets/audio/ambience/`)
 
 - `sfx_*_<số>.wav`: 416 file của 150 tiếng, tổng hợp bằng `tools/audio/sounds.py` và `sounds_more.py` (tiếng ồn, vật rung mô phỏng, vài nốt gõ của FluidR3).

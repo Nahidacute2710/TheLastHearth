@@ -13,6 +13,8 @@ Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.
 - Save hỏng thì game tự lùi về bản dự phòng và nói rõ; đĩa đầy hay không ghi được thì báo và tự thử lại, không mất ván.
 - Rút tay cầm giữa trận thì tạm dừng; đổi độ phân giải, đổi ngôn ngữ, Alt+Tab giữa chừng không còn lỗi hình (BUG-038).
 - Game lỗi thì ghi nhật ký trong máy và nói file ở đâu; không gửi gì qua mạng.
+- Maren đứng ở ngưỡng cửa không còn chặn khách (BUG-041); Hơi Thở không còn khựng khi trùm cũ hiện ra (BUG-040).
+- Nhạc bản B của bảy bản để chọn, nghe ở phòng thử nghiệm trang 6 (phím B); game vẫn chơi bản A.
 
 ## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)
 

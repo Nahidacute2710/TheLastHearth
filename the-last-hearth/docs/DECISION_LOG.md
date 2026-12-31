@@ -618,3 +618,7 @@
 | 2026-12-31 | D7.4 🧪 | File save còn đó mà máy không cho đọc: khóa Chơi mới, không đè. | Lỗi quyền truy cập thường tạm thời, đè lên là mất ván thật. | Claude |
 | 2026-12-31 | D7.4 🧪 | Rút tay cầm giữa trận thì tạm dừng, kể cả khi tắt mục tạm dừng lúc rời cửa sổ. | Không ai rút tay cầm để đánh tiếp. | Claude |
 | 2026-12-31 | D7.4 🧪 | Nhật ký lỗi báo một lần mỗi lần mở game. | Đủ để biết file ở đâu, không phá cuộc chơi. | Claude |
+| 2026-12-31 | D7.4 🧪 | Khách chờ Maren ở ngưỡng cửa 1,2 giây rồi lách qua. | Người chơi có thể để Maren đứng đó cả buổi. | Claude |
+| 2026-12-31 | D7.5 🧪 | Ba trùm bản B: Quản Đốc Đô thứ 4/4 nhịp hành quân, Lão Gạc Mi thứ 6/8 phi nước đại, Chủ Lễ Sol thứ chậm với bè trầm tụt nửa cung. Mỗi trùm một đoạn nhớ lại bài "bếp lửa". | Bản A dùng chung một nền tám hợp âm cho cả ba. | Claude |
+| 2026-12-31 | D7.5 🧪 | Hơi Thở pha 1 bản B bỏ kèn sắt, giữ mọi bè ở quãng thấp, nhắc lại câu đầu của ba trùm rồi hát ngược bài "bếp lửa". | Bản A chói vì hai bè cọ nhau nửa cung gần như suốt bài. | Claude |
+| 2026-12-31 | D7.5 🧪 | Bản B không nằm trong `demo` và `full`. | Chưa được chọn, thêm 20 MB cho người chơi là vô ích. | Claude |
