@@ -32,8 +32,8 @@ const GATE_APPROACH: float = 112.0
 @export var room_pool: Array[PackedScene] = []
 @export var min_rooms: int = 4
 @export var max_rooms: int = 6
-## Clearance kept from walls when baking navigation (px), about an enemy's feet radius.
-@export var nav_agent_radius: float = 6.0
+## Clearance kept from walls when baking navigation (px): the widest walkers are 8 (D7, was 6).
+@export var nav_agent_radius: float = 9.0
 
 ## Counts navigation bakes: an older one that ends late is dropped.
 var _nav_bake: int = 0
@@ -440,6 +440,8 @@ func _bake_navigation() -> void:
 		source.add_obstruction_outline(PackedVector2Array([at + Vector2(-12, -5), at + Vector2(12, -5), at + Vector2(12, 5), at + Vector2(-12, 5)]))
 	for outline: PackedVector2Array in _nav_obstacles():
 		source.add_obstruction_outline(outline)
+	for outline: PackedVector2Array in _furniture_outlines():
+		source.add_obstruction_outline(outline)
 	var polygon: NavigationPolygon = NavigationPolygon.new()
 	polygon.agent_radius = nav_agent_radius
 	_nav_bake += 1
@@ -449,6 +451,25 @@ func _bake_navigation() -> void:
 		return
 	# D2: a gate opening in play: the whole floor takes about 50 ms, so it bakes beside the game.
 	NavigationServer2D.bake_from_source_geometry_data_async(polygon, source, _on_nav_baked.bind(polygon, _nav_bake))
+
+
+## D7 (BUG-037): chests, lamps, tables... whatever stands on the floor as a body of its own. Walkers
+## used to run into them and stay there.
+func _furniture_outlines() -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	for node: Node in find_children("*", "StaticBody2D", true, false):
+		var body: StaticBody2D = node as StaticBody2D
+		if body.collision_layer & Enemy.WORLD_MASK == 0 or body is DoorShutter or body is OreVein or body is SkillObstacle \
+				or body.get_parent() is FloorGate or body.get_parent() is SkillObstacle:
+			continue
+		for child: Node in body.get_children():
+			var shape: CollisionShape2D = child as CollisionShape2D
+			if shape == null or shape.disabled or shape.shape == null:
+				continue
+			var box: Rect2 = shape.shape.get_rect()
+			var to_level: Transform2D = global_transform.affine_inverse() * shape.global_transform
+			outlines.append(to_level * PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]))
+	return outlines
 
 
 func _on_nav_baked(polygon: NavigationPolygon, bake: int) -> void:

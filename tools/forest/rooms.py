@@ -222,7 +222,7 @@ F3 = {
         lights=[(21, 9, WARM, 130), (15, 8, AMBER, 90)], decor=[("candles", 19, 8), ("candles", 23, 8), ("glow_caps", 28, 9)]),
     "R3-06": room((2, 1), "Hai cây cầu", FIGHT, [ell(19.5, 11.5, 18, 8.6)], "moss", ("sap_pond", 13, 7, 5, 8), [("O", 20, 11), ("S", 32, 8), ("S", 7, 14), ("K", 33, 14), ("L", 8, 8)],
         "Hai vũng nhựa lớn chừa một dải đất và hai lối vòng. Rễ Tro giữ dải đất ở giữa.", land_pit=True, pits=[(23, 7, 5, 8)], bridges=[],
-        solid=[("ferns", 18, 5, 4, 1)], lights=[(15, 11, AMBER, 110), (25, 11, AMBER, 110)], decor=[("reeds", 12, 16), ("reeds", 28, 6)]),
+        solid=[("ferns", 12, 5, 4, 1)], lights=[(15, 11, AMBER, 110), (25, 11, AMBER, 110)], decor=[("reeds", 12, 16), ("reeds", 28, 6)]),
     "R3-07": room((1, 2), "Sói trong hổ phách", STORY, THREE, "mud", ("amber_block", 22, 3, 7, 4), [("W", 28, 13), ("Y", 7, 14), ("L", 12, 6)],
         "Con sói bị nhựa nuốt từ lâu, vẫn còn đang chạy. Bầy của nó không rời chỗ này.",
         solid=[("tree", 15, 13, 2, 1), ("roots", 23, 14, 3, 2)], lights=[(20, 8, AMBER, 130), (9, 12, MOSS, 80)], decor=[("drip", 26, 5), ("glow_caps", 32, 10)]),

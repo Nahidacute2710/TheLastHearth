@@ -78,6 +78,12 @@ const OPENING_DAMAGE: float = 1.2
 const DRAG_SPEED: float = 420.0
 const DRAG_TIME: float = 0.4
 const DRAG_STUN: float = 0.6
+## D7 (BUG-037): caught under or behind a falling grate, it steps into the room this fast.
+const STEP_IN_SPEED: float = 90.0
+const STEP_IN_TIME: float = 1.5
+## How far to the side it looks for a way past what it ran into, and how far ahead must be free (px).
+const ASIDE_REACH: int = 64
+const ASIDE_LOOK: float = 5.0
 const FAREWELL_FADE: float = 1.3
 ## He is gone, the shape that rose from him not yet: his things wait for it too.
 const FAREWELL_REST: float = 0.7
@@ -107,6 +113,10 @@ var _armor_broken_left: float = 0.0
 var _hold_left: float = 0.0
 var _drag_left: float = 0.0
 var _drag_point: Vector2 = Vector2.ZERO
+var _step_in_left: float = 0.0
+var _aside: Vector2 = Vector2.ZERO
+var _aside_left: float = 0.0
+var _step_in_point: Vector2 = Vector2.ZERO
 ## Stun of the hit being handled, applied after `hurt` so the stunning hit itself is not multiplied.
 var _pending_stun: float = 0.0
 var _pending_flinch: float = 0.0
@@ -431,6 +441,20 @@ func yank_to(point: Vector2) -> void:
 	_drag_left = DRAG_TIME
 
 
+## D7 (BUG-037): walks straight to `point`, whatever it was doing (DoorShutter.let_in).
+func step_in(point: Vector2) -> void:
+	if state == State.DEAD or _hold_left > 0.0:
+		return
+	_cancel_attack()
+	_change_state(State.CHASE)
+	_step_in_point = point
+	_step_in_left = STEP_IN_TIME
+
+
+func is_stepping_in() -> bool:
+	return _step_in_left > 0.0
+
+
 ## D1: Maren turned its blow. The attack ends and it is off balance for `seconds`, armour or not
 ## (stun-immune bosses recover twice as fast). Sub-classes answer in their own way.
 func on_parried(_by: Player, crack_amount: float, seconds: float) -> void:
@@ -672,6 +696,15 @@ func _physics_process(delta: float) -> void:
 		velocity = _flee_from.direction_to(global_position) * data.move_speed * 1.25
 		_facing = velocity.normalized()
 		_move_slowed()
+		_update_tint()
+		return
+	if _step_in_left > 0.0 and _hold_left <= 0.0 and state != State.HURT and state != State.DEAD:
+		_step_in_left -= delta
+		if global_position.distance_to(_step_in_point) <= ARRIVE_DISTANCE:
+			_step_in_left = 0.0
+		velocity = global_position.direction_to(_step_in_point) * maxf(STEP_IN_SPEED, data.move_speed)
+		_move_slowed()
+		_update_facing()
 		_update_tint()
 		return
 	_post_left = maxf(_post_left - delta, 0.0)
@@ -918,8 +951,34 @@ func _walk_to(point: Vector2, speed: float) -> bool:
 	var next: Vector2 = _agent.get_next_path_position()
 	if _agent.get_current_navigation_path().is_empty() or next.distance_to(global_position) < 0.5:
 		next = point
-	velocity = global_position.direction_to(next) * speed
+	velocity = _way_around(global_position.direction_to(next), speed * get_physics_process_delta_time()) * speed
 	return false
+
+
+## D7 (BUG-037): running straight into something (the corner it cut, a table) it steps aside to the
+## nearer end of it instead of pushing against it for ever. Free floor: `heading` as it is.
+func _way_around(heading: Vector2, stride: float) -> Vector2:
+	if _aside_left > 0.0:
+		_aside_left -= stride
+		if test_move(global_transform, heading * ASIDE_LOOK):
+			return _aside
+		_aside_left = 0.0
+		# Past it: a fresh path from here (the old one may lead back to where it was stuck).
+		_agent.target_position = _agent.target_position
+		return heading
+	if get_slide_collision_count() == 0:
+		return heading
+	var hit: KinematicCollision2D = get_last_slide_collision()
+	if hit.get_collider() is Enemy or hit.get_normal().dot(heading) > -0.7:
+		return heading
+	var side: Vector2 = hit.get_normal().orthogonal()
+	for reach: float in range(2, ASIDE_REACH, 3):
+		for way: Vector2 in [side, -side]:
+			if not test_move(global_transform, way * reach) and not test_move(global_transform.translated(way * reach), heading * ASIDE_LOOK):
+				_aside = way
+				_aside_left = reach + ASIDE_LOOK
+				return way
+	return heading
 
 
 func _change_state(new_state: State) -> void:

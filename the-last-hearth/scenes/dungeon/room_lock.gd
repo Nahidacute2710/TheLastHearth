@@ -86,14 +86,25 @@ func _shut(index: int, player: Player) -> void:
 		doors.append(door)
 	if not doors.is_empty():
 		EventBus.sfx_requested.emit(&"gate_open")
-	for enemy: Enemy in foes_in(index):
+	var foes: Array[Enemy] = foes_in(index)
+	for enemy: Enemy in foes:
 		enemy.wake(player)
+	_let_in(foes)
 	shut.emit(index)
+
+
+## D7 (BUG-037): whoever is caught under a grate or behind it joins the fight inside.
+func _let_in(foes: Array[Enemy]) -> void:
+	for enemy: Enemy in foes:
+		for door: DoorShutter in doors:
+			if is_instance_valid(door) and door.shuts_out(enemy):
+				door.let_in(enemy)
 
 
 func _watch(player: Player, delta: float) -> void:
 	var foes: Array[Enemy] = foes_in(locked_room)
 	_calm = _calm + delta if foes.is_empty() else 0.0
+	_let_in(foes)
 	var score: int = player.get_health().current_health
 	for enemy: Enemy in foes:
 		score += enemy.get_health().current_health * 7 + int(enemy.crack.value if enemy.crack != null else 0.0)

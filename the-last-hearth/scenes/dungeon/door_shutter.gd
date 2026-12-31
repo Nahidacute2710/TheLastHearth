@@ -52,6 +52,22 @@ func is_open() -> bool:
 	return _opening
 
 
+## D7 (BUG-037): true for a creature that stands under the grate or on its far side, where Maren
+## can neither reach it nor get away from the fight.
+func shuts_out(enemy: Enemy) -> bool:
+	return not _opening and (enemy.position - position).dot(Vector2(along)) > 2.0 - DEPTH * 0.5 - enemy.get_body_radius() \
+			and absf((enemy.position - position).dot(Vector2(along.y, along.x))) < WIDTH * 0.5 + 8.0
+
+
+## It slips through while the grate is still settling and joins the fight inside.
+func let_in(enemy: Enemy) -> void:
+	add_collision_exception_with(enemy)
+	enemy.add_collision_exception_with(self)
+	if not enemy.is_stepping_in():
+		var inside: Vector2 = position - Vector2(along) * (DEPTH * 0.5 + enemy.get_body_radius() + 8.0)
+		enemy.step_in(get_parent().to_global(inside))
+
+
 func _process(delta: float) -> void:
 	_down = move_toward(_down, 0.0 if _opening else 1.0, delta / (RISE_TIME if _opening else FALL_TIME))
 	if not _opening and _down >= 1.0 and not _landed:
