@@ -367,6 +367,15 @@ Mỗi cấp Ngọn Lửa Gốc có **một tranh quán riêng** (`tools/pixel_ar
 
 Cấp 1 vẫn phải đọc được người, quầy và đồ dùng: quầy, kệ vũ khí và cửa hầm có đèn yếu riêng (`TavernHallArt.LAMPS`).
 
+### 10.18 Người trong cảnh kết (Lô D7.1)
+
+Vẽ bằng `tools/pixel_art/draw_ending_people.py`; Maren dùng cùng bộ khung `rig.py` với lúc chơi nên ngồi xuống không đổi cỡ người.
+
+- **Ysolde chậm và nhẹ.** Lúc nghỉ chỉ có hơi thở và một lần chớp mắt; không đung đưa, không vung tay. Mỗi động tác từ 0,8 s trở lên. Khăn choàng và tóc trắng là hai mảng sáng nhất để nhận ra bà khi hình nhỏ.
+- **Hướng ngồi:** ở bàn ăn bà ngồi nghiêng (`sit_side`, `eat_side`), nhìn lửa bằng `gaze`, ngồi thẳng mặt (`sit`) chỉ khi nói với Maren ở quán sau kết. `rise` chạy một lần rồi về đứng.
+- Ghế nằm trong hình vẽ của người ngồi, không đặt thêm ghế rời.
+- Nhịp cảnh do `EndingScenes` giữ; đổi hình không được đổi một con số `hold` nào.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -390,3 +399,4 @@ Cấp 1 vẫn phải đọc được người, quầy và đồ dùng: quầy, k
 | 2026-12-27 | — | Mục 10.15: menu chính, logo, hình cửa hàng (Lô D6) |
 | 2026-12-31 | — | Mục 10.16: luật hoạt ảnh, mỗi chiêu một dáng lấy đà (Lô D7) |
 | 2026-12-31 | — | Mục 10.17: quán theo 8 cấp lửa (Lô D7.1) |
+| 2026-12-31 | — | Mục 10.18: người trong cảnh kết (Lô D7.1) |

@@ -171,14 +171,88 @@ func test_the_tavern_afterwards() -> void:
 	check_eq(heard.size(), TavernAfter.LINES, "a line for every day")
 	for i: int in heard.size():
 		check_eq(heard.count(heard[i]), 1, "and never the same twice in a row")
+	check_eq(after.keeper.animation, &"gaze", "she looks into the fire")
+	check(after.keeper.flip_h, "which is on her left")
 	player().global_position = TavernAfter.SEAT + Vector2(0, 20)
 	await wait_physics(4)
 	await tap(&"interact")
 	await wait(0.2)
+	check_eq(after.keeper.animation, &"sit", "she looks up when somebody speaks to her")
+	var said: Array[String] = []
+	for line: Node in tree.get_nodes_in_group(WorldText.GROUP):
+		if (line as WorldText).is_visible_in_tree():
+			said.append((line as WorldText).text)
+	check(said.has(tr_en(after.line_key())), "and her line stands over her: %s" % tr_en(after.line_key()))
+	await wait(TavernAfter.LINE_TIME + 0.3)
+	check_eq(after.keeper.animation, &"gaze", "then back into the fire")
 	check(not GameState.world.has(&"worker_harl"), "Harl has not been found yet")
 	router().call("go_to", &"dungeon", &"entrance")
 	await wait(0.8)
 	check(SceneRouter.is_expedition(SceneRouter.current_level_id), "every road is still open")
+
+
+# --- the drawings (D7.1) --------------------------------------------------------------------------------
+
+const YSOLDE: String = "res://assets/characters/ysolde/chr_ysolde_v2_frames.tres"
+const SEATED: String = "res://assets/characters/innkeeper_sit/chr_innkeeper_sit_v2_frames.tres"
+const STANDING: String = "res://assets/characters/innkeeper/chr_innkeeper_v2_frames.tres"
+
+
+func test_ysolde_moves_slowly_and_every_pose_is_drawn() -> void:
+	var frames: SpriteFrames = load(YSOLDE) as SpriteFrames
+	for action: StringName in [&"idle_down", &"idle_up", &"walk_up", &"sit", &"eat", &"kneel", &"sit_side", &"eat_side", &"gaze", &"rise"]:
+		check(frames.has_animation(action), "%s is drawn" % action)
+		if not frames.has_animation(action):
+			continue
+		var seconds: float = 0.0
+		for i: int in frames.get_frame_count(action):
+			seconds += frames.get_frame_duration(action, i) / frames.get_animation_speed(action)
+			check_eq(frames.get_frame_texture(action, i).get_size(), Vector2(48, 48), "%s keeps her size" % action)
+		check(seconds >= 0.8, "%s takes its time (%.2f s)" % [action, seconds])
+	check(not frames.get_animation_loop(&"rise"), "she gets up once")
+	check(_most_change(frames, &"sit_side") < 150, "sitting, only her breath moves (%d dots)" % _most_change(frames, &"sit_side"))
+	check(_most_change(frames, &"gaze") < 150, "looking into the fire too (%d dots)" % _most_change(frames, &"gaze"))
+
+
+func test_maren_keeps_her_size_when_she_sits_down() -> void:
+	var seated: SpriteFrames = load(SEATED) as SpriteFrames
+	var standing: SpriteFrames = load(STANDING) as SpriteFrames
+	var size: Vector2 = standing.get_frame_texture(&"idle_side", 0).get_size()
+	for action: StringName in [&"sit", &"eat", &"bow"]:
+		check_eq(seated.get_frame_texture(action, 0).get_size(), size, "%s is drawn on the same sheet size" % action)
+	check(_bottom(seated, &"sit") - _bottom(standing, &"idle_side") <= 2, "and on the same floor")
+
+
+func test_getting_up_ends_in_standing() -> void:
+	await start_main()
+	var stage: EndingStage = _stage()
+	stage.show()
+	var figure: AnimatedSprite2D = stage.add_figure(load(YSOLDE) as SpriteFrames, Vector2(320, 180), &"kneel")
+	stage.pose_then(figure, &"rise", &"idle_down")
+	check_eq(figure.animation, &"rise", "she gets up")
+	await wait(2.5)
+	check_eq(figure.animation, &"idle_down", "and stands")
+	stage.close()
+
+
+## Largest number of dots that differ between two frames in a row.
+func _most_change(frames: SpriteFrames, action: StringName) -> int:
+	var most: int = 0
+	var count: int = frames.get_frame_count(action)
+	for i: int in count:
+		var a: Image = frames.get_frame_texture(action, i).get_image()
+		var b: Image = frames.get_frame_texture(action, (i + 1) % count).get_image()
+		var dots: int = 0
+		for y: int in a.get_height():
+			for x: int in a.get_width():
+				if a.get_pixel(x, y) != b.get_pixel(x, y):
+					dots += 1
+		most = maxi(most, dots)
+	return most
+
+
+func _bottom(frames: SpriteFrames, action: StringName) -> int:
+	return frames.get_frame_texture(action, 0).get_image().get_used_rect().end.y
 
 
 func tr_en(key: StringName) -> String:

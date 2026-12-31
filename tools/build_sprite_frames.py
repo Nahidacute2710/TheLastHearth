@@ -44,6 +44,10 @@ DEFAULTS = {
     "small": (8, True),
     "sit": (4, True),
     "eat": (5, True),
+    "sit_side": (6, True),
+    "eat_side": (5, True),
+    "gaze": (5, True),
+    "rise": (5, False),
     # C6: Ruins mini-boss and boss moves (SpriteAnimator.art_action).
     "brace": (5, False),
     "stuck": (6, True),

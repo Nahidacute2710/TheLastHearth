@@ -272,6 +272,14 @@ func pose(figure: AnimatedSprite2D, animation: StringName) -> void:
 			return
 
 
+## Plays `animation` once, then stays in `after`; the scene goes on meanwhile.
+func pose_then(figure: AnimatedSprite2D, animation: StringName, after: StringName) -> void:
+	pose(figure, animation)
+	figure.animation_finished.connect(func() -> void:
+		if figure.animation == animation:
+			pose(figure, after), CONNECT_ONE_SHOT)
+
+
 func add_light(at: Vector2, radius: float, color: Color, power: float) -> Sprite2D:
 	var light: Sprite2D = Sprite2D.new()
 	light.texture = Vfx.light_texture()

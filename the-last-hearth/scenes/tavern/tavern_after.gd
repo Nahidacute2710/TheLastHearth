@@ -5,7 +5,6 @@ extends Node2D
 ## line a day. She calls nobody by name and does not explain anything.
 
 const FRAMES: SpriteFrames = preload("res://assets/characters/ysolde/chr_ysolde_v2_frames.tres")
-const CHAIR: Texture2D = preload("res://assets/environments/tavern/decor/env_decor_chair_down.png")
 const SEAT: Vector2 = Vector2(676, 124)
 const LINES: int = 6
 const LINE_TIME: float = 6.0
@@ -20,6 +19,8 @@ var keeper: AnimatedSprite2D = null
 var _talk: Interactable = null
 var _stars: Array[Vector3] = []
 var _time: float = 0.0
+## How long she still looks at her guest.
+var _look_up: float = 0.0
 
 
 func _ready() -> void:
@@ -53,15 +54,12 @@ func _refresh() -> void:
 	seat.name = "Ysolde"
 	seat.position = SEAT
 	seat.add_to_group(&"ysolde")
-	var chair: Sprite2D = Sprite2D.new()
-	chair.texture = CHAIR
-	chair.position = Vector2(0, -8)
-	seat.add_child(chair)
 	keeper = AnimatedSprite2D.new()
 	keeper.sprite_frames = FRAMES
 	keeper.offset = Vector2(0, -20)
 	seat.add_child(keeper)
-	keeper.play(&"sit")
+	keeper.flip_h = true  # the fire is on her left
+	keeper.play(&"gaze")
 	get_parent().add_child(seat)
 	_talk = WorldProp.make_interactable(seat, 24.0, &"PROMPT_TALK_YSOLDE")
 	_talk.interacted.connect(func(_actor: Node2D) -> void: speak())
@@ -75,14 +73,26 @@ func line_key() -> StringName:
 func speak() -> void:
 	if keeper == null:
 		return
+	_look_up = LINE_TIME
+	_turn()
 	WorldText.over(keeper.get_parent() as Node2D, tr(line_key()), VOICE, LINE_TIME, false, 20.0)
 	EventBus.sfx_requested.emit(&"warm_crackle")
+
+
+## She looks up at whoever sits down with her, then back into the fire.
+func _turn() -> void:
+	keeper.flip_h = _look_up <= 0.0
+	keeper.play(&"sit" if _look_up > 0.0 else &"gaze")
 
 
 func _process(delta: float) -> void:
 	if not is_after():
 		return
 	_time += delta
+	if _look_up > 0.0:
+		_look_up -= delta
+		if _look_up <= 0.0:
+			_turn()
 	queue_redraw()
 
 
