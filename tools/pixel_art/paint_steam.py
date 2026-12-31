@@ -14,12 +14,13 @@ from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import draw_maren_rig as body  # noqa: E402
 import inn_scene as S  # noqa: E402
+import palette as pal  # noqa: E402
 from mine_canvas import Canvas  # noqa: E402
 
 GAME = os.path.join(HERE, "..", "..", "the-last-hearth")
 OUT = os.path.join(GAME, "docs", "steam", "art")
-MAREN = os.path.join(GAME, "assets/characters/innkeeper/chr_innkeeper_v2_%s.png")
 MINER = os.path.join(GAME, "assets/enemies/hollow_miner/enm_hollow_miner_v2_%s.png")
 FIRE, COLD = (255, 150, 60), (110, 190, 255)
 
@@ -29,6 +30,26 @@ def sprite(path, column, row=2, flip=False):
     size = sheet.height // 3  # D7: Maren's frames are 64 px, feet on the same line
     x, y = column * size + (size - 48) // 2, row * size + size - 48
     cell = sheet.crop((x, y, x + 48, y + 48))
+    return cell.transpose(Image.FLIP_LEFT_RIGHT) if flip else cell
+
+
+def maren_with_lantern(flip):
+    """D7.1: Maren of the game (same rig), in the pose of the covers: lantern held out, scarf in the wind."""
+    stand = body.pose("side", lean=1.0, head=(0.4, -0.4), m=(-3.0, 8.2), o=(10, -4), fm=(-3.8, 0), fo=(3.6, 0), a=110, wf=False)
+    stand["lamp"] = False
+    canvas = body.play([dict(stand) for _ in range(6)], 8, (-150, -40), True)[2][0]
+    x, y = 42, 38
+    canvas.rect(x + 2, y - 1, 2, 2, pal.METAL)
+    canvas.rect(x, y + 1, 6, 9, pal.WOOD_DARK)
+    canvas.rect(x + 1, y + 2, 4, 6, pal.FIRE_ORANGE)
+    canvas.rect(x + 2, y + 3, 2, 4, pal.FIRE_YELLOW)
+    canvas.rect(x + 2, y + 4, 1, 2, pal.FIRE_CORE)
+    canvas.rect(x, y + 1, 6, 1, pal.METAL)
+    cell = Image.new("RGBA", (body.SIZE, body.SIZE))
+    for row in range(body.SIZE):
+        for col in range(body.SIZE):
+            if canvas.px[row][col] is not None:
+                cell.putpixel((col, row), tuple(pal.rgba(canvas.px[row][col])))
     return cell.transpose(Image.FLIP_LEFT_RIGHT) if flip else cell
 
 
@@ -87,9 +108,10 @@ def scene(w, h, foot, inn=None, horizon=None, moon=None, maren=None, hollows=(),
         picture.alpha_composite(cell, (x - 24, foot + dy - 46))
         picture = glow(picture, x - 4, foot + dy - 34, 20, COLD, 0.45)
     if maren is not None:
-        cell = sprite(MAREN % "idle", 1, 2, bool(hollows) and hollows[0][0] < maren)
+        flip = bool(hollows) and hollows[0][0] < maren
         picture = glow(picture, maren, foot + 6, 60, FIRE, 0.75)
-        picture.alpha_composite(cell, (maren - 24, foot + 24 - 46))
+        picture.alpha_composite(maren_with_lantern(flip), (maren - 32, foot + 24 - 62))
+        picture = glow(picture, maren + (-13 if flip else 13), foot + 5, 30, FIRE, 0.6).copy()
     ash(picture, seed, flakes)
     return picture
 
@@ -139,7 +161,7 @@ def wide(w, h, scale):
     """The long pictures: name on the left, the house on the right, the Hollow come out of the dark."""
     foot = h - 46
     tw, th = S.title_size(scale)
-    p = scene(w, h, foot, inn=w - 206, horizon=foot - 20, maren=w - 214, trees=[(26, 90, 14), (w - 236, 110, 23)],
+    p = scene(w, h, foot, inn=w - 206, horizon=foot - 20, maren=w - 234, trees=[(26, 90, 14), (w - 236, 110, 23)],
               hollows=[(46, 2, 20), (92, 5, 30), (140, 0, 16)], seed=4, flakes=w * h // 1300)
     return p, tw, th
 
@@ -164,7 +186,7 @@ def small(demo=False):
 
 
 def main_capsule(demo=False):
-    p = scene(411, 236, 190, inn=208, horizon=172, maren=196, trees=[(20, 120, 14)], hollows=[(40, 2, 18), (84, 5, 34), (132, 0, 14)], seed=4, flakes=90)
+    p = scene(411, 236, 190, inn=208, horizon=172, maren=182, trees=[(20, 120, 14)], hollows=[(40, 2, 18), (84, 5, 34), (132, 0, 14)], seed=4, flakes=90)
     p = name_on(p, 12, 12, 2)
     return ribbon(p, 4) if demo else p
 

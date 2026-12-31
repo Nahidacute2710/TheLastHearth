@@ -51,6 +51,6 @@ MUSIC = [
     ("mus_tavern_day.ogg", at(1) - 0.1, at(4) + 0.5, 8.0, 0.85, 0.25, 0.6),
     ("mus_mine_fight.ogg", at(4) - 0.2, at(10) + 0.4, 8.0, 0.8, 0.5, 0.8),
     ("mus_tavern_night.ogg", at(10) - 0.2, at(13) + 0.2, 8.0, 0.9, 0.6, 0.4),
-    ("story/mus_boss_foreman_high.ogg", at(13) - 0.1, at(17) + 0.4, 8.0, 0.8, 0.1, 0.6),
+    ("version_b/mus_boss_foreman_high_b.ogg", at(13) - 0.1, at(17) + 0.4, 8.0, 0.8, 0.1, 0.6),
     ("mus_menu.ogg", at(17) - 0.2, at(18), 0.0, 0.95, 0.3, 1.4),
 ]

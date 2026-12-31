@@ -8,7 +8,8 @@
 | `ACHIEVEMENTS.md` + `achievements/` | 25 thành tựu: tên API, chữ, icon |
 | `TRAILER.md` | Bản dựng cảnh, cách làm lại. File phim nằm ở thư mục báo cáo, không ở trong repo |
 | `art/` | Hình cửa hàng, thư viện, icon, demo. Vẽ lại: `python3 tools/pixel_art/paint_steam.py` |
-| `screenshots/` | 10 ảnh chụp 1920x1080 từ game, tiếng Anh |
+| `art/page_hall_1_3_5.png` | Ảnh ghép quán ở cấp lửa 1, 3, 5, để đặt trong phần giới thiệu nếu muốn. Dừng ở cấp 5 để không lộ phần sau. Không phải hình bắt buộc |
+| `screenshots/` | 10 ảnh chụp 1920x1080 từ game, tiếng Anh, chụp lại ở D7.1. Tham số ở `TRAILER.md` |
 
 ## Tài liệu Steamworks đã đọc (2026-12-27)
 

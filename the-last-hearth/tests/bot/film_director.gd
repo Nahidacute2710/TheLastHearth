@@ -11,6 +11,9 @@ const BotInput: GDScript = preload("res://tests/bot/bot_input.gd")
 
 const BARS: Array[String] = ["HUD", "DayGoldDisplay", "InteractionPrompt", "BossBar", "Toast", "HintBanner", "ThoughtBand", "HurtVignette"]
 
+const HALF_VIEW: Vector2 = Vector2(320, 180)
+const HALL: Vector2 = Vector2(768, 480)
+
 var _bars_off: bool = false
 var _args: Dictionary = {}
 var _main: Node = null
@@ -27,6 +30,7 @@ var _guide: Callable = Callable()
 func setup(args: Dictionary) -> void:
 	_args = args
 	process_priority = 900
+	process_mode = Node.PROCESS_MODE_ALWAYS  # panels stop the game, not the director
 	name = &"FilmDirector"
 	_start()
 
@@ -35,7 +39,11 @@ func _process(_delta: float) -> void:
 	if _bars_off:
 		_hide_bars(BARS)
 	elif _args.has("still"):
-		_hide_bars(["Toast", "HintBanner", "ThoughtBand"])
+		_hide_bars(["HintBanner", "ThoughtBand"])
+		if not _args.has("toast"):
+			_hide_bars(["Toast"])
+		if _args["shot"] in ["crowd", "worker"]:  # the boss of the room was sent away
+			_hide_bars(["BossBar"])
 	if _input != null:
 		_input.call(&"tick")
 
@@ -104,12 +112,15 @@ func _put(who: Node2D, at: Vector2) -> void:
 
 
 ## Whole pixels only: twice as close is still pixel art.
-## still=1: a store picture: the whole room as the player sees it, with every bar.
+## still=1: a store picture: the whole room as the player sees it, with every bar. In the hall the
+## picture stays inside the walls, like the game's own camera.
 func _look(at: Vector2, zoom: float = 2.0) -> void:
 	if _args.has("still"):
-		var shift: PackedStringArray = String(_args.get("shift", "0,0")).split(",")
-		at = _centre + Vector2(float(shift[0]), float(shift[1]))
 		zoom = 1.0
+		if _level == null:
+			at = (at + _at("shift")).clamp(HALF_VIEW, HALL - HALF_VIEW)
+		else:
+			at = _centre + _at("shift")
 	if _camera == null or not is_instance_valid(_camera):
 		_camera = Camera2D.new()
 		_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -382,24 +393,45 @@ func _shot_charge() -> void:
 	await _wait(1.4)
 
 
+## room=<id>: the same scene in another room of the floor, whoever lives there sent away.
+func _other_room(maren_at: Vector2) -> void:
+	if not _args.has("room"):
+		return
+	var room: Rect2 = _level.rooms[_level.room_index_of(StringName(_args["room"]))]["rect"]
+	_centre = _level.to_global(room.get_center()) + _at("spot")
+	_put(_maren, _centre + maren_at)
+	await _wait(1.6)
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.queue_free()
+
+
 ## A shift of Hollow miners and what comes with them, against her embers and her pickaxe.
 func _shot_crowd() -> void:
-	await _go("overseer", Vector2(0, -200), Vector2(0, 20))
+	await _go(_args.get("boss", "overseer"), Vector2(0, -200), Vector2(0, 20))
 	_boss.remove_from_group(&"enemies")
 	_boss.queue_free()
-	for place: Vector2 in [Vector2(-84, 0), Vector2(84, 6), Vector2(-60, 54), Vector2(66, 60), Vector2(-20, -44)]:
+	await _other_room(Vector2(0, 20))
+	_put(_maren, _middle(0, 20) + _at("from"))
+	var miners: Array[Vector2] = [Vector2(-84, 0), Vector2(84, 6), Vector2(-60, 54), Vector2(66, 60), Vector2(-20, -44)]
+	var bats: Array[Vector2] = [Vector2(-110, -40), Vector2(110, -40), Vector2(0, -80)]
+	if _args.has("still"):  # all of them on one side, so that she stands free
+		miners = [Vector2(48, -20), Vector2(42, 40), Vector2(88, 14), Vector2(104, 56), Vector2(100, -40)]
+		bats = [Vector2(50, -70), Vector2(130, -8), Vector2(-24, -62)]
+	for place: Vector2 in miners:
 		_call_up("hollow_miner", place)
-	for place: Vector2 in [Vector2(-110, -40), Vector2(110, -40), Vector2(0, -80)]:
+	for place: Vector2 in bats:
 		_call_up("ash_bat", place)
 	if _args.get("wide", "0") == "0":
 		_look(_middle(0, 0))
 	_bars(_args.has("bars"))
 	GameState.set_warmth(100)
-	await _wait(1.1)
+	await _wait(0.4 if _args.has("still") else 1.0)
+	_input.call(&"point_world", _middle(46, 12) if _args.has("still") else _nearest().global_position)
+	await _wait(0.1)
 	_roll()
 	_input.call(&"tap", &"skill_1")
 	await _wait(0.5)
-	for i: int in 9:
+	for i: int in (2 if _args.has("still") else 9):
 		_aim_at(_nearest())
 		_input.call(&"tap", &"attack")
 		await _wait(0.3)
@@ -409,9 +441,10 @@ func _shot_crowd() -> void:
 
 ## One of the named: the miner falls apart and a person is standing there.
 func _shot_worker() -> void:
-	await _go("overseer", Vector2(0, -200), Vector2(-22, 4))
+	await _go(_args.get("boss", "overseer"), Vector2(0, -200), Vector2(-22, 4))
 	_boss.remove_from_group(&"enemies")
 	_boss.queue_free()
+	await _other_room(Vector2(-22, 4))
 	var of: WorkerData = WorkerDb.get_worker(StringName(_args.get("who", "wenna")))
 	GameState.world.set_flag(of.saved_flag(), 0)
 	var worker: Enemy = NamedWorker.make(of)
@@ -445,9 +478,9 @@ func _shot_stove() -> void:
 	_put(_maren, Vector2(596, 142))
 	await _wait(0.6)
 	_roll()
-	_run_to(Vector2(520, 116))
+	_run_to(Vector2(541, 113))  # beside the stove, so that both are seen
 	await _wait(1.0)
-	_input.call(&"move", Vector2.UP)
+	_input.call(&"move", Vector2.LEFT)
 	await _wait(0.1)
 	_input.call(&"move", Vector2.ZERO)
 	_input.call(&"tap", &"interact")
@@ -469,12 +502,29 @@ func _shot_home() -> void:
 		GameState.customer_served_day[node.call(&"get_visit_id")] = GameState.day
 		node.call(&"_refresh")
 	(_level_node().find_child("TavernFolk", true, false) as TavernFolk).arrange()
-	_look(Vector2(624, 128), float(_args.get("near", "2")))
+	_look(Vector2(592, 128), float(_args.get("near", "2")))
 	_bars(false)
-	_put(_maren, Vector2(520, 216))
+	_put(_maren, Vector2(480, 140))
 	await _wait(2.0)
 	_roll()
-	_run_to(Vector2(552, 174))
+	_run_to(Vector2(556, 150))  # clear of the ivy that hangs over the edge of the hearth stone
+	await _wait(5.0)
+
+
+## Noon in the full hall: guests at the tables, those who came back about the house.
+func _shot_full() -> void:
+	_maren = _level_node().call(&"get_player") as Player
+	for id: String in String(_args.get("who", "harl,ilse,wenna,corr,tam")).split(","):
+		var of: WorkerData = WorkerDb.get_worker(StringName(id))
+		GameState.world.set_flag(of.saved_flag())
+		GameState.world.set_flag(of.thanked_flag())
+	(_level_node().find_child("TavernFolk", true, false) as TavernFolk).arrange()
+	_look(Vector2(384, 180))
+	_bars(false)
+	_put(_maren, Vector2(520, 196))
+	await _wait(3.0)
+	_roll()
+	_run_to(Vector2(448, 272))
 	await _wait(5.0)
 
 

@@ -53,3 +53,8 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 | 2026-12-31 | Phần 3 |
 | 2026-12-31 | Phần 4 |
 | 2026-12-31 | Phần 5 |
+
+## Lô nhỏ D7.1 (2026-12-31, từ 18:45)
+
+- Phần 1 nhạc bản B (067b1db), phần 2 quán 8 cấp (9f00606, c9b6251), phần 3 cảnh kết (a489544, d18d105): đã lên `main`.
+- Phần 4 hồ sơ Steam: `paint_steam.py` (`maren_with_lantern`), `film_director.gd` (cảnh `full`, `room=`, `spot=`, `toast=`), `bot_film.gd` (`hearth=`), `trailer_cut.py`.

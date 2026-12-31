@@ -22,8 +22,13 @@ static func prepare(tree: SceneTree, args: Dictionary) -> void:
 
 
 static func put_save(dir: String, args: Dictionary) -> void:
+	var words: String = FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % args["save"])
+	if args.has("hearth"):  # the same day with a smaller or a bigger fire
+		var save: Dictionary = JSON.parse_string(words)
+		save["game_state"]["hearth_level"] = int(args["hearth"])
+		words = JSON.stringify(save)
 	var file: FileAccess = FileAccess.open(dir.path_join("slot_1.json"), FileAccess.WRITE)
-	file.store_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % args["save"]))
+	file.store_string(words)
 	file.close()
 
 

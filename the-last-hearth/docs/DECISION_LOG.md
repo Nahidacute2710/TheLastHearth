@@ -628,3 +628,6 @@
 | 2026-12-31 | D7.1 | Mỗi cấp lửa một tranh quán riêng, mỗi cấp một thay đổi lớn (bảng ở ART_BIBLE 10.17); tranh cấp 5 giữ tên file cũ `env_tavern_hall.png` 🧪 | Ở D7 các cấp chỉ khác nhau vài món đồ nhỏ, ảnh thu nhỏ không phân biệt được; không phải xóa hay đổi tên file cũ | Claude |
 | 2026-12-31 | D7.1 | Vải phủ bàn ở cấp 1 tự bỏ ra khi có người cần ngồi bàn đó 🧪 | Chỗ ngồi của người đã cứu không được đổi | Claude |
 | 2026-12-31 | D7.1 | Ysolde ngồi nghiêng về phía bàn khi ăn; ở quán sau kết bà nhìn lửa và ngẩng lên 6 s khi được bắt chuyện 🧪 | Trước đây bà ngồi thẳng mặt ra màn hình trong mọi cảnh, trông không nhìn vào bát lẫn vào lửa; thời gian cảnh không đổi | Claude |
+| 2026-12-31 | D7.1 | 10 ảnh Steam đều dàn bằng `film_director.gd`, không lấy từ ván bot chơi nữa 🧪 | Cần Maren luôn đứng thoáng; khung hình, thanh máu và phòng vẫn đúng như người chơi thấy | Claude |
+| 2026-12-31 | D7.1 | Ảnh ghép quán cho trang Steam chỉ có cấp 1, 3, 5; ảnh đủ 8 cấp chỉ nằm trong báo cáo 🧪 | Cấp 5 là mức cao nhất của demo; cấp 6 tới 8 là phần sau | Claude |
+| 2026-12-31 | D7.1 | Maren trên hình bìa đứng nghiêng, đưa đèn ra trước, khăn bay; vẽ bằng `rig.py` của game 🧪 | Dáng đứng yên nhìn thẳng ở D6 đọc kém khi hình nhỏ | Claude |

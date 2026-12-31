@@ -8,6 +8,7 @@ Nội dung vẫn khóa; không đổi chỉ số trận đánh hay giá cả.
 - Quản Đốc, Lão Gạc, Chủ Lễ và Hơi Thở pha 1 chơi nhạc bản B; Quán và Mỏ giữ bản A. Hơi Thở đổi pha: nhạc pha 1 tắt hẳn rồi pha 2 mới vào, không còn hai bản chồng nhau.
 - Quán có 8 bộ hình và ánh sáng riêng theo cấp lửa: cấp 1 tối, lạnh, đèn chùm tắt, thảm rách; mỗi cấp một thay đổi lớn; cấp 8 mạ vàng và sáng nhất. Chỗ ngồi, lối đi, số khách giữ nguyên.
 - Cảnh kết: vẽ lại Ysolde (đứng, đi, ngồi, ăn, nhìn lửa, đứng dậy) và Maren ngồi; lời, nhịp và khoảng lặng không đổi. Quán sau kết: bà nhìn lửa, ngẩng lên khi có người nói chuyện.
+- Hồ sơ Steam: chụp lại cả 10 ảnh, bộ hình bìa có Maren mới cầm đèn, trailer quay lại bốn cảnh quán và dùng nhạc bản B của Quản Đốc.
 
 ## [Chưa phát hành] — D7: Hình, cảm giác, độ bền (2026-12-31)
 
