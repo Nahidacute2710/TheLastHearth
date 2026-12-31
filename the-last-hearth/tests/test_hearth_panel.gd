@@ -105,7 +105,7 @@ func test_panel_in_vietnamese_and_after_new_game_and_continue() -> void:
 	await _open_from_fireplace()
 	check_eq(_panel().call("get_level_text"), "Cấp 1 / 5", "new game: level 1 in the panel")
 	check_eq((_panel().call("get_letter_texts") as PackedStringArray).size(), 1, "new game: only the hint")
-	check(is_equal_approx(_hearth().call("get_flame_scale"), 0.55), "new game: small fire")
+	check(is_equal_approx(_hearth().call("get_flame_scale"), 0.5), "new game: small fire")
 	await tap(&"pause")
 	_state().call("from_dict", saved)
 	tree.root.get_node("SaveManager").call("save_game")

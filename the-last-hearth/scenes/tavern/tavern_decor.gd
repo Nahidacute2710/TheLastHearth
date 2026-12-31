@@ -20,6 +20,8 @@ const FLAT_ITEMS: Array = [
 	[&"window", Vector2(256, 17), 1, 99],
 	[&"window", Vector2(334, 17), 1, 99],
 	[&"window", Vector2(44, 17), 1, 99],
+	[&"bare_shelf", Vector2(160, 20), 1, 1],
+	[&"bare_dish_shelf", Vector2(480, 20), 1, 2],
 	[&"boards", Vector2(44, 16), 1, 1],
 	[&"boards", Vector2(334, 16), 1, 2],
 	[&"wall_lantern", Vector2(306, 16), 2, 99],
@@ -39,14 +41,14 @@ const FLAT_ITEMS: Array = [
 	[&"wreath", Vector2(225, 20), 5, 99],
 	[&"tapestry", Vector2(660, 24), 6, 99],
 	[&"carving", Vector2(160, 42), 6, 99],
-	[&"lamp_string", Vector2(396, 186), 7, 99],
-	[&"lamp_string", Vector2(566, 208), 7, 99],
-	[&"lamp_string", Vector2(216, 184), 7, 99],
+	[&"wall_lantern", Vector2(210, 18), 7, 99],
+	[&"wall_lantern", Vector2(360, 18), 7, 99],
+	[&"wall_lantern", Vector2(450, 18), 7, 99],
+	[&"wall_lantern", Vector2(570, 18), 7, 99],
 	[&"gold_flame", Vector2(609, 20), 8, 99],
 ]
-## Over the window glass (TavernDayNight), and over everybody's head.
+## Over the window glass (TavernDayNight).
 const OVER_GLASS: Array[StringName] = [&"boards", &"curtain"]
-const OVERHEAD: Array[StringName] = [&"lamp_string"]
 ## [name, foot position, lift, from level, up to level] y-sorted with people; `lift` raises the art off
 ## its foot (a candle standing on a table top).
 const STANDING_ITEMS: Array = [
@@ -56,12 +58,12 @@ const STANDING_ITEMS: Array = [
 	[&"barrel", Vector2(54, 64), 0.0, 1, 99],
 	[&"crate", Vector2(78, 62), 0.0, 1, 99],
 	[&"bucket", Vector2(258, 244), 0.0, 1, 2],
-	[&"chair_down", Vector2(224, 294), 0.0, 1, 99],
+	[&"chair_down", Vector2(224, 294), 0.0, 2, 99],
 	[&"chair_up", Vector2(224, 340), 0.0, 1, 99],
 	[&"chair_down", Vector2(384, 294), 0.0, 1, 99],
-	[&"chair_up", Vector2(384, 340), 0.0, 1, 99],
+	[&"chair_up", Vector2(384, 340), 0.0, 2, 99],
 	[&"chair_down", Vector2(112, 370), 0.0, 2, 99],
-	[&"chair_up", Vector2(112, 416), 0.0, 1, 99],
+	[&"chair_up", Vector2(112, 416), 0.0, 2, 99],
 	[&"chair_down", Vector2(248, 394), 0.0, 1, 99],
 	[&"chair_up", Vector2(248, 440), 0.0, 2, 99],
 	[&"chair_down", Vector2(700, 236), 0.0, 1, 99],
@@ -69,12 +71,16 @@ const STANDING_ITEMS: Array = [
 	# The guests' own seats (Customer nodes; y a hair behind them).
 	[&"stool", Vector2(412, 321), 0.0, 1, 99],
 	[&"stool", Vector2(252, 321), 0.0, 1, 99],
-	[&"stool", Vector2(196, 321), 0.0, 1, 99],
-	[&"stool", Vector2(196, 129), 0.0, 1, 99],
-	[&"stool", Vector2(672, 263), 0.0, 1, 99],
+	[&"stool", Vector2(196, 321), 0.0, 2, 99],
+	[&"stool", Vector2(196, 129), 0.0, 2, 99],
+	[&"stool", Vector2(672, 263), 0.0, 2, 99],
 	[&"bench", Vector2(256, 155), 0.0, 1, 99],
-	[&"bench", Vector2(332, 127), 0.0, 1, 99],
-	[&"bench", Vector2(574, 269), 0.0, 1, 99],
+	[&"bench", Vector2(332, 127), 0.0, 2, 99],
+	[&"bench", Vector2(574, 269), 0.0, 2, 99],
+	# Over the tables nobody needs yet (a sheet comes off when somebody sits down there).
+	[&"dust_sheet", Vector2(112, 397.1), -1.0, 1, 1],
+	[&"dust_sheet", Vector2(248, 421.1), -1.0, 1, 1],
+	[&"dust_sheet", Vector2(700, 263.1), -1.0, 1, 1],
 	[&"tablecloth", Vector2(224, 320.2), 8.0, 3, 99],
 	[&"tablecloth", Vector2(384, 320.2), 8.0, 3, 99],
 	[&"tablecloth", Vector2(112, 396.2), 8.0, 4, 99],
@@ -109,14 +115,20 @@ const FROM_LEVEL: StringName = &"from_level"
 const UP_TO_LEVEL: StringName = &"up_to_level"
 ## A piece that is new today comes in with a little light.
 const APPEARS_IN: float = 0.9
+const SHEET: StringName = &"dust_sheet"
+const SHEET_REACH: float = 44.0
 ## Cold night light through the windows against the warm fire; small warm pools round lamps.
 const COLD_LIGHT: Color = Color(0.55, 0.72, 1.0)
 const WARM_LIGHT: Color = Color(1.0, 0.72, 0.42)
 
 @export var layer: Layer = Layer.FLAT
 
+## Where people sit today (TavernFolk): no sheet lies on their table.
+var _in_use: Array[Vector2] = []
+
 
 func _ready() -> void:
+	add_to_group(&"tavern_decor")
 	if layer == Layer.STANDING:
 		y_sort_enabled = true
 	_build()
@@ -132,6 +144,12 @@ static func is_boarded(at: Vector2) -> bool:
 		if item[0] == &"boards" and absf((item[1] as Vector2).x - at.x) < 4.0:
 			return GameState.hearth_level <= int(item[3])
 	return false
+
+
+## Somebody sits at these places: the sheets come off those tables.
+func use_places(places: Array[Vector2]) -> void:
+	_in_use = places
+	_fit_level(GameState.hearth_level, false)
 
 
 ## Every decoration piece placed by this node (for tests).
@@ -159,10 +177,6 @@ func _build() -> void:
 			if item[0] in OVER_GLASS:
 				sprite.z_as_relative = false
 				sprite.z_index = Level.Z_FLOOR + 2
-			elif item[0] in OVERHEAD:
-				sprite.z_as_relative = false
-				sprite.z_index = TavernHallArt.Z_FRONT
-				Vfx.make_unshaded(sprite)
 			if item[0] == &"window":
 				_light(sprite, item[1] + Vector2(0, 40), COLD_LIGHT, 72.0, 0.85)
 			elif item[0] == &"wall_lantern":
@@ -182,6 +196,8 @@ func _build() -> void:
 func _fit_level(level: int, seen: bool) -> void:
 	for sprite: Sprite2D in get_pieces():
 		var on: bool = level >= int(sprite.get_meta(FROM_LEVEL)) and level <= int(sprite.get_meta(UP_TO_LEVEL))
+		if on and sprite.get_meta(&"id") == SHEET:
+			on = not _in_use.any(func(at: Vector2) -> bool: return at.distance_to(sprite.position) < SHEET_REACH)
 		if on and not sprite.visible and seen and is_inside_tree():
 			sprite.modulate = Color(2.2, 1.7, 1.1, 0.0)
 			create_tween().tween_property(sprite, "modulate", Color.WHITE, APPEARS_IN)
@@ -195,6 +211,7 @@ func _piece(id: StringName, at: Vector2, from_level: int, up_to_level: int) -> S
 	var sprite: Sprite2D = Sprite2D.new()
 	sprite.flip_h = String(id).ends_with("_right")
 	sprite.texture = load(ART % String(id).trim_suffix("_right")) as Texture2D
+	sprite.set_meta(&"id", id)
 	sprite.set_meta(FROM_LEVEL, from_level)
 	sprite.set_meta(UP_TO_LEVEL, up_to_level)
 	if sprite.texture == null:

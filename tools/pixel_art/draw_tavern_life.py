@@ -83,6 +83,60 @@ def bucket():
     return c
 
 
+def bare_shelf():
+    """D7.1: the bar shelf nobody has filled yet: three bottles, a mug on its side, a broken board."""
+    c = Canvas(96, 34)
+    c.rect(0, 0, 96, 34, P.WARM_SHADOW)
+    for x in range(0, 96, 8):
+        c.rect(x, 0, 1, 34, P.ASH_BLACK)
+    c.rect(0, 14, 60, 2, P.WOOD_DARK)
+    c.rect(0, 14, 60, 1, P.WOOD_MID)
+    c.line(60, 14, 88, 24, P.WOOD_MID)          # hangs by one nail
+    c.line(60, 15, 88, 25, P.WOOD_DARK)
+    c.rect(0, 30, 96, 2, P.WOOD_DARK)
+    c.rect(0, 30, 96, 1, P.WOOD_MID)
+    for x, y, tone in ((9, 14, P.MOSS_STONE), (37, 14, P.STONE_COLD), (70, 30, P.MOSS_STONE)):
+        c.rect(x, y - 7, 4, 7, tone)
+        c.rect(x + 1, y - 10, 2, 3, tone)
+        c.set(x, y - 6, P.ASH)
+    c.rect(22, 27, 6, 3, P.BRICK)
+    c.set(21, 28, P.ASH)
+    for x1, y1 in ((12, 1), (7, 8), (1, 12)):
+        c.line(0, 0, x1, y1, P.SLATE)
+    c.outline(LINE)
+    return c
+
+
+def bare_dish_shelf():
+    c = Canvas(48, 24)
+    for y in (10, 21):
+        c.rect(0, y, 48, 2, P.WOOD_MID)
+        c.rect(0, y + 2, 48, 1, P.WARM_SHADOW)
+    c.rect(1, 0, 2, 24, P.WOOD_DARK)
+    c.rect(45, 0, 2, 24, P.WOOD_DARK)
+    c.ellipse(12, 6, 3, 3.5, P.ASH)
+    c.ellipse(12, 6, 1.5, 2, P.ASH_LIGHT)
+    c.rect(30, 18, 6, 3, P.ASH)
+    c.outline(LINE)
+    return c
+
+
+def dust_sheet():
+    """D7.1: over a table nobody needs yet. Covers the table's own art (32 x 27)."""
+    c = Canvas(40, 34)
+    c.poly([(4, 5), (35, 4), (38, 30), (31, 33), (24, 30), (17, 33), (9, 30), (2, 32)], P.SLATE)
+    c.poly([(5, 5), (34, 4), (35, 17), (4, 18)], P.ASH)
+    c.poly([(7, 6), (30, 5), (22, 11), (8, 14)], P.STONE_LIGHT)
+    c.poly([(13, 5), (17, 1), (24, 1), (27, 5)], P.ASH)        # something left standing under it
+    c.line(17, 1, 23, 1, P.STONE_LIGHT)
+    for x0, x1 in ((8, 6), (14, 16), (21, 20), (27, 30), (33, 35)):   # folds
+        c.line(x0, 18, x1, 30, P.STONE_COLD)
+        c.line(x0 + 1, 18, x1 + 1, 29, P.STONE_LIGHT)
+    c.line(5, 18, 35, 17, P.STONE_COLD)
+    c.outline(LINE)
+    return c
+
+
 # --- seats and tableware ----------------------------------------------------------------------------
 
 def stool():
@@ -332,7 +386,8 @@ def gold_flame():
     return c
 
 
-PROPS = {"cobweb": cobweb, "boards": boards, "dust": dust, "bucket": bucket, "stool": stool, "bench": bench,
+PROPS = {"bare_shelf": bare_shelf, "bare_dish_shelf": bare_dish_shelf, "dust_sheet": dust_sheet,
+         "cobweb": cobweb, "boards": boards, "dust": dust, "bucket": bucket, "stool": stool, "bench": bench,
          "empty_bowl": empty_bowl, "tablecloth": tablecloth, "flowers": flowers, "curtain": curtain, "pennants": pennants,
          "plant": plant, "copper_pans": copper_pans, "runner": runner, "tapestry": tapestry, "candelabra": candelabra,
          "carving": carving, "lamp_string": lamp_string, "wreath": wreath, "gold_flame": gold_flame}

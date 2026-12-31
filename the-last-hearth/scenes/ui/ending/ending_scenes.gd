@@ -10,7 +10,8 @@ const MAREN: SpriteFrames = preload("res://assets/characters/innkeeper/chr_innke
 const MAREN_SEATED: SpriteFrames = preload("res://assets/characters/innkeeper_sit/chr_innkeeper_sit_v2_frames.tres")
 const PEOPLE: String = "res://assets/characters/customers/chr_%s_v2_frames.tres"
 const CELLAR: String = "res://assets/environments/cellar/rooms/env_cellar_room_%s.png"
-const TAVERN: String = "res://assets/environments/tavern/env_tavern_hall.png"
+## The hall as it is by then: the fire at its highest.
+const TAVERN: String = "res://assets/environments/tavern/env_tavern_hall_8.png"
 const ROOM: String = "res://assets/environments/%s/rooms/env_%s_room_%s.png"
 const NAME_MAREN: StringName = &"CHAR_MAREN_NAME"
 const NAME_YSOLDE: StringName = &"ENDING_YSOLDE"

@@ -121,6 +121,10 @@ func arrange(walking: bool = false) -> void:
 				_stand(who[i], spots[i][0], spots[i][2], here, spots[i][1])
 	for id: StringName in here:
 		here[id].leave(to_global(STAIRS))
+	var taken: Array[Vector2] = []
+	for figure: FolkFigure in get_folk():
+		taken.append(figure.place)
+	get_tree().call_group(&"tavern_decor", &"use_places", taken)
 
 
 ## D4: somebody who knows the room Maren keeps falling in waits for her by the map board.

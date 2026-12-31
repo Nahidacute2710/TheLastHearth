@@ -29,7 +29,7 @@ func test_evening_falls_when_the_last_guest_is_served_and_lifts_the_next_day() -
 	await wait(TavernDayNight.FALLS_IN)
 	check(light.is_dark(), "evening")
 	check(light._flames[0].energy > flame * 1.4, "the lamps burn brighter")
-	check(SceneLight.current.room_ambient.get_luminance() < TavernDayNight.DAY_ROOM.get_luminance() - 0.2, "the room is darker")
+	check(SceneLight.current.room_ambient.get_luminance() < TavernDayNight.room_light(GameState.hearth_level, 0.0).get_luminance() - 0.1, "the room is darker")
 	check_eq((main.get_node("Music") as MusicDirector).get_playing(), &"tavern_night", "and has its evening music")
 	check(level().find_child("DayNight", true, false).find_children("*", "CollisionObject2D", true, false).is_empty(), "nothing to bump into")
 	# Left for the menu and continued on the same day: evening at once.

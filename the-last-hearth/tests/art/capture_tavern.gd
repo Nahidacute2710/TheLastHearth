@@ -6,10 +6,11 @@ extends SceneTree
 ## perf=SEC: no pictures, the cost of a frame instead.
 ## look and zoom: a part of the hall instead of all of it. serve: from then on one guest is served every
 ## 2 s. staff: everybody hired. morning=1: the guests walk in. gone=1: every guest was served before she came in (evening).
+## guests=A,B: these nodes and no other guests, whatever the save says. folk=0: nobody else about.
 
 const FIXTURE: String = "res://tests/fixtures/saves/%s.json"
 
-var args: Dictionary = {"out": "/tmp/tavern", "save": "film_late", "at": "2", "film": "", "every": "3", "hearth": "0", "look": "", "zoom": "3", "serve": "", "staff": "0", "gone": "0", "lang": "vi", "maren": "", "morning": "0", "cook": "0", "ui": "0", "perf": "0"}
+var args: Dictionary = {"out": "/tmp/tavern", "save": "film_late", "at": "2", "film": "", "every": "3", "hearth": "0", "look": "", "zoom": "3", "serve": "", "staff": "0", "gone": "0", "lang": "vi", "maren": "", "morning": "0", "cook": "0", "ui": "0", "perf": "0", "guests": "", "folk": "1"}
 
 var _frame: int = 0
 var _shots: Array[int] = []
@@ -68,6 +69,16 @@ func _run() -> void:
 	camera.zoom = Vector2.ONE * (root.get_visible_rect().size.x / 768.0) * (1.0 if look.is_empty() else float(args["zoom"]))
 	_hall.add_child(camera)
 	camera.make_current()
+	if int(args["folk"]) == 0:
+		var folk: Node = _hall.find_child("TavernFolk", true, false)
+		for figure: Node in folk.call(&"get_folk"):
+			figure.queue_free()
+		folk.process_mode = Node.PROCESS_MODE_DISABLED
+	if not str(args["guests"]).is_empty():
+		for node: Node in _hall.get_node("Entities").get_children():
+			if node.is_in_group(&"tavern_customers"):
+				(node as Node2D).visible = str(args["guests"]).split(",").has(str(node.name))
+		(_hall.get_node("Entities/Dorrin") as Node2D).visible = str(args["guests"]).contains("Maeve")
 	if int(args["gone"]) > 0:
 		for node: Node in get_nodes_in_group(&"tavern_customers"):
 			if (node as Node2D).visible:

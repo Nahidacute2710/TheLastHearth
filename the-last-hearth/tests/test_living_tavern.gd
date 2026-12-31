@@ -162,6 +162,61 @@ func test_the_room_mends_with_the_fire() -> void:
 		check(not names_at[3].any(func(id: String) -> bool: return id.contains(worn)), "%s is gone by level 3" % worn)
 
 
+## D7.1: the first evening and the last cannot be mistaken for each other, even as thumbnails, and only
+## pictures and light tell them apart.
+func test_level_one_and_level_eight_are_two_different_inns() -> void:
+	await start_main()
+	var art: TavernHallArt = level().find_child("HallArt", true, false) as TavernHallArt
+	var small: Array[Image] = []
+	var light: Array[float] = []
+	var bodies: Array[String] = []
+	for fire: int in range(1, 9):
+		GameState.hearth_level = fire
+		EventBus.hearth_level_changed.emit(fire)
+		await wait(TavernHallArt.CHANGES_IN + 0.1)
+		check_eq(art.get_picture().resource_path, TavernHallArt.picture_path(fire), "level %d shows its own hall" % fire)
+		check_eq(art.get_children().filter(func(n: Node) -> bool: return n is Sprite2D).size(), 3, "and the one before is gone")
+		var image: Image = art.get_picture().get_image()
+		image.decompress()
+		image.convert(Image.FORMAT_RGB8)
+		image.resize(48, 30, Image.INTERPOLATE_TRILINEAR)
+		small.append(image)
+		light.append(art.total_light())
+		bodies.append(str(art.get_node("PaintedSolids").get_children().map(func(n: Node) -> String: return "%s %s" % [(n as Node2D).position, ((n as CollisionShape2D).shape as RectangleShape2D).size])))
+		check(TavernDayNight.room_light(fire, 0.0).get_luminance() > TavernDayNight.room_light(fire - 1, 0.0).get_luminance() or fire == 1, "level %d: a lighter day" % fire)
+		check(TavernDayNight.room_light(fire, 1.0).get_luminance() > TavernDayNight.room_light(fire - 1, 1.0).get_luminance() or fire == 1, "level %d: a lighter evening" % fire)
+		check(is_equal_approx(SceneLight.current.room_ambient.get_luminance(), TavernDayNight.room_light(fire, 0.0).get_luminance()), "level %d: and the room shows it" % fire)
+	for i: int in range(1, 8):
+		check(_apart(small[i], small[i - 1]) > 0.008, "level %d has a change to see from far (%.4f)" % [i + 1, _apart(small[i], small[i - 1])])
+		check_eq(bodies[i], bodies[0], "level %d: everything solid where it was" % (i + 1))
+	check(_apart(small[7], small[0]) > 0.12, "one and eight are far apart (%.3f)" % _apart(small[7], small[0]))
+	check(light[0] < light[1] and light[5] < light[6] and light[6] < light[7], "more lamps burn (%s)" % [light])
+	check(TavernDayNight.room_light(1, 0.0).b > TavernDayNight.room_light(1, 0.0).r, "level 1 is cold")
+	check(TavernDayNight.room_light(8, 0.0).r > TavernDayNight.room_light(8, 0.0).b, "level 8 is warm")
+
+
+## Mean difference of two small pictures, 0..1.
+func _apart(a: Image, b: Image) -> float:
+	var one: PackedByteArray = a.get_data()
+	var two: PackedByteArray = b.get_data()
+	var sum: int = 0
+	for i: int in one.size():
+		sum += absi(one[i] - two[i])
+	return sum / (255.0 * one.size())
+
+
+func test_a_sheet_comes_off_the_table_somebody_sits_at() -> void:
+	await start_main()
+	var standing: TavernDecor = level().find_child("DecorStanding", true, false) as TavernDecor
+	var sheets: Array[Sprite2D] = standing.get_pieces().filter(func(piece: Sprite2D) -> bool: return piece.get_meta(&"id") == TavernDecor.SHEET)
+	check_eq(sheets.filter(func(piece: Sprite2D) -> bool: return piece.visible).size(), 3, "three tables are covered on the first day")
+	standing.use_places([Vector2(248, 397)] as Array[Vector2])
+	check_eq(sheets.filter(func(piece: Sprite2D) -> bool: return piece.visible).size(), 2, "one is wanted")
+	GameState.hearth_level = 2
+	EventBus.hearth_level_changed.emit(2)
+	check(not sheets.any(func(piece: Sprite2D) -> bool: return piece.visible), "none from level 2 on")
+
+
 func test_the_staff_works_and_orders_come_first() -> void:
 	await _late_hall(false)
 	for guest: Customer in _guests():

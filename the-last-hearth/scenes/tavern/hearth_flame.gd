@@ -9,10 +9,10 @@ const FLARE_TIME: float = 0.6
 const FLARE_SCALE: float = 1.6
 
 ## Per level (index 0 = level 1). Placeholder look, tuned by eye.
-@export var flame_scales: PackedFloat32Array = [0.55, 0.7, 0.85, 1.0, 1.2]
-@export var flame_brightness: PackedFloat32Array = [0.75, 0.9, 1.0, 1.15, 1.3]
-@export var light_energies: PackedFloat32Array = [0.3, 0.42, 0.54, 0.66, 0.8]
-@export var light_scales: PackedFloat32Array = [1.2, 1.6, 2.0, 2.4, 2.9]
+@export var flame_scales: PackedFloat32Array = [0.5, 0.7, 0.85, 1.0, 1.1, 1.18, 1.26, 1.36]
+@export var flame_brightness: PackedFloat32Array = [0.75, 0.9, 1.0, 1.15, 1.25, 1.35, 1.45, 1.6]
+@export var light_energies: PackedFloat32Array = [0.3, 0.42, 0.54, 0.66, 0.7, 0.74, 0.78, 0.84]
+@export var light_scales: PackedFloat32Array = [1.2, 1.6, 2.0, 2.4, 2.8, 3.1, 3.5, 4.0]
 
 var _time: float = 0.0
 var _flare: float = 0.0

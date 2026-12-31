@@ -38,7 +38,7 @@ LATER = re.compile(r"""^(
  scenes/ui/ending/ | scenes/ui/(cellar_panel|fire_postcard|fire_share_row)\. | scenes/main/\w*debug_tools\. | scenes/main/bot_watch\w*\. | scenes/debug/ | scripts/debug/economy_sim\. |
  scripts/world/ending\. | scripts/data/(antler|celebrant|breath)_data\. | resources/tilesets/(tls_)?(forest|ruins)\w*\. | resources/tilesets/tls_mine_f3\. | resources/shaders/ash_fog_trees | data/areas/(ash_forest|ashen_ruins)\. | data/staff/unused |
  assets/environments/(forest|ruins|cellar)/ | assets/environments/mine/rooms/env_mine_room_3_ | assets/environments/mine/solids/\w+_3\.png |
- assets/environments/mine/(env_coal_egg|env_foreman_furnace|env_boss_brazier) | assets/environments/tavern/env_cellar | assets/tilesets/tls_(forest|ruins|cellar|ash|mine_f3)\w* |
+ assets/environments/mine/(env_coal_egg|env_foreman_furnace|env_boss_brazier) | assets/environments/tavern/env_cellar | assets/environments/tavern/env_tavern_(hall_[678]|hall_front_[678]|strings)\.png | assets/tilesets/tls_(forest|ruins|cellar|ash|mine_f3)\w* |
  assets/characters/(ysolde|staff|innkeeper_sit)/ | assets/characters/customers/chr_(ash_hunter|hunter|dorrin|maeve|halden)_ | assets/(characters|enemies)/workers/\w+_worker_(%(people)s)_ |
  assets/enemies/(%(enemies)s)/ | assets/items/itm_(%(items)s)(_placeholder)?\.png | assets/items/held/held_(%(items)s)_\d\.png |
  assets/audio/(music|ambience)/story/ | data/audio/music/(music|ambience)_story\. |

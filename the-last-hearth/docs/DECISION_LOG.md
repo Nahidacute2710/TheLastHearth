@@ -625,3 +625,5 @@
 | 2026-12-31 | D7.4 | Trường save mới `bag` (tùy chọn, chỉ có khi kho đầy và túi còn đồ), giữ nguyên `save_version`; không nới giới hạn 30 ô của kho 🧪 | Sửa BUG-044 mà không đổi thiết kế kho; save cũ không cần chuyển đổi | Claude |
 | 2026-12-31 | D7.1 | Nhạc: bản B cho ba trùm khu và Hơi Thở pha 1, bản A cho Quán và Mỏ | Chủ dự án nghe và chọn | Thanh |
 | 2026-12-31 | D7.1 | Hơi Thở pha 1 sang pha 2: pha 1 tắt trong 0,6 s, lặng 0,2 s, pha 2 vào đủ lực từ phách đầu 🧪 | Hai pha khác tốc độ (88 và 104) và thường khác hợp âm; chồng nhau 1,6 s nghe lệch. Đo ở 12 chỗ cắt: chỗ cọ nửa cung giảm gần một nửa | Claude |
+| 2026-12-31 | D7.1 | Mỗi cấp lửa một tranh quán riêng, mỗi cấp một thay đổi lớn (bảng ở ART_BIBLE 10.17); tranh cấp 5 giữ tên file cũ `env_tavern_hall.png` 🧪 | Ở D7 các cấp chỉ khác nhau vài món đồ nhỏ, ảnh thu nhỏ không phân biệt được; không phải xóa hay đổi tên file cũ | Claude |
+| 2026-12-31 | D7.1 | Vải phủ bàn ở cấp 1 tự bỏ ra khi có người cần ngồi bàn đó 🧪 | Chỗ ngồi của người đã cứu không được đổi | Claude |

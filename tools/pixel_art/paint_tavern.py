@@ -7,7 +7,11 @@ kitchen, hearth, workshop; the dining floor in the middle; the stairs to the roo
 Pictures only: collision stays in tavern_main_hall.tscn, and nothing painted looks solid where Maren
 can walk. ART_BIBLE "Quán (D2)", ASSET-162.
 
-Run from the repo root:  python3 tools/pixel_art/paint_tavern.py
+D7.1: one picture for each level of the Hearth Flame, so that the inn of the first evening and the inn
+of the last cannot be mistaken for each other even as thumbnails. Every level has ONE large change
+(LOOKS); walls, corners and everything that has a body stay exactly where they are.
+
+Run from the repo root:  python3 tools/pixel_art/paint_tavern.py [level...]
 """
 import math
 import os
@@ -25,6 +29,56 @@ W, H = 768, 480
 WALL = 42        # foot of the north wall
 SIDE = 14        # thickness of the other walls
 SEED = 77
+LEVELS = 8
+# Level 5 keeps the file name of the one picture there was before.
+NAMES = {level: "env_tavern_hall%s" % ("" if level == 5 else "_%d" % level) for level in range(1, LEVELS + 1)}
+
+
+class Look:
+    """What the hall looks like at one level. The comment at each line of LOOKS is its large change."""
+
+    def __init__(self, **change):
+        self.floor = "dirty"            # dirty, swept, warm, honey
+        self.rug = "ragged"             # ragged, patched, red, gold
+        self.round_rug = "none"         # none, plain, grand
+        self.wall = "bare"              # bare, white, gold
+        self.inlay = "dull"             # dull, copper, gold
+        self.chandeliers = (0, 0)       # west, east: 0 cold stumps, 1 lit, 2 gilded
+        self.kegs = 1
+        self.stair_lit = False
+        self.great_carpet = False
+        self.south_rug = False
+        self.greenery = False
+        self.strings = False
+        self.dark = 0.0                 # steps taken from the corners
+        self.pools = 1.0                # share of the warm pools round the fires
+        self.__dict__.update(change)
+
+
+LOOKS = {
+    1: Look(dark=1.25, pools=0.45),                                                                # dark and cold
+    2: Look(floor="swept", rug="patched", chandeliers=(1, 0), kegs=2, stair_lit=True, dark=1.0, pools=0.75),  # the west half has light
+    3: Look(floor="warm", rug="red", round_rug="plain", inlay="copper", chandeliers=(1, 1), kegs=3, stair_lit=True, dark=0.4),  # the red rug, a clean floor
+    4: Look(floor="warm", rug="red", round_rug="plain", wall="white", south_rug=True, inlay="copper", chandeliers=(1, 1), kegs=3, stair_lit=True, dark=0.15, pools=1.05),  # white walls, a green carpet for the south tables
+    5: Look(floor="warm", rug="red", round_rug="plain", wall="white", south_rug=True, inlay="copper", chandeliers=(1, 1), kegs=3, stair_lit=True, greenery=True, pools=1.1),  # green overhead
+    6: Look(floor="warm", rug="red", round_rug="grand", wall="white", south_rug=True, inlay="copper", chandeliers=(1, 1), kegs=3, stair_lit=True, greenery=True, great_carpet=True, pools=1.15),  # the great blue carpet
+    7: Look(floor="honey", rug="red", round_rug="grand", wall="white", south_rug=True, inlay="copper", chandeliers=(1, 1), kegs=3, stair_lit=True, greenery=True, great_carpet=True, strings=True, pools=1.25),  # lanterns all over the hall
+    8: Look(floor="honey", rug="gold", round_rug="grand", wall="gold", south_rug=True, inlay="gold", chandeliers=(2, 2), kegs=3, stair_lit=True, greenery=True, great_carpet=True, strings=True, pools=1.5),  # gold
+}
+FLOORS = {"dirty": (8, 8, 7, 7, 6), "swept": (8, 7, 7, 6, 6), "warm": (7, 7, 6, 6, 5), "honey": (7, 6, 6, 5, 5)}
+# What burned or shone, gone out.
+DULL = {0: 10, 30: 12, 31: 10, 1: 12, 2: 6, 3: 7, 4: 6, 9: 12, 11: 13, 24: 13, 21: 8, 25: 7}
+
+
+def remap(c, box, table):
+    x0, y0, x1, y1 = box
+    a = c.array()
+    part = a[y0:y1, x0:x1]
+    out = part.copy()
+    for k, v in table.items():
+        out[part == k] = v
+    a[y0:y1, x0:x1] = out
+    c.put(a)
 
 
 # --- floors -----------------------------------------------------------------------------------------
@@ -90,8 +144,9 @@ def sill(c, points, ramp=(8, 6, 4)):
         c.box(x - 2, y - 2, 5, 5, (8, 5, 1))
 
 
-def rug(c, x, y, w, h, base=21, line=3, gold=1, seed=3):
-    """Woven rug: border, diamonds, fringe, the middle worn by feet."""
+def rug(c, x, y, w, h, base=21, line=3, gold=1, seed=3, holes=0.0):
+    """Woven rug: border, diamonds, fringe, the middle worn by feet. `holes`: share of it gone to moths."""
+    under = c.array().copy()
     c.shadow(x - 3, y + 2, w + 6, h + 4, -1.4)
     c.rect(x, y, w, h, base)
     c.d.rectangle([x, y, x + w - 1, y + h - 1], outline=18)
@@ -121,6 +176,54 @@ def rug(c, x, y, w, h, base=21, line=3, gold=1, seed=3):
     zone[y + 1:y + h - 1, x + 1:x + w - 1] = True
     worn = zone & (fbm(a.shape, 9, seed) > 0.55) & (bayer(a.shape) > 0.72)
     c.shade(worn, -1)
+    if holes > 0.0:
+        a = c.array()
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        edge = np.minimum(np.minimum(xx - x + 4, x + w + 3 - xx), np.minimum(yy - y, y + h - 1 - yy)).clip(0, 14) / 14.0
+        rag = fbm(a.shape, 15, seed + 40) + (1 - edge) * 0.17
+        area = np.zeros_like(a, dtype=bool)
+        area[y:y + h, x - 3:x + w + 3] = True
+        limit = float(np.quantile(rag[area], 1.0 - holes))
+        gone = area & (rag > limit)
+        a[gone] = under[gone]
+        rim = area & ~gone & (rag > limit - 0.022)
+        a[rim] = 8
+        c.put(a)
+
+
+def patches(c, places, inks=(22, 23, 20)):
+    """Mended with whatever cloth there was."""
+    for k, (x, y, w, h) in enumerate(places):
+        c.rect(x, y, w, h, inks[k % len(inks)])
+        for i in range(0, w, 3):
+            c.dot(x + i, y, 10)
+            c.dot(x + i, y + h - 1, 10)
+        for i in range(0, h, 3):
+            c.dot(x, y + i, 10)
+            c.dot(x + w - 1, y + i, 10)
+
+
+def great_carpet(c, cx, cy, rx, ry, gold):
+    """Level 6: a round-ended carpet in night blue round the flame in the floor, gold stars and rays."""
+    c.shadow(cx - rx - 4, cy - ry + 3, 2 * rx + 8, 2 * ry + 6, -1.6)
+    edge = 30 if gold else 1
+    for k, ink in ((0, 18), (1, edge), (4, 23), (6, 16), (15, edge), (17, 23), (44, 35), (46, 23)):
+        c.disc(cx, cy, rx - k, ink, ry - k * ry / rx)
+    for k in range(36):
+        t = math.tau * k / 36
+        x, y = cx + math.cos(t) * (rx - 11), cy + math.sin(t) * (ry - 11 * ry / rx)
+        c.poly([(x - 2, y), (x, y - 2), (x + 2, y), (x, y + 2)], edge if k % 2 else 28)
+    for k in range(16):
+        t = math.tau * (k + 0.5) / 16
+        a0, a1 = 62.0 / rx, 1 - 24.0 / rx
+        ink = edge if k % 2 else 35
+        p = [(cx + math.cos(t + d) * rx * r, cy + math.sin(t + d) * ry * r) for r, d in ((a0, 0), ((a0 + a1) / 2, 0.055), (a1, 0), ((a0 + a1) / 2, -0.055))]
+        c.poly(p, ink)
+        c.dot(int(cx + math.cos(t) * rx * (a0 + a1) / 2), int(cy + math.sin(t) * ry * (a0 + a1) / 2), 29)
+    a = c.array()
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    inside = ((xx - cx) / (rx - 1.0)) ** 2 + ((yy - cy) / (ry - 1.0)) ** 2 < 1
+    c.shade(inside & (fbm(a.shape, 11, 61) > 0.6) & (bayer(a.shape) > 0.7), -1)
 
 
 def round_rug(c, cx, cy, rx, ry):
@@ -155,28 +258,33 @@ def flame_inlay(c, cx, cy):
 
 # --- north wall -------------------------------------------------------------------------------------
 
-def north_wall(c):
-    """Plaster between posts over a panelled foot."""
+def north_wall(c, state="bare"):
+    """Plaster between posts over a panelled foot. Level 4: whitewashed; level 8: gilded mouldings."""
     a = c.array()
-    face = ramp_pick(fbm((WALL, W), 20, SEED) * 0.7 + 0.1, (7, 6, 6, 5, 5), 0.6)
+    white = state != "bare"
+    ramp = (12, 10, 10, 9, 9) if white else (8, 7, 7, 6, 6) if state == "damp" else (7, 6, 6, 5, 5)
+    face = ramp_pick(fbm((WALL, W), 20, SEED) * 0.7 + 0.1, ramp, 0.6)
     a[0:WALL] = face
     c.put(a)
     # Plaster, darker toward the ceiling.
     for k in range(60):
         x = c.rng.randrange(W)
-        c.line(x, c.rng.randrange(8, 20), x + c.rng.randrange(-6, 7), c.rng.randrange(20, 27), 6)
+        c.line(x, c.rng.randrange(8, 20), x + c.rng.randrange(-6, 7), c.rng.randrange(20, 27), 10 if white else 6)
     c.plank_wall(0, 27, W, WALL - 28, (8, 7, 6), 8)
-    c.rect(0, 26, W, 2, 5)
+    c.rect(0, 26, W, 2, 30 if state == "gold" else 5)
     c.rect(0, 28, W, 1, 18)
     c.rect(0, WALL - 3, W, 3, 7)
     c.rect(0, WALL - 3, W, 1, 5)
     c.rect(0, 0, W, 4, 8)
-    c.rect(0, 4, W, 1, 5)
+    c.rect(0, 4, W, 1, 30 if state == "gold" else 5)
     c.rect(0, 5, W, 2, 18)
     for x in (92, 206, 356, 446, 566, 756):
         c.beam(x, 0, 8, WALL, (8, 6, 5))
         c.line(x - 9, 5, x, 14, 6, 2)
         c.line(x + 17, 5, x + 8, 14, 6, 2)
+        if state == "gold":
+            c.rect(x, 12, 8, 2, 30)
+            c.rect(x, 22, 8, 2, 1)
     field = np.zeros((H, W))
     field[5:14, :] = -0.7
     c.shade_field(field)
@@ -309,9 +417,15 @@ def front_door(c):
 
 # --- corners ----------------------------------------------------------------------------------------
 
-def bar_corner(c):
+def bar_corner(c, kegs=3):
     """Kegs in a rack behind the counter, bottles, a slate with today's dish."""
     for k in range(3):
+        if k >= kegs:       # an empty cradle
+            x = 108 + k * 24
+            c.rect(x - 8, 61, 16, 2, BLACK)
+            c.rect(x - 8, 60, 3, 6, 8)
+            c.rect(x + 5, 60, 3, 6, 8)
+            continue
         x = 108 + k * 24
         c.disc(x, 58, 10, BLACK)
         c.disc(x, 58, 9, 6)
@@ -327,9 +441,12 @@ def bar_corner(c):
         c.rect(191, 51 + k * 4, wide, 1, 9)
 
 
-def name_corner(c):
+def name_corner(c, worn=False):
     """In front of the Name Wall: a runner, candles that burn for people, small things left for them."""
-    rug(c, 372, 46, 68, 56, 17, 23, 34, 11)
+    if worn:
+        rug(c, 372, 46, 68, 56, 15, 33, 13, 11, 0.1)
+    else:
+        rug(c, 372, 46, 68, 56, 17, 23, 34, 11)
     for x, tall in ((368, 7), (375, 4), (438, 6), (445, 8), (381, 3), (432, 3)):
         things._candle(c, x, 53 + (x * 7) % 4, tall)
     for x, ink in ((386, 29), (391, 30), (421, 25), (426, 29)):
@@ -358,8 +475,23 @@ def kitchen_corner(c):
     c.shade(dust & (fbm(a.shape, 6, 5) > 0.5) & (bayer(a.shape) > 0.5), 1)
 
 
-def hearth_corner(c):
-    round_rug(c, 632, 146, 58, 25)
+def grand_round_rug(c, cx, cy, rx, ry):
+    """Level 6: the rug before the fire, twice as rich."""
+    c.shadow(cx - rx - 3, cy - ry + 2, 2 * rx + 6, 2 * ry + 4, -1.4)
+    for k, ink in ((0, 18), (1, 1), (3, 21), (9, 7), (11, 21), (19, 1), (21, 17), (33, 21), (42, 1), (46, 21)):
+        if rx - k > 3 and ry - k * ry / rx > 2:
+            c.disc(cx, cy, rx - k, ink, ry - k * ry / rx)
+    for k in range(28):
+        t = math.tau * k / 28
+        c.dot(int(cx + math.cos(t) * (rx - 6)), int(cy + math.sin(t) * (ry - 3.4)), 30)
+        c.dot(int(cx + math.cos(t) * (rx - 15)), int(cy + math.sin(t) * (ry - 7.5)), 2)
+
+
+def hearth_corner(c, state="plain"):
+    if state == "grand":
+        grand_round_rug(c, 632, 146, 74, 32)
+    elif state == "plain":
+        round_rug(c, 632, 146, 58, 25)
     c.heap(560, 92, 26, 16, (8, 6, 4), 5)            # split logs
     for k in range(5):
         lx, ly = 562 + (k * 9) % 20, 98 + (k * 5) % 9
@@ -418,7 +550,7 @@ def west_corner(c):
 
 # --- light ------------------------------------------------------------------------------------------
 
-def light_and_shade(c):
+def light_and_shade(c, look):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     field = np.zeros((H, W), dtype=np.float32)
     # Under the wall, along the sides, in the corners.
@@ -430,13 +562,105 @@ def light_and_shade(c):
     for y0 in (196, 268, 396):
         field -= np.clip(1 - np.abs(yy - y0) / 7, 0, 1) * 0.75
     # Warm pools: hearth, stove, the two chandeliers, the forge, the door lamp.
-    for x, y, r, gain in ((608, 118, 118, 1.5), (520, 112, 52, 0.5), (306, 222, 92, 1.0), (486, 250, 92, 1.0), (592, 402, 60, 0.9), (406, 70, 56, 0.8), (160, 96, 80, 0.6)):
+    west, east = (min(lit, 1) * (1.4 if lit > 1 else 1.0) for lit in look.chandeliers)
+    big = look.pools
+    for x, y, r, gain in ((608, 118, 118 * min(big, 1.25), 1.5 * min(big, 1.0)), (520, 112, 52, 0.5), (306, 222, 92 * max(big, 1), west), (486, 250, 92 * max(big, 1), east), (592, 402, 60, 0.9 * min(big, 1)), (406, 70, 56, 0.8 * min(big, 1)), (160, 96, 80, 0.6 * min(big, 1))):
         d = np.sqrt((xx - x) ** 2 + ((yy - y) * 1.35) ** 2) / r
         field += np.clip(1 - d, 0, 1) * gain * (yy >= WALL)
+    if look.dark > 0:       # the corners the fire does not reach
+        far = np.sqrt(((xx - 430) / 400.0) ** 2 + ((yy - 230) / 250.0) ** 2)
+        field -= np.clip(far - 0.45, 0, 1) * 2.2 * look.dark
+        field[:WALL] -= 0.5 * look.dark
+    if look.great_carpet:   # cloth keeps its colour under the lamps
+        woven = (((xx - 384) / 170.0) ** 2 + ((yy - 226) / 64.0) ** 2 < 1) & (((xx - 384) / 46.0) ** 2 + ((yy - 226) / 34.0) ** 2 > 1)
+        woven |= ((xx - 632) / 76.0) ** 2 + ((yy - 146) / 34.0) ** 2 < 1
+        woven |= (np.abs(xx - 307) < 142) & (np.abs(yy - 328) < 39)
+        woven |= (np.abs(xx - 186) < 117) & (np.abs(yy - 419) < 36)
+        field = np.where(woven & (field > 0), field * 0.12, field)
+    if look.strings:        # a hundred small lights: an even shine
+        field += 0.35 * (yy >= WALL) * ~woven
     c.shade_field(field)
 
 
 # --- front ------------------------------------------------------------------------------------------
+
+def garland(c, x0, x1, y, sag, seed):
+    """Level 5: ivy and small flowers along a rope under a ceiling beam."""
+    rng = np.random.default_rng(seed)
+    n = x1 - x0
+    for k in range(n):
+        t = (k / (n / max(1, round(n / 96)))) % 1.0
+        cy = int(y + sag * 4 * t * (1 - t))
+        c.dot(x0 + k, cy, 8)
+        if k % 3 == 0:
+            for _ in range(8):
+                dx, dy = int(rng.integers(-4, 5)), int(rng.integers(-4, 9))
+                c.dot(x0 + k + dx, cy + dy, (22, 26, 26, 27)[int(rng.integers(0, 4))])
+                c.dot(x0 + k + dx + 1, cy + dy, 22)
+                c.dot(x0 + k + dx + 1, cy + dy + 1, 22)
+        if k % 24 == 0:         # a longer shoot hangs down
+            for d in range(int(rng.integers(8, 15))):
+                c.dot(x0 + k + (d // 3) % 2, cy + d, 22)
+                if d % 2:
+                    c.dot(x0 + k + (1 if d % 4 == 1 else -1), cy + d, 26)
+        if k % 17 == 8:
+            ink = (25, 30, 9)[(k // 17) % 3]
+            c.rect(x0 + k - 1, cy + 1, 3, 3, ink)
+            c.dot(x0 + k, cy + 2, 2)
+
+
+def lamp_string(c, x0, y0, x1, y1, sag, step=20):
+    """Level 7: paper lanterns on a rope from beam to beam."""
+    n = max(abs(x1 - x0), 1)
+    for k in range(n + 1):
+        t = k / n
+        cx, cy = int(x0 + (x1 - x0) * t), int(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t))
+        c.dot(cx, cy, 8)
+        if k % step == step // 2:
+            ink = (30, 1, 2)[(k // step) % 3]
+            c.rect(cx - 1, cy + 1, 3, 1, 8)
+            c.rect(cx - 2, cy + 2, 5, 5, ink)
+            c.rect(cx - 1, cy + 3, 3, 3, 31 if ink == 30 else 0)
+            c.dot(cx, cy + 7, 3)
+
+
+def cold_chandelier(c, x, y):
+    """Nobody has climbed up there for years: stumps, wax and a thread."""
+    c.chain(x, 0 if y < 60 else y - 34, y - 6)
+    c.ring(x, y, 19, BLACK, 5, 8)
+    c.ring(x, y, 18, 7, 3, 7)
+    c.ring(x, y, 18, 6, 1, 7)
+    c.line(x - 15, y, x + 15, y, 8, 2)
+    c.disc(x, y, 3, BLACK, 2)
+    for t in (0, 2, 3, 5):
+        a = math.tau * t / 6 + 0.3
+        cx, cy = int(x + math.cos(a) * 17), int(y + math.sin(a) * 7)
+        c.rect(cx - 1, cy - 2 - t % 2, 3, 2 + t % 2, 12)
+        c.dot(cx, cy - 3 - t % 2, 18)
+    c.line(x + 6, y + 6, x + 4, y + 15, 13)
+    c.line(x - 18, y - 1, x - 3, y - 14, 13)
+
+
+def gilded_chandelier(c, x, y):
+    """Level 8: two rings of brass, eighteen candles."""
+    c.chain(x, y - 40, y - 22)
+    for ry_, r, n in ((y, 26, 11), (y - 12, 15, 7)):
+        c.ring(x, ry_, r + 1, BLACK, 5, r // 3 + 2)
+        c.ring(x, ry_, r, 5, 3, r // 3 + 1)
+        c.ring(x, ry_, r, 30, 1, r // 3 + 1)
+        for t in range(n):
+            a = math.tau * t / n + 0.2
+            cx, cy = int(x + math.cos(a) * (r - 1)), int(ry_ + math.sin(a) * (r // 3))
+            c.rect(cx - 1, cy - 5, 3, 5, 9)
+            c.rect(cx, cy - 9, 1, 4, 30)
+            c.dot(cx, cy - 7, 31)
+            c.dot(cx, cy - 8, 0)
+    for dx in (-12, 0, 12):
+        c.line(x + dx, y - 9, x + dx * 2, y - 1, 1)
+        c.poly([(x + dx - 2, y + 8), (x + dx + 2, y + 8), (x + dx, y + 13)], 30)
+    c.disc(x, y + 1, 3, BLACK, 2)
+    c.disc(x, y + 1, 2, 30, 1)
+
 
 def chandelier(c, x, y):
     """A cartwheel with candles, seen a little from below."""
@@ -455,46 +679,124 @@ def chandelier(c, x, y):
         c.dot(cx, cy - 7, 31)
 
 
-def front():
+def front(look):
     c = Canvas(W, H, CLEAR, "front")
-    chandelier(c, 306, 176)
-    chandelier(c, 486, 200)
+    if look.greenery:
+        for x0, x1, y, seed in ((62, 372, 152, 1), (396, 572, 158, 2), (572, 752, 190, 4), (16, 536, 372, 3)):
+            garland(c, x0, x1, y, 9, seed)
+    for (x, y), lit in zip(((306, 176), (486, 200)), look.chandeliers):
+        (cold_chandelier, chandelier, gilded_chandelier)[lit](c, x, y)
     # The lintel over the door and the beam along the near wall.
     c.beam(412, H - 7, 72, 7, (8, 7, 6))
     return c
 
 
-def main():
+def strings():
+    """The lantern strings of levels 7 and 8, a picture of their own: the game shows it unshaded."""
+    c = Canvas(W, H, CLEAR, "strings")
+    for x0, y0, x1, y1, sag in ((16, 262, 306, 170, 16), (306, 170, 486, 194, 12), (486, 194, 754, 216, 16), (16, 330, 384, 262, 16),
+            (384, 262, 754, 330, 16), (190, 100, 306, 170, 8), (486, 194, 574, 160, 7), (60, 440, 412, 424, 12)):
+        lamp_string(c, x0, y0, x1, y1, sag)
+    return c
+
+
+def ivy(c):
+    """Level 5: it has found its way in and nobody minds: up the posts, along the side walls."""
+    rng = np.random.default_rng(12)
+    for x, y0, y1 in ((92, 8, 42), (206, 8, 42), (356, 8, 42), (756, 8, 60), (9, 236, 330), (9, 60, 116), (W - 8, 196, 306), (W - 8, 60, 100)):
+        for y in range(y0, y1):
+            for _ in range(2):
+                dx = int(rng.integers(-2, 9))
+                c.dot(x + dx, y, (22, 22, 26, 26, 27)[int(rng.integers(0, 5))])
+                c.dot(x + dx + 1, y, 22)
+            if y % 13 == 4:
+                c.rect(x + int(rng.integers(0, 6)), y, 2, 2, (9, 30)[y % 2])
+
+
+def broken_boards(c):
+    """Level 1: gaps in the floor somebody laid a plank over, and years of ash trodden in."""
+    a = c.array()
+    yy, xx = np.mgrid[0:H, 0:W]
+    ash = (fbm(a.shape, 34, 91) > 0.55) & (bayer(a.shape) > 0.72) & (yy > WALL)
+    a[ash & np.isin(a, (6, 7))] = 33
+    a[ash & (a == 8)] = 15
+    c.put(a)
+    for x, y, w in ((128, 262, 40), (470, 330, 46), (330, 430, 34), (610, 296, 38), (246, 196, 30)):
+        c.rect(x, y, w, 9, BLACK)
+        c.rect(x, y, w, 1, 17)
+        c.rect(x + 4, y + 2, w - 8, 5, 18)
+        for k in range(2):          # splinters
+            c.poly([(x + (0 if k == 0 else w), y + 2), (x + (6 if k == 0 else w - 6), y + 4), (x + (0 if k == 0 else w), y + 6)], 7)
+        c.box(x + w // 3, y - 5, 8, 19, (8, 7, 6))
+        c.dot(x + w // 3 + 3, y - 3, 13)
+        c.dot(x + w // 3 + 3, y + 11, 13)
+
+
+def hall(level):
+    look = LOOKS[level]
     c = Canvas(W, H, 7, "tavern")
     a = c.array()
-    boards(a, (0, WALL, W, H), (7, 7, 6, 6, 5), 11, 88, SEED)
+    boards(a, (0, WALL, W, H), FLOORS[look.floor], 11, 88, SEED, light=6 if look.floor in ("dirty", "swept") else 4 if look.floor == "honey" else 5)
     boards(a, (SIDE, WALL, 212, 150), (8, 7, 7, 6), 10, 60, 5, True, 6)     # behind and before the bar
     flags(a, (450, WALL, 572, 150), (33, 13, 13, 13, 12), 20, 14, 6, 11, 33)  # kitchen
     flags(a, (572, WALL, W - SIDE, 186), (33, 33, 13, 13), 28, 18, 14, 12, 15)  # hearth
     flags(a, (536, 338, W - SIDE, H - SIDE), (16, 15, 15, 33), 26, 17, 23, 13, 18)  # workshop
     c.put(a)
+    if look.floor == "dirty":
+        broken_boards(c)
     sill(c, [(SIDE, 150), (212, 150), (212, WALL)])
     sill(c, [(450, WALL), (450, 150), (572, 150)])
     sill(c, [(572, 150), (572, 186), (W - SIDE, 186)])
     sill(c, [(W - SIDE, 338), (536, 338), (536, H - SIDE)])
+    if look.great_carpet:
+        great_carpet(c, 384, 226, 168, 62, look.inlay == "gold")
     flame_inlay(c, 384, 226)
-    rug(c, 168, 290, 278, 76)
-    north_wall(c)
+    if look.inlay == "dull":
+        remap(c, (336, 190, 432, 262), {1: 5, 2: 6, 3: 7, 30: 6, 32: 33, 33: 15, 13: 33, 11: 13})
+    elif look.inlay == "gold":
+        remap(c, (336, 190, 432, 262), {3: 2, 2: 1, 1: 30, 30: 0, 6: 16, 7: 17, 13: 1, 33: 30, 32: 5, 11: 0})
+    if look.rug == "ragged":
+        rug(c, 168, 290, 278, 76, 7, 20, 12, holes=0.3)
+    elif look.rug == "patched":
+        rug(c, 168, 290, 278, 76, 7, 20, 12, holes=0.07)
+        patches(c, ((196, 340, 22, 14), (300, 298, 16, 12), (398, 344, 20, 13)))
+    elif look.rug == "red":
+        rug(c, 168, 290, 278, 76)
+    else:
+        rug(c, 168, 290, 278, 76, 21, 1, 30)
+        c.d.rectangle([169, 291, 444, 364], outline=30)
+    if look.south_rug:
+        rug(c, 72, 384, 228, 70, 22, 9, 30, 9)
+    north_wall(c, {1: "damp"}.get(level, look.wall))
     kitchen_wall(c)
     side_walls(c)
     front_door(c)
-    bar_corner(c)
-    name_corner(c)
+    bar_corner(c, look.kegs)
+    name_corner(c, level <= 1)
     kitchen_corner(c)
-    hearth_corner(c)
+    hearth_corner(c, look.round_rug)
     work_corner(c)
     west_corner(c)
     stairs(c)
-    light_and_shade(c)
+    if not look.stair_lit:
+        remap(c, (SIDE, 112, 62, 226), DULL)
+    light_and_shade(c, look)
     chimney(c)
-    c.rgba().convert("RGB").save(os.path.join(OUT, "env_tavern_hall.png"))
-    front().save(os.path.join(OUT, "env_tavern_hall_front.png"))
+    if look.greenery:
+        ivy(c)
+    if level == 1:
+        remap(c, (572, 0, 646, 50), DULL)
+    return c, front(look)
+
+
+def main(levels):
+    for level in levels:
+        picture, over = hall(level)
+        picture.rgba().convert("RGB").save(os.path.join(OUT, NAMES[level] + ".png"))
+        over.save(os.path.join(OUT, NAMES[level].replace("hall", "hall_front") + ".png"))
+        print("painted level", level)
+    strings().save(os.path.join(OUT, "env_tavern_strings.png"))
 
 
 if __name__ == "__main__":
-    main()
+    main([int(arg) for arg in sys.argv[1:]] or list(range(1, LEVELS + 1)))

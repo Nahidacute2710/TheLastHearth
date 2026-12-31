@@ -654,3 +654,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-31 | — | Mục 6.30: `HallWalker`, `GuestVisit`, `FolkPose`, `TableDish`, `StoveLife` (Lô D7) |
 | 2026-12-31 | — | Mục 6.31: `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`, bot bấm loạn, đo bộ nhớ (Lô D7) |
 | 2026-12-31 | — | Mục 6.31: `MusicTrack.version`, `MusicTrack.hush` (Lô D7.1) |
+| 2026-12-31 | — | `TavernHallArt.PICTURES`/`LAMPS`, `TavernDayNight.room_light()` theo cấp lửa; tranh cấp 6–8 bị cắt khỏi demo (Lô D7.1) |

@@ -350,6 +350,23 @@ Mục tiêu: **nhìn dáng là đoán được chiêu**, tắt vòng báo đỏ 
 8. Bước chân nhanh chậm theo tốc độ thật để không trượt.
 9. Bảng 36 màu và "Lửa ấm, Rỗng lạnh" giữ nguyên.
 
+### 10.17 Quán theo cấp lửa (Lô D7.1, 2026-12-31, 🧪 chờ duyệt)
+
+Mỗi cấp Ngọn Lửa Gốc có **một tranh quán riêng** (`tools/pixel_art/paint_tavern.py`, bảng `LOOKS`) và **một thay đổi lớn nhìn được ở ảnh thu nhỏ**. Vật có va chạm, chỗ ngồi và lối đi không bao giờ khác nhau giữa các cấp.
+
+| Cấp | Thay đổi lớn | Ánh sáng phòng |
+|---|---|---|
+| 1 | Tối và lạnh; đèn chùm tắt, thảm rách bạc màu, sàn thủng, kệ trống, bàn phủ vải | xanh lạnh |
+| 2 | Đèn chùm phía tây sáng, kệ đầy chai, thảm được vá | nửa tây ấm |
+| 3 | Thảm đỏ mới, sàn sạch, đèn chùm thứ hai, thảm trước lò | ấm vừa |
+| 4 | Tường quét vôi trắng, rèm, khăn bàn, thảm xanh lá ở góc nam | |
+| 5 | Dây leo và hoa trên trần, trên cột | (mức cao nhất của demo) |
+| 6 | Thảm lớn xanh đêm quanh ngọn lửa giữa sàn | |
+| 7 | Dây đèn lồng khắp sảnh, sàn đánh bóng | |
+| 8 | Mạ vàng: đèn chùm hai tầng, ngọn lửa sàn, viền thảm, gờ tường | vàng, sáng nhất |
+
+Cấp 1 vẫn phải đọc được người, quầy và đồ dùng: quầy, kệ vũ khí và cửa hầm có đèn yếu riêng (`TavernHallArt.LAMPS`).
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -372,3 +389,4 @@ Mục tiêu: **nhìn dáng là đoán được chiêu**, tắt vòng báo đỏ 
 | 2026-12-26 | — | Mục 10.14: Tầng Hầm và cảnh kết (Lô D4) |
 | 2026-12-27 | — | Mục 10.15: menu chính, logo, hình cửa hàng (Lô D6) |
 | 2026-12-31 | — | Mục 10.16: luật hoạt ảnh, mỗi chiêu một dáng lấy đà (Lô D7) |
+| 2026-12-31 | — | Mục 10.17: quán theo 8 cấp lửa (Lô D7.1) |

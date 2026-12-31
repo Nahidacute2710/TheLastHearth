@@ -20,6 +20,8 @@ const HABIT_EVERY: Vector2 = Vector2(5.0, 12.0)
 const HABIT_FOR: float = 3.4
 
 var seated: bool = false
+## Where they are or are walking to.
+var place: Vector2 = Vector2.ZERO
 
 var _near: bool = false
 ## The name lies over chairs and over Maren.
@@ -39,6 +41,7 @@ static func make(who: StringName, title: StringName, frames: SpriteFrames, at: V
 	figure.name_key = title
 	figure.name = String(who).to_pascal_case()
 	figure.position = at
+	figure.place = at
 	var body: Sprite2D = Sprite2D.new()
 	body.name = "Sprite"
 	body.texture = PLAIN
@@ -92,6 +95,7 @@ func get_advice() -> Interactable:
 
 ## Walks to `goal` (global), then sits or stands there.
 func go(goal: Vector2, faces_left: bool, sits: bool) -> void:
+	place = goal
 	_ends_left = faces_left
 	_ends_seated = sits
 	_leaves = false
