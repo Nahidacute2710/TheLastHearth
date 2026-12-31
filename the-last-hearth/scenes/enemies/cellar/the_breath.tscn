@@ -36,7 +36,7 @@ script = ExtResource("7_marker")
 [node name="Sprite" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 texture = ExtResource("3_sprite")
-offset = Vector2(0, -48)
+offset = Vector2(0, -32)
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 unique_name_in_owner = true

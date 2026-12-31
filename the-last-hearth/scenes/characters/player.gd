@@ -363,7 +363,7 @@ func use_skill(slot: int) -> bool:
 	if state != State.NORMAL or _skills.is_busy() or not _attack.can_guard():
 		return false
 	var direction: Vector2 = get_aim_position() - _attack.global_position
-	if _is_move_skill(slot):
+	if is_move_skill(slot):
 		var walking: Vector2 = Input.get_vector(&"movement_left", &"movement_right", &"movement_up", &"movement_down")
 		if walking != Vector2.ZERO:
 			direction = walking
@@ -376,7 +376,17 @@ func use_skill(slot: int) -> bool:
 	return true
 
 
-func _is_move_skill(slot: int) -> bool:
+## D7, for the art: rolling away (State.DODGE is also used to hold her for a skill).
+func is_rolling() -> bool:
+	return state == State.DODGE and _dodging
+
+
+## D7, for the art: in the air (Coal Leap).
+func is_lifted() -> bool:
+	return _sprite.position.y < 0.0
+
+
+func is_move_skill(slot: int) -> bool:
 	var skill: SkillData = GameState.skills.get_equipped(slot)
 	return skill != null and skill.kind == SkillData.Kind.MOVE
 
@@ -712,7 +722,7 @@ func _on_blessing_taken(id: StringName) -> void:
 
 ## Ash Underfoot: a movement skill leaves slowing ash where it starts and where it ends.
 func _on_skill_used(slot: int, _cooldown: float) -> void:
-	if not _is_move_skill(slot) or not GameState.blessings.leaves_ash_trail():
+	if not is_move_skill(slot) or not GameState.blessings.leaves_ash_trail():
 		return
 	_drop_ash()
 	get_tree().create_timer(0.3, false).timeout.connect(_drop_ash)

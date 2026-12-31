@@ -8,6 +8,8 @@ extends Node2D
 var attack: PlayerAttack = null
 var weapon: WeaponData = null
 var cooldown_left: float = 0.0
+## D7: throws that take no time of their own so far (the art plays one move for each).
+var throws: int = 0
 
 
 func _physics_process(delta: float) -> void:
@@ -84,6 +86,22 @@ func cancel() -> void:
 ## 0..1 of the cooldown still to wait (HUD).
 func get_cooldown_ratio() -> float:
 	return clampf(cooldown_left / maxf(weapon.special_cooldown if weapon != null else 1.0, 0.01), 0.0, 1.0)
+
+
+## D7: what Maren's body does while the special runs: a move of the art ("special", "charge2",
+## "spinning", "f3"), &"" = nothing of its own.
+func art_move() -> StringName:
+	return &""
+
+
+## D7: 0..1 along that move's 7 frames (2 wind-up, 2 strike, 3 recovery); < 0 = it plays by itself.
+func art_progress() -> float:
+	return -1.0
+
+
+## D7: the weapon is out there, not in her hand.
+func is_weapon_away() -> bool:
+	return false
 
 
 func _tick(_delta: float) -> void:

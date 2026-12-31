@@ -13,6 +13,7 @@ Frame rate and loop per action come from DEFAULTS (ART_BIBLE section 10.6), --fp
 rate. Output: "<prefix>_frames.tres" next to the sheets. Only the Python standard library.
 """
 import argparse
+import json
 import os
 import re
 import struct
@@ -49,6 +50,30 @@ DEFAULTS = {
     "read": (6, True),
     "plant": (5, True),
     "rite": (6, True),
+    # D7: the breath after a blow, the ash broken open, the fire coming back (acting.py).
+    "recover": (5, False),
+    "cracked": (6, True),
+    "relit": (7, False),
+    "reel": (12, False),
+    "breathe": (5, True),
+    "stride": (10, True),
+    # D7: Maren's held moves (MarenArt); her blows are frame by phase, never by time.
+    "guard": (5, True),
+    # D7: the people of the inn (draw_folk.py).
+    "chat": (4, True),
+    "talk": (4, True),
+    "habit": (3, True),
+    "taste": (4, True),
+    "chop": (7, True),
+    "wipe": (7, True),
+    "serve": (8, False),
+    "stack": (4, True),
+    "stretch": (3, True),
+    "guardwalk": (10, True),
+    "charge1": (10, True),
+    "charge2": (13, True),
+    "charge3": (18, True),
+    "spinning": (20, True),
 }
 DIRECTIONS = {1: [""], 3: ["_down", "_up", "_side"]}
 
@@ -72,13 +97,13 @@ def res_path(path):
     return "res://" + os.path.relpath(os.path.abspath(path), folder).replace(os.sep, "/")
 
 
-def build(folder, prefix, frame_w, frame_h, fps_overrides):
+def build(folder, prefix, frame_w, frame_h, fps_overrides, packed=()):
     sheets = []
     for name in sorted(os.listdir(folder)):
         if not (name.startswith(prefix + "_") and name.endswith(".png")) or name.endswith("_placeholder.png"):
             continue
         action = name[len(prefix) + 1:-4]
-        if action == "frames":
+        if action in ("frames", "acting") or action.startswith("v2_"):    # v2_...: another figure's sheets
             continue
         sheets.append((action, os.path.join(folder, name)))
     if not sheets:
@@ -103,6 +128,15 @@ def build(folder, prefix, frame_w, frame_h, fps_overrides):
                 subs.append((ext_id, column * frame_w, row * frame_h))
                 frames.append(len(subs))
             anims.append((action + suffix, frames, fps, loop))
+    if packed:
+        ext.append(res_path(os.path.join(folder, prefix + "_acting.png")))
+    for name, column, row, count in packed:
+        frames = []
+        for i in range(count):
+            subs.append((len(ext), (column + i) * frame_w, row * frame_h))
+            frames.append(len(subs))
+        fps, loop = DEFAULTS.get(re.split(r"_", name)[0], (10, False))
+        anims.append((name, frames, fps, loop))
     lines = [f'[gd_resource type="SpriteFrames" load_steps={len(ext) + len(subs) + 1} format=3]', ""]
     for i, path in enumerate(ext, 1):
         lines.append(f'[ext_resource type="Texture2D" path="{path}" id="{i}_sheet"]')
@@ -125,11 +159,12 @@ def main(argv):
     parser.add_argument("--prefix", required=True, help="e.g. chr_innkeeper, enm_hollow_miner")
     parser.add_argument("--frame", required=True, help="frame size WxH, e.g. 32x32")
     parser.add_argument("--fps", action="append", default=[], help="action=N, repeatable")
+    parser.add_argument("--packed", default="[]", help="JSON [[animation, column, row, frames], ...] inside <prefix>_acting.png")
     parser.add_argument("--out", help="output .tres (default <folder>/<prefix>_frames.tres)")
     args = parser.parse_args(argv)
     frame_w, frame_h = (int(v) for v in args.frame.lower().split("x"))
     overrides = {k: float(v) for k, v in (item.split("=") for item in args.fps)}
-    text, names = build(args.folder, args.prefix, frame_w, frame_h, overrides)
+    text, names = build(args.folder, args.prefix, frame_w, frame_h, overrides, json.loads(args.packed))
     out = args.out or os.path.join(args.folder, f"{args.prefix}_frames.tres")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)

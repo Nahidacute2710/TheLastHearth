@@ -209,6 +209,10 @@ class PxlFile:
         self.cols = cols
         self.cells = []  # (name, Canvas)
         self.fps = []  # "action=N" overrides for kind=sheet (line "@fps death=20 ...")
+        # D7: "<action>_<dir>" -> x, y, angle, flags per frame: where the held weapon goes (HeldWeapon).
+        self.holds = {}
+        # D7: move id of the game -> gesture that pictures it (acting.py, SpriteAnimator).
+        self.moves = {}
 
     def add(self, name, canvas):
         if (canvas.w, canvas.h) != self.size:
@@ -225,6 +229,10 @@ class PxlFile:
             lines.append(f"@cols {self.cols}")
         if self.fps:
             lines.append("@fps " + " ".join(self.fps))
+        if self.moves:
+            lines.append("@moves " + " ".join(f"{move}={gesture}" for move, gesture in self.moves.items()))
+        for name, values in self.holds.items():
+            lines.append(f"@hold:{name} " + " ".join(str(v) for v in values))
         for name, canvas in self.cells:
             lines.append(f"== {name}")
             lines += canvas.rows()
@@ -255,6 +263,8 @@ class PxlFile:
         w, h = (int(v) for v in meta["size"].split("x"))
         out = PxlFile(meta["asset"], meta["kind"], meta["out"], (w, h), int(meta.get("cols", 0)))
         out.fps = [item for item in meta.get("fps", "").split() if "=" in item]
+        out.holds = {key[5:]: [int(v) for v in value.split()] for key, value in meta.items() if key.startswith("hold:")}
+        out.moves = dict(item.split("=") for item in meta.get("moves", "").split())
         for n, c in cells:
             out.add(n, c)
         return out

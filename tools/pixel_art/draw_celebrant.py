@@ -262,7 +262,7 @@ VESTMENT = {pal.ASH_LIGHT: pal.DANGER, pal.ASH: pal.WINE, pal.SLATE: pal.WARM_SH
 def keeper(d, *, bob=0, sway=0, step=0, pose="guard", flash=False, dim=False):
     """One of the Order: the townsfolk's bell of cloth, in the Order's wine, a gilt flame on the hood
     and a rite-spear."""
-    c = common.townsfolk(d, bob=bob, sway=sway, step=step, pose="hold")
+    c = common.townsfolk(d, bob=bob, sway=sway, step=step, pose="bare" if pose == "bare" else "hold")
     c.recolor({pal.SHADOW: None, pal.NIGHT: None, pal.ASH_BLACK: pal.ASH_BLACK})
     c.recolor(VESTMENT)
     top, hx = 17 + bob, 24 + sway + (4 if d == "side" else 0)
@@ -277,7 +277,7 @@ def keeper(d, *, bob=0, sway=0, step=0, pose="guard", flash=False, dim=False):
             spear(c, 4, top + 13, 32, top + 13)
         else:
             spear(c, 34, top - 6 if d == "down" else top + 26, 34, top + 12 if d == "down" else top + 6)
-    else:
+    elif pose != "bare":
         if d == "side":
             spear(c, 16, top + 13, 41, top + 13)
             c.line(22, top + 10, 40, top + 10, GLOW)

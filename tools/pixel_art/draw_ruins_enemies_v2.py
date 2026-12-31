@@ -108,7 +108,7 @@ def townsfolk(d, *, bob=0, sway=0, step=0, pose="hold", flash=False, dim=False):
             c.rect(ax + lean, top - 5, 3, 4, BODY)
             for k in (-1, 1, 3):
                 c.set(ax + lean + k, top - 6, BODY)
-    else:                                      # swing down
+    elif pose != "bare":                       # swing down
         if d == "side":
             c.poly([(hx + 2, top + 9), (hx + 13, top + 13), (hx + 12, top + 17), (hx + 1, top + 14)], CLOTH)
             c.rect(hx + 12, top + 14, 4, 3, BODY)
@@ -223,7 +223,7 @@ def guard(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=False
             spear(c, cx - 2, top + 17, cx + 17, top + 17)
             c.rect(cx + 2, top + 15, 5, 4, BODY)
             c.line(cx - 8, top + 15, cx + 14, top + 15, GLOW)
-        else:
+        elif pose != "bare":
             spear(c, cx - 7, FOOT - 3, cx - 7, top - 2)
             c.rect(cx - 9, top + 18, 4, 4, BODY)
         if low:
@@ -238,7 +238,7 @@ def guard(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=False
             spear(c, cx + 9, top + 14, cx + 9, top + 32)
             c.rect(cx + 7, top + 17, 4, 4, BODY)
             c.line(cx + 12, top + 12, cx + 12, top + 32, GLOW)
-        else:
+        elif pose != "bare":
             spear(c, cx + 11, FOOT - 2, cx + 11, top - 1)
             c.rect(cx + 9, top + 18, 4, 4, BODY)
         if low:
@@ -248,9 +248,10 @@ def guard(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=False
     else:
         if pose == "thrust":
             spear(c, cx + 9, top + 14, cx + 9, top - 4)
-        else:
+        elif pose != "bare":
             spear(c, cx + 11, FOOT - 2, cx + 11, top - 1 + (6 if pose == "back" else 0))
-        c.rect(cx + 8, top + 15, 4, 5, BODY)
+        if pose != "bare":
+            c.rect(cx + 8, top + 15, 4, 5, BODY)
     return base.finish(c, 48, 11, flash, dim, foot=FOOT)
 
 
@@ -371,7 +372,7 @@ def scribe(d, *, bob=0, sway=0, step=0, pose="read", flash=False, dim=False, spa
         c.line(cx + 7, by + 2, cx + 11, by + 1, pal.SLATE)
         c.line(cx + 7, by + 4, cx + 11, by + 3, pal.SLATE)
         c.rect(cx + 4, by + 6, 3, 2, BODY)
-    if d != "up":
+    if d != "up" and pose != "bare":
         qx = cx + 9
         qy = by - 2
         if pose == "write":
@@ -460,7 +461,7 @@ def statue(d, *, pose="cover", lean=0, flash=False, live=False):
                 c.line(hx + s * 12, top + 5, hx + s * 11, top - 4, STONE_D)
                 for k in range(3):
                     c.set(hx + s * (9 + k), top - 6 - (k == 1), STONE)
-        else:                                       # slam
+        elif pose != "bare":                        # slam
             for s in ((-1, 1) if d != "side" else (0, 1)):
                 ax = hx + s * 7 + (8 if d == "side" else 0)
                 c.line(hx + s * 4, top + 13, ax, top + 20, STONE_M)

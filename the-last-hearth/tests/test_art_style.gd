@@ -20,6 +20,7 @@ const V2_MINIBOSS_FRAME: Vector2i = Vector2i(64, 64)
 const V2_MINIBOSSES: PackedStringArray = ["enm_chain_overseer_v2", "enm_hollow_demolisher_v2"]
 ## C6: Ruins mini-bosses are 80 px, the final boss 96 px.
 const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
+	"chr_innkeeper_v2": Vector2i(64, 64),  # D7: room for her arms and what they swing
 	"enm_guard_captain_v2": Vector2i(80, 80),
 	"enm_name_scribe_v2": Vector2i(80, 80),
 	"enm_torchbearer_v2": Vector2i(80, 80),
@@ -44,6 +45,7 @@ const FRAME_SIZES: Dictionary[String, Vector2i] = {
 	"chr_": Vector2i(32, 32),
 	"enm_": Vector2i(32, 32),
 	"itm_": Vector2i(16, 16),
+	"held_": Vector2i(48, 48),
 	"ui_skill_": Vector2i(16, 16),
 	"vfx_": Vector2i(8, 8),
 	"env_": Vector2i(16, 16),
@@ -245,7 +247,7 @@ func test_maren_art_follows_state_and_combo_steps() -> void:
 	check_eq(sprite.self_modulate.a, 0.0, "placeholder Maren hidden")
 	check(str(anim.animation).begins_with("idle"), "stands idle: %s" % anim.animation)
 	tree.root.get_node("GameState").call("equip_weapon", load("res://data/items/rusty_pickaxe.tres"))
-	for frame_set: StringName in [&"idle", &"walk", &"pick1", &"pick2", &"pick3", &"dodge", &"hurt"]:
+	for frame_set: StringName in [&"idle", &"walk", &"pick_1", &"pick_2", &"pick_3", &"pick_f1", &"pick_f2", &"pick_f3", &"guard", &"hurt"]:
 		for dir: String in ["down", "up", "side"]:
 			check(anim.sprite_frames.has_animation(StringName("%s_%s" % [frame_set, dir])), "%s_%s" % [frame_set, dir])
 	var steps: Array[String] = []
@@ -261,8 +263,8 @@ func test_maren_art_follows_state_and_combo_steps() -> void:
 				break
 			await wait_physics(1)
 		await wait_physics(2)
-		steps.append(str(anim.animation).get_slice("_", 0))
-	check_eq(steps, ["pick1", "pick2", "pick3"], "one pickaxe animation per combo step")
+		steps.append(str(anim.animation).trim_suffix("_down"))
+	check_eq(steps, ["pick_1", "pick_2", "pick_3"], "one pickaxe animation per combo step")
 	await wait(0.8)
 	ArtStyle.set_use_new(false)
 	EventBus.art_style_changed.emit(false)
@@ -366,11 +368,11 @@ func test_v2_art_replaces_v1_and_feet_stay_on_the_hitbox() -> void:
 	check(anim != null, "Maren has art")
 	if anim == null:
 		return
-	check(anim.sprite_frames.resource_path.contains("_v2"), "v2: Maren drawn on 48x48 frames")
+	check(anim.sprite_frames.resource_path.contains("_v2"), "v2: Maren drawn on 64x64 frames")
 	var tex: Texture2D = anim.sprite_frames.get_frame_texture(anim.animation, 0)
-	check_eq(tex.get_height(), 48, "48 px frame")
-	# Centred 48 px frame lifted 8 px more than the 32 px placeholder: the bottom row sits on the origin.
-	check_eq(anim.offset.y, sprite.offset.y - 8.0, "feet lifted onto the body origin")
+	check_eq(tex.get_height(), 64, "64 px frame")
+	# Centred 64 px frame lifted 16 px more than the 32 px placeholder: the bottom row sits on the origin.
+	check_eq(anim.offset.y, sprite.offset.y - 16.0, "feet lifted onto the body origin")
 	var shape_before: Vector2 = (player.get_node("CollisionShape2D") as CollisionShape2D).position if player.has_node("CollisionShape2D") else Vector2.ZERO
 	ArtStyle.set_version(1)
 	await tree.process_frame

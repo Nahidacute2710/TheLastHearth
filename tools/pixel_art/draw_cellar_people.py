@@ -249,6 +249,35 @@ def flame(phase, tall=1.0, wide=1.0, heat=0.0, gape=1.0, lean=0.0):
     return img
 
 
+# D7: how the whole flame gathers itself for each kind of blow, and how it lets go:
+# (tall, wide, gape, lean) at the end of the wind-up and at the end of the blow.
+GATHER = {
+    "rear": ((1.12, 0.7, 0.8, 0.0), (0.62, 1.22, 0.7, 0.0)),      # tall and thin, then comes down
+    "lean": ((0.84, 0.92, 0.85, -2.1), (0.8, 1.02, 0.8, 1.9)),    # draws back, then shoots forward
+    "spread": ((0.58, 1.24, 0.9, -0.4), (0.9, 1.1, 0.7, 0.9)),    # low and broad, then sweeps
+    "gather": ((0.66, 0.62, 0.45, 0.0), (1.02, 1.12, 1.25, 0.0)),  # closes on itself, then opens
+    "gape": ((1.0, 1.2, 1.85, 0.0), (1.05, 1.2, 2.1, 0.0)),      # the dark inside opens wide
+    "swell": ((1.12, 1.3, 0.6, 0.0), (0.7, 0.85, 1.4, 0.0)),      # full to bursting, then empties
+}
+BREATH_MOVES = {
+    "staff": "rear", "shovel": "spread", "coal_fan": "gather", "antlers": "spread", "stomp": "rear", "charge": "lean", "names_ring": "gather",
+    "letters": "gather", "rows": "swell", "smash": "rear", "chain_ring": "spread", "lash": "lean", "thrust": "lean", "thrust_again": "lean",
+    "whirl": "spread", "inhale": "gape", "exhale": "swell",
+}
+
+
+def gathering():
+    rest = (1.0, 1.0, 1.0, 0.0)
+    mix = lambda a, b, t: [p + (q - p) * t for p, q in zip(a, b)]  # noqa: E731
+    out = {}
+    for name, (up, down) in GATHER.items():
+        cells = [(k / 8, mix(rest, up, t), 0.2 + 0.7 * t) for k, t in enumerate((0.45, 0.85, 1.05, 1.0))]
+        out["windup_" + name] = [flame(p, tall=v[0], wide=v[1], gape=v[2], lean=v[3], heat=h) for p, v, h in cells]
+        cells = [(0.5 + k / 8, mix(up, down, t), 0.95 - 0.2 * k) for k, t in enumerate((0.8, 1.08, 1.0))]
+        out["attack_" + name] = [flame(p, tall=v[0], wide=v[1], gape=v[2], lean=v[3], heat=h) for p, v, h in cells]
+    return out
+
+
 def breath():
     out = os.path.join(ENEMIES, "the_breath")
     os.makedirs(out, exist_ok=True)
@@ -260,6 +289,7 @@ def breath():
         "small": [flame(k / 8, tall=0.52, wide=0.5, heat=0.1, gape=0.7) for k in range(8)],
         "death": [flame(k / 6, tall=max(0.5 - k * 0.07, 0.06), wide=max(0.48 - k * 0.07, 0.08), heat=0.0, gape=0.5) for k in range(6)],
     }
+    sheets.update(gathering())
     for action, frames in sheets.items():
         c = Canvas(BW * len(frames), BH)
         for i, img in enumerate(frames):
@@ -270,11 +300,17 @@ def breath():
                         c.px[y][i * BW + x] = row[x]
         write_png(os.path.join(out, "enm_the_breath_v2_%s.png" % action), c)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_sprite_frames.py"), out, "--prefix", "enm_the_breath_v2", "--frame", "%dx%d" % (BW, BH),
-                    "--fps", "idle=9", "--fps", "small=8", "--fps", "windup=6", "--fps", "attack=9", "--fps", "death=6", "--fps", "hurt=7"], check=True, stdout=subprocess.DEVNULL)
+                    "--fps", "idle=9", "--fps", "small=8", "--fps", "windup=6", "--fps", "attack=9", "--fps", "death=6", "--fps", "hurt=7"]
+                   + [x for name in GATHER for x in ("--fps", "windup_%s=6" % name, "--fps", "attack_%s=9" % name)], check=True, stdout=subprocess.DEVNULL)
+    table = os.path.join(out, "enm_the_breath_v2_frames.tres")
+    with open(table, "a", encoding="utf-8", newline="\n") as f:
+        f.write("metadata/moves = {%s}\n" % ", ".join('&"%s": &"%s"' % pair for pair in BREATH_MOVES.items()))
     print("wrote", out)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:] == ["breath"]:
+    breath()
+elif __name__ == "__main__":
     guests()
     ember()
     save("characters", "chr_ysolde_v2", "ASSET-186", "the-last-hearth/assets/characters/ysolde/chr_ysolde_v2", 48, ["idle=4", "walk=7", "sit=3", "eat=4", "kneel=2"], ysolde_anims(),

@@ -25,7 +25,10 @@ FIRE, COLD = (255, 150, 60), (110, 190, 255)
 
 
 def sprite(path, column, row=2, flip=False):
-    cell = Image.open(path).convert("RGBA").crop((column * 48, row * 48, column * 48 + 48, row * 48 + 48))
+    sheet = Image.open(path).convert("RGBA")
+    size = sheet.height // 3  # D7: Maren's frames are 64 px, feet on the same line
+    x, y = column * size + (size - 48) // 2, row * size + size - 48
+    cell = sheet.crop((x, y, x + 48, y + 48))
     return cell.transpose(Image.FLIP_LEFT_RIGHT) if flip else cell
 
 

@@ -68,6 +68,24 @@ func cancel() -> void:
 	queue_redraw()
 
 
+func art_move() -> StringName:
+	match stage:
+		Stage.CHARGE:
+			return StringName("charge%d" % (level() + 1))
+		Stage.SLAM, Stage.RECOVERY:
+			return &"special"
+	return &""
+
+
+func art_progress() -> float:
+	match stage:
+		Stage.SLAM:
+			return lerpf(2.0 / 7.0, 4.0 / 7.0, clampf(_time / SLAM_TIME, 0.0, 0.99))
+		Stage.RECOVERY:
+			return lerpf(4.0 / 7.0, 1.0, clampf(_time / RECOVERY, 0.0, 0.99))
+	return -1.0
+
+
 func _tick(delta: float) -> void:
 	if stage == Stage.IDLE:
 		return

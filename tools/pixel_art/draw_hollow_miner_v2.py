@@ -267,16 +267,18 @@ def body(d, *, bob=0, lean=0, sway=0, legs=("stand", "stand"), arms=("fwd", "fwd
         far_leg = LEG[legs[1]].copy()
         far_leg.recolor({pal.HOLLOW_LIGHT: pal.HOLLOW_MID, pal.ASH: pal.SLATE})
         layers.append((far_leg, 21, 45 - far_leg.h + 1))
-        far_arm = ARM[arms[1]].copy()
-        far_arm.recolor({pal.HOLLOW_LIGHT: pal.HOLLOW_MID})
-        layers.append((far_arm, tx + 7, ty + (-5 if arms[1] == "up" else 2)))
+        if arms is not None:                    # None: acting.py puts the arms on
+            far_arm = ARM[arms[1]].copy()
+            far_arm.recolor({pal.HOLLOW_LIGHT: pal.HOLLOW_MID})
+            layers.append((far_arm, tx + 7, ty + (-5 if arms[1] == "up" else 2)))
         layers.append((LEG[legs[0]], 23, 45 - LEG[legs[0]].h + 1))
         layers.append((TORSO["side"], tx, ty))
         layers.append((HEAD["side"], hx, hy))
         if pick is not None:
             px, py = pick_at or {"low": (tx + 11, ty + 6), "high": (tx + 2, ty - 10), "strike": (tx + 11, ty + 6)}[pick]
             layers.append((PICK[pick], px, py))
-        layers.append((ARM[arms[0]], tx + 9, ty + (-5 if arms[0] == "up" else 2)))
+        if arms is not None:
+            layers.append((ARM[arms[0]], tx + 9, ty + (-5 if arms[0] == "up" else 2)))
     else:
         tx = 18 + lean + sway
         hx = tx + 1 + (1 if d == "down" else 0)
@@ -290,13 +292,15 @@ def body(d, *, bob=0, lean=0, sway=0, legs=("stand", "stand"), arms=("fwd", "fwd
         head = tilt(HEAD[d], toward_right=(d == "down") != (sway < 0))
         layers.append((head, hx, hy))
         # the low shoulder side: its arm dangles longer and further out
-        low = ARM_FB["dangle"] if arms[0] in ("fwd", "hang") else ARM_FB[arms[0]]
-        layers.append((low, tx - 2 + (1 if sway < 0 else 0), ty + 3 + abs(sway)))
+        low = ARM_FB["dangle"] if arms is None or arms[0] in ("fwd", "hang") else ARM_FB[arms[0]]
+        if arms is not None:
+            layers.append((low, tx - 2 + (1 if sway < 0 else 0), ty + 3 + abs(sway)))
         if d == "down" and pick is not None:
             px, py = pick_at or (tx + 12, ty + 8)
             layers.append((PICK["v"] if pick != "strike" else fv.vflip(PICK["v"]), px, py))
-        grip = ARM_FB["grip"] if arms[1] in ("fwd", "hang") else ARM_FB[arms[1]]
-        layers.append((grip, tx + 11, ty + 1, True))
+        if arms is not None:
+            grip = ARM_FB["grip"] if arms[1] in ("fwd", "hang") else ARM_FB[arms[1]]
+            layers.append((grip, tx + 11, ty + 1, True))
     if smear_at is not None:
         layers.append((SMEAR, smear_at[0], smear_at[1]))
     c = fv.compose(layers)

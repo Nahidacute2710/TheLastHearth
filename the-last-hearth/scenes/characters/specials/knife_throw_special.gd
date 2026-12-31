@@ -126,6 +126,7 @@ func _throw(direction: Vector2) -> bool:
 	knife.launch(attack.global_position, direction)
 	knives.append(knife)
 	attack.rotation = knife.direction.angle()
+	throws += 1
 	_wait = THROW_EVERY
 	EventBus.sfx_requested.emit(&"knife_throw")
 	return true

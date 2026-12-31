@@ -110,6 +110,30 @@ func _drop_pick() -> void:
 	pick = null
 
 
+func art_move() -> StringName:
+	match stage:
+		Stage.WINDUP:
+			return &"special"
+		Stage.FLY, Stage.STRIKE, Stage.RECOVERY:
+			return &"f3"
+	return &""
+
+
+func art_progress() -> float:
+	match stage:
+		Stage.WINDUP:
+			return (1.0 - _left / WINDUP) * 2.0 / 7.0
+		Stage.FLY:
+			return 2.0 / 7.0
+		Stage.STRIKE:
+			return 3.0 / 7.0
+	return lerpf(4.0 / 7.0, 1.0, clampf(1.0 - _left / RECOVERY, 0.0, 0.99))
+
+
+func is_weapon_away() -> bool:
+	return stage in [Stage.AWAY, Stage.FLY]
+
+
 func _tick(delta: float) -> void:
 	if stage == Stage.IDLE:
 		return

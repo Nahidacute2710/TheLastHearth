@@ -176,7 +176,7 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
         elif pose == "swing":
             swing_arc(c, cx, top + 30, 1)
             spear(c, cx - 6, top + 31, 76, top + 33)
-        elif not kneel:
+        elif not kneel and pose != "bare":
             spear(c, cx - 13, FOOT - 2, cx - 13, 6)
             c.poly([(cx - 14, 14), (cx - 25 - wave, 17), (cx - 21, 21), (cx - 25 - wave, 25), (cx - 14, 25)], pal.WINE)
             arm(hx - 7, top + 19, cx - 12, top + 29)
@@ -190,7 +190,7 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             if pose == "charge":             # speed smears
                 for k, yy in enumerate((22, 32, 42)):
                     c.line(2 + k * 4, top + yy, hx - 14, top + yy, GLOW if k == 1 else pal.ASH_LIGHT)
-        if not shield and not kneel:         # D3: both hands on the spear
+        if not shield and not kneel and pose != "bare":         # D3: both hands on the spear
             tx, ty = {"back": (cx + 2, top + 25), "thrust": (hx + 22, top + 26), "swing": (hx + 14, top + 31)}.get(pose, (cx - 11, top + 36))
             arm(hx + 6, top + 20, tx, ty)
         if kneel:
@@ -208,7 +208,7 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             swing_arc(c, cx, top + 32, 1)
             spear(c, cx + 14, top + 32, 3, top + 38)
             arm(hx + 14, top + 19, cx + 8, top + 33)
-        elif not kneel:
+        elif not kneel and pose != "bare":
             spear(c, cx + 20, FOOT - 2, cx + 20, 8)
             c.poly([(cx + 21, 14), (cx + 32 + wave, 17), (cx + 28, 21), (cx + 32 + wave, 25), (cx + 21, 25)], pal.WINE)
             arm(hx + 14, top + 19, cx + 20, top + 29)
@@ -216,7 +216,7 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
             off = {"charge": 6, "brace": 3, "stuck": 9}.get(pose, 0)
             wide = pose in ("charge", "brace", "stuck")
             gate_shield(c, cx - (12 if wide else 22), top + 15 + off, 24, 42 - off, lit=pose == "stuck")
-        if not shield and not kneel:
+        if not shield and not kneel and pose != "bare":
             tx, ty = {"back": (cx + 15, top + 22), "thrust": (cx + 13, top + 26), "swing": (cx - 7, top + 35)}.get(pose, (cx - 14, top + 33))
             arm(hx - 14, top + 19, tx, ty)
         if kneel:
@@ -228,9 +228,10 @@ def captain(d, *, bob=0, sway=0, legs=(0, 0), pose="march", flash=False, dim=Fal
         elif pose == "swing":
             swing_arc(c, cx, top + 20, -1)
             spear(c, cx - 14, top + 24, 77, top + 18)
-        elif not kneel:
+        elif not kneel and pose != "bare":
             spear(c, cx + 20, FOOT - 2, cx + 20, 8 + (8 if pose == "back" else 0))
-        arm(hx + 14, top + 19, cx + 19, top + 27)
+        if pose != "bare":
+            arm(hx + 14, top + 19, cx + 19, top + 27)
         if shield:
             c.rect(cx - 25, top + 18, 7, 34, pal.SLATE)
             c.rect(cx - 25, top + 18, 2, 34, pal.STONE_LIGHT)
@@ -361,6 +362,7 @@ def name_scribe(d, *, bob=0, sway=0, phase=0, pose="calm", flash=False, dim=Fals
               "raise": ((16, 6, 24, -8), (22, 14, 31, 5), (22, 27, 31, 21)),
               "slash": ((20, 22, 29, 34), (18, 30, 25, 42), (13, 36, 17, 48)),
               "read": ((18, 10, 27, 2), (22, 21, 31, 14), (13, 30, 12, 34)),
+              "bare": (),
               "blind": ((14, 26, 23, 40), (13, 33, 27, 47), (10, 40, 17, 53))}[pose]
     wig = [0, 1, 0, -1][phase % 4]
     for i, (ex, ey, hx, hy) in enumerate(spread):

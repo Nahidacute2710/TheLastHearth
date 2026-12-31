@@ -34,6 +34,13 @@ var _body: CharacterBody2D = null
 var _facing: Vector2 = Vector2.DOWN
 var _last_action: StringName = &""
 var _last_variant: StringName = &""
+## D7: Maren's rigged moves (null for everyone else and for her older looks).
+var _maren: MarenArt = null
+## D7, creatures: the picture chosen for this moment, whether the creature itself asked for it, and
+## whether the picture of the blow ended before the blow did (EnemyArt).
+var _gesture: StringName = &""
+var _asked: bool = false
+var _ran_out: bool = false
 
 
 func _ready() -> void:
@@ -43,12 +50,16 @@ func _ready() -> void:
 	_body = node as CharacterBody2D
 
 
-func _physics_process(_delta: float) -> void:
-	refresh()
+func _physics_process(delta: float) -> void:
+	refresh(delta)
+
+
+func get_player() -> Player:
+	return _body as Player
 
 
 ## Picks and plays the animation for the body's current state. Public for tests.
-func refresh() -> void:
+func refresh(delta: float = 0.0) -> void:
 	if sprite_frames == null:
 		return
 	if _body == null or not is_instance_valid(_body):
@@ -60,11 +71,19 @@ func refresh() -> void:
 	if _body is Enemy and (_body as Enemy).kneeling:
 		_kneel()
 		return
+	if _body is Player and MarenArt.fits(sprite_frames):
+		_play_maren(delta)
+		return
 	var action: StringName = current_action()
 	_facing = _facing_direction(action)
 	var dir: StringName = direction_name(_facing)
 	var variant: StringName = action_variant(action)
-	var anim: StringName = resolve(variant, dir) if variant != action else &""
+	var anim: StringName = &""
+	if _body is Enemy:
+		anim = _enemy_animation(_body as Enemy, action, dir)
+		variant = _gesture
+	elif variant != action:
+		anim = resolve(variant, dir)
 	if anim == &"":
 		anim = resolve(action, dir)
 	if anim == &"":
@@ -75,7 +94,7 @@ func refresh() -> void:
 		var natural: float = sprite_frames.get_frame_count(anim) / maxf(sprite_frames.get_animation_speed(anim), 0.001)
 		speed_scale = natural / duration
 	else:
-		speed_scale = 1.0
+		speed_scale = EnemyArt.step_speed(_body as Enemy) if action == &"walk" and _body is Enemy else 1.0
 	var restarted: bool = action != _last_action or variant != _last_variant
 	_last_action = action
 	_last_variant = variant
@@ -84,6 +103,61 @@ func refresh() -> void:
 		if restarted:
 			frame = 0
 			frame_progress = 0.0
+
+
+## D7: the first of the pictures EnemyArt wishes for that this art has, the boss's phase look first.
+func _enemy_animation(enemy: Enemy, action: StringName, dir: StringName) -> StringName:
+	var look: int = int(enemy.call(&"art_phase")) if enemy.has_method(&"art_phase") else 1
+	# A long rush: once the picture of the blow is over the legs take over.
+	_ran_out = enemy.state == Enemy.State.ATTACK and (_ran_out or (String(_gesture).begins_with("attack") and not is_playing()))
+	var wishes: Array[StringName] = EnemyArt.wishes(enemy, sprite_frames, action, _asked, _ran_out)
+	for suffix: String in (["_p%d" % look, ""] if look > 1 else [""]):
+		for wish: StringName in wishes:
+			for anim: StringName in [StringName("%s%s_%s" % [wish, suffix, dir]), StringName("%s%s" % [wish, suffix])]:
+				if sprite_frames.has_animation(anim):
+					_gesture = wish
+					return anim
+	_gesture = action
+	return &""
+
+
+## D7: her moves are chosen by MarenArt; a blow shows the frame its phase asks for.
+func _play_maren(delta: float) -> void:
+	if _maren == null:
+		_maren = MarenArt.new(_body as Player)
+		_maren.facing = _facing
+		add_child(HeldWeapon.new())
+	_maren.choose(delta)
+	_facing = _maren.facing
+	var anim: StringName = resolve(_maren.action, direction_name(_facing))
+	if anim == &"":
+		return
+	flip_h = direction_name(_facing) == &"side" and _facing.x < 0.0
+	# Player lays the placeholder on its side when she dies; her own picture of it lies already.
+	rotation = -(get_parent() as Node2D).rotation if _maren.action == &"death" else 0.0
+	var restarted: bool = _maren.action != _last_action
+	_last_action = _maren.action
+	if _maren.frame >= 0:
+		if animation != anim:
+			animation = anim
+		pause()
+		frame = mini(_maren.frame, sprite_frames.get_frame_count(anim) - 1)
+	else:
+		speed_scale = _maren.speed
+		if _maren.duration > 0.0:
+			speed_scale = sprite_frames.get_frame_count(anim) / maxf(sprite_frames.get_animation_speed(anim), 0.001) / _maren.duration
+		if restarted:
+			play(anim)
+			set_frame_and_progress(0, 0.0)
+		elif animation != anim:
+			# The same move seen from another side goes on where it was.
+			var at: int = frame
+			var part: float = frame_progress
+			play(anim)
+			set_frame_and_progress(mini(at, sprite_frames.get_frame_count(anim) - 1), part)
+		elif not is_playing() and sprite_frames.get_animation_loop(anim):
+			play(anim)
+	(get_node(^"HeldWeapon") as HeldWeapon).place()
 
 
 ## D2: on his knees, facing us, head down. Drawn once from his standing picture when the art has no
@@ -135,6 +209,7 @@ static func kneeling_picture(texture: Texture2D) -> Texture2D:
 
 ## The gameplay action the body is doing now (before fallbacks).
 func current_action() -> StringName:
+	_asked = false
 	if _body is Player:
 		var player: Player = _body as Player
 		match player.state:
@@ -155,8 +230,9 @@ func current_action() -> StringName:
 			return (_body as Enemy).ending_pose
 		# C6: a creature with moves its states cannot tell apart names the animation itself.
 		if _body.has_method(&"art_action") and ((_body as Enemy).state != Enemy.State.DEAD or _body.get(&"leaving") == true):
-			var own: StringName = _body.call(&"art_action")
+			var own: StringName = EnemyArt.own_action(_body as Enemy, sprite_frames, _body.call(&"art_action"))
 			if own != &"":
+				_asked = true
 				return own
 		match (_body as Enemy).state:
 			Enemy.State.DEAD:

@@ -108,6 +108,8 @@ var _repeats_left: int = 0
 var _finisher_next: bool = false
 var _phase: Phase = Phase.IDLE
 var _phase_left: float = 0.0
+## D7: how long the running phase lasts from its start (the art reads its progress).
+var _phase_length: float = 0.0
 var _step: AttackStep = null
 var _step_index: int = -1
 var _step_charge_level: int = 0
@@ -436,6 +438,34 @@ func get_step_duration() -> float:
 	return (_step.startup + _step.active + _step.recovery) * _tempo(weapon)
 
 
+## D7: how far the running phase is, 0..1 (the art shows the frame that belongs to it).
+func get_phase_progress() -> float:
+	return clampf(1.0 - _phase_left / _phase_length, 0.0, 1.0) if _phase_length > 0.0 else 1.0
+
+
+## D7: name of the blow for the art: "1".."4" combo, "f1".."f3" finisher, "c1".."c3" charge,
+## "dodge" / "parry" / "swap" openings.
+func get_blow_name() -> StringName:
+	var weapon: WeaponData = GameState.get_active_weapon()
+	if _step == null or weapon == null:
+		return &""
+	if _step_index >= 0:
+		return StringName(str(_step_index + 1))
+	if _step_charge_level > 0:
+		return StringName("c%d" % _step_charge_level)
+	if _step == weapon.dodge_step:
+		return &"dodge"
+	if _step == weapon.parry_step:
+		return &"parry"
+	if _step == weapon.swap_step:
+		return &"swap"
+	if _step.follow != null:
+		return &"2"  # the small blow before the big one
+	if _step.name_key != &"" and last_finisher > 0:
+		return StringName("f%d" % last_finisher)
+	return &"1"
+
+
 ## Movement speed multiplier now.
 func get_move_factor() -> float:
 	var weapon: WeaponData = GameState.get_active_weapon()
@@ -578,6 +608,7 @@ func _start_step(weapon: WeaponData, step: AttackStep, index: int, direction: Ve
 		lunged.emit(Vector2.RIGHT.rotated(rotation), step.lunge, seconds, step.pass_through)
 	_phase = Phase.STARTUP
 	_phase_left = step.startup * _tempo(weapon)
+	_phase_length = _phase_left
 	if _phase_left <= 0.0:
 		_advance_phase()
 	queue_redraw()
@@ -592,17 +623,20 @@ func _advance_phase() -> void:
 		Phase.STARTUP:
 			_phase = Phase.ACTIVE
 			_phase_left = _step.active * _tempo(weapon)
+			_phase_length = _phase_left
 			_go_active(weapon)
 		Phase.ACTIVE when _repeats_left > 0:
 			_repeats_left -= 1
 			_hitbox.deactivate()
 			_phase = Phase.STARTUP
 			_phase_left = REPEAT_GAP
+			_phase_length = _phase_left
 		Phase.ACTIVE:
 			_quake(weapon)
 			_phase = Phase.RECOVERY
 			_since_active_end = 0.0
 			_phase_left = (_step.recovery + (weapon.eager_penalty if _eager else 0.0)) * _tempo(weapon) * _crowd_factor(weapon)
+			_phase_length = _phase_left
 			if _step.follow != null:
 				_start_step(weapon, _step.follow, -1, Vector2.RIGHT.rotated(rotation), 0)
 				return

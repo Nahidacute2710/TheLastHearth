@@ -146,7 +146,7 @@ def overseer(d, *, bob=0, sway=0, legs=("stand", "stand"), pose="hang", flash=Fa
             c.rect(cx + 4, sh_y + 4, 9, 3, COAT)           # arm thrust forward
             c.rect(cx + 12, sh_y + 4, 3, 3, BODY)
             chain(c, [(cx + 15, sh_y + 5), (cx + 24, sh_y + 4), (cx + 31, sh_y + 6)], seed, glow)
-        else:
+        elif pose != "bare":
             c.rect(cx - 1, sh_y + 2, 3, 15, COAT_D)        # arm down, coil in the fist
             c.rect(cx - 1, sh_y + 17, 3, 3, BODY)
             coil(c, cx, sh_y + 22, glow)
@@ -181,6 +181,9 @@ def overseer(d, *, bob=0, sway=0, legs=("stand", "stand"), pose="hang", flash=Fa
         ov_hat(c, cx, top, d)
         # Arm on screen-left hangs with the coiled whip; the other fist rests on the hip.
         left = -1 if d == "down" else 1
+        if pose == "bare":                                 # acting.py puts the arms on
+            base.lower_dark(c, waist_y + 2)
+            return base.finish(c, 64, 11, flash, dim, foot=FOOT)
         ax = cx - 14 if left < 0 else cx + 12
         c.rect(ax, sh_y + 2, 3, 16, COAT_D)
         c.rect(ax, sh_y + 2, 1, 16, COAT)
@@ -320,7 +323,7 @@ def demolisher(d, *, bob=0, sway=0, legs=("stand", "stand"), pose="hang", flash=
         elif pose == "throw":
             c.rect(cx + 8, sh + 6, 12, 5, BODY)
             c.rect(cx + 19, sh + 5, 4, 7, BODY_D)
-        else:
+        elif pose != "bare":
             c.rect(cx + 2, sh + 8, 6, 16, BODY_D)          # thick arm, huge fist
             c.rect(cx + 1, sh + 23, 8, 6, BODY)
     else:
@@ -352,7 +355,7 @@ def demolisher(d, *, bob=0, sway=0, legs=("stand", "stand"), pose="hang", flash=
                 c.set(gx, gy, GLOW if glow else GLOW_D)
         masked_head(c, cx, sh - 5, d, glow)                 # sunk between the shoulders
         # Arms: thick, hanging wide of the body; fists like stones.
-        for k, ax in enumerate((cx - 26, cx + 21)):
+        for k, ax in enumerate((cx - 26, cx + 21) if pose != "bare" else ()):
             raised = pose == "up" and k == 1
             if raised:
                 c.rect(ax - 2, sh - 8, 6, 16, BODY)

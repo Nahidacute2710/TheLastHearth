@@ -70,7 +70,7 @@ func _ready() -> void:
 	if _bd == null:
 		push_error("TheBreath needs BreathData.")
 		return
-	glint.position = Vector2(0, -92)
+	glint.position = Vector2(0, -78)
 	moves.stand_at = 66.0
 	moves.breath = 1.35
 	_figure = BreathFigure.new()
@@ -136,8 +136,17 @@ func _physics_process(delta: float) -> void:
 		_go_hungry(delta)
 		return
 	super._physics_process(delta)
+	_show_borrowed_blow()
 	if is_engaged() and not is_transitioning() and not hungry:
 		_tick_fight(delta)
+
+
+## D7: the shape in the flame makes the blow that is coming.
+func _show_borrowed_blow() -> void:
+	var length: float = 0.0
+	if moves.current != null:
+		length = get_windup_time() if state == State.WINDUP else (moves.current.active if state == State.ATTACK else 0.0)
+	_figure.act(get_move() if length > 0.0 else &"", state == State.ATTACK, _state_time / maxf(length, 0.01), moves.aim.x < 0.0)
 
 
 func _tick_fight(delta: float) -> void:

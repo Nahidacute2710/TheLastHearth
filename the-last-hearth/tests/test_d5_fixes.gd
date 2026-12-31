@@ -115,10 +115,14 @@ func test_the_mother_eases_off_after_a_hit() -> void:
 	var maren: Player = player() as Player
 	var mother: MotherWisp = (load("res://scenes/enemies/minibosses/mother_wisp.tscn") as PackedScene).instantiate() as MotherWisp
 	(level() as Level).add_enemy(mother, maren.global_position + Vector2(90, 0))
+	mother.moves.rest(60.0)  # nobody strikes before the blow of this test (she would still be blinking)
 	await wait(1.2)
 	mother._call_children()
+	for child: AshWisp in mother.get_children_near():
+		child.moves.rest(60.0)
 	await wait(1.2)
 	check(not mother.get_children_near().is_empty(), "a child is there")
+	mother.moves._wait = 0.0
 	for child: AshWisp in mother.get_children_near():
 		child.moves._wait = 0.0
 	var before: int = maren.get_health().current_health

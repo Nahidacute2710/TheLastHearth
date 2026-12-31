@@ -10,7 +10,7 @@ const WALK_SPEED: float = 70.0
 const REACH: float = 6.0
 
 ## Where the dish sits on the raised tray of each drawn view (px from the feet; side faces right).
-const TRAY_SPOTS: Dictionary[StringName, Vector2] = {&"down": Vector2(9, -44), &"up": Vector2(-8, -44), &"side": Vector2(-2, -44)}
+const TRAY_SPOTS: Dictionary[StringName, Vector2] = {&"down": Vector2(10, -34), &"up": Vector2(-10, -34), &"side": Vector2(5, -34)}
 
 ## Group of the customer nodes (set by customer.gd).
 const CUSTOMER_GROUP: StringName = &"tavern_customers"

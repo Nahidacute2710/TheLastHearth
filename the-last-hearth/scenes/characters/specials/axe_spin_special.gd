@@ -110,6 +110,14 @@ func _drop_flight() -> void:
 	flight = null
 
 
+func art_move() -> StringName:
+	return &"spinning" if stage == Stage.SPIN else &""
+
+
+func is_weapon_away() -> bool:
+	return stage == Stage.AWAY
+
+
 func _tick(delta: float) -> void:
 	match stage:
 		Stage.SPIN:

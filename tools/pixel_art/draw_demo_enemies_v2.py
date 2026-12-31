@@ -218,13 +218,14 @@ def thrower(d, *, bob=0, sway=0, legs=("stand", "stand"), pose="hang", flash=Fal
             layers.append((t["sack_back"], tx + 2, ty - 2))
         layers.append((t["head_" + d], tx + 4, ty - 3 + (1 if d == "down" else 0)))
         left = t["arm_hang"]
-        layers.append((left, tx - 2, ty + 3 + max(0, sway)))
+        if pose != "bare":
+            layers.append((left, tx - 2, ty + 3 + max(0, sway)))
         if pose == "up":
             layers.append((P(["gGg", "gGg", "gGg", "gGg", "gGg", "gGg"]), tx + 14, ty - 5))
             layers.append((t["rock"], tx + 13, ty - 9))
         elif pose == "throw":
             layers.append((P(["gGg", "gGg", "gGg", "nGg", "GGn"]), tx + 13, ty + 5))
-        else:
+        elif pose != "bare":
             layers.append((left, tx + 14, ty + 3 + max(0, -sway), True))
     c = fv.compose(layers)
     if d != "side":

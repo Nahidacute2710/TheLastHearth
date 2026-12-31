@@ -250,12 +250,18 @@ func set_place(picture: String, center: Vector2, zoom: float, tint: Color) -> vo
 func add_figure(frames: SpriteFrames, at: Vector2, animation: StringName, faces_left: bool = false) -> AnimatedSprite2D:
 	var figure: AnimatedSprite2D = AnimatedSprite2D.new()
 	figure.sprite_frames = frames
-	figure.offset = FIGURE_OFFSET
+	figure.offset = _offset_of(frames)
 	figure.position = at
 	figure.flip_h = faces_left
 	figures.add_child(figure)
 	pose(figure, animation)
 	return figure
+
+
+## The feet stay on the spot whatever the size of the picture (FIGURE_OFFSET is for 48 px).
+static func _offset_of(frames: SpriteFrames) -> Vector2:
+	var picture: Texture2D = frames.get_frame_texture(frames.get_animation_names()[0], 0)
+	return FIGURE_OFFSET - Vector2(0, (picture.get_height() - 48) / 2.0)
 
 
 ## `animation`, or the nearest thing this figure can do.
@@ -355,7 +361,7 @@ func walk(figure: AnimatedSprite2D, to: Vector2, speed: float, walking: StringNa
 		if still:  # people drawn standing only: a small hop, as they walk in the tavern
 			figure.offset.y = FIGURE_OFFSET.y - absf(sin(gone * 0.28)) * 1.5
 	if is_instance_valid(figure):
-		figure.offset = FIGURE_OFFSET
+		figure.offset = _offset_of(figure.sprite_frames)
 		pose(figure, standing)
 
 
