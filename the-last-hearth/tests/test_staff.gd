@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 ## from the stash (and speeds up the stove), the server carries dishes to waiting guests for a tip.
 ## Unpaid staff take the day off. Hired staff are saved.
 
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 const MUSHROOM: String = "res://data/items/cave_mushroom.tres"
 const COAL: String = "res://data/items/ember_coal.tres"
 const WOOD: String = "res://data/items/ash_wood.tres"

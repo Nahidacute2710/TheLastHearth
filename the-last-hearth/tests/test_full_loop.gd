@@ -6,7 +6,7 @@ const RACK_POS: Vector2 = Vector2(708, 386)
 const HATCH_POS: Vector2 = Vector2(688, 418)
 const LADDER_POS: Vector2 = Vector2(72, 88)
 const STOVE_POS: Vector2 = Vector2(520, 110)
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 const MUSHROOM_PATH: String = "res://data/items/cave_mushroom.tres"
 const STEW_PATH: String = "res://data/items/mushroom_stew.tres"
 

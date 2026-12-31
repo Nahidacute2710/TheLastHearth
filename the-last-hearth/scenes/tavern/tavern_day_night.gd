@@ -45,6 +45,7 @@ func _ready() -> void:
 		if item[0] == &"window":
 			_windows.append(item[1])
 	EventBus.art_style_changed.connect(func(_on: bool) -> void: _apply())
+	EventBus.hearth_level_changed.connect(queue_redraw.unbind(1))
 	_begin.call_deferred()
 
 
@@ -99,6 +100,8 @@ func _draw() -> void:
 	var glass: Color = DAY_GLASS.lerp(NIGHT_GLASS, share)
 	var pool: Color = DAY_LIGHT.lerp(NIGHT_LIGHT, share)
 	for window: Vector2 in _windows:
+		if TavernDecor.is_boarded(window):
+			continue
 		for pane: Rect2 in PANES:
 			var at: Rect2 = Rect2(pane.position + window, pane.size)
 			draw_rect(at, glass)

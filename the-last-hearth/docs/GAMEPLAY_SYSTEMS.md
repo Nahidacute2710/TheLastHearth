@@ -374,6 +374,16 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 - **Màn hết demo:** nút sao chép tóm tắt ván chơi (giờ, số lần gục theo phòng, độ khó, thiết bị). Không gửi gì qua mạng.
 - **Trận đấu sửa nhịp:** Chủ Lễ Rỗng, Gốc Rễ Cổ Thụ (xem DECISION_LOG D6.A2, D6.A3).
 
+### 5.28 Quán có sức sống (Lô D7) 🧪
+
+Chỉ là hình và tiếng: tiền, món gọi, giờ giấc, ai tới hôm nào đều như cũ, và Maren phục vụ được khách ngay cả khi họ còn đang đi vào.
+- **Buổi sáng:** khách vào từng người qua cửa trước, đi vòng quanh bàn ghế và quanh nhau, tới chỗ của mình, kéo ghế ngồi. Người đang đi gặp nhau thì đứng chờ hoặc đi vòng; ở cửa, ai gần hơn đi trước.
+- **Bữa ăn:** đúng món đã gọi hiện trên bàn, món nóng có khói. Khách ăn, chuyện trò với bàn bên, bát cạn, đứng dậy đi ra cửa. Bát không được Pip dọn, không có Pip thì tự mất sau 9 giây.
+- **Bếp:** nồi sôi 5 giây sau mỗi mẻ, liu riu suốt ngày nếu có Brenna, có lửa, bọt, khói và tiếng nồi.
+- **Người phụ việc:** Brenna khuấy, nếm, chuẩn bị; Pip bưng món, đặt xuống, rảnh thì lau bàn (có khách gọi là bỏ khăn đi ngay); Odo vác hàng.
+- **Người đã cứu:** mỗi người một thói quen riêng (12 người, 5–12 giây một lần), nói chuyện thì khua tay.
+- **Quán theo cấp lửa:** cấp 1 có mạng nhện, cửa sổ đóng ván, xô hứng dột; mỗi cấp từ 2 tới 8 đều bớt một thứ cũ và thêm vài thứ mới (hoa, khăn trải bàn, rèm, thảm dài, đèn chùm, dây đèn, vòng lá, tranh dệt, ngọn lửa vàng). Không thứ nào cản đường.
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -421,3 +431,4 @@ Từng phòng: `redesign/CELLAR_ROOMS.md`. Lý do và lời thoại: `redesign/C
 | 2026-12-26 | — | Mục 5.25: Tầng Hầm, Hơi Thở, cái kết, luật gục 3 lần (Lô D4) |
 | 2026-12-26 | — | Mục 5.26: nhạc, độ khó, buổi tối, các trận sửa (Lô D5) |
 | 2026-12-27 | — | Mục 5.27: thành tựu, báo đòn rõ hơn, menu mới, tóm tắt ván (Lô D6) |
+| 2026-12-31 | — | Mục 5.28: quán có sức sống (Lô D7) |

@@ -33,8 +33,8 @@ GODOT=<godot> SOUND=1 tools/film/film.sh S_fore staged_film 1920x1080 cue 1 shot
 | S_fore, S_crowd, S_over, S_antler, S_captain, S_bakers, S_charge | `shot=<tên> save=film_late` |
 | S_sweep | `shot=antler_sweep save=film_late` |
 | S_worker, S_relight, S_home, S_stove | `shot=<tên> save=film_day` |
-| S_table | `shot=serve save=film_day guest=WearyTraveler from=-90,26 to=-22,20 look=-26,-14 near=3` |
-| S_miner | `shot=serve save=film_day guest=OldMiner from=60,30 to=22,8 look=10,-12 near=3` |
+| S_table | `shot=serve save=film_day guest=WearyTraveler from=80,30 to=15,13 look=-14,-14 near=3` |
+| S_miner | `shot=serve save=film_day guest=OldMiner from=10,70 to=6,19 look=2,-8 near=3` |
 | S_mine | `shot=walk save=film_day boss=demolisher room=2-07 from=60,10 to=170,-20 look=60,-20 pan=20,0` |
 | S_forest | `shot=walk save=film_late boss=elder room=R3-02 from=-150,10 to=-20,10 look=-60,0 pan=20,0` |
 | S_ruins | `shot=walk save=film_late boss=captain room=V1-02 from=-10,20 to=130,20 look=60,-36 pan=16,0` |

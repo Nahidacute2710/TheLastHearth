@@ -14,9 +14,14 @@ const ADVISOR_ID: StringName = &"weary_traveler"
 @export var data: CustomerData
 ## Seat number. Seat 1 is always open; higher seats open with the Hearth Flame (level 3: seat 2).
 @export var seat: int = 1
+## D7: where the dish is put down, seen from the seat, and how high above the floor that is.
+@export var dish_spot: Vector2 = Vector2(18, 1)
+@export var dish_lift: float = 11.0
 
 ## Set when a dish was served from the dialogue: the bond dialogue follows when it closes.
 var _bond_after_dialogue: bool = false
+## D7: how they come in and sit (picture only).
+var _visit: GuestVisit = null
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _interactable: Interactable = $Interactable
@@ -28,10 +33,11 @@ func _ready() -> void:
 	if data.frames != null:
 		_sprite.set_meta(ArtSwapper.META_FRAMES, data.frames)
 		ArtSwapper.apply(_sprite)
+	_visit = GuestVisit.follow(self, _sprite, _interactable)
 	_interactable.prompt_key = data.prompt_key
 	_interactable.interacted.connect(_on_interacted)
 	EventBus.day_changed.connect(_on_day_changed)
-	EventBus.hearth_level_changed.connect(_on_day_changed)
+	EventBus.hearth_level_changed.connect(_on_hearth_level_changed)
 	EventBus.area_unlocked.connect(_on_area_unlocked)
 	_refresh()
 
@@ -175,7 +181,7 @@ func serve() -> bool:
 ## Lô Nhân Viên: the server may bring the wanted dish (in the stash) unless there is something new
 ## to say to Maren (a bond line, a quest): that conversation stays hers.
 func can_staff_serve() -> bool:
-	return is_present() and GameState.stash.count_of(data.wanted_item) > 0 and not has_new_dialogue()
+	return is_present() and not _visit.is_walking() and GameState.stash.count_of(data.wanted_item) > 0 and not has_new_dialogue()
 
 
 ## Lô Nhân Viên: the server brings the wanted dish; the customer pays and tips `staff.tip`.
@@ -211,7 +217,7 @@ func _serve(dish: ItemData, price: int, points: int, quick: bool = false, staff:
 		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
 	GameState.add_affinity(data, points)
 	GameState.check_in_lodger(data)
-	GuestFigure.take_over(self, data.id, data.name_key)
+	GuestFigure.take_over(self, data.id, data.name_key).have(dish, dish_spot, dish_lift)
 	_refresh()
 	_tip_full_table()
 	return true
@@ -230,10 +236,25 @@ func _tip_full_table() -> void:
 
 func _on_day_changed(_day: int) -> void:
 	_refresh()
+	# A hall that is just being left still hears the day change.
+	if is_present() and is_inside_tree():
+		_visit.come_in(get_tree().get_nodes_in_group(&"tavern_customers").find(self))
+
+
+func _on_hearth_level_changed(_level: int) -> void:
+	_refresh_and_greet()
 
 
 func _on_area_unlocked(_area_id: StringName) -> void:
+	_refresh_and_greet()
+
+
+## A seat that opened during the day: whoever it is for walks in now.
+func _refresh_and_greet() -> void:
+	var before: bool = is_present()
 	_refresh()
+	if is_present() and not before and is_inside_tree():
+		_visit.come_in(0)
 
 
 func _refresh() -> void:

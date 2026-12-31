@@ -120,7 +120,7 @@ func arrange(walking: bool = false) -> void:
 			if get_folk().size() < MOST + here.size():
 				_stand(who[i], spots[i][0], spots[i][2], here, spots[i][1])
 	for id: StringName in here:
-		here[id].leave(_way(here[id].position, STAIRS))
+		here[id].leave(to_global(STAIRS))
 
 
 ## D4: somebody who knows the room Maren keeps falling in waits for her by the map board.
@@ -174,19 +174,11 @@ func _stand(worker: WorkerData, at: Vector2, faces_left: bool, here: Dictionary[
 	if worker == null:
 		return
 	if here.has(worker.id):
-		here[worker.id].go(_way(here[worker.id].position, at), faces_left, seated)
+		here[worker.id].go(to_global(at), faces_left, seated)
 		here.erase(worker.id)
 		return
 	var figure: FolkFigure = FolkFigure.make(worker.id, worker.name_key, worker.guest_frames, at, faces_left, seated)
 	add_child(figure)
-
-
-## The way through the hall, round tables and counters, in this node's own space.
-func _way(from: Vector2, to: Vector2) -> PackedVector2Array:
-	var out: PackedVector2Array = []
-	for point: Vector2 in HallRoads.of(self).way(to_global(from), to_global(to)):
-		out.append(to_local(point))
-	return out
 
 
 func _on_day_changed(_day: int) -> void:
@@ -263,6 +255,10 @@ func _say() -> void:
 	var text: String = tr(_talk.lines[_line])
 	_line_left = LINE_TIME + text.length() * TIME_PER_LETTER
 	WorldText.over(speaker, text, VOICES[_line % 2], _line_left + 0.2)
+	if speaker is FolkFigure:
+		(speaker as FolkFigure).speak(_line_left)
+	elif GuestVisit.of(speaker) != null:
+		GuestVisit.of(speaker).speak(_line_left)
 	# D7: a guest who has eaten hears it out before getting up.
 	for id: StringName in _talk.who:
 		var guest: GuestFigure = _figure(id) as GuestFigure

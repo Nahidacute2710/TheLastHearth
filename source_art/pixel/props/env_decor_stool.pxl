@@ -1,0 +1,17 @@
+# D7 (quán lớn dần) env_decor_stool. Bootstrapped by tools/pixel_art/draw_tavern_life.py.
+@asset D7 env_decor_stool
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 18x11
+== stool
+.8888888888888888.
+844444444444444448
+855555555555555558
+855555555555555558
+877777777777777778
+.8778888888888778.
+.8778........8778.
+.8778........8778.
+.8778........8778.
+.8778........8778.
+.8778........8778.

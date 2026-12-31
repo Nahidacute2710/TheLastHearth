@@ -115,7 +115,7 @@ func test_world_events_play_sounds() -> void:
 	await wait(2.2)
 	check(_played().has(&"cook_done"), "cooking done sound")
 	state.get("stash").call("add", stew, 1)
-	player().global_position = Vector2(430, 340)
+	player().global_position = Vector2(412, 332)
 	await wait_physics(5)
 	await tap(&"interact")
 	await serve_in_dialogue()

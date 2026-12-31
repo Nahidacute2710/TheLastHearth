@@ -1,0 +1,22 @@
+# D7 (quán lớn dần) env_decor_flowers. Bootstrapped by tools/pixel_art/draw_tavern_life.py.
+@asset D7 env_decor_flowers
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 12x16
+== flowers
+.......888..
+..888.8PPP8.
+.8UUU88P2P8.
+.8U2U88PPP8.
+88UUU999M888
+PPP8M9298UUU
+P2P8M9998U2U
+PPP8M8MM8UUU
+888M8MMMM888
+...8MMM8M8..
+...8TTTTT8..
+...8NNNNN8..
+...8NNNNN8..
+...8NNNNN8..
+...8NNNNN8..
+....8NNN8...

@@ -24,7 +24,7 @@ func test_prompt_shows_near_hatch_and_hides_away() -> void:
 func test_focused_interactable_freed_in_the_middle() -> void:
 	await start_main()
 	var traveler: Node2D = level().find_child("WearyTraveler", true, false)
-	player().global_position = Vector2(430, 340)
+	player().global_position = Vector2(412, 332)
 	await wait_physics(5)
 	var interactor: Node = player().find_child("Interactor", true, false)
 	check(interactor.call("get_focused") == traveler.get_node("Interactable"), "traveler focused")

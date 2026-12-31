@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## R5: Hearth Flame levels 6–7 (gold + Ember Coal + Ash Wood, only once the Ash Forest is open),
 ## guest rooms (rent each morning, breakfast requests), warm rooms burning wood, and the InnPanel.
 
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 const WOOD: String = "res://data/items/ash_wood.tres"
 const COAL: String = "res://data/items/ember_coal.tres"
 const STEW: String = "res://data/items/mushroom_stew.tres"

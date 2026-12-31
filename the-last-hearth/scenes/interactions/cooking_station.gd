@@ -33,6 +33,7 @@ func _ready() -> void:
 	marker.flag = Unlocks.NEW_RECIPE
 	marker.position = MARKER_OFFSET
 	add_child(marker)
+	add_child(StoveLife.new())
 
 
 func _process(delta: float) -> void:

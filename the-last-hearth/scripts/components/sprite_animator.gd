@@ -63,10 +63,7 @@ func refresh(delta: float = 0.0) -> void:
 	if sprite_frames == null:
 		return
 	if _body == null or not is_instance_valid(_body):
-		# Phong cách v2 S2: a figure without a body (a seated customer) just idles, facing down.
-		var still: StringName = resolve(&"idle", &"down")
-		if still != &"" and (animation != still or not is_playing()):
-			play(still)
+		_play_folk()
 		return
 	if _body is Enemy and (_body as Enemy).kneeling:
 		_kneel()
@@ -103,6 +100,22 @@ func refresh(delta: float = 0.0) -> void:
 		if restarted:
 			frame = 0
 			frame_progress = 0.0
+
+
+## Phong cách v2 S2: a figure without a body, somebody of the inn. D7: does what FolkPose says.
+func _play_folk() -> void:
+	var sprite: Sprite2D = get_parent() as Sprite2D
+	var action: StringName = FolkPose.of(sprite) if sprite != null else FolkPose.STAND
+	var heading: Vector2 = FolkPose.heading_of(sprite) if sprite != null else Vector2.ZERO
+	var dir: StringName = direction_name(heading) if action == FolkPose.WALK else &"down"
+	var wanted: StringName = resolve(action, dir)
+	if wanted == &"" or not sprite_frames.has_animation(wanted):
+		wanted = resolve(&"idle", &"down")
+	if wanted == &"":
+		return
+	flip_h = heading.x < 0.0 if action == FolkPose.WALK and dir == &"side" else sprite != null and sprite.flip_h
+	if animation != wanted or not is_playing():
+		play(wanted)
 
 
 ## D7: the first of the pictures EnemyArt wishes for that this art has, the boss's phase look first.

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 
 
 func _state() -> Node:

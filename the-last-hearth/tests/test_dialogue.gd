@@ -2,8 +2,8 @@ extends "res://tests/test_case.gd"
 ## S1: dialogue system (DialogueData resources, DialogueBox with typewriter, choices, flags) and
 ## customers talking instead of the short toast.
 
-const MINER_POS: Vector2 = Vector2(200, 146)
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const MINER_POS: Vector2 = Vector2(196, 140)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 
 var _finished: Array = []
 var _actions: Array[StringName] = []

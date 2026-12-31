@@ -420,6 +420,14 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Đo và chấm:** `animation_audit.py OUT` xuất bảng mọi hoạt ảnh; `--table TRƯỚC.csv SAU.csv OUT.md` cho điểm. Quay thử trong game: `tests/art/capture_moves.gd` (Maren hoặc `enemy=<scene>`).
 - **`TimingLock`** (`tests/timing_lock.gd`) đọc mọi số quyết định đòn trúng khi nào, ở đâu. Chỉ ghi lại file mốc khi một lô cố ý đổi các số đó.
 
+## 6.30 Quán có sức sống (Lô D7, 2026-12-31)
+
+- `HallRoads` (lưới đường dùng chung, tính một lần) → `HallWalker` (một người đi: nhóm `hall_people`, giữ khoảng 13 px, đứng chờ, tìm đường vòng quanh người khác; `HallWalker.squeezed` đếm số lần phải chịu thua, test giữ ở 0) → ai dùng: `GuestVisit` (khách đi vào, con của `Customer` / `Dorrin`), `GuestFigure` (khách sau khi được phục vụ), `FolkFigure` (người ở quán), `StaffServer`.
+- **`Customer` vẫn là lượt khách** (vàng, món gọi, ai tới). `GuestVisit` chỉ dời node; `is_present()` đúng từ lúc bước vào cửa, nên luật và bot không đổi. Test nào không nói về chuyện đi lại thì chạy với `GuestVisit.on_foot = false` (đặt sẵn trong `test_case.gd`).
+- `FolkPose`: tư thế ghi bằng meta trên `Sprite2D`, `SpriteAnimator` đọc. `TableDish`: món trên bàn (nóng, nguội, bát cạn). `StoveLife`: lửa và khói của bếp.
+- `TavernDecor`: mỗi món có `from` / `to` theo cấp lửa; đèn buộc vào món đồ của nó. Hình ở `tools/pixel_art/draw_tavern_life.py`.
+- Buổi sáng của ngày đông nhất, đủ 3 người phụ việc, máy đo không có card đồ họa: phần tính của game trung bình 0,53 ms mỗi khung, p99 1,1 ms, tệ nhất 10,1 ms (trước lô: 0,34 / 0,8 / 10,5). Đo lại: `tests/art/capture_tavern.gd -- perf=45 morning=1 serve=22 staff=1`.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -631,3 +639,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-27 | — | Mục 6.27: thành tựu, menu, bot tay cầm, máy quay, đo hiệu năng (Lô D6) |
 | 2026-12-31 | — | Mục 6.28: chép save sang thư mục tên mới, `ScreenFit`, bản demo cắt, quay phim dàn cảnh (Lô D6.1) |
 | 2026-12-31 | — | Mục 6.29: `EnemyArt`, `MarenArt`, `HeldWeapon`, bảng cử chỉ trong art, `TimingLock` (Lô D7) |
+| 2026-12-31 | — | Mục 6.30: `HallWalker`, `GuestVisit`, `FolkPose`, `TableDish`, `StoveLife` (Lô D7) |

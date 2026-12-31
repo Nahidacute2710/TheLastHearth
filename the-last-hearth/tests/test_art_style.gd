@@ -398,7 +398,7 @@ func test_demo_regulars_and_mini_bosses_have_their_own_v2_art() -> void:
 			continue
 		drawn += 1
 		check(anim.sprite_frames.resource_path.contains("_v2"), "%s: v2 art" % customer.name)
-		check(anim.is_playing() and String(anim.animation).begins_with("idle"), "%s breathes (idle loop)" % customer.name)
+		check(anim.is_playing() and String(anim.animation) in ["idle", "idle_down", "sit", "chat"], "%s breathes in the chair (%s)" % [customer.name, anim.animation])
 		check_eq(anim.offset.y, sprite.offset.y - 8.0, "%s: feet on the floor" % customer.name)
 	check(drawn >= 3, "the demo regulars have art (%d drawn)" % drawn)
 	await router().call("go_to", &"dungeon", &"default")

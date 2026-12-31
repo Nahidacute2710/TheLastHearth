@@ -241,15 +241,9 @@ def table():
         c.rect(1, y, 30, 1, P.WOOD_DARK)
     c.rect(1, 22, 30, 2, P.WOOD_DARK)                # front edge
     c.rect(1, 22, 30, 1, P.WARM_SHADOW)
-    # A mug of ale, a bowl and spilt crumbs.
-    c.rect(6, 7, 5, 6, P.WOOD_LIGHT)
-    c.rect(6, 7, 5, 1, P.ASH_WHITE)
-    c.rect(7, 8, 3, 1, P.GOLD)
-    c.rect(11, 9, 1, 3, P.WOOD_LIGHT)
-    c.rect(6, 12, 5, 1, P.WOOD_DARK)
-    c.ellipse(21, 12, 5, 3, P.ASH_LIGHT)
-    c.ellipse(21, 12, 4, 2, P.SKIN_DARK)
-    c.rect(19, 11, 3, 1, P.FIRE_ORANGE)
+    # D7: bare: the dishes come with the guests (table_dish.gd). Old rings and crumbs.
+    c.ellipse(8, 13, 2, 1, P.WOOD_DARK)
+    c.set(8, 13, P.WOOD_MID)
     c.set(15, 18, P.SKIN_DARK)
     c.set(17, 19, P.SKIN_DARK)
     c.outline(P.WARM_SHADOW)

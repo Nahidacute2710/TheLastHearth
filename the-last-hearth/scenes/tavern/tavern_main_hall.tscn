@@ -92,34 +92,48 @@ position = Vector2(592, 384)
 position = Vector2(480, 456)
 
 [node name="WearyTraveler" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(430, 330)
+position = Vector2(412, 322)
+dish_spot = Vector2(-17, -0.5)
+dish_lift = 18.0
 
 [node name="WearyTraveler2" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(270, 330)
+position = Vector2(252, 322)
+dish_spot = Vector2(-17, -0.5)
+dish_lift = 18.0
 seat = 2
 
 [node name="OldMiner" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(200, 136)
+position = Vector2(196, 130)
+dish_spot = Vector2(-22, -7.5)
+dish_lift = 25.0
 data = ExtResource("20_old_miner")
 
 [node name="AshCourier" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(176, 330)
+position = Vector2(196, 322)
+dish_spot = Vector2(17, -0.5)
+dish_lift = 18.0
 data = ExtResource("21_ash_courier")
 
 [node name="Hunter" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(322, 128)
+dish_spot = Vector2(20, 0.5)
+dish_lift = 11.0
 data = ExtResource("25_hunter")
 
 [node name="WorkerGuest" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(246, 156)
+dish_spot = Vector2(20, 0.5)
+dish_lift = 11.0
 script = ExtResource("33_worker_guest")
 
 [node name="Maeve" parent="Entities" instance=ExtResource("9_customer")]
 position = Vector2(560, 270)
+dish_spot = Vector2(14, 0.5)
+dish_lift = 11.0
 data = ExtResource("37_maeve")
 
 [node name="Dorrin" type="Node2D" parent="Entities"]
-position = Vector2(588, 272)
+position = Vector2(588, 270)
 script = ExtResource("39_dorrin")
 wife_path = NodePath("../Maeve")
 
@@ -129,7 +143,9 @@ offset = Vector2(0, -16)
 metadata/art_own_frames = ExtResource("42_dorrin")
 
 [node name="Halden" parent="Entities" instance=ExtResource("9_customer")]
-position = Vector2(672, 262)
+position = Vector2(672, 264)
+dish_spot = Vector2(18, -1.5)
+dish_lift = 18.0
 data = ExtResource("38_halden")
 
 [node name="TavernFolk" type="Node2D" parent="Entities"]

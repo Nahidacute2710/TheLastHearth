@@ -27,6 +27,8 @@ func before_each() -> void:
 	_remove_test_file(saves.call("get_backup_path"))
 	_remove_test_file(TEST_SAVE_DIR + "achievements.json")
 	(load("res://scripts/save/achievements.gd") as GDScript).call("forget")
+	# D7: guests sit in their places at once; test_living_tavern.gd lets them walk.
+	(load("res://scenes/tavern/guest_visit.gd") as GDScript).set("on_foot", false)
 
 
 func after_each() -> void:

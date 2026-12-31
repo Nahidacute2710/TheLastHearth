@@ -6,8 +6,8 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 | --- | --- | --- | --- | --- |
 | 1 | BUG-037 + test quét mọi phòng; khách ngồi lại rồi ra cửa; trailer | ✅ | 12:01 | 12:50 |
 | 2 | Hoạt ảnh nhân vật | ✅ | 12:50 | 14:10 |
-| 3 | Quán có sức sống | Đang làm | 14:10 | |
-| 4 | Độ bền | Chưa | | |
+| 3 | Quán có sức sống | ✅ | 14:10 | 15:10 |
+| 4 | Độ bền | Đang làm | 15:10 | |
 | 5 | Nhạc bản B | Chưa | | |
 
 ## Phần 1
@@ -26,9 +26,17 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 - 965 + 24 test đạt, bot nhanh 3 ván 0 lỗi, phòng thử nghiệm đạt, bản demo cắt và kiểm tra đạt.
 - Để sau phần 3: quay lại trailer (quán còn đổi hình).
 
+## Phần 3
+
+- `HallWalker`, `GuestVisit`, `TableDish`, `FolkPose`, `StoveLife`; `TavernDecor` theo cấp lửa; `draw_tavern_life.py`; 5 tiếng mới. Luật ở GAMEPLAY_SYSTEMS 5.28, kỹ thuật ở TECHNICAL_ARCHITECTURE 6.30.
+- `test_living_tavern`: buổi sáng và buổi tối của ngày đông nhất, không ai tới gần ai dưới 7 px khi đang đi, không ai phải chịu thua chỗ.
+- Quay lại 15 cảnh trailer với hình mới.
+- 971 + 24 test đạt, bot nhanh 3 ván 0 lỗi, phòng thử nghiệm đạt, bản demo cắt và kiểm tra đạt.
+
 ## Lịch sử thay đổi
 
 | Ngày | Nội dung |
 | --- | --- |
 | 2026-12-31 | Tạo tài liệu, phần 1 |
 | 2026-12-31 | Phần 2 |
+| 2026-12-31 | Phần 3 |

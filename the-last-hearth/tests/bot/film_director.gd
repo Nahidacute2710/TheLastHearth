@@ -474,7 +474,7 @@ func _shot_home() -> void:
 	_put(_maren, Vector2(520, 216))
 	await _wait(2.0)
 	_roll()
-	_run_to(Vector2(560, 196))
+	_run_to(Vector2(552, 174))
 	await _wait(5.0)
 
 

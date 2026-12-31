@@ -6,6 +6,7 @@ extends RefCounted
 const CELL: float = 16.0
 const SIZE: Vector2i = Vector2i(48, 30)
 const FOOT: float = 6.0
+const ROUND_PEOPLE: float = 14.0
 ## Just inside the front door, and the threshold people vanish over.
 const DOOR_INSIDE: Vector2 = Vector2(448, 440)
 const DOOR: Vector2 = Vector2(448, 474)
@@ -26,18 +27,34 @@ static func of(node: Node2D) -> HallRoads:
 	return hall.get_meta(META) as HallRoads
 
 
-func way(from: Vector2, to: Vector2) -> PackedVector2Array:
+## `avoid`: people to go round (D7). When they leave no way at all, the straight one is taken.
+func way(from: Vector2, to: Vector2, avoid: PackedVector2Array = []) -> PackedVector2Array:
+	var start: Vector2i = _open_cell(from)
+	var end: Vector2i = _open_cell(to)
+	var shut: Array[Vector2i] = []
+	for at: Vector2 in avoid:
+		var middle: Vector2i = Vector2i((at / CELL).floor())
+		for x: int in range(-1, 2):
+			for y: int in range(-1, 2):
+				var cell: Vector2i = middle + Vector2i(x, y)
+				if cell != start and cell != end and _grid.is_in_boundsv(cell) and not _grid.is_point_solid(cell) and _middle(cell).distance_to(at) < ROUND_PEOPLE:
+					_grid.set_point_solid(cell, true)
+					shut.append(cell)
+	var cells: Array[Vector2i] = _grid.get_id_path(start, end)
+	for cell: Vector2i in shut:
+		_grid.set_point_solid(cell, false)
+	if cells.is_empty() and not shut.is_empty():
+		cells = _grid.get_id_path(start, end)
 	var out: PackedVector2Array = []
-	for cell: Vector2i in _grid.get_id_path(_open_cell(from), _open_cell(to)):
+	for cell: Vector2i in cells:
 		out.append(_middle(cell))
+	# Not back to the middle of the cell one is standing in.
+	if out.size() > 1 and from.distance_to(out[1]) <= out[0].distance_to(out[1]) + 4.0:
+		out.remove_at(0)
+	# The end is not on the grid: no step past it and back.
+	if out.size() > 1 and out[-1].distance_to(to) < CELL * 0.75:
+		out.remove_at(out.size() - 1)
 	out.append(to)
-	return out
-
-
-## Out of the front door.
-func way_out(from: Vector2) -> PackedVector2Array:
-	var out: PackedVector2Array = way(from, DOOR_INSIDE)
-	out.append(DOOR)
 	return out
 
 

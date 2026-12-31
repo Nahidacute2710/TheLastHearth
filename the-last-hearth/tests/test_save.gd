@@ -94,7 +94,7 @@ func test_autosave_on_return_from_mine_and_after_serving_not_in_mine() -> void:
 	check_eq(int(saved["game_state"]["day"]), 2, "saved after the day advanced")
 	check_eq((saved["game_state"]["stash"] as Array).size(), 1, "saved after storing the bag")
 	state.get("stash").call("add", load(STEW_PATH), 1)
-	player().global_position = Vector2(430, 340)
+	player().global_position = Vector2(412, 332)
 	await wait_physics(5)
 	await tap(&"interact")
 	await serve_in_dialogue()

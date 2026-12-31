@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## S2: customer affinity: points per dish served, 3 milestones each with a dialogue and a small reward.
 
-const TRAVELER_POS: Vector2 = Vector2(430, 340)
+const TRAVELER_POS: Vector2 = Vector2(412, 332)
 const STEW: String = "res://data/items/mushroom_stew.tres"
 const TEA: String = "res://data/items/glow_moss_tea.tres"
 const SKEWER: String = "res://data/items/bat_wing_skewer.tres"

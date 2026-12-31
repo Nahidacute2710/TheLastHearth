@@ -13,6 +13,9 @@ const ART: Dictionary[StaffData.Role, String] = {
 	StaffData.Role.SERVER: "res://assets/characters/staff/chr_pip_v2_frames.tres",
 	StaffData.Role.PORTER: "res://assets/characters/staff/chr_odo_v2_frames.tres",
 }
+const COOKING: Array = [[&"stir", 4.8], [&"taste", 1.6]]
+const PREPARING: Array = [[&"idle", 3.0], [&"chop", 4.0], [&"idle", 1.4], [&"stir", 2.4]]
+const CARRYING: Array = [[&"idle", 3.4], [&"stack", 4.2], [&"idle", 1.8], [&"stretch", 2.4]]
 ## Top left corner of a 48 px frame whose feet stand on this node.
 const ART_CORNER: Vector2 = Vector2(-24, -45)
 const CRATE_ART: String = "res://assets/environments/tavern/env_supply_crate_%d.png"
@@ -30,6 +33,7 @@ var _stove: Node = null
 
 func _ready() -> void:
 	data = GameState.STAFF_TABLE.get_role(role)
+	add_to_group(HallWalker.GROUP)
 	if not stove_path.is_empty():
 		_stove = get_node_or_null(stove_path)
 	EventBus.staff_changed.connect(_refresh)
@@ -69,7 +73,7 @@ func _draw() -> void:
 		_draw_crate(Vector2(18, -2))
 	var bob: float = sin(_time * BOB_SPEED) * (1.0 if is_working() else 0.0)
 	_draw_figure(Vector2(0, bob))
-	if role == StaffData.Role.COOK and is_working() and is_stove_busy():
+	if role == StaffData.Role.COOK and is_working() and is_stove_busy() and get_art_frame() == null:  # else the stove steams
 		for i: int in 3:
 			var rise: float = fmod(_time * 12.0 + i * 6.0, 18.0)
 			draw_circle(Vector2(-14 + i * 4, -22 - rise), 1.5, Color(0.9, 0.9, 0.9, 1.0 - rise / 18.0))
@@ -89,8 +93,35 @@ func get_art_frame() -> Texture2D:
 	return frames.get_frame_texture(action, frame)
 
 
+## D7: they really work: the cook stirs and tastes while the stove is busy and chops when it is not,
+## the porter stacks the crate and stretches his back.
 func _art_action() -> StringName:
-	return &"stir" if role == StaffData.Role.COOK and is_working() and is_stove_busy() else &"idle"
+	if not is_working():
+		return &"idle"
+	match role:
+		StaffData.Role.COOK:
+			return _of_the_round(COOKING if is_stove_busy() or _pot_boils() else PREPARING)
+		StaffData.Role.PORTER:
+			return _of_the_round(CARRYING)
+	return &"idle"
+
+
+func _pot_boils() -> bool:
+	var life: StoveLife = _stove.get_node_or_null(^"StoveLife") as StoveLife if _stove != null else null
+	return life != null and life.is_boiling()
+
+
+## The part of `round_of` ([action, seconds]...) going on now.
+func _of_the_round(round_of: Array) -> StringName:
+	var whole: float = 0.0
+	for part: Array in round_of:
+		whole += part[1]
+	var at: float = fmod(_time, whole)
+	for part: Array in round_of:
+		at -= part[1]
+		if at < 0.0:
+			return part[0]
+	return &"idle"
 
 
 func _art_flipped() -> bool:

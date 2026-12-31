@@ -1,0 +1,20 @@
+# D7 (quán lớn dần) env_decor_bucket. Bootstrapped by tools/pixel_art/draw_tavern_life.py.
+@asset D7 env_decor_bucket
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 14x14
+== bucket
+.....8OO8.....
+...88O88O88...
+..8OO8888OO8..
+.8OFFFFFFF8O8.
+8OFFFTFFFF44O8
+8555555555558.
+8555555555558.
+8555555555558.
+.8OOOOOOOOOO8.
+.85555555558..
+.85555555558..
+.85555555558..
+.85555555558..
+..888888888...

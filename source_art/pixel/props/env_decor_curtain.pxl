@@ -1,0 +1,32 @@
+# D7 (quán lớn dần) env_decor_curtain. Bootstrapped by tools/pixel_art/draw_tavern_life.py.
+@asset D7 env_decor_curtain
+@kind image
+@out the-last-hearth/assets/environments/tavern/decor/env_decor_{name}.png
+@size 34x26
+== curtain
+UU..............................UU
+UU444444444444444444444444444444UU
+UU777777777777777777777777777777UU
+UU3LL3LL3................3LL3LL3UU
+.L3LL3LL3................3LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3L....................L3LL3L.
+.L3LL3L....................L3LL3L.
+.L3LL3L....................L3LL3L.
+.L3LL3L....................L3LL3L.
+.L3LL3......................3LL3L.
+.L3LL3......................3LL3L.
+.L3LL3......................3LL3L.
+.L3LL3......................3LL3L.
+.L3LL3......................3LL3L.
+.UUUUU......................UUUUU.
+.L3LL3......................3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+.L3LL3LL..................LL3LL3L.
+..................................
+..................................

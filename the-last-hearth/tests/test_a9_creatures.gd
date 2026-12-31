@@ -178,9 +178,10 @@ func test_staff_are_people_not_boxes() -> void:
 		check((node as StaffMember).get_art_frame() == null, "%s, Tạm: the plain figure" % node.name)
 	ArtStyle.set_use_new(true)
 	var server: StaffServer = level().find_child("StaffServer", true, false) as StaffServer
-	server.state = StaffServer.State.BACK
+	var walker: HallWalker = server.get("_walker") as HallWalker
+	walker.way = PackedVector2Array([server.global_position + Vector2(300, 0)])
 	for way: Array in [[Vector2(-9, 1), &"side", true], [Vector2(9, 1), &"side", false], [Vector2(0, -5), &"up", false], [Vector2(0, 5), &"down", false]]:
-		server.set("_heading", way[0])
+		walker.heading = way[0]
 		check_eq(server.call("_art_view"), way[1], "Pip walks %s" % way[1])
 		check_eq(server.call("_art_flipped"), way[2], "Pip faces where he goes")
 		check(server.get_art_frame() != null, "and is drawn")

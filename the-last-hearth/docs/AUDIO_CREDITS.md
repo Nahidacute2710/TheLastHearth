@@ -8,7 +8,7 @@ Quy tắc: chỉ dùng thứ có giấy phép rõ ràng cho phép bán thương 
 
 ## Âm thanh (`assets/audio/sfx/`, `assets/audio/ambience/`)
 
-- `sfx_*_<số>.wav`: 401 file của 145 tiếng, tổng hợp bằng `tools/audio/sounds.py` và `sounds_more.py` (tiếng ồn, vật rung mô phỏng, vài nốt gõ của FluidR3).
+- `sfx_*_<số>.wav`: 416 file của 150 tiếng, tổng hợp bằng `tools/audio/sounds.py` và `sounds_more.py` (tiếng ồn, vật rung mô phỏng, vài nốt gõ của FluidR3).
 - `amb_*.ogg`: 6 tiếng nền, tổng hợp bằng `tools/audio/ambience.py`.
 
 ## Tiếng nhạc cụ
@@ -39,3 +39,4 @@ Không phải sửa dòng code nào.
 |---|---|
 | 2026-12-26 | Tạo file (lô D5) |
 | 2026-12-27 | Lô D6: thay hết 66 tiếng còn tạm bằng `tools/audio/sounds_more.py` |
+| 2026-12-31 | Lô D7: thêm 5 tiếng trong quán (cửa mở, kéo ghế, đặt đĩa, lau bàn, nồi sôi), cùng cách tổng hợp |

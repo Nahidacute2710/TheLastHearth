@@ -55,8 +55,11 @@ func test_decor_never_blocks_anyone() -> void:
 		if layer.layer == TavernDecor.Layer.STANDING:
 			standing = layer
 	for sprite: Sprite2D in standing.get_pieces():
-		if sprite.name.begins_with("BarCounter") or sprite.name.begins_with("Candle"):
+		var id: String = sprite.texture.resource_path.get_file().trim_prefix("env_decor_").trim_suffix(".png")
+		if id in ["bar_counter", "candle", "tablecloth", "flowers"]:
 			continue  # drawn on the Counter / on a table, where nobody walks anyway
+		if id in ["stool", "bench"]:
+			continue  # D7: what the guest sits on
 		for spot: Vector2 in spots:
 			check(sprite.global_position.distance_to(spot) >= CLEARANCE,
 				"%s at %s keeps clear of %s" % [sprite.name, sprite.global_position, spot])

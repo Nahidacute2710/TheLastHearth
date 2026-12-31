@@ -2,8 +2,8 @@ extends "res://tests/test_case.gd"
 ## L5: three customer types (Weary Traveler, Old Miner, Ash Road Courier) with their own dish,
 ## price and prompt, arriving with the Hearth Flame level.
 
-const MINER_POS: Vector2 = Vector2(200, 146)
-const COURIER_POS: Vector2 = Vector2(176, 340)
+const MINER_POS: Vector2 = Vector2(196, 140)
+const COURIER_POS: Vector2 = Vector2(196, 332)
 
 
 func _state() -> Node:

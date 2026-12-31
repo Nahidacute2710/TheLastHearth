@@ -45,7 +45,7 @@ func _play_a_while() -> void:
 	await wait_physics(5)
 	await tap(&"interact")
 	state.get("stash").call("add", load(STEW_PATH), 1)
-	player().global_position = Vector2(430, 340)
+	player().global_position = Vector2(412, 332)
 	await wait_physics(5)
 	await tap(&"interact")
 	await serve_in_dialogue()

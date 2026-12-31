@@ -445,6 +445,33 @@ def name_whisper(r, v):
     return space(r, add(*layers), 1.1, 0.5, 3500)
 
 
+# --- D7: a hall full of people (soft: they come often) ---------------------------------------------------------
+
+def guest_door(r, v):
+    """The latch, and a small bell on a spring."""
+    bell = body(r, 1.1, [(1568 + 12 * v, 0.28, 0.5), (2637, 0.2, 0.3), (3951, 0.1, 0.18)], 0.004)
+    return add((struck(KIT, WOOD_LOW, 0.2, 0.35), 0.5), (bell, 0.3, 0.09), (bell[: int(0.7 * RATE)], 0.17, 0.27), (drop(0.2, 95, 60, 0.04, 0.06), 0.4, 0.55))
+
+
+def chair_scrape(r, v):
+    t = clock(0.26)
+    rub = np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.26], [150 + 12 * v, 105])) / RATE)) * r.uniform(0.5, 1.0, len(t))
+    return add((band(rub, 250, 1900) * hump(0.26, 0.3), 0.35), (struck(KIT, WOOD_LOW, 0.15, 0.3), 0.4, 0.2))
+
+
+def plate_set(r, v):
+    return add((body(r, 0.5, [(1320 + 40 * v, 0.07, 0.5), (2210, 0.05, 0.4), (3480, 0.03, 0.2)], 0.01), 0.5), (struck(KIT, WOOD_LOW, 0.15, 0.35), 0.5, 0.01), (body(r, 0.3, [(1840, 0.03, 0.3)], 0.01), 0.2, 0.09))
+
+
+def cloth_wipe(r, v):
+    return add(*[(sweep_noise(r, 0.34, [1100 + 90 * v, 1700, 1000], 0.9) * hump(0.34, 0.45, 1.8), 0.5, k * 0.42) for k in range(4)])
+
+
+def pot_bubble(r, v):
+    pops = [(body(r, 0.1, [(r.uniform(170, 420), 0.022, 1.0)], 0.02), r.uniform(0.25, 0.7), r.uniform(0.0, 1.35)) for _ in range(17)]
+    return add((noise(r, 1.5, 2500, 9000) * hump(1.5, 0.5, 0.8), 0.07), *pops)
+
+
 # id: (recipe, takes). The rest of the library is in sounds_more.py (D6).
 SOUNDS = {
     "swing": (swing, 4), "swing_heavy": (swing_heavy, 3), "axe_combo": (axe_combo, 3),
@@ -457,6 +484,7 @@ SOUNDS = {
     "step_leaves": (step(1400, 8000, 0.35, 1.0, 26), 4), "step_marble": (step(700, 4200, 0.55, 0.2, 4, (STICK, 0.62, 0.4)), 4), "step_earth": (step(180, 1500, 0.9, 0.3, 8), 4),
     "hearth_kindle": (hearth_kindle, 3), "relight": (relight, 3), "relight_breath": (relight_breath, 3), "warm_crackle": (warm_crackle, 4), "lantern_relight": (lantern_relight, 3), "lantern_snuff": (lantern_snuff, 3),
     "cook_start": (cook_start, 3), "cook_done": (cook_done, 3), "coin": (coin, 4), "ui_click": (ui_click, 3), "door_open": (door_open, 3), "gate_open": (gate_open, 3), "chest_open": (chest_open, 3), "lever": (lever, 3),
+    "guest_door": (guest_door, 3), "chair_scrape": (chair_scrape, 4), "plate_set": (plate_set, 3), "cloth_wipe": (cloth_wipe, 2), "pot_bubble": (pot_bubble, 3),
     "pickup": (pickup, 3), "pickup_soft": (pickup_soft, 4), "pickup_ore": (pickup_ore, 4), "pickup_wood": (pickup_wood, 3),
     "ore_hit": (ore_hit, 4), "ore_break": (ore_break, 3), "wood_chop": (wood_chop, 4), "wood_break": (wood_break, 3),
     "boss_slam": (slam(36, 60), 3), "ground_slam": (slam(44, 40), 3), "antler_stomp": (slam(40, 30), 3), "beetle_crash": (slam(58, 30), 3), "impact_heavy_low": (impact_heavy_low, 3), "impact_heavy_high": (impact_heavy_high, 3),
@@ -475,7 +503,7 @@ SOUNDS = {
 EXACT = ("rite_note_", "charge_lv", "rhythm_tick", "puzzle_")
 
 # Loudness by kind: the loudest tenth of a second, K-weighted (LUFS). Warnings lie over blows.
-GOALS = {"step": -36.0, "ui": -31.0, "house": -26.0, "pickup": -28.0, "swing": -28.0, "hit": -21.0, "maren": -20.0, "warning": -21.0, "heavy": -15.5, "fire": -23.0, "other": -23.0}
+GOALS = {"step": -36.0, "ui": -31.0, "house": -26.0, "hall": -33.0, "pickup": -28.0, "swing": -28.0, "hit": -21.0, "maren": -20.0, "warning": -21.0, "heavy": -15.5, "fire": -23.0, "other": -23.0}
 KINDS = {
     "step": ["step_"], "ui": ["ui_", "rhythm_tick", "skill_fail"], "pickup": ["pickup", "berry_pick", "memory_mote", "warm_crackle"],
     "warning": ["_windup", "boss_ding", "boss_warning", "enemy_windup", "thrower_aim", "boss_summon", "furnace_alarm", "fuse_burn", "wolf_growl", "bat_screech", "root_creak", "wisp_hiss", "alpha_snarl", "antler_call"],
@@ -484,6 +512,7 @@ KINDS = {
     "maren": ["player_hurt", "guard_block", "parry_success", "perfect_dodge", "heartbeat"],
     "heavy": ["boss_slam", "ground_slam", "boss_sweep", "antler_sweep", "antler_stomp", "_crash", "_blast", "rock_fall", "armor_break", "_roar", "_howl", "boss_phase", "boss_bash", "boss_anvil", "furnace_smash", "tree_fall", "impact_heavy_low"],
     "fire": ["hearth_kindle", "relight", "lantern_", "fire_", "warm_spread", "root_torch", "ember_mark", "burner_torch", "coal_"],
+    "hall": ["guest_door", "chair_scrape", "plate_set", "cloth_wipe", "pot_bubble"],
     "house": ["cook_", "coin", "door_", "gate_", "chest_", "lever", "puzzle_", "statue_", "name_whisper", "rite_"],
 }
 

@@ -609,3 +609,8 @@
 | 2026-12-31 | D7.2 🧪 | Lão Odo bỏ gùi củi, vác ngang vai cả một thân cây. | Bóng dáng chữ T không ai khác có, nhận ra từ xa. | Claude |
 | 2026-12-31 | D7.2 🧪 | Trùm hiện trong lòng Hơi Thở làm đúng động tác của chiêu nó cho mượn; ngọn lửa hạ xuống 16 px cho chạm đất. | Hơi Thở không có tay; chân lửa trước đây lơ lửng trên gốc thân. Vùng trúng không đổi. | Claude |
 | 2026-12-31 | D7.2 | File nguồn `.pxl` của quái tăng lên khoảng 65 MB chữ (khoảng 4 MB khi Git nén). | Giữ nguyên tắc mọi khung đều sửa tay được từng pixel. | Claude |
+| 2026-12-31 | D7.3 🧪 | Khách được tính là "có mặt" từ lúc bước vào cửa; phục vụ được khi còn đang đi, họ vẫn tới bàn ngồi rồi mới ăn. | Hình không được làm chậm người chơi; vàng và HUD nhảy ngay như cũ. | Claude |
+| 2026-12-31 | D7.3 🧪 | Sáu chỗ ngồi dời 2–20 px để khách ngồi sát bàn, có chỗ đặt món. | Chỗ cũ là chỗ đứng, bàn ở xa tay. Khoảng cách bấm E không đổi. | Claude |
+| 2026-12-31 | D7.3 🧪 | Nồi sôi thêm 5 giây sau khi nấu; có Brenna thì liu riu cả ngày. | Lúc thuê đủ, một mẻ nấu chưa tới một giây, không kịp nhìn thấy. | Claude |
+| 2026-12-31 | D7.3 🧪 | Pip lau bàn khi rảnh, có khách gọi là bỏ ngay. | Hoạt ảnh không được làm chậm việc. | Claude |
+| 2026-12-31 | D7.3 🧪 | Mở lại ván giữa ngày: khách ngồi sẵn, không đi vào lại. | Họ đã tới từ sáng. | Claude |
