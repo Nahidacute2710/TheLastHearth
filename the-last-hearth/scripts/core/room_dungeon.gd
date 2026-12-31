@@ -459,8 +459,7 @@ func _furniture_outlines() -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	for node: Node in find_children("*", "StaticBody2D", true, false):
 		var body: StaticBody2D = node as StaticBody2D
-		if body.collision_layer & Enemy.WORLD_MASK == 0 or body is DoorShutter or body is OreVein or body is SkillObstacle \
-				or body.get_parent() is FloorGate or body.get_parent() is SkillObstacle:
+		if body.collision_layer & Enemy.WORLD_MASK == 0 or _comes_and_goes(body) or _comes_and_goes(body.get_parent()):
 			continue
 		for child: Node in body.get_children():
 			var shape: CollisionShape2D = child as CollisionShape2D
@@ -470,6 +469,11 @@ func _furniture_outlines() -> Array[PackedVector2Array]:
 			var to_level: Transform2D = global_transform.affine_inverse() * shape.global_transform
 			outlines.append(to_level * PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]))
 	return outlines
+
+
+## Doors, gates and what breaks: _nav_obstacles() knows the closed ones, the veins have their own.
+func _comes_and_goes(node: Node) -> bool:
+	return node is DoorShutter or node is FloorGate or node is BossGate or node is OreVein or node is SkillObstacle or node is DeadTree
 
 
 func _on_nav_baked(polygon: NavigationPolygon, bake: int) -> void:

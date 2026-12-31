@@ -8,7 +8,12 @@ const BEETLE: PackedScene = preload("res://scenes/enemies/coal_beetle.tscn")
 ## Area, travel variable, floors.
 const AREAS: Array[Array] = [[&"dungeon", &"next_floor", 3], [&"forest", &"next_forest_floor", 4], [&"ruins", &"next_ruins_floor", 5], [&"cellar", &"next_cellar_floor", 2]]
 const GRID: float = 8.0
+## Alcoves one tile wide only show on a finer one.
+const FINE: float = 4.0
 const CORNERS: int = 9
+## A road from the middle that ends farther away than this is an alcove (px); a body's circle stands FEET above its origin.
+const ALCOVE: float = 11.0
+const FEET: Vector2 = Vector2(0, 5)
 const SPEED: float = 160.0
 const LEVEL_MASK: int = 1 | 64
 
@@ -54,20 +59,20 @@ func _is_open(space: PhysicsDirectSpaceState2D, at: Vector2, radius: float) -> b
 
 ## Floor of the room a body of `radius` can walk to from a doorway, on a grid from `_origin`; the first
 ## cell is the one by the door.
-func _floor_of(dungeon: FixedDungeon, index: int, radius: float) -> Dictionary[Vector2i, bool]:
+func _floor_of(dungeon: FixedDungeon, index: int, radius: float, grid: float = GRID) -> Dictionary[Vector2i, bool]:
 	var rect: Rect2 = dungeon.get_room_rect_global(index).grow(-20.0)
 	var space: PhysicsDirectSpaceState2D = dungeon.get_world_2d().direct_space_state
 	var open: Dictionary[Vector2i, bool] = {}
-	var size: Vector2i = Vector2i(rect.size / GRID)
+	var size: Vector2i = Vector2i(rect.size / grid)
 	for y: int in size.y:
 		for x: int in size.x:
-			if _is_open(space, rect.position + Vector2(x, y) * GRID, radius):
+			if _is_open(space, rect.position + Vector2(x, y) * grid, radius):
 				open[Vector2i(x, y)] = true
 	var start: Vector2i = Vector2i(-1, -1)
 	var doors: Array[Array] = dungeon.open_doorways(index)
 	var from: Vector2 = dungeon.to_global(doors[0][0] as Vector2) if not doors.is_empty() else rect.get_center()
 	for cell: Vector2i in open:
-		if start.x < 0 or (rect.position + Vector2(cell) * GRID).distance_squared_to(from) < (rect.position + Vector2(start) * GRID).distance_squared_to(from):
+		if start.x < 0 or (rect.position + Vector2(cell) * grid).distance_squared_to(from) < (rect.position + Vector2(start) * grid).distance_squared_to(from):
 			start = cell
 	var reached: Dictionary[Vector2i, bool] = {start: true}
 	var queue: Array[Vector2i] = [start]
@@ -145,6 +150,59 @@ func _walk_everywhere(dungeon: FixedDungeon, scene: PackedScene, tag: String) ->
 	await wait_physics(2)
 
 
+## Knocked into an alcove too narrow for the roads, it comes out again by itself.
+func _walk_out_of_alcoves(dungeon: FixedDungeon, tag: String) -> void:
+	var map: RID = dungeon.get_world_2d().navigation_map
+	var walks: Array[Walk] = []
+	for index: int in dungeon.rooms.size():
+		var floor_cells: Dictionary[Vector2i, bool] = _floor_of(dungeon, index, 6.0, FINE)
+		var taken: PackedVector2Array = []
+		var middle: Vector2 = NavigationServer2D.map_get_closest_point(map, dungeon.get_room_rect_global(index).get_center())
+		for cell: Vector2i in floor_cells:
+			var at: Vector2 = _origin(dungeon, index) + Vector2(cell) * FINE
+			var apart: bool = true
+			for other: Vector2 in taken:
+				apart = apart and other.distance_to(at) > 40.0
+			if not apart:
+				continue
+			var way: PackedVector2Array = NavigationServer2D.map_get_path(map, middle, at + FEET, true)
+			if way.is_empty() or way[way.size() - 1].distance_to(at + FEET) > ALCOVE:
+				taken.append(at)
+				var walk: Walk = Walk.new()
+				walk.enemy = MINER.instantiate() as Enemy
+				walk.room = dungeon.get_room_id(index)
+				walk.goals = [middle]
+				walk.left = at.distance_to(middle) * 3.0 / SPEED + 2.0
+				dungeon.add_enemy(walk.enemy, at + FEET)
+				walk.enemy.set_physics_process(false)
+				walk.enemy.collision_mask = LEVEL_MASK
+				walks.append(walk)
+	await wait_physics(3)
+	var stuck: PackedStringArray = []
+	var home: Array[Vector2] = []
+	for walk: Walk in walks:
+		home.append(walk.enemy.global_position)
+	while walks.any(func(walk: Walk) -> bool: return walk.step == 0):
+		await tree.physics_frame
+		for i: int in walks.size():
+			var walk: Walk = walks[i]
+			if walk.step > 0:
+				continue
+			walk.left -= 1.0 / Engine.physics_ticks_per_second
+			if walk.enemy.walk_to(walk.goals[0], SPEED):
+				walk.step = 1
+				continue
+			walk.enemy.move_and_slide()
+			if walk.left <= 0.0:
+				walk.step = 1
+				stuck.append("%s %s: from %s only to %s" % [tag, walk.room, home[i].round(), walk.enemy.global_position.round()])
+	check_eq(stuck, PackedStringArray(), "%s: out of every alcove (%d)" % [tag, walks.size()])
+	print("%s: %d alcoves" % [tag, walks.size()])
+	for walk: Walk in walks:
+		walk.enemy.queue_free()
+	await wait_physics(2)
+
+
 ## From one doorway of a room to every other one there is room to pass for the widest walker but one.
 func _doors_are_joined(dungeon: FixedDungeon, tag: String) -> void:
 	var cut: PackedStringArray = []
@@ -187,6 +245,7 @@ func _every_floor(which: int) -> void:
 		_doors_are_joined(dungeon, "%s %d" % [area[0], number])
 		_everyone_can_be_reached(dungeon, "%s %d" % [area[0], number])
 		await _clear()
+		await _walk_out_of_alcoves(dungeon, "%s %d" % [area[0], number])
 		await _walk_everywhere(dungeon, MINER, "%s %d miner" % [area[0], number])
 		await _walk_everywhere(dungeon, BEETLE, "%s %d beetle" % [area[0], number])
 

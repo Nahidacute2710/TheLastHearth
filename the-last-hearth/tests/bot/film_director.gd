@@ -120,6 +120,15 @@ func _look(at: Vector2, zoom: float = 2.0) -> void:
 	_camera.reset_physics_interpolation()
 
 
+## D7: the camera goes along with a roll, so nobody ends up on the edge of the picture.
+func _pan(way: Vector2, seconds: float) -> void:
+	if _args.has("still"):
+		return
+	var glide: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	glide.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_property(_camera, "global_position", _camera.global_position + way, seconds)
+
+
 func _level_node() -> Node:
 	return SceneRouter.call(&"get_current_level")
 
@@ -225,7 +234,7 @@ func _swing(times: int, gap: float) -> void:
 ## The staff comes down, she turns it aside and answers.
 func _shot_fore() -> void:
 	await _go("foreman", Vector2(26, 0), Vector2(-26, 4), "smith_hammer")
-	_look(_middle(0, -26), 3.0)
+	_look(_middle(0, -40), 3.0)
 	_bars(false)
 	await _wait(1.8)
 	_roll()
@@ -267,6 +276,7 @@ func _shot_antler() -> void:
 	await _wait(_boss.moves.windup_time() + 0.05)
 	_input.call(&"move", Vector2(0, 1))
 	_input.call(&"tap", &"dodge")
+	_pan(Vector2(0, 30), 0.45)
 	await _wait(0.05)
 	_input.call(&"move", Vector2.ZERO)
 	await _wait(1.6)
@@ -357,7 +367,7 @@ func _at(name_of: String) -> Vector2:
 ## The furnace man lowers his head and runs; she lets him past.
 func _shot_charge() -> void:
 	await _go("foreman", Vector2(90, 0), Vector2(-60, 0), "smith_hammer")
-	_look(_middle(10, 0))
+	_look(_middle(10, -12))
 	_bars(false)
 	await _wait(1.8)
 	_roll()
@@ -366,6 +376,7 @@ func _shot_charge() -> void:
 	await _wait(_boss.moves.windup_time() + 0.02)
 	_input.call(&"move", Vector2(0, 1))
 	_input.call(&"tap", &"dodge")
+	_pan(Vector2(0, 42), 0.45)
 	await _wait(0.05)
 	_input.call(&"move", Vector2.ZERO)
 	await _wait(1.4)
@@ -405,7 +416,7 @@ func _shot_worker() -> void:
 	GameState.world.set_flag(of.saved_flag(), 0)
 	var worker: Enemy = NamedWorker.make(of)
 	(_level as Level).add_enemy(worker, _middle(24, 0))
-	_look(_middle(0, -24), 3.0)
+	_look(_middle(0, -42), 3.0)
 	_bars(false)
 	await _wait(0.5)
 	_aim_at(worker)

@@ -167,8 +167,9 @@ func _follow() -> void:
 ## The part of the world on screen that no bar covers.
 func _free_view() -> Rect2:
 	var view: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
-	var top: float = maxf(ScreenInsets.top(get_tree()), 0.0) + EDGE
-	var bottom: float = ScreenInsets.bottom(get_tree()) + EDGE
+	var closeness: float = maxf(get_canvas_transform().get_scale().y, 0.01)  # the bars do not zoom with the world
+	var top: float = maxf(ScreenInsets.top(get_tree()), 0.0) / closeness + EDGE
+	var bottom: float = ScreenInsets.bottom(get_tree()) / closeness + EDGE
 	return view.grow_individual(-EDGE, -top, -EDGE, -bottom)
 
 

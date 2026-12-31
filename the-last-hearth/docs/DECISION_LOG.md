@@ -601,3 +601,6 @@
 | 2026-12-31 | D6.1.6 🧪 | Màn hình 16:10 thấy 640×400 thay vì 640×360. Phòng nhỏ hơn khung thì mép tranh được soi gương thêm 28 px. | Đầy màn hình mà điểm ảnh vẫn vuông và nguyên. | Claude |
 | 2026-12-31 | D6.1.7 | Cảnh trailer được **dàn** trong game thật: vị trí Maren và trùm, đòn mở đầu, chỗ đặt máy quay do kịch bản quyết định; hình, đòn, hiệu ứng, tiếng là của game. | Bot đánh tự do hay đứng chồng lên trùm. | Claude |
 | 2026-12-31 | D6.1.7 | Maren không còn mờ đi hay lăn một vòng lúc giơ đèn Thắp Lại; cô đứng yên. | Cảnh quan trọng nhất của game mà nhân vật lại trong suốt. | Claude |
+| 2026-12-31 | D7.1 🧪 | Lưới đường đi cách tường 9 px (trước 6) và tính cả rương, bàn, đèn; quái bị chặn lách sang bên, đứng yên 0,8 giây thì lùi ra rồi tìm đường lại. | Quét mọi phòng thấy khoảng 170 chỗ quái đi bộ húc góc tường mãi; giờ còn 0. | Claude |
+| 2026-12-31 | D7.1 🧪 | Khách ngồi lại 9 giây sau bữa ăn. Lượt khách, vàng và buổi tối vẫn tính ngay lúc phục vụ như cũ. | Chỉ đổi hình, không đổi cách chơi. | Claude |
+| 2026-12-31 | D7.1 | Chữ nổi trong thế giới tính đúng chỗ trống khi máy quay lại gần. | Khung lời của Wenna từng đè lên đầu Maren. | Claude |

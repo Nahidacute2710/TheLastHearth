@@ -81,9 +81,15 @@ const DRAG_STUN: float = 0.6
 ## D7 (BUG-037): caught under or behind a falling grate, it steps into the room this fast.
 const STEP_IN_SPEED: float = 90.0
 const STEP_IN_TIME: float = 1.5
+## Held up on the way in (Maren in the doorway): it gets this long to act on its own first.
+const STEP_IN_REST: float = 4.0
 ## How far to the side it looks for a way past what it ran into, and how far ahead must be free (px).
 const ASIDE_REACH: int = 64
 const ASIDE_LOOK: float = 5.0
+## Walking for this long without getting anywhere: it backs off this far another way and tries again.
+const STALL_TIME: float = 0.8
+const STALL_PROGRESS: float = 6.0
+const BACK_OFF: float = 40.0
 const FAREWELL_FADE: float = 1.3
 ## He is gone, the shape that rose from him not yet: his things wait for it too.
 const FAREWELL_REST: float = 0.7
@@ -114,8 +120,13 @@ var _hold_left: float = 0.0
 var _drag_left: float = 0.0
 var _drag_point: Vector2 = Vector2.ZERO
 var _step_in_left: float = 0.0
+var _step_in_rest: float = 0.0
 var _aside: Vector2 = Vector2.ZERO
 var _aside_left: float = 0.0
+var _stall_left: float = STALL_TIME
+var _stall_from: Vector2 = Vector2.ZERO
+var _back_off_left: float = 0.0
+var _back_off_turn: int = 0
 var _step_in_point: Vector2 = Vector2.ZERO
 ## Stun of the hit being handled, applied after `hurt` so the stunning hit itself is not multiplied.
 var _pending_stun: float = 0.0
@@ -443,12 +454,13 @@ func yank_to(point: Vector2) -> void:
 
 ## D7 (BUG-037): walks straight to `point`, whatever it was doing (DoorShutter.let_in).
 func step_in(point: Vector2) -> void:
-	if state == State.DEAD or _hold_left > 0.0:
+	if state == State.DEAD or _hold_left > 0.0 or _step_in_rest > 0.0:
 		return
 	_cancel_attack()
 	_change_state(State.CHASE)
 	_step_in_point = point
 	_step_in_left = STEP_IN_TIME
+	_step_in_rest = STEP_IN_TIME + STEP_IN_REST
 
 
 func is_stepping_in() -> bool:
@@ -698,6 +710,7 @@ func _physics_process(delta: float) -> void:
 		_move_slowed()
 		_update_tint()
 		return
+	_step_in_rest = maxf(_step_in_rest - delta, 0.0)
 	if _step_in_left > 0.0 and _hold_left <= 0.0 and state != State.HURT and state != State.DEAD:
 		_step_in_left -= delta
 		if global_position.distance_to(_step_in_point) <= ARRIVE_DISTANCE:
@@ -958,6 +971,13 @@ func _walk_to(point: Vector2, speed: float) -> bool:
 ## D7 (BUG-037): running straight into something (the corner it cut, a table) it steps aside to the
 ## nearer end of it instead of pushing against it for ever. Free floor: `heading` as it is.
 func _way_around(heading: Vector2, stride: float) -> Vector2:
+	if _back_off_left > 0.0:
+		_back_off_left -= stride
+		if _back_off_left <= 0.0:
+			_agent.target_position = _agent.target_position  # a fresh road from here
+		return _aside
+	if _is_stalled():
+		_back_off()
 	if _aside_left > 0.0:
 		_aside_left -= stride
 		if test_move(global_transform, heading * ASIDE_LOOK):
@@ -979,6 +999,33 @@ func _way_around(heading: Vector2, stride: float) -> Vector2:
 				_aside_left = reach + ASIDE_LOOK
 				return way
 	return heading
+
+
+func _is_stalled() -> bool:
+	_stall_left -= get_physics_process_delta_time()
+	if _stall_from.distance_to(global_position) > STALL_PROGRESS:
+		_stall_from = global_position
+		_stall_left = STALL_TIME
+	return _stall_left <= 0.0
+
+
+## Wedged in a spot where neither the road nor the way round helps: off in the freest direction that
+## has not just been tried.
+func _back_off() -> void:
+	_stall_left = STALL_TIME
+	_stall_from = global_position
+	_aside_left = 0.0
+	var best: float = 0.0
+	for i: int in 8:
+		var way: Vector2 = Vector2.from_angle(TAU * ((i + _back_off_turn) % 8) / 8.0)
+		var free: float = 0.0
+		while free < BACK_OFF and not test_move(global_transform, way * (free + 4.0)):
+			free += 4.0
+		if free > best:
+			best = free
+			_aside = way
+	_back_off_turn += 3
+	_back_off_left = best
 
 
 func _change_state(new_state: State) -> void:

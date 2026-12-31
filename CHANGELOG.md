@@ -2,6 +2,13 @@
 
 Ghi các thay đổi theo mốc phát triển. Mới nhất ở trên. Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/).
 
+## [Chưa phát hành] — D7: Hình, cảm giác, độ bền (2026-12-31)
+
+Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.
+- Quái không còn kẹt sau vật cản hay sau song sắt cửa (BUG-037); test quét mọi phòng của 14 tầng.
+- Khách ăn xong ngồi lại một lúc, nói hết câu rồi đi ra cửa.
+- Trailer: Maren không bị cắt ở mép khung, khung lời không che mặt.
+
 ## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)
 
 Nội dung vẫn khóa. Save, thành tựu và cài đặt của D4, D5, D6 được chép sang thư mục mới, bản cũ còn nguyên.

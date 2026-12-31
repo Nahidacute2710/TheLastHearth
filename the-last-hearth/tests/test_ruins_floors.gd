@@ -377,7 +377,6 @@ func test_every_arrival_stands_free_and_can_walk_on() -> void:
 func test_no_pocket_a_body_can_be_knocked_into() -> void:
 	for number: int in [1, 2, 3, 4, 5]:
 		var ruins: VaelRuins = await _enter(number)
-		var map: RID = ruins.get_world_2d().navigation_map
 		var space: PhysicsDirectSpaceState2D = ruins.get_world_2d().direct_space_state
 		var circle: CircleShape2D = CircleShape2D.new()
 		circle.radius = 6.0
@@ -396,13 +395,22 @@ func test_no_pocket_a_body_can_be_knocked_into() -> void:
 						stands.append(at)
 			if stands.is_empty():
 				continue
+			# D7: the floor itself, step by step from the middle (walkers keep 9 px off the walls, so the
+			# navigation is narrower; that they come out of alcoves: test_no_stuck_enemies).
 			var middle: Vector2 = stands[0]
 			for at: Vector2 in stands:
 				if at.distance_to(rect.get_center()) < middle.distance_to(rect.get_center()):
 					middle = at
+			var reached: Dictionary[Vector2, bool] = {middle: true}
+			var queue: Array[Vector2] = [middle]
+			while not queue.is_empty():
+				var at: Vector2 = queue.pop_back()
+				for side: Vector2 in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+					if not reached.has(at + side) and stands.has(at + side):
+						reached[at + side] = true
+						queue.append(at + side)
 			for at: Vector2 in stands:
-				var path: PackedVector2Array = NavigationServer2D.map_get_path(map, middle, at, true)
-				if path.is_empty() or path[path.size() - 1].distance_to(at) > 14.0:
+				if not reached.has(at):
 					pockets.append("%s %s" % [room.id, at - rect.position])
 		check(pockets.is_empty(), "floor %d: pockets %s" % [number, pockets])
 
