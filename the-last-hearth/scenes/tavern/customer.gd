@@ -211,6 +211,7 @@ func _serve(dish: ItemData, price: int, points: int, quick: bool = false, staff:
 		EventBus.toast_requested.emit(tr(&"TOAST_CUSTOMER_PAID") % [tr(data.name_key), price])
 	GameState.add_affinity(data, points)
 	GameState.check_in_lodger(data)
+	GuestFigure.take_over(self, data.id, data.name_key)
 	_refresh()
 	_tip_full_table()
 	return true

@@ -70,6 +70,18 @@ static func over(target: Node2D, line: String, tint: Color, seconds: float, blin
 	return label
 
 
+## D7: the words over `from` go on over `to`, who stands there from now on. Returns the seconds the
+## longest of them still has (0 without any).
+static func hand_over(from: Node2D, to: Node2D) -> float:
+	var longest: float = 0.0
+	for node: Node in from.get_tree().get_nodes_in_group(GROUP):
+		var label: WorldText = node as WorldText
+		if label._target == from:
+			label._target = to
+			longest = maxf(longest, label._left)
+	return longest
+
+
 ## D1/D2: the last words of someone who is leaving: they stay where that person stood, clear of
 ## everyone else's head, also after the body is gone.
 static func farewell(who: Enemy, line: String, tint: Color, seconds: float) -> WorldText:

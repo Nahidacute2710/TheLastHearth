@@ -29,7 +29,6 @@ const GUEST_SPOTS: Dictionary[StringName, Vector2] = {&"maeve": Vector2(532, 294
 const GUEST_IDS: Dictionary[StringName, StringName] = {&"maeve": &"maeve", &"dorrin": &"maeve", &"halden": &"halden"}
 ## What the guide of the room she keeps falling in stands by (RoadAdvice): next to the map board.
 const ADVISOR_SPOT: Vector2 = Vector2(446, 424)
-const CELL: float = 16.0
 const PART_CHECK: float = 1.0
 const HEARING: float = 150.0
 const FIRST_PAUSE: float = 2.5
@@ -46,7 +45,6 @@ var _line: int = 0
 var _line_left: float = 0.0
 var _part: Part = Part.AFTERNOON
 var _part_check: float = PART_CHECK
-var _roads: AStarGrid2D = null
 
 
 func _ready() -> void:
@@ -183,43 +181,12 @@ func _stand(worker: WorkerData, at: Vector2, faces_left: bool, here: Dictionary[
 	add_child(figure)
 
 
-## The way through the hall, round tables and counters (one grid for the whole visit).
+## The way through the hall, round tables and counters, in this node's own space.
 func _way(from: Vector2, to: Vector2) -> PackedVector2Array:
-	if _roads == null:
-		_roads = AStarGrid2D.new()
-		_roads.cell_size = Vector2(CELL, CELL)
-		_roads.region = Rect2i(0, 0, 48, 30)
-		_roads.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-		_roads.update()
-		var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-		var foot: CircleShape2D = CircleShape2D.new()
-		foot.radius = 6.0
-		query.shape = foot
-		query.collision_mask = 1
-		for x: int in 48:
-			for y: int in 30:
-				query.transform = Transform2D(0.0, to_global(_cell_middle(Vector2i(x, y)) - position))
-				_roads.set_point_solid(Vector2i(x, y), not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty())
 	var out: PackedVector2Array = []
-	for cell: Vector2i in _roads.get_id_path(_open_cell(from), _open_cell(to)):
-		out.append(_cell_middle(cell) - position)
-	out.append(to)
+	for point: Vector2 in HallRoads.of(self).way(to_global(from), to_global(to)):
+		out.append(to_local(point))
 	return out
-
-
-func _cell_middle(cell: Vector2i) -> Vector2:
-	return (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
-
-
-func _open_cell(at: Vector2) -> Vector2i:
-	var cell: Vector2i = Vector2i(((at + position) / CELL).floor())
-	for ring: int in 4:
-		for x: int in range(-ring, ring + 1):
-			for y: int in range(-ring, ring + 1):
-				var near: Vector2i = cell + Vector2i(x, y)
-				if _roads.is_in_boundsv(near) and not _roads.is_point_solid(near):
-					return near
-	return cell
 
 
 func _on_day_changed(_day: int) -> void:
@@ -296,6 +263,11 @@ func _say() -> void:
 	var text: String = tr(_talk.lines[_line])
 	_line_left = LINE_TIME + text.length() * TIME_PER_LETTER
 	WorldText.over(speaker, text, VOICES[_line % 2], _line_left + 0.2)
+	# D7: a guest who has eaten hears it out before getting up.
+	for id: StringName in _talk.who:
+		var guest: GuestFigure = _figure(id) as GuestFigure
+		if guest != null:
+			guest.hold(_line_left + LINE_TIME)
 
 
 func _stop() -> void:
