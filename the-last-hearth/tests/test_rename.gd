@@ -63,7 +63,7 @@ func test_the_folder_is_named_after_the_game_and_the_old_one_lies_beside_it() ->
 
 
 func test_carried_saves_open_in_the_game() -> void:
-	for save_name: String in ["d4_midgame", "d4_finished", "d5_midgame", "d5_finished", D6]:
+	for save_name: String in ["d4_midgame", "d4_finished", "d5_midgame", "d5_finished", D6, "d7_demo", "d7_finished"]:
 		_fresh(save_name)
 		OldFolder.carry_over(OLD, NEW)
 		await boot_to_menu()
