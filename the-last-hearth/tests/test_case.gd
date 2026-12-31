@@ -184,8 +184,9 @@ func hold(action: StringName, seconds: float) -> void:
 
 
 func _remove_test_file(path: String) -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
+	for ending: String in ["", ".tmp", ".old1", ".old2"]:  # SafeFile's copies too
+		if FileAccess.file_exists(path + ending):
+			DirAccess.remove_absolute(path + ending)
 
 
 func write_save_text(text: String) -> void:

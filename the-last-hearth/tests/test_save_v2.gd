@@ -42,7 +42,7 @@ func test_menu_shows_old_version_line_without_continue() -> void:
 	var label: Label = _menu().find_child("ErrorLabel", true, false) as Label
 	var continue_button: Button = _menu().find_child("ContinueButton", true, false) as Button
 	check(label.visible, "message line shown")
-	check_eq(label.text, "MENU_SAVE_OUTDATED", "outdated line (translation key)")
+	check(label.text.begins_with("This save is from an older version"), "outdated line: %s" % label.text)
 	check(tr(label.text).contains("New Game"), "message asks for a new game: %s" % tr(label.text))
 	check(not continue_button.visible, "no Continue for an old save")
 	check((_menu().find_child("NewGameButton", true, false) as Button).visible, "New Game offered")

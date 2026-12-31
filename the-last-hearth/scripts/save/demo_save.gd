@@ -6,6 +6,16 @@ extends RefCounted
 ## Rooms the demo does not have: "3-02", "R1-10", "V5-13", "H2-08" as they stand in world flags.
 const LATER_ROOM: String = "(?i)(^|[_:])(3|r[0-9]|v[0-9]|h[0-9])[-_]([0-9][0-9]|[a-z])($|_)"
 
+## The save, or when it is damaged the copies it would be mended from.
+static func any_goes_past(path: String) -> bool:
+	for copy: String in SafeFile.copies(path):
+		if goes_past(copy):
+			return true
+		if JSON.new().parse(FileAccess.get_file_as_string(copy)) == OK:
+			return false
+	return false
+
+
 static func goes_past(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false

@@ -22,13 +22,19 @@ const MEASURE_ARGUMENT: String = "measure"
 var quit_on_close: bool = true
 
 var _achievements: AchievementsPanel = null
+var _save_trouble: SaveTrouble = SaveTrouble.new()
+var _error_log: ErrorLog = ErrorLog.new()
+## The window lost focus while the levels were changing: pause as soon as there is something to pause.
+var _pause_once_there: bool = false
 
 
 func _ready() -> void:
+	add_child(_error_log)
 	var watcher: InputWatcher = InputWatcher.new()
 	watcher.name = "InputWatcher"
 	add_child(watcher)
 	add_child(ScreenFit.new())
+	add_child(_save_trouble)
 	var art: ArtSwapper = ArtSwapper.new()
 	art.name = "ArtSwapper"
 	add_child(art)
@@ -49,8 +55,11 @@ func _ready() -> void:
 	_pause_menu.main_menu_requested.connect(return_to_menu)
 	_main_menu.settings_requested.connect(func() -> void: _settings_menu.open(_main_menu))
 	_pause_menu.settings_requested.connect(func() -> void: _settings_menu.open(_pause_menu))
+	Input.joy_connection_changed.connect(_on_pad_changed)
 	get_tree().set_auto_accept_quit(false)
 	SaveManager.load_settings()
+	if _error_log.was_closed_badly():
+		_main_menu.tell_closed_badly(_error_log.get_path_for_player())
 	_main_menu.open()
 	_main_menu.offer_watch(can_watch_bot())
 	_main_menu.watch_requested.connect(watch_bot)
@@ -124,26 +133,62 @@ func continue_game() -> void:
 func return_to_menu() -> void:
 	_ending.stop()
 	get_tree().paused = false
-	_leave_level_and_save_if_in_tavern()
-	_main_menu.open()
+	if _leave_level_and_save_if_in_tavern():
+		_main_menu.open()
+	else:
+		_save_trouble.ask(_main_menu.open)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_ending.stop()
-		_leave_level_and_save_if_in_tavern()
-		if quit_on_close:
-			get_tree().quit()
+		_close_window()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		pause_for_focus_loss()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_pause_once_there = false
+
+
+func _process(_delta: float) -> void:
+	if _pause_once_there and not SceneRouter.is_transitioning():
+		_pause_once_there = false
+		pause_for_focus_loss()
+
+
+## D7: the gamepad in use came off (cable, battery): nothing stays pressed, and the game waits.
+func _on_pad_changed(_device: int, connected: bool) -> void:
+	if connected or not Input.get_connected_joypads().is_empty():
+		return
+	for action: StringName in InputMap.get_actions():
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+	if not InputGlyphs.using_gamepad:
+		return
+	InputGlyphs.using_gamepad = false
+	EventBus.input_device_changed.emit(false)
+	if _can_pause():
+		_pause_menu.open(&"PAUSE_PAD_LOST")
+
+
+func _can_pause() -> bool:
+	return SceneRouter.get_current_level() != null and not SceneRouter.is_transitioning() and not get_tree().paused
+
+
+## The X of the window. A game that cannot be saved is not thrown away without a word (D7).
+func _close_window() -> void:
+	_ending.stop()
+	if not _leave_level_and_save_if_in_tavern() and quit_on_close:
+		_save_trouble.ask(get_tree().quit)
+	elif quit_on_close:
+		get_tree().quit()
 
 
 ## P3: the window lost focus (alt-tab): open the pause menu when the setting is on and the game is
 ## being played (not already paused, no menu or transition). True when it paused.
 func pause_for_focus_loss() -> bool:
-	if not SaveManager.settings.pause_on_focus_loss or get_tree().paused:
+	if not SaveManager.settings.pause_on_focus_loss:
 		return false
-	if SceneRouter.get_current_level() == null or SceneRouter.is_transitioning() or _pause_menu.visible:
+	_pause_once_there = SceneRouter.is_transitioning()
+	if not _can_pause():
 		return false
 	_pause_menu.open()
 	return true
@@ -154,12 +199,11 @@ func _exit_tree() -> void:
 
 
 ## Unload first: a pot still cooking finishes when the tavern leaves the tree, so the save includes it.
-## Leaving from the mine saves nothing (the run is lost).
-func _leave_level_and_save_if_in_tavern() -> void:
+## Leaving from the mine saves nothing (the run is lost). False: there was something to save and it failed.
+func _leave_level_and_save_if_in_tavern() -> bool:
 	var in_tavern: bool = SceneRouter.current_level_id == SceneRouter.TAVERN
 	SceneRouter.unload()
-	if in_tavern:
-		SaveManager.save_game()
+	return SaveManager.save_game() if in_tavern else true
 
 
 ## The bot watch mode is over: nothing of its game stays (GameState was wiped by the caller).

@@ -15,10 +15,16 @@ signal achievements_requested
 
 var _difficulty_button: Button = null
 var _achievements_button: Button = null
+## Why the game stopped by itself, under the title (D7).
+var _reason: Label = null
 
 
 func _ready() -> void:
 	hide()
+	_reason = Label.new()
+	_reason.name = "Reason"
+	_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_play_time.add_sibling(_reason)
 	_difficulty_button = Button.new()
 	_difficulty_button.name = "DifficultyButton"
 	_difficulty_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -49,7 +55,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		open()
 
 
-func open() -> void:
+func open(reason: StringName = &"") -> void:
+	_reason.text = reason
+	_reason.visible = reason != &""
 	refresh_play_time()
 	_refresh_difficulty()
 	show()
@@ -80,6 +88,17 @@ func _on_difficulty_pressed() -> void:
 func _refresh_difficulty() -> void:
 	_difficulty_button.text = tr(&"PAUSE_DIFFICULTY").format({"level": tr(Difficulty.NAME_KEYS[GameState.difficulty])})
 	_difficulty_button.tooltip_text = Difficulty.TEXT_KEYS[GameState.difficulty]
+
+
+func get_reason() -> String:
+	return tr(_reason.text) if _reason.visible else ""
+
+
+## The language can be changed from here (settings).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _difficulty_button != null:
+		refresh_play_time()
+		_refresh_difficulty()
 
 
 func get_difficulty_text() -> String:

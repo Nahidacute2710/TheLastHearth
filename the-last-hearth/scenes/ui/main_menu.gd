@@ -34,6 +34,8 @@ const LOGOS: Dictionary[String, Texture2D] = {
 var chosen_difficulty: int = Difficulty.Level.NORMAL
 
 var _difficulty: DifficultyChoice = null
+## Where the log is, when the game before this one was not closed properly.
+var _log_path: String = ""
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_show_name()
+		_show_error()
 
 
 ## The name of the game is a picture, one for each language.
@@ -72,12 +75,24 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	var has_valid_save: bool = SaveManager.check_save()
 	_continue_button.visible = has_valid_save
-	_error_label.text = String(SaveManager.last_error_key)
-	_error_label.visible = SaveManager.last_error_key != &""
+	_show_error()
 	_close_confirm()
 	_backdrop.far_fires = are_far_fires_lit()
 	show()
 	(_continue_button if has_valid_save else _new_game_button).grab_focus()
+
+
+## D7: said on the first menu after a crash; a save that needs attention is told before it.
+func tell_closed_badly(log_path: String) -> void:
+	_log_path = log_path
+
+
+func _show_error() -> void:
+	var text: String = tr(SaveManager.last_error_key) if SaveManager.last_error_key != &"" else ""
+	_error_label.text = text % SaveManager.last_error_args if not SaveManager.last_error_args.is_empty() else text
+	if text == "" and _log_path != "":
+		_error_label.text = tr(&"MENU_CLOSED_BADLY") % _log_path
+	_error_label.visible = _error_label.text != ""
 
 
 ## D6: other hearths burn on the hills for whoever has seen the end. The demo knows nothing of it.
@@ -89,6 +104,7 @@ func are_far_fires_lit() -> bool:
 
 
 func close() -> void:
+	_log_path = ""
 	hide()
 
 

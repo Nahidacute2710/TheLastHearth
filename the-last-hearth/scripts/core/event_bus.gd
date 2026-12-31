@@ -163,3 +163,6 @@ signal fire_shared(number: int)
 signal ending_requested
 ## D6: every guest of the day got the dish they had asked for.
 signal full_table_served
+## D7: the save did not reach the disk (what was saved before is still there); game_saved ends it.
+signal save_failed(error: Error)
+signal game_saved

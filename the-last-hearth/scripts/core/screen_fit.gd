@@ -12,7 +12,14 @@ var _window: Window = null
 func _ready() -> void:
 	name = "ScreenFit"
 	_window = get_tree().root
-	_window.size_changed.connect(_fit)
+	_window.min_size = WIDE  # smaller than the picture shows nothing whole
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_fit()
+
+
+## Looked at every frame: size_changed keeps silent when the picture inside stays the same size, as from
+## a 1280×800 window to a 1920×1080 one (D7).
+func _process(_delta: float) -> void:
 	_fit()
 
 

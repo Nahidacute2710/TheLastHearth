@@ -31,6 +31,18 @@ HUD_GOLD,%d gold,%d vàng
 TOAST_STASH_FULL,The stash is full,Kho đã đầy
 MENU_ERROR_SAVE_CORRUPT,The save file could not be read. A copy was kept as .bak.,Không đọc được file lưu. Đã giữ bản sao .bak.
 MENU_ERROR_SAVE_VERSION,The save file is from an unknown version. A copy was kept as .bak.,File lưu thuộc phiên bản không rõ. Đã giữ bản sao .bak.
+MENU_SAVE_RESTORED,"The save file was damaged, so the game went back to its spare copy: day %d, saved %s. The damaged file is kept as .bak.","File lưu bị hỏng nên game đã lùi về bản dự phòng: ngày %d, lưu lúc %s. File hỏng vẫn còn, tên có đuôi .bak."
+MENU_ERROR_SAVE_LOCKED,"The save is there but the system will not open it. Close other programs that may hold it, then start the game again. It was not touched: %s","File lưu vẫn còn nhưng máy không cho mở. Hãy đóng chương trình khác đang giữ nó rồi mở lại game. Game chưa đụng gì tới file: %s"
+MENU_CLOSED_BADLY,"Last time the game did not close properly. Your saves are fine. What it noted down is here:\n%s","Lần trước game không tắt bình thường. Ván chơi vẫn còn. Nhật ký lỗi nằm ở:\n%s"
+ERROR_LOG_TOLD,"The game ran into an error and goes on. It is written down in this file, on your computer only:\n%s","Game vừa gặp một lỗi và vẫn chạy tiếp. Lỗi được ghi vào file này, chỉ nằm trong máy bạn:\n%s"
+PAUSE_PAD_LOST,"The gamepad came off. Plug it in again, or go on with the keyboard.","Tay cầm vừa mất kết nối. Hãy cắm lại, hoặc chơi tiếp bằng bàn phím."
+SAVE_TROUBLE_DISK,"The game cannot be saved: the disk is full or does not answer.",Chưa lưu được ván chơi: ổ đĩa đầy hoặc không ghi được.
+SAVE_TROUBLE_FOLDER,"The game cannot be saved: the folder does not let it write.",Chưa lưu được ván chơi: thư mục lưu không cho ghi.
+SAVE_TROUBLE_SAFE,"Your last good save is still there, and the game keeps trying. The folder:\n%s","Bản lưu tốt gần nhất vẫn còn, và game sẽ tự thử lại. Thư mục:\n%s"
+SAVE_TROUBLE_SHORT,Not saved yet: still trying.,Chưa lưu được ván chơi: đang thử lại.
+SAVE_TROUBLE_ASK,What you did since the last save is only in memory. Leave now and it is gone.,Những gì làm từ lần lưu trước chỉ còn trong bộ nhớ. Rời đi bây giờ là mất.
+SAVE_TROUBLE_AGAIN,Try again,Thử lưu lại
+SAVE_TROUBLE_WITHOUT,Leave without saving,Rời đi không lưu
 MENU_SAVE_OUTDATED,This save is from an older version of the game. Please start a New Game (a copy of the old save was kept).,"Save của phiên bản cũ, hãy chơi mới (đã giữ một bản sao save cũ)."
 GAME_TITLE,Names in the Ash,Những Cái Tên Trong Tro
 MENU_CONTINUE,Continue,Tiếp tục

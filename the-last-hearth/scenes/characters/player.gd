@@ -82,6 +82,7 @@ var _wade: float = 1.0
 
 
 func _ready() -> void:
+	Input.joy_connection_changed.connect(_on_pad_changed)
 	_camera.add_child(ScreenShake.new())
 	var steps: FootSteps = FootSteps.new()
 	steps.name = "FootSteps"
@@ -150,6 +151,12 @@ func _physics_process(delta: float) -> void:
 
 ## B1: remembers where the pointer is from the mouse events themselves, so aiming follows the input
 ## stream (the same for a real mouse; also works headless, where the OS cursor does not move).
+## The gamepad is gone: she does not go on aiming where its stick last pointed.
+func _on_pad_changed(_device: int, connected: bool) -> void:
+	if not connected:
+		_pad_stick = Vector2.ZERO
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_pointer = (event as InputEventMouse).position

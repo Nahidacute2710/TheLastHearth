@@ -1,7 +1,8 @@
 extends Node
-## Reads and writes the JSON save (one slot). Writes go to a .tmp file first, then replace the save.
-## A save that cannot be read (bad JSON, empty, missing fields, unknown save_version) is renamed to
-## .bak and reported, never applied, and never crashes the game. A save from an older save_version
+## Reads and writes the JSON save (one slot) through SafeFile, which keeps the two saves before it.
+## A save that cannot be read (bad JSON, empty, missing fields) is renamed to .bak, reported, never
+## applied, and the newest good copy takes its place (D7). One that cannot be written is reported with
+## save_failed and tried again until it works. A save from an older save_version
 ## (the redesign broke old saves on purpose, 2026-12-11) is kept as a copy next to the save and the
 ## menu asks for a new game; there is no migration.
 ## Saved: day, gold, stash, equipped weapon, served customers, food buff, hearth level and letters,
@@ -10,7 +11,8 @@ extends Node
 ## so "New Game" never resets them. Saves from before VS-A kept the language in "settings.locale":
 ## it is read once, when no settings file exists yet, and moved to settings.cfg.
 
-enum LoadResult { OK, NO_SAVE, CORRUPT, UNSUPPORTED_VERSION, OUTDATED_VERSION }
+## UNREADABLE: the file is there and the system will not open it (locked, no right to). Left alone.
+enum LoadResult { OK, NO_SAVE, CORRUPT, UNSUPPORTED_VERSION, OUTDATED_VERSION, UNREADABLE }
 
 ## 2: gameplay redesign (C1). Version 1 saves are not migrated.
 const SAVE_VERSION: int = 2
@@ -21,6 +23,8 @@ const DEMO_FILE_NAME: String = "slot_demo.json"
 const GAME_VERSION_FALLBACK: String = "0.1.0"
 const SETTINGS_DIR: String = "user://"
 const SETTINGS_FILE_NAME: String = "settings.cfg"
+## Seconds until a save that failed is tried again by itself.
+const TRY_AGAIN: float = 5.0
 
 ## Changeable so tests never touch the real save.
 var save_dir: String = SAVE_DIR
@@ -35,12 +39,26 @@ var _autosave_waiting: bool = false
 
 ## Translation key describing the last load problem, or &"" (shown by the main menu).
 var last_error_key: StringName = &""
+## What belongs into its %s and %d.
+var last_error_args: Array = []
+## OK, or why the last save_game() did not reach the disk.
+var last_write_error: Error = OK
+var _try_again_in: float = -1.0
 
 
 func _ready() -> void:
 	OldFolder.carry_over()
 	settings = GameSettings.new()
 	EventBus.autosave_requested.connect(_on_autosave_requested)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _process(delta: float) -> void:
+	if _try_again_in < 0.0:
+		return
+	_try_again_in -= delta
+	if _try_again_in < 0.0:
+		_on_autosave_requested()
 
 
 func get_settings_path() -> String:
@@ -50,12 +68,10 @@ func get_settings_path() -> String:
 ## Reads settings.cfg (or migrates the language from an old save) and applies everything.
 ## A missing or unreadable file gives defaults and never crashes.
 func load_settings() -> void:
-	var config: ConfigFile = ConfigFile.new()
-	if FileAccess.file_exists(get_settings_path()) and config.load(get_settings_path()) == OK:
+	var config: ConfigFile = _read_settings()
+	if config != null:
 		settings.from_config(config)
 	else:
-		if FileAccess.file_exists(get_settings_path()):
-			push_warning("SaveManager: unreadable settings file, using defaults.")
 		settings.reset_to_defaults()
 		var migrated: String = _locale_from_old_save()
 		if migrated != "":
@@ -64,9 +80,18 @@ func load_settings() -> void:
 	settings.apply()
 
 
+## The settings file, or its newest copy that can be read; null when there is none.
+func _read_settings() -> ConfigFile:
+	for path: String in SafeFile.copies(get_settings_path()):
+		var config: ConfigFile = ConfigFile.new()
+		if config.load(path) == OK and not config.get_sections().is_empty():
+			return config
+		push_warning("SaveManager: unreadable settings file %s." % path)
+	return null
+
+
 func save_settings() -> bool:
-	DirAccess.make_dir_recursive_absolute(settings_dir)
-	var error: Error = settings.to_config().save(get_settings_path())
+	var error: Error = SafeFile.write(get_settings_path(), settings.to_config().encode_to_text())
 	if error != OK:
 		push_error("SaveManager: cannot write settings (%s)." % error_string(error))
 		return false
@@ -174,7 +199,7 @@ func get_backup_path() -> String:
 
 
 func _file_name() -> String:
-	return DEMO_FILE_NAME if is_demo and DemoSave.goes_past(save_dir.path_join(SAVE_FILE_NAME)) else SAVE_FILE_NAME
+	return DEMO_FILE_NAME if is_demo and DemoSave.any_goes_past(save_dir.path_join(SAVE_FILE_NAME)) else SAVE_FILE_NAME
 
 
 ## Where an outdated save is copied before New Game may overwrite it ("slot_1.v1.json").
@@ -198,18 +223,13 @@ func save_game() -> bool:
 		"timestamp": Time.get_datetime_string_from_system(),
 		"game_state": GameState.to_dict(),
 	}
-	DirAccess.make_dir_recursive_absolute(save_dir)
-	var tmp_path: String = get_save_path() + ".tmp"
-	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
-	if file == null:
-		push_error("SaveManager: cannot write %s (%s)." % [tmp_path, error_string(FileAccess.get_open_error())])
+	last_write_error = SafeFile.write(get_save_path(), JSON.stringify(data, "\t"))
+	_try_again_in = -1.0 if last_write_error == OK else TRY_AGAIN
+	if last_write_error != OK:
+		push_warning("SaveManager: cannot write %s (%s)." % [get_save_path(), error_string(last_write_error)])
+		EventBus.save_failed.emit(last_write_error)
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
-	file.close()
-	var error: Error = DirAccess.rename_absolute(tmp_path, get_save_path())
-	if error != OK:
-		push_error("SaveManager: cannot replace the save (%s)." % error_string(error))
-		return false
+	EventBus.game_saved.emit()
 	return true
 
 
@@ -217,7 +237,13 @@ func save_game() -> bool:
 func read_save() -> Dictionary:
 	if not has_save_file():
 		return {"result": LoadResult.NO_SAVE, "data": {}}
-	var text: String = FileAccess.get_file_as_string(get_save_path())
+	return _read_file(get_save_path())
+
+
+func _read_file(path: String) -> Dictionary:
+	var text: String = FileAccess.get_file_as_string(path)
+	if text.is_empty() and FileAccess.get_open_error() != OK:
+		return {"result": LoadResult.UNREADABLE, "data": {}}
 	var json: JSON = JSON.new()
 	if text.strip_edges().is_empty() or json.parse(text) != OK or not json.data is Dictionary:
 		return {"result": LoadResult.CORRUPT, "data": {}}
@@ -229,23 +255,32 @@ func read_save() -> Dictionary:
 		return {"result": LoadResult.OUTDATED_VERSION, "data": {"save_version": int(version)}}
 	if int(version) != SAVE_VERSION:
 		return {"result": LoadResult.UNSUPPORTED_VERSION, "data": {}}
-	if not _is_valid_game_state(data.get("game_state")):
+	if not SaveCheck.is_whole(data.get("game_state")):
 		return {"result": LoadResult.CORRUPT, "data": {}}
 	return {"result": LoadResult.OK, "data": data}
 
 
-## Checks the save at boot. A bad file is moved to .bak and last_error_key is set.
+## Checks the save at boot. A bad file is moved to .bak, the newest good copy takes its place, and
+## last_error_key says so.
 ## Returns true when a valid save exists (the menu then offers "Continue").
 func check_save() -> bool:
 	last_error_key = &""
+	last_error_args = []
 	var read: Dictionary = read_save()
 	var result: LoadResult = read["result"]
 	match result:
 		LoadResult.OK:
 			return true
+		LoadResult.NO_SAVE:
+			return _go_back_to_a_copy()
 		LoadResult.CORRUPT:
 			_backup_bad_save()
+			if _go_back_to_a_copy():
+				return true
 			last_error_key = &"MENU_ERROR_SAVE_CORRUPT"
+		LoadResult.UNREADABLE:
+			last_error_key = &"MENU_ERROR_SAVE_LOCKED"
+			last_error_args = [ProjectSettings.globalize_path(get_save_path())]
 		LoadResult.UNSUPPORTED_VERSION:
 			_backup_bad_save()
 			last_error_key = &"MENU_ERROR_SAVE_VERSION"
@@ -280,9 +315,26 @@ func _locale_from_old_save() -> String:
 
 
 func delete_save() -> void:
-	for path: String in [get_save_path(), get_save_path() + ".tmp"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
+	SafeFile.remove_all(get_save_path())
+
+
+## D7: the save is damaged or gone (the power went while it was being replaced): the newest whole copy
+## becomes the save. The copies themselves stay.
+func _go_back_to_a_copy() -> bool:
+	for path: String in SafeFile.copies(get_save_path()):
+		var read: Dictionary = _read_file(path)
+		if path == get_save_path() or read["result"] != LoadResult.OK:
+			continue
+		var error: Error = DirAccess.copy_absolute(path, get_save_path())
+		if error != OK:
+			push_error("SaveManager: cannot put the copy %s back (%s)." % [path, error_string(error)])
+			continue
+		var data: Dictionary = read["data"]
+		last_error_key = &"MENU_SAVE_RESTORED"
+		last_error_args = [int((data["game_state"] as Dictionary)["day"]), str(data.get("timestamp", "?")).replace("T", " ")]
+		push_warning("SaveManager: went back to %s." % path)
+		return true
+	return false
 
 
 func _copy_save_before_d1() -> void:
@@ -314,86 +366,6 @@ func _backup_outdated_save(version: int) -> void:
 		push_error("SaveManager: cannot keep the outdated save (%s)." % error_string(error))
 	else:
 		push_warning("SaveManager: save version %d is outdated, kept at %s." % [version, target])
-
-
-func _is_valid_game_state(value: Variant) -> bool:
-	if not value is Dictionary:
-		return false
-	var state: Dictionary = value as Dictionary
-	for key: String in ["day", "gold"]:
-		if not (state.get(key) is float or state.get(key) is int):
-			return false
-	if not state.get("equipped_weapon") is String or not state.get("stash") is Array:
-		return false
-	var weapon_id: String = state["equipped_weapon"]
-	if weapon_id != "" and not ItemDB.has_item(StringName(weapon_id)):
-		return false
-	for entry: Variant in state["stash"]:
-		if not entry is Dictionary or not (entry as Dictionary).get("id") is String:
-			return false
-	if state.has("customer_served_day") and not state["customer_served_day"] is Dictionary:
-		return false
-	if state.has("max_health_buff") and not (state["max_health_buff"] is float or state["max_health_buff"] is int):
-		return false
-	if state.has("hearth_level") and not (state["hearth_level"] is float or state["hearth_level"] is int):
-		return false
-	if state.has("hearth_letters") and not state["hearth_letters"] is Array:
-		return false
-	if state.has("owned_weapons") and not state["owned_weapons"] is Array:
-		return false
-	if state.has("lunchbox") and not state["lunchbox"] is Array:
-		return false
-	if state.has("second_weapon") and not state["second_weapon"] is String:
-		return false
-	if state.has("foreman_defeated") and not state["foreman_defeated"] is bool:
-		return false
-	if state.has("antler_defeated") and not state["antler_defeated"] is bool:
-		return false
-	if state.has("bonfire_warmth") and not state["bonfire_warmth"] is bool:
-		return false
-	if state.has("inn_rooms") and not state["inn_rooms"] is Array:
-		return false
-	if state.has("staff") and not state["staff"] is Dictionary:
-		return false
-	if state.has("play_time") and not (state["play_time"] is float or state["play_time"] is int):
-		return false
-	if state.has("food_buff") and not state["food_buff"] is String:
-		return false
-	if state.get("food_buff", "") != "" and not ItemDB.has_item(StringName(state["food_buff"])):
-		return false
-	if state.has("weapon_branches") and not state["weapon_branches"] is Dictionary:
-		return false
-	if state.has("weapon_levels"):
-		if not state["weapon_levels"] is Dictionary:
-			return false
-		for level: Variant in (state["weapon_levels"] as Dictionary).values():
-			if not (level is float or level is int):
-				return false
-	if state.has("quests"):
-		if not state["quests"] is Dictionary:
-			return false
-		for quest_state: Variant in (state["quests"] as Dictionary).values():
-			if not (quest_state is float or quest_state is int):
-				return false
-	if state.has("affinity"):
-		if not state["affinity"] is Dictionary:
-			return false
-		for points: Variant in (state["affinity"] as Dictionary).values():
-			if not (points is float or points is int):
-				return false
-	if state.has("forge_discount_percent") and not (state["forge_discount_percent"] is float or state["forge_discount_percent"] is int):
-		return false
-	if state.has("story_flags"):
-		if not state["story_flags"] is Array:
-			return false
-		for flag: Variant in state["story_flags"] as Array:
-			if not flag is String:
-				return false
-	# Old (pre-S0) trade counters are still accepted, then ignored.
-	for key: String in ["ember_trade_day", "ember_trade_count"]:
-		if state.has(key) and not (state[key] is float or state[key] is int):
-			return false
-	return true
 
 
 func _game_version() -> String:

@@ -101,16 +101,16 @@ static func _read() -> void:
 		return
 	_read_from = path()
 	_earned.clear()
-	if not FileAccess.file_exists(path()):
+	for copy: String in SafeFile.copies(path()):
+		var json: JSON = JSON.new()
+		if json.parse(FileAccess.get_file_as_string(copy)) != OK or not json.data is Dictionary or not (json.data as Dictionary).get("earned") is Dictionary:
+			push_warning("Achievements: %s could not be read" % copy)
+			continue
+		var earned: Dictionary = (json.data as Dictionary)["earned"]
+		for id: Variant in earned:
+			if earned[id] is float:
+				_earned[StringName(str(id))] = int(earned[id])
 		return
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path()))
-	if not data is Dictionary or not (data as Dictionary).get("earned") is Dictionary:
-		push_warning("Achievements: %s could not be read" % path())
-		return
-	var earned: Dictionary = (data as Dictionary)["earned"]
-	for id: Variant in earned:
-		if earned[id] is float:
-			_earned[StringName(str(id))] = int(earned[id])
 
 
 ## Forgets what was read (tests; the folder changed).
@@ -120,13 +120,6 @@ static func forget() -> void:
 
 
 static func _write() -> void:
-	DirAccess.make_dir_recursive_absolute(SaveManager.settings_dir)
-	var temp: String = path() + ".tmp"
-	var file: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
-	if file == null:
-		push_error("Achievements: cannot write %s" % temp)
-		return
-	file.store_string(JSON.stringify({"version": VERSION, "earned": _earned}, "\t"))
-	file.close()
-	if DirAccess.rename_absolute(temp, path()) != OK:
-		push_error("Achievements: cannot replace %s" % path())
+	var error: Error = SafeFile.write(path(), JSON.stringify({"version": VERSION, "earned": _earned}, "\t"))
+	if error != OK:
+		push_warning("Achievements: cannot write %s (%s)" % [path(), error_string(error)])
