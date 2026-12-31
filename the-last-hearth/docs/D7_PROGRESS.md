@@ -58,3 +58,5 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 
 - Phần 1 nhạc bản B (067b1db), phần 2 quán 8 cấp (9f00606, c9b6251), phần 3 cảnh kết (a489544, d18d105): đã lên `main`.
 - Phần 4 hồ sơ Steam: `paint_steam.py` (`maren_with_lantern`), `film_director.gd` (cảnh `full`, `room=`, `spot=`, `toast=`), `bot_film.gd` (`hearth=`), `trailer_cut.py`.
+- Phần 5, trên bản dựng từ f9ed8d0 (sau đó chỉ sửa tài liệu): 1.028 test, bot nhanh 3 ván, phòng thử nghiệm, trọn game 3 ván (195, 203, 217 phút), demo 6 ván (27 tới 81 phút; một ván sập vì TECH-016, chạy lại đúng seed thì xong ở 54 phút), save thật D4 tới D7.
+- Hai ván demo dài khoảng 80 phút: đã có Chìa Sắt nhưng bot cứ thấy máu thấp là quay về thay vì đi tiếp hai phòng tới cầu thang. D6.1 cũng có một ván 77 phút.
