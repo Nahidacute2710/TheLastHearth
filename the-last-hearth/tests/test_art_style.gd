@@ -21,6 +21,7 @@ const V2_MINIBOSSES: PackedStringArray = ["enm_chain_overseer_v2", "enm_hollow_d
 ## C6: Ruins mini-bosses are 80 px, the final boss 96 px.
 const V2_BIG_FRAMES: Dictionary[String, Vector2i] = {
 	"chr_innkeeper_v2": Vector2i(64, 64),  # D7: room for her arms and what they swing
+	"chr_innkeeper_sit_v2": Vector2i(64, 64),  # D7.1: the same body, sitting
 	"enm_guard_captain_v2": Vector2i(80, 80),
 	"enm_name_scribe_v2": Vector2i(80, 80),
 	"enm_torchbearer_v2": Vector2i(80, 80),
