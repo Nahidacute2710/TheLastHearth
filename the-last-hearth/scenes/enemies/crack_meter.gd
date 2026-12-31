@@ -25,6 +25,7 @@ const PROMPT_RANGE: float = 64.0
 
 const BAR_WIDTH: float = 20.0
 const COLD: Color = Color(0.55, 0.85, 1.0)
+const OWN_LIGHT: Color = Color(1.05, 1.15, 1.3)
 const COLD_DARK: Color = Color(0.05, 0.08, 0.13, 0.85)
 const WARY_COLOR: Color = Color(0.45, 1.0, 0.75)
 const LABEL_FONT: Font = preload("res://resources/ui/fnt_hud.tres")
@@ -175,7 +176,7 @@ func _draw() -> void:
 
 func _draw_cracks() -> void:
 	var part: float = ratio()
-	if part < 0.2:
+	if part < 0.2 or (_shattered and _light_own_picture()):
 		return
 	var tall: float = enemy.get_head_height() / 36.0
 	var color: Color = COLD
@@ -194,6 +195,23 @@ func _draw_cracks() -> void:
 			if _shattered:
 				draw_line(points[s] * tall, points[s + 1] * tall, Color(color, 0.3), 3.0)
 			draw_line(points[s] * tall, points[s + 1] * tall, Color(color, 0.95), 1.0)
+
+
+## D7: a creature with a cracked picture of its own shows that one, lit from the inside so it reads in
+## the dark. False: it has none, the lines are drawn over it.
+func _light_own_picture() -> bool:
+	var art: AnimatedSprite2D = EnemyRim.body_of(enemy) as AnimatedSprite2D
+	if art == null or not String(art.animation).begins_with("cracked"):
+		return false
+	var picture: Texture2D = FigurePixels.frame_of(art)
+	if picture == null:
+		return false
+	var size: Vector2 = picture.get_size()
+	var corner: Vector2 = art.offset - (size * 0.5 if art.centered else Vector2.ZERO)
+	draw_set_transform_matrix(global_transform.affine_inverse() * art.global_transform)
+	draw_texture_rect(picture, Rect2(corner, Vector2(-size.x if art.flip_h else size.x, size.y)), false, Color(OWN_LIGHT, 0.72 + 0.2 * sin(_time * 7.0)))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	return true
 
 
 ## The key to press, once Maren is near enough to read it.

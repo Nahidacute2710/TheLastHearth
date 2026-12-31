@@ -10,3 +10,8 @@ Mỗi file `.pxl` là **nguồn sửa được từng pixel** của một asset 
 ## Phong cách v2 (2026-12-24)
 
 Nhân vật/quái v2 vẽ trên khung 48×48 (`*_v2.pxl`), dựng lần đầu bằng `tools/pixel_art/draw_maren_v2.py`, `draw_hollow_miner_v2.py`, `draw_bat_beetle_v2.py`: các bộ phận vẽ tay ghép theo tư thế then chốt, rồi viền chọn lọc + rim light (`figure_v2.py`). Sửa tay trực tiếp trên `.pxl` sau đó.
+
+## Hoạt ảnh (Lô D7, 2026-12-31)
+
+- Trong một file quái, các ô `windup_<cử chỉ>`, `attack_<cử chỉ>`, `recover`, `reel`, `cracked`, `relit`, `breathe`, `stride` do `tools/pixel_art/draw_acting.py [id]` sinh ra và **bị ghi đè khi chạy lại**; các ô khác giữ nguyên. Dòng `@moves chiêu=cử chỉ …` cho game biết chiêu nào dùng dáng nào.
+- `chr_innkeeper_v2.pxl` do `draw_maren_rig.py` sinh ra (dòng `@hold:` = chỗ của bàn tay); người trong quán do `draw_folk.py` sinh ra. Muốn sửa lâu dài thì sửa trong script.

@@ -1,6 +1,6 @@
 class_name MarenArt
 extends RefCounted
-## D7: which of Maren's rigged moves shows now, and how far along it is (docs/ART_BIBLE.md §10.12).
+## D7: which of Maren's rigged moves shows now, and how far along it is (docs/ART_BIBLE.md §10.16).
 ## Only READS her state; SpriteAnimator asks it every physics frame. A blow is not played by time:
 ## its frames belong to the phases of PlayerAttack, so the arm is out exactly while the hitbox is on:
 ## frames 0-1 wind-up (STARTUP), 2-3 strike (ACTIVE), 4-6 recovery (RECOVERY).

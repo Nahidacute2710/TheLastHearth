@@ -1,6 +1,6 @@
 extends SceneTree
 ## D7: films Maren doing one thing after the other in the test room, cropped around her, for the
-## before/after GIFs (docs/ART_BIBLE.md §10.12). Needs a renderer (xvfb-run), --fixed-fps 60:
+## before/after GIFs (docs/ART_BIBLE.md §10.16). Needs a renderer (xvfb-run), --fixed-fps 60:
 ##   -s res://tests/art/capture_moves.gd -- out=DIR weapon=rusty_pickaxe level=0 branch=0 acts=combo,f3,roll dir=1,0
 ## acts: idle run runup rundown combo f1 f2 f3 roll guard hold parry hurt eat charge special cast die relight
 ## enemy=<scene name> films a creature instead: acts are its own moves (or walk, hurt, crack, relight).
@@ -9,7 +9,7 @@ const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const STEP: int = 3
 const VIEW: Vector2 = Vector2(150, 112)
 
-var args: Dictionary = {"out": "/tmp/moves", "weapon": "rusty_pickaxe", "level": "0", "branch": "0", "acts": "idle,run,combo", "dir": "1,0", "enemy": "", "far": "70"}
+var args: Dictionary = {"out": "/tmp/moves", "weapon": "rusty_pickaxe", "level": "0", "branch": "0", "acts": "idle,run,combo", "dir": "1,0", "enemy": "", "far": "70", "tall": "0"}
 var _router: Node
 var _state: Node
 var _player: Node2D
@@ -17,6 +17,7 @@ var _subject: Node2D
 var _dir: String = ""
 var _frame: int = 0
 var _aim: Vector2 = Vector2.RIGHT
+var _at: Vector2 = Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -220,14 +221,16 @@ func _wait(seconds: float) -> void:
 func _shoot() -> void:
 	# Only the frames that are kept are drawn (needs --fixed-fps; take out if the game gets GPU particles).
 	RenderingServer.render_loop_enabled = not _dir.is_empty() and (_frame + 2) % STEP == 0
-	if _dir.is_empty() or not is_instance_valid(_subject):
+	if _dir.is_empty():
 		return
+	if is_instance_valid(_subject):  # a relit one is gone: its soul stands where it stood
+		_at = _subject.global_position
 	_frame += 1
 	if _frame % STEP != 0:
 		return
 	var image: Image = root.get_texture().get_image()
 	var scale: Vector2 = Vector2(image.get_size()) / root.get_visible_rect().size
-	var middle: Vector2 = root.get_canvas_transform() * (_subject.global_position + Vector2(0, -16)) * scale
-	var size: Vector2 = VIEW * scale * root.get_canvas_transform().get_scale()
+	var middle: Vector2 = root.get_canvas_transform() * (_at + Vector2(0, -16 - float(args["tall"]) * 0.5)) * scale
+	var size: Vector2 = (VIEW + Vector2(0, float(args["tall"]))) * scale * root.get_canvas_transform().get_scale()
 	var rect: Rect2i = Rect2i(Vector2i(middle - size * 0.5), Vector2i(size)).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	image.get_region(rect).save_png(_dir.path_join("%03d.png" % (_frame / STEP)))

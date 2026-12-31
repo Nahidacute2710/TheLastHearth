@@ -40,7 +40,7 @@ LATER = re.compile(r"""^(
  assets/environments/(forest|ruins|cellar)/ | assets/environments/mine/rooms/env_mine_room_3_ | assets/environments/mine/solids/\w+_3\.png |
  assets/environments/mine/(env_coal_egg|env_foreman_furnace|env_boss_brazier) | assets/environments/tavern/env_cellar | assets/tilesets/tls_(forest|ruins|cellar|ash|mine_f3)\w* |
  assets/characters/(ysolde|staff|innkeeper_sit)/ | assets/characters/customers/chr_(ash_hunter|hunter|dorrin|maeve|halden)_ | assets/(characters|enemies)/workers/\w+_worker_(%(people)s)_ |
- assets/enemies/(%(enemies)s)/ | assets/items/itm_(%(items)s)(_placeholder)?\.png |
+ assets/enemies/(%(enemies)s)/ | assets/items/itm_(%(items)s)(_placeholder)?\.png | assets/items/held/held_(%(items)s)_\d\.png |
  assets/audio/(music|ambience)/story/ | data/audio/music/(music|ambience)_story\. |
  data/(items|recipes)/(%(items)s)\. | data/enemies/(%(enemies)s)\. | data/workers/(%(people)s)\. |
  data/customers/(worker_)?(%(people)s)\. | data/dialogue/(customer|bond|worker)_(worker_)?(%(people)s)(_\w+)?\. | data/quests/ash_road\.

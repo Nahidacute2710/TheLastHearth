@@ -336,6 +336,20 @@ Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_
 - Hình cửa hàng chỉ có tranh và tên game: không điểm số, không giảm giá, không câu quảng cáo. Hình demo có dải DEMO.
 - Hình thư viện lớn (hero) không có chữ; vùng giữa 860×380 để trống cho logo.
 
+### 10.16 Hoạt ảnh (Lô D7, 2026-12-31, 🧪 chờ duyệt)
+
+Mục tiêu: **nhìn dáng là đoán được chiêu**, tắt vòng báo đỏ vẫn hiểu.
+
+1. **Hình đi theo luật chơi, không ngược lại.** Khung của một đòn thuộc về giai đoạn của nó (lấy đà, ra đòn, thu đòn). Đổi hình không được đổi giờ hay vùng trúng: `test_d7_motion` so mọi con số với bản trước (`tests/fixtures/d7_timing.json`).
+2. **Mỗi chiêu một dáng lấy đà.** Dáng gọi là *cử chỉ* (`high`, `sweep`, `thrust`, `slam`, `throw`, `charge`…). Hai cử chỉ của cùng một quái phải khác nhau ít nhất 10 % hình tô đen (có test). Đòn giả dùng đúng dáng của đòn thật.
+3. **Bốn nhịp:** lấy đà (đi ngược hướng đòn) → ra đòn (khung vệt) → thu đòn (người chùng, đầu vũ khí chạm đất) → về dáng đứng. Quái mệt sau đòn phải nhìn thấy được, vì đó là lúc nên đánh.
+4. **Bốn việc xảy ra với quái, bốn hình:** trúng đòn (ngả ra sau), nứt (đứng rã, vết nứt lớn sáng lạnh), được thắp lại (từ tro sang màu người), chết (rã tro).
+5. **Maren** vẽ trên khung 64×64 bằng khung xương (`rig.py`): đầu và thân vẫn là lưới vẽ tay, tay chân hai khúc, khăn và tóc là chuỗi trễ theo thân. Vũ khí là ảnh rời, có 5 hình theo cấp rèn và nhánh.
+6. **Hơi Thở** không có mặt nên cả ngọn lửa lấy đà (vươn cao, ngả, xòe, co, há, phồng), và trùm hiện trong lòng nó làm đúng động tác của chiêu nó mượn.
+7. **Người trong quán** đi ba hướng, ngồi, ăn, nói chuyện bằng tay, và mỗi người có thói quen riêng. Lão Odo nhận ra từ xa nhờ vác ngang vai cả một thân cây.
+8. Bước chân nhanh chậm theo tốc độ thật để không trượt.
+9. Bảng 36 màu và "Lửa ấm, Rỗng lạnh" giữ nguyên.
+
 ## 11. Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung |
@@ -357,3 +371,4 @@ Quái Tàn Tích đạt cùng ngưỡng tương phản như rừng (`test_ruins_
 | 2026-12-25 | — | Mục 10.13: năm tầng Tàn Tích (Lô D3) |
 | 2026-12-26 | — | Mục 10.14: Tầng Hầm và cảnh kết (Lô D4) |
 | 2026-12-27 | — | Mục 10.15: menu chính, logo, hình cửa hàng (Lô D6) |
+| 2026-12-31 | — | Mục 10.16: luật hoạt ảnh, mỗi chiêu một dáng lấy đà (Lô D7) |

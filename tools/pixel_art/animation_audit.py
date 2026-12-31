@@ -2,6 +2,7 @@
 """D7: lays out every animation of a character on one sheet and measures it, to judge and compare.
 
     python3 -B tools/pixel_art/animation_audit.py OUT_DIR [--assets DIR] [name part...]
+    python3 -B tools/pixel_art/animation_audit.py --table BEFORE.csv AFTER.csv OUT.md    (scores 1-5)
 
 Per character: OUT_DIR/<name>.png (a row per animation, front and side view) and one line per
 animation in OUT_DIR/audit.csv:
@@ -61,8 +62,54 @@ def slide(frames):
     return max(fronts) - min(fronts)
 
 
+def points(value, steps):
+    """1..5: how many of the four thresholds `value` passes."""
+    return 1 + sum(1 for t in steps if value >= t)
+
+
+def scores(rows):
+    """{who: (wind-up, force, follow-through, small shape, feet)} from the measured lines of one audit."""
+    out = {}
+    for who in dict.fromkeys(r["who"] for r in rows):
+        own = [r for r in rows if r["who"] == who]
+        pick = lambda *names: [r for r in own if r["animation"].startswith(names)]  # noqa: E731
+        best = lambda some, key: max([int(r[key]) for r in some] or [0])  # noqa: E731
+        ready = pick("windup", "charge", "pick_1", "cleaver_1", "hammer_1", "axe_1") or pick("habit", "stir", "eat")
+        blows = pick("attack", "pick", "cleaver", "hammer", "axe") or pick("habit", "eat", "chat")
+        rest = pick("recover", "pick", "cleaver", "hammer", "axe") or pick("talk", "sit")
+        gait = [r for r in pick("stride", "walk")]
+        own_wind = min(len([r for r in ready if r["animation"].startswith("windup")]), 5)
+        out[who] = (min(points(best(ready, "reach"), (14, 24, 34, 44)), 5 if own_wind != 1 else 3), points(best(blows, "steps"), (12, 20, 30, 40)),
+                    1 if not rest else points(best(rest, "reach"), (1, 15, 25, 35)), points(best(ready + blows, "small"), (15, 25, 35, 45)),
+                    1 if not gait else points(best(gait, "steps"), (1, 6, 12, 18)))
+    return out
+
+
+def total(values):
+    given = [v for v in values if v != "–"]
+    return f"{sum(given)}/{5 * len(given)}"
+
+
+def table(before, after, out):
+    read = lambda p: list(csv.DictReader(open(p, encoding="utf-8")))  # noqa: E731
+    old, new = scores(read(before)), scores(read(after))
+    lines = ["| Nhân vật | Lấy đà | Lực đòn | Thu đòn | Dáng khi nhỏ | Chân | Tổng trước | Tổng sau |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for who in sorted(new, key=lambda w: sum(old.get(w, (0,)))):
+        a, b = old.get(who), new[who]
+        if who.startswith("chr_") and who != "chr_innkeeper":  # nobody in the inn strikes a blow
+            a, b = [v and [*v[:1], "–", *v[2:]] for v in (a, b)]
+        cells = ["–" if y == "–" else f"{x} → {y}" for x, y in zip(a or ("–",) * 5, b)]
+        lines.append(f"| {who} | " + " | ".join(cells) + f" | {total(a) if a else '–'} | {total(b)} |")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print(sum(sum(v) for v in old.values()) / len(old), "->", sum(sum(v) for v in new.values()) / len(new), "of 25")
+
+
 def main():
     args = sys.argv[1:]
+    if args[:1] == ["--table"]:
+        table(*args[1:4])
+        return
     assets = os.path.join(ROOT, "the-last-hearth", "assets")
     if "--assets" in args:
         i = args.index("--assets")
@@ -107,7 +154,7 @@ def main():
                     tiny, tiny_still = [mask(small(im)) for im in frames], mask(small(base))
                     rows.append([name, action, len(frames), f"{speed:g}", round(max(differ(m, still) for m in masks)),
                                  round(sum(differ(masks[i], masks[i - 1]) for i in range(1, len(masks))) / max(len(masks) - 1, 1)),
-                                 round(max(differ(m, tiny_still) for m in tiny)), slide(frames) if action.startswith("walk") else ""])
+                                 round(max(differ(m, tiny_still) for m in tiny)), slide(frames) if action.startswith(("walk", "stride")) else ""])
                 c += 1 if view.endswith("_down") else 0
         sheet.save(os.path.join(out, name + ".png"))
     with open(os.path.join(out, "audit.csv"), "w", newline="", encoding="utf-8") as f:

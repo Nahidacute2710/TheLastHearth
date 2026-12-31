@@ -410,6 +410,16 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - **Bảng trong quán** không dựng lại chữ khi đang đóng; `CookPanel`, `WeaponPanel`, `HearthPanel` giữ dòng và làm sẵn sau màn đen. `SaveManager` gộp nhiều lần xin lưu trong một khung: test đọc file save ngay sau một signal phải chờ một khung.
 - **Quay phim có dàn cảnh:** `tests/bot/staged_film.gd` + `film_director.gd` (mỗi cảnh một hàm `_shot_<tên>`), `film_camera.gd` với `shoot=cue`.
 
+## 6.29 Hoạt ảnh (Lô D7, 2026-12-31)
+
+- **`SpriteAnimator`** vẫn là nơi duy nhất chọn khung; hai lớp chỉ đọc giúp nó: `MarenArt` (Maren) và `EnemyArt` (quái). Không lớp nào ghi trạng thái, nên hình không thể đổi luật chơi.
+- **Bảng cử chỉ nằm trong art:** mỗi `<quái>_v2_frames.tres` có `metadata/moves = {id chiêu: cử chỉ}`; `EnemyArt` tìm `windup_<cử chỉ>`, `attack_<cử chỉ>` (thử `_p<pha>` trước). Không có bảng thì dùng hình cũ. Chiêu mới phải khai cử chỉ ở `tools/pixel_art/draw_acting.py`, nếu không `test_d7_motion` trượt.
+- Hình thay thế khi art có: `breathe` cho đứng yên, `stride` cho đi, `reel` cho trúng đòn, `recover` sau đòn, `cracked` khi nứt, `relit` cho `FreedSoul`.
+- **`HeldWeapon`**: chỗ của bàn tay trong từng khung ở `metadata/holds` (x, y, góc, cờ); ảnh vũ khí 32 hướng ở `assets/items/held/held_<vũ khí>_<0..4>.png` (0 gốc, 1–2 rèn, 3–4 hai nhánh).
+- **Dựng art:** `draw_maren_rig.py` (Maren), `draw_held_weapons.py`, `draw_acting.py [id…]` (47 quái và trùm), `draw_folk.py [id…]` (người trong quán), `draw_cellar_people.py breath` (Hơi Thở), rồi `build_art.py`. Mọi khung cử chỉ gói trong một tờ `_acting.png` để không phải nạp hàng chục ảnh.
+- **Đo và chấm:** `animation_audit.py OUT` xuất bảng mọi hoạt ảnh; `--table TRƯỚC.csv SAU.csv OUT.md` cho điểm. Quay thử trong game: `tests/art/capture_moves.gd` (Maren hoặc `enemy=<scene>`).
+- **`TimingLock`** (`tests/timing_lock.gd`) đọc mọi số quyết định đòn trúng khi nào, ở đâu. Chỉ ghi lại file mốc khi một lô cố ý đổi các số đó.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -620,3 +630,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-26 | — | Mục 6.26: nhạc, tiếng nền, trộn âm, độ khó, buổi tối (Lô D5) |
 | 2026-12-27 | — | Mục 6.27: thành tựu, menu, bot tay cầm, máy quay, đo hiệu năng (Lô D6) |
 | 2026-12-31 | — | Mục 6.28: chép save sang thư mục tên mới, `ScreenFit`, bản demo cắt, quay phim dàn cảnh (Lô D6.1) |
+| 2026-12-31 | — | Mục 6.29: `EnemyArt`, `MarenArt`, `HeldWeapon`, bảng cử chỉ trong art, `TimingLock` (Lô D7) |

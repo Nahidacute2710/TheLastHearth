@@ -62,7 +62,7 @@ Maren, Thợ Mỏ Rỗng, Dơi Tro, Bọ Giáp Than, ánh sáng A1, tăng liều
 
 - Quán chưa có đêm thật.
 - Âm thanh mới từ các lô trước vẫn là tạm.
-- Nhân viên và khách chỉ có động tác đứng/làm việc; Pip đi 4 hướng nhưng không có khung cúi đặt món.
+- (Đã xong ở D7: nhân viên và khách có đủ động tác đi, ngồi, ăn, nói chuyện, làm việc.)
 
 ## Để sau (chủ dự án ghi khi duyệt S3, 2026-12-24)
 

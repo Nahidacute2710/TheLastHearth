@@ -8,6 +8,7 @@ Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.
 - Quái không còn kẹt sau vật cản hay sau song sắt cửa (BUG-037); test quét mọi phòng của 14 tầng.
 - Khách ăn xong ngồi lại một lúc, nói hết câu rồi đi ra cửa.
 - Trailer: Maren không bị cắt ở mép khung, khung lời không che mặt.
+- Hoạt ảnh vẽ lại: Maren (mọi đòn của bốn vũ khí, đỡ, lăn, trúng đòn; khăn và tóc bay; vũ khí rèn cao nhìn khác đi), 47 quái, mini-boss và trùm (mỗi chiêu một dáng lấy đà, thu đòn, trúng đòn, nứt, thắp lại), Hơi Thở, 22 người trong quán. Thời điểm và vùng trúng đòn không đổi.
 
 ## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D7 (2026-12-31): Maren's animations, 64x64 frames, 3 directions (docs/ART_BIBLE.md §10.12).
+"""D7 (2026-12-31): Maren's animations, 64x64 frames, 3 directions (docs/ART_BIBLE.md §10.16).
 
 Head and torso are the hand-drawn grids of draw_maren_v2.py; limbs, scarf, ponytail and lantern are
 rigged (rig.py). Every pose is a set of numbers: pelvis, lean, hands, feet, weapon angle. Attacks
