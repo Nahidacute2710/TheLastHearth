@@ -7,8 +7,8 @@ Yêu cầu của chủ dự án 2026-12-31 12:01. Làm đúng thứ tự 1 tới
 | 1 | BUG-037 + test quét mọi phòng; khách ngồi lại rồi ra cửa; trailer | ✅ | 12:01 | 12:50 |
 | 2 | Hoạt ảnh nhân vật | ✅ | 12:50 | 14:10 |
 | 3 | Quán có sức sống | ✅ | 14:10 | 15:10 |
-| 4 | Độ bền | Đang làm | 15:10 | |
-| 5 | Nhạc bản B | Chưa | | |
+| 4 | Độ bền | ✅ | 15:10 | 15:57 |
+| 5 | Nhạc bản B | ✅ | 15:57 | 16:27 |
 
 ## Phần 1
 
