@@ -138,3 +138,35 @@ func test_dish_is_never_lost_when_stash_fills_during_cooking() -> void:
 		pass
 	await wait(1.7)
 	check_eq(stash.call("count_of", load(STEW_PATH)), 1, "the stew is still added")
+
+
+## BUG-044: with the stash full, what stays in the bag was not in the save: gone after Continue.
+func test_what_a_full_stash_leaves_in_the_bag_is_saved() -> void:
+	await start_main()
+	var state: Node = _state()
+	var mushroom: ItemData = load(MUSHROOM_PATH)
+	var coal: ItemData = load("res://data/items/ember_coal.tres")
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	no_room_lock()
+	state.get("stash").call("add", mushroom, 30 * mushroom.max_stack)
+	state.get("bag").call("add", coal, 5)
+	var told: PackedStringArray = []
+	var listen: Callable = func(text: String) -> void: told.append(text)
+	(tree.root.get_node("EventBus") as Node).connect(&"toast_requested", listen)
+	router().call("go_to", &"tavern", &"cellar_door")
+	await wait(0.8)
+	(tree.root.get_node("EventBus") as Node).disconnect(&"toast_requested", listen)
+	check_eq(state.get("bag").call("count_of", coal), 5, "no room in the stash: the coal stays in the bag")
+	check(told.has(tr(&"TOAST_STASH_FULL")), "and the game says why (%s)" % [told])
+	state.call("start_new_game")
+	check_eq(state.get("bag").call("count_of", coal), 0, "a new game has an empty bag")
+	check_eq(_saves().call("load_game"), 0, "load returns OK")
+	check_eq(state.get("bag").call("count_of", coal), 5, "the coal is still there after Continue")
+	await tap(&"inventory")
+	check_eq(main.find_child("InventoryPanel", true, false).call("get_slot_texts", &"bag"), PackedStringArray(["5"]), "and the bag panel shows it")
+	await tap(&"inventory")
+
+
+func test_an_empty_bag_leaves_no_trace_in_the_save() -> void:
+	check(not (_state().call("to_dict") as Dictionary).has("bag"), "saves look the same as before")

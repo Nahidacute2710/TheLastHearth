@@ -31,7 +31,7 @@ static func is_later(state: Dictionary) -> bool:
 		return true
 	if not (state.get("unlocked_areas", []) as Array).is_empty() or not ((state.get("staff", {}) as Dictionary).get("hired", []) as Array).is_empty():
 		return true
-	var items: Array = (state.get("stash", []) as Array).map(func(entry: Variant) -> Variant: return (entry as Dictionary).get("id", "") if entry is Dictionary else "")
+	var items: Array = ((state.get("stash", []) as Array) + (state.get("bag", []) as Array)).map(func(entry: Variant) -> Variant: return (entry as Dictionary).get("id", "") if entry is Dictionary else "")
 	items.append_array(state.get("owned_weapons", []) as Array)
 	if items.any(func(id: Variant) -> bool: return id != "" and not ItemDB.has_item(StringName(str(id)))):
 		return true

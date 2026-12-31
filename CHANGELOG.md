@@ -15,6 +15,7 @@ Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.
 - Game lỗi thì ghi nhật ký trong máy và nói file ở đâu; không gửi gì qua mạng.
 - Maren đứng ở ngưỡng cửa không còn chặn khách (BUG-041); Hơi Thở không còn khựng khi trùm cũ hiện ra (BUG-040).
 - Đồ của quái bay bị hạ trên miệng hố rơi về mép hố, không còn mất dưới hố (BUG-043).
+- Kho đầy: phần đồ còn trong túi được lưu lại, không mất khi thoát rồi chơi tiếp; về quán có dòng "Kho đã đầy" (BUG-044).
 - Nhạc bản B của bảy bản để chọn, nghe ở phòng thử nghiệm trang 6 (phím B); game vẫn chơi bản A.
 
 ## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)

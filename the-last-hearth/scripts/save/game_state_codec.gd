@@ -4,12 +4,13 @@ extends RefCounted
 ## autoload (no class_name: it is an autoload). Decoding expects a cleared session; GameState
 ## clears it before and notifies listeners after.
 
-## Saved data (see SaveManager). The bag is not saved: saves only happen in the tavern, where it is empty.
+## Saved data (see SaveManager). Saves only happen in the tavern: the bag holds something there only
+## when the stash was full, and then it is written too (BUG-044).
 static func encode(gs: Node) -> Dictionary:
 	var served: Dictionary = {}
 	for customer_id: StringName in gs.customer_served_day:
 		served[String(customer_id)] = gs.customer_served_day[customer_id]
-	return {
+	var state: Dictionary = {
 		"combat_rules": 2,
 		"day": gs.day,
 		"gold": gs.gold,
@@ -40,6 +41,9 @@ static func encode(gs: Node) -> Dictionary:
 		"world_flags": gs.world.to_save(),
 		"difficulty": gs.difficulty,
 	}
+	if not gs.bag.is_empty():
+		state["bag"] = gs.bag.to_array()
+	return state
 
 
 ## Applies data that SaveManager already validated. Replaces the whole session: nothing from the
@@ -71,6 +75,7 @@ static func decode(gs: Node, data: Dictionary) -> void:
 		if dish != null and dish.is_food() and gs.lunchbox.size() < gs.LUNCH_SLOTS:
 			gs.lunchbox.append(dish)
 	gs.stash.load_array(data["stash"] as Array)
+	gs.bag.load_array(data.get("bag", []) as Array)
 	var served: Dictionary = data.get("customer_served_day", {}) as Dictionary
 	for customer_id: Variant in served:
 		gs.customer_served_day[StringName(str(customer_id))] = int(served[customer_id])

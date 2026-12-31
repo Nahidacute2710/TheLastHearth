@@ -17,7 +17,7 @@ const FIELDS: Dictionary[String, Kind] = {
 	"customer_served_day": Kind.NUMBERS_BY_ID, "affinity": Kind.NUMBERS_BY_ID, "quests": Kind.NUMBERS_BY_ID,
 	"weapon_levels": Kind.NUMBERS_BY_ID, "world_flags": Kind.NUMBERS_BY_ID,
 	"weapon_branches": Kind.TEXTS_BY_ID,
-	"stash": Kind.STACKS, "inn_rooms": Kind.ROOMS, "staff": Kind.STAFF, "skills": Kind.SKILLS,
+	"stash": Kind.STACKS, "bag": Kind.STACKS, "inn_rooms": Kind.ROOMS, "staff": Kind.STAFF, "skills": Kind.SKILLS,
 	# Old (pre-S0) trade counters are still accepted, then ignored.
 	"ember_trade_day": Kind.NUMBER, "ember_trade_count": Kind.NUMBER,
 }

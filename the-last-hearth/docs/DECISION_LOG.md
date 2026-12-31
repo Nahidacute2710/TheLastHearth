@@ -622,3 +622,4 @@
 | 2026-12-31 | D7.5 🧪 | Ba trùm bản B: Quản Đốc Đô thứ 4/4 nhịp hành quân, Lão Gạc Mi thứ 6/8 phi nước đại, Chủ Lễ Sol thứ chậm với bè trầm tụt nửa cung. Mỗi trùm một đoạn nhớ lại bài "bếp lửa". | Bản A dùng chung một nền tám hợp âm cho cả ba. | Claude |
 | 2026-12-31 | D7.5 🧪 | Hơi Thở pha 1 bản B bỏ kèn sắt, giữ mọi bè ở quãng thấp, nhắc lại câu đầu của ba trùm rồi hát ngược bài "bếp lửa". | Bản A chói vì hai bè cọ nhau nửa cung gần như suốt bài. | Claude |
 | 2026-12-31 | D7.5 🧪 | Bản B không nằm trong `demo` và `full`. | Chưa được chọn, thêm 20 MB cho người chơi là vô ích. | Claude |
+| 2026-12-31 | D7.4 | Trường save mới `bag` (tùy chọn, chỉ có khi kho đầy và túi còn đồ), giữ nguyên `save_version`; không nới giới hạn 30 ô của kho 🧪 | Sửa BUG-044 mà không đổi thiết kế kho; save cũ không cần chuyển đổi | Claude |

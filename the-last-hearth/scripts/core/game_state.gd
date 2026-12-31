@@ -1110,6 +1110,8 @@ func _on_level_changed(level_id: StringName) -> void:
 	# The debug test room is outside the game's days: leaving it stores nothing and passes no day.
 	if from_dungeon and level_id == SceneRouter.TAVERN and not from_test_room:
 		_report_stored(_store_and_count())
+		if not bag.is_empty():
+			EventBus.toast_requested.emit(tr(&"TOAST_STASH_FULL"))
 		_return_lunch()
 		_set_food_buff(null)
 		_set_bonfire_warmth(false)
