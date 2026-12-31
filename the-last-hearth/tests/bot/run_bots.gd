@@ -33,8 +33,13 @@ const PRESETS: Dictionary = {
 	"forest_econ": {"styles": "good,normal,poor", "seeds": "1-3", "chaos": "0", "minutes": "120", "jobs": "4", "trial": "forest", "long": "1"},
 	# D4: the whole game without a single shortcut, New Game to the tavern after the ending. Long: about
 	# 20 real minutes a game.
+	# D7: keys, clicks, Alt+Tab, window sizes and a lost pad at random, four games in each part of the game.
+	"wild": {"styles": "", "seeds": "1", "chaos": "0", "wild": "4", "chaos_minutes": "30", "jobs": "4"},
 	"story": {"styles": "good,normal,poor", "seeds": "1-2", "chaos": "0", "minutes": "600", "jobs": "4", "trial": "story"},
 }
+
+## "" = the Mine from New Game; staff = the full inn at Hearth 7.
+const WILD_AREAS: Array[String] = ["", "forest", "ruins", "cellar", "staff"]
 
 var args: Dictionary = {"styles": "normal", "seeds": "1-2", "chaos": "0", "minutes": "45", "jobs": "4", "chaos_minutes": "30", "trial": "", "long": "0", "difficulty": "normal"}
 var _queue: Array[Dictionary] = []
@@ -58,6 +63,9 @@ func _initialize() -> void:
 			_queue.append({"style": style, "seed": seed_value, "chaos": false, "minutes": args["minutes"], "trial": args["trial"], "long": args["long"]})
 	for i: int in int(args["chaos"]):
 		_queue.append({"style": "normal", "seed": 101 + i, "chaos": true, "minutes": args["chaos_minutes"]})
+	for i: int in int(args.get("wild", "0")):
+		for area: String in WILD_AREAS:
+			_queue.append({"style": "normal", "seed": 201 + i, "chaos": true, "wild": true, "minutes": args["chaos_minutes"], "trial": area})
 	DirAccess.make_dir_recursive_absolute(RUN_DIR)
 	print("run_bots: %d games, %s jobs" % [_queue.size(), args["jobs"]])
 
@@ -82,7 +90,7 @@ func _launch(job: Dictionary) -> void:
 	job["log"] = RUN_DIR + "%s%s_%d%s.jsonl" % [("forest_econ_" if job.get("long", "0") == "1" else "forest_") if job.get("trial", "") == "forest" else ("" if job.get("trial", "") == "" else String(job["trial"]) + "_"), job["style"], job["seed"], ("_chaos" if job["chaos"] else "") + ("" if args["difficulty"] == "normal" else "_" + String(args["difficulty"]))]
 	var run_args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
 		"-s", RUNNER, "--", "difficulty=" + String(args["difficulty"]), "seed=%d" % job["seed"], "style=" + job["style"], "chaos=" + ("1" if job["chaos"] else "0"),
-		"minutes=" + str(job["minutes"]), "out=" + job["log"], "trial=" + String(job.get("trial", "")), "long=" + String(job.get("long", "0"))]
+		"minutes=" + str(job["minutes"]), "wild=" + ("1" if job.get("wild", false) else "0"), "staff=3", "out=" + job["log"], "trial=" + String(job.get("trial", "")), "long=" + String(job.get("long", "0"))]
 	job["pid"] = OS.create_process(OS.get_executable_path(), run_args)
 	_running.append(job)
 

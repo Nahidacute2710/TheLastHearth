@@ -28,6 +28,10 @@ IF YOU GET STUCK
 That is useful to us! Write down where. Then try: Pause > Difficulty > Story.
 Sound too loud, flashes too bright, letters too small: all of it is in Settings.
 
+If the game reports an error or closes by itself: open %APPDATA%\Godot\app_userdata\Names in the Ash\logs
+(paste that line into the address bar of Explorer) and send us error_log.txt if you like. It only
+holds the errors, the room you were in and your graphics card. Your saved game is in "saves" next to it.
+
 WHEN YOU ARE DONE
 At the end of the demo there is a button "Copy a summary of this game". Press it and paste the
 text into your message. It holds only play time, where you fell, difficulty, controls and the

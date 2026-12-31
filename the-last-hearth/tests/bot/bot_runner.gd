@@ -67,7 +67,8 @@ func _start() -> void:
 	_rng.seed = seed_value * 7919 + 13
 	_limit_frames = int(float(args["minutes"]) * 60.0 * 60.0)
 	root.size = Vector2i(1280, 720)
-	var dir: String = "user://bot_saves/%s_%d%s/" % [style, seed_value, "_chaos" if chaos else ""]
+	# With the trial in the name: two games of one seed may run side by side.
+	var dir: String = "user://bot_saves/%s%s_%d%s/" % [args["trial"], style, seed_value, "_chaos" if chaos else ""]
 	DirAccess.make_dir_recursive_absolute(dir)
 	for file_name: String in DirAccess.get_files_at(dir):
 		if args["resume"] != "1":
@@ -92,6 +93,7 @@ func _start() -> void:
 	bot.name = &"BotPlayer"
 	bot.set(&"with_pad", args.get("pad", "0") == "1")
 	root.add_child(bot)
+	bot.set(&"wild", args.get("wild", "0") == "1")
 	bot.call(&"setup", main, style, seed_value, chaos)
 	bot.set(&"forest_mode", args["forest"] == "1")
 	bot.connect(&"logged", _on_logged)

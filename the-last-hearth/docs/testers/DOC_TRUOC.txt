@@ -29,6 +29,10 @@ NẾU BỊ KẸT
 Chuyện đó có ích cho chúng tôi! Hãy ghi lại là kẹt ở đâu. Rồi thử: Tạm dừng > Độ khó > Kể Chuyện.
 Tiếng quá to, chớp quá chói, chữ quá nhỏ: chỉnh được hết trong Cài đặt.
 
+Game báo lỗi hay tự tắt: mở %APPDATA%\Godot\app_userdata\Names in the Ash\logs
+(dán dòng đó vào thanh địa chỉ của Explorer) rồi gửi file error_log.txt nếu bạn muốn. Trong đó
+chỉ có lỗi, phòng đang chơi và loại card đồ họa. Ván chơi nằm ở thư mục saves cạnh đó.
+
 KHI CHƠI XONG
 Ở màn hết demo có nút "Sao chép tóm tắt ván chơi". Bấm rồi dán vào tin nhắn của bạn.
 Trong đó chỉ có giờ chơi, chỗ bạn gục, độ khó, thiết bị điều khiển loại card đồ họa và cỡ cửa sổ.

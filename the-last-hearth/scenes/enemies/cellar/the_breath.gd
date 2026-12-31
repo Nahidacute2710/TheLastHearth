@@ -76,6 +76,7 @@ func _ready() -> void:
 	_figure = BreathFigure.new()
 	_figure.name = "Figure"
 	add_child(_figure)
+	_figure.learn(MEMORIES + LATE_MEMORIES)
 	LightPool.attach(self, Vector2(0, -20), 150.0, Color("9fb4c8"), 0.32)
 
 

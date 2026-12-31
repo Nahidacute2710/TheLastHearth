@@ -46,6 +46,8 @@ const CAUTION_AFTER: int = 2
 
 var style_name: StringName = &"normal"
 var chaos: bool = false
+## D7: chaos with every button of the game, short rests and a world that does not leave it alone.
+var wild: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var input: RefCounted = null
 var main: Node = null
@@ -179,7 +181,7 @@ func _process(delta: float) -> void:
 				_chaos_step()
 			if _chaos_burst_left <= 0.0:
 				input.release_all()
-				_chaos_calm_left = rng.randf_range(20.0, 60.0)
+				_chaos_calm_left = rng.randf_range(4.0, 20.0) if wild else rng.randf_range(20.0, 60.0)
 			return
 		_chaos_calm_left -= delta
 		if _chaos_calm_left <= 0.0:
@@ -1706,6 +1708,10 @@ func _what_holds(player: Node2D) -> String:
 
 const CHAOS_ACTIONS: Array[StringName] = [&"movement_left", &"movement_right", &"movement_up", &"movement_down",
 	&"interact", &"attack", &"dodge", &"inventory", &"pause", &"ui_accept", &"ui_cancel", &"ui_up", &"ui_down"]
+## D7: and everything the later parts brought.
+const WILD_ACTIONS: Array[StringName] = [&"special", &"guard", &"skill_1", &"skill_2", &"skill_3", &"lunch", &"swap_weapon",
+	&"attack", &"attack", &"interact", &"interact", &"dodge", &"ui_left", &"ui_right"]
+const WILD_WINDOWS: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080), Vector2i(800, 600), Vector2i(640, 360), Vector2i(3440, 1440), Vector2i(1280, 720)]
 
 
 ## Buttons chaos leaves alone: they end the run or throw the progress away (chaos is for errors, not
@@ -1718,9 +1724,13 @@ func _chaos_step() -> void:
 	_chaos_left = rng.randf_range(0.05, 0.4)
 	if rng.randf() < 0.55:
 		return
+	if wild and rng.randf() < 0.06:
+		_disturb()
+		return
 	var roll: float = rng.randf()
 	if roll < 0.45:
-		var action: StringName = CHAOS_ACTIONS[rng.randi_range(0, CHAOS_ACTIONS.size() - 1)]
+		var known: Array[StringName] = CHAOS_ACTIONS + _wild_actions() if wild else CHAOS_ACTIONS
+		var action: StringName = known[rng.randi_range(0, known.size() - 1)]
 		if _ui(&"MainMenu").visible and action.begins_with("ui_"):
 			return  # keyboard focus could land on Quit, which would end the run
 		if rng.randf() < 0.5:
@@ -1747,6 +1757,28 @@ func _chaos_step() -> void:
 		_queue_menu_round_trip.call_deferred()
 	else:
 		_chaos_left = rng.randf_range(0.5, 2.0)
+
+
+func _wild_actions() -> Array[StringName]:
+	return WILD_ACTIONS.filter(func(action: StringName) -> bool: return InputMap.has_action(action))
+
+
+## D7: what happens around the game: Alt+Tab, another window size, another language, a pad that goes.
+func _disturb() -> void:
+	var kind: int = rng.randi_range(0, 3)
+	logged.emit(&"chaos_disturb", {"kind": ["focus", "window", "language", "pad"][kind]})
+	match kind:
+		0:
+			main.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+			if rng.randf() < 0.5:
+				main.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+		1:
+			get_tree().root.size = WILD_WINDOWS[rng.randi_range(0, WILD_WINDOWS.size() - 1)]
+		2:
+			SaveManager.set_locale("vi" if SaveManager.settings.locale == "en" else "en")
+		3:
+			InputGlyphs.using_gamepad = true
+			Input.joy_connection_changed.emit(0, false)
 
 
 ## Pause, Back to main menu, Continue (a save and load round trip) through the menus.

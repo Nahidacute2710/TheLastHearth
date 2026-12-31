@@ -10,6 +10,9 @@ Nội dung vẫn khóa; không đổi sát thương, máu, giá cả.
 - Trailer: Maren không bị cắt ở mép khung, khung lời không che mặt.
 - Hoạt ảnh vẽ lại: Maren (mọi đòn của bốn vũ khí, đỡ, lăn, trúng đòn; khăn và tóc bay; vũ khí rèn cao nhìn khác đi), 47 quái, mini-boss và trùm (mỗi chiêu một dáng lấy đà, thu đòn, trúng đòn, nứt, thắp lại), Hơi Thở, 22 người trong quán. Thời điểm và vùng trúng đòn không đổi.
 - Quán có sức sống: khách đi từ cửa vào, ngồi, ăn đúng món có khói, chuyện trò rồi ra về, không đi xuyên nhau; bếp nấu thật; Brenna khuấy nồi, Pip lau bàn; người đã cứu có thói quen riêng; quán đẹp dần theo 8 cấp lửa; 5 tiếng động mới.
+- Save hỏng thì game tự lùi về bản dự phòng và nói rõ; đĩa đầy hay không ghi được thì báo và tự thử lại, không mất ván.
+- Rút tay cầm giữa trận thì tạm dừng; đổi độ phân giải, đổi ngôn ngữ, Alt+Tab giữa chừng không còn lỗi hình (BUG-038).
+- Game lỗi thì ghi nhật ký trong máy và nói file ở đâu; không gửi gì qua mạng.
 
 ## [Chưa phát hành] — D6.1: Đổi tên và dọn trước khi cho người lạ chơi (2026-12-31)
 

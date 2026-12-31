@@ -42,7 +42,7 @@ static func _collect(node: Node, found: Array[Rect2]) -> void:
 static func _add(item: Node2D, texture: Texture2D, centered: bool, offset: Vector2, flipped: bool, found: Array[Rect2]) -> void:
 	if texture == null:
 		return
-	var used: Rect2 = _opaque(texture)
+	var used: Rect2 = opaque(texture)
 	if used.size == Vector2.ZERO:
 		return
 	var size: Vector2 = texture.get_size()
@@ -52,7 +52,7 @@ static func _add(item: Node2D, texture: Texture2D, centered: bool, offset: Vecto
 	found.append(item.global_transform * used)
 
 
-static func _opaque(texture: Texture2D) -> Rect2:
+static func opaque(texture: Texture2D) -> Rect2:
 	if not _used.has(texture):
 		var image: Image = texture.get_image()
 		_used[texture] = Rect2(image.get_used_rect()) if image != null else Rect2(Vector2.ZERO, texture.get_size())

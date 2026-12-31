@@ -57,10 +57,20 @@ var _staff_mornings: int = 0
 var _pending_arrival_check: int = -1
 ## The main menu opened during this mine run (chaos: back to menu loses the run, then Continue).
 var _menu_seen: bool = false
+## D7: seconds until the memory is measured, a little after every arrival at home.
+var _measure_in: float = 0.0
 var _loaded_day: int = -1
 var _raw_key: RegEx = RegEx.create_from_string("^[A-Z][A-Z0-9]+(_[A-Z0-9]+)+$")
 var _boss_since: float = -1.0
 var _boss_snapshot_left: float = 0.0
+
+
+## Always at the same place and moment, so that numbers of different days can be compared (tools/memory_trend.py).
+func _measure_memory() -> void:
+	logged.emit(&"memory", {
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)), "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+		"mb": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1), "folk": get_tree().get_nodes_in_group(&"hall_people").size()})
 
 
 func setup(main_node: Node, bot_node: Node) -> void:
@@ -106,12 +116,18 @@ func _process(delta: float) -> void:
 	if level.get_instance_id() != _level_instance:
 		_on_level_entered(level)
 	_track_enemies(level)
+	if _measure_in > 0.0:
+		_measure_in -= delta
+		if _measure_in <= 0.0 and _level_id == &"tavern":
+			_measure_memory()
 	if _pending_arrival_check >= 0:
 		_pending_arrival_check -= 1
 		if _pending_arrival_check < 0:
 			_check_arrival()
 	if SceneRouter.is_expedition(_level_id):
 		_bag_last = _carried()
+		if _level_id == SceneRouter.CELLAR:
+			_stash_at_departure = _totals(GameState.stash)  # D7: a guest of ash is given a dish from the shelf
 	_check_left -= delta
 	if _check_left > 0.0:
 		return
@@ -166,6 +182,7 @@ func _on_level_entered(level: Node) -> void:
 		_run = {"start": _time, "damage": 0, "kills": 0, "rooms": {}, "hp_start": _player_hp(level), "area": String(_level_id)}
 	elif _level_id == SceneRouter.TAVERN and SceneRouter.is_expedition(previous) and not _menu_seen:
 		_pending_arrival_check = 2
+		_measure_in = 3.0
 
 
 func _end_run() -> void:

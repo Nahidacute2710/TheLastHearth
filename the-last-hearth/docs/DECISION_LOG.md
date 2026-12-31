@@ -614,3 +614,7 @@
 | 2026-12-31 | D7.3 🧪 | Nồi sôi thêm 5 giây sau khi nấu; có Brenna thì liu riu cả ngày. | Lúc thuê đủ, một mẻ nấu chưa tới một giây, không kịp nhìn thấy. | Claude |
 | 2026-12-31 | D7.3 🧪 | Pip lau bàn khi rảnh, có khách gọi là bỏ ngay. | Hoạt ảnh không được làm chậm việc. | Claude |
 | 2026-12-31 | D7.3 🧪 | Mở lại ván giữa ngày: khách ngồi sẵn, không đi vào lại. | Họ đã tới từ sáng. | Claude |
+| 2026-12-31 | D7.4 🧪 | Giữ hai bản dự phòng: bản ngay trước và một bản cũ hơn ít nhất 60 giây. | Hai lần lưu sát nhau có thể cùng hỏng; bản cách một phút thì không. | Claude |
+| 2026-12-31 | D7.4 🧪 | File save còn đó mà máy không cho đọc: khóa Chơi mới, không đè. | Lỗi quyền truy cập thường tạm thời, đè lên là mất ván thật. | Claude |
+| 2026-12-31 | D7.4 🧪 | Rút tay cầm giữa trận thì tạm dừng, kể cả khi tắt mục tạm dừng lúc rời cửa sổ. | Không ai rút tay cầm để đánh tiếp. | Claude |
+| 2026-12-31 | D7.4 🧪 | Nhật ký lỗi báo một lần mỗi lần mở game. | Đủ để biết file ở đâu, không phá cuộc chơi. | Claude |

@@ -20,6 +20,9 @@ var _goal: float = 0.0
 var _time: float = 0.0
 var _next: StringName = &""
 var _frames: SpriteFrames = null
+## Everybody it may show, loaded with the room: a big sheet read in the middle of the fight stopped the
+## game for up to 90 ms.
+var _known: Dictionary[StringName, SpriteFrames] = {}
 var _standing: Texture2D = null
 
 
@@ -31,6 +34,17 @@ func _ready() -> void:
 	tint.set_shader_parameter(&"ink", INK)
 	material = tint
 	modulate.a = 0.0
+
+
+func learn(ids: Array[StringName]) -> void:
+	for id: StringName in ids:
+		if not _known.has(id):
+			var path: String = FRAMES % [id, id]
+			_known[id] = load(path) as SpriteFrames if ResourceLoader.exists(path) else null
+
+
+func knows(id: StringName) -> bool:
+	return _known.has(id)
 
 
 ## The next shape, once the present one is gone. &"" = nobody.
@@ -64,8 +78,8 @@ func _change() -> void:
 	_goal = 0.0
 	if who == &"":
 		return
-	var path: String = FRAMES % [who, who]
-	var frames: SpriteFrames = load(path) as SpriteFrames if ResourceLoader.exists(path) else null
+	learn([who])
+	var frames: SpriteFrames = _known[who]
 	_frames = frames
 	flip_h = false
 	if frames == null:
@@ -78,10 +92,10 @@ func _change() -> void:
 	_standing = texture
 	if texture == null:
 		return
-	var used: Rect2i = texture.get_image().get_used_rect()
+	var used: Rect2 = FigureBounds.opaque(texture)
 	var size: float = TALL / maxf(used.size.y, 1.0)
 	scale = Vector2(size, size)
-	offset = Vector2(texture.get_width() * 0.5 - used.get_center().x, texture.get_height() * 0.5 - used.end.y)
+	offset = Vector2(texture.get_width() * 0.5 - floorf(used.get_center().x), texture.get_height() * 0.5 - used.end.y)
 	_goal = 1.0
 
 

@@ -64,7 +64,7 @@ func test_corrupt_save_shows_error_and_allows_new_game() -> void:
 	await boot_to_menu()
 	var error: Label = _menu().find_child("ErrorLabel", true, false) as Label
 	check(error.visible, "error line visible")
-	check_eq(error.text, "MENU_ERROR_SAVE_CORRUPT", "error uses the translation key")
+	check_eq(error.text, tr("MENU_ERROR_SAVE_CORRUPT"), "error uses the translation key")
 	check(not _button("ContinueButton").visible, "no Continue for a corrupt save")
 	check(FileAccess.file_exists(_saves().call("get_backup_path")), ".bak kept")
 	_button("NewGameButton").pressed.emit()

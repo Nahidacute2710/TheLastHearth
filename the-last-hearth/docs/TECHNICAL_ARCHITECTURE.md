@@ -159,7 +159,7 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - Trường thêm sau D1 đều **không bắt buộc** (save cũ vẫn đọc được, `save_version` giữ 1): `hearth_*` (VS-E1), `ember_trade_*` (L0, bỏ ở S0: vẫn được chấp nhận nhưng bị bỏ qua), `play_time` (S5: số giây, không phải số = save hỏng, thiếu = 0), `quests` (S3: id nhiệm vụ → 0/1/2; id lạ bị bỏ; không phải Dictionary số = save hỏng), `affinity` (S2: id khách → điểm), `forge_discount_percent` (S2), `story_flags` (S1: mảng chuỗi; phần tử không phải chuỗi = save hỏng), `weapon_levels` (S0: id vũ khí → cấp rèn 1–3; thiếu = chưa rèn; giá trị bị kẹp, id lạ bị bỏ; không phải Dictionary số = save hỏng), `owned_weapons` (L3; thiếu thì vũ khí đang mang là vũ khí duy nhất đã sở hữu), `foreman_defeated` (L4), `food_buff` (L5: id món đang có hiệu lực, "" = không; save cũ có `max_health_buff` > 0 mà thiếu trường này thì tải thành Súp Nấm; id lạ = save hỏng).
 - Save cũ (trước VS-A) có trường `"settings": { "locale": ... }`: chỉ được đọc một lần để chuyển ngôn ngữ sang `settings.cfg`, file save không bị sửa.
 - Chỉ tự lưu khi đang ở quán (`EventBus.autosave_requested`: về từ mỏ, sau khi giao món). Không lưu túi và vị trí player.
-- File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác) được đổi tên thành `slot_1.json.bak`; menu hiện một dòng lỗi (`SaveManager.last_error_key`).
+- File không đọc được (JSON sai, rỗng, thiếu trường, `save_version` khác): từ D7 lùi về bản dự phòng (mục 6.31); file hỏng đổi tên thành `slot_1.json.bak`, menu hiện một dòng (`SaveManager.last_error_key`).
 - Mỗi hệ thống cần lưu có cặp hàm `to_dict() -> Dictionary` và `from_dict(data: Dictionary) -> void`.
 - `save_version` tăng mỗi khi cấu trúc thay đổi. **C1 (2026-12-11): `save_version` = 2**, không migrate (chủ dự án cho phép phá save cũ). Save có phiên bản thấp hơn bị chuyển sang `slot_1.v<N>.json` (bản sao, giữ bản mới nhất mỗi phiên bản), menu hiện dòng `MENU_SAVE_OUTDATED` ("phiên bản cũ, hãy chơi mới") và không có Tiếp tục. Phiên bản cao hơn vẫn là `.bak` + `MENU_ERROR_SAVE_VERSION`.
 - Ghi an toàn: ghi vào file tạm `.tmp` trước, xong mới đổi tên đè lên file cũ, để tránh hỏng save khi game crash giữa chừng. Hành vi đổi tên đè file trên Windows: `DirAccess.rename_absolute` đè file đích; test headless chạy trên Linux, cần chủ dự án xác nhận trên Windows khi chơi thử.
@@ -428,6 +428,17 @@ Tra cứu từ `id` sang Resource qua một `DataRegistry` (dự kiến nằm �
 - `TavernDecor`: mỗi món có `from` / `to` theo cấp lửa; đèn buộc vào món đồ của nó. Hình ở `tools/pixel_art/draw_tavern_life.py`.
 - Buổi sáng của ngày đông nhất, đủ 3 người phụ việc, máy đo không có card đồ họa: phần tính của game trung bình 0,53 ms mỗi khung, p99 1,1 ms, tệ nhất 10,1 ms (trước lô: 0,34 / 0,8 / 10,5). Đo lại: `tests/art/capture_tavern.gd -- perf=45 morning=1 serve=22 staff=1`.
 
+## 6.31 Độ bền (Lô D7, 2026-12-31)
+
+- **`SafeFile`** (`scripts/save/safe_file.gd`): mọi file game ghi (save, cài đặt, thành tựu) đi qua đây. Ghi `.tmp`, đọc lại so từng chữ, rồi mới đổi tên. Bản trước thành `.old1`; `.old2` là một bản cũ hơn ít nhất 60 giây. Đĩa đầy hay không ghi được thì file cũ còn nguyên và trả về mã lỗi.
+- **`SaveCheck`** (`scripts/save/save_check.gd`): kiểm tra kiểu và giới hạn của mọi trường trong save, cả trường lồng nhau, trước khi nạp. Trường mới trong save phải khai ở đây.
+- **Lùi về bản dự phòng:** file chính cụt, rỗng hay sai kiểu thì thử `.tmp` mới hơn, rồi `.old1`, `.old2`. File hỏng được giữ thành `.bak`. Menu nói rõ đang mở bản nào, lùi bao lâu (`MENU_SAVE_RESTORED`). `LoadResult.UNREADABLE` = file còn đó mà máy không cho đọc: không đụng tới file, không cho Chơi mới đè lên.
+- **Không lưu được:** `EventBus.save_failed` → `SaveTrouble` hiện dòng báo ở mép trên, `SaveManager` tự thử lại mỗi 5 giây. Về menu hay đóng cửa sổ lúc đó thì game hỏi "thử lại / thoát mà không lưu".
+- **`ErrorLog`** (con của `Main`): nghe lỗi của engine và script bằng `Logger`, ghi `user://logs/error_log.txt` (kèm 14 việc vừa xảy ra, phiên bản, card đồ họa), nói một lần cho người chơi biết file ở đâu. Tên thư mục người dùng bị thay bằng `~`. Một lỗi chỉ ghi ba lần, file quá 300 KB thì đổi thành `error_log_older.txt`. `running.txt` còn lại từ lần trước = game bị tắt ngang, menu nói một dòng. Không có gì gửi qua mạng.
+- **Bị ngắt giữa chừng:** rút tay cầm thì buông mọi nút đang giữ rồi tạm dừng (`PAUSE_PAD_LOST`); rời cửa sổ lúc đang chuyển cảnh thì tạm dừng ngay khi chuyển xong; `ScreenFit` tự xem cỡ cửa sổ mỗi khung vì `size_changed` im lặng khi 1280×800 đổi sang 1920×1080 (BUG-038); cửa sổ không nhỏ hơn 640×360.
+- **Bot bấm loạn** `run_bots.gd -- preset=wild`: 20 ván, 4 ván mỗi khu (Mỏ, Rừng, Tàn Tích, Tầng Hầm, quán đủ người). Ngoài bấm loạn còn rời cửa sổ, đổi cỡ, đổi ngôn ngữ, rút tay cầm, lưu rồi nạp giữa chừng.
+- **Chơi lâu:** mỗi lần về quán, log bot ghi sự kiện `memory` (số object, node, node mồ côi, resource, MB). `python3 tools/memory_trend.py <log>` so một phần tư thứ hai với một phần tư cuối.
+
 ## 7. Physics: Collision Layers — ✅ ĐÃ CHỐT (2026-11-27)
 
 `World` ở layer 1 vì node vật lý mới trong Godot mặc định nằm ở layer 1 và mask 1: tường và `TileMapLayer` mới tạo tự động là `World`. Tên layer đã đặt trong `project.godot` (`[layer_names]`).
@@ -640,3 +651,4 @@ window/stretch/scale_mode="integer"  ; MỚI: chỉ phóng to theo bội số ng
 | 2026-12-31 | — | Mục 6.28: chép save sang thư mục tên mới, `ScreenFit`, bản demo cắt, quay phim dàn cảnh (Lô D6.1) |
 | 2026-12-31 | — | Mục 6.29: `EnemyArt`, `MarenArt`, `HeldWeapon`, bảng cử chỉ trong art, `TimingLock` (Lô D7) |
 | 2026-12-31 | — | Mục 6.30: `HallWalker`, `GuestVisit`, `FolkPose`, `TableDish`, `StoveLife` (Lô D7) |
+| 2026-12-31 | — | Mục 6.31: `SafeFile`, `SaveCheck`, `SaveTrouble`, `ErrorLog`, bot bấm loạn, đo bộ nhớ (Lô D7) |

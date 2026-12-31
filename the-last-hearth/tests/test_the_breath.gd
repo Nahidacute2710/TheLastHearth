@@ -201,3 +201,15 @@ func test_the_bar_turns_into_a_row_of_hearths() -> void:
 			break
 		await tree.physics_frame
 	check_eq(bar.get_share_row().done, 1, "one hearth lit")
+
+
+## D7 (BUG-040): the first sight of an old boss in the fire read a big sheet and stopped the game for 90 ms.
+func test_everybody_it_shows_is_loaded_with_the_room() -> void:
+	var boss: TheBreath = await _breath()
+	var figure: BreathFigure = boss.find_child("Figure", false, false) as BreathFigure
+	for id: StringName in TheBreath.MEMORIES + TheBreath.LATE_MEMORIES:
+		check(figure.knows(id), "%s is loaded before it is remembered" % id)
+	figure.show_figure(&"ash_antler")
+	await wait(1.2)
+	check_eq(figure.who, &"ash_antler", "it shows")
+	check(figure.texture != null, "with a picture")
