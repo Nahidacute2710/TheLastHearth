@@ -86,3 +86,33 @@ func test_clear_spot_never_jumps_a_wall() -> void:
 	await wait_physics(2)
 	var spot: Vector2 = Pickup.clear_spot(level().get_world_2d().direct_space_state, from, from + Vector2(48, 0), [player().get_rid()])
 	check(spot.x < from.x + 20.0, "stays on this side (%.0f px out)" % (spot.x - from.x))
+
+
+## BUG-043: a bat shot down over the bat well (1-06) left its wing in the pit, where nobody can walk.
+func test_loot_of_a_flyer_over_a_pit_lands_on_the_edge() -> void:
+	await start_main()
+	router().call("go_to", &"dungeon", &"entrance")
+	await wait(0.8)
+	var pit: Node2D = level().get_node("%Entities/Pit1") as Node2D
+	player().global_position = pit.global_position + Vector2(-90, 0)
+	player().reset_physics_interpolation()
+	await wait_physics(2)
+	var bat: EnemyData = EnemyData.new()
+	var wing: LootEntry = LootEntry.new()
+	wing.item = load("res://data/items/bat_wing.tres")
+	bat.loot = [wing] as Array[LootEntry]
+	for x: int in range(-70, 71, 10):
+		level().call(&"_on_enemy_died", bat, pit.global_position + Vector2(x, 0))
+	await wait(0.2)
+	var query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
+	query.collision_mask = 1 | 64
+	var wings: int = 0
+	var lost: PackedStringArray = []
+	for node: Node in level().find_children("*", "", true, false):
+		if node is Pickup and (node as Pickup).item == wing.item:
+			wings += 1
+			query.position = (node as Pickup).global_position
+			if not level().get_world_2d().direct_space_state.intersect_point(query, 1).is_empty():
+				lost.append(str(query.position))
+	check(wings >= 13, "the wings lie there, a few already in the bag (%d)" % wings)
+	check_eq(lost, PackedStringArray(), "none of them in the pit or in a wall")

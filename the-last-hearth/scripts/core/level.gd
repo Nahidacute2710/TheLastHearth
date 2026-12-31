@@ -205,9 +205,10 @@ func _notification(what: int) -> void:
 
 
 func _on_enemy_died(enemy_data: EnemyData, at: Vector2) -> void:
+	var from: Vector2 = Pickup.ashore(get_world_2d().direct_space_state, at, _player.global_position) if _player != null else at
 	for entry: LootEntry in enemy_data.loot:
 		var amount: int = entry.roll(_rng)
 		if amount > 0:
 			var offset: Vector2 = Vector2(_rng.randf_range(-LOOT_SCATTER, LOOT_SCATTER), _rng.randf_range(-LOOT_SCATTER, LOOT_SCATTER))
-			var spot: Vector2 = Pickup.clear_spot(get_world_2d().direct_space_state, at, at + offset)
+			var spot: Vector2 = Pickup.clear_spot(get_world_2d().direct_space_state, from, from + offset)
 			spawn_pickup(entry.item, amount, _entities.to_local(spot))

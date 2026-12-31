@@ -6,8 +6,10 @@ extends Area2D
 const BOB_HEIGHT: float = 1.5
 const BOB_SPEED: float = 3.0
 const SPARKLE_PULSE_SPEED: float = 5.0
-## World collision layer (walls, trees, rocks).
-const WORLD_MASK: int = 1
+## Where nothing may lie: World (walls, trees, rocks) and Pit.
+const LAND_MASK: int = 1 | 64
+const PIT_MASK: int = 64
+const ASHORE_STEP: float = 3.0
 ## Free room needed around a drop so the player's body can touch it (px).
 const DROP_CLEARANCE: float = 5.0
 ## P1: what was picked up flies into Maren (a ghost of the icon; the item is already in the bag).
@@ -31,7 +33,7 @@ static func clear_spot(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vect
 	circle.radius = DROP_CLEARANCE
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	query.shape = circle
-	query.collision_mask = WORLD_MASK
+	query.collision_mask = LAND_MASK
 	query.exclude = exclude
 	# From the inside out, so that a free pocket behind a wall is never chosen (BUG-024).
 	var best: Vector2 = Vector2.INF
@@ -42,6 +44,25 @@ static func clear_spot(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vect
 		elif best != Vector2.INF:
 			break
 	return best if best != Vector2.INF else from
+
+
+## BUG-043: whatever dies over a pit drops its loot on the edge nearest to `walker`.
+static func ashore(space: PhysicsDirectSpaceState2D, from: Vector2, walker: Vector2) -> Vector2:
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = DROP_CLEARANCE
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.collision_mask = PIT_MASK
+	query.transform = Transform2D(0.0, from)
+	if space.intersect_shape(query, 1).is_empty():
+		return from
+	query.collision_mask = LAND_MASK
+	var steps: int = ceili(from.distance_to(walker) / ASHORE_STEP)
+	for i: int in range(1, steps):
+		query.transform = Transform2D(0.0, from.move_toward(walker, i * ASHORE_STEP))
+		if space.intersect_shape(query, 1).is_empty():
+			return query.transform.origin
+	return walker
 
 
 func _ready() -> void:
